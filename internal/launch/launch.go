@@ -18,11 +18,12 @@ import (
 )
 
 const (
-	EventMcLaunchPrepare      = "mc.launch.prepare"
-	EventMcLaunchProcessReady = "mc.launch.process_ready"
-	EventMcLaunchStart        = "mc.launch.start"
-	EventMcLaunchDone         = "mc.launch.done"
-	EventMcLaunchFailed       = "mc.launch.failed"
+	EventMcLaunchPrepare        = "mc.launch.prepare"
+	EventMcLaunchProcessReady   = "mc.launch.process_ready"
+	EventMcLaunchStart          = "mc.launch.start"
+	EventMcLaunchWindowDetected = "mc.launch.window_detected"
+	EventMcLaunchDone           = "mc.launch.done"
+	EventMcLaunchFailed         = "mc.launch.failed"
 )
 
 var (
@@ -100,29 +101,59 @@ func waitForGameProcess(ctx context.Context, versionDir string, launchPID uint32
 }
 
 func waitForGameWindow(ctx context.Context, versionDir string, timeout time.Duration) (bool, bool, bool) {
+	return waitForGameWindowObserved(ctx, versionDir, timeout, nil)
+}
+
+func waitForGameWindowObserved(ctx context.Context, versionDir string, timeout time.Duration, notifyWindow func()) (bool, bool, bool) {
+	return waitForWindowState(ctx, timeout, func() (bool, gameWindowState) {
+		pids := gameProcessIDs(versionDir)
+		return len(pids) != 0, inspectGameWindows(pids)
+	}, notifyWindow)
+}
+
+func waitForWindowState(ctx context.Context, timeout time.Duration, probe func() (bool, gameWindowState), notifyWindow func()) (bool, bool, bool) {
 	ticker := time.NewTicker(250 * time.Millisecond)
 	defer ticker.Stop()
 	timer := time.NewTimer(timeout)
 	defer timer.Stop()
+	notified := false
+	observe := func() (bool, gameWindowState) {
+		running, window := probe()
+		if running && window.exists && !notified && ctx.Err() == nil {
+			notified = true
+			if notifyWindow != nil {
+				notifyWindow()
+			}
+		}
+		return running, window
+	}
 	for {
 		if ctx.Err() != nil {
 			return false, false, true
 		}
-		pids := gameProcessIDs(versionDir)
-		if len(pids) == 0 {
+		running, window := observe()
+		if !running {
 			return false, false, false
 		}
-		if isGameWindowVisible(pids) {
+		if window.presented {
 			return true, true, false
 		}
 		select {
 		case <-ctx.Done():
 			return false, false, true
 		case <-timer.C:
-			return isGameRunning(versionDir), false, false
+			running, window := observe()
+			return running, running && window.presented, false
 		case <-ticker.C:
 		}
 	}
+}
+
+func newLaunchWindowNotifier() func() {
+	// Share one notification across activation and its subsequent monitor.
+	return sync.OnceFunc(func() {
+		application.Get().Event.Emit(EventMcLaunchWindowDetected, struct{}{})
+	})
 }
 
 func MonitorGameProcess(ctx context.Context, versionDir string, launchPID int) {
@@ -131,7 +162,7 @@ func MonitorGameProcess(ctx context.Context, versionDir string, launchPID int) {
 	if _, running := activeMonitors.LoadOrStore(versionDir, struct{}{}); running {
 		return
 	}
-	monitorGameProcess(ctx, versionDir, launchPID, false)
+	monitorGameProcess(ctx, versionDir, launchPID, false, newLaunchWindowNotifier())
 }
 
 // Default limits of the game monitor: how long it waits for the game
@@ -166,15 +197,19 @@ func timeoutsFrom(ctx context.Context) (process, window time.Duration) {
 }
 
 // The caller owns the activeMonitors entry, including during UWP activation.
-func monitorGameProcess(ctx context.Context, versionDir string, launchPID int, launchBehaviorApplied bool) {
+func monitorGameProcess(ctx context.Context, versionDir string, launchPID int, launchBehaviorApplied bool, notifyWindow func()) {
 	defer activeMonitors.Delete(versionDir)
 	process, window := timeoutsFrom(ctx)
-	monitorWithTimeouts(ctx, versionDir, launchPID, launchBehaviorApplied, process, window)
+	monitorWithTimeoutsObserved(ctx, versionDir, launchPID, launchBehaviorApplied, process, window, notifyWindow)
 }
 
 // monitorWithTimeouts waits up to processTimeout for the game process and
 // then up to windowTimeout for its window, and reports the outcome.
 func monitorWithTimeouts(ctx context.Context, versionDir string, launchPID int, launchBehaviorApplied bool, processTimeout, windowTimeout time.Duration) {
+	monitorWithTimeoutsObserved(ctx, versionDir, launchPID, launchBehaviorApplied, processTimeout, windowTimeout, nil)
+}
+
+func monitorWithTimeoutsObserved(ctx context.Context, versionDir string, launchPID int, launchBehaviorApplied bool, processTimeout, windowTimeout time.Duration, notifyWindow func()) {
 	var pid uint32
 	if launchPID > 0 {
 		pid = uint32(launchPID)
@@ -216,7 +251,7 @@ func monitorWithTimeouts(ctx context.Context, versionDir string, launchPID int, 
 	// have minimized the game since then; do not wait for it to reappear.
 	visible := launchBehaviorApplied
 	if !visible {
-		found, visible, canceled = waitForGameWindow(ctx, versionDir, windowTimeout)
+		found, visible, canceled = waitForGameWindowObserved(ctx, versionDir, windowTimeout, notifyWindow)
 	}
 	if canceled {
 		return

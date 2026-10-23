@@ -115,6 +115,10 @@ jobs:
         working-directory: frontend
         run: npm run test:modpack-export
 
+      - name: Test launch dialog lifecycle
+        working-directory: frontend
+        run: npm run test:launch-events
+
       - name: Generate Wails bindings
         shell: bash
         run: |

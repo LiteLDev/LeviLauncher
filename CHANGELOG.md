@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- On macOS, Xbox Live social features in the game now work: the Wine compatibility shim dispatches the manual task-queue completions that Xbox Services and libHttpClient leave pending, so the friends list, friend presence, achievements and session directory load instead of staying empty. LeviWineBridge enables the shim behavior and signs the accepted presence body, so the local user appears online instead of offline
+- On macOS, the profile overview now loads instead of spinning. Achievement queries are title-scoped by the account's token, so the game's Windows title ID returns nothing for an Android-title token; the shim publishes the token's title and LeviWineBridge retargets those queries, which also restores the achievements list and gamerscore
+
 ## [1.2.0-beta.2] - 2026-11-27
 
 ### Added

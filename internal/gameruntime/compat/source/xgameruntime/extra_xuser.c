@@ -655,9 +655,16 @@ static HRESULT xbl_sisu(void) {
     const char* tt = jstr(j, "TitleToken/Token");
     setstr(&A.title_token, tt); A.title_exp = tt ? parse_iso(jstr(j, "TitleToken/NotAfter")) : 0;
     apply_claims(jpath(j, "AuthorizationToken/DisplayClaims/xui/0"));
-    xsts_store("http://xboxlive.com", jpath(j, "AuthorizationToken"));
-    xgr_log("XUSER: SISU ok: user token %u bytes, title token %s, xsts %u bytes, xuid=%s gamertag=%s agg=%s",
-            (unsigned)strlen(ut), tt ? "yes" : "no", (unsigned)strlen(az), A.xid, A.gtg, A.agg);
+    // Do not reuse SISU's AuthorizationToken as the http://xboxlive.com token:
+    // it is user-scoped. get_xsts() mints a device+title+user XSTS instead, so
+    // title-scoped services (presence publish) see the token's title claim.
+    const char* tid = jstr(j, "TitleToken/DisplayClaims/xti/tid");
+    // Title-scoped Xbox Live queries (achievements) are filtered by the title
+    // in the token, not by the titleId in the URL. Publish the token title so
+    // the bridge can retarget those queries to the title the account plays.
+    if (tid && *tid) SetEnvironmentVariableA("XGR_XBL_TITLE_ID", tid);
+    xgr_log("XUSER: SISU ok: user token %u bytes, title token %s (tid=%s), xsts %u bytes, xuid=%s gamertag=%s agg=%s",
+            (unsigned)strlen(ut), tt ? "yes" : "no", tid && *tid ? tid : "?", (unsigned)strlen(az), A.xid, A.gtg, A.agg);
     hr = S_OK;
   } else { log_err("SISU authorize", hr, &r); hr = FAILED(hr) ? hr : E_GU_FAILED_TO_GET_TOKEN; }
   jfree(j); resp_free(&r); return hr;
@@ -930,7 +937,21 @@ static HRESULT do_token(Op* o) {
     Buf b = {0}; b_f(&b, "XBL3.0 x=%s;%s", uhs, tok); SecureZeroMemory(tok, strlen(tok)); free(tok);
     o->tok = b.p;
     size_t maxb = 8192; if (e->sigpol >= 0 && e->sigpol < g_npols) maxb = g_pols[e->sigpol].maxbody;
-    o->sig = e->sigpol >= 0 ? xbl_signature(o->method, o->url, o->tok, o->body, o->blen, maxb) : xstrdup("");
+    // Title-scoped presence must be published with the title the token names.
+    // The Windows title client is retired, so the exact body the game sends is
+    // rejected; sign the accepted simple presence body instead. The title id
+    // defaults to the Android client's title and can be retargeted per run.
+    char presence_body[96] = "";
+    const void* sign_body = o->body;
+    size_t sign_len = o->blen;
+    if (o->url && strstr(o->url, "userpresence.xboxlive.com") && strstr(o->url, "/titles/current")) {
+      char title_buf[24];
+      const char* presence_title = envs("XGR_PRESENCE_TITLE", title_buf, sizeof title_buf, "1739947436");
+      snprintf(presence_body, sizeof presence_body, "{\"id\":%s,\"placement\":\"full\",\"state\":\"active\"}", presence_title);
+      sign_body = presence_body;
+      sign_len = strlen(presence_body);
+    }
+    o->sig = e->sigpol >= 0 ? xbl_signature(o->method, o->url, o->tok, sign_body, sign_len, maxb) : xstrdup("");
     if (!o->sig) o->sig = xstrdup("");
     xgr_log("XUSER: token for %s %s -> rp=%s token=%u bytes sig=%s", o->method, o->url, e->rp, (unsigned)strlen(o->tok), o->sig[0] ? "yes" : "none");
   } else xgr_log("XUSER: token for %s %s (rp %s) failed %08lx", o->method, o->url, e->rp, (unsigned long)hr);

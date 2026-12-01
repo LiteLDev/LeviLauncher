@@ -196,6 +196,11 @@ static DWORD WINAPI wi_serial(LPVOID pp) {
 static void append(Port* p, Entry* e) {
   e->next = NULL; if (p->tail) p->tail->next = e; else p->head = e; p->tail = e;
 }
+static int tq_auto_manual(void) {
+  static int value = -1;
+  if (value < 0) { char b[8]; DWORD n = GetEnvironmentVariableA("XGR_TQ_AUTO_MANUAL", b, sizeof b); value = n > 0 && b[0] == '1'; }
+  return value;
+}
 static void port_enqueue(Entry* e, BOOL fromTimer) {
   Port* p = e->port;
   LOCAL_QUEUE q = e->q;
@@ -228,11 +233,19 @@ static void port_enqueue(Entry* e, BOOL fromTimer) {
     }
     break; }
   default: /* manual */
-    EnterCriticalSection(&p->cs);
-    if (q_dead(q, p)) { LeaveCriticalSection(&p->cs); run_entry(e, TRUE); return; }
-    append(p, e);
-    SetEvent(p->avail);
-    LeaveCriticalSection(&p->cs);
+    {
+      BOOL sched = FALSE;
+      EnterCriticalSection(&p->cs);
+      if (q_dead(q, p)) { LeaveCriticalSection(&p->cs); run_entry(e, TRUE); return; }
+      append(p, e);
+      SetEvent(p->avail);
+      if (tq_auto_manual() && !p->busy) { p->busy = 1; sched = TRUE; }
+      LeaveCriticalSection(&p->cs);
+      if (sched) {
+        queue_retain(p->owner);
+        if (!QueueUserWorkItem(wi_serial, p, WT_EXECUTEDEFAULT)) wi_serial(p);
+      }
+    }
     break;
   }
   notify_monitors(q, portIdx);
@@ -275,6 +288,7 @@ static HRESULT submit(void* qh, UINT32 portIdx, UINT32 delay, void* ctx, XTaskQu
   LeaveCriticalSection(&q->cs);
   Entry* e = (Entry*)calloc(1, sizeof *e);
   e->cb = cb; e->ctx = ctx; e->q = q; e->port = p; e->portIdx = portIdx;
+  if (p->owner != q) xgr_log("TQ: submit composite q=%p port=%u mode=%d delay=%u cb=%p", q, portIdx, p->mode, delay, cb);
   queue_retain(q);
   if (delay) timer_add(e, delay); else port_enqueue(e, FALSE);
   return S_OK;
@@ -334,7 +348,7 @@ IMPL(tq_create) {
   if (!out || wm < 0 || wm > 3 || cm < 0 || cm > 3) return E_INVALIDARG;
   ensure_init();
   Queue* q = queue_create(wm, cm); *out = q;
-  xgr_log("TQ: XTaskQueueCreate(%d,%d) -> %p", wm, cm, q);
+  xgr_log("TQ: XTaskQueueCreate(%d,%d) -> %p ports %p/%p", wm, cm, q, q->ports[0], q->ports[1]);
   return S_OK;
 }
 IMPL(tq_create_composite) {
@@ -344,13 +358,15 @@ IMPL(tq_create_composite) {
   Queue* q = queue_new(); q->ports[0] = w; q->ports[1] = c;
   queue_retain(w->owner);
   queue_retain(c->owner);
-  *out = q; xgr_log("TQ: XTaskQueueCreateComposite(%p,%p) -> %p", w, c, q);
+  *out = q; xgr_log("TQ: XTaskQueueCreateComposite(%p(mode=%d,owner=%p),%p(mode=%d,owner=%p)) -> %p", w, w->mode, w->owner, c, c->mode, c->owner, q);
   return S_OK;
 }
 IMPL(tq_get_port) {
   LOCAL_QUEUE q = resolve((void*)a1); UINT32 idx = (UINT32)a2; void** out = (void**)a3;
   if (!q || idx > 1 || !out) return E_INVALIDARG;
-  *out = q->ports[idx]; return S_OK;
+  *out = q->ports[idx];
+  xgr_log("TQ: GetPort q=%p idx=%u -> %p mode=%d", q, idx, q->ports[idx], q->ports[idx]->mode);
+  return S_OK;
 }
 IMPL(tq_duplicate) {
   LOCAL_QUEUE q = resolve((void*)a1); void** out = (void**)a2;
@@ -508,12 +524,15 @@ static BOOL a_cleanup_provider(AState* s) {
 }
 static void a_completion_cb(void* ctx, unsigned char canceled) {
   AState* s = (AState*)ctx;
+  xgr_log("XAsyncCompletion user=%p prov=%p cb=%p canceled=%u", s->user, &s->prov, s->prov.callback, canceled);
   if (s->prov.callback) s->prov.callback(s->user);   // user block must not be touched after this
   SetEvent(s->done); a_release(s);                    // releases the "alive" ref
 }
 static void a_complete(XAsyncBlock* b, HRESULT hr, size_t needed) {
   if (hr == E_PENDING) return;
-  AState* s = a_get(b, NULL); if (!s) return;
+  AState* s = a_get(b, NULL);
+  xgr_log("XAsyncComplete block=%p state=%p hr=%08lx needed=%zu", b, s, (unsigned long)hr, needed);
+  if (!s) return;
   if (InterlockedCompareExchange(&s->completed, 1, 0) != 0) { a_release(s); return; }
   s->status = hr; s->needed = SUCCEEDED(hr) ? needed : 0;
   BOOL cleanup = FAILED(hr) || s->needed == 0;
@@ -556,6 +575,7 @@ static HRESULT a_begin(XAsyncBlock* b, void* ctx, const void* identity, const ch
   s->q = q; queue_retain(q);
   s->done = CreateEventW(NULL, TRUE, FALSE, NULL); s->status = E_PENDING;
   s->pd.async = &s->prov; s->pd.context = ctx;
+  xgr_log("XAsyncBegin(%s) user=%p prov=%p cb=%p queue=%p", name ? name : "?", b, &s->prov, b->callback, b->queue);
   EnterCriticalSection(&g_acs);
   BlockInt* u = bi(b);
   if (u->sig == ASIG && u->state && !u->state->completed) {

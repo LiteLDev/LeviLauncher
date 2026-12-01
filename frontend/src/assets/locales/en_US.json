@@ -1,4 +1,10 @@
 {
+  "file_open": {
+    "target": "Target instance",
+    "isolated": "Content will be imported into this instance’s isolated game data.",
+    "shared": "Content will be imported into the game data shared by compatible instances.",
+    "target_missing": "The selected instance is no longer available."
+  },
   "app": {
     "administrator": "Administrator",
     "administrator_description": "Running as administrator. Sign-in uses Windows authentication directly; to choose an account, restart without administrator privileges.",

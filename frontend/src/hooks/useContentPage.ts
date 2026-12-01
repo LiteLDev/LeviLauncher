@@ -1,3 +1,5 @@
+import { useOpenedContentImport } from "@/hooks/useOpenedContentFiles";
+import { setNavLockReason } from "@/hooks/useAppNavigation";
 import { EMPTY_CONTENT_ROOTS, isContentTransferTarget } from "@/utils/content";
 import { useOverlayState } from "@heroui/react";
 import React from "react";
@@ -55,6 +57,10 @@ export const useContentPage = (t: TFunc) => {
   const [screenshotsCount, setScreenshotsCount] = React.useState<number>(0);
   const [importing, setImporting] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState("");
+  const [importPlayerOptions, setImportPlayerOptions] = React.useState<{
+    names: string[];
+    gamertags: Record<string, string>;
+  } | null>(null);
   const [currentFile, setCurrentFile] = React.useState("");
   const [resultSuccess, setResultSuccess] = React.useState<string[]>([]);
   const [resultFailed, setResultFailed] = React.useState<
@@ -305,7 +311,7 @@ export const useContentPage = (t: TFunc) => {
     }
   };
 
-  const doImportFromPaths = async (paths: string[]) => {
+  const doImportFromPaths = async (paths: string[], targetInstance?: string) => {
     // File-drop events can arrive again while a player/overwrite prompt is open.
     // Keep the active batch and its pending prompt resolver intact.
     if (importInProgressRef.current || importing) return;
@@ -313,10 +319,26 @@ export const useContentPage = (t: TFunc) => {
     try {
       const normalizedPaths = normalizeDroppedFiles(paths);
       if (!normalizedPaths.length) return;
-      const name = currentVersionName || readCurrentVersionName();
+      const current = currentVersionName || readCurrentVersionName();
+      const name = targetInstance ?? current;
       if (!name) {
         setErrorMsg(t("launcherpage.currentVersion_none") as string);
         return;
+      }
+      let targetRoots = roots;
+      let targetShared = isSharedMode;
+      if (targetInstance) {
+        const [meta, resolved] = await Promise.all([
+          GetVersionMeta(name),
+          GetContentRoots(name),
+        ]);
+        if (!meta.name) {
+          setErrorMsg(t("file_open.target_missing"));
+          return;
+        }
+        targetRoots = resolved;
+        targetShared = resolved.packageType === "uwp"
+          || Boolean(meta.gameVersion && compareVersions(meta.gameVersion, "1.26.0") > 0);
       }
       const hasWorld = normalizedPaths.some((p) =>
         p.toLowerCase().endsWith(".mcworld"),
@@ -339,9 +361,16 @@ export const useContentPage = (t: TFunc) => {
       }
       let chosenPlayer = "";
 
-      const needsPlayer = roots.packageType !== "uwp" && (hasWorld || (hasSkin && !isSharedMode));
+      const needsPlayer = targetRoots.packageType !== "uwp" && (hasWorld || (hasSkin && !targetShared));
 
       if (needsPlayer) {
+        if (targetInstance) {
+          const [names, gamertags] = await Promise.all([
+            listPlayers(targetRoots.usersRoot),
+            getPlayerGamertagMap(targetRoots.usersRoot),
+          ]);
+          setImportPlayerOptions({ names, gamertags });
+        }
         playerSelectOnOpen();
         chosenPlayer = await new Promise<string>((resolve) => {
           playerSelectResolveRef.current = resolve;
@@ -349,12 +378,14 @@ export const useContentPage = (t: TFunc) => {
         if (!chosenPlayer) {
           return;
         }
-        setSelectedPlayer(chosenPlayer);
+        if (name === current) setSelectedPlayer(chosenPlayer);
       }
       let started = false;
       const succFiles: string[] = [];
       const errPairs: Array<{ name: string; err: string }> = [];
-      const playerToUse = chosenPlayer || selectedPlayer || "";
+      const playerToUse = targetRoots.packageType === "uwp"
+        ? ""
+        : chosenPlayer || (name === current ? selectedPlayer : "");
       for (const p of normalizedPaths) {
         const lower = p.toLowerCase();
         if (lower.endsWith(".mcpack")) {
@@ -369,7 +400,7 @@ export const useContentPage = (t: TFunc) => {
           const isSkin = await (contentService as any)?.IsMcpackSkinPackPath?.(
             p,
           );
-          const effectivePlayer = isSkin && isSharedMode ? "" : playerToUse;
+          const effectivePlayer = isSkin && targetShared ? "" : playerToUse;
 
           if (
             effectivePlayer &&
@@ -500,7 +531,7 @@ export const useContentPage = (t: TFunc) => {
           succFiles.push(base);
         } else if (lower.endsWith(".mcworld")) {
           const base = getPathBaseName(p);
-          if (!playerToUse && roots.packageType !== "uwp") {
+          if (!playerToUse && targetRoots.packageType !== "uwp") {
             errPairs.push({ name: base, err: "ERR_NO_PLAYER" });
             continue;
           }
@@ -550,7 +581,7 @@ export const useContentPage = (t: TFunc) => {
       // Refresh once after importing, including a player change where every
       // duplicate was skipped, so the displayed counts match the selected player.
       if (succFiles.length > 0 || errPairs.length > 0 || chosenPlayer) {
-        await refreshAll(playerToUse);
+        await refreshAll(name === current ? playerToUse : undefined);
       }
       if (succFiles.length > 0 || errPairs.length > 0) {
         setResultSuccess(succFiles);
@@ -562,6 +593,7 @@ export const useContentPage = (t: TFunc) => {
     } finally {
       importInProgressRef.current = false;
       playerSelectResolveRef.current = null;
+      setImportPlayerOptions(null);
       dupResolveRef.current = null;
       setImporting(false);
       setCurrentFile("");
@@ -747,6 +779,13 @@ export const useContentPage = (t: TFunc) => {
   // --- Effects ---
   const doImportRef = React.useRef(doImportFromPaths);
   doImportRef.current = doImportFromPaths;
+  useOpenedContentImport(doImportFromPaths);
+
+  React.useEffect(() => {
+    if (!importing) return;
+    setNavLockReason("content-import", true);
+    return () => setNavLockReason("content-import", false);
+  }, [importing]);
 
   React.useEffect(() => {
     let passedPlayer = location?.state?.player;
@@ -817,6 +856,7 @@ export const useContentPage = (t: TFunc) => {
     // refs (for modal JSX)
     dupResolveRef,
     dupNameRef,
+    importPlayerOptions,
     playerSelectResolveRef,
 
     // disclosures

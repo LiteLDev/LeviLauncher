@@ -129,6 +129,7 @@
     if (scenario.startsWith('lip-progress') && name === 'DeleteMod') { const result = await state.runLipTask('UninstallLIPPackage', args); state.fixtureMods = state.fixtureMods.filter(mod => mod !== args[1]); return result; }
     if (scenario.startsWith('lip-progress') && name === 'GetLIPPackageInstallStates') return (args[1] || []).map(identifierKey => { const installed = !!state.llInstalled && /levilamina/i.test(identifierKey); return { identifierKey, state: { installed, explicitInstalled: installed, installedVersion: installed ? '0.2.0' : '', error: '' } }; });
     if (scenario.startsWith('lip-progress') && ['InstallLeviLamina', 'UninstallLeviLamina', 'InstallLIPPackage', 'UninstallLIPPackage', 'CacheClean'].includes(name)) return state.runLipTask(name, args);
+    if (name === 'TakeFiles') return state.openedFiles?.shift() ?? [];
     if (name === 'TakeSponsorPrompt') {
       const count = Number(sponsorParams.get('count') || '100');
       const milestone = scenario.startsWith('sponsor') && count > 0 && count % 100 === 0 && !state.sponsorTaken;

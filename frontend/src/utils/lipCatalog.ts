@@ -474,19 +474,25 @@ export interface LipLabels {
 
 /** A kit sprite of a featured tag (`kit/assets/sprites.mjs` key). */
 export type LipTagSprite =
-  | "bookQuill"
-  | "pickaxe"
-  | "apps"
-  | "diamond"
   | "compass"
-  | "map"
-  | "emerald"
-  | "arrowRight"
-  | "tnt"
-  | "potion"
   | "bug"
+  | "flower"
+  | "emerald"
+  | "sword"
+  | "apple"
+  | "cog"
+  | "bookQuill"
+  | "potion"
+  | "server"
+  | "target"
+  | "spawnEgg"
+  | "clock"
+  | "chat"
+  | "chest"
   | "torch"
-  | "globe";
+  | "minecart"
+  | "pickaxe"
+  | "grass";
 
 export interface FeaturedTag {
   /** The tag itself, and the filter value that selects the group (`lip.tags.<id>` names it in the UI). */
@@ -497,43 +503,31 @@ export interface FeaturedTag {
   icon: LipTagSprite;
 }
 
-/** In the order filters and chips list them. */
+/**
+ * In the order filters and chips list them: Modrinth's mod categories, with
+ * its ids and in its order (`https://api.modrinth.com/v2/tag/category`,
+ * `project_type: "mod"`). The aliases are tags mods already use, the former
+ * featured tags (`visual`, `teleport`, `anticheat`, `bugfix`, `protocol`)
+ * among them, so that older manifests and links still group.
+ */
 export const FEATURED_TAGS: readonly FeaturedTag[] = [
   {
-    id: "library",
-    aliases: ["api", "modapi", "nativeapi", "event", "export", "form", "pland:library"],
-    label: { en: "Library / API", "zh-CN": "前置库 / API", "zh-Hant": "前置庫 / API" },
-    icon: "bookQuill",
-  },
-  {
-    id: "utility",
-    aliases: ["tools", "essential", "inventory", "waila", "info-display", "tooltip", "recipe-viewer", "item-list"],
-    label: { en: "Utility", "zh-CN": "实用工具", "zh-Hant": "實用工具" },
-    icon: "pickaxe",
-  },
-  {
-    id: "management",
-    aliases: ["backup", "ban", "whitelist", "login", "command", "land", "checkbag"],
-    label: { en: "Server management", "zh-CN": "服务器管理", "zh-Hant": "伺服器管理" },
-    icon: "apps",
-  },
-  {
-    id: "game-mechanics",
-    aliases: ["gameplay", "vanilla-plus", "achievement"],
-    label: { en: "Game mechanics", "zh-CN": "游戏机制", "zh-Hant": "遊戲機制" },
-    icon: "diamond",
-  },
-  {
     id: "adventure",
-    aliases: ["worldgen", "terrain", "biome"],
-    label: { en: "Content & adventure", "zh-CN": "内容与冒险", "zh-Hant": "內容與冒險" },
+    aliases: [],
+    label: { en: "Adventure", "zh-CN": "冒险", "zh-Hant": "冒險" },
     icon: "compass",
   },
   {
-    id: "visual",
-    aliases: ["hud", "sidebar", "shader", "replay", "recording"],
-    label: { en: "Visual & HUD", "zh-CN": "视觉与界面", "zh-Hant": "視覺與介面" },
-    icon: "map",
+    id: "cursed",
+    aliases: [],
+    label: { en: "Cursed", "zh-CN": "奇奇怪怪", "zh-Hant": "奇奇怪怪" },
+    icon: "bug",
+  },
+  {
+    id: "decoration",
+    aliases: [],
+    label: { en: "Decoration", "zh-CN": "装饰", "zh-Hant": "裝飾" },
+    icon: "flower",
   },
   {
     id: "economy",
@@ -542,40 +536,94 @@ export const FEATURED_TAGS: readonly FeaturedTag[] = [
     icon: "emerald",
   },
   {
-    id: "teleport",
-    aliases: ["tp", "waystones"],
-    label: { en: "Teleport", "zh-CN": "传送", "zh-Hant": "傳送" },
-    icon: "arrowRight",
+    id: "equipment",
+    aliases: [],
+    label: { en: "Equipment", "zh-CN": "装备", "zh-Hant": "裝備" },
+    icon: "sword",
   },
   {
-    id: "anticheat",
-    aliases: ["antixray"],
-    label: { en: "Anti-cheat", "zh-CN": "反作弊", "zh-Hant": "反作弊" },
-    icon: "tnt",
+    id: "food",
+    aliases: [],
+    label: { en: "Food", "zh-CN": "食物", "zh-Hant": "食物" },
+    icon: "apple",
+  },
+  {
+    id: "game-mechanics",
+    aliases: ["gameplay", "vanilla-plus", "achievement"],
+    label: { en: "Game mechanics", "zh-CN": "游戏机制", "zh-Hant": "遊戲機制" },
+    icon: "cog",
+  },
+  {
+    id: "library",
+    aliases: ["api", "modapi", "nativeapi", "event", "export", "form", "pland:library"],
+    label: { en: "Library", "zh-CN": "前置库", "zh-Hant": "前置庫" },
+    icon: "bookQuill",
+  },
+  {
+    id: "magic",
+    aliases: [],
+    label: { en: "Magic", "zh-CN": "魔法", "zh-Hant": "魔法" },
+    icon: "potion",
+  },
+  {
+    id: "management",
+    aliases: ["backup", "ban", "whitelist", "login", "command", "land", "checkbag", "anticheat", "antixray"],
+    label: { en: "Management", "zh-CN": "管理", "zh-Hant": "管理" },
+    icon: "server",
+  },
+  {
+    id: "minigame",
+    aliases: [],
+    label: { en: "Minigame", "zh-CN": "小游戏", "zh-Hant": "小遊戲" },
+    icon: "target",
+  },
+  {
+    id: "mobs",
+    aliases: [],
+    label: { en: "Mobs", "zh-CN": "生物", "zh-Hant": "生物" },
+    icon: "spawnEgg",
   },
   {
     id: "optimization",
     aliases: ["performance", "cleaner"],
-    label: { en: "Optimization", "zh-CN": "性能优化", "zh-Hant": "效能優化" },
-    icon: "potion",
+    label: { en: "Optimization", "zh-CN": "优化", "zh-Hant": "優化" },
+    icon: "clock",
   },
   {
-    id: "bugfix",
-    aliases: ["fix"],
-    label: { en: "Bug fixes", "zh-CN": "错误修复", "zh-Hant": "錯誤修復" },
-    icon: "bug",
+    id: "social",
+    aliases: ["chat"],
+    label: { en: "Social", "zh-CN": "社交", "zh-Hant": "社交" },
+    icon: "chat",
+  },
+  {
+    id: "storage",
+    aliases: [],
+    label: { en: "Storage", "zh-CN": "存储", "zh-Hant": "儲存" },
+    icon: "chest",
   },
   {
     id: "technology",
     aliases: ["redstone", "piston", "automation"],
-    label: { en: "Technical & redstone", "zh-CN": "技术与红石", "zh-Hant": "技術與紅石" },
+    label: { en: "Technology", "zh-CN": "科技", "zh-Hant": "科技" },
     icon: "torch",
   },
   {
-    id: "protocol",
-    aliases: ["multiversion"],
-    label: { en: "Protocol & multi-version", "zh-CN": "协议与多版本", "zh-Hant": "協議與多版本" },
-    icon: "globe",
+    id: "transportation",
+    aliases: ["teleport", "tp", "waystones"],
+    label: { en: "Transportation", "zh-CN": "交通运输", "zh-Hant": "交通運輸" },
+    icon: "minecart",
+  },
+  {
+    id: "utility",
+    aliases: ["tools", "essential", "inventory", "waila", "info-display", "tooltip", "recipe-viewer", "item-list", "visual", "hud", "sidebar", "shader", "replay", "recording", "bugfix", "fix", "protocol", "multiversion"],
+    label: { en: "Utility", "zh-CN": "实用", "zh-Hant": "實用" },
+    icon: "pickaxe",
+  },
+  {
+    id: "worldgen",
+    aliases: ["terrain", "biome"],
+    label: { en: "World generation", "zh-CN": "世界生成", "zh-Hant": "世界生成" },
+    icon: "grass",
   },
 ];
 

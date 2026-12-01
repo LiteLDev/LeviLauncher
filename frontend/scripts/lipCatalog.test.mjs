@@ -87,11 +87,11 @@ test("the launcher lists only what has an installable variant (as Go and LeviLau
 test("facet options", () => {
   const options = lip.facetOptions(entries);
   assert.deepEqual(plain(options.tags.slice(0, 20)), [
-    "library", "utility", "management", "game-mechanics", "adventure", "visual", "economy", "teleport",
-    "anticheat", "optimization", "technology", "protocol", "gmlib", "lse", "pland", "backpack", "building",
-    "camera-editor", "carry", "collection",
+    "adventure", "decoration", "economy", "food", "game-mechanics", "library", "management", "optimization",
+    "storage", "technology", "transportation", "utility", "worldgen", "gmlib", "lse", "pland", "backpack",
+    "building", "camera-editor", "carry",
   ]);
-  assert.ok(!options.tags.includes("bugfix"), "a featured tag no mod has is not offered");
+  assert.ok(!options.tags.includes("magic"), "a featured tag no mod has is not offered");
   assert.deepEqual(plain(options.license), [
     { family: "permissive", ids: ["MIT", "CC0-1.0", "Apache-2.0", "BSD-3-Clause", "Unlicense"] },
     { family: "weak-copyleft", ids: ["LGPL-3.0"] },
@@ -113,8 +113,9 @@ test("facet counts", () => {
   assert.deepEqual(ids(matched.slice(0, 3)), ["github.com/LiteLDev/Arke", "github.com/LiteLDev/LegacyScriptEngine", "github.com/IceBlcokMC/PLand"]);
   assert.deepEqual(
     plain(Object.entries(counts.tags).slice(0, 15)),
-    [["library", 8], ["utility", 10], ["management", 2], ["game-mechanics", 6], ["adventure", 2], ["visual", 5], ["economy", 2],
-      ["teleport", 2], ["anticheat", 1], ["optimization", 2], ["technology", 2], ["protocol", 1], ["gmlib", 6], ["lse", 5], ["pland", 2]],
+    // visual and protocol count as utility, anticheat as management, teleport as transportation
+    [["adventure", 1], ["decoration", 1], ["economy", 2], ["food", 1], ["game-mechanics", 6], ["library", 8], ["management", 3],
+      ["optimization", 2], ["storage", 1], ["technology", 2], ["transportation", 2], ["utility", 15], ["worldgen", 2], ["gmlib", 6], ["lse", 5]],
   );
   assert.deepEqual(plain(counts.license), {
     permissive: 38, "weak-copyleft": 20, copyleft: 41, other: 0, none: 12,
@@ -147,7 +148,7 @@ test("search", () => {
   assert.deepEqual(ids(run({}, "领地").matched), ["github.com/IceBlcokMC/PLand"]);
   // Featured labels in every language find their tags' aliases (tp, waystones).
   assert.deepEqual(ids(run({}, "teleport").matched), ["github.com/engsr6982/TeleportSystem", "github.com/MiracleForest/Bedstones"]);
-  assert.deepEqual(ids(run({}, "传送").matched), ["github.com/engsr6982/TeleportSystem", "github.com/MiracleForest/Bedstones"]);
+  assert.deepEqual(ids(run({}, "交通运输").matched), ["github.com/engsr6982/TeleportSystem", "github.com/MiracleForest/Bedstones"]);
   assert.deepEqual(ids(run({}, "lse waila").matched), ["github.com/zimuya4153/LSE_Waila"], "every word is required");
   assert.equal(lip.searchCatalog(entries, "  "), null);
 });
@@ -166,13 +167,13 @@ test("tags", () => {
   assert.equal(lip.tagKey("money"), "economy");
   assert.equal(lip.tagKey("pland:library"), "library");
   assert.equal(lip.tagKey("type:mod"), null);
-  assert.deepEqual(plain(lip.tagFacet(["tp", "-teleport", "money", "mod"])), { inc: ["economy"], exc: ["teleport"] });
+  assert.deepEqual(plain(lip.tagFacet(["tp", "-teleport", "money", "mod"])), { inc: ["economy"], exc: ["transportation"] });
   const featured = lip.featuredTagsOf(["tp", "waystones", "money", "custom"]).map(({ tag, raw }) => [tag.id, [...raw]]);
-  assert.deepEqual(plain(featured), [["economy", ["money"]], ["teleport", ["tp", "waystones"]]]);
+  assert.deepEqual(plain(featured), [["economy", ["money"]], ["transportation", ["tp", "waystones"]]]);
   assert.deepEqual(plain(lip.plainTagsOf(["tp", "custom", "type:mod"])), ["custom"]);
   assert.deepEqual(plain(lip.FEATURED_TAGS.map((f) => f.id)), [
-    "library", "utility", "management", "game-mechanics", "adventure", "visual", "economy", "teleport",
-    "anticheat", "optimization", "bugfix", "technology", "protocol",
+    "adventure", "cursed", "decoration", "economy", "equipment", "food", "game-mechanics", "library", "magic", "management",
+    "minigame", "mobs", "optimization", "social", "storage", "technology", "transportation", "utility", "worldgen",
   ]);
   let facet = lip.includeTag(lip.EMPTY_FACET, "lse");
   assert.deepEqual(plain(facet), { inc: ["lse"], exc: [] });

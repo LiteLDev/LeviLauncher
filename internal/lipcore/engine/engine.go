@@ -52,6 +52,10 @@ type Options struct {
 	// layer for tooth.json dependencies on "X#client" (client workspaces
 	// only; see compat_legacy_variants.go). Off by default: the engine is lip.
 	LegacyRoleVariants bool
+	// BedrockLayout is where the assets of the types "mcpack", "mcaddon" and
+	// "mcworld" go and which worlds activating packs changes; nil is lip's
+	// layout (install.ServerLayout). LeviLauncher sets its client layout.
+	BedrockLayout *install.BedrockLayout
 }
 
 // InstalledPackage is a package of the state file.
@@ -107,7 +111,7 @@ func New(dir string, opts Options, r report.Reporter) *Engine {
 		rep:    rep,
 		client: client,
 		cache:  fetch.DefaultHTTPCache(rep),
-		inst:   &install.Installer{Reporter: rep, RunCommand: opts.RunCommand},
+		inst:   &install.Installer{Reporter: rep, RunCommand: opts.RunCommand, Layout: opts.BedrockLayout},
 		newID:  newGUID,
 	}
 	e.git = &remoteGit{
@@ -1468,6 +1472,19 @@ func (e *Engine) execute(ctx context.Context, ws *workspace, op operation, cs ch
 			}
 			applied++
 			bar.update(applied, "")
+		}
+		// Activating packs, after every package of the operation (lip
+		// protocol/lip-workspace.md, "Bedrock content").
+		var installPlans, uninstallPlans []*install.Plan
+		for _, p := range plans {
+			if installs[p.plan] {
+				installPlans = append(installPlans, p.plan)
+			} else {
+				uninstallPlans = append(uninstallPlans, p.plan)
+			}
+		}
+		if err := e.inst.ActivatePacks(tx, ws.root, installPlans, uninstallPlans); err != nil {
+			return err
 		}
 		packages := make([]pkgmodel.LockedPackage, len(final.Packages))
 		for i, p := range final.Packages {

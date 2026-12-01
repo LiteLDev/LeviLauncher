@@ -141,7 +141,23 @@ const (
 	// AssetMcmod is a ZIP archive downloaded from its URLs, with a LeviLamina
 	// manifest.json at its root, written whole into mods/<its name>/.
 	AssetMcmod AssetType = "mcmod"
+	// AssetMcpack is a ZIP archive downloaded from its URLs holding one
+	// Bedrock pack, written into the pack directories its modules name.
+	AssetMcpack AssetType = "mcpack"
+	// AssetMcaddon is a ZIP archive downloaded from its URLs holding Bedrock
+	// packs, as .mcpack files or as directories.
+	AssetMcaddon AssetType = "mcaddon"
+	// AssetMcworld is a ZIP archive downloaded from its URLs holding a
+	// Bedrock world, written into the worlds directory unless a world of its
+	// name is there.
+	AssetMcworld AssetType = "mcworld"
 )
+
+// IsBedrockContent reports whether the asset is of the type "mcpack",
+// "mcaddon" or "mcworld" (protocol/workspace.md, "Bedrock content").
+func (t AssetType) IsBedrockContent() bool {
+	return t == AssetMcpack || t == AssetMcaddon || t == AssetMcworld
+}
 
 // Asset is an asset of an entry (EntryAsset).
 type Asset struct {

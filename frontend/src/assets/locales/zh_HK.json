@@ -1,4 +1,10 @@
 {
+  "file_open": {
+    "target": "目標實例",
+    "isolated": "內容將匯入此實例的獨立遊戲資料。",
+    "shared": "內容將匯入相容實例共用的遊戲資料。",
+    "target_missing": "所選實例已無法使用。"
+  },
   "app": {
     "administrator": "管理員",
     "administrator_description": "目前以管理員權限執行，登入將直接使用 Windows 身分驗證；如需選擇帳戶，請以一般權限重新啟動。",

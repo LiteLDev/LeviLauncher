@@ -1,4 +1,10 @@
 {
+  "file_open": {
+    "target": "目标实例",
+    "isolated": "内容将导入此实例的独立游戏数据。",
+    "shared": "内容将导入兼容实例共用的游戏数据。",
+    "target_missing": "所选实例已不可用。"
+  },
   "app": {
     "administrator": "管理员",
     "administrator_description": "当前以管理员权限运行，登录将直接使用 Windows 身份验证；如需选择账户，请以普通权限重新启动。",

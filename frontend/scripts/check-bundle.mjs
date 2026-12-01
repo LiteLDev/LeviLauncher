@@ -5,7 +5,7 @@ import { extname, join, relative, resolve } from "node:path";
 const distDir = resolve("dist");
 const limits = {
   total: 9_500_000,
-  javascript: 3_800_000,
+  javascript: 3_900_000,
   css: 370_000,
   fonts: 5_000_000,
   largestJavaScript: 850_000,

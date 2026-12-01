@@ -655,9 +655,16 @@ static HRESULT xbl_sisu(void) {
     const char* tt = jstr(j, "TitleToken/Token");
     setstr(&A.title_token, tt); A.title_exp = tt ? parse_iso(jstr(j, "TitleToken/NotAfter")) : 0;
     apply_claims(jpath(j, "AuthorizationToken/DisplayClaims/xui/0"));
-    xsts_store("http://xboxlive.com", jpath(j, "AuthorizationToken"));
-    xgr_log("XUSER: SISU ok: user token %u bytes, title token %s, xsts %u bytes, xuid=%s gamertag=%s agg=%s",
-            (unsigned)strlen(ut), tt ? "yes" : "no", (unsigned)strlen(az), A.xid, A.gtg, A.agg);
+    // Do not reuse SISU's AuthorizationToken as the http://xboxlive.com token:
+    // it is user-scoped. get_xsts() mints a device+title+user XSTS instead, so
+    // title-scoped services (presence publish) see the token's title claim.
+    const char* tid = jstr(j, "TitleToken/DisplayClaims/xti/tid");
+    // Title-scoped Xbox Live queries (achievements) are filtered by the title
+    // in the token, not by the titleId in the URL. Publish the token title so
+    // the bridge can retarget those queries to the title the account plays.
+    if (tid && *tid) SetEnvironmentVariableA("XGR_XBL_TITLE_ID", tid);
+    xgr_log("XUSER: SISU ok: user token %u bytes, title token %s (tid=%s), xsts %u bytes, xuid=%s gamertag=%s agg=%s",
+            (unsigned)strlen(ut), tt ? "yes" : "no", tid && *tid ? tid : "?", (unsigned)strlen(az), A.xid, A.gtg, A.agg);
     hr = S_OK;
   } else { log_err("SISU authorize", hr, &r); hr = FAILED(hr) ? hr : E_GU_FAILED_TO_GET_TOKEN; }
   jfree(j); resp_free(&r); return hr;
@@ -941,6 +948,43 @@ static HRESULT do_token(Op* o) {
   }
   return FAILED(hr) ? hr : S_OK;
 }
+// The HTTP bridge requests the body and its signature together, just before
+// sending the call. Ordinary token requests always sign the caller's bytes.
+__declspec(dllexport) BOOL WINAPI LeviPreparePresence(const char* method, const char* url, const char* auth,
+                                                    char* body, DWORD body_size, char* signature, DWORD signature_size) {
+  static const char host[] = "https://userpresence.xboxlive.com/";
+  if (!method || strcmp(method, "POST") || !url || _strnicmp(url, host, sizeof host - 1) ||
+      !auth || strncmp(auth, "XBL3.0 x=", sizeof "XBL3.0 x=" - 1) || !body || !signature) return FALSE;
+  const char* path = url_path(url);
+  const char* end = path + strcspn(path, "?#");
+  static const char suffix[] = "/titles/current";
+  if ((size_t)(end - path) < sizeof suffix - 1 || memcmp(end - (sizeof suffix - 1), suffix, sizeof suffix - 1))
+    return FALSE;
+
+  char setting[24];
+  const char* title = envs("XGR_PRESENCE_TITLE", setting, sizeof setting, "");
+  unsigned long long id = 1739947436;
+  if (*title && strspn(title, "0123456789") == strlen(title)) {
+    unsigned long long parsed = strtoull(title, NULL, 10);
+    if (parsed && parsed <= UINT32_MAX) id = parsed;
+  }
+  int length = snprintf(body, body_size, "{\"id\":%llu,\"placement\":\"full\",\"state\":\"active\"}", id);
+  if (length < 0 || (DWORD)length >= body_size) return FALSE;
+
+  auth_lock();
+  const Ep* endpoint = nsal_match(url);
+  char* encoded = NULL;
+  if (A.signed_in && endpoint && endpoint->sigpol >= 0 && endpoint->sigpol < g_npols) {
+    encoded = xbl_signature(method, url, auth, body, (size_t)length, g_pols[endpoint->sigpol].maxbody);
+  }
+  auth_unlock();
+  if (!encoded) return FALSE;
+  size_t size = strlen(encoded) + 1;
+  if (size <= signature_size) memcpy(signature, encoded, size);
+  free(encoded);
+  return size <= signature_size;
+}
+
 static DWORD WINAPI op_thread(LPVOID p) {
   Op* o = (Op*)p; HRESULT hr; size_t need = 0;
   if (o->kind == K_ADD) { hr = do_add(o); if (SUCCEEDED(hr)) need = sizeof(void*); }

@@ -16,6 +16,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/httpx"
 	"github.com/liteldev/LeviLauncher/internal/lipcore/engine"
 	"github.com/liteldev/LeviLauncher/internal/lipcore/httpclient"
+	"github.com/liteldev/LeviLauncher/internal/lipcore/install"
 	"github.com/liteldev/LeviLauncher/internal/lipcore/ref"
 	"github.com/liteldev/LeviLauncher/internal/lipcore/report"
 )
@@ -33,12 +34,20 @@ type packageEngine interface {
 
 var _ packageEngine = (*engine.Engine)(nil)
 
+// BedrockLayoutFor is where the Bedrock content of the lip packages of an
+// instance (an absolute workspace directory) goes: the instance's packs
+// and worlds. nil leaves lip's server layout; mcservice sets it.
+var BedrockLayoutFor func(workDir string) *install.BedrockLayout
+
 // newEngine builds the engine for an absolute workspace directory (empty
 // for directory-independent calls such as CacheClean); replaced in tests.
 // It turns on the engine's temporary compatibility layer for tooth.json
 // dependencies on "X#client" (internal/lipcore/engine/compat_legacy_variants.go).
 var newEngine = func(workDir string, r report.Reporter) packageEngine {
 	options := engine.Options{GithubProxy: EffectiveGithubProxy(), HTTPClient: engineHTTPClient, LegacyRoleVariants: true}
+	if BedrockLayoutFor != nil && workDir != "" {
+		options.BedrockLayout = BedrockLayoutFor(workDir)
+	}
 	configureHostEngine(&options)
 	return engine.New(workDir, options, r)
 }

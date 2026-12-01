@@ -398,8 +398,8 @@ func TestParseDependencies(t *testing.T) {
 
 func TestParseAssets(t *testing.T) {
 	for _, c := range []struct{ asset, member, reason string }{
-		{`{"type":"tar","urls":["https://a.example/x.tar"]}`, ".type", `must be "self", "zip" or "mcmod"`},
-		{`{"type":"Zip","urls":["https://a.example/x.zip"]}`, ".type", `must be "self", "zip" or "mcmod"`},
+		{`{"type":"tar","urls":["https://a.example/x.tar"]}`, ".type", `must be "self", "zip", "mcmod", "mcpack", "mcaddon" or "mcworld"`},
+		{`{"type":"Zip","urls":["https://a.example/x.zip"]}`, ".type", `must be "self", "zip", "mcmod", "mcpack", "mcaddon" or "mcworld"`},
 		{`{"urls":["https://a.example/x.zip"]}`, ".type", "is required"},
 		{`{"type":"zip"}`, ".urls", "is required"},
 		{`{"type":"zip","urls":[]}`, ".urls", "must not be empty"},
@@ -409,6 +409,10 @@ func TestParseAssets(t *testing.T) {
 		{`{"type":"mcmod","urls":[]}`, ".urls", "must not be empty"},
 		{`{"type":"mcmod","urls":["https://a.example/x.mcmod"],"place":[]}`, ".place",
 			`is not allowed for an asset of type "mcmod"`},
+		{`{"type":"mcpack"}`, ".urls", "is required"},
+		{`{"type":"mcaddon","urls":[]}`, ".urls", "must not be empty"},
+		{`{"type":"mcworld","urls":["https://a.example/x.mcworld"],"place":[]}`, ".place",
+			`is not allowed for an asset of type "mcworld"`},
 		{`{"type":"self","place":{}}`, ".place", "must be an array, not an object"},
 		{`"self"`, "", "must be an object, not a string"},
 	} {
@@ -646,5 +650,30 @@ func TestIsRuntime(t *testing.T) {
 		if IsRuntime(v) != want {
 			t.Errorf("IsRuntime(%q) != %v", v, want)
 		}
+	}
+}
+
+func TestParseBedrockContentAssetsSeveralTimes(t *testing.T) {
+	e := singleEntry(t, withMembers(`"assets":[`+
+		`{"type":"mcpack","urls":["https://a.example/a.mcpack"]},`+
+		`{"type":"mcpack","urls":["https://a.example/b.mcpack"]},`+
+		`{"type":"mcaddon","urls":["https://a.example/c.mcaddon"]},`+
+		`{"type":"mcworld","urls":["https://a.example/d.mcworld"]},`+
+		`{"type":"mcmod","urls":["https://a.example/e.mcmod"]}]`))
+	want := []pkgmodel.AssetType{pkgmodel.AssetMcpack, pkgmodel.AssetMcpack, pkgmodel.AssetMcaddon,
+		pkgmodel.AssetMcworld, pkgmodel.AssetMcmod}
+	if len(e.Assets) != len(want) {
+		t.Fatalf("assets: %+v", e.Assets)
+	}
+	for i, a := range e.Assets {
+		if a.Type != want[i] || len(a.Place) != 0 {
+			t.Errorf("asset %d: %+v, want type %s without place", i, a, want[i])
+		}
+		if a.Type.IsBedrockContent() != (i < 4) {
+			t.Errorf("asset %d: IsBedrockContent = %v", i, a.Type.IsBedrockContent())
+		}
+	}
+	if e.Assets[3].URLs[0] != "https://a.example/d.mcworld" {
+		t.Errorf("urls: %v", e.Assets[3].URLs)
 	}
 }

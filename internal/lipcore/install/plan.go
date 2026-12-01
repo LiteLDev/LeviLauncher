@@ -22,6 +22,13 @@ type Plan struct {
 	// happened.
 	OwnedFiles []string
 	Steps      []Step
+	// Packs are, for an install, the packs its Bedrock content assets write;
+	// for an uninstall, the packs of the package (lip
+	// protocol/lip-workspace.md, "Bedrock content").
+	Packs []BedrockPack
+	// Worlds are, for an install, the world directories of its "mcworld"
+	// assets (workspace-relative).
+	Worlds []string
 }
 
 // WrittenPaths are the absolute paths the plan writes, which backups must
@@ -91,6 +98,8 @@ type WriteStep struct {
 	Key         string
 	Preserve    []*pathglob.Glob
 	PlannedKeep bool
+	// Unowned is true for the files of a world, which no package owns.
+	Unowned bool
 }
 
 // DeleteFileStep deletes a file, if it still exists then.

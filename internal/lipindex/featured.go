@@ -20,21 +20,32 @@ type FeaturedTag struct {
 	Labels [3]string
 }
 
-// FeaturedTags are the featured tags in the order filters list them.
+// FeaturedTags are the featured tags in the order filters list them:
+// Modrinth's mod categories, with its ids and in its order
+// (https://api.modrinth.com/v2/tag/category, project_type "mod"). The
+// aliases are tags mods already use, the former featured tags (visual,
+// teleport, anticheat, bugfix, protocol) among them, so that older
+// manifests and links still group.
 var FeaturedTags = []FeaturedTag{
-	{"library", []string{"api", "modapi", "nativeapi", "event", "export", "form", "pland:library"}, [3]string{"Library / API", "前置库 / API", "前置庫 / API"}},
-	{"utility", []string{"tools", "essential", "inventory", "waila", "info-display", "tooltip", "recipe-viewer", "item-list"}, [3]string{"Utility", "实用工具", "實用工具"}},
-	{"management", []string{"backup", "ban", "whitelist", "login", "command", "land", "checkbag"}, [3]string{"Server management", "服务器管理", "伺服器管理"}},
-	{"game-mechanics", []string{"gameplay", "vanilla-plus", "achievement"}, [3]string{"Game mechanics", "游戏机制", "遊戲機制"}},
-	{"adventure", []string{"worldgen", "terrain", "biome"}, [3]string{"Content & adventure", "内容与冒险", "內容與冒險"}},
-	{"visual", []string{"hud", "sidebar", "shader", "replay", "recording"}, [3]string{"Visual & HUD", "视觉与界面", "視覺與介面"}},
+	{"adventure", []string{}, [3]string{"Adventure", "冒险", "冒險"}},
+	{"cursed", []string{}, [3]string{"Cursed", "奇奇怪怪", "奇奇怪怪"}},
+	{"decoration", []string{}, [3]string{"Decoration", "装饰", "裝飾"}},
 	{"economy", []string{"money"}, [3]string{"Economy", "经济", "經濟"}},
-	{"teleport", []string{"tp", "waystones"}, [3]string{"Teleport", "传送", "傳送"}},
-	{"anticheat", []string{"antixray"}, [3]string{"Anti-cheat", "反作弊", "反作弊"}},
-	{"optimization", []string{"performance", "cleaner"}, [3]string{"Optimization", "性能优化", "效能優化"}},
-	{"bugfix", []string{"fix"}, [3]string{"Bug fixes", "错误修复", "錯誤修復"}},
-	{"technology", []string{"redstone", "piston", "automation"}, [3]string{"Technical & redstone", "技术与红石", "技術與紅石"}},
-	{"protocol", []string{"multiversion"}, [3]string{"Protocol & multi-version", "协议与多版本", "協議與多版本"}},
+	{"equipment", []string{}, [3]string{"Equipment", "装备", "裝備"}},
+	{"food", []string{}, [3]string{"Food", "食物", "食物"}},
+	{"game-mechanics", []string{"gameplay", "vanilla-plus", "achievement"}, [3]string{"Game mechanics", "游戏机制", "遊戲機制"}},
+	{"library", []string{"api", "modapi", "nativeapi", "event", "export", "form", "pland:library"}, [3]string{"Library", "前置库", "前置庫"}},
+	{"magic", []string{}, [3]string{"Magic", "魔法", "魔法"}},
+	{"management", []string{"backup", "ban", "whitelist", "login", "command", "land", "checkbag", "anticheat", "antixray"}, [3]string{"Management", "管理", "管理"}},
+	{"minigame", []string{}, [3]string{"Minigame", "小游戏", "小遊戲"}},
+	{"mobs", []string{}, [3]string{"Mobs", "生物", "生物"}},
+	{"optimization", []string{"performance", "cleaner"}, [3]string{"Optimization", "优化", "優化"}},
+	{"social", []string{"chat"}, [3]string{"Social", "社交", "社交"}},
+	{"storage", []string{}, [3]string{"Storage", "存储", "儲存"}},
+	{"technology", []string{"redstone", "piston", "automation"}, [3]string{"Technology", "科技", "科技"}},
+	{"transportation", []string{"teleport", "tp", "waystones"}, [3]string{"Transportation", "交通运输", "交通運輸"}},
+	{"utility", []string{"tools", "essential", "inventory", "waila", "info-display", "tooltip", "recipe-viewer", "item-list", "visual", "hud", "sidebar", "shader", "replay", "recording", "bugfix", "fix", "protocol", "multiversion"}, [3]string{"Utility", "实用", "實用"}},
+	{"worldgen", []string{"terrain", "biome"}, [3]string{"World generation", "世界生成", "世界生成"}},
 }
 
 // featuredGroup maps a featured id or alias to its featured tag.

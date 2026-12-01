@@ -25,13 +25,13 @@ func TestSharedCatalogOptions(t *testing.T) {
 	}
 	o := Options(pkgs)
 	if got := o.Tags[:20]; !reflect.DeepEqual(got, []string{
-		"library", "utility", "management", "game-mechanics", "adventure", "visual", "economy", "teleport",
-		"anticheat", "optimization", "technology", "protocol", "gmlib", "lse", "pland", "backpack", "building",
-		"camera-editor", "carry", "collection",
+		"adventure", "decoration", "economy", "food", "game-mechanics", "library", "management", "optimization",
+		"storage", "technology", "transportation", "utility", "worldgen", "gmlib", "lse", "pland", "backpack",
+		"building", "camera-editor", "carry",
 	}) {
 		t.Fatalf("tags = %q", got)
 	}
-	if contains(o.Tags, "bugfix") {
+	if contains(o.Tags, "magic") {
 		t.Fatal("a featured tag no mod has is not offered")
 	}
 	if !reflect.DeepEqual(o.License, []LicenseOption{
@@ -63,8 +63,10 @@ func TestSharedCatalogCounts(t *testing.T) {
 		"github.com/LiteLDev/LegacyScriptEngine", "github.com/IceBlcokMC/PLand"}) {
 		t.Fatalf("relevance without a search = %q, want the index order", got)
 	}
-	want := map[string]int{"library": 8, "utility": 10, "management": 2, "game-mechanics": 6, "adventure": 2, "visual": 5,
-		"economy": 2, "teleport": 2, "anticheat": 1, "optimization": 2, "technology": 2, "protocol": 1, "gmlib": 6, "lse": 5, "pland": 2}
+	// visual and protocol count as utility, anticheat as management, teleport as transportation
+	want := map[string]int{"adventure": 1, "decoration": 1, "economy": 2, "food": 1, "game-mechanics": 6, "library": 8,
+		"management": 3, "optimization": 2, "storage": 1, "technology": 2, "transportation": 2, "utility": 15, "worldgen": 2,
+		"visual": 0, "teleport": 0, "anticheat": 0, "protocol": 0, "gmlib": 6, "lse": 5, "pland": 2}
 	for k, n := range want {
 		if r.Counts.Tags[k] != n {
 			t.Errorf("tags[%s] = %d, want %d", k, r.Counts.Tags[k], n)
@@ -136,8 +138,8 @@ func TestSharedCatalogSearch(t *testing.T) {
 	if got := run("teleport"); !reflect.DeepEqual(got, teleport) {
 		t.Fatalf("teleport = %q", got)
 	}
-	if got := run("传送"); !reflect.DeepEqual(got, teleport) {
-		t.Fatalf("传送 = %q (featured labels in every language)", got)
+	if got := run("交通运输"); !reflect.DeepEqual(got, teleport) {
+		t.Fatalf("交通运输 = %q (featured labels in every language)", got)
 	}
 	if got := run("lse waila"); !reflect.DeepEqual(got, []string{"github.com/zimuya4153/LSE_Waila"}) {
 		t.Fatalf("every word is required: %q", got)
@@ -171,11 +173,11 @@ func TestTagsAndLicenses(t *testing.T) {
 	if TagKey("money") != "economy" || TagKey("pland:library") != "library" || TagKey("type:mod") != "" {
 		t.Fatal("TagKey")
 	}
-	if got := TagFacet([]string{"tp", "-teleport", "money", "mod"}); !reflect.DeepEqual(got, Facet{Inc: []string{"economy"}, Exc: []string{"teleport"}}) {
+	if got := TagFacet([]string{"tp", "-teleport", "money", "mod"}); !reflect.DeepEqual(got, Facet{Inc: []string{"economy"}, Exc: []string{"transportation"}}) {
 		t.Fatalf("TagFacet = %+v", got)
 	}
 	f := FeaturedTagsOf([]string{"tp", "waystones", "money", "custom"})
-	if len(f) != 2 || f[0].Tag.ID != "economy" || f[1].Tag.ID != "teleport" || !reflect.DeepEqual(f[1].Raw, []string{"tp", "waystones"}) {
+	if len(f) != 2 || f[0].Tag.ID != "economy" || f[1].Tag.ID != "transportation" || !reflect.DeepEqual(f[1].Raw, []string{"tp", "waystones"}) {
 		t.Fatalf("featured = %+v", f)
 	}
 	if got := PlainTagsOf([]string{"tp", "custom", "type:mod"}); !reflect.DeepEqual(got, []string{"custom"}) {

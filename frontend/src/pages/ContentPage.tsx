@@ -48,6 +48,9 @@ export default function ContentPage() {
   const isDragActive = useFileDrag(scrollRef as React.RefObject<HTMLElement>);
   const cp = useContentPage(t as any);
 
+  const importPlayers = cp.importPlayerOptions?.names ?? cp.players;
+  const importPlayerGamertags = cp.importPlayerOptions?.gamertags ?? cp.playerGamertagMap;
+
   const importContent = async () => {
     try {
       const paths = await Dialogs.OpenFile({
@@ -724,8 +727,8 @@ export default function ContentPage() {
           {/* Viewport-bounded so at 960x600 only this list scrolls, not the
               modal body as well (modal chrome + description ≈ 20rem). */}
           <div className="flex flex-col gap-2 max-h-[min(300px,calc(100dvh-20rem))] overflow-y-auto custom-scrollbar p-1">
-            {cp.players.length ? (
-              cp.players.map((p) => (
+            {importPlayers.length ? (
+              importPlayers.map((p) => (
                 <Button
                   key={p}
                   onPress={() => {
@@ -737,7 +740,7 @@ export default function ContentPage() {
                     "w-full justify-start bg-surface-secondary text-foreground dark:text-zinc-200"
                   }
                 >
-                  {resolvePlayerDisplayName(p, cp.playerGamertagMap)}
+                  {resolvePlayerDisplayName(p, importPlayerGamertags)}
                 </Button>
               ))
             ) : (

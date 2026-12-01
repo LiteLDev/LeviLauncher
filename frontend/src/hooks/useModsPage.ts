@@ -873,13 +873,13 @@ ${t(`errors.explain.${cause}`)}` : message,
     closeDemotedWarning();
   };
 
-  const doImportFromPaths = async (paths: string[]) => {
+  const doImportFromPaths = async (paths: string[], targetInstance?: string) => {
     if (importInProgressRef.current) return;
     importInProgressRef.current = true;
     try {
       const normalizedPaths = normalizeDroppedFiles(paths);
       if (!normalizedPaths.length) return;
-      const name = activeVersionName;
+      const name = targetInstance ?? activeVersionName;
       if (!name) {
         setErrorMsg(t("launcherpage.currentVersion_none") as string);
         return;
@@ -1003,13 +1003,13 @@ ${t(`errors.explain.${cause}`)}` : message,
 
   const doImportRef = useRef(doImportFromPaths);
   doImportRef.current = doImportFromPaths;
-  useOpenedContentImport(doImportFromPaths);
+  const hasOpenedImport = useOpenedContentImport(doImportFromPaths);
 
   useEffect(() => {
-    if (!activeVersionName) {
+    if (!activeVersionName && !hasOpenedImport) {
       navigate(ROUTES.instances, { replace: true });
     }
-  }, [activeVersionName, navigate]);
+  }, [activeVersionName, hasOpenedImport, navigate]);
 
   useEffect(() => {
     return Events.On("files-dropped", (event) => {

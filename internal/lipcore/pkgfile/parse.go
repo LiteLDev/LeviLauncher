@@ -372,17 +372,18 @@ func readAsset(element any, path string) (pkgmodel.Asset, error) {
 			return pkgmodel.Asset{}, err
 		}
 		return pkgmodel.Asset{Type: pkgmodel.AssetZip, URLs: urls, Place: emptyIfNil(place)}, nil
-	case "mcmod":
+	case "mcmod", "mcpack", "mcaddon", "mcworld":
 		if obj.Has("place") {
-			return pkgmodel.Asset{}, invalid(path+".place", "is not allowed for an asset of type \"mcmod\"", nil)
+			return pkgmodel.Asset{}, invalid(path+".place", "is not allowed for an asset of type \""+typ+"\"", nil)
 		}
 		urls, err := readRequired(obj, "urls", path, readURLs)
 		if err != nil {
 			return pkgmodel.Asset{}, err
 		}
-		return pkgmodel.Asset{Type: pkgmodel.AssetMcmod, URLs: urls, Place: []pkgmodel.Placement{}}, nil
+		return pkgmodel.Asset{Type: pkgmodel.AssetType(typ), URLs: urls, Place: []pkgmodel.Placement{}}, nil
 	default:
-		return pkgmodel.Asset{}, invalid(path+".type", "must be \"self\", \"zip\" or \"mcmod\"", nil)
+		return pkgmodel.Asset{}, invalid(path+".type",
+			"must be \"self\", \"zip\", \"mcmod\", \"mcpack\", \"mcaddon\" or \"mcworld\"", nil)
 	}
 }
 

@@ -359,6 +359,10 @@ Root: HKA; Subkey: "Software\Classes\.mcmod\OpenWithProgids"; ValueType: string;
 Root: HKA; Subkey: "Software\Classes\LeviLauncher.mcmod"; ValueType: string; ValueName: ""; ValueData: "Levi Mod Package"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\LeviLauncher.mcmod\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""
 
+; The shell names Open With entries from the executable's FileDescription when
+; no FriendlyAppName is registered; that description is "A Minecraft Launcher".
+Root: HKA; Subkey: "Software\Classes\Applications\{#AppExeName}"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "{#AppName}"; Flags: uninsdeletevalue
+
 Root: HKA; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "LeviLauncher"; ValueData: "Software\LeviLauncher\Capabilities"; Flags: uninsdeletevalue
 Root: HKA; Subkey: "Software\LeviLauncher\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "{#AppName}"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\LeviLauncher\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Minecraft Bedrock launcher";

@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- On macOS, the Wine shim dispatches internal Xbox SDK HTTP callbacks so the in-game social views can load. A compatible LeviWineBridge updates the online presence payload and its signature together.
+- On macOS, the profile overview now loads instead of spinning. Achievement queries are title-scoped by the account's token, so the game's Windows title ID returns nothing for an Android-title token; the shim publishes the token's title and LeviWineBridge retargets those queries, which also restores the achievements list and gamerscore
+
 ## [1.2.0-beta.2] - 2026-11-27
 
 ### Added

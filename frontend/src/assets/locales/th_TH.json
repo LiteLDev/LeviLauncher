@@ -1,4 +1,10 @@
 {
+  "file_open": {
+    "target": "ชุดติดตั้งเกมปลายทาง",
+    "isolated": "เนื้อหาจะถูกนำเข้าสู่ข้อมูลเกมแบบแยกของชุดติดตั้งเกมนี้",
+    "shared": "เนื้อหาจะถูกนำเข้าสู่ข้อมูลเกมที่ใช้ร่วมกันระหว่างชุดติดตั้งเกมที่เข้ากันได้",
+    "target_missing": "ชุดติดตั้งเกมที่เลือกไม่พร้อมใช้งานแล้ว"
+  },
   "app": {
     "administrator": "ผู้ดูแลระบบ",
     "administrator_description": "กำลังทำงานในฐานะผู้ดูแลระบบ การลงชื่อเข้าใช้จะใช้การยืนยันตัวตนของ Windows โดยตรง หากต้องการเลือกบัญชี ให้เปิดโปรแกรมใหม่โดยไม่ใช้สิทธิ์ผู้ดูแลระบบ",
@@ -84,9 +90,16 @@
     "loader_migration": {
       "title": "กำลังอัปเดตตัวโหลด",
       "body": "กำลังอัปเดตชุดติดตั้งเกมที่ติดตั้งไว้ให้ทำงานกับตัวโหลด LeviLauncher รุ่นใหม่ ขั้นตอนนี้ทำเพียงครั้งเดียว โปรดรอสักครู่…",
-      "preparing": "กำลังเตรียมอัปเดต…"
+      "preparing": "กำลังเตรียมอัปเดต…",
+      "failed": "การย้ายชุดติดตั้งเกมของคุณไปยังการตั้งค่าตัวโหลดม็อดใหม่แบบครั้งเดียวไม่สำเร็จ ชุดติดตั้งเกมของคุณไม่ถูกเปลี่ยนแปลง"
     },
     "mclaunch": {
+      "preparing": {
+        "title": "กำลังเตรียม Minecraft",
+        "vcruntime": "กำลังติดตั้ง Visual C++ Runtime…",
+        "gameinput": "กำลังติดตั้ง GameInput…",
+        "runtime": "กำลังเตรียมองค์ประกอบความเข้ากันได้ของ Wine…"
+      },
       "loading": {
         "title": "กำลังเปิด Minecraft",
         "body": "กำลังรอหน้าต่างเกมปรากฏ โปรดรอสักครู่…"
@@ -172,6 +185,8 @@
   "updating": {
     "title": "กำลังอัปเดต LeviLauncher",
     "body": "กำลังขอสิทธิ์ผู้ดูแลระบบและดำเนินการอัปเดต อย่าปิดหน้าต่างนี้ระหว่างอัปเดต",
+    "body_mac": "กำลังดาวน์โหลดไฟล์ดิสก์อิมเมจตัวติดตั้ง macOS เมื่อเปิดแล้ว ให้ออกจากตัวเปิดเกมแล้วลาก LeviLauncher ไปยังโฟลเดอร์ Applications",
+    "mac_installer_opened": "เปิดไฟล์ดิสก์อิมเมจตัวติดตั้งใน Finder แล้ว ออกจาก LeviLauncher และลากแอปใหม่ไปยังโฟลเดอร์ Applications เพื่ออัปเดตให้เสร็จสิ้น",
     "failed_title": "อัปเดตไม่สำเร็จ",
     "phase": {
       "download": "ดาวน์โหลดแพ็กเกจอัปเดต",
@@ -297,7 +312,18 @@
         "hint": "ตามค่าเริ่มต้น LeviLauncher จะใช้ไฟล์ที่มีอยู่ในโฟลเดอร์ตัวติดตั้ง"
       },
       "levilamina_unsupported": "LeviLamina ไม่รองรับเกมเวอร์ชันนี้",
-      "title": "ติดตั้ง"
+      "title": "ติดตั้ง",
+      "wine_bridge_label": "ติดตั้ง LeviWineBridge",
+      "wine_bridge_recommended": "แนะนำ",
+      "wine_bridge_desc": "ปรับปรุง Minecraft บน macOS: ลงชื่อเข้าใช้ Xbox ในตัวเปิดเกม การแก้ไขการรับข้อมูลและปุ่มลัด Cmd ของ Wine คอนโซลเทอร์มินัลแบบเนทีฟ และแบบอักษรสำรองสำหรับ CJK",
+      "wine_bridge_checking": "กำลังตรวจสอบความเข้ากันได้ของ LeviWineBridge…",
+      "wine_bridge_incompatible": "ยังไม่มีรุ่น LeviWineBridge ที่ตรงกับเวอร์ชัน LeviLamina ที่เลือก",
+      "wine_bridge_unavailable": "ไม่สามารถตรวจสอบความพร้อมใช้งานของ LeviWineBridge ได้ คุณสามารถลองใหม่หรือติดตั้งภายหลังจากแคตตาล็อกม็อด",
+      "wine_bridge_installing": "กำลังติดตั้ง LeviWineBridge…",
+      "wine_bridge_failed_toast": "ติดตั้งเกมและ LeviLamina แล้ว แต่ติดตั้ง LeviWineBridge ไม่สำเร็จ",
+      "wine_bridge_failed_title": "LeviWineBridge ไม่ได้ถูกติดตั้ง",
+      "wine_bridge_failed_body": "Minecraft และ LeviLamina พร้อมเล่นแล้ว คุณสามารถติดตั้ง LeviWineBridge ภายหลังจากแคตตาล็อกม็อด",
+      "wine_bridge_open_catalog": "ติดตั้ง LeviWineBridge"
     },
     "customappx": {
       "modal": {
@@ -326,11 +352,244 @@
     }
   },
   "settings": {
+    "wine": {
+      "runtime": "รันไทม์ Wine",
+      "configuration": "กราฟิกและการแสดงผล",
+      "advanced": "ขั้นสูงและการบำรุงรักษา",
+      "advanced_desc": "ความเข้ากันได้ การจัดลำดับ CPU แคชเชเดอร์ และตำแหน่งแบบกำหนดเอง",
+      "manual_paths": "ตำแหน่งแบบกำหนดเอง",
+      "backend_options": "ขีดจำกัดอัตราเฟรมและ MetalFX ใช้ได้กับ Mullion, D3DMetal และ VKD3D-Proton",
+      "metalsharp_options": "ขีดจำกัดอัตราเฟรม MetalFX และ Metal HUD ต้องใช้ MetalSharp Wine",
+      "download_source": "แหล่งดาวน์โหลด",
+      "proxy_preset": "พรีเซ็ตพร็อกซี",
+      "in_use": "กำลังใช้งาน",
+      "unsupported": "ไม่รองรับ",
+      "managed": {
+        "run_in_background": "ทำงานเบื้องหลัง",
+        "show_progress": "ดูความคืบหน้าการติดตั้ง",
+        "show_result": "ดูผลการติดตั้ง",
+        "continue_install": "ติดตั้งต่อ",
+        "not_configured": "ยังไม่ได้กำหนดค่า Wine",
+        "install": "ติดตั้ง MetalSharp Wine",
+        "retry": "ลองตั้งค่า Wine อีกครั้ง",
+        "failed": "การตั้งค่า Wine ล้มเหลว",
+        "ready": "Wine พร้อมใช้งานและถูกเลือกแล้ว",
+        "progress": "กำลังเตรียม Wine",
+        "required": "ตั้งค่า Wine ก่อนติดตั้ง Minecraft",
+        "open_settings": "เปิดการตั้งค่า Wine",
+        "mirror_desc": "ใช้มิเรอร์ GitHub สำหรับดาวน์โหลด Wine หากล้มเหลว LeviLauncher จะลองเชื่อมต่อ GitHub โดยตรง",
+        "rosetta_title": "ติดตั้ง Rosetta",
+        "rosetta_body": "Wine ต้องใช้ Rosetta เพื่อรันเกม Windows บน Apple Silicon การเลือก “ยอมรับและติดตั้ง” หมายความว่าคุณยอมรับสัญญาอนุญาตซอฟต์แวร์ Rosetta ของ Apple LeviLauncher จะดำเนินการต่อโดยอัตโนมัติหลังการติดตั้ง",
+        "rosetta_info": "อ่านข้อมูลการติดตั้ง Rosetta ของ Apple",
+        "rosetta_confirm": "ยอมรับและติดตั้ง",
+        "stage": {
+          "rosetta": "ตรวจสอบ Rosetta",
+          "runtime": "ดาวน์โหลดและตรวจสอบ MetalSharp Wine",
+          "extract": "แตกไฟล์รันไทม์ที่ลงลายเซ็นแล้ว",
+          "initialize": "เริ่มต้นพรีฟิกซ์ Wine",
+          "select": "ตรวจสอบและเลือก Wine"
+        },
+        "status": {
+          "working": "กำลังดำเนินการ",
+          "installing": "กำลังติดตั้ง Rosetta โปรดยืนยันใน macOS หากมีคำขอ",
+          "downloading": "กำลังดาวน์โหลด",
+          "verifying": "กำลังตรวจสอบ SHA-256",
+          "fallback": "มิเรอร์ล้มเหลว กำลังลองเชื่อมต่อ GitHub โดยตรง",
+          "done": "เสร็จสมบูรณ์",
+          "dependencies": "กำลังติดตั้งส่วนพึ่งพาของ Minecraft",
+          "skipped": "ข้ามแล้ว"
+        },
+        "upgrade": "อัปเกรดเป็น MetalSharp Wine",
+        "legacy": "Sikarugir ถูกเลือกอยู่ การอัปเกรดจะสร้างพรีฟิกซ์ MetalSharp Wine แยกต่างหากและเก็บรันไทม์เดิมไว้ให้ใช้งานได้",
+        "cleanup_legacy": "นำรันไทม์เดิมออก",
+        "cleanup_legacy_desc": "ยังมีรันไทม์ Sikarugir ที่ไม่ได้ใช้งานอยู่บนดิสก์ ({{size}}) คุณสามารถนำออกเพื่อเพิ่มพื้นที่ว่างโดยไม่กระทบโลกหรือม็อดของคุณ",
+        "cleanup_legacy_done": "นำรันไทม์ Sikarugir เดิมออกแล้ว",
+        "update_to": "อัปเดตเป็น {{version}}",
+        "version_label": "รุ่นที่พร้อมใช้งาน",
+        "version_latest": "ล่าสุด",
+        "version_installed": "ติดตั้งแล้ว",
+        "version_desc": "สลับหรือติดตั้งรุ่น MetalSharp Wine ที่ระบุใหม่ พรีฟิกซ์ Wine โลก และสถานะการลงชื่อเข้าใช้ของคุณจะถูกเก็บไว้",
+        "update_available_desc": "มีเวอร์ชัน {{latest}} พร้อมใช้งาน (ติดตั้งอยู่: {{current}}) การอัปเดตจะรีเฟรชรันไทม์โดยเก็บพรีฟิกซ์และสถานะการลงชื่อเข้าใช้ของคุณไว้",
+        "refresh_versions": "รีเฟรช",
+        "switch_version": "สลับเวอร์ชัน",
+        "install_version": "ติดตั้งเวอร์ชัน",
+        "installed_versions": "เวอร์ชันที่ติดตั้ง",
+        "installed_total": "{{count}} เวอร์ชัน · {{size}}",
+        "delete_version": "ลบ",
+        "delete_confirm_title": "ลบเวอร์ชัน MetalSharp Wine หรือไม่?",
+        "delete_confirm_body": "การดำเนินการนี้จะนำ MetalSharp Wine {{version}} ({{size}}) ออกและเพิ่มพื้นที่ว่างบนดิสก์ พรีฟิกซ์ Wine ที่ใช้ร่วมกัน โลก และสถานะการลงชื่อเข้าใช้ของคุณจะไม่ได้รับผลกระทบ",
+        "version_switched": "สลับเป็น MetalSharp Wine {{version}} แล้ว",
+        "version_removed": "ลบ MetalSharp Wine {{version}} แล้ว",
+        "version_manager": "การจัดการเวอร์ชัน",
+        "summary_update": "มีอัปเดต {{latest}} พร้อมใช้งาน",
+        "summary_cleanup": "สามารถนำเวอร์ชันเก่าออกได้",
+        "summary_up_to_date": "เป็นเวอร์ชันล่าสุดแล้ว"
+      },
+      "errors": {
+        "ERR_WINE_DOWNLOAD_STALLED": "การดาวน์โหลดไม่มีความคืบหน้า ลองใหม่เพื่อดาวน์โหลดต่อ",
+        "ERR_WINE_INVALID_GITHUB_PROXY": "ป้อน URL พร็อกซี HTTP หรือ HTTPS ที่ถูกต้อง",
+        "ERR_WINE_ROSETTA_INSTALL": "ไม่สามารถติดตั้ง Rosetta ได้ ตรวจสอบเครือข่ายหรือสิทธิ์ของ macOS แล้วลองอีกครั้ง",
+        "ERR_WINE_INSTALL_BUSY": "การตั้งค่า Wine กำลังดำเนินการอยู่แล้ว",
+        "ERR_WINE_ASSET_CHECKSUM": "ไฟล์ที่ดาวน์โหลดไม่ผ่านการตรวจสอบความถูกต้อง ลองดาวน์โหลดใหม่",
+        "ERR_WINE_CONTAINER_INIT": "Wine เริ่มต้นไม่เสร็จสมบูรณ์ ลองตั้งค่าใหม่",
+        "ERR_WINE_UNSUPPORTED_ARCH": "MetalSharp Wine ต้องใช้ Apple Silicon",
+        "ERR_WINE_UNSUPPORTED_OS": "MetalSharp Wine ต้องใช้ macOS 15 หรือใหม่กว่า",
+        "ERR_WINE_GRAPHICS_BACKEND_UNAVAILABLE": "แบ็กเอนด์กราฟิกที่เลือกไม่พร้อมใช้งาน",
+        "ERR_WINE_RUNTIME_SIGNATURE": "ไม่สามารถตรวจสอบลายเซ็นของ MetalSharp Wine ได้",
+        "ERR_WINE_ACCOUNT_MIGRATION": "ไม่สามารถคัดลอกแคชบัญชี Wine ก่อนหน้าได้",
+        "ERR_WINE_LEGACY_SETTINGS": "Levi ไม่สามารถอ่านการกำหนดค่า Wine ที่ใช้งานอยู่ได้ จึงเก็บรันไทม์เดิมไว้",
+        "ERR_WINE_LEGACY_IN_USE": "สลับออกจากรันไทม์ Sikarugir เดิมก่อนนำออก",
+        "ERR_WINE_RELEASE_NOT_FOUND": "ไม่พบรุ่น MetalSharp Wine ที่เลือก",
+        "ERR_WINE_VERSION_IN_USE": "สลับไปยังเวอร์ชันอื่นก่อนลบรันไทม์ MetalSharp Wine ที่ใช้งานอยู่",
+        "ERR_WINE_VERSION_INVALID": "ตำแหน่ง MetalSharp Wine ที่เลือกไม่ถูกต้อง"
+      },
+      "setup": {
+        "next": "ถัดไป",
+        "back_to_list": "กลับไปยังรายการ Wine",
+        "title": "ตั้งค่า Wine",
+        "ready": "Wine พร้อมใช้งาน",
+        "change": "เปลี่ยน Wine",
+        "keep_current": "เก็บ Wine ปัจจุบัน",
+        "choose_or_install": "เลือกสภาพแวดล้อม Wine หรือติดตั้ง Wine เพื่อรัน Minecraft",
+        "rescan": "สแกนอีกครั้ง",
+        "manual": "เลือกตำแหน่ง…",
+        "needs_prefix": "ยังไม่ได้เริ่มต้นพรีฟิกซ์",
+        "use": "ใช้ Wine นี้",
+        "install_help": "ติดตั้ง MetalSharp Wine ในการตั้งค่า Wine",
+        "install_next": "เลือกรันไทม์ใหม่หลังการติดตั้งเสร็จสิ้น",
+        "terminal_started": "เลือกรันไทม์ใหม่หลังการติดตั้งเสร็จสิ้น",
+        "skip": "ตั้งค่าภายหลัง",
+        "save_next": "บันทึกและดำเนินการต่อ"
+      },
+      "scan": "สแกน Mac / PC เครื่องนี้",
+      "install": "ติดตั้ง Wine…",
+      "found": "พบการติดตั้ง Wine {{count}} รายการ",
+      "empty": "ไม่พบการติดตั้ง Wine",
+      "use": "เลือก",
+      "install_terminal": "ติดตั้งใน Terminal",
+      "install_instructions": "คำแนะนำการติดตั้งอย่างเป็นทางการ",
+      "install_help": "ติดตั้ง MetalSharp Wine ในการตั้งค่า Wine",
+      "install_manual": "เปิดคำแนะนำการติดตั้งอย่างเป็นทางการ",
+      "installer_started": "เปิดตัวติดตั้งใน Terminal แล้ว",
+      "title": "Wine",
+      "app": "บันเดิลแอป Wine (ไม่บังคับ)",
+      "executable": "ไฟล์เรียกใช้ Wine",
+      "prefix": "พรีฟิกซ์ Wine",
+      "choose": "เลือก…",
+      "choose_path": "เลือก {{field}}",
+      "graphics": "แบ็กเอนด์กราฟิก",
+      "graphics_auto": "ค่าเริ่มต้นของรันไทม์",
+      "graphics_auto_mullion": "อัตโนมัติ (Mullion)",
+      "graphics_auto_metalsharp": "อัตโนมัติ (D3DMetal)",
+      "graphics_d3dmetal": "D3DMetal",
+      "graphics_wined3d": "WineD3D (OpenGL)",
+      "sync": "การซิงค์",
+      "sync_auto": "ค่าเริ่มต้นของรันไทม์",
+      "sync_msync": "MSync",
+      "sync_esync": "ESync",
+      "sync_none": "ปิดใช้งาน",
+      "left_command_is_ctrl": "แมป Left Command เป็น Ctrl",
+      "left_command_is_ctrl_desc": "แมป Left Command เป็น Ctrl ในเกม (เปิดใช้ Cmd+C/V การวิ่ง และการทิ้งของทั้งกองด้วย Cmd+Q โดยไม่ออกจากเกม แมป Left Option เป็น Alt)",
+      "save": "บันทึก",
+      "check": "ตรวจสอบเวอร์ชัน",
+      "reload": "โหลดใหม่",
+      "working": "กำลังตรวจสอบการตั้งค่า Wine",
+      "saved": "บันทึกแล้ว",
+      "checked": "{{version}}",
+      "graphics_mullion": "Mullion (Metal)",
+      "graphics_vkd3d": "VKD3D-Proton (Vulkan)",
+      "d3dmetal_version": "เวอร์ชัน D3DMetal",
+      "d3dmetal_version_auto": "อัตโนมัติ (แนะนำ)",
+      "d3dmetal_version_gptk4": "GPTK 4 (เบต้า)",
+      "d3dmetal_version_gptk3": "GPTK 3 (เสถียร)",
+      "group_rendering": "การเรนเดอร์และอัตราเฟรม",
+      "group_scheduling": "การจัดลำดับ CPU และความเข้ากันได้",
+      "group_maintenance": "การวินิจฉัยและการบำรุงรักษา",
+      "metal3_mode": "โหมดความเข้ากันได้ Metal 3",
+      "metal3_mode_desc": "ใช้เส้นทาง Metal 3 ที่เสถียรกว่าเป็นหลักบน macOS 27+ ปิดเฉพาะเมื่อต้องการทดสอบ Metal 4",
+      "retina_mode": "ความละเอียด Retina",
+      "retina_mode_desc": "เรนเดอร์ที่ความละเอียดทางกายภาพ 2× เมื่อเปิดใช้งานจะจับคู่อัตโนมัติกับการอัปสเกลและการจำกัดพิกเซลของหน้าจอ",
+      "retina_d3dmetal_warn": "Retina เรนเดอร์ 4× พิกเซล จับคู่กับ MetalFX Performance (2.0×) (ต้องใช้ LeviWineBridge ภายใต้ D3DMetal) หรือปิด Retina เพื่อให้จังหวะเฟรมเสถียร",
+      "retina_quality_warn": "Retina 2× กับ Quality (1.33×) ยังเรนเดอร์ประมาณ 2.3×–2.4× พิกเซล ซึ่งอาจทำให้ GPU โหลดหนักเกินและเกิดการกระตุกของเวลาเฟรมจาก VSync",
+      "retina_off_warn": "Retina 2× ที่ไม่ใช้ MetalFX จะเรนเดอร์ 4× พิกเซลและอาจทำให้เฟรมดรอปอย่างรุนแรง",
+      "retina_no_upscale_warn": "Retina 2× เรนเดอร์ 4× พิกเซลโดยไม่มีการอัปสเกล MetalFX และอาจลดความเสถียรของอัตราเฟรม",
+      "retina_performance_tip": "การจับคู่ Retina ที่แนะนำ: การเรนเดอร์ภายในยังใกล้เคียง 1× พิกเซลเชิงตรรกะ ขณะที่ MetalFX อัปสเกลได้อย่างคมชัดเป็นเอาต์พุต Retina 2×",
+      "retina_balanced_tip": "Retina 2× กับ Balanced (1.5×) เรนเดอร์ประมาณ 1.8× พิกเซล สลับเป็น Performance (2.0×) หรือปิด Retina หากเวลาเฟรมผันผวนเมื่อเปิดเชเดอร์",
+      "standard_performance_tip": "ที่ความละเอียดมาตรฐาน 1× Performance (2.0×) เรนเดอร์ที่หนึ่งในสี่ของจำนวนพิกเซลและอาจดูไม่คม แนะนำให้ใช้ Off หรือ Quality (1.33×) เว้นแต่เปิด Retina",
+      "d3dmetal4_metalfx_unavailable": "สลับเป็นโหมดความเข้ากันได้ Metal 3 เพื่อใช้การปรับสเกล MetalFX ของตัวเปิดเกมกับ D3DMetal",
+      "d3dmetal_metalfx_tip": "D3DMetal ใช้ตัวปรับสเกลเชิงพื้นที่ MetalFX แบบเนทีฟ ติดตั้ง LeviWineBridge เพื่อใช้ค่าอัตราส่วนกำหนดเอง บนจอ Retina ที่เปิด Retina อยู่ 2.0× ใช้งานได้โดยไม่ต้องใช้บริดจ์",
+      "action_use_performance": "ใช้ Performance (2.0×)",
+      "action_disable_retina": "ปิด Retina",
+      "action_enable_metal3": "เปิดโหมด Metal 3",
+      "metal_fx": "การอัปสเกล MetalFX Spatial",
+      "metal_fx_desc": "ใช้การอัปสเกล MetalFX Spatial กับ Mullion, D3DMetal หรือ VKD3D-Proton",
+      "metal_fx_off": "ปิด",
+      "metal_fx_quality": "Quality (1.33×)",
+      "metal_fx_balanced": "Balanced (1.5×)",
+      "metal_fx_performance": "Performance (2.0×)",
+      "metal_fx_ultra_performance": "Ultra Performance (2.5×)",
+      "metal_fx_extreme": "Extreme (3.0×)",
+      "metal_fx_max": "สูงสุด (4.0×)",
+      "metal_fx_sharpness": "การเพิ่มความคมชัด MetalFX",
+      "metal_fx_panel_limit": "จำกัดเอาต์พุต MetalFX ให้เท่าพิกเซลของจอแสดงผล",
+      "metal_fx_panel_limit_desc": "เมื่อ macOS ใช้บัฟเฟอร์ Retina ที่ใหญ่กว่า ให้ปรับสเกลเอาต์พุตเป็นขนาดพิกเซลทางกายภาพของหน้าต่างเมื่อทำได้ มีผลในการเปิดเกมครั้งถัดไป",
+      "metal_fx_sharpness_auto": "อัตโนมัติ (ตรงกับอัตราสเกล)",
+      "metal_fx_sharpness_0": "ปิด (0%)",
+      "metal_fx_sharpness_10": "เบา (10%)",
+      "metal_fx_sharpness_15": "ปานกลาง (15%)",
+      "metal_fx_sharpness_25": "แรง (25%)",
+      "metal_fx_sharpness_35": "แรงมาก (35%)",
+      "metal_hud": "HUD ประสิทธิภาพ Metal",
+      "metal_hud_desc": "แสดงโอเวอร์เลย์ประสิทธิภาพ Metal ในเกมที่รองรับ",
+      "max_fps": "ขีดจำกัดอัตราเฟรม",
+      "default_fps": "ค่าเริ่มต้นของเกม",
+      "unlimited_fps": "ไม่จำกัด",
+      "vsync": "การซิงค์แนวตั้ง (VSync)",
+      "vsync_auto": "ค่าเริ่มต้นของเกม",
+      "vsync_on": "บังคับเปิด",
+      "vsync_off": "บังคับปิด",
+      "frame_pacing_tip": "บังคับใช้ที่ชั้นการนำเสนอ Metal (CAMetalLayer) โดยตรง ข้ามการรีเซ็ตตัวเลื่อน 60 FPS ของ Minecraft",
+      "vsync_off_tip": "บังคับปิด VSync ของ Metal แบบเนทีฟ ควรจับคู่กับขีดจำกัดอัตราเฟรม (เช่น 60 หรือ 120 FPS) เพื่อให้ช่วงเวลาเฟรมสม่ำเสมอและหลีกเลี่ยงการใช้ GPU โดยเปล่าประโยชน์",
+      "thread_qos": "การจัดลำดับเธรด CPU",
+      "thread_qos_desc": "ควบคุมลำดับความสำคัญ QoS ของ macOS สำหรับเธรด Wine โหมดสมดุลเหมาะกับ Mac ส่วนใหญ่ ค่าเริ่มต้นของระบบช่วยลดความร้อนบน MacBook Air ที่ไม่มีพัดลม",
+      "thread_qos_balanced": "สมดุล (แนะนำ)",
+      "thread_qos_aggressive": "เชิงรุก (ระบายความร้อนแบบแอคทีฟ)",
+      "thread_qos_default": "ค่าเริ่มต้นของระบบ (ความร้อนต่ำลง)",
+      "rosetta_avx": "การเร่งความเร็ว Rosetta AVX/AVX2",
+      "rosetta_avx_desc": "ประกาศคำสั่ง AVX/AVX2 ที่แปลแล้วให้ Minecraft ภายใต้ Rosetta 2 ปิดหากเวอร์ชันหรือม็อดเฉพาะเกิดแครช",
+      "compat_debug_log": "บันทึกการดีบักเพื่อความเข้ากันได้",
+      "compat_debug_log_desc": "เขียนร่องรอยการเรียก xgameruntime และ WinRT โดยละเอียดไปยัง C:\\xgr.log และ C:\\mcwinrt.log ควรปิดระหว่างการเล่นปกติ",
+      "shader_cache": "แคชเชเดอร์",
+      "shader_cache_size": "ใช้พื้นที่ {{size}} บนดิสก์ ล้างหากกราฟิกมีปัญหาหลังอัปเดต",
+      "shader_cache_empty": "แคชเชเดอร์ว่างเปล่าในขณะนี้",
+      "shader_cache_clear": "ล้างแคช",
+      "shader_cache_cleared": "ล้างแคชเชเดอร์ Wine แล้ว",
+      "kill_wine": "โปรเซส Wine เบื้องหลัง",
+      "kill_wine_desc": "บังคับหยุดโปรเซส wineserver และ Wine ที่ค้างอยู่สำหรับพรีฟิกซ์ที่ใช้งานอยู่หากเกมหยุดตอบสนอง",
+      "kill_wine_action": "หยุดโปรเซส",
+      "kill_wine_done": "หยุดโปรเซสเบื้องหลังของ Wine แล้ว",
+      "ray_tracing": "เรย์เทรซิง (RTX / DXR)",
+      "ray_tracing_desc": "เปิดใช้ DirectX Raytracing (ต้องใช้แพ็ก RTX PBR ในเกม) และจับคู่อัตโนมัติกับการอัปสเกล MetalFX Temporal",
+      "ray_tracing_gptk4_desc": "เรย์เทรซิงของ GPTK 4 ต้องใช้ม็อด LeviWineBridge เวอร์ชันอัปเดต มิฉะนั้นให้ใช้ Automatic หรือ GPTK 3",
+      "dlss": "การอัปสเกล MetalFX Temporal",
+      "dlss_desc": "อัปสเกลเฟรม RTX ด้วย Apple MetalFX Temporal ปิดเพื่อกลับไปใช้การอัปสเกล Spatial",
+      "dlss_quality": "คุณภาพ MetalFX Temporal",
+      "dlss_quality_ultra_performance": "Ultra Performance (33%)",
+      "dlss_quality_performance": "Performance (50%)",
+      "dlss_quality_balanced": "Balanced (58%)",
+      "dlss_quality_quality": "Quality (67%)",
+      "dlss_quality_dlaa": "Native AA / DLAA (100%)",
+      "dlss_quality_auto": "ค่าเริ่มต้นของเกม",
+      "dlss_supersedes_metalfx_tip": "การอัปสเกล MetalFX Temporal ทำงานอยู่ การปรับสเกล MetalFX Spatial ถูกหยุดชั่วคราวเพื่อป้องกันการปรับสเกลซ้ำ ยังคงปรับการเพิ่มความคมชัด CAS ได้อย่างอิสระ",
+      "dlss_d3dmetal_bridge_tip": "ภายใต้ D3DMetal พรีเซ็ต MetalFX Temporal อื่นที่ไม่ใช่ Quality ต้องใช้ LeviWineBridge (มิฉะนั้น Apple GPTK จะคงอยู่ที่ Quality 67%) การปรับสเกล MetalFX Spatial จะหยุดชั่วคราวขณะทำงาน",
+      "dlss_panel_limit_desc": "จำกัดเอาต์พุต MetalFX Temporal บน Retina (และความละเอียดเรย์เทรซิง RTX ภายใน) ให้เท่าพิกเซลทางกายภาพของหน้าจอ แทนบัฟเฟอร์เสมือน 2× ที่ใหญ่เกินไปของ macOS ต้องใช้ LeviWineBridge และมีผลในการเปิดเกมครั้งถัดไป"
+    },
     "layout": {
       "title_navbar": "ใช้แถบนำทางด้านบน",
       "desc_navbar": "เปิดใช้งานแถบนำทางด้านบนแทนแถบด้านข้างแนวตั้งที่เป็นค่าเริ่มต้น"
     },
     "tabs": {
+      "wine": "Wine",
       "general": "การตั้งค่าพื้นฐาน",
       "personalization": "การปรับแต่งส่วนบุคคล",
       "components": "การจัดการแพ็กเกจ",
@@ -541,6 +800,12 @@
       "on_exit_close": "ปิดตัวเปิดเกม",
       "minimize_to_tray": "ซ่อนไปยังถาดระบบเมื่อกดปิด",
       "minimize_to_tray_desc": "เมื่อคลิกปุ่มปิด จะซ่อนตัวเปิดเกมไปยังถาดระบบแทนการออกจากโปรแกรม ส่วนปุ่มย่อจะยังย่อลงแถบงานตามปกติ"
+    },
+    "troubleshoot": {
+      "title": "การแก้ไขปัญหา",
+      "desc": "ตรวจสอบรันไทม์ การตั้งค่า Windows เครือข่าย พร็อกซี และสิทธิ์การใช้งานบัญชีที่ตัวเปิดเกมต้องใช้ ใช้เวลาสูงสุดประมาณหนึ่งนาทีและไม่เปลี่ยนแปลงสิ่งใด",
+      "mac_desc": "ตรวจสอบ Wine, Rosetta, รันไทม์เกม การเข้าถึงเครือข่าย และสิทธิ์การใช้งานบัญชี โดยไม่เปลี่ยนการตั้งค่าของคุณ",
+      "run": "เรียกใช้การวินิจฉัย"
     }
   },
   "downloadmodal": {
@@ -654,6 +919,8 @@
       "error": "ตรวจสอบไม่สำเร็จ",
       "description": "ระบบจะตรวจสอบสิทธิ์ของรุ่นเผยแพร่และรุ่นพรีวิวหลังจากลงชื่อเข้าใช้ เลือกรีเฟรชเพื่อตรวจสอบอีกครั้ง"
     },
+    "sign_out": "ออกจากระบบ",
+    "signout_failed": "ไม่สามารถออกจากระบบได้",
     "sign_in": "ลงชื่อเข้าใช้ด้วย Microsoft",
     "switch_account": "สลับบัญชี",
     "signin_failed": "ลงชื่อเข้าใช้ Microsoft ไม่สำเร็จ"
@@ -909,7 +1176,18 @@
         "ll_select_guidance": "เลือกเวอร์ชัน LeviLamina ที่ต้องการติดตั้ง อัปเกรด ดาวน์เกรด หรือติดตั้งใหม่",
         "ll_remove_confirm_title": "ยืนยันการนำ LeviLamina ออก",
         "ll_remove_confirm_body": "LeviLamina จะถูกนำออกจากชุดติดตั้งเกมนี้",
-        "ll_remove_confirm_warning": "การดำเนินการนี้ไม่สามารถย้อนกลับได้"
+        "ll_remove_confirm_warning": "การดำเนินการนี้ไม่สามารถย้อนกลับได้",
+        "wine_bridge_status_enabled": "เปิดใช้งานแล้ว",
+        "wine_bridge_status_disabled": "ปิดใช้งาน",
+        "wine_bridge_status_not_installed": "ยังไม่ได้ติดตั้ง",
+        "wine_bridge_requires_ll": "ติดตั้ง LeviLamina ก่อนจึงจะติดตั้ง LeviWineBridge ได้",
+        "wine_bridge_view_details": "ดูรายละเอียด",
+        "wine_bridge_install": "ติดตั้ง",
+        "wine_bridge_install_success": "ติดตั้ง LeviWineBridge แล้ว",
+        "wine_bridge_update_success": "อัปเดต LeviWineBridge แล้ว",
+        "wine_bridge_install_failed": "ติดตั้ง LeviWineBridge ไม่สำเร็จ",
+        "wine_bridge_enable_success": "เปิดใช้งาน LeviWineBridge แล้ว",
+        "wine_bridge_enable_failed": "เปิดใช้งาน LeviWineBridge ไม่สำเร็จ"
       }
     },
     "logo": {
@@ -1012,6 +1290,7 @@
     "ERR_INHERIT_TYPE_MISMATCH": "ชุดติดตั้งเกมเป็นคนละประเภท จึงไม่สามารถรับช่วงข้อมูลได้",
     "ERR_INHERIT_COPY_FAILED": "คัดลอกข้อมูลที่รับช่วงมาไม่สำเร็จ",
     "ERR_NO_GAME_DATA": "ไม่พบข้อมูลเกมจากแหล่งที่เลือก",
+    "ERR_GAMEINPUT_INSTALL": "ไม่สามารถติดตั้ง GameInput ในสภาพแวดล้อม Wine ที่เลือกได้",
     "ERR_VCRUNTIME_MISSING": "ไม่พบรันไทม์ที่จำเป็น โปรดติดตั้ง Microsoft Visual C++ Runtime แล้วลองอีกครั้ง",
     "ERR_SHORTCUT_CREATE_FAILED": "สร้างทางลัดบนเดสก์ท็อปไม่สำเร็จ",
     "ERR_UNREGISTER_FAILED": "ยกเลิกการลงทะเบียนไม่สำเร็จ",
@@ -1047,6 +1326,7 @@
     "ERR_INSTANCE_BACKUP_RESTORE_LIP_MISSING": "แพ็กเกจที่จัดการไว้บางรายการไม่ได้ถูกกู้คืน",
     "ERR_INSTANCE_BACKUP_RESTORE_LIP_VERSION_MISMATCH": "เวอร์ชันแพ็กเกจที่จัดการไว้บางรายการไม่ตรงกับข้อมูลสำรอง",
     "ERR_AUTH_FAILED": "ลงชื่อเข้าใช้หรือยืนยันสิทธิ์ Microsoft ไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "ERR_AUTH_BROWSER_STORE_UNAVAILABLE": "ไม่สามารถใช้การยืนยันสิทธิ์ติดตั้งจาก Microsoft Store ได้ โปรดลงชื่อเข้าใช้ด้วยบัญชี Microsoft ที่เป็นเจ้าของเกมอีกครั้ง แล้วลองใหม่",
     "ERR_AUTH_TIMEOUT": "หมดเวลาลงชื่อเข้าใช้ โปรดลองอีกครั้ง",
     "ERR_AUTH_DEVICE_CACHE": "อ่านแคชการยืนยันสิทธิ์ของอุปกรณ์ไม่ได้ ตรวจสอบผู้ใช้ Windows และสิทธิ์การเข้าถึงไฟล์",
     "ERR_AUTH_DEVICE_BUSY": "มีการดำเนินการอื่นกำลังใช้บัญชีนี้อยู่ โปรดลองอีกครั้งภายหลัง",
@@ -1368,19 +1648,25 @@
       "more_tags": "อีก {{count}} รายการ"
     },
     "tags": {
-      "library": "ไลบรารี / API",
-      "utility": "เครื่องมืออำนวยความสะดวก",
-      "management": "การจัดการเซิร์ฟเวอร์",
-      "game-mechanics": "กลไกเกม",
       "adventure": "เนื้อหาและการผจญภัย",
-      "visual": "ภาพและ HUD",
+      "cursed": "คำสาป",
+      "decoration": "การตกแต่ง",
       "economy": "เศรษฐกิจ",
-      "teleport": "เทเลพอร์ต",
-      "anticheat": "ป้องกันการโกง",
+      "equipment": "อุปกรณ์",
+      "food": "อาหาร",
+      "game-mechanics": "กลไกเกม",
+      "library": "ไลบรารี / API",
+      "magic": "เวทมนตร์",
+      "management": "การจัดการเซิร์ฟเวอร์",
+      "minigame": "มินิเกม",
+      "mobs": "ม็อบ",
       "optimization": "เพิ่มประสิทธิภาพ",
-      "bugfix": "แก้ไขบั๊ก",
+      "social": "โซเชียล",
+      "storage": "การจัดเก็บ",
       "technology": "เทคนิคและเรดสโตน",
-      "protocol": "โปรโตคอลและหลายเวอร์ชัน"
+      "transportation": "การขนส่ง",
+      "utility": "เครื่องมืออำนวยความสะดวก",
+      "worldgen": "การสร้างโลก"
     },
     "license": {
       "permissive": "แบบผ่อนปรน",
@@ -1643,5 +1929,739 @@
     "open_content_dir": "เปิดโฟลเดอร์เนื้อหา UWP",
     "not_specified": "เลือกตัวติดตั้ง UWP หรือดาวน์โหลดเวอร์ชันนี้ก่อน",
     "resolving_download": "กำลังตรวจหาลิงก์ดาวน์โหลด…"
+  },
+  "troubleshoot": {
+    "causes_title": "สาเหตุที่เป็นไปได้",
+    "steps_title": "วิธีแก้ไข",
+    "open_faq": "อ่านเพิ่มเติมใน FAQ",
+    "open_faq_index": "เรียกดู FAQ",
+    "learn_more": "เรียนรู้เพิ่มเติม",
+    "how_to_fix": "สาเหตุและวิธีแก้ไข",
+    "action_failed": "ไม่สามารถเปิดได้",
+    "action_failed_body": "Windows ไม่สามารถเปิดลิงก์หรือหน้าการตั้งค่าได้",
+    "installer_started": "เริ่มตัวติดตั้งแล้ว",
+    "installer_started_body": "โปรดทำตามคำแนะนำของ Windows แล้วเรียกใช้การวินิจฉัยอีกครั้งเมื่อเสร็จสิ้น",
+    "developer_mode_enabled": "เปิดโหมดนักพัฒนาแล้ว",
+    "developer_mode_failed": "ไม่สามารถเปิดโหมดนักพัฒนาได้",
+    "developer_mode_failed_body": "คำขออนุญาตของผู้ดูแลระบบถูกปฏิเสธหรือถูกบล็อก โปรดเปิดที่ การตั้งค่า > ระบบ > สำหรับนักพัฒนา",
+    "download_failed_title": "ดาวน์โหลดไม่สำเร็จ",
+    "download_start_failed_title": "ไม่สามารถเริ่มการดาวน์โหลดได้",
+    "download_failed_hint": "ตัวจัดการดาวน์โหลดจะแสดงสาเหตุที่เป็นไปได้และปุ่มการวินิจฉัย",
+    "version_list_failed_hint": "รายการเวอร์ชันมาจาก GitHub หากยังล้มเหลวอยู่ โปรดเปิด “ใช้แหล่งดาวน์โหลดมิเรอร์” ในการตั้งค่า หรือเรียกใช้การวินิจฉัย",
+    "action": {
+      "diagnose": "เรียกใช้การวินิจฉัย",
+      "install_vcruntime": "ติดตั้ง Visual C++ Runtime",
+      "install_gameinput": "ติดตั้ง GameInput",
+      "open_gaming_services": "รับ Gaming Services",
+      "open_minecraft_store": "เปิด Minecraft ใน Store",
+      "open_preview_store": "รับ Minecraft Preview",
+      "open_buy": "ซื้อ Minecraft",
+      "open_devices": "จัดการอุปกรณ์",
+      "open_orders": "ประวัติคำสั่งซื้อ",
+      "enable_developer_mode": "เปิดโหมดนักพัฒนา",
+      "open_developer_settings": "เปิดการตั้งค่านักพัฒนา",
+      "open_proxy_settings": "เปิดการตั้งค่าพร็อกซี",
+      "open_date_settings": "เปิดการตั้งค่าวันที่และเวลา",
+      "open_region_settings": "เปิดการตั้งค่าภูมิภาค",
+      "open_apps_settings": "เปิดแอปที่ติดตั้ง",
+      "open_storage_settings": "เปิดการตั้งค่าที่จัดเก็บ",
+      "open_mirror_settings": "เปิดการตั้งค่าการจัดการแพ็กเกจ",
+      "open_wine_settings": "เปิดการตั้งค่า Wine",
+      "open_data_settings": "เปิดการตั้งค่าโฟลเดอร์ข้อมูล",
+      "open_process_settings": "เปิดโปรเซสที่กำลังทำงาน",
+      "open_update_settings": "เปิดการตั้งค่าอัปเดต",
+      "open_download_page": "ไปที่หน้าดาวน์โหลด",
+      "open_account": "เปิดเมนูบัญชี",
+      "open_logs": "เปิดโฟลเดอร์บันทึกการทำงาน",
+      "open_releases": "เปิด GitHub Releases"
+    },
+    "license": {
+      "preview_only": {
+        "title": "รุ่นเผยแพร่ไม่พร้อมใช้งานสำหรับบัญชีนี้ แต่รุ่นพรีวิวใช้งานได้",
+        "body": "Microsoft ปฏิเสธสิทธิ์การใช้งานรุ่นเผยแพร่ของบัญชีนี้ ในขณะที่รุ่นพรีวิวได้รับสิทธิ์ โดยทั่วไปเกิดจากเกมถูกซื้อด้วยบัญชี Microsoft อื่น การซื้อถูกคืนเงิน หรือมาจากการสมัคร Game Pass ที่สิ้นสุดแล้ว หรือบัญชีถึงขีดจำกัด 10 อุปกรณ์ ตรวจสอบคลังและประวัติคำสั่งซื้อใน Microsoft Store นำอุปกรณ์ที่ไม่ได้ใช้ออก แล้วรีเฟรช",
+        "banner": "รุ่นเผยแพร่จะดาวน์โหลดหรือติดตั้งไม่สำเร็จด้วยบัญชีนี้ ส่วนรุ่นพรีวิวใช้งานได้"
+      },
+      "release_only": {
+        "title": "รุ่นพรีวิวไม่พร้อมใช้งานสำหรับบัญชีนี้",
+        "body": "รุ่นเผยแพร่ได้รับสิทธิ์แล้ว แต่รุ่นพรีวิวต้องมีสิทธิ์ของตัวเอง: รับ “Minecraft Preview” หนึ่งครั้งจาก Microsoft Store หรือแอป Xbox ด้วยบัญชีนี้ ในจีนแผ่นดินใหญ่ ให้ตั้งภูมิภาคของ Windows เป็นประเทศอื่นก่อน เนื่องจาก Store ไม่มีรุ่นพรีวิวให้ในภูมิภาคนั้น",
+        "banner": "สามารถติดตั้งรุ่นเผยแพร่ได้ รุ่นพรีวิวจะล้มเหลวจนกว่าบัญชีนี้จะได้รับสิทธิ์รุ่นพรีวิว"
+      },
+      "trial": {
+        "title": "มีเฉพาะสิทธิ์รุ่นทดลอง",
+        "body": "Microsoft ให้เฉพาะสิทธิ์รุ่นทดลอง โดยทั่วไปเกิดจากบัญชีไม่ได้เป็นเจ้าของเกมฉบับเต็ม เกมฉบับเต็มอยู่บนบัญชีอื่น หรือบัญชีถึงขีดจำกัด 10 อุปกรณ์",
+        "banner": "การติดตั้งเวอร์ชันเกมจะล้มเหลวจนกว่าบัญชีนี้จะมีสิทธิ์ฉบับเต็ม"
+      },
+      "none": {
+        "title": "บัญชีนี้ไม่ได้เป็นเจ้าของ Minecraft for Windows",
+        "body": "ทั้งรุ่นเผยแพร่และรุ่นพรีวิวไม่ได้รับสิทธิ์ โปรดลงชื่อเข้าใช้ด้วยบัญชี Microsoft ที่ซื้อ Minecraft for Windows (การลงชื่อเข้าใช้ Xbox ในเกมไม่เพียงพอ) หรือซื้อเกม",
+        "banner": "การดาวน์โหลดและติดตั้งเวอร์ชันเกมต้องใช้บัญชีที่เป็นเจ้าของ Minecraft for Windows"
+      },
+      "error": {
+        "title": "ไม่สามารถตรวจสอบสิทธิ์การใช้งานได้",
+        "body": "ตัวเปิดเกมไม่สามารถติดต่อ Microsoft เพื่อตรวจสอบสิทธิ์การใช้งานได้ สาเหตุที่พบบ่อยคือพร็อกซี VPN “ตัวเร่งเครือข่าย” หรือเวลาระบบไม่ถูกต้อง เรียกใช้การวินิจฉัยเพื่อหาสาเหตุ"
+      },
+      "partial_error": {
+        "title": "ไม่สามารถตรวจสอบสิทธิ์การใช้งานหนึ่งรายการได้",
+        "body": "การตรวจสอบสิทธิ์สำหรับช่องทางหนึ่งล้มเหลว (เครือข่ายหรือบริการ Microsoft) รีเฟรชเพื่อลองใหม่ และเรียกใช้การวินิจฉัยหากยังล้มเหลว"
+      },
+      "signed_out": {
+        "title": "ยังไม่ได้ลงชื่อเข้าใช้",
+        "banner": "ลงชื่อเข้าใช้ด้วยบัญชี Microsoft ที่เป็นเจ้าของ Minecraft เพื่อดาวน์โหลดและติดตั้งเวอร์ชันเกม"
+      },
+      "unreachable": {
+        "title": "ไม่สามารถเชื่อมต่อ Xbox Live ได้",
+        "body": "บัญชีของคุณยังถูกเลือกอยู่ แต่ตัวเปิดเกมไม่สามารถติดต่อ Xbox Live เพื่อยืนยันได้ การดาวน์โหลดและการตรวจสอบสิทธิ์จะล้มเหลว โดยปกติเกิดจากพร็อกซี VPN ไฟร์วอลล์ หรือ “ตัวเร่งเครือข่าย” หรือเวลาระบบไม่ถูกต้อง เรียกใช้การวินิจฉัยเพื่อหาสาเหตุ",
+        "banner": "บัญชีของคุณยังถูกเลือกอยู่ แต่ไม่สามารถเชื่อมต่อ Xbox Live ได้ จึงไม่สามารถดาวน์โหลดเวอร์ชันเกมได้ในขณะนี้ เรียกใช้การวินิจฉัยเพื่อหาสาเหตุ",
+        "other_account": "กำลังใช้บัญชีอื่นอยู่หรือไม่?"
+      }
+    },
+    "guide": {
+      "launch_game": {
+        "cause": {
+          "components": "องค์ประกอบที่เกมต้องใช้หายไปหรือเสียหาย: Visual C++ Runtime หรือสำหรับรุ่น GDK คือ GameInput และ Microsoft Gaming Services",
+          "first_run": "Minecraft ไม่เคยถูกติดตั้งและเปิดจาก Microsoft Store หรือแอป Xbox บนพีซีเครื่องนี้มาก่อน (พบบ่อยหลังติดตั้ง Windows ใหม่) องค์ประกอบระบบที่เกมต้องใช้จึงยังไม่ถูกตั้งค่า",
+          "stale_login": "หลังจากไม่ได้เล่นเป็นเวลานาน ข้อมูลการลงชื่อเข้าใช้ Xbox ที่เกมเก็บไว้หมดอายุแล้ว การเปิดเกมทางการหนึ่งครั้งจะรีเฟรชข้อมูลนี้",
+          "mods": "ม็อด แอดออน รีซอร์ซแพ็ก หรือเชเดอร์ไม่ทำงานกับเกมเวอร์ชันนี้ (หากเกิดเฉพาะเมื่อมีม็อด)",
+          "graphics": "ไดรเวอร์กราฟิกล้าสมัยหรือเสียหาย หรือโอเวอร์เลย์หรือเครื่องมือสร้างเฟรมรบกวนเกม",
+          "outdated": "ตัวเปิดเกมเองล้าสมัย"
+        },
+        "step": {
+          "diagnose": "เรียกใช้การวินิจฉัยเพื่อตรวจสอบรันไทม์ Gaming Services และไฟล์ของชุดติดตั้งเกมนี้",
+          "components": "ติดตั้งสิ่งที่การวินิจฉัยรายงานว่าขาด Gaming Services ต้องมาจาก Microsoft Store",
+          "official_once": "ติดตั้ง Minecraft จาก Microsoft Store หรือแอป Xbox หนึ่งครั้งแล้วเปิดให้สำเร็จ จากนั้นลองอีกครั้ง นี่คือวิธีแก้ที่พบบ่อยที่สุด คุณสามารถถอนการติดตั้งสำเนาจาก Store ภายหลังได้",
+          "proxy": "หากใช้พร็อกซี ให้ปิด (หรือตั้ง microsoft.com และ xboxlive.com ให้เชื่อมต่อโดยตรง) ระหว่างที่ Store ติดตั้งองค์ประกอบ",
+          "clean_instance": "ลองชุดติดตั้งเกมที่ไม่มีม็อดหรือ LeviLamina หากเปิดได้ ให้เปิดม็อดกลับทีละตัวเพื่อหาตัวที่ทำให้ล้มเหลว",
+          "graphics": "อัปเดตหรือติดตั้งไดรเวอร์กราฟิกใหม่ และปิดโอเวอร์เลย์และการสร้างเฟรม",
+          "report": "ยังล้มเหลวอยู่หรือ? อัปเดตตัวเปิดเกม ติดตั้งชุดติดตั้งเกมใหม่ และรายงานปัญหาบน GitHub พร้อมบันทึกการทำงานของตัวเปิดเกม"
+        }
+      },
+      "game_running": {
+        "cause": {
+          "still_running": "ชุดติดตั้งเกมนี้ยังทำงานอยู่ อาจถูกย่อหรือทำงานเบื้องหลัง",
+          "stuck": "โปรเซสเกมก่อนหน้าไม่ได้ปิดอย่างถูกต้องและยังคงครอบครองชุดติดตั้งเกมอยู่"
+        },
+        "step": {
+          "close": "ปิดเกมที่กำลังทำงานแล้วลองอีกครั้ง หรือใช้ “บังคับเปิดเกม” เพื่อเปิดสำเนาอีกชุด (เฉพาะ GDK)",
+          "end_process": "สิ้นสุดโปรเซสเกมที่ค้างได้ที่ การตั้งค่า > อื่น ๆ > ตัวจัดการโปรเซส"
+        }
+      },
+      "game_files": {
+        "cause": {
+          "moved": "โฟลเดอร์ชุดติดตั้งเกมถูกย้าย เปลี่ยนชื่อ หรือลบ หรือตำแหน่งโฟลเดอร์ข้อมูลเปลี่ยน",
+          "antivirus": "โปรแกรมป้องกันไวรัสกักกันไฟล์เรียกใช้เกม",
+          "incomplete": "การติดตั้งไม่เสร็จสมบูรณ์"
+        },
+        "step": {
+          "diagnose": "เรียกใช้การวินิจฉัยเพื่อดูว่าไฟล์ใดหายไป",
+          "antivirus": "ตรวจสอบรายการกักกันของโปรแกรมป้องกันไวรัส กู้คืนไฟล์เกม และเพิ่มโฟลเดอร์ข้อมูลของตัวเปิดเกมในรายการยกเว้น",
+          "reinstall": "ติดตั้งชุดติดตั้งเกมใหม่: ดาวน์โหลดเวอร์ชันเดิมอีกครั้งแล้วติดตั้ง"
+        }
+      },
+      "launch_window": {
+        "cause": {
+          "loading": "เกมยังโหลดอยู่ การเริ่มครั้งแรกหลังติดตั้งหรือเมื่อมีม็อดจำนวนมากอาจใช้เวลาสักครู่",
+          "mods": "ม็อดตัวใดตัวหนึ่งค้างระหว่างโหลด",
+          "graphics": "ไดรเวอร์กราฟิกไม่สามารถสร้างหน้าต่างเกมได้",
+          "components": "รันไทม์หรือ Gaming Services หายไป"
+        },
+        "step": {
+          "wait": "รอสักครู่แล้วตรวจสอบว่าหน้าต่างเกมปรากฏหรือไม่",
+          "diagnose": "เรียกใช้การวินิจฉัยเพื่อตรวจสอบรันไทม์และชุดติดตั้งเกมนี้",
+          "clean_instance": "ลองโดยไม่มีม็อดเพื่อดูว่าม็อดตัวใดค้าง",
+          "graphics": "อัปเดตไดรเวอร์กราฟิก",
+          "logs": "ตรวจสอบบันทึกของเกม: บันทึกแครชอยู่ใน logs/crash ภายในโฟลเดอร์ชุดติดตั้งเกม"
+        }
+      },
+      "write_access": {
+        "cause": {
+          "in_use": "ไฟล์กำลังถูกใช้งานโดยเกมที่ทำงานอยู่หรือโปรแกรมอื่น",
+          "protected": "โฟลเดอร์ได้รับการป้องกัน: Program Files โฟลเดอร์ระบบ หรือโฟลเดอร์ที่ได้รับการคุ้มครองโดยการเข้าถึงโฟลเดอร์ที่ควบคุม",
+          "antivirus": "โปรแกรมป้องกันไวรัสกำลังสแกนหรือบล็อกไฟล์",
+          "disk": "ดิสก์เต็ม",
+          "path": "ตำแหน่งมีอักขระที่ไม่ใช่อังกฤษหรือยาวเกินไป"
+        },
+        "step": {
+          "close_game": "ปิดเกมและโปรแกรมใดก็ตามที่ใช้โฟลเดอร์ชุดติดตั้งเกม สิ้นสุดโปรเซสเกมที่ค้างได้ที่ การตั้งค่า > อื่น ๆ",
+          "data_folder": "ใช้โฟลเดอร์ข้อมูลนอก Program Files ที่มีตำแหน่งเป็นภาษาอังกฤษเท่านั้น (การตั้งค่า > การตั้งค่าพื้นฐาน)",
+          "antivirus": "อนุญาตตัวเปิดเกมในโปรแกรมป้องกันไวรัสและใน Windows Security > การป้องกันแรนซัมแวร์ (การเข้าถึงโฟลเดอร์ที่ควบคุม)",
+          "disk": "เพิ่มพื้นที่ว่างบนดิสก์",
+          "diagnose": "เรียกใช้การวินิจฉัยเพื่อตรวจสอบโฟลเดอร์ข้อมูล พื้นที่ดิสก์ และตำแหน่ง"
+        }
+      },
+      "license_not_entitled": {
+        "cause": {
+          "not_owned": "บัญชี Microsoft ที่ลงชื่อเข้าใช้ไม่ได้เป็นเจ้าของ Minecraft for Windows ({{channel}})",
+          "other_account": "เกมถูกซื้อด้วยบัญชี Microsoft อื่นที่ไม่ใช่บัญชีที่ลงชื่อเข้าใช้ในตัวเปิดเกม",
+          "xbox_only": "การลงชื่อเข้าใช้ Xbox ในเกมไม่เท่ากับการเป็นเจ้าของเวอร์ชันพีซี: ต้องซื้อ Minecraft for Windows สำหรับบัญชีนี้",
+          "preview_separate": "รุ่นพรีวิวต้องมีสิทธิ์ของตัวเอง: รับ “Minecraft Preview” หนึ่งครั้งจาก Microsoft Store หรือแอป Xbox ด้วยบัญชีนี้",
+          "region": "Store ไม่มีรุ่นพรีวิวให้เมื่อภูมิภาคของ Windows เป็นจีนแผ่นดินใหญ่ จะแสดงเฉพาะ Education Edition",
+          "device_limit": "บัญชี Microsoft ใช้เกมจาก Store ได้สูงสุด 10 อุปกรณ์ และตัวเปิดเกมนับเป็นหนึ่งอุปกรณ์ เมื่อเกินขีดจำกัด สิทธิ์การใช้งานจะถูกปฏิเสธ",
+          "refund": "การซื้อถูกคืนเงิน หรือมาจากการสมัคร Game Pass ที่สิ้นสุดแล้ว"
+        },
+        "step": {
+          "check_account": "เปิดเมนูบัญชี (มุมขวาบน) เพื่อดูว่าบัญชีนี้เป็นเจ้าของช่องทางใด และสลับไปยังบัญชีที่ซื้อเกม",
+          "diagnose": "เรียกใช้การวินิจฉัยบัญชีเพื่อตรวจสอบสิทธิ์ทั้งสองช่องทางออนไลน์อีกครั้ง",
+          "buy": "หากบัญชีนี้ไม่ได้เป็นเจ้าของเกม ให้ซื้อ Minecraft for Windows",
+          "preview": "สำหรับรุ่นพรีวิว: รับ Minecraft Preview จาก Microsoft Store หนึ่งครั้ง",
+          "region": "สำหรับรุ่นพรีวิวในจีนแผ่นดินใหญ่: ตั้งค่าประเทศหรือภูมิภาคของ Windows เป็นภูมิภาคอื่น (การตั้งค่า > เวลาและภาษา > ภาษาและภูมิภาค) บัญชีของคุณจะไม่เปลี่ยน",
+          "devices": "นำอุปกรณ์ที่ไม่ได้ใช้ออกจากบัญชี Microsoft แล้วลองอีกครั้ง"
+        }
+      },
+      "license_trial": {
+        "cause": {
+          "not_owned": "บัญชีนี้เป็นเจ้าของเฉพาะรุ่นทดลองของเกม",
+          "other_account": "เกมฉบับเต็มถูกซื้อด้วยบัญชี Microsoft อื่น",
+          "device_limit": "บัญชีถึงขีดจำกัด 10 อุปกรณ์สำหรับเกมจาก Store จึงได้รับเฉพาะสิทธิ์รุ่นทดลอง",
+          "game_pass": "การสมัคร Game Pass ที่รวมเกมนี้สิ้นสุดแล้ว"
+        },
+        "step": {
+          "check_account": "เปิดเมนูบัญชีและลงชื่อเข้าใช้ด้วยบัญชีที่เป็นเจ้าของเกมฉบับเต็ม",
+          "devices": "นำอุปกรณ์ที่ไม่ได้ใช้ออกจากบัญชี Microsoft",
+          "official_once": "เปิดเกมหนึ่งครั้งจาก Microsoft Store หรือแอป Xbox เพื่อรีเฟรชสิทธิ์การใช้งาน",
+          "diagnose": "เรียกใช้การวินิจฉัยบัญชีเพื่อตรวจสอบสิทธิ์การใช้งานอีกครั้ง"
+        }
+      },
+      "license_network": {
+        "cause": {
+          "network": "ไม่สามารถเข้าถึงเซิร์ฟเวอร์ลงชื่อเข้าใช้หรือสิทธิ์การใช้งานของ Microsoft จากเครือข่ายนี้",
+          "proxy": "พร็อกซี VPN หรือ “ตัวเร่งเครือข่าย” บล็อกหรือแก้ไขการเชื่อมต่อกับ Microsoft",
+          "clock": "เวลาระบบไม่ถูกต้อง Microsoft จึงปฏิเสธคำขอ",
+          "service": "บริการของ Microsoft ไม่พร้อมใช้งานชั่วคราว"
+        },
+        "step": {
+          "diagnose": "เรียกใช้การวินิจฉัยเพื่อทดสอบการเชื่อมต่อกับ Microsoft และเวลาระบบ",
+          "proxy": "ปิดพร็อกซีหรือตัวเร่ง หรือตั้ง microsoft.com, live.com และ xboxlive.com ให้เชื่อมต่อโดยตรง",
+          "clock": "เปิด “ตั้งเวลาโดยอัตโนมัติ” ใน การตั้งค่า Windows > เวลาและภาษา",
+          "retry": "รอสักครู่แล้วลองอีกครั้ง"
+        }
+      },
+      "license_package": {
+        "cause": {
+          "mismatch": "แพ็กเกจตัวติดตั้งไม่ตรงกับสิทธิ์ที่ Microsoft ออกให้ (เช่น ช่องทางอื่นหรือบิลด์ที่ผิดปกติ)",
+          "catalog": "แคตตาล็อก Microsoft Store ส่งคืนผลิตภัณฑ์ที่ไม่คาดคิด"
+        },
+        "step": {
+          "refresh": "รีเฟรชรายการเวอร์ชันและดาวน์โหลดเวอร์ชันรุ่นเผยแพร่หรือรุ่นพรีวิวมาตรฐาน",
+          "check_account": "ตรวจสอบว่าบัญชีที่ลงชื่อเข้าใช้เป็นเจ้าของช่องทางนี้"
+        }
+      },
+      "account": {
+        "cause": {
+          "changed": "บัญชี Microsoft เปลี่ยนไปตั้งแต่ตัวเปิดเกมตรวจสอบครั้งล่าสุด",
+          "elevated": "ตัวเปิดเกมทำงานในฐานะผู้ดูแลระบบ Windows จึงข้ามตัวเลือกบัญชีและใช้บัญชีก่อนหน้า",
+          "cache": "ไม่สามารถอ่านข้อมูลบัญชีที่ตัวเปิดเกมบันทึกไว้ได้"
+        },
+        "step": {
+          "sign_in": "เปิดเมนูบัญชีและลงชื่อเข้าใช้อีกครั้ง หรือสลับบัญชี",
+          "not_admin": "หากตัวเปิดเกมทำงานในฐานะผู้ดูแลระบบ ให้เปิดใหม่ตามปกติ",
+          "retry": "จากนั้นลองอีกครั้ง"
+        }
+      },
+      "download_network": {
+        "cause": {
+          "blocked": "ไม่สามารถเข้าถึงเซิร์ฟเวอร์ดาวน์โหลดได้อย่างเสถียรจากเครือข่ายนี้",
+          "proxy": "แอปพร็อกซีของคุณทำงานอยู่แต่ไม่ได้ตั้งเป็นพร็อกซีระบบของ Windows ตัวเปิดเกมจึงไม่ใช้",
+          "stale_proxy": "แอปพร็อกซีถูกปิดโดยไม่ได้คืนค่าการตั้งค่าพร็อกซีของ Windows การเชื่อมต่อจึงไปยังพร็อกซีที่ไม่มีอยู่แล้ว",
+          "mirror": "“ใช้แหล่งดาวน์โหลดมิเรอร์” ปิดอยู่ และ GitHub ช้าหรือถูกบล็อกบนเครือข่ายนี้ (พบบ่อยในจีนแผ่นดินใหญ่)",
+          "disk": "ดิสก์หมดพื้นที่ระหว่างดาวน์โหลด"
+        },
+        "step": {
+          "diagnose": "เรียกใช้การวินิจฉัยเพื่อทดสอบแต่ละเซิร์ฟเวอร์ พร็อกซี และพื้นที่ดิสก์",
+          "mirror": "เปิด “ใช้แหล่งดาวน์โหลดมิเรอร์” ใน การตั้งค่า > การจัดการแพ็กเกจ",
+          "source": "ในหน้าดาวน์โหลด ให้ทำการทดสอบความเร็วและสลับไปยังแหล่งดาวน์โหลดอื่น",
+          "proxy": "หากใช้พร็อกซี ให้เปิดโหมดพร็อกซีระบบ (หรือ TUN) ของแอป หากไม่ใช้ ตรวจสอบว่าพร็อกซีของ Windows ปิดอยู่",
+          "local": "คุณยังสามารถดาวน์โหลดตัวติดตั้งจากที่อื่นแล้วนำเข้าเป็นแพ็กเกจในเครื่องได้"
+        }
+      },
+      "version_list": {
+        "cause": {
+          "github": "รายการเวอร์ชันโฮสต์อยู่บน GitHub ซึ่งช้าหรือถูกบล็อกบนเครือข่ายนี้",
+          "mirror": "“ใช้แหล่งดาวน์โหลดมิเรอร์” ปิดอยู่",
+          "proxy": "พร็อกซีของ Windows ชี้ไปยังพร็อกซีที่ไม่ตอบสนอง"
+        },
+        "step": {
+          "diagnose": "เรียกใช้การวินิจฉัยเพื่อทดสอบ GitHub มิเรอร์ และพร็อกซี",
+          "mirror": "เปิด “ใช้แหล่งดาวน์โหลดมิเรอร์” ใน การตั้งค่า > การจัดการแพ็กเกจ",
+          "retry": "ลองใหม่ เมื่อโหลดรายการได้แล้วจะถูกแคชไว้"
+        }
+      },
+      "lip_install": {
+        "cause": {
+          "github": "ไม่สามารถเข้าถึง GitHub ซึ่งเป็นแหล่งดาวน์โหลด LeviLamina และม็อดได้อย่างเสถียร",
+          "proxy_down": "พร็อกซี GitHub ที่ตั้งไว้ใน การตั้งค่า > การจัดการแพ็กเกจ ล่มหรือป้อนไม่ถูกต้อง",
+          "stale_proxy": "พร็อกซีของ Windows ชี้ไปยังแอปพร็อกซีที่ไม่ได้ทำงานแล้ว (บันทึกจะแสดง 127.0.0.1)",
+          "cache": "ไฟล์ในแคชดาวน์โหลดเสียหาย",
+          "timeout": "การเชื่อมต่อช้าเกินไป การดาวน์โหลดจึงหมดเวลา (“context deadline exceeded”)"
+        },
+        "step": {
+          "diagnose": "เรียกใช้การวินิจฉัยเพื่อทดสอบ GitHub พร็อกซี GitHub และพร็อกซีของ Windows",
+          "mirror": "ใน การตั้งค่า > การจัดการแพ็กเกจ ให้เปิด “ใช้แหล่งดาวน์โหลดมิเรอร์” และลองพรีเซ็ตพร็อกซี GitHub อื่น",
+          "clear_cache": "ใช้ “ล้างแคช” ที่นั่นแล้วลองใหม่ การติดตั้ง LeviLamina ใช้เวลาประมาณหนึ่งนาที",
+          "system_proxy": "หากการวินิจฉัยรายงานพร็อกซีที่เข้าถึงไม่ได้ ให้ปิดพร็อกซีใน การตั้งค่า Windows > เครือข่ายและอินเทอร์เน็ต > พร็อกซี",
+          "dns": "ลองใหม่หลายครั้ง หรือสลับไปใช้เซิร์ฟเวอร์ DNS อื่น",
+          "later": "หากต้องการเล่นตอนนี้ ให้ติดตั้งเกมโดยไม่ใช้ LeviLamina แล้วเพิ่มภายหลังจากหน้าการตั้งค่าชุดติดตั้งเกม"
+        }
+      },
+      "lip_package": {
+        "cause": {
+          "unsupported": "ม็อดไม่รองรับเกมเวอร์ชันหรือแพลตฟอร์มนี้",
+          "conflict": "ส่วนพึ่งพาของม็อดขัดแย้งกับม็อดที่ติดตั้งอยู่แล้ว",
+          "network": "การดาวน์โหลดล้มเหลว"
+        },
+        "step": {
+          "version": "เลือกเวอร์ชันม็อดที่สร้างสำหรับเกมเวอร์ชันของคุณ หรือใช้ชุดติดตั้งเกมที่มีเวอร์ชันเกมที่รองรับ",
+          "conflict": "อัปเดตหรือนำม็อดที่ขัดแย้งออก",
+          "diagnose": "เรียกใช้การวินิจฉัยหากการดาวน์โหลดล้มเหลว"
+        }
+      },
+      "ll_unsupported": {
+        "cause": {
+          "new_version": "เกมเวอร์ชันนี้ใหม่กว่ารายการเวอร์ชันของ LeviLamina การรองรับจะเพิ่มหลัง LeviLamina ออกรุ่นสำหรับเวอร์ชันนั้น",
+          "preview": "LeviLamina มักรองรับเฉพาะรุ่นเผยแพร่",
+          "uwp": "LeviLamina จะถูกติดตั้งอัตโนมัติเฉพาะในชุดติดตั้งเกม GDK"
+        },
+        "step": {
+          "wait": "รอให้รายการเวอร์ชันอัปเดต (ไม่ต้องอัปเดตตัวเปิดเกม) แล้วรีเฟรช",
+          "supported_version": "หรือติดตั้งเกมเวอร์ชันที่ LeviLamina รองรับ",
+          "manual": "ขั้นสูง: ติดตั้ง LeviLamina ที่ตรงกันด้วย lip ด้วยตนเอง"
+        }
+      },
+      "vcruntime": {
+        "cause": {
+          "missing": "ยังไม่ได้ติดตั้ง Microsoft Visual C++ 2015–2022 Runtime (x64)",
+          "damaged": "ติดตั้งแล้วแต่เสียหาย หรือเหลือเพียงรายการค้างในรีจิสทรี",
+          "system": "Windows เองขาดไลบรารีระบบ (Windows บิลด์รุ่นตัดทอนบางรุ่น)"
+        },
+        "step": {
+          "install": "ติดตั้ง Visual C++ Runtime (ต้องได้รับการอนุมัติจากผู้ดูแลระบบ)",
+          "official_once": "หากยังไม่เพียงพอ ให้ติดตั้ง Minecraft จาก Microsoft Store หนึ่งครั้ง เพื่อติดตั้งไลบรารีระบบที่เกมต้องใช้",
+          "repair": "หากแม้แต่เวอร์ชันจาก Store ก็ยังไม่ทำงาน ให้ซ่อมแซม Windows (sfc /scannow) หรือติดตั้งใหม่"
+        }
+      },
+      "developer_mode": {
+        "cause": {
+          "off": "โหมดนักพัฒนาของ Windows ปิดอยู่ Windows จะลงทะเบียนชุดติดตั้งเกม UWP (และ “ลงทะเบียนกับระบบ”) ได้เฉพาะเมื่อเปิด",
+          "policy": "บนพีซีที่ทำงานหรือโรงเรียน นโยบายที่ผู้ดูแลระบบกำหนดอาจบล็อกโหมดนักพัฒนา"
+        },
+        "step": {
+          "enable": "เปิดโหมดนักพัฒนา (ต้องได้รับการอนุมัติจากผู้ดูแลระบบ)",
+          "settings": "หรือเปิดด้วยตนเองที่ การตั้งค่า > ระบบ > สำหรับนักพัฒนา",
+          "policy": "หากสวิตช์เป็นสีเทา ให้ติดต่อผู้ดูแลระบบของพีซี"
+        }
+      },
+      "uwp_conflict": {
+        "cause": {
+          "store": "Minecraft จาก Microsoft Store ติดตั้งอยู่และครองการลงทะเบียนแอป",
+          "other_launcher": "ตัวเปิดเกมอื่นลงทะเบียนสำเนา Minecraft ของตนไว้"
+        },
+        "step": {
+          "backup": "สำรองโลกของคุณก่อน (โฟลเดอร์ com.mojang)",
+          "uninstall": "ถอนการติดตั้งสำเนาอื่นใน การตั้งค่า > แอป หรือยกเลิกการลงทะเบียนในตัวเปิดเกมที่ลงทะเบียนไว้",
+          "retry": "จากนั้นลงทะเบียนหรือเปิดชุดติดตั้งเกมนี้ใหม่"
+        }
+      },
+      "uwp_register": {
+        "cause": {
+          "developer_mode": "โหมดนักพัฒนาปิดอยู่",
+          "conflict": "การลงทะเบียน Minecraft อื่นขัดแย้งกับการลงทะเบียนนี้",
+          "dependency": "แพ็กเกจเฟรมเวิร์กที่เกมต้องใช้ (เช่น Microsoft.VCLibs) หายไป",
+          "folder": "โฟลเดอร์ชุดติดตั้งเกมเขียนไม่ได้ หรือตำแหน่งมีอักขระที่ไม่ใช่อังกฤษ",
+          "deployment": "บริการติดตั้งแอปของ Windows ล้มเหลว การรีสตาร์ทมักแก้ไขได้"
+        },
+        "step": {
+          "diagnose": "เรียกใช้การวินิจฉัยเพื่อตรวจสอบโหมดนักพัฒนา การลงทะเบียนปัจจุบัน และชุดติดตั้งเกม",
+          "developer_mode": "ตรวจสอบว่าเปิดโหมดนักพัฒนาแล้ว",
+          "conflict": "นำการติดตั้ง Minecraft ที่ขัดแย้งออกใน การตั้งค่า > แอป (สำรองโลกก่อน)",
+          "restart": "รีสตาร์ท Windows แล้วลองอีกครั้ง",
+          "logs": "หากยังล้มเหลว ให้ส่งบันทึกการทำงานของตัวเปิดเกมพร้อมรายละเอียดข้อผิดพลาด"
+        }
+      },
+      "uwp_dependency": {
+        "cause": {
+          "framework": "แพ็กเกจเฟรมเวิร์ก Windows ที่เกมเวอร์ชันนี้ต้องใช้ (เช่น Microsoft.VCLibs หรือ Microsoft.NET.Native) หายไป",
+          "old_windows": "Windows เก่าเกินไปสำหรับเฟรมเวิร์กเวอร์ชันนั้น"
+        },
+        "step": {
+          "store": "ติดตั้ง Minecraft จาก Microsoft Store หนึ่งครั้ง เพื่อติดตั้งเฟรมเวิร์กเหล่านี้",
+          "windows_update": "ติดตั้งอัปเดต Windows",
+          "other_version": "หรือเลือกเกมเวอร์ชันอื่น"
+        }
+      },
+      "uwp_system_version": {
+        "cause": {
+          "old_windows": "เกมเวอร์ชันนี้ต้องใช้ Windows เวอร์ชันใหม่กว่าที่พีซีนี้มี",
+          "locked": "ไม่สามารถอัปเดต Windows ที่นี่ได้ (เช่น บนพีซีคลาวด์ที่เช่า)"
+        },
+        "step": {
+          "other_version": "เลือกเกมเวอร์ชันที่ทำงานกับ Windows เวอร์ชันนี้",
+          "windows_update": "หรืออัปเดต Windows"
+        }
+      },
+      "package_corrupt": {
+        "cause": {
+          "incomplete": "การดาวน์โหลดถูกขัดจังหวะหรือไม่สมบูรณ์",
+          "disk": "ข้อผิดพลาดของดิสก์หรือพื้นที่ว่างน้อยเกินไประหว่างเขียน",
+          "antivirus": "โปรแกรมป้องกันไวรัสแก้ไขหรือล็อกไฟล์",
+          "format": "ไฟล์ไม่ใช่แพ็กเกจ Minecraft Windows x64 ที่สมบูรณ์"
+        },
+        "step": {
+          "redownload": "ลบแพ็กเกจที่ดาวน์โหลดในหน้าดาวน์โหลดแล้วดาวน์โหลดใหม่",
+          "disk": "เพิ่มพื้นที่ว่างบนดิสก์",
+          "antivirus": "หยุดการสแกนไวรัสในโฟลเดอร์ข้อมูลของตัวเปิดเกมชั่วคราวระหว่างติดตั้ง"
+        }
+      },
+      "install_failed": {
+        "cause": {
+          "vcruntime": "Visual C++ Runtime หายไปหรือเสียหาย (ติดตั้งแล้วแครชหรือเหลือโฟลเดอร์ว่าง)",
+          "disk": "พื้นที่ว่างบนดิสก์ไม่เพียงพอ",
+          "path": "ตำแหน่งโฟลเดอร์ข้อมูลมีอักขระที่ไม่ใช่อังกฤษหรือได้รับการป้องกัน",
+          "antivirus": "โปรแกรมป้องกันไวรัสบล็อกการแตกไฟล์",
+          "license": "บัญชีไม่ได้เป็นเจ้าของเวอร์ชันนี้"
+        },
+        "step": {
+          "diagnose": "เรียกใช้การวินิจฉัยเพื่อตรวจสอบสิทธิ์การใช้งานบัญชี รันไทม์ พื้นที่ดิสก์ และเครือข่าย",
+          "vcruntime": "ติดตั้ง Visual C++ Runtime",
+          "path": "ใช้โฟลเดอร์ข้อมูลที่ตำแหน่งเป็นภาษาอังกฤษเท่านั้นนอก Program Files",
+          "antivirus": "อนุญาตตัวเปิดเกมในโปรแกรมป้องกันไวรัส",
+          "report": "หากยังล้มเหลว ให้รายงานบน GitHub พร้อมบันทึกการทำงานของตัวเปิดเกม"
+        }
+      },
+      "gaming_services": {
+        "cause": {
+          "missing": "ยังไม่ได้ติดตั้ง Gaming Services รุ่น GDK ของ Minecraft ต้องใช้",
+          "ltsc": "Windows บิลด์ LTSC และรุ่นตัดทอนไม่มี Microsoft Store จึงติดตั้งตามปกติไม่ได้ และบริการ Xbox มักถูกปิด",
+          "broken": "ติดตั้งแล้วแต่เสียหาย หรือบริการ Windows ของมันถูกปิด",
+          "proxy": "พร็อกซีอาจทำให้ Microsoft Store ค้างระหว่างติดตั้ง"
+        },
+        "step": {
+          "store": "ติดตั้งจาก Microsoft Store (ปุ่มด้านล่าง) แล้วกลับมาตรวจสอบอีกครั้ง",
+          "official_once": "การติดตั้งและเปิด Minecraft จาก Store หรือแอป Xbox หนึ่งครั้งก็ติดตั้งให้เช่นกัน",
+          "ltsc": "บน LTSC โปรดดู FAQ สำหรับการติดตั้ง Gaming Services โดยไม่มี Store และตั้งบริการ Xbox เป็นอัตโนมัติใน services.msc",
+          "diagnose": "เรียกใช้การวินิจฉัยเพื่อดูว่าติดตั้งแล้วหรือไม่และบริการเปิดใช้งานอยู่หรือไม่",
+          "repair": "หากติดตั้งแล้วแต่ยังรายงานว่าหายไป ให้ถอนการติดตั้ง รีสตาร์ท Windows แล้วติดตั้งใหม่จาก Store",
+          "ignore": "หากคุณใช้เฉพาะชุดติดตั้งเกม UWP สามารถเพิกเฉยข้อความนี้ได้"
+        }
+      },
+      "update_failed": {
+        "cause": {
+          "network": "ไม่สามารถดาวน์โหลดอัปเดตได้ (GitHub หรือมิเรอร์เข้าถึงไม่ได้)",
+          "permission": "โฟลเดอร์ของตัวเปิดเกมเขียนไม่ได้ (เช่น อยู่ใต้ Program Files โดยไม่มีสิทธิ์ผู้ดูแลระบบ)",
+          "asset": "รุ่นนี้ไม่มีแพ็กเกจอัปเดตสำหรับตัวเปิดเกมนี้ (เวอร์ชันเก่าต้องอัปเดตด้วยตนเอง)",
+          "antivirus": "โปรแกรมป้องกันไวรัสบล็อกการแทนที่ตัวเปิดเกม"
+        },
+        "step": {
+          "retry": "ปิดตัวเปิดเกมแล้วเปิดใหม่เพื่อลองอีกครั้ง",
+          "mirror": "เปิด “ใช้แหล่งดาวน์โหลดมิเรอร์” ใน การตั้งค่า > การจัดการแพ็กเกจ",
+          "manual": "ดาวน์โหลดเวอร์ชันล่าสุดจาก GitHub Releases (หรือมิเรอร์อย่างเป็นทางการ) แล้วติดตั้งทับเวอร์ชันนี้",
+          "admin": "หากตัวเปิดเกมติดตั้งอยู่ใต้ Program Files ให้อนุญาตคำขอของผู้ดูแลระบบเมื่ออัปเดต"
+        }
+      },
+      "migration": {
+        "cause": {
+          "running": "Minecraft กำลังทำงานและครอบครองไฟล์เกมอยู่",
+          "locked": "โปรแกรมป้องกันไวรัสหรือโปรแกรมอื่นล็อกไฟล์เรียกใช้เกม",
+          "permission": "โฟลเดอร์ชุดติดตั้งเกมเขียนไม่ได้"
+        },
+        "step": {
+          "close": "ปิด Minecraft (สิ้นสุดโปรเซสที่ค้างใน การตั้งค่า > อื่น ๆ)",
+          "retry": "รีสตาร์ทตัวเปิดเกม มันจะลองย้ายใหม่ในขณะที่ยังจำเป็น",
+          "logs": "หากล้มเหลวอีก ให้ส่งบันทึกการทำงานของตัวเปิดเกม"
+        }
+      }
+    }
+  },
+  "diagnostics": {
+    "title_running": "กำลังเรียกใช้การวินิจฉัย…",
+    "title_failed": "ไม่สามารถเรียกใช้การวินิจฉัยได้",
+    "title_problems_one": "พบ {{count}} ปัญหา",
+    "title_problems_other": "พบ {{count}} ปัญหา",
+    "title_ok": "ไม่พบปัญหา",
+    "scope_instance": "{{topic}} · {{instance}}",
+    "running_label": "กำลังเรียกใช้การตรวจสอบ",
+    "running_body": "กำลังตรวจสอบรันไทม์ การตั้งค่า Windows เครือข่าย และบัญชี ใช้เวลาสูงสุดประมาณหนึ่งนาทีและไม่เปลี่ยนสิ่งใดบนพีซีของคุณ",
+    "running_body_mac": "กำลังตรวจสอบ Wine รันไทม์เกม การเข้าถึงเครือข่าย และสิทธิ์การใช้งานบัญชี ใช้เวลาสูงสุดประมาณหนึ่งนาที",
+    "elapsed": "ผ่านไป {{seconds}} วินาที",
+    "failed_body": "ไม่สามารถเรียกใช้การวินิจฉัยได้ โปรดรีสตาร์ทตัวเปิดเกมแล้วลองอีกครั้ง",
+    "no_problems_body": "ทุกอย่างที่ตรวจสอบดูปกติ หากยังมีปัญหา FAQ ครอบคลุมกรณีเพิ่มเติม และบันทึกการทำงานของตัวเปิดเกมจะช่วยเมื่อคุณรายงาน",
+    "no_problems_body_mac": "การวินิจฉัยเสร็จสมบูรณ์ หากยังมีปัญหา คุณสามารถเปิดบันทึกการทำงานของตัวเปิดเกมได้",
+    "problems_heading": "ปัญหา",
+    "notes_heading": "สิ่งที่ควรทราบ",
+    "passed_heading_one": "ผ่านการตรวจสอบ {{count}} รายการ",
+    "passed_heading_other": "ผ่านการตรวจสอบ {{count}} รายการ",
+    "other_checks": "การตรวจสอบอื่น ๆ ({{count}})",
+    "caused_by_one": "ด้วยสาเหตุนี้ ทำให้การตรวจสอบอีก 1 รายการไม่ผ่าน:",
+    "caused_by_other": "ด้วยสาเหตุนี้ ทำให้การตรวจสอบอีก {{count}} รายการไม่ผ่าน:",
+    "duration": "เสร็จสิ้นใน {{seconds}} วินาที",
+    "copy_report": "คัดลอกรายงาน",
+    "copied": "คัดลอกรายงานแล้ว",
+    "run_again": "เรียกใช้อีกครั้ง",
+    "clock_ahead": "เร็วไป",
+    "clock_behind": "ช้าไป",
+    "status": {
+      "ok": "ผ่าน",
+      "info": "หมายเหตุ",
+      "skip": "ข้าม",
+      "warn": "คำเตือน",
+      "fail": "ปัญหา"
+    },
+    "channel": {
+      "release": "รุ่นเผยแพร่",
+      "preview": "รุ่นพรีวิว",
+      "this": "เวอร์ชันนี้"
+    },
+    "topic": {
+      "launch": "การเปิดเกม",
+      "install": "การติดตั้งเกมเวอร์ชัน",
+      "download": "การดาวน์โหลด",
+      "lip": "LeviLamina และม็อด",
+      "license": "บัญชีและสิทธิ์การใช้งาน",
+      "uwp": "การลงทะเบียน UWP",
+      "full": "การตรวจสอบทั้งหมด"
+    },
+    "reason": {
+      "timeout": "การตรวจสอบไม่เสร็จภายในเวลา"
+    },
+    "endpoint": {
+      "ok": "เข้าถึงได้ ({{latency}} วินาที)",
+      "slow": "เข้าถึงได้แต่ช้า ({{latency}} วินาที) การดาวน์โหลดจากที่นี่อาจหมดเวลา",
+      "dns": "ไม่สามารถแปลงชื่อเซิร์ฟเวอร์ได้ (DNS) ตรวจสอบเครือข่ายหรือการตั้งค่า DNS หรือลองใช้เซิร์ฟเวอร์ DNS อื่น",
+      "tls": "ไม่สามารถสร้างการเชื่อมต่อที่ปลอดภัยได้ ตรวจสอบเวลาระบบ และปิดพร็อกซี “ตัวเร่งเครือข่าย” หรือซอฟต์แวร์ความปลอดภัยที่ดักจับ HTTPS",
+      "timeout": "ไม่มีการตอบกลับภายใน 8 วินาที เครือข่ายหรือไฟร์วอลล์อาจบล็อกอยู่",
+      "proxy": "พร็อกซีเชื่อมต่อไม่สำเร็จ ตรวจสอบแอปพร็อกซี หรือปิดพร็อกซีระบบ",
+      "refused": "การเชื่อมต่อถูกปฏิเสธ",
+      "reset": "การเชื่อมต่อถูกตัด ไฟร์วอลล์ พร็อกซี หรือเครือข่ายที่ไม่เสถียรอาจรบกวน",
+      "other": "ไม่สามารถเชื่อมต่อได้",
+      "rate_limited": "เซิร์ฟเวอร์จำกัดจำนวนคำขอ (HTTP 429) โปรดรอสักครู่",
+      "server_error": "เซิร์ฟเวอร์รายงานข้อผิดพลาด (HTTP {{http}}) เป็นปัญหาฝั่งเซิร์ฟเวอร์ โปรดลองอีกครั้งภายหลัง",
+      "http_error": "เซิร์ฟเวอร์ตอบกลับ HTTP {{http}} ไฟล์อาจถูกย้าย"
+    },
+    "check": {
+      "wine_rosetta": {
+        "title": "Rosetta 2",
+        "ok": "Rosetta 2 พร้อมใช้งาน",
+        "fail": "Rosetta 2 ไม่พร้อมใช้งาน โปรดเรียกใช้การติดตั้งอัตโนมัติในการตั้งค่า Wine"
+      },
+      "wine_runtime": {
+        "title": "รันไทม์ Wine",
+        "ok": "พบ {{version}} และคอนเทนเนอร์ที่เลือกได้รับการเริ่มต้นแล้ว",
+        "missing": "ไม่พบเอนจิน Wine ที่เรียกใช้ได้ที่ตำแหน่งที่กำหนด",
+        "prefix": "คอนเทนเนอร์ Wine ที่เลือกยังไม่ได้เริ่มต้น โปรดสร้างหรือเลือกคอนเทนเนอร์ที่เริ่มต้นแล้วในการตั้งค่า Wine",
+        "unsupported_arch": "MetalSharp Wine ต้องใช้ Apple Silicon",
+        "unsupported_os": "MetalSharp Wine ต้องใช้ macOS 15 หรือใหม่กว่า",
+        "graphics": "แบ็กเอนด์กราฟิกที่เลือกไม่พร้อมใช้งาน",
+        "invalid": "การกำหนดค่า Wine ไม่ถูกต้อง ตรวจสอบเอนจินและคอนเทนเนอร์ในการตั้งค่า Wine",
+        "unavailable": "เอนจิน Wine ที่เลือกไม่รายงานเวอร์ชัน ตรวจสอบตำแหน่งหรือเลือกเอนจินอื่น",
+        "skip_rosetta": "การตรวจสอบเอนจินต้องใช้ Rosetta 2",
+        "fail": "การตรวจสอบ Wine ไม่เสร็จสมบูรณ์"
+      },
+      "wine_graphics": {
+        "title": "แบ็กเอนด์กราฟิกของ Wine",
+        "info": "แบ็กเอนด์ที่กำหนด: {{backend}}",
+        "skip": "ต้องมีการกำหนดค่า Wine ที่ถูกต้องเพื่อตรวจสอบแบ็กเอนด์กราฟิก"
+      },
+      "wine_vcruntime": {
+        "title": "Visual C++ Runtime ใน Wine",
+        "ok": "พบในคอนเทนเนอร์ที่เลือก",
+        "info": "ไม่พบในคอนเทนเนอร์ที่เลือก ตัวเปิดเกมจะติดตั้งเมื่อเปิด Minecraft",
+        "skip": "ต้องมีการกำหนดค่า Wine ที่ถูกต้องเพื่อตรวจสอบส่วนพึ่งพานี้"
+      },
+      "wine_gameinput": {
+        "title": "GameInput ใน Wine",
+        "ok": "พบในคอนเทนเนอร์ที่เลือก",
+        "info": "ไม่พบในคอนเทนเนอร์ที่เลือก ตัวเปิดเกมจะติดตั้งเมื่อเปิด Minecraft",
+        "skip": "ต้องมีการกำหนดค่า Wine ที่ถูกต้องเพื่อตรวจสอบส่วนพึ่งพานี้"
+      },
+      "vcruntime": {
+        "title": "Visual C++ Runtime",
+        "ok": "ติดตั้งแล้ว",
+        "missing": "ยังไม่ได้ติดตั้ง Microsoft Visual C++ 2015–2022 Runtime (x64) เกม LeviLamina และม็อดแบบเนทีฟต้องใช้ และการติดตั้งเกมเวอร์ชันอาจแครชหากไม่มี"
+      },
+      "gameinput": {
+        "title": "GameInput",
+        "ok": "ติดตั้งแล้ว",
+        "missing": "ยังไม่ได้ติดตั้ง Microsoft GameInput รุ่น GDK ของ Minecraft ต้องใช้สำหรับอุปกรณ์อินพุต",
+        "uwp": "ชุดติดตั้งเกม UWP ไม่จำเป็นต้องใช้"
+      },
+      "gaming_services": {
+        "title": "Microsoft Gaming Services",
+        "ok": "ติดตั้งและเปิดใช้งานแล้ว",
+        "missing": "ยังไม่ได้ติดตั้ง Gaming Services รุ่น GDK ของ Minecraft ไม่สามารถเปิดได้หากไม่มี ติดตั้งจาก Microsoft Store บน LTSC หรือ Windows รุ่นตัดทอน โปรดดู FAQ สำหรับตัวติดตั้งแบบแมนนวล",
+        "disabled": "ติดตั้ง Gaming Services แล้วแต่บริการ Windows ถูกปิด เปิดบริการ (services.msc) ตั้ง “Gaming Services” เป็นอัตโนมัติ แล้วรีสตาร์ท Windows",
+        "uwp": "ชุดติดตั้งเกม UWP ไม่จำเป็นต้องใช้"
+      },
+      "xbox_services": {
+        "title": "บริการ Xbox",
+        "ok": "ไม่ได้ถูกปิด",
+        "disabled": "บริการ Xbox เหล่านี้ถูกปิด: {{services}} Windows บิลด์ LTSC และบิลด์ “ปรับแต่ง” มักปิดบริการเหล่านี้ ซึ่งทำให้การลงชื่อเข้าใช้ Xbox และ Gaming Services ใช้งานไม่ได้ ในบริการ (services.msc) ให้ตั้งเป็น Manual หรืออัตโนมัติ",
+        "uwp": "ชุดติดตั้งเกม UWP ไม่จำเป็นต้องใช้"
+      },
+      "developer_mode": {
+        "title": "โหมดนักพัฒนาของ Windows",
+        "ok": "เปิดอยู่",
+        "fail_off": "โหมดนักพัฒนาปิดอยู่ Windows จะลงทะเบียนชุดติดตั้งเกม UWP เฉพาะเมื่อเปิดเท่านั้น ชุดติดตั้งเกมนี้จึงไม่สามารถเปิดหรือลงทะเบียนได้",
+        "info_off": "ปิดอยู่ จำเป็นเฉพาะสำหรับชุดติดตั้งเกม UWP และ “ลงทะเบียนกับระบบ”",
+        "gdk": "ไม่จำเป็นสำหรับการเปิดชุดติดตั้งเกม GDK"
+      },
+      "webview2": {
+        "title": "รันไทม์ WebView2",
+        "ok": "ติดตั้งแล้ว",
+        "missing": "หายไป หน้าต่างตัวเปิดเกมจะติดตั้งเมื่อเริ่มทำงาน"
+      },
+      "data_root": {
+        "title": "โฟลเดอร์ข้อมูล",
+        "ok": "{{path}} เขียนข้อมูลได้",
+        "not_writable": "ตัวเปิดเกมไม่สามารถเขียนไปยัง {{path}} ได้ โปรดเลือกโฟลเดอร์ข้อมูลนอกตำแหน่งที่ได้รับการป้องกัน (เช่น Program Files) ใน การตั้งค่า > การตั้งค่าพื้นฐาน หรือตรวจสอบสิทธิ์และการเข้าถึงโฟลเดอร์ที่ควบคุม",
+        "non_ascii": "โฟลเดอร์ข้อมูล {{path}} มีอักขระที่ไม่ใช่อังกฤษ องค์ประกอบเกมและม็อดบางส่วนล้มเหลวบนตำแหน่งดังกล่าว ตำแหน่งที่มีเฉพาะตัวอักษรอังกฤษและตัวเลขปลอดภัยที่สุด",
+        "unknown": "ยังไม่ได้ตั้งค่าโฟลเดอร์ข้อมูล"
+      },
+      "disk_space": {
+        "title": "พื้นที่ว่างบนดิสก์",
+        "ok": "เหลือพื้นที่ว่าง {{free}} GB บนไดรฟ์ของ {{path}}",
+        "low": "เหลือพื้นที่ว่างเพียง {{free}} GB บนไดรฟ์ของ {{path}} การติดตั้งเกมเวอร์ชันต้องใช้ประมาณ 10 GB (แพ็กเกจบวกเกมที่แตกไฟล์แล้ว)",
+        "unknown": "ไม่สามารถอ่านพื้นที่ว่างได้"
+      },
+      "appdata_link": {
+        "title": "โฟลเดอร์ข้อมูล Minecraft",
+        "ok": "ไม่พบลิงก์ที่สร้างโดยเครื่องมืออื่น",
+        "link": "{{path}} เป็นลิงก์สัญลักษณ์หรือ junction ซึ่งมักสร้างโดย BedrockBoot หรือเครื่องมือที่คล้ายกัน มันขัดแย้งกับการแยกข้อมูลเวอร์ชันและอาจทำให้โลกและม็อดดูเหมือนหายไปหรือรายงานพื้นที่ไม่เพียงพอ ปิดการแยกข้อมูลเวอร์ชันของเครื่องมือนั้นหรือนำลิงก์ออก (สำรองโลกก่อน)"
+      },
+      "elevation": {
+        "title": "สิทธิ์ผู้ดูแลระบบ",
+        "ok": "ตัวเปิดเกมไม่ได้ทำงานในฐานะผู้ดูแลระบบ",
+        "warn_elevated": "ตัวเปิดเกมกำลังทำงานในฐานะผู้ดูแลระบบ Windows จะลงชื่อเข้าใช้โดยไม่แสดงตัวเลือกบัญชี การสลับบัญชีจึงดูเหมือนกลับไปใช้บัญชีเดิม โปรดรีสตาร์ทตัวเปิดเกมโดยไม่ใช้สิทธิ์ผู้ดูแลระบบ",
+        "info_elevated": "ตัวเปิดเกมกำลังทำงานในฐานะผู้ดูแลระบบ"
+      },
+      "account": {
+        "title": "บัญชี Microsoft",
+        "ok": "ลงชื่อเข้าใช้แล้ว",
+        "signed_out": "ยังไม่ได้ลงชื่อเข้าใช้บัญชี Microsoft การดาวน์โหลดและติดตั้งเวอร์ชันเกมต้องใช้บัญชีที่เป็นเจ้าของ Minecraft",
+        "unreachable": "เลือกบัญชีไว้แล้ว แต่ไม่สามารถเชื่อมต่อ Xbox Live เพื่อยืนยันได้ นี่คือปัญหาการเชื่อมต่อ ไม่ใช่การออกจากระบบ การลงชื่อเข้าใช้อีกครั้งจะไม่ช่วยจนกว่าการเชื่อมต่อจะทำงาน"
+      },
+      "license": {
+        "title": "สิทธิ์การใช้งานเกม",
+        "summary": "รุ่นเผยแพร่: {{release_state}}; รุ่นพรีวิว: {{preview_state}}",
+        "ok": "ทั้งสองช่องทางได้รับสิทธิ์แล้ว",
+        "channel_authorized": "บัญชีนี้เป็นเจ้าของ {{channel}}",
+        "channel_not_entitled": "บัญชีนี้ไม่ได้เป็นเจ้าของ {{channel}}",
+        "channel_trial": "Microsoft ให้เฉพาะสิทธิ์รุ่นทดลองสำหรับ {{channel}}",
+        "channel_error": "ไม่สามารถตรวจสอบสิทธิ์การใช้งาน {{channel}} ได้",
+        "signed_out": "โปรดลงชื่อเข้าใช้ก่อน",
+        "unreachable": "ไม่สามารถเชื่อมต่อ Xbox Live ได้ จึงไม่ได้ตรวจสอบสิทธิ์การใช้งาน"
+      },
+      "proxy": {
+        "title": "พร็อกซี",
+        "ok_none": "ไม่ได้ตั้งค่าพร็อกซี ตัวเปิดเกมเชื่อมต่อโดยตรง",
+        "info_manual": "การเชื่อมต่อผ่านพร็อกซีระบบของ Windows {{address}} ซึ่งตอบสนอง หากการดาวน์โหลดยังล้มเหลว ตรวจสอบว่าแอปพร็อกซีอนุญาตตัวเปิดเกม หรือใช้โหมด TUN ของมัน",
+        "info_env": "การเชื่อมต่อผ่านพร็อกซีจากตัวแปรสภาพแวดล้อม ({{address}}) ซึ่งตอบสนอง",
+        "info_pac": "Windows ใช้สคริปต์ตั้งค่าพร็อกซี ({{pac}}) การเชื่อมต่อเป็นไปตามนั้น",
+        "info_auto": "Windows ตรวจจับการตั้งค่าพร็อกซีโดยอัตโนมัติ การเชื่อมต่อเป็นไปตามนั้น",
+        "unreachable": "พร็อกซี {{address}} ที่ตั้งใน Windows ไม่ตอบสนอง ซึ่งมักหมายความว่าแอปพร็อกซีถูกปิดโดยไม่ได้คืนค่าการตั้งค่า การเชื่อมต่อทั้งหมดจึงล้มเหลว (“connection to 127.0.0.1 failed”) โปรดปิดพร็อกซีใน การตั้งค่า Windows > เครือข่ายและอินเทอร์เน็ต > พร็อกซี หรือเปิดแอปพร็อกซี",
+        "unreachable_env": "พร็อกซี {{address}} จากตัวแปรสภาพแวดล้อม HTTP_PROXY / HTTPS_PROXY ไม่ตอบสนอง การเชื่อมต่อทั้งหมดจึงล้มเหลว เปิดแอปพร็อกซี หรือลบตัวแปรเหล่านั้น (ค้นหา Windows สำหรับ “แก้ไขตัวแปรสภาพแวดล้อมสำหรับบัญชีของคุณ”) แล้วรีสตาร์ทตัวเปิดเกม",
+        "unknown": "ไม่สามารถอ่านการตั้งค่าพร็อกซีได้"
+      },
+      "mirror": {
+        "title": "แหล่งมิเรอร์",
+        "info_on": "“ใช้แหล่งดาวน์โหลดมิเรอร์” เปิดอยู่: การดาวน์โหลด GitHub ผ่านมิเรอร์",
+        "info_off": "“ใช้แหล่งดาวน์โหลดมิเรอร์” ปิดอยู่: เชื่อมต่อ GitHub โดยตรง ซึ่งทำงานได้บนเครือข่ายนี้",
+        "github_unreachable": "“ใช้แหล่งดาวน์โหลดมิเรอร์” ปิดอยู่ และไม่สามารถเข้าถึง GitHub ได้อย่างรวดเร็วบนเครือข่ายนี้ เปิดในการตั้งค่า > การจัดการแพ็กเกจ รายการเวอร์ชัน LeviLamina และการอัปเดตจะผ่านมิเรอร์"
+      },
+      "clock": {
+        "title": "เวลาระบบ",
+        "ok": "เวลาระบบถูกต้อง",
+        "skew": "เวลาระบบ{{direction}} {{skew}} นาที เวลาที่ไม่ถูกต้องทำให้การเชื่อมต่อที่ปลอดภัย การลงชื่อเข้าใช้ Microsoft และการตรวจสอบสิทธิ์ใช้งานเสียหาย เปิด “ตั้งเวลาโดยอัตโนมัติ” ใน การตั้งค่า Windows > เวลาและภาษา",
+        "no_server": "ไม่มีเซิร์ฟเวอร์ตอบกลับ จึงไม่สามารถเปรียบเทียบเวลาได้"
+      },
+      "ep_microsoft_auth": {
+        "title": "การลงชื่อเข้าใช้ Microsoft (login.live.com)"
+      },
+      "ep_xbox_store": {
+        "title": "แคตตาล็อก Microsoft Store (สิทธิ์การใช้งาน)"
+      },
+      "ep_xbox_packages": {
+        "title": "บริการดาวน์โหลด Xbox (แพ็กเกจเกม)"
+      },
+      "ep_version_db": {
+        "title": "รายการเวอร์ชันเกม (GitHub)"
+      },
+      "ep_github": {
+        "title": "GitHub (LeviLamina และม็อด)"
+      },
+      "ep_levimc": {
+        "title": "levimc.org (แคตตาล็อกม็อด)"
+      },
+      "ep_github_proxy": {
+        "title": "พร็อกซี GitHub ({{proxy}})",
+        "inactive_ok": "ไม่ได้ใช้งาน (มิเรอร์ปิดอยู่) แต่เข้าถึงได้: การเปิด “ใช้แหล่งดาวน์โหลดมิเรอร์” จะทำงานบนเครือข่ายนี้",
+        "inactive_fail": "ไม่ได้ใช้งาน และเข้าถึงไม่ได้บนเครือข่ายนี้เช่นกัน"
+      },
+      "ep_ll_db": {
+        "title": "รายการเวอร์ชัน LeviLamina",
+        "ok": "โหลดแล้ว (มีเกมเวอร์ชัน {{count}} รายการ)"
+      },
+      "ll_support": {
+        "title": "การรองรับ LeviLamina สำหรับเวอร์ชันนี้",
+        "ok": "เกมเวอร์ชัน {{version}} ได้รับการรองรับ (LeviLamina ล่าสุด {{latest}})",
+        "unsupported": "เกมเวอร์ชัน {{version}} ยังไม่อยู่ในรายการเวอร์ชันของ LeviLamina การรองรับเกมเวอร์ชันใหม่จะเพิ่มหลัง LeviLamina ออกรุ่นสำหรับเวอร์ชันนั้น โปรดรอหรือใช้เวอร์ชันที่รองรับ",
+        "uwp": "LeviLamina จะถูกติดตั้งอัตโนมัติเฉพาะในชุดติดตั้งเกม GDK",
+        "db_unavailable": "ไม่สามารถโหลดรายการเวอร์ชัน LeviLamina ได้",
+        "unknown_version": "ไม่ทราบเวอร์ชันเกมของชุดติดตั้งเกม"
+      },
+      "instance_files": {
+        "title": "ไฟล์ของชุดติดตั้งเกม",
+        "ok": "พบแล้ว ({{type}} {{version}})",
+        "dir_missing": "ไม่พบโฟลเดอร์ชุดติดตั้งเกม {{path}} อาจถูกย้ายหรือลบ หรือโฟลเดอร์ข้อมูลเปลี่ยน",
+        "manifest_missing": "ไม่พบ AppxManifest.xml ใน {{path}} ชุดติดตั้งเกมไม่สมบูรณ์ โปรดติดตั้งใหม่",
+        "exe_missing": "ไม่พบไฟล์เรียกใช้เกม ({{path}}) โปรแกรมป้องกันไวรัสอาจกักกันไว้ หรือการติดตั้งไม่เสร็จสมบูรณ์ กู้คืนจากรายการกักกันหรือติดตั้งชุดติดตั้งเกมใหม่"
+      },
+      "instance_path": {
+        "title": "ตำแหน่งของชุดติดตั้งเกม",
+        "ok": "ตำแหน่งถูกต้อง",
+        "non_ascii": "ตำแหน่งของชุดติดตั้งเกม {{path}} มีอักขระที่ไม่ใช่อังกฤษ องค์ประกอบและม็อดบางส่วนล้มเหลวบนตำแหน่งดังกล่าว เปลี่ยนชื่อชุดติดตั้งเกมหรือย้ายโฟลเดอร์ข้อมูลไปยังตำแหน่งที่เป็นภาษาอังกฤษเท่านั้น",
+        "long": "ตำแหน่งของชุดติดตั้งเกมยาวมาก ({{path}}) ย่อชื่อชุดติดตั้งเกมหรือย้ายโฟลเดอร์ข้อมูลให้ใกล้รากไดรฟ์มากขึ้น"
+      },
+      "instance_running": {
+        "title": "เกมที่กำลังทำงาน",
+        "ok": "ชุดติดตั้งเกมนี้ไม่ได้ทำงานอยู่",
+        "running": "ชุดติดตั้งเกมนี้กำลังทำงาน ปิดเกม (หรือสิ้นสุดใน การตั้งค่า > อื่น ๆ > ตัวจัดการโปรเซส) ก่อนเปิดอีกครั้งหรือเปลี่ยนไฟล์"
+      },
+      "registration": {
+        "title": "การลงทะเบียนกับ Windows",
+        "ok_this": "ชุดติดตั้งเกมนี้คือแอป Minecraft {{channel}} ที่ลงทะเบียนกับ Windows",
+        "info_none": "ไม่มีแอป Minecraft {{channel}} ที่ลงทะเบียนกับ Windows ชุดติดตั้งเกม UWP จะลงทะเบียนอัตโนมัติเมื่อเปิด",
+        "warn_other": "Windows มี Minecraft {{channel}} อื่นลงทะเบียนอยู่ ({{path}}) เช่น เวอร์ชันจาก Microsoft Store หรือที่ลงทะเบียนโดยตัวเปิดเกมอื่น มันอาจบล็อกชุดติดตั้งเกมนี้: สำรองโลกของคุณ แล้วถอนการติดตั้งใน การตั้งค่า > แอป",
+        "info_other": "Windows มี Minecraft {{channel}} อื่นลงทะเบียนอยู่ ({{path}}) สิ่งนี้สำคัญเฉพาะเมื่อคุณใช้ “ลงทะเบียนกับระบบ”"
+      }
+    }
+  },
+  "gameaccount": {
+    "title": "การลงชื่อเข้าใช้ Minecraft",
+    "success": "ลงชื่อเข้าใช้ Minecraft แล้ว",
+    "failed": "การลงชื่อเข้าใช้เกมไม่เสร็จสมบูรณ์",
+    "expired": "รหัสลงชื่อเข้าใช้หมดอายุ",
+    "closed": "สิ้นสุดการลงชื่อเข้าใช้เกม",
+    "waiting": "หน้าเพจการยืนยันของ Microsoft เปิดอยู่ โปรดยืนยันบัญชีของคุณในเบราว์เซอร์",
+    "browser_error": "ไม่สามารถเปิดเบราว์เซอร์ได้ โปรดลองใช้ปุ่มด้านล่าง",
+    "copy_error": "ไม่สามารถคัดลอกรหัสได้ โปรดเลือกรหัสและคัดลอกด้วยตนเอง",
+    "code": "รหัสลงชื่อเข้าใช้ Microsoft",
+    "collapse": "ยุบการแจ้งเตือนการลงชื่อเข้าใช้",
+    "open": "เปิดหน้าการยืนยัน",
+    "copy": "คัดลอกรหัส",
+    "copied": "คัดลอกแล้ว",
+    "keep_game_open": "เปิดเกมค้างไว้ระหว่างการยืนยัน",
+    "expires": "เวลาที่เหลือของรหัส",
+    "return_to_game": "การยืนยันเสร็จสมบูรณ์ โปรดกลับไปที่เกมของคุณ",
+    "retry_in_game": "กลับไปที่เกมแล้วเลือกลงชื่อเข้าใช้อีกครั้ง"
+  },
+  "deeplink": {
+    "dialog_notice": "ลิงก์ levilauncher:// จากเว็บไซต์หรือแอปอื่นขอติดตั้งม็อดนี้ จะยังไม่มีการติดตั้งใด ๆ จนกว่าคุณจะเลือกชุดติดตั้งเกมและยืนยัน",
+    "mod_label": "ม็อด",
+    "compatible_only": "แสดงเฉพาะชุดติดตั้งเกมที่เวอร์ชันเกมรองรับม็อดนี้",
+    "no_compatible_instance": "ไม่มีชุดติดตั้งเกมใดที่ใช้เวอร์ชันเกมที่ม็อดนี้รองรับ จึงแสดงชุดติดตั้งเกมทั้งหมด",
+    "not_in_catalog": "ลิงก์ขอ {{id}} ซึ่งไม่อยู่ในแคตตาล็อกม็อด LeviMC หรือไม่สามารถค้นหาได้ ไม่มีการติดตั้งใด ๆ",
+    "load_failed": "ลิงก์ขอ {{id}} ไม่มีการติดตั้งใด ๆ",
+    "version_unavailable": "ลิงก์ขอ {{name}} เวอร์ชัน {{version}} ซึ่งไม่มีบิลด์สำหรับ {{platform}} ไม่มีการติดตั้งใด ๆ โปรดเลือกเวอร์ชันด้านล่างแทน",
+    "variant_unavailable": "ลิงก์ขอ {{name}} รูปแบบย่อย {{variant}} ซึ่งไม่มีบิลด์สำหรับ {{platform}} ไม่มีการติดตั้งใด ๆ",
+    "no_installable_version": "{{name}} ไม่มีเวอร์ชันที่ติดตั้งบน {{platform}} ได้ ไม่มีการติดตั้งใด ๆ",
+    "no_instances": "ลิงก์ขอติดตั้งม็อด แต่ยังไม่มีชุดติดตั้งเกม โปรดสร้างชุดติดตั้งเกมแล้วเปิดลิงก์อีกครั้ง"
   }
 }

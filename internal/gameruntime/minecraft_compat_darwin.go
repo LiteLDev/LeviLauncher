@@ -88,6 +88,7 @@ func (p Profile) PrepareMinecraft(ctx context.Context) error {
 			"ab508c0fa55c85e5ec809ab0413e0234066d5f1642a5d597f746459922c554c2",
 			"93452794af50f9f40c21109feaea2c035b61a469d4192b37c251cbeeeb6fc179",
 			"d4f9181561736c573645d8aa4964efde3a7c5fb53cd279ffe021957d4c5e3579",
+			"77772594f2bc0b544eac88fc0d093d22a25d2d3dcfbd407a754288d9601f5c99",
 		}},
 		{"mcwinrt.dll", mcwinrtDLL, []string{
 			"b96683a3a5ef509511645441145b4429e5afb65ca2ea7554d46ab9971b25d071",

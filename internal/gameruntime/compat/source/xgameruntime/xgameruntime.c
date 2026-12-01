@@ -51,7 +51,9 @@ static impl_fn find_impl(Obj* o, int n) {
 }
 // 9 args forwarded (XUserGetTokenAndSignatureAsync has 9); impls declaring fewer ignore the rest (MS x64 ABI).
 #define SLOT(n) static UINT64 __stdcall slot_##n(Obj* o, UINT64 a1, UINT64 a2, UINT64 a3, UINT64 a4, UINT64 a5, UINT64 a6, UINT64 a7, UINT64 a8, UINT64 a9) { \
-  slot_hit(o, n, __builtin_return_address(0), a1, a2, a3); impl_fn f = find_impl(o, n); \
+  void* caller = __builtin_return_address(0); \
+  slot_hit(o, n, caller, a1, a2, a3); impl_fn f = find_impl(o, n); \
+  if (n == 13 && o->prov.Data1 == 0x073b7dcb) a4 = (UINT64)caller; \
   return f ? ((impl9_fn)f)(o, a1, a2, a3, a4, a5, a6, a7, a8, a9) : (UINT64)E_NOTIMPL; }
 SLOT(3)
 SLOT(4)

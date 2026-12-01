@@ -51,12 +51,13 @@ typedef struct Entry {
 typedef struct Port {
   DWORD magic; int mode; CRITICAL_SECTION cs; Entry *head, *tail;
   HANDLE avail; /* manual-reset, set while list non-empty (manual mode) */
-  LONG busy;    /* serialized mode worker scheduled */
+  LONG busy;    /* serialized or SDK compatibility worker scheduled */
   struct Queue* owner;
 } Port;
 typedef struct Monitor { struct Monitor* next; UINT64 token; void* ctx; XTaskQueueMonitorCallback cb; } Monitor;
 typedef struct Queue {
   DWORD magic; volatile LONG refs; Port* ports[2]; volatile LONG terminated;
+  BOOL auto_dispatch; /* same-port composite created by an Xbox HTTP SDK */
   volatile LONG inflight; /* entries submitted via this queue and not yet finished */
   CRITICAL_SECTION cs; CONDITION_VARIABLE drained; Monitor* monitors;
 } Queue;
@@ -186,20 +187,25 @@ static DWORD WINAPI wi_serial(LPVOID pp) {
   LOCAL_QUEUE owner = p->owner;
   for (;;) {
     EnterCriticalSection(&p->cs);
+    Entry* previous = NULL;
     Entry* e = p->head;
+    if (p->mode == MODE_MANUAL) {
+      while (e && !e->q->auto_dispatch) {
+        previous = e;
+        e = e->next;
+      }
+    }
     if (!e) { p->busy = 0; LeaveCriticalSection(&p->cs); return 0; }
-    p->head = e->next; if (!p->head) p->tail = NULL;
+    if (previous) previous->next = e->next;
+    else p->head = e->next;
+    if (p->tail == e) p->tail = previous;
+    if (!p->head) ResetEvent(p->avail);
     LeaveCriticalSection(&p->cs);
-    run_entry(e, FALSE);
+    run_entry(e, q_dead(e->q, p));
   }
 }
 static void append(Port* p, Entry* e) {
   e->next = NULL; if (p->tail) p->tail->next = e; else p->head = e; p->tail = e;
-}
-static int tq_auto_manual(void) {
-  static int value = -1;
-  if (value < 0) { char b[8]; DWORD n = GetEnvironmentVariableA("XGR_TQ_AUTO_MANUAL", b, sizeof b); value = n > 0 && b[0] == '1'; }
-  return value;
 }
 static void port_enqueue(Entry* e, BOOL fromTimer) {
   Port* p = e->port;
@@ -239,7 +245,7 @@ static void port_enqueue(Entry* e, BOOL fromTimer) {
       if (q_dead(q, p)) { LeaveCriticalSection(&p->cs); run_entry(e, TRUE); return; }
       append(p, e);
       SetEvent(p->avail);
-      if (tq_auto_manual() && !p->busy) { p->busy = 1; sched = TRUE; }
+      if (q->auto_dispatch && !p->busy) { p->busy = 1; sched = TRUE; }
       LeaveCriticalSection(&p->cs);
       if (sched) {
         queue_retain(p->owner);
@@ -351,14 +357,25 @@ IMPL(tq_create) {
   xgr_log("TQ: XTaskQueueCreate(%d,%d) -> %p ports %p/%p", wm, cm, q, q->ports[0], q->ports[1]);
   return S_OK;
 }
+static BOOL xbox_http_sdk_caller(const void* caller) {
+  if (!caller) return FALSE;
+  MEMORY_BASIC_INFORMATION info;
+  if (!VirtualQuery(caller, &info, sizeof info)) return FALSE;
+  HMODULE module = (HMODULE)info.AllocationBase;
+  return module && (module == GetModuleHandleW(L"libHttpClient.dll") ||
+                    module == GetModuleHandleW(L"Microsoft.Xbox.Services.C.Thunks.dll"));
+}
 IMPL(tq_create_composite) {
   Port* w = (Port*)a1; Port* c = (Port*)a2; void** out = (void**)a3;
   if (!w || !c || !out || w->magic != PMAGIC || c->magic != PMAGIC) return E_INVALIDARG;
   ensure_init();
   Queue* q = queue_new(); q->ports[0] = w; q->ports[1] = c;
+  // The SDK uses same-port composites for internal HTTP callbacks. Drain only
+  // their entries, even when application work shares the underlying port.
+  q->auto_dispatch = w == c && w->mode == MODE_MANUAL && xbox_http_sdk_caller((const void*)a4);
   queue_retain(w->owner);
   queue_retain(c->owner);
-  *out = q; xgr_log("TQ: XTaskQueueCreateComposite(%p(mode=%d,owner=%p),%p(mode=%d,owner=%p)) -> %p", w, w->mode, w->owner, c, c->mode, c->owner, q);
+  *out = q; xgr_log("TQ: XTaskQueueCreateComposite(%p(mode=%d,owner=%p),%p(mode=%d,owner=%p)) -> %p auto=%d", w, w->mode, w->owner, c, c->mode, c->owner, q, q->auto_dispatch);
   return S_OK;
 }
 IMPL(tq_get_port) {

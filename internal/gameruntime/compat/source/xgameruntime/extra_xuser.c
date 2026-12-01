@@ -937,21 +937,7 @@ static HRESULT do_token(Op* o) {
     Buf b = {0}; b_f(&b, "XBL3.0 x=%s;%s", uhs, tok); SecureZeroMemory(tok, strlen(tok)); free(tok);
     o->tok = b.p;
     size_t maxb = 8192; if (e->sigpol >= 0 && e->sigpol < g_npols) maxb = g_pols[e->sigpol].maxbody;
-    // Title-scoped presence must be published with the title the token names.
-    // The Windows title client is retired, so the exact body the game sends is
-    // rejected; sign the accepted simple presence body instead. The title id
-    // defaults to the Android client's title and can be retargeted per run.
-    char presence_body[96] = "";
-    const void* sign_body = o->body;
-    size_t sign_len = o->blen;
-    if (o->url && strstr(o->url, "userpresence.xboxlive.com") && strstr(o->url, "/titles/current")) {
-      char title_buf[24];
-      const char* presence_title = envs("XGR_PRESENCE_TITLE", title_buf, sizeof title_buf, "1739947436");
-      snprintf(presence_body, sizeof presence_body, "{\"id\":%s,\"placement\":\"full\",\"state\":\"active\"}", presence_title);
-      sign_body = presence_body;
-      sign_len = strlen(presence_body);
-    }
-    o->sig = e->sigpol >= 0 ? xbl_signature(o->method, o->url, o->tok, sign_body, sign_len, maxb) : xstrdup("");
+    o->sig = e->sigpol >= 0 ? xbl_signature(o->method, o->url, o->tok, o->body, o->blen, maxb) : xstrdup("");
     if (!o->sig) o->sig = xstrdup("");
     xgr_log("XUSER: token for %s %s -> rp=%s token=%u bytes sig=%s", o->method, o->url, e->rp, (unsigned)strlen(o->tok), o->sig[0] ? "yes" : "none");
   } else xgr_log("XUSER: token for %s %s (rp %s) failed %08lx", o->method, o->url, e->rp, (unsigned long)hr);
@@ -962,6 +948,43 @@ static HRESULT do_token(Op* o) {
   }
   return FAILED(hr) ? hr : S_OK;
 }
+// The HTTP bridge requests the body and its signature together, just before
+// sending the call. Ordinary token requests always sign the caller's bytes.
+__declspec(dllexport) BOOL WINAPI LeviPreparePresence(const char* method, const char* url, const char* auth,
+                                                    char* body, DWORD body_size, char* signature, DWORD signature_size) {
+  static const char host[] = "https://userpresence.xboxlive.com/";
+  if (!method || strcmp(method, "POST") || !url || _strnicmp(url, host, sizeof host - 1) ||
+      !auth || strncmp(auth, "XBL3.0 x=", sizeof "XBL3.0 x=" - 1) || !body || !signature) return FALSE;
+  const char* path = url_path(url);
+  const char* end = path + strcspn(path, "?#");
+  static const char suffix[] = "/titles/current";
+  if ((size_t)(end - path) < sizeof suffix - 1 || memcmp(end - (sizeof suffix - 1), suffix, sizeof suffix - 1))
+    return FALSE;
+
+  char setting[24];
+  const char* title = envs("XGR_PRESENCE_TITLE", setting, sizeof setting, "");
+  unsigned long long id = 1739947436;
+  if (*title && strspn(title, "0123456789") == strlen(title)) {
+    unsigned long long parsed = strtoull(title, NULL, 10);
+    if (parsed && parsed <= UINT32_MAX) id = parsed;
+  }
+  int length = snprintf(body, body_size, "{\"id\":%llu,\"placement\":\"full\",\"state\":\"active\"}", id);
+  if (length < 0 || (DWORD)length >= body_size) return FALSE;
+
+  auth_lock();
+  const Ep* endpoint = nsal_match(url);
+  char* encoded = NULL;
+  if (A.signed_in && endpoint && endpoint->sigpol >= 0 && endpoint->sigpol < g_npols) {
+    encoded = xbl_signature(method, url, auth, body, (size_t)length, g_pols[endpoint->sigpol].maxbody);
+  }
+  auth_unlock();
+  if (!encoded) return FALSE;
+  size_t size = strlen(encoded) + 1;
+  if (size <= signature_size) memcpy(signature, encoded, size);
+  free(encoded);
+  return size <= signature_size;
+}
+
 static DWORD WINAPI op_thread(LPVOID p) {
   Op* o = (Op*)p; HRESULT hr; size_t need = 0;
   if (o->kind == K_ADD) { hr = do_add(o); if (SUCCEEDED(hr)) need = sizeof(void*); }

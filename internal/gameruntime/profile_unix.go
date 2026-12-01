@@ -116,9 +116,6 @@ func (p Profile) Environment() []string {
 	values["XGR_MODS"] = "0"
 	delete(values, "XGR_TRACE")
 	delete(values, "MCWINRT_TRACE")
-	// XSAPI/libHttpClient complete some HTTP work on manual XTaskQueue ports that
-	// nobody dispatches under Wine; the shim auto-dispatches them when asked.
-	values["XGR_TQ_AUTO_MANUAL"] = "1"
 	if p.CompatDebugLog {
 		values["XGR_TRACE"] = "1"
 		values["MCWINRT_TRACE"] = "1"

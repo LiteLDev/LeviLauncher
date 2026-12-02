@@ -52,7 +52,7 @@ jobs:
           xmake run native_tests
 
       - name: Upload native loader artifact
-        uses: actions/upload-artifact@v7.0.0
+        uses: actions/upload-artifact@v7
         with:
           name: native-loader-windows-x64
           path: internal/leviloader/LeviLauncher.dll
@@ -67,7 +67,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Download native loader artifact
-        uses: actions/download-artifact@v8.0.0
+        uses: actions/download-artifact@v8
         with:
           name: native-loader-windows-x64
           path: internal/leviloader
@@ -144,7 +144,7 @@ jobs:
           submodules: recursive
 
       - name: Download native loader artifact
-        uses: actions/download-artifact@v8.0.0
+        uses: actions/download-artifact@v8
         with:
           name: native-loader-windows-x64
           path: internal/leviloader
@@ -232,13 +232,14 @@ jobs:
           Get-ChildItem
 
       - name: Upload standalone EXE artifact
-        uses: actions/upload-artifact@v7.0.0
+        uses: actions/upload-artifact@v7
         with:
+          name: LeviLauncher.exe
           path: bin/LeviLauncher.exe
           if-no-files-found: error
 
       - name: Upload installer artifact
-        uses: actions/upload-artifact@v7.0.0
+        uses: actions/upload-artifact@v7
         with:
           path: bin/LeviLauncher-amd64-installer.exe
           archive: false
@@ -254,7 +255,7 @@ jobs:
           submodules: recursive
 
       - name: Download native loader artifact
-        uses: actions/download-artifact@v8.0.0
+        uses: actions/download-artifact@v8
         with:
           name: native-loader-windows-x64
           path: internal/leviloader
@@ -336,7 +337,7 @@ jobs:
           ls -la bin
 
       - name: Upload macOS DMG installer artifact
-        uses: actions/upload-artifact@v7.0.0
+        uses: actions/upload-artifact@v7
         with:
           path: bin/LeviLauncher-macos-arm64-installer.dmg
           archive: false

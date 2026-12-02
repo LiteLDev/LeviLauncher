@@ -80,30 +80,31 @@ func (m *Manager) packRoots(versionName, player string) (types.ContentRoots, []s
 		return types.ContentRoots{}, nil, false
 	}
 	roots := m.getContentRoots(versionName)
-	if roots.ResourcePacks == "" && roots.BehaviorPacks == "" {
+	skinPacksDirs := SkinPackDirectories(roots, player)
+	if roots.ResourcePacks == "" && roots.BehaviorPacks == "" && len(skinPacksDirs) == 0 {
 		return roots, nil, false
 	}
-	var skinPacksDirs []string
-
-	if roots.ResourcePacks != "" {
-		sharedSkins := filepath.Join(filepath.Dir(roots.ResourcePacks), "skin_packs")
-		if utils.DirExists(sharedSkins) {
-			skinPacksDirs = append(skinPacksDirs, sharedSkins)
-		}
-	}
-
-	if playerRoot := gdkPlayerRoot(roots.UsersRoot, player); playerRoot != "" {
-		userSkins := filepath.Join(playerRoot, "games", "com.mojang", "skin_packs")
-		if utils.DirExists(userSkins) {
-			skinPacksDirs = append(skinPacksDirs, userSkins)
-		}
-		userSkinsSimple := filepath.Join(playerRoot, "skin_packs")
-		if utils.DirExists(userSkinsSimple) {
-			skinPacksDirs = append(skinPacksDirs, userSkinsSimple)
-		}
-	}
-
 	return roots, skinPacksDirs, true
+}
+
+// SkinPackDirectories returns the directories used by both pack listing and
+// folder navigation, including the canonical directories before their first use.
+func SkinPackDirectories(roots types.ContentRoots, player string) []string {
+	dirs := []string{}
+	if roots.SkinPacks != "" {
+		dirs = append(dirs, roots.SkinPacks)
+	}
+	if roots.PackageType == "uwp" || strings.EqualFold(strings.TrimSpace(player), "Shared") {
+		return dirs
+	}
+	if playerRoot := gdkPlayerRoot(roots.UsersRoot, player); playerRoot != "" {
+		dirs = append(dirs, filepath.Join(playerRoot, "games", "com.mojang", "skin_packs"))
+		legacy := filepath.Join(playerRoot, "skin_packs")
+		if utils.ResolvesToDir(legacy) {
+			dirs = append(dirs, legacy)
+		}
+	}
+	return dirs
 }
 
 func compareVersions(v1, v2 string) int {
@@ -145,11 +146,8 @@ func compareVersions(v1, v2 string) int {
 }
 
 func (m *Manager) versionSkinDir(versionName string, roots types.ContentRoots) string {
-	if roots.PackageType == "uwp" {
+	if roots.PackageType == "uwp" || compareVersions(m.getVersionGameInfo(versionName), "1.26.0.0") > 0 {
 		return roots.SkinPacks
-	}
-	if compareVersions(m.getVersionGameInfo(versionName), "1.26.0.0") > 0 {
-		return filepath.Join(filepath.Dir(roots.ResourcePacks), "skin_packs")
 	}
 	return ""
 }
@@ -263,12 +261,7 @@ func (m *Manager) TransferPackToVersion(sourceVersionName string, sourcePackPath
 	allowedSourceRoots := []string{
 		strings.TrimSpace(srcRoots.ResourcePacks),
 		strings.TrimSpace(srcRoots.BehaviorPacks),
-	}
-	if strings.TrimSpace(srcRoots.ResourcePacks) != "" {
-		allowedSourceRoots = append(
-			allowedSourceRoots,
-			filepath.Join(filepath.Dir(srcRoots.ResourcePacks), "skin_packs"),
-		)
+		strings.TrimSpace(srcRoots.SkinPacks),
 	}
 	allowed := false
 	for _, root := range allowedSourceRoots {

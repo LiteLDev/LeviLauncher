@@ -33,6 +33,12 @@ type TransferTargetVersion = {
   icon?: string;
 };
 
+const countSkinPacks = async (versionName: string, player: string) => {
+  const paths = await contentService.GetSkinPackDirectories(versionName, player);
+  const counts = await Promise.all(paths.map(countDirectories));
+  return counts.reduce((total, count) => total + count, 0);
+};
+
 export const useContentPage = (t: TFunc) => {
   const navigate = useNavigate();
   const location = useLocation() as any;
@@ -125,6 +131,7 @@ export const useContentPage = (t: TFunc) => {
         setWorldsCount(0);
         setResCount(0);
         setBpCount(0);
+        setSkinCount(0);
         setScreenshotsCount(0);
       } else {
         const r = await GetContentRoots(name);
@@ -146,7 +153,7 @@ export const useContentPage = (t: TFunc) => {
           setPlayerGamertagMap({});
           const [worlds, skins, servers, screenshots] = await Promise.all([
             countDirectories(safe.worlds || ""),
-            countDirectories(safe.skinPacks || ""),
+            countSkinPacks(name, ""),
             minecraft.ListServers(name, ""),
             contentService.ListScreenshots(name, ""),
           ]);
@@ -173,25 +180,10 @@ export const useContentPage = (t: TFunc) => {
           }
 
           const loadCounts = async (player: string) => {
+            setSkinCount(await countSkinPacks(name, isShared ? "" : player));
             if (player) {
               const wp = resolveContentPath(safe, "minecraftWorlds", player);
               setWorldsCount(await countDirectories(wp));
-              if (isShared) {
-                if (safe.resourcePacks) {
-                  const dir = safe.resourcePacks.replace(
-                    /[\\/]resource_packs[\\/]?$/,
-                    "",
-                  );
-                  const sep = safe.resourcePacks.includes("/") ? "/" : "\\";
-                  const sp = `${dir}${sep}skin_packs`;
-                  setSkinCount(await countDirectories(sp));
-                } else {
-                  setSkinCount(0);
-                }
-              } else {
-                const sp = resolveContentPath(safe, "skin_packs", player);
-                setSkinCount(await countDirectories(sp));
-              }
               const srvs = await (minecraft as any)?.ListServers?.(
                 name,
                 player,
@@ -208,7 +200,6 @@ export const useContentPage = (t: TFunc) => {
               }
             } else {
               setWorldsCount(0);
-              setSkinCount(0);
               setServersCount(0);
               setScreenshotsCount(0);
             }
@@ -267,39 +258,24 @@ export const useContentPage = (t: TFunc) => {
     setLoading(true);
     setSelectedPlayer(player);
     try {
+      const name = currentVersionName || readCurrentVersionName();
+      setSkinCount(await countSkinPacks(name, isSharedMode ? "" : player));
       if (!roots.usersRoot || !player) {
         setWorldsCount(0);
-        setSkinCount(0);
         setServersCount(0);
         setScreenshotsCount(0);
         return;
       }
       const wp = resolveContentPath(roots, "minecraftWorlds", player);
       setWorldsCount(await countDirectories(wp));
-      if (isSharedMode) {
-        if (roots.resourcePacks) {
-          const dir = roots.resourcePacks.replace(
-            /[\\/]resource_packs[\\/]?$/,
-            "",
-          );
-          const sep = roots.resourcePacks.includes("/") ? "/" : "\\";
-          const sp = `${dir}${sep}skin_packs`;
-          setSkinCount(await countDirectories(sp));
-        } else {
-          setSkinCount(0);
-        }
-      } else {
-        const sp = resolveContentPath(roots, "skin_packs", player);
-        setSkinCount(await countDirectories(sp));
-      }
       const srvs = await (minecraft as any)?.ListServers?.(
-        currentVersionName || readCurrentVersionName(),
+        name,
         player,
       );
       setServersCount(srvs?.length || 0);
       try {
         const shots = await (contentService as any)?.ListScreenshots?.(
-          currentVersionName || readCurrentVersionName(),
+          name,
           player,
         );
         setScreenshotsCount(Array.isArray(shots) ? shots.length : 0);

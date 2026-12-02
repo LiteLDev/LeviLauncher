@@ -3,6 +3,7 @@ package contentmgr
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 
@@ -16,6 +17,7 @@ func TestListPackDetailsForVersion(t *testing.T) {
 		ResourcePacks: filepath.Join(root, "resource_packs"),
 		BehaviorPacks: filepath.Join(root, "behavior_packs"),
 		UsersRoot:     filepath.Join(root, "Users"),
+		SkinPacks:     filepath.Join(root, "skin_packs"),
 	}
 	write := func(dir, name, body string) {
 		t.Helper()
@@ -36,10 +38,13 @@ func TestListPackDetailsForVersion(t *testing.T) {
 		t.Fatal(err)
 	}
 	write(filepath.Join(roots.ResourcePacks, "broken"), "manifest.json", "{")
-	shared := filepath.Join(root, "skin_packs", "shared")
-	player := filepath.Join(roots.UsersRoot, "one", "games", "com.mojang", "skin_packs", "private")
+	shared := filepath.Join(roots.SkinPacks, "shared")
+	playerDir := filepath.Join(roots.UsersRoot, "one", "games", "com.mojang", "skin_packs")
+	legacyDir := filepath.Join(roots.UsersRoot, "one", "skin_packs")
+	player := filepath.Join(playerDir, "private")
+	legacy := filepath.Join(legacyDir, "legacy")
 	outside := filepath.Join(root, "outside", "skin_packs", "private")
-	for _, skin := range []string{shared, player, outside} {
+	for _, skin := range []string{shared, player, legacy, outside} {
 		write(skin, "manifest.json", `{"header":{"name":"Skin"},"modules":[{"type":"skin_pack"}]}`)
 	}
 
@@ -58,10 +63,27 @@ func TestListPackDetailsForVersion(t *testing.T) {
 	if got := manager.ListPackDetailsForVersion("demo", "", packages.PackTypeSkins); len(got) != 1 || got[0].Path != shared {
 		t.Fatalf("unexpected shared skins: %+v", got)
 	}
-	if got := manager.ListPackDetailsForVersion("demo", "one", packages.PackTypeSkins); len(got) != 2 || got[0].Path != shared || got[1].Path != player {
+	if got := manager.ListPackDetailsForVersion("demo", "one", packages.PackTypeSkins); len(got) != 3 || got[0].Path != shared || got[1].Path != player || got[2].Path != legacy {
 		t.Fatalf("unexpected player skins: %+v", got)
 	}
 	if got := manager.ListPackDetailsForVersion("demo", "../outside", packages.PackTypeSkins); len(got) != 1 || got[0].Path != shared {
 		t.Fatalf("invalid player exposed private skins: %+v", got)
+	}
+	for _, tc := range []struct {
+		player string
+		want   []string
+	}{
+		{player: "one", want: []string{roots.SkinPacks, playerDir, legacyDir}},
+		{want: []string{roots.SkinPacks}},
+		{player: "Shared", want: []string{roots.SkinPacks}},
+		{player: "../outside", want: []string{roots.SkinPacks}},
+	} {
+		if got := SkinPackDirectories(roots, tc.player); !slices.Equal(got, tc.want) {
+			t.Errorf("SkinPackDirectories(%q) = %v, want %v", tc.player, got, tc.want)
+		}
+	}
+	roots.PackageType = "uwp"
+	if got := SkinPackDirectories(roots, "one"); !slices.Equal(got, []string{roots.SkinPacks}) {
+		t.Errorf("UWP skin directories = %v, want %q", got, roots.SkinPacks)
 	}
 }

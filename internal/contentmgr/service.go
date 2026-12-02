@@ -455,27 +455,30 @@ func (m *Manager) DeletePack(name string, path string) string {
 	if usersRoot != "" {
 		ents := m.listDir(usersRoot)
 		for _, e := range ents {
-			if !e.IsDir {
-				continue
-			}
 			nm := strings.TrimSpace(e.Name)
 			if nm == "" || strings.EqualFold(nm, "Shared") {
 				continue
 			}
-			sp := filepath.Join(usersRoot, nm, "games", "com.mojang", "skin_packs")
-			allowed = append(allowed, sp)
+			if !e.IsDir && !utils.ResolvesToDir(filepath.Join(usersRoot, nm)) {
+				continue
+			}
+			for _, dir := range SkinPackDirectories(roots, nm) {
+				if dir != "" && dir != roots.SkinPacks {
+					allowed = append(allowed, dir)
+				}
+			}
 		}
 	}
-	absTarget, _ := filepath.Abs(p)
-	lowT := strings.ToLower(absTarget)
+	absTarget, err := filepath.Abs(p)
+	if err != nil {
+		return "ERR_INVALID_PATH"
+	}
 	ok := false
 	for _, r := range allowed {
 		if strings.TrimSpace(r) == "" {
 			continue
 		}
-		absRoot, _ := filepath.Abs(r)
-		lowR := strings.ToLower(absRoot)
-		if lowT != lowR && strings.HasPrefix(lowT, lowR+string(os.PathSeparator)) {
+		if isChildOfPath(absTarget, r) {
 			ok = true
 			break
 		}

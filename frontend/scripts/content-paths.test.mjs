@@ -108,3 +108,11 @@ test("content transfer keeps GDK target policy and supports transfers between pa
   }
   assert.equal(exports.isContentTransferTarget({ packageType: "gdk" }, { packageType: "uwp", type: "release" }), true);
 });
+
+test("content overview counts valid packs by manifest type instead of raw directories", () => {
+  const contentPageSrc = readFileSync(new URL("../src/hooks/useContentPage.ts", import.meta.url), "utf8");
+  assert.match(contentPageSrc, /ListPacksForVersion/);
+  assert.doesNotMatch(contentPageSrc, /GetSkinPackDirectories/);
+  assert.doesNotMatch(contentPageSrc, /countDirectories\(safe\.resourcePacks\)/);
+  assert.doesNotMatch(contentPageSrc, /countDirectories\(safe\.behaviorPacks\)/);
+});

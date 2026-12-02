@@ -15,7 +15,6 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/eventsink"
 	"github.com/liteldev/LeviLauncher/internal/httpx"
 	"github.com/liteldev/LeviLauncher/internal/leviloader"
-	"github.com/liteldev/LeviLauncher/internal/nativeinstall"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/utils"
 	"github.com/liteldev/LeviLauncher/internal/uwp"
@@ -25,12 +24,11 @@ import (
 
 // UpgradeOptions controls UpgradeInstance.
 type UpgradeOptions struct {
-	// Installer is an .msixvc (GDK) or .appx/.msix (UWP) path, absolute or a
-	// file name inside the installers directory.
+	// Installer is an .appx/.msix path, absolute or a file name inside the
+	// installers directory.
 	Installer string
-	// GameVersion is the target version reported by the catalog. GDK
-	// installers carry no readable version, so it is used for the metadata;
-	// UWP takes the version from the package manifest.
+	// GameVersion is the target version reported by the catalog, used only
+	// when the package manifest names none.
 	GameVersion string
 	// Backup zips the whole instance into Backups\Instances first.
 	Backup bool
@@ -77,11 +75,7 @@ func upgradeInstallerPath(name string) (string, error) {
 		if err != nil {
 			return "", errors.New("ERR_ACCESS_INSTALLERS_DIR")
 		}
-		cand := filepath.Join(dir, p)
-		if !utils.FileExists(cand) && utils.FileExists(cand+".msixvc") {
-			cand += ".msixvc"
-		}
-		p = cand
+		p = filepath.Join(dir, p)
 	}
 	if !utils.FileExists(p) {
 		return "", errors.New("ERR_UPGRADE_INSTALLER_NOT_FOUND")
@@ -128,18 +122,20 @@ func UpgradeInstance(ctx context.Context, name string, opts UpgradeOptions) (res
 	pkgType := versions.DetectPackageType(instDir, meta)
 	res.PackageType = pkgType
 	res.IsPreview = strings.EqualFold(strings.TrimSpace(meta.Type), "preview")
+	// Only UWP instances are upgraded in place: their upgrade can download
+	// just the changed blocks. A GDK build is always downloaded whole, so a
+	// new instance that imports the old one's data does the same job.
+	if pkgType != versions.PackageTypeUWP {
+		return fail("ERR_UPGRADE_UWP_ONLY")
+	}
 	delta := strings.TrimSpace(opts.DeltaUpdateID) != ""
 	installer := ""
-	if delta {
-		if pkgType != versions.PackageTypeUWP {
-			return fail("ERR_UPGRADE_PACKAGE_MISMATCH")
-		}
-	} else {
+	if !delta {
 		installer, err = upgradeInstallerPath(opts.Installer)
 		if err != nil {
 			return fail(err.Error())
 		}
-		if (pkgType == versions.PackageTypeUWP) != isUWPInstaller(installer) {
+		if !isUWPInstaller(installer) {
 			return fail("ERR_UPGRADE_PACKAGE_MISMATCH")
 		}
 	}
@@ -195,76 +191,50 @@ func UpgradeInstance(ctx context.Context, name string, opts UpgradeOptions) (res
 
 	newVersion := strings.TrimSpace(opts.GameVersion)
 	channel := strings.ToLower(strings.TrimSpace(meta.Type))
-	if pkgType == versions.PackageTypeUWP {
-		var last time.Time
-		uwpOpts := uwp.Options{
-			Prepare: func(stage string, m uwp.Manifest) error {
-				if (channel == "preview") != m.IsPreview() {
-					return &uwp.Error{Code: "ERR_UPGRADE_CHANNEL_MISMATCH", Cause: errors.New("channel differs")}
-				}
-				newVersion = m.GameVersion()
-				if err := leviloader.EnsureForVersion(ctx, stage); err != nil {
-					return &uwp.Error{Code: "ERR_UWP_PREPARE", Cause: err}
-				}
-				return nil
-			},
-			Progress: func(p uwp.Progress) {
-				if p.Current < p.Total && time.Since(last) < 100*time.Millisecond {
+	var last time.Time
+	uwpOpts := uwp.Options{
+		Prepare: func(stage string, m uwp.Manifest) error {
+			if (channel == "preview") != m.IsPreview() {
+				return &uwp.Error{Code: "ERR_UPGRADE_CHANNEL_MISMATCH", Cause: errors.New("channel differs")}
+			}
+			newVersion = m.GameVersion()
+			if err := leviloader.EnsureForVersion(ctx, stage); err != nil {
+				return &uwp.Error{Code: "ERR_UWP_PREPARE", Cause: err}
+			}
+			return nil
+		},
+		Progress: func(p uwp.Progress) {
+			if p.Current < p.Total && time.Since(last) < 100*time.Millisecond {
+				return
+			}
+			last = time.Now()
+			progress(p.Current, p.Total, p.FileCurrent, p.FileTotal, p.File)
+		},
+	}
+	if delta {
+		pkg, rerr := uwpdownload.ResolvePackage(ctx, strings.TrimSpace(opts.DeltaUpdateID))
+		if rerr != nil {
+			log.Printf("UpgradeInstance: resolve %s: %v", opts.DeltaUpdateID, rerr)
+			return fail("ERR_UWP_DOWNLOAD_URL")
+		}
+		var lastStats time.Time
+		_, err = uwp.InstallDelta(ctx, pkg.URL, instDir, newDir, uwp.DeltaOptions{
+			Options: uwpOpts,
+			Client:  httpx.NewClient(5 * time.Minute),
+			Stats: func(s uwp.DeltaStats) {
+				if s.Phase == "download" && time.Since(lastStats) < 200*time.Millisecond {
 					return
 				}
-				last = time.Now()
-				progress(p.Current, p.Total, p.FileCurrent, p.FileTotal, p.File)
-			},
-		}
-		if delta {
-			pkg, rerr := uwpdownload.ResolvePackage(ctx, strings.TrimSpace(opts.DeltaUpdateID))
-			if rerr != nil {
-				log.Printf("UpgradeInstance: resolve %s: %v", opts.DeltaUpdateID, rerr)
-				return fail("ERR_UWP_DOWNLOAD_URL")
-			}
-			var lastStats time.Time
-			_, err = uwp.InstallDelta(ctx, pkg.URL, instDir, newDir, uwp.DeltaOptions{
-				Options: uwpOpts,
-				Client:  httpx.NewClient(5 * time.Minute),
-				Stats: func(s uwp.DeltaStats) {
-					if s.Phase == "download" && time.Since(lastStats) < 200*time.Millisecond {
-						return
-					}
-					lastStats = time.Now()
-					eventsink.From(ctx).Emit(EventUpgradeDelta, s)
-				},
-			})
-		} else {
-			_, err = uwp.Install(ctx, installer, newDir, uwpOpts)
-		}
-		if err != nil {
-			log.Printf("UpgradeInstance: UWP extract failed for %s: %v", name, err)
-			return fail(uwp.ErrorCode(err))
-		}
-	} else {
-		_, err = nativeinstall.Install(ctx, installer, newDir, nativeinstall.Options{
-			CacheDir:           apppath.AccountsDir(),
-			RequireFullLicense: true,
-			Prepare:            func(staging string) error { return leviloader.EnsureForVersion(ctx, staging) },
-			Progress: func(p nativeinstall.Progress) {
-				progress(p.Current, p.Total, p.FileCurrent, p.FileTotal, p.File)
+				lastStats = time.Now()
+				eventsink.From(ctx).Emit(EventUpgradeDelta, s)
 			},
 		})
-		if err != nil {
-			code := "ERR_NATIVE_MSIXVC"
-			var failure *nativeinstall.Error
-			if errors.As(err, &failure) {
-				code = failure.Code
-			}
-			if errors.Is(err, context.Canceled) {
-				code = "ERR_CANCELED"
-			}
-			log.Printf("UpgradeInstance: GDK extract failed for %s: %v", name, err)
-			return fail(code)
-		}
-		if v, ok := readExeFileVersion(filepath.Join(newDir, "Minecraft.Windows.exe")); ok && newVersion == "" {
-			newVersion = v
-		}
+	} else {
+		_, err = uwp.Install(ctx, installer, newDir, uwpOpts)
+	}
+	if err != nil {
+		log.Printf("UpgradeInstance: UWP extract failed for %s: %v", name, err)
+		return fail(uwp.ErrorCode(err))
 	}
 	if newVersion == "" {
 		newVersion = meta.GameVersion
@@ -288,7 +258,7 @@ func UpgradeInstance(ctx context.Context, name string, opts UpgradeOptions) (res
 
 	meta.GameVersion = newVersion
 	meta.Registered = false
-	if pkgType == versions.PackageTypeUWP && !versions.SupportsIsolation(pkgType, newVersion) {
+	if !versions.SupportsIsolation(pkgType, newVersion) {
 		meta.EnableIsolation = false
 	}
 	if err := versions.WriteMeta(instDir, meta); err != nil {
@@ -470,7 +440,11 @@ func UpgradeTargetError(name, version, channel, packageType string) string {
 	if err != nil {
 		return "ERR_UPGRADE_INSTANCE_NOT_FOUND"
 	}
-	if versions.DetectPackageType(dir, meta) != versions.NormalizePackageType(packageType) {
+	pkgType := versions.DetectPackageType(dir, meta)
+	if pkgType != versions.PackageTypeUWP {
+		return "ERR_UPGRADE_UWP_ONLY"
+	}
+	if pkgType != versions.NormalizePackageType(packageType) {
 		return "ERR_UPGRADE_PACKAGE_MISMATCH"
 	}
 	isPrev := func(c string) bool { return strings.EqualFold(strings.TrimSpace(c), "preview") }

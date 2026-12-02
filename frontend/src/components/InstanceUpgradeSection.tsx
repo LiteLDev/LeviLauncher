@@ -18,15 +18,15 @@ import { cn } from "@/utils/cn";
 import { isDownloadPending, useDownloads } from "@/utils/DownloadsContext";
 import { formatBytes } from "@/utils/formatting";
 import { resolveInstallError } from "@/utils/installError";
-import { normalizeVersionChannel, type PackageType, type VersionChannel } from "@/utils/packageType";
+import { normalizeVersionChannel, type VersionChannel } from "@/utils/packageType";
 import { compareVersions } from "@/utils/version";
 
+// In-place upgrades are for UWP instances only: a UWP build can be assembled
+// from the instance's own files plus the blocks that changed, while a GDK build
+// is always downloaded whole.
 type CatalogItem = {
   short: string;
   type: VersionChannel;
-  packageType: PackageType;
-  urls: string[];
-  md5?: string;
   uuid?: string;
 };
 
@@ -40,11 +40,8 @@ type InstallerHandoff = {
 
 interface InstanceUpgradeSectionProps {
   targetName: string;
-  packageType: PackageType;
   versionType: string;
   gameVersion: string;
-  // Installed LeviLamina version, "" when none.
-  leviLaminaVersion: string;
   isDisabled?: boolean;
   onUpgraded: (newVersion: string) => void;
 }
@@ -52,49 +49,22 @@ interface InstanceUpgradeSectionProps {
 const isPreviewChannel = (channel: string) =>
   String(channel || "").toLowerCase() === "preview";
 
-const gdkDownloadName = (item: CatalogItem) => `${item.type} ${item.short}.msixvc`;
 const uwpDownloadName = (item: CatalogItem) => `Minecraft-UWP-${item.type}-${item.short}.appx`;
 
 const fileNameOf = (path: string) => path.split(/[\\/]/).pop() || "";
 
-async function fetchCatalog(packageType: PackageType): Promise<CatalogItem[]> {
-  if (packageType === "uwp") {
-    const data = await minecraft.FetchUWPVersions();
-    return (data || []).map((v: any) => ({
-      short: String(v.version),
-      type: normalizeVersionChannel(v.type),
-      packageType: "uwp" as const,
-      urls: [],
-      uuid: v.uuid,
-    }));
-  }
-  const preferCN = await minecraft.IsMirrorEnabled().catch(() => false);
-  const data: any = await minecraft.FetchHistoricalVersions(preferCN);
-  return (["Preview", "Release"] as const).flatMap((type) =>
-    ((type === "Preview" ? data?.previewVersions : data?.releaseVersions) || []).map((v: any) => {
-      const raw = v.urls ?? v.url;
-      const urls = (Array.isArray(raw) ? raw : raw ? [raw] : [])
-        .map((u: unknown) => String(u || "").trim())
-        .filter(Boolean);
-      return {
-        short: String(v.version).replace(/^(?:Preview|Release)\s*/, ""),
-        type,
-        packageType: "gdk" as const,
-        urls,
-        md5: v.md5,
-      };
-    }),
-  );
+async function fetchCatalog(): Promise<CatalogItem[]> {
+  const data = await minecraft.FetchUWPVersions();
+  return (data || []).map((v: any) => ({
+    short: String(v.version),
+    type: normalizeVersionChannel(v.type),
+    uuid: v.uuid,
+  }));
 }
 
 async function resolveDownloaded(item: CatalogItem): Promise<string> {
   try {
-    if (item.packageType === "uwp") {
-      return String((await minecraft.ResolveDownloadedUWP(item.short, item.type.toLowerCase())) || "");
-    }
-    return String(
-      (await minecraft.ResolveDownloadedMsixvc(`${item.type} ${item.short}`, item.type.toLowerCase())) || "",
-    );
+    return String((await minecraft.ResolveDownloadedUWP(item.short, item.type.toLowerCase())) || "");
   } catch {
     return "";
   }
@@ -102,10 +72,8 @@ async function resolveDownloaded(item: CatalogItem): Promise<string> {
 
 export const InstanceUpgradeSection: React.FC<InstanceUpgradeSectionProps> = ({
   targetName,
-  packageType,
   versionType,
   gameVersion,
-  leviLaminaVersion,
   isDisabled,
   onUpgraded,
 }) => {
@@ -141,16 +109,15 @@ export const InstanceUpgradeSection: React.FC<InstanceUpgradeSectionProps> = ({
   const candidates = React.useMemo(() => {
     const q = query.trim().toLowerCase();
     return catalog
-      .filter((item) => item.packageType === packageType)
       .filter((item) => isPreviewChannel(item.type) === instancePreview)
       .filter((item) => item.short !== gameVersion)
       .filter((item) => !q || item.short.toLowerCase().includes(q))
       .sort((a, b) => compareVersions(b.short, a.short));
-  }, [catalog, packageType, instancePreview, gameVersion, query]);
+  }, [catalog, instancePreview, gameVersion, query]);
 
   const downloadFor = React.useCallback(
     (item: CatalogItem) => {
-      const name = item.packageType === "uwp" ? uwpDownloadName(item) : gdkDownloadName(item);
+      const name = uwpDownloadName(item);
       return downloads.find(
         (dl) =>
           (dl.fileName === name || fileNameOf(dl.dest) === name) &&
@@ -171,19 +138,15 @@ export const InstanceUpgradeSection: React.FC<InstanceUpgradeSectionProps> = ({
     setCatalogLoading(true);
     setCatalogError("");
     try {
-      const items = await fetchCatalog(packageType);
+      const items = await fetchCatalog();
       setCatalog(items);
-      await refreshDownloaded(
-        items.filter(
-          (item) => item.packageType === packageType && isPreviewChannel(item.type) === instancePreview,
-        ),
-      );
+      await refreshDownloaded(items.filter((item) => isPreviewChannel(item.type) === instancePreview));
     } catch (e: any) {
       setCatalogError(String(e?.message || e || "ERR_FETCH_VERSIONS"));
     } finally {
       setCatalogLoading(false);
     }
-  }, [packageType, instancePreview, refreshDownloaded]);
+  }, [instancePreview, refreshDownloaded]);
 
   const openModal = React.useCallback(() => {
     setError("");
@@ -213,12 +176,11 @@ export const InstanceUpgradeSection: React.FC<InstanceUpgradeSectionProps> = ({
     if (!handoff || catalog.length === 0) return;
     const match = catalog.find(
       (item) =>
-        item.packageType === packageType &&
         item.short === handoff.version &&
         item.type.toLowerCase() === String(handoff.type).toLowerCase(),
     );
     if (match) setSelected(match);
-  }, [handoff, catalog, packageType]);
+  }, [handoff, catalog]);
 
   // While the dialog is open it offers finished downloads itself, so the
   // global "download complete" prompt stays quiet for this instance.
@@ -237,9 +199,7 @@ export const InstanceUpgradeSection: React.FC<InstanceUpgradeSectionProps> = ({
     );
     if (finished.length === 0) return;
     finished.forEach((dl) => dismissPrompt(dl.dest));
-    const relevant = catalog.filter(
-      (item) => item.packageType === packageType && isPreviewChannel(item.type) === instancePreview,
-    );
+    const relevant = catalog.filter((item) => isPreviewChannel(item.type) === instancePreview);
     void refreshDownloaded(relevant);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, downloads]);
@@ -285,29 +245,21 @@ export const InstanceUpgradeSection: React.FC<InstanceUpgradeSectionProps> = ({
   const startBackgroundDownload = async () => {
     if (!selected) return;
     setError("");
-    const installer = {
+    // Same source as the download page: Windows Update, resolved from the
+    // package's update ID.
+    await startDownload(`uwp:${selected.uuid}`, uwpDownloadName(selected), "", {
       version: selected.short,
       type: selected.type,
-      packageType: selected.packageType,
+      packageType: "uwp",
       uuid: selected.uuid,
       isLeviLaminaSupported: false,
       upgradeTarget: targetName,
-    };
-    if (selected.packageType === "uwp") {
-      await startDownload(`uwp:${selected.uuid}`, uwpDownloadName(selected), "", installer);
-      return;
-    }
-    const url = selected.urls[0];
-    if (!url) {
-      setError("ERR_NO_DOWNLOAD_URL");
-      return;
-    }
-    await startDownload(url, gdkDownloadName(selected), selected.md5, installer);
+    });
   };
 
   // A UWP build that is not downloaded can be built from the instance's
   // current files plus the changed blocks fetched from Windows Update.
-  const canDelta = !!selected && selected.packageType === "uwp" && !!selected.uuid && !selectedInstaller;
+  const canDelta = !!selected && !!selected.uuid && !selectedInstaller;
 
   const runUpgrade = async (mode: "installer" | "delta" = "installer") => {
     if (!selected || (mode === "installer" && !selectedInstaller)) return;
@@ -320,7 +272,7 @@ export const InstanceUpgradeSection: React.FC<InstanceUpgradeSectionProps> = ({
         targetName,
         selected.short,
         selected.type,
-        selected.packageType,
+        "uwp",
       );
       if (check) {
         setError(check);
@@ -564,11 +516,6 @@ export const InstanceUpgradeSection: React.FC<InstanceUpgradeSectionProps> = ({
               </ModalNotice>
             )}
             {isDowngrade && <ModalNotice tone="warning">{t("versions.edit.upgrade.downgrade_warning")}</ModalNotice>}
-            {leviLaminaVersion && (
-              <ModalNotice tone="warning">
-                {t("versions.edit.upgrade.leviLamina_warning", { version: leviLaminaVersion })}
-              </ModalNotice>
-            )}
 
             <Checkbox isSelected={backup} onChange={setBackup} className="group">
               <Checkbox.Content>

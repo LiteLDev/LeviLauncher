@@ -1,11 +1,13 @@
 package mcservice
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"testing"
 
 	"github.com/liteldev/LeviLauncher/internal/apppath"
+	"github.com/liteldev/LeviLauncher/internal/versions"
 )
 
 func writeTestFile(t *testing.T, path, content string) {
@@ -157,5 +159,54 @@ func TestSwapInstanceWritesNoBackupWithoutLip(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(inst, "Minecraft.Windows.exe.bak")); !os.IsNotExist(err) {
 		t.Errorf("no .bak should be written when the old instance had none")
+	}
+}
+
+func writeUpgradeTestInstance(t *testing.T, instances, name, packageType string) string {
+	t.Helper()
+	dir := filepath.Join(instances, name)
+	writeTestFile(t, filepath.Join(dir, "Minecraft.Windows.exe"), "old")
+	if err := versions.WriteMeta(dir, versions.VersionMeta{
+		Name: name, GameVersion: "1.21.113.1", Type: "release", PackageType: packageType,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	return dir
+}
+
+// In-place upgrades are offered for UWP instances only; a GDK instance is
+// refused before anything is backed up, downloaded or changed.
+func TestUpgradeRefusesGDKInstances(t *testing.T) {
+	_, _, instances := setupInstanceBackupEnv(t)
+	gdk := writeUpgradeTestInstance(t, instances, "gdk", versions.PackageTypeGDK)
+	writeUpgradeTestInstance(t, instances, "uwp", versions.PackageTypeUWP)
+
+	if got := UpgradeTargetError("gdk", "1.21.114.1", "release", "gdk"); got != "ERR_UPGRADE_UWP_ONLY" {
+		t.Fatalf("UpgradeTargetError(gdk) = %q, want ERR_UPGRADE_UWP_ONLY", got)
+	}
+	if got := UpgradeTargetError("uwp", "1.21.114.1", "release", "uwp"); got != "" {
+		t.Fatalf("UpgradeTargetError(uwp) = %q, want none", got)
+	}
+
+	installer := filepath.Join(t.TempDir(), "Release 1.21.114.1.msixvc")
+	writeTestFile(t, installer, "package")
+	for _, opts := range []UpgradeOptions{
+		{Installer: installer, Backup: true},
+		{DeltaUpdateID: "00000000-0000-0000-0000-000000000000", Backup: true},
+	} {
+		res := UpgradeInstance(context.Background(), "gdk", opts)
+		if res.ErrorCode != "ERR_UPGRADE_UWP_ONLY" {
+			t.Fatalf("UpgradeInstance(gdk, %+v) = %q, want ERR_UPGRADE_UWP_ONLY", opts, res.ErrorCode)
+		}
+		if res.BackupPath != "" {
+			t.Fatalf("a refused upgrade made a backup: %s", res.BackupPath)
+		}
+	}
+	if got := readTestFile(t, filepath.Join(gdk, "Minecraft.Windows.exe")); got != "old" {
+		t.Fatalf("GDK instance changed: %q", got)
+	}
+
+	if res := UpgradeInstance(context.Background(), "uwp", UpgradeOptions{Installer: installer}); res.ErrorCode != "ERR_UPGRADE_PACKAGE_MISMATCH" {
+		t.Fatalf("UpgradeInstance(uwp, .msixvc) = %q, want ERR_UPGRADE_PACKAGE_MISMATCH", res.ErrorCode)
 	}
 }

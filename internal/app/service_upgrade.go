@@ -5,30 +5,20 @@ import (
 
 	"github.com/liteldev/LeviLauncher/internal/instancereg"
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
-	"github.com/liteldev/LeviLauncher/internal/versions"
 )
 
-// UpgradeInstance replaces the game build of an existing instance with the
-// downloaded installer, keeping its data, mods and settings. backup zips the
-// whole instance first.
+// UpgradeInstance replaces the game build of an existing UWP instance with
+// the downloaded package, keeping its data, mods and settings. backup zips the
+// whole instance first. A registered instance is released for the swap and
+// registers itself again on its next launch.
 func (a *Minecraft) UpgradeInstance(name string, installer string, gameVersion string, backup bool) mcservice.UpgradeResult {
 	log.Printf("Minecraft.UpgradeInstance: name=%s installer=%s version=%s backup=%t", name, installer, gameVersion, backup)
-	res := mcservice.UpgradeInstance(a.ctx, name, mcservice.UpgradeOptions{
+	return mcservice.UpgradeInstance(a.ctx, name, mcservice.UpgradeOptions{
 		Installer:   installer,
 		GameVersion: gameVersion,
 		Backup:      backup,
 		Unregister:  func() string { return instancereg.Unregister(a.ctx, name) },
 	})
-	// UWP instances register themselves again on launch; a GDK instance
-	// launches unregistered from its executable, so restore the user's
-	// registration here. A failed upgrade restored the old build, which was
-	// registered too.
-	if res.WasRegistered && res.PackageType == versions.PackageTypeGDK {
-		if msg := instancereg.Register(a.ctx, name, res.IsPreview); msg != "" {
-			log.Printf("Minecraft.UpgradeInstance: re-register %s failed: %s", name, msg)
-		}
-	}
-	return res
 }
 
 // UpgradeInstanceDelta upgrades a UWP instance to the Windows Update package

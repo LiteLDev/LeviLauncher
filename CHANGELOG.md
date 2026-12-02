@@ -6,8 +6,8 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
-- Added **Change version** under **Instance Settings → Manage**: an instance can be upgraded or downgraded in place to another build of its channel (GDK and UWP), keeping its worlds, packs, mods and settings instead of setting up a new instance; the whole instance can be backed up first, a failed upgrade restores the previous build, and installed LeviLamina is left as it is with a reminder
-- UWP instances can upgrade by downloading only what changed: the new build is assembled from the instance's unchanged files plus the changed 64 KiB blocks fetched from Windows Update, verified against Microsoft's package signature and block map (for example 57 MB instead of 930 MB from 1.21.113.1 to 1.21.114.1)
+- Added **Change version** under **Instance Settings → Manage** for UWP instances: an instance can be upgraded or downgraded in place to another build of its channel, keeping its worlds, packs, mods and settings instead of setting up a new instance; the whole instance can be backed up first, and a failed upgrade restores the previous build. GDK instances do not offer it, since their builds are always downloaded whole and a new instance can import the old one's data
+- A UWP upgrade can download only what changed: the new build is assembled from the instance's unchanged files plus the changed 64 KiB blocks fetched from Windows Update, verified against Microsoft's package signature and block map (for example 57 MB instead of 930 MB from 1.21.113.1 to 1.21.114.1)
 - Downloads run in a queue of at most two at a time, can be paused and resumed from the task center, and show their progress from any page in the title bar
 
 ### Fixed

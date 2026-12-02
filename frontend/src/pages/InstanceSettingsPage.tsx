@@ -821,26 +821,28 @@ export default function InstanceSettingsPage() {
               )}
               {vs.selectedTab === "manage" && (
                 <div className="flex flex-col gap-6">
-                  <InstanceUpgradeSection
-                    targetName={vs.targetName}
-                    packageType={vs.packageType}
-                    versionType={vs.versionType}
-                    gameVersion={vs.gameVersion}
-                    leviLaminaVersion={vs.isUWP ? "" : vs.currentLLVersion}
-                    isDisabled={vs.loading}
-                    onUpgraded={async (newVersion) => {
-                      vs.setGameVersion(newVersion);
-                      try {
-                        const meta: any = await GetVersionMeta(vs.targetName);
-                        if (meta) {
-                          vs.setGameVersion(String(meta.gameVersion || newVersion));
-                          vs.setIsRegistered(!!meta.registered);
-                        }
-                      } catch {}
-                    }}
-                  />
+                  {vs.isUWP && (
+                    <>
+                      <InstanceUpgradeSection
+                        targetName={vs.targetName}
+                        versionType={vs.versionType}
+                        gameVersion={vs.gameVersion}
+                        isDisabled={vs.loading}
+                        onUpgraded={async (newVersion) => {
+                          vs.setGameVersion(newVersion);
+                          try {
+                            const meta: any = await GetVersionMeta(vs.targetName);
+                            if (meta) {
+                              vs.setGameVersion(String(meta.gameVersion || newVersion));
+                              vs.setIsRegistered(!!meta.registered);
+                            }
+                          } catch {}
+                        }}
+                      />
 
-                  <Separator className="bg-surface-tertiary/50" />
+                      <Separator className="bg-surface-tertiary/50" />
+                    </>
+                  )}
 
                   <section className="flex flex-col gap-3">
                     <div className="flex flex-col gap-1">

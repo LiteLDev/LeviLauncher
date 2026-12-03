@@ -1,3 +1,5 @@
+//go:build windows
+
 package mcservice
 
 // Regression tests for group "instance-files-external-refs": desktop

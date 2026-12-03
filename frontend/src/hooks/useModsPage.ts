@@ -631,7 +631,7 @@ export const useModsPage = (
     const name = activeVersionName;
     if (name) {
       try {
-        await refreshInstance(name, "mods-refresh-all");
+        await refreshInstance(name, "mods-refresh-all", { reloadSource: true });
       } catch {}
     }
     setLoading(false);

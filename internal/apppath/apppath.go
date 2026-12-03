@@ -292,11 +292,3 @@ func EnsureDirs() error {
 	}
 	return nil
 }
-
-func MinecraftData(isPreview bool) string {
-	suffix := "Minecraft Bedrock"
-	if isPreview {
-		suffix = "Minecraft Bedrock Preview"
-	}
-	return filepath.Join(AppData(), suffix)
-}

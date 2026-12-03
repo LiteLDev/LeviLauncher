@@ -412,11 +412,25 @@ func ImportZipToMods(mcname string, data []byte, overwrite bool) string {
 	return replaceImportedMod(stagingRoot, targetRoot, overwrite)
 }
 
+// maxModManifestSize caps how much of each manifest.json is read while
+// looking for the mod manifest.
+const maxModManifestSize = 1 << 20
+
 func validateModArchive(zr *zip.Reader) (string, types.ModManifestJson, string) {
 	manifestDir := ""
 	var manifest types.ModManifestJson
 	manifestFound := false
+	chosen := false
+	chosenDepth := 0
+	brokenDepth := -1
+	var entryPath string
 
+	// An archive may bundle resource or behavior packs that ship their own
+	// manifest.json alongside the mod manifest. Consider every manifest.json
+	// and pick the shallowest one that is a complete mod manifest; ties keep
+	// zip order. A manifest that looks like a mod manifest (it sets entry or
+	// type) but is incomplete is not skipped: if it is shallower than the pick,
+	// the import fails instead of silently installing a nested mod.
 	for _, file := range zr.File {
 		normalized, valid := normalizeModArchivePath(file.Name)
 		if !valid {
@@ -430,42 +444,65 @@ func validateModArchive(zr *zip.Reader) (string, types.ModManifestJson, string) 
 		}
 
 		manifestFound = true
-		manifestDir = path.Dir(normalized)
-		if manifestDir == "." {
-			manifestDir = ""
+		dir := path.Dir(normalized)
+		if dir == "." {
+			dir = ""
+		}
+		depth := strings.Count(normalized, "/")
+		if chosen && depth >= chosenDepth {
+			continue
 		}
 		rc, err := file.Open()
 		if err != nil {
 			return "", manifest, "ERR_READ_ZIP_ENTRY"
 		}
-		content, readErr := io.ReadAll(rc)
+		content, readErr := io.ReadAll(io.LimitReader(rc, maxModManifestSize+1))
 		closeErr := rc.Close()
 		if readErr != nil || closeErr != nil {
 			return "", manifest, "ERR_READ_ZIP_ENTRY"
 		}
-		if err := json.Unmarshal(utils.JsonCompatBytes(content), &manifest); err != nil {
-			return "", manifest, "ERR_INVALID_MANIFEST"
+		if len(content) > maxModManifestSize {
+			continue
 		}
-		break
+		var candidate types.ModManifestJson
+		if err := json.Unmarshal(utils.JsonCompatBytes(content), &candidate); err != nil {
+			continue
+		}
+		if strings.TrimSpace(candidate.Name) == "" ||
+			strings.TrimSpace(candidate.Entry) == "" ||
+			strings.TrimSpace(candidate.Version) == "" ||
+			strings.TrimSpace(candidate.Type) == "" {
+			if strings.TrimSpace(candidate.Entry) != "" || strings.TrimSpace(candidate.Type) != "" {
+				if brokenDepth < 0 || depth < brokenDepth {
+					brokenDepth = depth
+				}
+			}
+			continue
+		}
+		candidateEntry, valid := normalizeModArchivePath(candidate.Entry)
+		if !valid || candidateEntry == "" {
+			if brokenDepth < 0 || depth < brokenDepth {
+				brokenDepth = depth
+			}
+			continue
+		}
+		chosen = true
+		chosenDepth = depth
+		manifestDir = dir
+		manifest = candidate
+		entryPath = candidateEntry
 	}
 
 	if !manifestFound {
 		return "", manifest, "ERR_MANIFEST_NOT_FOUND"
 	}
-	if strings.TrimSpace(manifest.Name) == "" ||
-		strings.TrimSpace(manifest.Entry) == "" ||
-		strings.TrimSpace(manifest.Version) == "" ||
-		strings.TrimSpace(manifest.Type) == "" {
+	if !chosen || (brokenDepth >= 0 && brokenDepth < chosenDepth) {
 		return "", manifest, "ERR_INVALID_MANIFEST"
 	}
 	if manifestDir == "" && !isSafeModFolderName(manifest.Name) {
 		return "", manifest, "ERR_INVALID_MANIFEST"
 	}
 
-	entryPath, valid := normalizeModArchivePath(manifest.Entry)
-	if !valid || entryPath == "" {
-		return "", manifest, "ERR_INVALID_MANIFEST"
-	}
 	manifestCount := 0
 	entryFound := false
 	for _, file := range zr.File {

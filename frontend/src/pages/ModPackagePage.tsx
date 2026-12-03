@@ -102,6 +102,45 @@ type GithubRepoRef = {
   repo: string;
 };
 
+const LEVIMC_MODS_PAGE_BASE = "https://levimc.org/mods/";
+
+/**
+ * The mod's page on levimc.org, friendlier for players than its GitHub
+ * repository (#165): the catalogue's own `url` when it is a levimc.org page,
+ * else `https://levimc.org/mods/<id>/` (the id's path segments as-is, as the
+ * site builds it), else the source repository.
+ */
+const modSiteUrlOf = (pkg: PackageDetail): string => {
+  try {
+    const parsed = new URL(String(pkg.url || "").trim());
+    if (
+      parsed.protocol === "https:" &&
+      (parsed.hostname === "levimc.org" ||
+        parsed.hostname.endsWith(".levimc.org"))
+    ) {
+      return parsed.toString();
+    }
+  } catch {
+    // Not a URL: build one from the id below.
+  }
+  const segments = String(pkg.identifier || "")
+    .trim()
+    .replace(/^https?:\/\//i, "")
+    .split("/")
+    .filter(Boolean);
+  if (segments.length >= 2) {
+    try {
+      return new URL(
+        `${segments.map(encodeURIComponent).join("/")}/`,
+        LEVIMC_MODS_PAGE_BASE,
+      ).toString();
+    } catch {
+      // Fall through to the repository.
+    }
+  }
+  return pkg.projectUrl || "";
+};
+
 type InstanceLLState = {
   installed: boolean;
   explicitInstalled: boolean;
@@ -322,6 +361,8 @@ const ModPackagePage: React.FC = () => {
       return null;
     }
   }, [pkg?.projectUrl]);
+
+  const siteUrl = useMemo(() => (pkg ? modSiteUrlOf(pkg) : ""), [pkg]);
 
   const markdownComponents = useMemo<Components>(() => {
     return {
@@ -1536,7 +1577,19 @@ const ModPackagePage: React.FC = () => {
                     <Chip size="sm" variant="secondary">
                       {<LuGamepad2 size={12} aria-hidden="true" />}
                       <Chip.Label className="select-text">
-                        {t("catalog.mod_id")}: {pkg.identifier}
+                        {t("catalog.mod_id")}:{" "}
+                        {pkg.projectUrl ? (
+                          <button
+                            type="button"
+                            className="select-text text-brand-600 dark:text-brand-500 hover:underline cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-focus"
+                            title={pkg.projectUrl}
+                            onClick={() => Browser.OpenURL(pkg.projectUrl)}
+                          >
+                            {pkg.identifier}
+                          </button>
+                        ) : (
+                          pkg.identifier
+                        )}
                       </Chip.Label>
                     </Chip>
                   </div>
@@ -1569,10 +1622,10 @@ const ModPackagePage: React.FC = () => {
                     {t("catalog.files.install")}
                   </Button>
                   <div className="flex gap-2 justify-center">
-                    {pkg.projectUrl && (
+                    {siteUrl && (
                       <Tooltip>
                         <Button
-                          onPress={() => Browser.OpenURL(pkg.projectUrl)}
+                          onPress={() => Browser.OpenURL(siteUrl)}
                           isIconOnly
                           aria-label={t("audit.mods.project_page")}
                           variant={"secondary"}
@@ -1584,7 +1637,7 @@ const ModPackagePage: React.FC = () => {
                         </Tooltip.Content>
                       </Tooltip>
                     )}
-                    <ProjectShareButton url={pkg.projectUrl} />
+                    <ProjectShareButton url={siteUrl} />
                   </div>
                 </div>
               </div>

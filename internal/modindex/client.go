@@ -93,7 +93,29 @@ type indexDoc struct {
 		Description string   `json:"description"`
 		Side        []string `json:"side"`
 		Platform    []string `json:"platform"`
+		Stars       float64  `json:"stars"`
+		Downloads   *float64 `json:"downloads"`
 	} `json:"mods"`
+}
+
+// popularity maps each id of the index to its popularity among all the mods
+// of the index (PopularityScores).
+func (doc *indexDoc) popularity() map[string]float64 {
+	stars := make([]float64, len(doc.Mods))
+	downloads := make([]*float64, len(doc.Mods))
+	for i, m := range doc.Mods {
+		stars[i], downloads[i] = m.Stars, m.Downloads
+	}
+	scores := PopularityScores(stars, downloads)
+	out := map[string]float64{}
+	for i, m := range doc.Mods {
+		if id := strings.TrimSpace(m.ID); id != "" {
+			if _, seen := out[id]; !seen {
+				out[id] = scores[i]
+			}
+		}
+	}
+	return out
 }
 
 // descriptions maps each id of the index to the description it lists
@@ -164,6 +186,7 @@ func (c *Client) FetchDetails(ctx context.Context, previous map[string]*Detail) 
 	}
 	ids := installableIdentifiers(&doc, TargetSide, TargetPlatform)
 	descriptions := doc.descriptions()
+	popularity := doc.popularity()
 	workers := c.Workers
 	if workers <= 0 {
 		workers = defaultWorkers
@@ -194,11 +217,13 @@ func (c *Client) FetchDetails(ctx context.Context, previous map[string]*Detail) 
 				switch {
 				case err == nil:
 					d.CatalogDescription = descriptions[id]
+					d.CatalogPopularity = popularity[id]
 					slots[i] = d
 					fetched++
 				case previous[id] != nil:
 					cp := *previous[id]
 					cp.CatalogDescription = descriptions[id]
+					cp.CatalogPopularity = popularity[id]
 					slots[i] = &cp
 				}
 				mu.Unlock()

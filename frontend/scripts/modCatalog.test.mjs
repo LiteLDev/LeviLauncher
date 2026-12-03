@@ -154,9 +154,9 @@ test("search", () => {
 });
 
 test("sorts", () => {
-  assert.deepEqual(plain(pkg.MOD_SORTS), ["relevance", "stars", "updated", "newest"]);
+  assert.deepEqual(plain(pkg.MOD_SORTS), ["relevance", "popularity", "updated", "newest"]);
   const first = (sort) => ids(run({ sort }).matched.slice(0, 3));
-  assert.deepEqual(first("stars"), ["github.com/LiteLDev/LegacyScriptEngine", "github.com/GroupMountain/GMLIB-Release", "github.com/LiteLDev/LeviOptimize"]);
+  assert.deepEqual(first("popularity"), ["github.com/LiteLDev/LegacyScriptEngine", "github.com/GroupMountain/GMLIB-Release", "github.com/LiteLDev/LeviOptimize"]);
   assert.deepEqual(first("updated"), ["github.com/Ieckseyr/HologramLib", "github.com/neverforward/Insight", "github.com/MRUIAW/UtilityRenderDistanceExpansion"]);
   assert.deepEqual(first("newest"), ["github.com/LiteLDev/Arke", "github.com/ch1-k-mc/BetterF3-Bedrock", "github.com/MRUIAW/UtilityRenderDistanceExpansion"]);
 });
@@ -236,4 +236,10 @@ test("game versions", () => {
   assert.equal(pkg.catalogGameVersion("1.26.051.1"), "1.26.51");
   assert.ok(pkg.compareGameVersions("1.26.10", "1.21.132") > 0);
   assert.ok(pkg.compareGameVersions("1.0.0-beta", "1.0.0") < 0);
+});
+
+test("popularity is the site's, and the Go client's", () => {
+  // The same values as internal/modindex.PopularityScores gives.
+  assert.deepEqual(plain(pkg.popularityScores([0, 10, 100, 3], [1000, undefined, 10, 50])), [0.043, 0.177, 0.209, -0.34]);
+  assert.deepEqual(plain(pkg.popularityScores([5, 5], [undefined, undefined])), [0, 0]);
 });

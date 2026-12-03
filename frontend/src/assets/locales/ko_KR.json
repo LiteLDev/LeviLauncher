@@ -1337,6 +1337,7 @@
     "title": "LeviMC Mods",
     "sort_options": {
       "relevance": "관련도",
+      "popularity": "인기",
       "stars": "스타",
       "updated": "업데이트됨",
       "newest": "최신순"

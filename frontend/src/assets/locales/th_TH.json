@@ -1626,6 +1626,7 @@
     "title": "LeviMC Mods",
     "sort_options": {
       "relevance": "ความเกี่ยวข้อง",
+      "popularity": "ความนิยม",
       "stars": "ดาว",
       "updated": "อัปเดตล่าสุด",
       "newest": "ใหม่สุด"

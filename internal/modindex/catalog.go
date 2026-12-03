@@ -37,18 +37,28 @@ func Hidden(p *Package) bool {
 	return hiddenPackages[name] || hiddenPackages[id] || hiddenPackages[last]
 }
 
-// Sort keys of a catalogue search: exactly the site's.
+// Sort keys of a catalogue search: the site's.
 const (
 	// SortRelevance is the search score with a search, else the index's order.
 	SortRelevance = "relevance"
-	SortStars     = "stars"
-	SortUpdated   = "updated"
+	// SortPopularity orders the most popular first (Package.Popularity),
+	// then the most stars, then the last updated.
+	SortPopularity = "popularity"
+	// SortStars orders the most stars first; kept for scripts, the site no
+	// longer offers it.
+	SortStars   = "stars"
+	SortUpdated = "updated"
 	// SortNewest orders by repository creation, newest first.
 	SortNewest = "newest"
 )
 
-// Sorts lists the sort keys.
-var Sorts = []string{SortRelevance, SortStars, SortUpdated, SortNewest}
+// Sorts lists the sort keys the site offers.
+var Sorts = []string{SortRelevance, SortPopularity, SortUpdated, SortNewest}
+
+// IsSort reports whether key is a sort key: one of Sorts, or SortStars.
+func IsSort(key string) bool {
+	return key == SortStars || contains(Sorts, key)
+}
 
 // Facet is the values a filter includes, and the values it excludes.
 type Facet struct {
@@ -247,17 +257,22 @@ func sortPackages(list []*Package, key string, scores map[string]int) {
 		}
 		var d int
 		switch key {
+		case SortPopularity:
+			d = signF(b.Popularity - a.Popularity)
+			if d == 0 {
+				d = byStars()
+			}
 		case SortStars:
 			d = byStars()
 		case SortUpdated:
 			d = sign64(updatedTime(b.Updated) - updatedTime(a.Updated))
 			if d == 0 {
-				d = signF(b.Stars - a.Stars)
+				d = signF(b.Popularity - a.Popularity)
 			}
 		case SortNewest:
 			d = sign64(updatedTime(b.Created) - updatedTime(a.Created))
 			if d == 0 {
-				d = signF(b.Stars - a.Stars)
+				d = signF(b.Popularity - a.Popularity)
 			}
 		default:
 			if scores != nil {

@@ -1337,6 +1337,7 @@
     "title": "LeviMC Mods",
     "sort_options": {
       "relevance": "Trafność",
+      "popularity": "Popularność",
       "stars": "Gwiazdki",
       "updated": "Aktualizacja",
       "newest": "Najnowsze"

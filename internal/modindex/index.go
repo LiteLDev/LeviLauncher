@@ -53,9 +53,12 @@ type Package struct {
 	License       string `json:"license,omitempty"`
 	LicenseFamily string `json:"licenseFamily"`
 	// Stars is the GitHub star count.
-	Stars   float64 `json:"stars"`
-	Updated string  `json:"updated"`
-	Created string  `json:"created,omitempty"`
+	Stars float64 `json:"stars"`
+	// Popularity is how popular the mod is among the mods of the catalogue,
+	// as levimc.org/mods orders them (PopularityScores).
+	Popularity float64 `json:"popularity"`
+	Updated    string  `json:"updated"`
+	Created    string  `json:"created,omitempty"`
 	// Side and Platform are what entries of the latest version run on.
 	Side     []string `json:"side"`
 	Platform []string `json:"platform"`
@@ -191,6 +194,9 @@ type Detail struct {
 	// catalogue index lists (mods[].description, cut to 200 characters),
 	// which FetchDetails sets and the Cache keeps. The search reads it.
 	CatalogDescription string `json:"catalogDescription,omitempty"`
+	// CatalogPopularity is not in the document either: the popularity of the
+	// mod among the mods of the catalogue index (PopularityScores).
+	CatalogPopularity float64 `json:"catalogPopularity,omitempty"`
 	// CatalogDeps is not in the document either: the catalogue's deps as
 	// UnmarshalJSON works them out from the document's order (see
 	// catalogDeps), kept by the Cache.
@@ -536,6 +542,7 @@ func ParsePackageFor(d *Detail, side, platform string) (*Package, bool) {
 		License:          license,
 		LicenseFamily:    LicenseFamily(license),
 		Stars:            d.Stars,
+		Popularity:       d.CatalogPopularity,
 		Updated:          strings.TrimSpace(d.Updated),
 		Created:          strings.TrimSpace(d.Created),
 		Side:             nonNil(d.Side),

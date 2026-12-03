@@ -44,6 +44,10 @@ export interface ModCatalogEntry {
   /** What the latest version depends on: bare id → range. */
   deps: Record<string, string>;
   stars: number;
+  /** How many times it was downloaded; undefined when the index does not say. */
+  downloads?: number;
+  /** How popular it is among the mods of the index, as levimc.org/mods computes it. */
+  popularity: number;
   /** SPDX id, as GitHub reports it. */
   license?: string;
   updated: string;
@@ -167,6 +171,8 @@ export function parseModCatalog(json: unknown): ModCatalogEntry[] {
       gameVersions: strings(mod.gameVersions),
       deps: rangeMap(mod.deps),
       stars: num(mod.stars),
+      downloads: typeof mod.downloads === "number" && Number.isFinite(mod.downloads) ? mod.downloads : undefined,
+      popularity: 0,
       license: optStr(mod.license),
       updated: str(mod.updated),
       created: optStr(mod.created),
@@ -176,7 +182,34 @@ export function parseModCatalog(json: unknown): ModCatalogEntry[] {
       order: out.length,
     });
   }
+  const scores = popularityScores(out.map((m) => m.stars), out.map((m) => m.downloads));
+  out.forEach((m, i) => (m.popularity = scores[i]));
   return out;
+}
+
+/**
+ * How popular each mod is, as levimc.org/mods computes it: with
+ * z(x) = (ln(1 + x) - mean) / sd over the mods (0 when sd is 0), the mean of
+ * z of the stars (fitted on every mod) and z of the downloads (fitted on the
+ * mods that have a count; a mod without one takes z of its stars for both),
+ * rounded half up to three decimals.
+ */
+export function popularityScores(stars: number[], downloads: (number | undefined)[]): number[] {
+  const fit = (values: number[]) => {
+    if (!values.length) return (_: number) => 0;
+    const logs = values.map((v) => Math.log(1 + v));
+    const mean = logs.reduce((a, b) => a + b, 0) / logs.length;
+    const sd = Math.sqrt(logs.reduce((a, b) => a + (b - mean) ** 2, 0) / logs.length);
+    return (v: number) => (sd > 0 ? (Math.log(1 + v) - mean) / sd : 0);
+  };
+  const zStars = fit(stars);
+  const zDownloads = fit(downloads.filter((d): d is number => d !== undefined));
+  return stars.map((s, i) => {
+    const ofStars = zStars(s);
+    const d = downloads[i];
+    const ofDownloads = d === undefined ? ofStars : zDownloads(d);
+    return Math.floor(((ofStars + ofDownloads) / 2) * 1000 + 0.5) / 1000;
+  });
 }
 
 const parseEntry = (value: unknown): PackageEntry | null => {
@@ -827,7 +860,7 @@ export function searchCatalog(entries: readonly ModCatalogEntry[], query: string
 // ------------------------------------------------------------------ filters and sorting (A3)
 
 /** The sorts, exactly the site's: relevance is the search score with a search, else the index order. */
-export const MOD_SORTS = ["relevance", "stars", "updated", "newest"] as const;
+export const MOD_SORTS = ["relevance", "popularity", "updated", "newest"] as const;
 export type ModSortKey = (typeof MOD_SORTS)[number];
 
 export const isModSortKey = (value: string): value is ModSortKey => (MOD_SORTS as readonly string[]).includes(value);
@@ -984,9 +1017,9 @@ export function compareEntries(sort: ModSortKey, scores: Map<string, number> | n
   return (a: ModCatalogEntry, b: ModCatalogEntry): number => {
     let d: number;
     if (sort === "relevance") d = (scores ? (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0) : 0) || a.order - b.order;
-    else if (sort === "stars") d = byStars(a, b);
-    else if (sort === "updated") d = time(b.updated) - time(a.updated) || b.stars - a.stars;
-    else d = time(b.created) - time(a.created) || b.stars - a.stars;
+    else if (sort === "popularity") d = b.popularity - a.popularity || byStars(a, b);
+    else if (sort === "updated") d = time(b.updated) - time(a.updated) || b.popularity - a.popularity;
+    else d = time(b.created) - time(a.created) || b.popularity - a.popularity;
     return d || byName(a, b);
   };
 }

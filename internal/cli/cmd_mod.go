@@ -58,7 +58,7 @@ func defaultModBackend() modBackend {
 	return modBackend{
 		catalog: func(ctx context.Context, refresh bool) (*modindex.Index, time.Time, bool, error) {
 			src := &modindex.Source{Client: client, MaxAge: catalogMaxAge,
-				Cache: &modindex.Cache{Path: filepath.Join(apppath.CacheDir(), "mod-catalog.v4.json")}}
+				Cache: &modindex.Cache{Path: filepath.Join(apppath.CacheDir(), "mod-catalog.v5.json")}}
 			return src.Load(ctx, refresh)
 		},
 		fetchDetail: client.FetchDetail,

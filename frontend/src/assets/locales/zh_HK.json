@@ -1680,6 +1680,7 @@
     "title": "LeviMC 模組",
     "sort_options": {
       "relevance": "相關性",
+      "popularity": "熱度",
       "stars": "星標",
       "updated": "最近更新",
       "newest": "最新發佈"

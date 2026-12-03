@@ -70,7 +70,7 @@ func TestSearch(t *testing.T) {
 	if !reflect.DeepEqual(known, []string{"permissive", "MIT", "none"}) || !reflect.DeepEqual(unknown, []string{"WTFPL"}) {
 		t.Fatalf("license values = %v %v", known, unknown)
 	}
-	if !reflect.DeepEqual(Sorts, []string{"relevance", "stars", "updated", "newest"}) {
+	if !reflect.DeepEqual(Sorts, []string{"relevance", "popularity", "updated", "newest"}) {
 		t.Fatalf("sorts = %v", Sorts)
 	}
 }
@@ -230,5 +230,46 @@ func TestDecidePrerelease(t *testing.T) {
 	}
 	if d := comparePlanVersions("1.0", "0.9.5"); d <= 0 {
 		t.Fatalf("dotted fallback = %d", d)
+	}
+}
+
+func TestPopularityScoresAsTheSiteComputesThem(t *testing.T) {
+	f := func(v float64) *float64 { return &v }
+	got := PopularityScores([]float64{0, 10, 100}, []*float64{f(1000), nil, f(10)})
+	// stars: ln(1+x) = 0, 2.398, 4.615; downloads fitted on 1000 and 10 only.
+	if len(got) != 3 || !(got[0] < got[1] && got[1] < got[2]+1) {
+		t.Fatalf("scores %v", got)
+	}
+	if got[1] != PopularityScores([]float64{0, 10, 100}, []*float64{nil, nil, nil})[1] {
+		t.Fatalf("a mod without downloads takes z of its stars for both: %v", got)
+	}
+	for _, s := range got {
+		if s*1000 != float64(int64(s*1000)) {
+			t.Fatalf("not rounded to three decimals: %v", got)
+		}
+	}
+	if same := PopularityScores([]float64{5, 5}, []*float64{nil, nil}); same[0] != 0 || same[1] != 0 {
+		t.Fatalf("equal values: %v", same)
+	}
+}
+
+func TestSortPopularity(t *testing.T) {
+	list := []*Package{
+		{Identifier: "a", Popularity: 0.5, Stars: 1},
+		{Identifier: "b", Popularity: 1.5, Stars: 1},
+		{Identifier: "c", Popularity: 0.5, Stars: 9},
+	}
+	sortPackages(list, SortPopularity, nil)
+	if got := []string{list[0].Identifier, list[1].Identifier, list[2].Identifier}; !reflect.DeepEqual(got, []string{"b", "c", "a"}) {
+		t.Fatalf("order %v", got)
+	}
+}
+
+func TestPopularityScoresMatchTheFrontend(t *testing.T) {
+	f := func(v float64) *float64 { return &v }
+	// frontend/scripts/modCatalog.test.mjs checks the same values.
+	got := PopularityScores([]float64{0, 10, 100, 3}, []*float64{f(1000), nil, f(10), f(50)})
+	if !reflect.DeepEqual(got, []float64{0.043, 0.177, 0.209, -0.34}) {
+		t.Fatalf("scores %v", got)
 	}
 }

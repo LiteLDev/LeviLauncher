@@ -477,6 +477,7 @@ const entryFromDetail = (detail: CatalogModDetail): ModCatalogEntry => {
         .map(([id, list]) => [id, list.join(" || ")]),
     ),
     stars: detail.stars,
+    popularity: 0,
     license: detail.license,
     updated: detail.updated,
     created: detail.created,

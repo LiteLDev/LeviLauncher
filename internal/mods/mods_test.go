@@ -419,6 +419,119 @@ func TestImportZipToModsRejectsDuplicateManifests(t *testing.T) {
 	}
 }
 
+func TestImportZipToModsPicksModManifestAmongBundledPacks(t *testing.T) {
+	const modManifest = `{"name":"BedrockServerClientInterface","entry":"BSCI.dll","version":"1.0.0","type":"preload-native"}`
+	const packManifest = `{"format_version":2,"header":{"name":"BSCI Pack","uuid":"00000000-0000-0000-0000-000000000001","version":[1,0,0]},"modules":[{"type":"resources","uuid":"00000000-0000-0000-0000-000000000002","version":[1,0,0]}]}`
+	tests := []struct {
+		name       string
+		files      []modsTestZipFile
+		wantFolder string
+		wantFiles  []string
+	}{
+		{
+			// Layout from issue #288: the resource pack manifest precedes the mod manifest.
+			name: "pack nested inside mod folder listed first",
+			files: []modsTestZipFile{
+				{"BSCI/resource_packs/rp/manifest.json", packManifest},
+				{"BSCI/resource_packs/rp/textures/a.png", "png"},
+				{"BSCI/manifest.json", modManifest},
+				{"BSCI/BSCI.dll", "dll"},
+			},
+			wantFolder: "BSCI",
+			wantFiles: []string{
+				"manifest.json",
+				"BSCI.dll",
+				"resource_packs/rp/manifest.json",
+				"resource_packs/rp/textures/a.png",
+			},
+		},
+		{
+			name: "pack manifest at root and mod in subfolder",
+			files: []modsTestZipFile{
+				{"manifest.json", packManifest},
+				{"BSCI/manifest.json", modManifest},
+				{"BSCI/BSCI.dll", "dll"},
+			},
+			wantFolder: "BSCI",
+			wantFiles:  []string{"manifest.json", "BSCI.dll"},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			versionsDir := setupModsTestVersionsDir(t)
+			if got := ImportZipToMods("Demo", makeOrderedModsTestZip(t, tc.files), false); got != "" {
+				t.Fatalf("unexpected error code: %q", got)
+			}
+			target := filepath.Join(versionsDir, "Demo", "mods", tc.wantFolder)
+			for _, name := range tc.wantFiles {
+				if _, err := os.Stat(filepath.Join(target, filepath.FromSlash(name))); err != nil {
+					t.Errorf("stat imported %s: %v", name, err)
+				}
+			}
+			if got := readModsTestManifest(t, filepath.Join(target, "manifest.json")); got.Name != "BedrockServerClientInterface" {
+				t.Fatalf("imported manifest name = %q", got.Name)
+			}
+			if got := GetMods("Demo"); len(got) != 1 || got[0].Folder != tc.wantFolder || got[0].Name != "BedrockServerClientInterface" {
+				t.Fatalf("imported mod is not correctly listed: %+v", got)
+			}
+		})
+	}
+}
+
+func TestImportZipToModsRejectsArchiveWithOnlyPackManifest(t *testing.T) {
+	const packManifest = `{"format_version":2,"header":{"name":"Pack","uuid":"00000000-0000-0000-0000-000000000001","version":[1,0,0]}}`
+	versionsDir := setupModsTestVersionsDir(t)
+	data := makeOrderedModsTestZip(t, []modsTestZipFile{
+		{"rp/manifest.json", packManifest},
+		{"rp/textures/a.png", "png"},
+	})
+	if got := ImportZipToMods("Demo", data, false); got != "ERR_INVALID_MANIFEST" {
+		t.Fatalf("ImportZipToMods() = %q, want ERR_INVALID_MANIFEST", got)
+	}
+	entries, err := os.ReadDir(filepath.Join(versionsDir, "Demo", "mods"))
+	if err != nil {
+		t.Fatalf("read mods dir: %v", err)
+	}
+	if len(entries) != 0 {
+		t.Fatalf("invalid archive wrote files: %v", entries)
+	}
+}
+
+func TestImportZipToModsRejectsIncompleteShallowerModManifest(t *testing.T) {
+	setupModsTestVersionsDir(t)
+	data := makeOrderedModsTestZip(t, []modsTestZipFile{
+		{"MyMod/manifest.json", `{"name":"MyMod","entry":"MyMod.dll","version":"1.0.0"}`},
+		{"MyMod/MyMod.dll", "dll"},
+		{"MyMod/deps/Helper/manifest.json", `{"name":"Helper","entry":"Helper.dll","version":"1.0.0","type":"preload-native"}`},
+		{"MyMod/deps/Helper/Helper.dll", "dll"},
+	})
+	if got := ImportZipToMods("Demo", data, false); got != "ERR_INVALID_MANIFEST" {
+		t.Fatalf("ImportZipToMods() = %q, want ERR_INVALID_MANIFEST", got)
+	}
+}
+
+type modsTestZipFile struct{ name, content string }
+
+func makeOrderedModsTestZip(t *testing.T, files []modsTestZipFile) []byte {
+	t.Helper()
+	var buffer bytes.Buffer
+	writer := zip.NewWriter(&buffer)
+	for _, file := range files {
+		entry, err := writer.Create(file.name)
+		if err != nil {
+			t.Fatalf("create zip entry %q: %v", file.name, err)
+		}
+		if _, err := entry.Write([]byte(file.content)); err != nil {
+			t.Fatalf("write zip entry %q: %v", file.name, err)
+		}
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatalf("close zip: %v", err)
+	}
+	return buffer.Bytes()
+}
+
 func makeModsTestZip(t *testing.T, files map[string]string) []byte {
 	t.Helper()
 	var buffer bytes.Buffer

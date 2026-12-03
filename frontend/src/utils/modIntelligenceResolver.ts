@@ -1,8 +1,12 @@
 import * as types from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
-import type {
-  LIPPackageBasicInfo,
-  LIPSelfVariantRelation,
+import {
+  compareSemverLike,
+  isLeviLaminaVersionCompatible,
+  type LIPPackageBasicInfo,
+  type LIPPackageFileInfo,
+  type LIPSelfVariantRelation,
 } from "@/utils/content";
+import { compareVersions } from "@/utils/version";
 
 const LEVILAMINA_NORMALIZED = "levilamina";
 
@@ -242,13 +246,141 @@ const isSelfVariantCandidateFuzzyMatched = (
   );
 };
 
-const pickTargetVersion = (versions: string[]): string => {
-  const list = Array.isArray(versions)
-    ? versions.map((item) => String(item || "").trim()).filter(Boolean)
+const NUMERIC_VERSION_CORE = /^\d+(?:\.\d+)*$/;
+
+/**
+ * Orders mod versions: semver, plus what mods' manifests also carry (a
+ * fourth number, fewer numbers, build metadata). "1.2.3.0" equals "1.2.3",
+ * "1.10" is newer than "1.9", a prerelease is older than its release.
+ */
+export const compareModVersions = (a: string, b: string): number => {
+  const strip = (value: string) =>
+    normalizeVersionForCompare(value).replace(/\+.*$/, "");
+  const split = (value: string): [string, string] => {
+    const index = value.indexOf("-");
+    return index < 0 ? [value, ""] : [value.slice(0, index), value.slice(index + 1)];
+  };
+  const left = strip(a);
+  const right = strip(b);
+  const [leftCore, leftPre] = split(left);
+  const [rightCore, rightPre] = split(right);
+  if (
+    !NUMERIC_VERSION_CORE.test(leftCore) ||
+    !NUMERIC_VERSION_CORE.test(rightCore)
+  ) {
+    return compareSemverLike(left, right);
+  }
+  const core = Math.sign(compareVersions(leftCore, rightCore));
+  if (core !== 0) return core;
+  if (!leftPre || !rightPre) return leftPre ? -1 : rightPre ? 1 : 0;
+  return compareSemverLike(`0.0.0-${leftPre}`, `0.0.0-${rightPre}`);
+};
+
+/**
+ * Whether `target` is a newer version than `installed` (an unknown installed
+ * version counts as older). Never offers a downgrade or the same version.
+ */
+export const isNewerVersion = (target: string, installed: string): boolean => {
+  const normalizedTarget = normalizeVersionForCompare(target);
+  if (!normalizedTarget) return false;
+  const normalizedInstalled = normalizeVersionForCompare(installed);
+  if (normalizedTarget === normalizedInstalled) return false;
+  return compareModVersions(normalizedTarget, normalizedInstalled) > 0;
+};
+
+/**
+ * The LeviLamina versions an instance can run, to judge which mod releases
+ * suit it: those the version DB maps its game version to; else the installed
+ * LeviLamina version (game version or DB unknown, or a game version the DB
+ * does not list); else none when the DB does not list the game version (only
+ * releases that need no LeviLamina fit), or null when nothing is known
+ * (every release counts).
+ */
+export const resolveCompatibleLLVersions = (args: {
+  gameVersion: string;
+  gameToLLVersions: Record<string, string[]> | null | undefined;
+  installedLLVersion?: string;
+}): string[] | null => {
+  const gameVersion = String(args.gameVersion || "")
+    .trim()
+    .replace(/^v/i, "");
+  const db = args.gameToLLVersions;
+  const installedLL = String(args.installedLLVersion || "").trim();
+  if (gameVersion && db && Object.keys(db).length > 0) {
+    const list = Array.isArray(db[gameVersion])
+      ? db[gameVersion].map((item) => String(item || "").trim()).filter(Boolean)
+      : [];
+    if (list.length > 0) return list;
+    // A game version the DB does not list (yet): LeviLamina, when it is
+    // installed anyway, is what the mods run on.
+    return installedLL ? [installedLL] : [];
+  }
+  return installedLL ? [installedLL] : null;
+};
+
+/**
+ * Whether a release can run on the instance. `compatibleLLVersions` are the
+ * LeviLamina versions the instance can run (null when unknown, then every
+ * release counts); a release that depends on no LeviLamina range runs on any.
+ */
+const isFileCompatible = (
+  file: Pick<LIPPackageFileInfo, "llDependencyRanges">,
+  compatibleLLVersions: string[] | null,
+): boolean => {
+  if (!compatibleLLVersions) return true;
+  const ranges = Array.isArray(file.llDependencyRanges)
+    ? file.llDependencyRanges
     : [];
-  if (list.length === 0) return "";
-  const stable = list.find((version) => isStableVersion(version));
-  return stable || list[0];
+  if (ranges.length === 0) return true;
+  return compatibleLLVersions.some((llVersion) =>
+    isLeviLaminaVersionCompatible(llVersion, ranges),
+  );
+};
+
+/**
+ * The release to offer for a package among those compatible with the
+ * instance: the newest stable one, or the newest one when the installed
+ * version is a prerelease and no stable one is newer than it (or when the
+ * package has no stable release at all). "" when no release is compatible.
+ * Whether it is an update is for isNewerVersion to say.
+ */
+export const pickTargetVersion = (
+  pkg: Pick<LIPPackageBasicInfo, "versions" | "files"> | null | undefined,
+  installedVersion: string,
+  compatibleLLVersions: string[] | null,
+): string => {
+  const files: Pick<
+    LIPPackageFileInfo,
+    "version" | "prerelease" | "llDependencyRanges"
+  >[] =
+    Array.isArray(pkg?.files) && pkg.files.length > 0
+      ? pkg.files
+      : (Array.isArray(pkg?.versions) ? pkg.versions : []).map((version) => ({
+          version,
+          prerelease: !isStableVersion(version),
+          llDependencyRanges: [],
+        }));
+  const compatible = files
+    .map((file) => ({
+      version: String(file?.version || "").trim(),
+      prerelease: Boolean(file?.prerelease),
+      llDependencyRanges: file?.llDependencyRanges || [],
+    }))
+    .filter(
+      (file) =>
+        Boolean(file.version) && isFileCompatible(file, compatibleLLVersions),
+    )
+    .sort((a, b) => compareModVersions(b.version, a.version));
+  if (compatible.length === 0) return "";
+
+  const newest = compatible[0].version;
+  const stable = compatible.find((file) => !file.prerelease)?.version || "";
+  if (!stable) return newest;
+  const installed = String(installedVersion || "").trim();
+  if (isNewerVersion(stable, installed)) return stable;
+  // A prerelease is offered only to an instance already on a prerelease.
+  if (installed && !isStableVersion(installed)) return newest;
+  return stable;
 };
 
 const formatChildPreview = (
@@ -354,6 +486,11 @@ export const buildModLIPStateByFolder = (args: {
   selfVariantCandidates: LIPAliasCandidate[];
   lipPackagesByName: Record<string, LIPPackageBasicInfo[]>;
   lipPackageByIdentifier: Record<string, LIPPackageBasicInfo>;
+  /**
+   * The LeviLamina versions the instance can run; only releases compatible
+   * with one of them are offered. Null or omitted when unknown.
+   */
+  compatibleLLVersions?: string[] | null;
 }): Map<string, ModLIPState> => {
   const map = new Map<string, ModLIPState>();
   const {
@@ -363,6 +500,7 @@ export const buildModLIPStateByFolder = (args: {
     lipPackagesByName,
     lipPackageByIdentifier,
   } = args;
+  const compatibleLLVersions = args.compatibleLLVersions ?? null;
 
   const selfVariantCandidatesByAlias = new Map<string, LIPAliasCandidate[]>();
   for (const candidate of selfVariantCandidates) {
@@ -443,11 +581,12 @@ export const buildModLIPStateByFolder = (args: {
     if (aliasMatches.length === 1) {
       const matched = aliasMatches[0];
       const matchedPackage = lipPackageByIdentifier[matched.lookupKey];
-      const targetVersion = pickTargetVersion(matchedPackage?.versions || []);
-      const canUpdate =
-        Boolean(targetVersion) &&
-        normalizeVersionForCompare(mod.version || "") !==
-          normalizeVersionForCompare(targetVersion);
+      const targetVersion = pickTargetVersion(
+        matchedPackage,
+        mod.version || "",
+        compatibleLLVersions,
+      );
+      const canUpdate = isNewerVersion(targetVersion, mod.version || "");
       const resolvedIdentifier = String(
         matchedPackage?.identifier || matched.identifier,
       ).trim();
@@ -494,11 +633,12 @@ export const buildModLIPStateByFolder = (args: {
     }
 
     const matched = nameCandidates[0];
-    const targetVersion = pickTargetVersion(matched.versions || []);
-    const canUpdate =
-      Boolean(targetVersion) &&
-      normalizeVersionForCompare(mod.version || "") !==
-        normalizeVersionForCompare(targetVersion);
+    const targetVersion = pickTargetVersion(
+      matched,
+      mod.version || "",
+      compatibleLLVersions,
+    );
+    const canUpdate = isNewerVersion(targetVersion, mod.version || "");
     const resolvedIdentifier = String(matched.identifier || "").trim();
     const resolvedIdentifierKey = normalizeIdentifier(resolvedIdentifier);
 
@@ -656,13 +796,13 @@ export const buildListItems = (args: {
       installedVersionFromState ||
       (uniqueModVersions.length === 1 ? uniqueModVersions[0] : "");
     const explicitInstalled = Boolean(installState?.explicitInstalled);
-    const canUpdate =
-      Boolean(targetVersion) &&
-      group.mods.some(
-        (mod) =>
-          normalizeVersionForCompare(mod.version || "") !==
-          normalizeVersionForCompare(targetVersion),
-      );
+    // lip's installed version when it has one: a package's mods can carry
+    // versions of their own.
+    const canUpdate = installedVersionFromState
+      ? isNewerVersion(targetVersion, installedVersionFromState)
+      : group.mods.some((mod) =>
+          isNewerVersion(targetVersion, mod.version || ""),
+        );
 
     const previewData = formatChildPreview(group.childLabels);
 

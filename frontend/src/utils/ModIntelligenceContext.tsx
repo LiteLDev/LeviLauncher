@@ -8,7 +8,11 @@ import React, {
   useState,
 } from "react";
 import { Events } from "@wailsio/runtime";
-import { GetLIPPackageInstallStates } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
+import {
+  FetchLeviLaminaVersionDB,
+  GetLIPPackageInstallStates,
+} from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
+import { GetVersionMeta } from "bindings/github.com/liteldev/LeviLauncher/internal/app/versionservice";
 import {
   GetMods,
   IsModEnabled,
@@ -33,6 +37,7 @@ import {
   type ModLIPState,
   type ModListItem,
   normalizeIdentifierLookupKey,
+  resolveCompatibleLLVersions,
 } from "@/utils/modIntelligenceResolver";
 import { useStartupInteractive } from "@/utils/startupState";
 
@@ -96,6 +101,87 @@ const parseErrorCode = (value: unknown): string => {
   return match ? match[0] : trimmed;
 };
 
+// The LeviLamina version DB (game version -> LeviLamina versions), loaded
+// once. A sync waits for it only briefly: until it arrives (or after it
+// failed, retried at most once a minute) the installed LeviLamina version
+// stands in for it.
+const LL_VERSION_DB_WAIT_MS = 3_000;
+const LL_VERSION_DB_RETRY_MS = 60_000;
+let leviLaminaVersionDB: Record<string, string[]> | null = null;
+let leviLaminaVersionDBPromise: Promise<void> | null = null;
+let leviLaminaVersionDBFailedAt = 0;
+
+const normalizeLeviLaminaVersionDB = (
+  value: unknown,
+): Record<string, string[]> => {
+  const db: Record<string, string[]> = {};
+  if (!value || typeof value !== "object" || Array.isArray(value)) return db;
+  for (const [gameVersion, llVersions] of Object.entries(value)) {
+    const key = String(gameVersion || "")
+      .trim()
+      .replace(/^v/i, "");
+    const list = Array.isArray(llVersions)
+      ? Array.from(
+          new Set(
+            llVersions.map((item) => String(item || "").trim()).filter(Boolean),
+          ),
+        )
+      : [];
+    if (key && list.length > 0) db[key] = list;
+  }
+  return db;
+};
+
+const loadLeviLaminaVersionDB = async (): Promise<Record<
+  string,
+  string[]
+> | null> => {
+  if (leviLaminaVersionDB) return leviLaminaVersionDB;
+  if (
+    !leviLaminaVersionDBPromise &&
+    Date.now() - leviLaminaVersionDBFailedAt >= LL_VERSION_DB_RETRY_MS
+  ) {
+    leviLaminaVersionDBPromise = Promise.resolve()
+      .then(() => FetchLeviLaminaVersionDB())
+      .then((res) => {
+        const db = normalizeLeviLaminaVersionDB(res);
+        if (Object.keys(db).length > 0) {
+          leviLaminaVersionDB = db;
+        } else {
+          leviLaminaVersionDBFailedAt = Date.now();
+        }
+      })
+      .catch(() => {
+        leviLaminaVersionDBFailedAt = Date.now();
+      })
+      .finally(() => {
+        leviLaminaVersionDBPromise = null;
+      });
+  }
+  const pending = leviLaminaVersionDBPromise;
+  if (pending) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([
+      pending,
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, LL_VERSION_DB_WAIT_MS);
+      }),
+    ]);
+    clearTimeout(timer);
+  }
+  return leviLaminaVersionDB;
+};
+
+const loadInstanceGameVersion = async (
+  instanceName: string,
+): Promise<string> => {
+  try {
+    const meta: any = await GetVersionMeta(instanceName);
+    return String(meta?.gameVersion || "").trim();
+  } catch {
+    return "";
+  }
+};
 
 const buildInitialSnapshot = (): InstanceModSnapshot => ({
   status: "idle",
@@ -394,14 +480,32 @@ export const ModIntelligenceProvider: React.FC<{
         identifier: LEVILAMINA_IDENTIFIER,
         identifierKey: LEVILAMINA_IDENTIFIER,
       };
-      const allInstallStates = await queryInstallStates(normalizedName, [
-        llCandidate,
-        ...candidateIdentifiers,
-      ]);
+      const [allInstallStates, gameVersion, gameToLLVersions] =
+        await Promise.all([
+          queryInstallStates(normalizedName, [
+            llCandidate,
+            ...candidateIdentifiers,
+          ]),
+          loadInstanceGameVersion(normalizedName),
+          loadLeviLaminaVersionDB(),
+        ]);
       const llState =
         allInstallStates.get(
           normalizeIdentifierLookupKey(LEVILAMINA_IDENTIFIER),
         ) || emptyInstallState();
+      // Offer only releases that run on this instance's game version (#320).
+      const compatibleModLIPStateByFolder = buildModLIPStateByFolder({
+        modsInfo: currentSnapshot.modsInfo,
+        lipSourceLoaded: true,
+        selfVariantCandidates: selfVariantCandidatesRef.current,
+        lipPackagesByName: lipPackagesByNameRef.current,
+        lipPackageByIdentifier: lipPackageByIdentifierRef.current,
+        compatibleLLVersions: resolveCompatibleLLVersions({
+          gameVersion,
+          gameToLLVersions,
+          installedLLVersion: llState.installed ? llState.installedVersion : "",
+        }),
+      });
       const lipInstallStateByIdentifier = new Map<
         string,
         LIPPackageInstallState
@@ -443,7 +547,7 @@ export const ModIntelligenceProvider: React.FC<{
 
       const { lipGroupItems, normalItems } = buildListItems({
         modsInfo: currentSnapshot.modsInfo,
-        modLIPStateByFolder,
+        modLIPStateByFolder: compatibleModLIPStateByFolder,
         lipInstallStateByIdentifier,
         enabledByFolder: currentSnapshot.enabledByFolder,
         sortDirection: "asc",
@@ -454,7 +558,7 @@ export const ModIntelligenceProvider: React.FC<{
         status: "ready",
         lipSyncStatus: "ready",
         lipSyncError: "",
-        modLIPStateByFolder,
+        modLIPStateByFolder: compatibleModLIPStateByFolder,
         lipGroupItems,
         normalItems,
         lipInstallStateByIdentifier,

@@ -8,6 +8,7 @@ import { cn } from "@/utils/cn";
 import { explainErrorDetail } from "@/utils/errorDetail";
 import { openDirectory, showDirectoryOpenError } from "@/utils/explorer";
 import {
+  faqHasQuestion,
   faqUrl,
   guideFor,
   type DiagnosticTopic,
@@ -109,7 +110,7 @@ export const TroubleshootGuide: React.FC<{
               className="text-accent"
               onPress={() => void Browser.OpenURL(faqUrl(guide.faq!, i18n.language))}
             >
-              {t("troubleshoot.open_faq")}
+              {t(faqHasQuestion(guide.faq) ? "troubleshoot.open_faq" : "troubleshoot.open_faq_index")}
               <FiExternalLink aria-hidden="true" />
             </Button>
           )}

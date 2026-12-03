@@ -51,7 +51,7 @@ test("every guide's texts exist in English, Simplified and Traditional Chinese",
           assert.equal(typeof lookup(json, `troubleshoot.action.${step.action}`), "string", `${name}: action ${step.action}`);
         }
       }
-      if (guide.faq) assert.ok(FAQ_ENTRIES[guide.faq], `${guide.id}: unknown FAQ ${guide.faq}`);
+      if (guide.faq) assert.ok(guide.faq in FAQ_ENTRIES, `${guide.id}: unknown FAQ ${guide.faq}`);
     }
   }
 });
@@ -85,10 +85,29 @@ test("license combinations are explained", () => {
 });
 
 test("FAQ links follow the reader's language", () => {
-  assert.match(tr.faqUrl("launch_game", "en_US"), /^https:\/\/levimc\.org\/faq\/play\/windows\/errors\/#after-installing/);
-  assert.match(tr.faqUrl("launch_game", "zh_CN"), /^https:\/\/levimc\.org\/zh-Hans\/faq\/play\/windows\/errors\/#/);
-  assert.match(tr.faqUrl("launch_game", "zh_HK"), /^https:\/\/levimc\.org\/zh-Hant\/faq\//);
+  assert.equal(tr.faqUrl("crash_logs", "en_US"), "https://levimc.org/faq/play/windows/errors/#where-do-i-find-the-crash-logs-after-the-game-crashes-in-levilauncher-pc");
+  assert.match(tr.faqUrl("crash_logs", "zh_CN"), /^https:\/\/levimc\.org\/zh-Hans\/faq\/play\/windows\/errors\/#/);
+  assert.match(tr.faqUrl("crash_logs", "zh_HK"), /^https:\/\/levimc\.org\/zh-Hant\/faq\/play\/windows\/errors\/#/);
+  assert.equal(tr.faqUrl("switch_account", "de_DE"), "https://levimc.org/faq/play/windows/usage/#why-can-t-i-sign-in-or-switch-accounts");
   assert.equal(tr.faqIndexUrl("de_DE"), "https://levimc.org/faq/");
+});
+
+test("FAQ questions the site dropped link to the FAQ index", () => {
+  assert.equal(tr.faqUrl("launch_game", "en_US"), tr.faqIndexUrl("en_US"));
+  assert.equal(tr.faqUrl("launch_game", "zh_CN"), "https://levimc.org/zh-Hans/faq/");
+  assert.equal(tr.faqUrl("launch_game", "zh_HK"), "https://levimc.org/zh-Hant/faq/");
+  assert.equal(tr.faqHasQuestion("launch_game"), false);
+  assert.equal(tr.faqHasQuestion("crash_logs"), true);
+});
+
+test("FAQ links only use pages the site still has", () => {
+  for (const [id, entry] of Object.entries(FAQ_ENTRIES)) {
+    if (!entry) continue;
+    assert.ok(["errors", "install", "usage"].includes(entry.section), `${id}: ${entry.section}`);
+    for (const lng of ["en_US", "zh_CN", "zh_HK"]) {
+      assert.match(tr.faqUrl(id, lng), /\/faq\/play\/windows\/(errors|install|usage)\/#.+$/, `${id} ${lng}`);
+    }
+  }
 });
 
 // Results the backend produces (internal/diagnose); every one must read as

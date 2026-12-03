@@ -95,6 +95,10 @@ jobs:
         working-directory: frontend
         run: npm run test:deeplink
 
+      - name: Test the troubleshooting guides and FAQ links
+        working-directory: frontend
+        run: npm run test:troubleshoot
+
       - name: Generate Wails bindings
         shell: bash
         run: |

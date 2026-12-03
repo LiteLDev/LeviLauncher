@@ -1320,6 +1320,7 @@
       "current_installed_version_label": "현재 설치된 버전",
       "checking_current_installed_version": "현재 설치된 버전 확인 중…",
       "prerelease": "사전 출시",
+      "released_on": "{{date}} 출시",
       "no_client_variant": "이 모드에는 {{platform}} 클라이언트용 변형이 없어 LeviLauncher에서 설치할 수 없습니다."
     },
     "guide": {

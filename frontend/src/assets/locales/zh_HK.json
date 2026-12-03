@@ -1663,6 +1663,7 @@
       "current_installed_version_label": "目前已安裝版本",
       "checking_current_installed_version": "正在檢查目前已安裝版本…",
       "prerelease": "預發佈",
+      "released_on": "發佈於 {{date}}",
       "no_client_variant": "此模組沒有可在 {{platform}} 用戶端上安裝的變體，LeviLauncher 無法安裝。"
     },
     "guide": {

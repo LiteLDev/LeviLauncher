@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuChevronDown, LuDownload, LuFileDigit } from "react-icons/lu";
 import type { LIPPackageFileInfo } from "@/utils/content";
+import { getIntlLocale } from "@/utils/intlLocale";
 import { compareVersions } from "@/utils/version";
 
 export type FileGameVersionState = {
@@ -23,6 +24,28 @@ type Props = {
 };
 
 const ALL = "all";
+
+/** " · Released <date>", or nothing when the index has no (or an unparsable) date. */
+function ReleasedOn({ released }: { released?: string }) {
+  const { t } = useTranslation();
+  if (!released) return null;
+  const date = new Date(released);
+  if (Number.isNaN(date.getTime())) return null;
+  return (
+    <>
+      {" · "}
+      <time dateTime={released}>
+        {t("lip.files.released_on", {
+          // A bare "YYYY-MM-DD" parses as UTC midnight; keep it from shifting a day.
+          date: date.toLocaleDateString(
+            getIntlLocale(),
+            /^\d{4}-\d{2}-\d{2}$/.test(released) ? { timeZone: "UTC" } : {},
+          ),
+        })}
+      </time>
+    </>
+  );
+}
 
 export function LIPVersionList({
   files,
@@ -182,6 +205,7 @@ export function LIPVersionList({
                       {file.llDependencyRanges.length
                         ? `LeviLamina ${file.llDependencyRanges.join(", ")}`
                         : t("lip.files.game_versions_unrestricted")}
+                      <ReleasedOn released={file.released} />
                     </p>
                     {Object.keys(file.otherDependencies).length > 0 && (
                       <details className="mt-1 text-xs text-muted">

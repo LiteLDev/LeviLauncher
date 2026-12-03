@@ -1,6 +1,7 @@
 package mcservice
 
 import (
+	"errors"
 	"path/filepath"
 	"strings"
 
@@ -9,7 +10,7 @@ import (
 )
 
 func OpenWorldsExplorer(name string, isPreview bool) error {
-	roots := GetContentRoots(name)
+	roots := getContentRoots(name, isPreview)
 	if roots.Worlds != "" {
 		return explorer.OpenPath(roots.Worlds)
 	}
@@ -36,11 +37,13 @@ func OpenWorldsExplorer(name string, isPreview bool) error {
 			return explorer.OpenPath(users)
 		}
 	}
-	legacy := filepath.Join(utils.GetMinecraftGDKDataPath(isPreview), "worlds")
-	return explorer.OpenPath(legacy)
+	if roots.Base == "" {
+		return errors.New("Minecraft data directory is unavailable")
+	}
+	return explorer.OpenPath(filepath.Join(roots.Base, "worlds"))
 }
 
 func OpenGameDataExplorer(isPreview bool) error {
-	base := utils.GetMinecraftGDKDataPath(isPreview)
+	base := GetMinecraftGDKDataPath(isPreview)
 	return explorer.OpenPath(base)
 }

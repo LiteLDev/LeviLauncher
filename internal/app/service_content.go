@@ -1,6 +1,7 @@
 package app
 
 import (
+	"github.com/liteldev/LeviLauncher/internal/contentmgr"
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
 	"github.com/liteldev/LeviLauncher/internal/packages"
 	"github.com/liteldev/LeviLauncher/internal/types"
@@ -20,6 +21,10 @@ func NewContentService(mc *Minecraft) *ContentService {
 
 func (s *ContentService) GetContentRoots(name string) types.ContentRoots {
 	return mcservice.GetContentRoots(name)
+}
+
+func (s *ContentService) GetSkinPackDirectories(versionName, player string) []string {
+	return contentmgr.SkinPackDirectories(mcservice.GetContentRoots(versionName), player)
 }
 
 func (s *ContentService) GetContentCounts(name string) ContentCounts {

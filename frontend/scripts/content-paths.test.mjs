@@ -9,12 +9,21 @@ const { outputText } = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 });
 const exports = {};
+let directories = [];
 runInNewContext(outputText, {
   exports,
   require(name) {
     assert.ok(["./fs", "./version", "./lipCatalog", "bindings/github.com/liteldev/LeviLauncher/internal/app/userservice"].includes(name));
+    if (name === "./fs") {
+      return { listDirectories: async () => directories };
+    }
     return {};
   },
+});
+
+test("the shared GDK folder is not selectable as a player", async () => {
+  directories = [{ name: "Shared" }, { name: "shared" }, { name: "123" }];
+  assert.deepEqual(await exports.listPlayers("/tmp/Users"), ["123"]);
 });
 
 test("UWP content uses direct folders without a player, including stale GDK selections", () => {
@@ -98,4 +107,12 @@ test("content transfer keeps GDK target policy and supports transfers between pa
     assert.equal(exports.isContentTransferTarget({ packageType }, { packageType: "gdk", enableIsolation: false }), false);
   }
   assert.equal(exports.isContentTransferTarget({ packageType: "gdk" }, { packageType: "uwp", type: "release" }), true);
+});
+
+test("content overview counts valid packs by manifest type instead of raw directories", () => {
+  const contentPageSrc = readFileSync(new URL("../src/hooks/useContentPage.ts", import.meta.url), "utf8");
+  assert.match(contentPageSrc, /ListPacksForVersion/);
+  assert.doesNotMatch(contentPageSrc, /GetSkinPackDirectories/);
+  assert.doesNotMatch(contentPageSrc, /countDirectories\(safe\.resourcePacks\)/);
+  assert.doesNotMatch(contentPageSrc, /countDirectories\(safe\.behaviorPacks\)/);
 });

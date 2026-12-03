@@ -104,10 +104,26 @@ func isolationDirName(packageType, channel string) string {
 	return "Minecraft Bedrock"
 }
 
+// GetMinecraftGDKDataPath returns the non-isolated GDK data directory.
+func GetMinecraftGDKDataPath(isPreview bool) string {
+	roaming := gdkRoamingAppData()
+	if roaming == "" {
+		return ""
+	}
+	channel := "release"
+	if isPreview {
+		channel = "preview"
+	}
+	return filepath.Join(roaming, isolationDirName(versions.PackageTypeGDK, channel))
+}
+
 func GetContentRoots(name string) types.ContentRoots {
+	return getContentRoots(name, false)
+}
+
+func getContentRoots(name string, isPreview bool) types.ContentRoots {
 	roots := types.ContentRoots{Base: "", UsersRoot: "", ResourcePacks: "", BehaviorPacks: "", IsIsolation: false, IsPreview: false}
 	verName := strings.TrimSpace(name)
-	isPreview := false
 	isIsolation := false
 	channel := ""
 	packageType := "gdk"
@@ -162,18 +178,13 @@ func GetContentRoots(name string) types.ContentRoots {
 		roots.Screenshots = filepath.Join(roots.ComMojangRoot, "Screenshots")
 		return roots
 	}
-	gameDirName := "Minecraft Bedrock"
-	if isPreview {
-		gameDirName = "Minecraft Bedrock Preview"
-	}
 	base := ""
 	if isIsolation && verName != "" {
 		if vdir, err := apppath.InstancesDir(); err == nil && strings.TrimSpace(vdir) != "" {
-			base = filepath.Join(vdir, verName, gameDirName)
+			base = filepath.Join(vdir, verName, isolationDirName(packageType, channel))
 		}
 	} else {
-		base = utils.GetMinecraftGDKDataPath(isPreview)
-		base = strings.TrimSpace(base)
+		base = GetMinecraftGDKDataPath(isPreview)
 	}
 	roots.Base = base
 	if strings.TrimSpace(base) == "" {
@@ -481,15 +492,11 @@ func CopyVersionDataFromGDK(isPreview bool, targetName string) string {
 	if (isPreview && tt != "preview") || (!isPreview && tt != "release") {
 		return "ERR_INHERIT_TYPE_MISMATCH"
 	}
-	gameDirName := "Minecraft Bedrock"
-	if isPreview {
-		gameDirName = "Minecraft Bedrock Preview"
-	}
-	srcBase := utils.GetMinecraftGDKDataPath(isPreview)
+	srcBase := GetMinecraftGDKDataPath(isPreview)
 	if strings.TrimSpace(srcBase) == "" || !utils.DirExists(srcBase) {
 		return "ERR_NO_GAME_DATA"
 	}
-	dstBase := filepath.Join(tdir, gameDirName)
+	dstBase := filepath.Join(tdir, isolationDirName(versions.PackageTypeGDK, tt))
 	if err := os.MkdirAll(dstBase, 0755); err != nil {
 		return "ERR_CREATE_TARGET_DIR"
 	}

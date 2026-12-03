@@ -1320,6 +1320,7 @@
       "current_installed_version_label": "Установленная версия",
       "checking_current_installed_version": "Проверка установленной версии…",
       "prerelease": "Предварительная версия",
+      "released_on": "Выпущено {{date}}",
       "no_client_variant": "У этого мода нет варианта для клиента на {{platform}}, поэтому LeviLauncher не может его установить."
     },
     "guide": {

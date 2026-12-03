@@ -1609,6 +1609,7 @@
       "current_installed_version_label": "เวอร์ชันที่ติดตั้งปัจจุบัน",
       "checking_current_installed_version": "กำลังตรวจสอบเวอร์ชันที่ติดตั้งอยู่…",
       "prerelease": "รุ่นก่อนเผยแพร่",
+      "released_on": "เผยแพร่เมื่อ {{date}}",
       "no_client_variant": "ม็อดนี้ไม่มีรูปแบบย่อยสำหรับไคลเอนต์บน {{platform}} จึงไม่สามารถติดตั้งผ่าน LeviLauncher ได้"
     },
     "guide": {

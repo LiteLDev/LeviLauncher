@@ -246,11 +246,15 @@ func modsDir(inst Instance) string { return filepath.Join(inst.Dir, "mods") }
 // modView is an instance's mods mapped to the catalogue, as the mods page
 // shows them.
 type modView struct {
-	inst     Instance
-	all      []installedMod // including LeviLamina
-	visible  []installedMod // without LeviLamina
-	enabled  map[string]bool
-	index    *lipindex.Index
+	inst    Instance
+	all     []installedMod // including LeviLamina
+	visible []installedMod // without LeviLamina
+	enabled map[string]bool
+	index   *lipindex.Index
+	// db is the LeviLamina database update targets are picked with; nil
+	// when it was not wanted or could not be loaded.
+	db       lipindex.LoaderDB
+	dbErr    error // the LeviLamina database was wanted but not loaded
 	mapped   map[string]lipindex.ModState
 	states   map[string]lipindex.InstallState // by lookup key
 	loader   lipindex.InstallState
@@ -271,7 +275,9 @@ func modInfos(list []installedMod) []types.ModInfo {
 // catalogue (fetching it when the cache is stale or refresh is set) and
 // maps the mods to it; a catalogue failure is kept in catErr and the mods
 // are shown as local ones, as the window does.
-func modLoadView(c *Ctx, inst Instance, catalog, refresh bool) (*modView, error) {
+// With targets, update targets are the newest versions that run on the
+// instance's game, which needs the LeviLamina database.
+func modLoadView(c *Ctx, inst Instance, catalog, refresh, targets bool) (*modView, error) {
 	all, err := modReadAll(inst)
 	if err != nil {
 		return nil, err
@@ -292,6 +298,16 @@ func modLoadView(c *Ctx, inst Instance, catalog, refresh bool) (*modView, error)
 			v.catErr = modCatalogError(err)
 		}
 		v.index = idx
+		if targets && idx != nil && len(v.visible) > 0 && strings.TrimSpace(inst.Meta.GameVersion) != "" {
+			// Without the database the targets are the catalogue's latest
+			// versions.
+			if db, derr := modLoaderDB(c); derr == nil {
+				v.db = db
+			} else {
+				v.dbErr = derr
+				c.Verbosef("%v", derr)
+			}
+		}
 	}
 	v.remap(c)
 	return v, nil
@@ -302,7 +318,7 @@ func (v *modView) remap(c *Ctx) {
 	infos := modInfos(v.visible)
 	var mapper *lipindex.Mapper
 	if v.index != nil {
-		mapper = lipindex.NewMapper(v.index)
+		mapper = lipindex.NewMapper(v.index).ForGame(v.inst.Meta.GameVersion, v.db)
 	}
 	v.mapped = mapper.Map(infos)
 	ids := []string{lipindex.LeviLaminaID}

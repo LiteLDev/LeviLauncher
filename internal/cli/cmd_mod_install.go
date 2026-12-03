@@ -294,6 +294,16 @@ func modUpdateWouldDowngrade(from, to string) bool {
 	return lipindex.CompareSemverLike(to, from) < 0
 }
 
+// modNoUpdateNotice says why a mod is not updated: it is the newest
+// version, or no catalogue version runs on the instance's game.
+func modNoUpdateNotice(c *Ctx, inst Instance, label, target string) {
+	if target == "" && strings.TrimSpace(inst.Meta.GameVersion) != "" {
+		c.Notice("no version of %s in the mod catalogue runs on Minecraft %s; nothing to update", label, inst.Meta.GameVersion)
+		return
+	}
+	c.Notice("%s is already the newest version (%s)", label, Dash(target))
+}
+
 func runModUpdate(c *Ctx) error {
 	if c.Bool("all") == (len(c.Args) > 0) {
 		return UsageError("name the mods to update, or use --all").WithHint("%s mod update --all", ProgramName)
@@ -305,7 +315,7 @@ func runModUpdate(c *Ctx) error {
 	if err := modRequireGDK(inst); err != nil {
 		return err
 	}
-	v, err := modLoadView(c, inst, true, c.Bool("refresh"))
+	v, err := modLoadView(c, inst, true, c.Bool("refresh"), true)
 	if err != nil {
 		return err
 	}
@@ -349,11 +359,11 @@ func runModUpdate(c *Ctx) error {
 			case t.group != nil && t.group.CanUpdate:
 				add(t.group.PackageName, t.group.Identifier, t.group.InstalledVersion)
 			case t.group != nil:
-				c.Notice("%s is already the newest version (%s)", t.label(), Dash(t.group.TargetVersion))
+				modNoUpdateNotice(c, inst, t.label(), t.group.TargetVersion)
 			case t.item != nil && t.item.State.Source == lipindex.SourceUnique && t.item.State.CanUpdate:
 				add(t.label(), t.item.State.Identifier, t.item.Mod.Version)
 			case t.item != nil && t.item.State.Source == lipindex.SourceUnique:
-				c.Notice("%s is already the newest version (%s)", t.label(), Dash(t.item.State.TargetVersion))
+				modNoUpdateNotice(c, inst, t.label(), t.item.State.TargetVersion)
 			case t.item != nil && t.item.State.Source == lipindex.SourceAmbiguous:
 				c.Notice("%s matches several catalogue mods, so it cannot be updated automatically", t.label())
 			default:
@@ -361,28 +371,38 @@ func runModUpdate(c *Ctx) error {
 			}
 		}
 	}
-	// The catalogue may be cached; take the target versions fresh.
+	// The catalogue may be cached; take the target versions fresh. A target
+	// is the newest version that runs on the instance's game (#320).
 	plan := []modUpdatePlanItem{}
 	held := 0
+	game := inst.Meta.GameVersion
+	if v.dbErr != nil && len(cands) > 0 {
+		c.Warn("could not load the LeviLamina version list, so update targets are the catalogue's latest versions and may not run on Minecraft %s", game)
+	}
 	for _, cd := range cands {
-		to := ""
+		var pkg *lipindex.Package
 		if d, err := modOps.fetchDetail(c.Context(), cd.id); err == nil {
 			if p, ok := lipindex.ParsePackage(d); ok {
-				to = p.LatestVersion()
+				pkg = p
 			}
 		}
-		if to == "" {
+		if pkg == nil {
 			if p, ok := v.index.Find(cd.id); ok {
-				to = p.LatestVersion()
+				pkg = p
 			}
 		}
+		to := lipindex.UpdateTarget(pkg, game, v.db)
 		if to == "" || lipindex.NormalizeSemverInput(strings.ToLower(to)) == lipindex.NormalizeSemverInput(strings.ToLower(cd.from)) {
 			continue
 		}
 		if modUpdateWouldDowngrade(cd.from, to) {
 			// A warning, so --json still says why the mod was not updated.
-			c.Warn("%s %s is newer than the catalogue's latest stable %s; to downgrade, run: %s mod install %s@%s",
-				cd.label, cd.from, to, ProgramName, lipShortID(cd.id), to)
+			latest := "the catalogue's latest stable " + to
+			if v.db != nil {
+				latest = fmt.Sprintf("%s, the newest version that runs on Minecraft %s", to, game)
+			}
+			c.Warn("%s %s is newer than %s; to downgrade, run: %s mod install %s@%s",
+				cd.label, cd.from, latest, ProgramName, lipShortID(cd.id), to)
 			held++
 			continue
 		}

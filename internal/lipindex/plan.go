@@ -81,6 +81,26 @@ func (in PlanInput) supportsGame(f File, game string) bool {
 	return contains(SupportedGameVersions(f.LLRanges, in.DB), game)
 }
 
+// UpdateTarget is the version an update of pkg installs on an instance of
+// the game version game: the version Decide picks for the default variant
+// (the newest stable version the game supports), or "" when no version runs
+// on the game. Without the game version or the LeviLamina database it is
+// the catalogue's latest version (PickTargetVersion).
+func UpdateTarget(pkg *Package, game string, db LoaderDB) string {
+	if pkg == nil {
+		return ""
+	}
+	v, ok := pkg.DefaultVariant()
+	if strings.TrimSpace(game) == "" || len(db) == 0 || !ok || len(v.Files) == 0 {
+		return PickTargetVersion(pkg.Versions)
+	}
+	p := Decide(PlanInput{Variant: v, GameVersion: game, DB: db})
+	if p.Blocker != "" || !p.GameCompatible {
+		return ""
+	}
+	return p.Version
+}
+
 // SortedFiles returns a variant's files newest first by dotted compare, as
 // the install dialog lists them.
 func SortedFiles(v Variant) []File {

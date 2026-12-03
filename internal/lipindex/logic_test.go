@@ -136,6 +136,35 @@ func TestMapperAndListing(t *testing.T) {
 	if st := NewMapper(dup).Map(mods[:1])["LegacyMoney"]; st.Source != SourceAmbiguous {
 		t.Fatalf("ambiguous = %+v", st)
 	}
+	// Update targets follow the instance's game (#320): on the newest game
+	// the newest version, on an older game the newest version it supports.
+	db := fixtureDB()
+	older := []types.ModInfo{{Name: "LegacyMoney", Version: "0.9.0", Folder: "LegacyMoney"}}
+	if st := NewMapper(idx).ForGame("1.26.60.05", db).Map(older)["LegacyMoney"]; st.TargetVersion != "0.9.2" || !st.CanUpdate {
+		t.Fatalf("newest game = %+v", st)
+	}
+	if st := NewMapper(idx).ForGame("1.26.51.01", db).Map(older)["LegacyMoney"]; st.TargetVersion != "0.9.1" || !st.CanUpdate {
+		t.Fatalf("older game = %+v", st)
+	}
+	// Nothing newer runs on the game: no update, and never a downgrade.
+	if st := NewMapper(idx).ForGame("1.26.51.01", db).Map(mods[:1])["LegacyMoney"]; st.TargetVersion != "0.9.1" || st.CanUpdate {
+		t.Fatalf("up to date on older game = %+v", st)
+	}
+	newer := []types.ModInfo{{Name: "LegacyMoney", Version: "0.9.2", Folder: "LegacyMoney"}}
+	if st := NewMapper(idx).ForGame("1.26.51.01", db).Map(newer)["LegacyMoney"]; st.CanUpdate {
+		t.Fatalf("downgrade offered = %+v", st)
+	}
+	if st := NewMapper(idx).ForGame("1.21.50.07", db).Map(older)["LegacyMoney"]; st.TargetVersion != "" || st.CanUpdate {
+		t.Fatalf("unsupported game = %+v", st)
+	}
+	l = BuildListing(mods[:1], NewMapper(idx).ForGame("1.26.51.01", db).Map(mods[:1]), states, enabled)
+	if len(l.Groups) != 1 || l.Groups[0].TargetVersion != "0.9.1" || l.Groups[0].CanUpdate {
+		t.Fatalf("group on older game = %+v", l.Groups)
+	}
+	// Without the database the target is the catalogue's latest version.
+	if st := NewMapper(idx).ForGame("1.26.51.01", nil).Map(older)["LegacyMoney"]; st.TargetVersion != "0.9.2" || !st.CanUpdate {
+		t.Fatalf("no db = %+v", st)
+	}
 	// Without a catalogue nothing maps.
 	var none *Mapper
 	if st := none.Map(mods[:1])["LegacyMoney"]; st.Source != SourceNone {

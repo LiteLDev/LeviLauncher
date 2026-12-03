@@ -230,6 +230,20 @@ type Mapper struct {
 	byAlias    map[string][]aliasCandidate
 	byName     map[string][]*Package
 	byKey      map[string]*Package
+	// game and db are the instance's game version and the LeviLamina
+	// database: update targets are the versions that run on that game.
+	game string
+	db   LoaderDB
+}
+
+// ForGame makes update targets the newest versions that run on the game
+// version game (see UpdateTarget). Without game or db they stay the
+// catalogue's latest versions.
+func (m *Mapper) ForGame(game string, db LoaderDB) *Mapper {
+	if m != nil {
+		m.game, m.db = game, db
+	}
+	return m
 }
 
 // NewMapper prepares the lookups of the catalogue (all packages, hidden or
@@ -283,8 +297,21 @@ func uniqueNonEmpty(values ...string) []string {
 	return out
 }
 
+// canUpdate is whether target is newer than the installed modVersion; an
+// update never offers a downgrade. Versions that are not both semantic
+// versions can only be told apart, so any other target is an update.
 func canUpdate(modVersion, target string) bool {
-	return target != "" && normalizeVersionForCompare(modVersion) != normalizeVersionForCompare(target)
+	target = normalizeVersionForCompare(target)
+	installed := normalizeVersionForCompare(modVersion)
+	if target == "" || target == installed {
+		return false
+	}
+	if _, ok := ParseSemver(installed); ok {
+		if _, ok := ParseSemver(target); ok {
+			return CompareSemverLike(target, installed) > 0
+		}
+	}
+	return true
 }
 
 // Map maps each mod (by folder) to the catalogue
@@ -343,7 +370,7 @@ func (m *Mapper) mapOne(mod types.ModInfo, folder string) ModState {
 		if pkg != nil {
 			st.Source = SourceUnique
 			st.Identifier, st.IdentifierKey = pkg.Identifier, pkg.Identifier
-			st.TargetVersion = PickTargetVersion(pkg.Versions)
+			st.TargetVersion = UpdateTarget(pkg, m.game, m.db)
 			st.CanUpdate = canUpdate(mod.Version, st.TargetVersion)
 			st.PackageName = firstNonEmpty(strings.TrimSpace(pkg.Name), c.packageName)
 		}
@@ -358,7 +385,7 @@ func (m *Mapper) mapOne(mod types.ModInfo, folder string) ModState {
 		return ModState{Source: SourceAmbiguous, Mapping: MappingName}
 	}
 	p := cands[0]
-	target := PickTargetVersion(p.Versions)
+	target := UpdateTarget(p, m.game, m.db)
 	return ModState{Source: SourceUnique, Identifier: p.Identifier, IdentifierKey: p.Identifier,
 		TargetVersion: target, CanUpdate: canUpdate(mod.Version, target), PackageName: p.Name, Mapping: MappingName}
 }

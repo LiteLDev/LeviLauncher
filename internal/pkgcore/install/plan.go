@@ -3,6 +3,7 @@ package install
 import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/archive"
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/pathglob"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 )
 
 // Plan is the reference implementation: what installing or uninstalling one package does
@@ -29,15 +30,29 @@ type Plan struct {
 	// Worlds are, for an install, the world directories of its "mcworld"
 	// assets (workspace-relative).
 	Worlds []string
+	// OverridableOwners are, for an install, the folded identities of the
+	// installed packages whose files it may override (Options).
+	OverridableOwners map[string]bool
 }
 
-// WrittenPaths are the absolute paths the plan writes, which backups must
-// never take (txn.Options.Reserved).
+// ApplyResult is what applying a plan leaves: the workspace-relative files
+// the package owns afterwards, and the files of other installed packages it
+// overrode.
+type ApplyResult struct {
+	OwnedFiles []string
+	Overrides  []pkgmodel.FileOverride
+}
+
+// WrittenPaths are the absolute paths the plan writes or restores, which
+// backups must never take (txn.Options.Reserved).
 func (p *Plan) WrittenPaths() []string {
 	var paths []string
 	for _, s := range p.Steps {
-		if w, ok := s.(*WriteStep); ok {
-			paths = append(paths, w.FullPath)
+		switch s := s.(type) {
+		case *WriteStep:
+			paths = append(paths, s.FullPath)
+		case *RestoreFileStep:
+			paths = append(paths, s.FullPath)
 		}
 	}
 	return paths
@@ -66,7 +81,7 @@ func (p *Plan) MayChange(hooksRun bool) bool {
 			if hooksRun || !s.PlannedKeep {
 				return true
 			}
-		case *DeleteFileStep, *DeleteDirectoryStep:
+		case *RestoreFileStep, *DeleteFileStep, *DeleteDirectoryStep:
 			return true
 		case *DeleteMatchesStep:
 			if hooksRun && (len(s.OwnedFiles) > 0 || len(s.Purge) > 0) {
@@ -102,6 +117,17 @@ type WriteStep struct {
 	Unowned bool
 }
 
+// RestoreFileStep restores a file that the package being uninstalled had
+// overridden, from its saved copy .lip/overrides/<Backup>, and returns it to
+// Owner. Target is workspace-relative.
+type RestoreFileStep struct {
+	Target     string
+	FullPath   string
+	Owner      string
+	Backup     string
+	Executable bool
+}
+
 // DeleteFileStep deletes a file, if it still exists then.
 type DeleteFileStep struct{ FullPath string }
 
@@ -121,6 +147,7 @@ type DeleteMatchesStep struct {
 
 func (*ScriptStep) step()          {}
 func (*WriteStep) step()           {}
+func (*RestoreFileStep) step()     {}
 func (*DeleteFileStep) step()      {}
 func (*DeleteDirectoryStep) step() {}
 func (*DeleteMatchesStep) step()   {}

@@ -63,6 +63,9 @@ func (e *invalidWorkspaceError) Unwrap() []error { return []error{e.err, ErrInva
 
 var commitRegex = regexp.MustCompile(`^[0-9a-f]{40}$`)
 
+// sha256Regex matches the backup of a file override.
+var sha256Regex = regexp.MustCompile(`^[0-9a-f]{64}$`)
+
 // WorkspaceStore reads and writes state files on a file system. The zero
 // value uses the operating system.
 type WorkspaceStore struct {
@@ -244,6 +247,10 @@ func (lf *lockFile) toModel() *pkgmodel.LockFile {
 		}
 		lp := pkgmodel.LockedPackage{Manifest: p.manifest, Variant: p.variant, Explicit: p.explicit,
 			Ref: p.ref, Files: files}
+		for _, o := range p.overrides {
+			lp.Overrides = append(lp.Overrides, pkgmodel.FileOverride{Path: o.path, Owner: o.owner,
+				Backup: o.backup, Executable: o.executable})
+		}
 		if p.commit != nil {
 			lp.Commit = *p.commit
 		}
@@ -268,9 +275,33 @@ func validateRead(lf *lockFile) error {
 				return lockErr(fmt.Sprintf("%s.files[%d] is null, but it must be a workspace-relative path.", at, j), nil)
 			}
 		}
+		for j, o := range p.overrides {
+			if o == nil {
+				return lockErr(fmt.Sprintf("%s.overrides[%d] is null, but it must be an object.", at, j), nil)
+			}
+		}
 		if err := validatePackage(at, p.manifest, p.variant, p.commit); err != nil {
 			return err
 		}
+		for j, o := range p.overrides {
+			if err := validateOverride(fmt.Sprintf("%s.overrides[%d]", at, j), o.path, o.owner, o.backup); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// validateOverride checks an item of a package's "overrides".
+func validateOverride(at, path, owner, backup string) error {
+	switch {
+	case path == "":
+		return lockErr(fmt.Sprintf("%s.path is missing or empty.", at), nil)
+	case owner == "":
+		return lockErr(fmt.Sprintf("%s.owner is missing or empty.", at), nil)
+	case !sha256Regex.MatchString(backup):
+		return lockErr(fmt.Sprintf("%s.backup is \"%s\", but it must be 64 lowercase hexadecimal digits.", at,
+			backup), nil)
 	}
 	return nil
 }
@@ -323,8 +354,14 @@ func ValidateWorkspace(lf *pkgmodel.LockFile) error {
 		if p.Commit != "" {
 			commit = &p.Commit
 		}
-		if err := validatePackage(fmt.Sprintf("packages[%d]", i), p.Manifest, p.Variant, commit); err != nil {
+		at := fmt.Sprintf("packages[%d]", i)
+		if err := validatePackage(at, p.Manifest, p.Variant, commit); err != nil {
 			return err
+		}
+		for j, o := range p.Overrides {
+			if err := validateOverride(fmt.Sprintf("%s.overrides[%d]", at, j), o.Path, o.Owner, o.Backup); err != nil {
+				return err
+			}
 		}
 	}
 	return nil
@@ -354,7 +391,9 @@ func describePackage(manifest any, variant string) string {
 
 // MarshalWorkspace is the bytes LockStore.Stage writes for a state file:
 // format, side, platform and packages; for each package its manifest (as
-// it is), variant, explicit, ref, commit (left out when "") and files.
+// it is), variant, explicit, ref, commit (left out when ""), files and
+// overrides (left out when empty; an override's executable left out when
+// false).
 func MarshalWorkspace(lf *pkgmodel.LockFile) []byte {
 	root := doc.NewObject()
 	root.Set(pkgmodel.FormatKey, json.Number(fmt.Sprint(lf.Format)))
@@ -375,6 +414,20 @@ func MarshalWorkspace(lf *pkgmodel.LockFile) []byte {
 			files[j] = f
 		}
 		o.Set("files", files)
+		if len(p.Overrides) > 0 {
+			overrides := make([]any, len(p.Overrides))
+			for j, ov := range p.Overrides {
+				item := doc.NewObject()
+				item.Set("path", ov.Path)
+				item.Set("owner", ov.Owner)
+				item.Set("backup", ov.Backup)
+				if ov.Executable {
+					item.Set("executable", true)
+				}
+				overrides[j] = item
+			}
+			o.Set("overrides", overrides)
+		}
 		packages[i] = o
 	}
 	root.Set("packages", packages)

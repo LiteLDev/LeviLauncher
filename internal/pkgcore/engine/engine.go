@@ -918,6 +918,10 @@ func (e *Engine) firstCandidate(ctx context.Context, ws *workspace, r request) (
 type plan struct {
 	members  []*candidate
 	explicit map[string]bool
+	// overridable gives, by folded identity of a member, the folded
+	// identities of the members whose files it may override: its strict
+	// transitive dependencies (protocol/workspace.md §4).
+	overridable map[string]map[string]bool
 }
 
 // makePlan is MakePlan: solves the requests with the installed packages
@@ -1018,13 +1022,45 @@ func (e *Engine) makePlan(ctx context.Context, ws *workspace, requests []request
 			finalExplicit[ref.Fold(solution.Order[i].Identity())] = true
 		}
 	}
-	p := &plan{explicit: finalExplicit}
+	p := &plan{explicit: finalExplicit, overridable: overridableOwners(solution.Order, solution.Dependencies, needed)}
 	for i, c := range solution.Order {
 		if needed[i] {
 			p.members = append(p.members, c.(*candidate))
 		}
 	}
 	return p, nil
+}
+
+// overridableOwners gives, for each needed member P by folded identity, the
+// folded identities of the needed members O that P may override: P reaches O
+// in the dependency graph and O does not reach P.
+func overridableOwners[T interface{ Identity() string }](order []T, dependencies [][]int,
+	needed map[int]bool) map[string]map[string]bool {
+	reachable := map[int]map[int]bool{}
+	for start := range needed {
+		visited := map[int]bool{}
+		stack := append([]int(nil), dependencies[start]...)
+		for len(stack) > 0 {
+			dep := stack[len(stack)-1]
+			stack = stack[:len(stack)-1]
+			if needed[dep] && !visited[dep] {
+				visited[dep] = true
+				stack = append(stack, dependencies[dep]...)
+			}
+		}
+		reachable[start] = visited
+	}
+	out := map[string]map[string]bool{}
+	for i := range needed {
+		strict := map[string]bool{}
+		for j := range reachable[i] {
+			if j != i && !reachable[j][i] {
+				strict[ref.Fold(order[j].Identity())] = true
+			}
+		}
+		out[ref.Fold(order[i].Identity())] = strict
+	}
+	return out
 }
 
 // solve runs the graph solver under an indeterminate resolve bar counting
@@ -1062,6 +1098,9 @@ type change struct {
 	origin    int
 	candidate *candidate
 	explicit  bool
+	// overridable are, for an install, the folded identities of the
+	// packages whose files it may override.
+	overridable map[string]bool
 }
 
 // changeSet is ChangeSet: what an operation changes, in order, and how the
@@ -1090,6 +1129,27 @@ func (e *Engine) changes(ws *workspace, op operation, p *plan) changeSet {
 			kept[key] = true
 		}
 	}
+	// A kept package that overrides files of a package the operation
+	// replaces or uninstalls is uninstalled before it and installed again
+	// after it, so that it overrides the files of the new one
+	// (protocol/workspace.md §4).
+	for changed := true; changed; {
+		changed = false
+		for i := range ws.lock.Packages {
+			pkg := &ws.lock.Packages[i]
+			key := ref.Fold(install.LockedIdentity(pkg))
+			if !kept[key] {
+				continue
+			}
+			for _, o := range pkg.Overrides {
+				if !kept[ref.Fold(o.Owner)] {
+					delete(kept, key)
+					changed = true
+					break
+				}
+			}
+		}
+	}
 
 	var changes []change
 	for i := len(ws.lock.Packages) - 1; i >= 0; i-- {
@@ -1100,7 +1160,8 @@ func (e *Engine) changes(ws *workspace, op operation, p *plan) changeSet {
 	for _, c := range p.members {
 		key := ref.Fold(c.Identity())
 		if !kept[key] {
-			changes = append(changes, change{kind: installChange, candidate: c, explicit: p.explicit[key]})
+			changes = append(changes, change{kind: installChange, candidate: c, explicit: p.explicit[key],
+				overridable: p.overridable[key]})
 		}
 	}
 
@@ -1332,9 +1393,9 @@ func (e *Engine) execute(ctx context.Context, ws *workspace, op operation, cs ch
 		}
 		return out
 	}
-	options := func() install.Options {
+	options := func(overridable map[string]bool) install.Options {
 		return install.Options{Root: ws.root, Installed: installed(), DryRun: op.dryRun,
-			IgnoreScripts: op.ignoreScripts}
+			IgnoreScripts: op.ignoreScripts, OverridableOwners: overridable}
 	}
 
 	var plans []plannedChange
@@ -1354,7 +1415,7 @@ func (e *Engine) execute(ctx context.Context, ws *workspace, op operation, cs ch
 			if err != nil {
 				return err
 			}
-			pl, err := e.inst.PlanUninstall(ctx, view, options(), &pkg, entry)
+			pl, err := e.inst.PlanUninstall(ctx, view, options(nil), &pkg, entry)
 			if err != nil {
 				return err
 			}
@@ -1372,7 +1433,7 @@ func (e *Engine) execute(ctx context.Context, ws *workspace, op operation, cs ch
 			if op.dryRun {
 				e.info("Dry run: would install" + what)
 			}
-			pl, err := e.inst.PlanInstall(ctx, view, options(), cand.installPackage())
+			pl, err := e.inst.PlanInstall(ctx, view, options(c.overridable), cand.installPackage())
 			if err != nil {
 				return err
 			}
@@ -1457,16 +1518,16 @@ func (e *Engine) execute(ctx context.Context, ws *workspace, op operation, cs ch
 		// (protocol/workspace.md §4). Each write is checked against the
 		// owners as they are then.
 		owners := e.inst.Owners(ws.root, ws.lock.Packages)
-		owned := map[string][]string{}
+		owned := map[string]*install.ApplyResult{}
 		for _, p := range plans {
 			e.info(p.message)
 			bar.step(applied, p.pkg, p.message)
-			files, err := e.inst.Apply(ctx, tx, p.plan, owners)
+			result, err := e.inst.Apply(ctx, tx, p.plan, owners)
 			if err != nil {
 				return err
 			}
 			if installs[p.plan] {
-				owned[ref.Fold(p.plan.Name)] = files
+				owned[ref.Fold(p.plan.Name)] = result
 			} else {
 				owners.Release(p.plan.Name)
 			}
@@ -1488,8 +1549,12 @@ func (e *Engine) execute(ctx context.Context, ws *workspace, op operation, cs ch
 		}
 		packages := make([]pkgmodel.LockedPackage, len(final.Packages))
 		for i, p := range final.Packages {
-			if files, ok := owned[ref.Fold(install.LockedIdentity(&p))]; ok {
-				p.Files = append([]string{}, files...)
+			if result, ok := owned[ref.Fold(install.LockedIdentity(&p))]; ok {
+				p.Files = append([]string{}, result.OwnedFiles...)
+				p.Overrides = nil
+				if len(result.Overrides) > 0 {
+					p.Overrides = append([]pkgmodel.FileOverride{}, result.Overrides...)
+				}
 			}
 			packages[i] = p
 		}
@@ -1525,11 +1590,19 @@ func (e *Engine) execute(ctx context.Context, ws *workspace, op operation, cs ch
 		if len(errs) > 0 {
 			e.warning("Some changes could not be undone. Stop the server and other programs using the" +
 				" workspace; the next install, uninstall or update of this workspace tries again.")
+		} else {
+			// The copies of overridden files saved by the undone writes.
+			for _, w := range pkgfile.PruneOverrides(ws.root, ws.lock) {
+				e.warning(w.Error())
+			}
 		}
 		return err
 	}
 
 	for _, w := range tx.Complete() {
+		e.warning(w.Error())
+	}
+	for _, w := range pkgfile.PruneOverrides(ws.root, final) {
 		e.warning(w.Error())
 	}
 	return nil

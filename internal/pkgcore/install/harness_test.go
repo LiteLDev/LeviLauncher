@@ -337,8 +337,12 @@ func (h *harness) apply(ctx context.Context, layout *LayoutPlan, plans ...*Plan)
 		if err != nil {
 			break
 		}
+		var result *ApplyResult
+		result, err = h.inst.Apply(ctx, tx, p, owners)
 		var owned []string
-		owned, err = h.inst.Apply(ctx, tx, p, owners)
+		if result != nil {
+			owned = result.OwnedFiles
+		}
 		h.owned = append(h.owned, owned)
 	}
 	if err != nil {

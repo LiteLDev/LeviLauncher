@@ -20,8 +20,11 @@ const (
 	// ModManifestFileName is the manifest.json at the root of the mcmod asset
 	// of a mod (PackageFormat.ModManifestFileName).
 	ModManifestFileName = "manifest.json"
-	// MetaDir is the directory of the reference implementation's state in a workspace.
+	// MetaDir is the directory of the package state in a workspace.
 	MetaDir = ".lip"
+	// OverridesDir is the directory below MetaDir of the saved copies of
+	// overridden files.
+	OverridesDir = "overrides"
 	// WorkspaceFile is the state file, relative to the workspace root.
 	WorkspaceFile = ".lip/state.json"
 	// ModsDir is the directory mods are installed into.
@@ -243,4 +246,21 @@ type LockedPackage struct {
 	// Files are the owned files, workspace-relative, '/'-separated and in the
 	// mods/ form.
 	Files []string
+	// Overrides are the files of other installed packages that this package
+	// overrode, backed up under .lip/overrides/; nil when it overrode none.
+	Overrides []FileOverride
+}
+
+// FileOverride is one file of another installed package that a package
+// overrode (the state file's "overrides").
+type FileOverride struct {
+	// Path is the workspace-relative, '/'-separated path of the file.
+	Path string
+	// Owner is the identity of the package that owned the file before.
+	Owner string
+	// Backup is the SHA-256 (64 lowercase hex digits) of the saved copy in
+	// .lip/overrides/<Backup>.
+	Backup string
+	// Executable is whether the saved copy had mode 0755 off Windows.
+	Executable bool
 }

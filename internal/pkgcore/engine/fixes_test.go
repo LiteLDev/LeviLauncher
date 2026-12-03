@@ -271,25 +271,32 @@ func TestUninstallOnlyHookCommandsRunsThemWithTheJournal(t *testing.T) {
 	}
 }
 
-// addCfgLibAndApp: lib keeps cfg.ini by preserve, but its pre_install
-// deletes it; app needs lib and writes cfg.ini too.
-func (h *harness) addCfgLibAndApp(appHooks string) {
+// Two unrelated packages: first keeps cfg.ini by preserve, but its
+// pre_install deletes it; second writes cfg.ini too. They are requested
+// together, first installed before second.
+const (
+	cfgFirstID  = "example.com/aaa"
+	cfgSecondID = "example.com/zzz"
+)
+
+func (h *harness) addCfgFirstAndSecond(secondHooks string) {
 	h.addFile("cfg.ini", "user")
-	h.addTag(libID, "1.0.0", "lip.toml", pkgJSON(libID, "1.0.0", selfAsset("cfg.ini", "cfg.ini")+
-		`, "preserve": [ "cfg.ini" ], "hooks": { "pre_install": [ "reset" ] }`), "cfg.ini", "lib")
-	h.addTag(appID, "1.0.0", "lip.toml", pkgJSON(appID, "1.0.0", `"deps": { "`+libID+`": "1.0.0" }, `+
-		selfAsset("cfg.ini", "cfg.ini")+appHooks), "cfg.ini", "app")
+	h.addTag(cfgFirstID, "1.0.0", "lip.toml", pkgJSON(cfgFirstID, "1.0.0", selfAsset("cfg.ini", "cfg.ini")+
+		`, "preserve": [ "cfg.ini" ], "hooks": { "pre_install": [ "reset" ] }`), "cfg.ini", "first")
+	h.addTag(cfgSecondID, "1.0.0", "lip.toml", pkgJSON(cfgSecondID, "1.0.0",
+		selfAsset("cfg.ini", "cfg.ini")+secondHooks), "cfg.ini", "second")
 	h.onRun["reset"] = func() { os.Remove(h.path("cfg.ini")) }
 }
 
 func TestInstallPreservedFileWrittenAfterHookThenWrittenByAnotherFailsAndUndoes(t *testing.T) {
-	// lib keeps cfg.ini as planned, but its pre_install deletes it, so lib
-	// writes and owns it; app, installed after lib, then writing it is a
-	// failure (protocol/workspace.md §4).
+	// first keeps cfg.ini as planned, but its pre_install deletes it, so
+	// first writes and owns it; second, installed after first and not
+	// depending on it, then writing it is a failure (protocol/workspace.md
+	// §4).
 	h := newHarness(t)
-	h.addCfgLibAndApp("")
+	h.addCfgFirstAndSecond("")
 
-	err := h.install(appID)
+	err := h.install(cfgFirstID, cfgSecondID)
 
 	var ie *install.Error
 	if !errors.As(err, &ie) || !strings.Contains(ie.Msg, "cfg.ini") {
@@ -301,20 +308,20 @@ func TestInstallPreservedFileWrittenAfterHookThenWrittenByAnotherFailsAndUndoes(
 }
 
 func TestInstallWriteOfFileWrittenByEarlierPackageFailsAtTheWrite(t *testing.T) {
-	// app writing cfg.ini, which lib wrote after its pre_install deleted it,
-	// is the failure itself (protocol/workspace.md §4), so app's post_install
-	// never runs.
+	// second writing cfg.ini, which first wrote after its pre_install
+	// deleted it, is the failure itself (protocol/workspace.md §4), so
+	// second's post_install never runs.
 	h := newHarness(t)
-	h.addCfgLibAndApp(`, "hooks": { "post_install": [ "app-post" ] }`)
+	h.addCfgFirstAndSecond(`, "hooks": { "post_install": [ "second-post" ] }`)
 
-	err := h.install(appID)
+	err := h.install(cfgFirstID, cfgSecondID)
 
 	var ie *install.Error
-	if !errors.As(err, &ie) || !strings.Contains(ie.Msg, "'cfg.ini', which belongs to "+libID) {
+	if !errors.As(err, &ie) || !strings.Contains(ie.Msg, "'cfg.ini', which belongs to "+cfgFirstID) {
 		t.Fatalf("err = %v", err)
 	}
-	if h.ran("app-post") != 0 || h.hasLock() || h.exists("cfg.ini") {
-		t.Fatalf("app-post %d, lock %v, cfg.ini %v", h.ran("app-post"), h.hasLock(), h.exists("cfg.ini"))
+	if h.ran("second-post") != 0 || h.hasLock() || h.exists("cfg.ini") {
+		t.Fatalf("second-post %d, lock %v, cfg.ini %v", h.ran("second-post"), h.hasLock(), h.exists("cfg.ini"))
 	}
 }
 

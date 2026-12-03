@@ -22,7 +22,7 @@
 //	install.CheckLayout(layout)                    // §2: mods/ is a real directory
 //	install.ApplyLayout(tx, layout)
 //	owners := inst.Owners(root, installed)
-//	files, err := inst.Apply(ctx, tx, plan, owners) // for each plan, in order
+//	result, err := inst.Apply(ctx, tx, plan, owners) // for each plan, in order
 //
 // Whether a file matching preserve is kept, and what uninstalling deletes,
 // are decided when each step runs, after the hook commands before it; each

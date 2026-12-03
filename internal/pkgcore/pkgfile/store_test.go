@@ -507,3 +507,55 @@ func TestLoadMovedWorkspaceKeepsItsLock(t *testing.T) {
 		t.Fatalf("%+v", lf)
 	}
 }
+
+const sha64 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+
+func TestSaveAndLoadWithOverridesRoundTrips(t *testing.T) {
+	root := t.TempDir()
+	p := gitPackage(t, "github.com/LiteLDev/App")
+	p.Overrides = []pkgmodel.FileOverride{
+		{Path: "cfg.ini", Owner: "github.com/LiteLDev/Lib", Backup: sha64},
+		{Path: "bin/run.sh", Owner: "github.com/LiteLDev/Lib", Backup: sha64, Executable: true},
+	}
+	lf := lockOf(gitPackage(t, "github.com/LiteLDev/Lib"), p)
+	if err := SaveWorkspace(root, lf); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join(root, ".lip", "state.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Count(string(data), `"overrides"`) != 1 || strings.Count(string(data), `"executable"`) != 1 {
+		t.Fatalf("state.json:\n%s", data)
+	}
+	loaded := mustLoad(t, root)
+	if !reflect.DeepEqual(loaded.Packages[1].Overrides, p.Overrides) || loaded.Packages[0].Overrides != nil {
+		t.Fatalf("overrides = %+v / %+v", loaded.Packages[0].Overrides, loaded.Packages[1].Overrides)
+	}
+}
+
+func TestLoadInvalidOverrides(t *testing.T) {
+	for name, overrides := range map[string]string{
+		"backup not a hash": `[{"path":"a","owner":"github.com/a/b","backup":"xyz"}]`,
+		"empty path":        `[{"path":"","owner":"github.com/a/b","backup":"` + sha64 + `"}]`,
+		"no owner":          `[{"path":"a","backup":"` + sha64 + `"}]`,
+		"null item":         `[null]`,
+		"not an array":      `{}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			root := t.TempDir()
+			if err := SaveWorkspace(root, lockOf(gitPackage(t, "github.com/a/b"))); err != nil {
+				t.Fatal(err)
+			}
+			path := filepath.Join(root, ".lip", "state.json")
+			data, _ := os.ReadFile(path)
+			data = []byte(strings.Replace(string(data), `"files": [`, `"overrides": `+overrides+`, "files": [`, 1))
+			if err := os.WriteFile(path, data, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			if _, _, err := LoadWorkspace(root); err == nil {
+				t.Fatalf("loaded:\n%s", data)
+			}
+		})
+	}
+}

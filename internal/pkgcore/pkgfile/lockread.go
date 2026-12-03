@@ -152,6 +152,15 @@ type lockedPackage struct {
 	ref      string
 	commit   *string
 	files    []*string
+	// overrides may hold nils, for JSON null items.
+	overrides []*fileOverride
+}
+
+// fileOverride is an item of a package's "overrides" as read; a missing
+// member is its zero value.
+type fileOverride struct {
+	path, owner, backup string
+	executable          bool
 }
 
 type lockFile struct {
@@ -262,6 +271,8 @@ func deserializePackage(o *doc.Object, at string, start offset) (*lockedPackage,
 			}
 		case "files":
 			p.files, err = deserializeFiles(v, path, pos)
+		case "overrides":
+			p.overrides, err = deserializeOverrides(v, path)
 		default:
 			return nil
 		}
@@ -272,6 +283,59 @@ func deserializePackage(o *doc.Object, at string, start offset) (*lockedPackage,
 		return nil, err
 	}
 	return p, checkRequired(lockedPackageTyp, seen, "manifest", "variant", "explicit", "ref", "files")
+}
+
+// deserializeOverrides reads a package's "overrides": null or an array of
+// objects with the string members path, owner and backup and the boolean
+// member executable. Unknown members are ignored; what Validate requires of
+// the values is checked by validateRead.
+func deserializeOverrides(v any, path string) ([]*fileOverride, error) {
+	if v == nil {
+		return nil, nil
+	}
+	arr, ok := v.([]any)
+	if !ok {
+		return nil, lockErr(fmt.Sprintf("%s is %s, but it must be an array.", path, valueKind(v)), nil)
+	}
+	out := make([]*fileOverride, 0, len(arr))
+	for i, item := range arr {
+		at := fmt.Sprintf("%s[%d]", path, i)
+		if item == nil {
+			out = append(out, nil)
+			continue
+		}
+		o, ok := item.(*doc.Object)
+		if !ok {
+			return nil, lockErr(fmt.Sprintf("%s is %s, but it must be an object.", at, valueKind(item)), nil)
+		}
+		f := &fileOverride{}
+		for _, k := range o.Keys() {
+			m, _ := o.Get(k)
+			switch k {
+			case "path", "owner", "backup":
+				str, ok := m.(string)
+				if !ok {
+					return nil, lockErr(fmt.Sprintf("%s.%s is %s, but it must be a string.", at, k, valueKind(m)), nil)
+				}
+				switch k {
+				case "path":
+					f.path = str
+				case "owner":
+					f.owner = str
+				default:
+					f.backup = str
+				}
+			case "executable":
+				b, ok := m.(bool)
+				if !ok {
+					return nil, lockErr(fmt.Sprintf("%s.executable is %s, but it must be a boolean.", at, valueKind(m)), nil)
+				}
+				f.executable = b
+			}
+		}
+		out = append(out, f)
+	}
+	return out, nil
 }
 
 func deserializeFiles(v any, path string, start offset) ([]*string, error) {

@@ -78,6 +78,10 @@ type Options struct {
 	DryRun bool
 	// IgnoreScripts drops the hooks of the package.
 	IgnoreScripts bool
+	// OverridableOwners are the folded identities (ref.Fold) of the
+	// installed packages whose files the package may override: its strict
+	// transitive dependencies (protocol/workspace.md §4).
+	OverridableOwners map[string]bool
 }
 
 // Package is the candidate to install: a package
@@ -329,7 +333,7 @@ func (in *Installer) PlanInstall(ctx context.Context, view *View, opts Options, 
 	}
 
 	return &Plan{Name: name, Version: pkg.Version, Root: root, OwnedFiles: owned, Steps: steps,
-		Packs: bedrock.packs, Worlds: bedrock.worlds}, nil
+		Packs: bedrock.packs, Worlds: bedrock.worlds, OverridableOwners: opts.OverridableOwners}, nil
 }
 
 // plan is McmodInstaller.Plan: the writes of step 2 of installing a package
@@ -515,10 +519,9 @@ func (in *Installer) plan(ctx context.Context, pkg *Package, m *mounted, root st
 			if long, ok := in.longName(root, file); ok {
 				file = long
 			}
-			k := pathKey(file)
-			if _, ok := owners[k]; !ok {
-				owners[k] = lockedIdentity
-			}
+			// Packages are in installation order: the last one recording a
+			// file is its active owner.
+			owners[pathKey(file)] = lockedIdentity
 		}
 	}
 
@@ -527,7 +530,7 @@ func (in *Installer) plan(ctx context.Context, pkg *Package, m *mounted, root st
 		if targets[k].unowned {
 			continue
 		}
-		if owner, ok := owners[k]; ok {
+		if owner, ok := owners[k]; ok && !opts.OverridableOwners[ref.Fold(owner)] {
 			conflicts = append(conflicts, fmt.Sprintf("%s (owned by %s)", first[k], owner))
 		}
 	}
@@ -566,7 +569,11 @@ func (in *Installer) plan(ctx context.Context, pkg *Package, m *mounted, root st
 			}
 		}
 
-		keep := view.FileExists(full) && matchesAny(preserve, s.target)
+		// A file this package overrides is written even if it matches
+		// preserve.
+		_, isOverride := owners[k]
+		isOverride = isOverride && !s.unowned
+		keep := !isOverride && view.FileExists(full) && matchesAny(preserve, s.target)
 		plan = append(plan, plannedWrite{target: s.target, source: s.asset, key: s.key,
 			fullPath: full, keep: keep, unowned: s.unowned})
 	}
@@ -649,24 +656,30 @@ func (in *Installer) PlanUninstall(ctx context.Context, view *View, opts Options
 	// pre_uninstall runs; a DeleteMatchesStep deletes what matches only after
 	// hook commands ran. Each deletion is checked again against the owners
 	// when it is carried out (Apply).
-	ownedByOthers := map[string]bool{}
-	for idx := range opts.Installed {
-		other := &opts.Installed[idx]
-		if ref.NamesEqual(LockedIdentity(other), identity) {
-			continue
+	activeOwners := in.Owners(root, opts.Installed)
+	ownedByAnother := func(path string) bool {
+		owner, ok := activeOwners.OwnerOf(path)
+		return ok && !ref.NamesEqual(owner, identity)
+	}
+	overrideByPath := map[string]pkgmodel.FileOverride{}
+	for _, o := range pkg.Overrides {
+		file := normalizeRelative(o.Path)
+		if long, ok := in.longName(root, file); ok {
+			file = long
 		}
-		for _, f := range other.Files {
-			file := normalizeRelative(f)
-			if long, ok := in.longName(root, file); ok {
-				file = long
-			}
-			ownedByOthers[pathKey(file)] = true
-		}
+		overrideByPath[pathKey(file)] = o
 	}
 
-	// 2. Owned files not matching preserve.
+	// 2. Owned files not matching preserve: the files it overrode are
+	// restored, the others deleted.
 	var files []string
 	fileSet := map[string]bool{}
+	type restore struct {
+		path string
+		o    pkgmodel.FileOverride
+	}
+	var restores []restore
+	restoreSet := map[string]bool{}
 	ownedToDelete := []string{}
 	for _, recorded := range pkg.Files {
 		// A path whose long name cannot be read is not deleted: it might name
@@ -676,10 +689,17 @@ func (in *Installer) PlanUninstall(ctx context.Context, view *View, opts Options
 			file = ""
 		}
 		if !isSafeRelativePath(file) || aliasesOnWindows(file) || IsMetaPath(file) ||
-			ownedByOthers[pathKey(file)] {
+			ownedByAnother(file) {
 			continue
 		}
 		if matchesAny(preserve, file) {
+			continue
+		}
+		if o, ok := overrideByPath[pathKey(file)]; ok {
+			if !restoreSet[pathKey(file)] {
+				restoreSet[pathKey(file)] = true
+				restores = append(restores, restore{file, o})
+			}
 			continue
 		}
 		ownedToDelete = append(ownedToDelete, file)
@@ -703,7 +723,8 @@ func (in *Installer) PlanUninstall(ctx context.Context, view *View, opts Options
 					directorySet[pathKey(match.path)] = true
 					directories = append(directories, match.path)
 				}
-			} else if !ownedByOthers[pathKey(match.path)] && !fileSet[pathKey(match.path)] {
+			} else if !ownedByAnother(match.path) && !restoreSet[pathKey(match.path)] &&
+				!fileSet[pathKey(match.path)] {
 				fileSet[pathKey(match.path)] = true
 				files = append(files, match.path)
 			}
@@ -711,6 +732,9 @@ func (in *Installer) PlanUninstall(ctx context.Context, view *View, opts Options
 	}
 
 	if opts.DryRun {
+		for _, r := range restores {
+			in.info("Would restore " + r.path + " (owned by " + r.o.Owner + ")")
+		}
 		for _, f := range files {
 			in.info("Would delete " + f)
 		}
@@ -722,6 +746,11 @@ func (in *Installer) PlanUninstall(ctx context.Context, view *View, opts Options
 	var steps []Step
 	if !opts.IgnoreScripts && len(entry.Hooks.PreUninstall) > 0 {
 		steps = append(steps, &ScriptStep{Stage: "pre_uninstall", Commands: entry.Hooks.PreUninstall})
+	}
+
+	for _, r := range restores {
+		steps = append(steps, &RestoreFileStep{Target: r.path, FullPath: fullPath(root, r.path),
+			Owner: r.o.Owner, Backup: r.o.Backup, Executable: r.o.Executable})
 	}
 
 	for _, f := range files {
@@ -920,8 +949,8 @@ func (in *Installer) enumerateMatches(ctx context.Context, root string, glob *pa
 
 // Apply is McmodInstaller.Apply: runs the steps of a plan, making every
 // file change through the transaction, and returns the files the package
-// owns afterwards (workspace-relative, '/'-separated; none for an
-// uninstall). Each write is checked against the write rules as the
+// owns afterwards and the files of other packages it overrode
+// (workspace-relative, '/'-separated; none for an uninstall). Each write is checked against the write rules as the
 // workspace and owners are then (protocol/workspace.md §4), and adds the
 // file it writes to owners; a file that another package owns then is not
 // deleted. It fails with *Error when a step fails, or with the context's
@@ -929,9 +958,10 @@ func (in *Installer) enumerateMatches(ctx context.Context, root string, glob *pa
 // The plan's WrittenPaths should be among the transaction's reserved paths
 // from the start (txn.Options.Reserved) with those of every other plan of
 // the operation; Apply reserves them too.
-func (in *Installer) Apply(ctx context.Context, tx *txn.Transaction, plan *Plan, owners *FileOwners) ([]string, error) {
+func (in *Installer) Apply(ctx context.Context, tx *txn.Transaction, plan *Plan, owners *FileOwners) (*ApplyResult, error) {
 	owned := []string{}
 	ownedSet := map[string]bool{}
+	var overrides []pkgmodel.FileOverride
 	for _, p := range plan.WrittenPaths() {
 		tx.Reserve(p)
 	}
@@ -996,10 +1026,14 @@ func (in *Installer) Apply(ctx context.Context, tx *txn.Transaction, plan *Plan,
 					" is reserved for the package manager. Report this to the author of the package.", plan.Name, target,
 					pkgmodel.MetaDir)}
 			}
+			overridden := ""
 			if owner, ok := owners.OwnerOf(target); ok && !s.Unowned && !ref.NamesEqual(owner, plan.Name) {
-				return nil, &Error{Msg: fmt.Sprintf("Cannot install %s: it writes '%s', which belongs to"+
-					" %s. Uninstall one of the packages first, or ask the authors of the packages to"+
-					" resolve the conflict.", plan.Name, target, owner)}
+				if !plan.OverridableOwners[ref.Fold(owner)] {
+					return nil, &Error{Msg: fmt.Sprintf("Cannot install %s: it writes '%s', which belongs to"+
+						" %s. Uninstall one of the packages first, or ask the authors of the packages to"+
+						" resolve the conflict.", plan.Name, target, owner)}
+				}
+				overridden = owner
 			}
 
 			var count func(int64)
@@ -1010,11 +1044,28 @@ func (in *Installer) Apply(ctx context.Context, tx *txn.Transaction, plan *Plan,
 				place.update(int64(placed), s.Target)
 			}
 
-			// An existing file matching preserve is kept, as it is now.
+			// An existing file matching preserve is kept, as it is now, unless
+			// this write overrides a file of another package.
 			full := fullPath(plan.Root, target)
-			if matchesAny(s.Preserve, target) && fileExists(full) {
+			if overridden == "" && matchesAny(s.Preserve, target) && fileExists(full) {
 				placed++
 				continue
+			}
+
+			if overridden != "" && fileExists(full) {
+				saved, err := saveOverrideBackup(plan.Root, target, full, overridden)
+				if err != nil {
+					return nil, &Error{Msg: fmt.Sprintf("Cannot install %s: the package manager cannot save a"+
+						" copy of '%s', which it overrides.", plan.Name, target), Err: err}
+				}
+				kept := overrides[:0]
+				for _, o := range overrides {
+					if pathKey(o.Path) != pathKey(target) {
+						kept = append(kept, o)
+					}
+				}
+				overrides = append(kept, saved)
+				in.info(fmt.Sprintf("%s overrides %s of %s.", plan.Name, target, overridden))
 			}
 
 			if err := writeFile(ctx, tx, s, full, count); err != nil {
@@ -1034,6 +1085,23 @@ func (in *Installer) Apply(ctx context.Context, tx *txn.Transaction, plan *Plan,
 				ownedSet[pathKey(target)] = true
 				owned = append(owned, target)
 			}
+
+		case *RestoreFileStep:
+			if remove == nil {
+				remove = in.openRemoveBar(pkg, plan)
+			}
+			remove.update(int64(removed), s.Target)
+			if !in.ownedByAnother(plan, owners, s.FullPath) {
+				if err := restoreOverride(tx, plan.Root, s); err != nil {
+					if isCancel(err) || errors.Is(err, txn.ErrBug) {
+						return nil, err
+					}
+					return nil, &Error{Msg: fmt.Sprintf("Cannot uninstall %s: the package manager cannot restore '%s'.",
+						plan.Name, s.Target), Err: err}
+				}
+				owners.ReleasePath(s.Target, plan.Name)
+			}
+			removed++
 
 		case *DeleteFileStep:
 			if remove == nil {
@@ -1076,7 +1144,7 @@ func (in *Installer) Apply(ctx context.Context, tx *txn.Transaction, plan *Plan,
 			return nil, fmt.Errorf("The package manager planned a step it does not know (%T). This is a bug in LeviLauncher.", step)
 		}
 	}
-	return owned, nil
+	return &ApplyResult{OwnedFiles: owned, Overrides: overrides}, nil
 }
 
 // deleteMatches is McmodInstaller.DeleteMatches: deletes what uninstallation

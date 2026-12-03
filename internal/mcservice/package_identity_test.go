@@ -16,7 +16,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/types"
 )
 
-// fakePackageWorkspace stands in for the reference implementation on one instance: List returns states
+// fakePackageWorkspace stands in for the package manager on one instance: List returns states
 // (keyed by package id, as pkgmgr.ListPackageStates does) and every operation
 // is recorded.
 type fakePackageWorkspace struct {
@@ -404,7 +404,7 @@ func TestInstallPackageFailure(t *testing.T) {
 	ws := &fakePackageWorkspace{states: map[string]pkgmgr.PackageInstallState{}, installErr: []error{errors.New("network down")}}
 	useFakePackageWorkspace(t, ws)
 
-	// The result carries the reference implementation's message after the code, for the GUI to explain.
+	// The result carries the engine's message after the code, for the GUI to explain.
 	if got := InstallPackage(context.Background(), "Demo", "LiteLDev/Foo", "1.0.0"); got != "ERR_PKG_INSTALL_FAILED: network down" {
 		t.Fatalf("unexpected error code: %q", got)
 	}
@@ -665,9 +665,9 @@ func TestInstallPackageFallbackOnlyForPackageTomlRelease(t *testing.T) {
 // Rule 5 the other way: an installed package without a client variant is
 // requested as it is (main's behaviour: a third-party lip.toml "X" with its
 // own client variant, a tooth.json "X", an installed "X#lua" stay as they
-// are), and as "X#client" only when the reference implementation reports that the target release is
+// are), and as "X#client" only when the engine reports that the target release is
 // a tooth.json keeping its client build there while the installed one is a
-// lip.toml; the reference implementation replaces it in place.
+// lip.toml; the engine replaces it in place.
 func TestInstallPackageMovesToToothJSONClientVariant(t *testing.T) {
 	for _, variant := range []string{"", "lua"} {
 		ws := &fakePackageWorkspace{states: map[string]pkgmgr.PackageInstallState{
@@ -709,7 +709,7 @@ func TestInstallPackageMovesToToothJSONClientVariant(t *testing.T) {
 	ws.expect(t, []string{"install", "install"}, [][]string{{"github.com/LiteLDev/Foo@1.0.0"}, {"github.com/LiteLDev/Foo#client@1.0.0"}})
 }
 
-// A pinned "LeviLamina#client" is dropped only when the reference implementation fails to solve
+// A pinned "LeviLamina#client" is dropped only when the engine fails to solve
 // because of it and the lip.toml LeviLamina the package needs
 // (ErrRoleBuildClash); any other failure (another LeviLamina#client version
 // needed, a hook or a download) keeps it and fails.
@@ -765,5 +765,19 @@ func TestInstallPackageRetriesWithoutClientVariantPin(t *testing.T) {
 		}
 		ws.expect(t, []string{"install"}, [][]string{
 			{"github.com/LiteLDev/Foo@1.0.0", "github.com/LiteLDev/LeviLamina#client@1.2.3"}})
+	}
+}
+
+func TestBuildPackageRequestOfCurseForge(t *testing.T) {
+	for _, in := range []string{"curseforge.com/238222", "CurseForge.com/238222", "https://curseforge.com/238222"} {
+		req, ok := buildPackageRequest(in)
+		if !ok || req.packageID != "curseforge.com/238222" || req.requestRef != "curseforge.com/238222" || !req.named {
+			t.Errorf("%q: %+v, %v", in, req, ok)
+		}
+	}
+	for _, in := range []string{"curseforge.com/0123", "curseforge.com/238222#client"} {
+		if _, ok := buildPackageRequest(in); ok {
+			t.Errorf("%q accepted", in)
+		}
 	}
 }

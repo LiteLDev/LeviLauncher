@@ -1,7 +1,5 @@
-// Package gitpack decodes git packfiles and walks trees, porting the reference implementation
-// 0.38.0-beta.1 the reference implementation, the reference implementation,
-// the reference implementation and the reference implementation, plus the tree walk of
-// GitRemoteClient.WalkTree.
+// Package gitpack decodes git packfiles (zlib-compressed objects and deltas)
+// and walks the trees of the objects it holds.
 package gitpack
 
 import (
@@ -21,11 +19,10 @@ import (
 var ErrNotImplemented = errors.New("gitpack: not implemented")
 
 // ErrCorrupt is wrapped by every packfile/zlib decoding error (a
-// *ProtocolError whose message is the reference implementation's "Corrupt packfile: <reason>.").
+// *ProtocolError whose message is "Corrupt packfile: <reason>.").
 var ErrCorrupt = errors.New("corrupt packfile")
 
-// ProtocolError is the reference implementation's GitProtocolException: a git remote misbehaved,
-// reported an error or sent malformed data. Err is the inner error, if any.
+// ProtocolError is a git protocol failure: a git remote misbehaved, reported an error or sent malformed data. Err is the inner error, if any.
 type ProtocolError struct {
 	Message string
 	Err     error
@@ -35,8 +32,8 @@ func (e *ProtocolError) Error() string { return e.Message }
 
 func (e *ProtocolError) Unwrap() error { return e.Err }
 
-// UnusableRepositoryError is the reference implementation's UnusableRepositoryException: the content
-// of a repository is something the reference implementation cannot handle (a file name that is not
+// UnusableRepositoryError reports that the content of a repository is
+// something the package manager cannot handle (a file name that is not
 // valid, an object that is too large, an object of the wrong type). Trying
 // again or using another server does not help. Reason is in plain words,
 // without a final period.
@@ -50,11 +47,11 @@ func tooLarge(size int64) error {
 		"it contains an object of %d bytes, more than the %d bytes the package manager can handle", size, MaxObjectSize)}
 }
 
-// TypeName is the reference implementation's GitObject.GetTypeName.
+// TypeName is the git name of an object type ("commit", "tree", ...).
 func TypeName(t ObjectType) string { return t.String() }
 
 // MaxObjectSize bounds a single object's size, guarding against
-// decompression bombs (the reference implementation GitPackFile.MaxObjectSize).
+// decompression bombs.
 const MaxObjectSize = 512 * 1024 * 1024
 
 const (
@@ -102,15 +99,15 @@ func NewStore() *Store { return &Store{objects: map[string]Object{}} }
 // Len returns the number of objects in s.
 func (s *Store) Len() int { return len(s.objects) }
 
-// corrupt is the reference implementation's GitPackFile.Corrupt.
+// corrupt returns the ProtocolError of a corrupt packfile.
 func corrupt(format string, args ...any) error {
 	return &ProtocolError{Message: "Corrupt packfile: " + fmt.Sprintf(format, args...) + ".", Err: ErrCorrupt}
 }
 
 // Decode reads every object of a version 2/3 packfile into s (see Open for
-// the checks made). Unlike the reference implementation, which only looks inside the pack, REF_DELTA
-// bases may also come from objects already in s (thin packs). On error s may
-// hold some of the pack's objects.
+// the checks made). REF_DELTA bases may come from the pack itself and also
+// from objects already in s (thin packs). On error s may hold some of the
+// pack's objects.
 func (s *Store) Decode(pack []byte) error {
 	p, err := OpenBytes(pack)
 	if err != nil {
@@ -237,8 +234,7 @@ func (s *Store) Put(t ObjectType, data []byte) string {
 // Pack.ReadObjects).
 func (s *Store) Add(oid string, o Object) { s.objects[oid] = o }
 
-// IsObjectID reports whether v is 40 ASCII hex digits (any case), like the reference implementation's
-// GitObject.IsObjectId.
+// IsObjectID reports whether v is 40 ASCII hex digits (any case).
 func IsObjectID(v string) bool {
 	if len(v) != 40 {
 		return false
@@ -307,7 +303,7 @@ func notACommit(oid string, t ObjectType) error {
 }
 
 // PeelCommit follows annotated tags from oid and returns the commit id they
-// point to, as the reference implementation's WalkTree does.
+// point to, as WalkTree does.
 func (s *Store) PeelCommit(oid string) (string, error) {
 	cur := oid
 	// Object ids are hashes of the content, so tags cannot form a cycle;
@@ -336,7 +332,7 @@ func (s *Store) PeelCommit(oid string) (string, error) {
 // TreeEntry is one raw tree entry.
 type TreeEntry struct {
 	// Mode is the octal mode digits read as a decimal number and formatted
-	// back, as the reference implementation does (e.g. "100644", "40000"; "040000" becomes "40000").
+	// back (e.g. "100644", "40000"; "040000" becomes "40000").
 	Mode string
 	Name string
 	OID  string
@@ -374,8 +370,7 @@ func ParseTree(data []byte) ([]TreeEntry, error) {
 	return out, nil
 }
 
-// File is a non-tree, non-gitlink entry reachable from a tree (the reference implementation's
-// GitTreeEntry).
+// File is a non-tree, non-gitlink entry reachable from a tree.
 type File struct {
 	// Path is relative, with "/" separators.
 	Path string
@@ -385,9 +380,8 @@ type File struct {
 	Mode string
 }
 
-// IsRegularFile reports whether mode is 100644 or 100755 (the reference implementation's
-// GitTreeEntry.IsRegularFile): a regular, possibly executable, file rather
-// than e.g. a symlink.
+// IsRegularFile reports whether mode is 100644 or 100755: a regular, possibly
+// executable, file rather than e.g. a symlink.
 func IsRegularFile(mode string) bool {
 	return mode == "100644" || mode == "100755"
 }
@@ -397,10 +391,9 @@ func IsRegularFile(mode string) bool {
 func (f File) IsRegularFile() bool { return IsRegularFile(f.Mode) }
 
 // WalkTree lists every non-tree, non-gitlink entry under treeOID
-// recursively, exactly like the reference implementation's GitRemoteClient.WalkTree: symlinks (120000)
-// and any other non-40000/160000 modes are included. An entry named "", ".",
-// ".." or containing "/" is an UnusableRepositoryError (protocol/package.md
-// section 1); a missing or non-tree subtree is a ProtocolError.
+// recursively: symlinks (120000) and any other non-40000/160000 modes are
+// included. An entry named "", ".", ".." or containing "/" is an
+// UnusableRepositoryError (protocol/package.md section 1); a missing or non-tree subtree is a ProtocolError.
 func (s *Store) WalkTree(treeOID string) ([]File, error) {
 	var out []File
 	var walk func(prefix, oid string) error
@@ -441,7 +434,7 @@ func (s *Store) WalkTree(treeOID string) ([]File, error) {
 }
 
 // ListTree peels commitish (a commit or annotated tag id) to a commit and
-// walks its root tree with WalkTree, like the reference implementation's GitRemoteClient.WalkTree.
+// walks its root tree with WalkTree.
 func (s *Store) ListTree(commitish string) ([]File, error) {
 	commit, err := s.PeelCommit(commitish)
 	if err != nil {
@@ -471,8 +464,8 @@ func (s *Store) WalkFiles(treeOID string) ([]File, error) {
 	return out, nil
 }
 
-// isSafeEntryName rejects names a git archive cannot hold (the reference implementation's
-// IsSafeEntryName, protocol/package.md section 1).
+// isSafeEntryName rejects names a git archive cannot hold (protocol/package.md
+// section 1).
 func isSafeEntryName(name string) bool {
 	switch name {
 	case "", ".", "..":
@@ -489,9 +482,8 @@ func HashObject(t ObjectType, data []byte) string {
 	return hex.EncodeToString(h.Sum(nil))
 }
 
-// VerifyBlob reports an error if data does not hash to oid as a blob. As in
-// the reference implementation, oid is compared case-insensitively and a 64-character oid is checked
-// with SHA-256.
+// VerifyBlob reports an error if data does not hash to oid as a blob. oid is
+// compared case-insensitively and a 64-character oid is checked with SHA-256.
 func VerifyBlob(oid string, data []byte) error {
 	var h hash.Hash
 	if len(oid) == 64 {

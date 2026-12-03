@@ -26,18 +26,18 @@ import (
 // .lip/state.json.tmp, CommitStaged renames it over .lip/state.json
 // (the commit point of an operation), DiscardStaged deletes it. Inside a
 // transaction, pass StagedHooks to txn.Options and RecoverHooks to
-// txn.RecoverWith, so that recovery commits the staged file as the reference implementation does,
+// txn.RecoverWith, so that recovery commits the staged file as a normal commit does,
 // tooth_lock.json deletion included.
 
 // ToothLockFile is the tooth_lock.json of format 3 and earlier at the root of a workspace
 // (ToothLockMigration.FileName).
 const ToothLockFile = "tooth_lock.json"
 
-// LockFormatError is LockFormatException: a state file exists but cannot
-// be read. Message is the reference implementation's message exactly; Err is what is wrong.
-// OtherFormat marks a state file written by a different version of the reference implementation:
-// its "format" is an integer other than 4, or its top level uses the keys
-// of the reference implementation before v0.40.
+// LockFormatError reports a state file that exists but cannot be read.
+// Message is the user-facing message; Err is what is wrong. OtherFormat
+// marks a state file written in a different format: its "format" is an
+// integer other than 4, or its top level uses the older key names
+// ("platform" for the side, "runtime" for the platform).
 type LockFormatError struct {
 	Message     string
 	OtherFormat bool
@@ -48,8 +48,7 @@ func (e *LockFormatError) Error() string { return e.Message }
 func (e *LockFormatError) Unwrap() error { return e.Err }
 
 // ErrInvalidWorkspace is the cause of the error StageWorkspace returns for a
-// state file that is not valid: a bug in the caller (the reference implementation's
-// ArgumentException).
+// state file that is not valid: a bug in the caller.
 var ErrInvalidWorkspace = errors.New("pkgfile: invalid state file")
 
 // invalidWorkspaceError is the ArgumentException of LockStore.Stage.
@@ -517,7 +516,7 @@ func (s WorkspaceStore) StagedHooks(root string) (commit, discard func() error) 
 }
 
 // RecoverHooks are the txn.RecoverOptions with which recovery commits or
-// discards the staged state file as the reference implementation does (CommitStaged, with its
+// discards the staged state file (CommitStaged, with its
 // tooth_lock.json deletion, and DiscardStaged), on the store's file system.
 func (s WorkspaceStore) RecoverHooks(root string) txn.RecoverOptions {
 	commit, discard := s.StagedHooks(root)

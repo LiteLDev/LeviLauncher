@@ -107,7 +107,7 @@ func TestSwapInstanceRollsBackWhenNewBuildCannotMove(t *testing.T) {
 	}
 }
 
-// A the reference implementation-installed LeviLamina keeps the unpatched executable as
+// A LeviLamina installed as a package keeps the unpatched executable as
 // Minecraft.Windows.exe.bak and renames it back on uninstall. The old build's
 // .bak must not survive the upgrade, or the next LeviLamina update restores
 // the old executable over the new game.
@@ -144,7 +144,7 @@ func TestSwapInstanceReplacesExecutableBackups(t *testing.T) {
 	}
 }
 
-// Without a reference implementation backup in the old instance no .bak is invented.
+// Without a .bak from a package install in the old instance, none is invented.
 func TestSwapInstanceWritesNoBackupWithoutPackages(t *testing.T) {
 	root := t.TempDir()
 	inst := filepath.Join(root, "Instances", "A")

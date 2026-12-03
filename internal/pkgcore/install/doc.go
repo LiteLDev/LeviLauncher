@@ -1,13 +1,9 @@
-// Package install ports the reference implementation's package installer
-// (the reference implementation, the reference implementation,
-// the reference implementation, the reference implementation), the workspace layout
-// and the hook command runner
-// , from v0.38.0-beta.1 with
-// the fixes of the reference implementation (protocol/workspace.md §2, §4, §6, §7).
+// Package install is the package installer: planning and applying the files
+// of packages, file ownership, the view of the workspace, the workspace layout
+// and the hook command runner (protocol/workspace.md §2, §4, §6, §7).
 //
-// An operation (McmodService.Execute, wave 3) first plans every change
-// against one View of the workspace, so that every check and every fetch
-// happens before anything changes:
+// An operation first plans every change against one View of the workspace,
+// so that every check and every fetch happens before anything changes:
 //
 //	layout, err := install.PlanLayout(root)        // §2: mods/ is created when missing
 //	view := install.NewView(layout)
@@ -30,12 +26,11 @@
 // (FileOwners). On Windows paths are checked by their long names, so that an
 // 8.3 short name cannot reach .lip or a file of another package.
 //
-// Planning fails with *Error (McmodInstallException) and changes nothing;
-// Apply fails with *Error too, or with the context's error when cancelled.
-// The layout fails with *LayoutError (WorkspaceLayoutException). Messages are
-// the reference implementation's.
+// Planning fails with *Error and changes nothing; Apply fails with *Error too,
+// or with the context's error when cancelled. The layout fails with
+// *LayoutError. Messages keep the package manager's established wording.
 //
-// Like the reference implementation, a dry run reports what it would write, keep and delete through
+// A dry run reports what it would write, keep and delete through
 // Installer.Reporter (Info) while planning; the operation-level messages
 // ("Dry run: would install …") are the service's.
 //

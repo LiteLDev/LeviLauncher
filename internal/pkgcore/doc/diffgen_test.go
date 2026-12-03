@@ -1,9 +1,9 @@
 package doc
 
-// Differential golden generator: runs the corpus through the reference implementation's own C# code
-// and writes testdata/*.jsonl.gz. It only runs when PKGCORE_DOC_HARNESS names
-// a harness executable: a .NET console program referencing the reference implementation of the reference implementation
-// main (Tomlyn 2.10.2) that reads base64 inputs from stdin, one per line, and
+// Differential golden generator: runs the corpus through the reference package
+// manager's own C# code and writes testdata/*.jsonl.gz. It only runs when
+// PKGCORE_DOC_HARNESS names a harness executable: a .NET console program
+// referencing that code (Tomlyn 2.10.2) that reads base64 inputs from stdin, one per line, and
 // per input writes "OK <result>", "ERR <base64 message>" (a
 // TomlFormatException, JsonException or ArgumentException) or "CRASH <base64
 // other exception>", with <result> for each mode (args[0]):
@@ -12,8 +12,8 @@ package doc
 //	tomlparse      base64 TomlJson.Parse(input).RootElement.GetRawText()
 //	jsonfile       base64 JsonFile.SerializeToUtf8Bytes(JsonFile.Parse(input).RootElement)
 //
-// testdata/parsejson.jsonl.gz (PackageFileParser.ParseJson, which the reference implementation
-// did not change) was made by the harness of the reference implementation.
+// testdata/parsejson.jsonl.gz (parsing a package file as JSON, which has
+// not changed since) was made by an earlier version of the harness.
 
 import (
 	"bufio"

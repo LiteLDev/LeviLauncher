@@ -21,8 +21,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/txn"
 )
 
-// Installer is the reference implementation: installs and uninstalls packages
-// (protocol/workspace.md §4).
+// Installer installs and uninstalls packages (protocol/workspace.md §4).
 //
 // Installing writes the files of the assets of the entry, in order (step 2):
 // each asset is mounted at its index; "self" and "zip" assets carry out
@@ -41,8 +40,8 @@ import (
 // which decides.
 //
 // The mods directory is never deleted, and purge never matches it (so a
-// directory pattern naming it removes nothing). .lip, where the reference implementation keeps the
-// state file, is never written, deleted or matched. On Windows, these checks
+// directory pattern naming it removes nothing). .lip, which holds the state
+// file, is never written, deleted or matched. On Windows, these checks
 // and ownership see a path by its long names (longName), so that an 8.3
 // short name such as "package~1" cannot name .lip or a file of another package.
 // Elsewhere, on a file system that ignores case (as macOS does by default),
@@ -99,10 +98,12 @@ type Package struct {
 	Entry *pkgmodel.Entry
 	// Archive is the archive of the package, the asset of type "self".
 	Archive archive.Source
+	// SelfErr, when set, is why the package has no asset of type "self",
+	// e.g. a package read from a local package file alone.
+	SelfErr error
 	// OpenAsset obtains an asset of type "zip" or "mcmod" from the first of
-	// its URLs that can be obtained (IArchiveProvider.OpenAsset). It fails
-	// with *archive.UnavailableError when none can. Like the reference implementation's AssetHandle it
-	// should open each asset once (the mod name may have been read from the
+	// its URLs that can be obtained. It fails with *archive.UnavailableError
+	// when none can. It should open each asset once (the mod name may have been read from the
 	// mcmod asset already).
 	OpenAsset func(urls []string) (archive.Source, error)
 	// ModName is the mod name of a mod (Candidate.GetModManifest), as the
@@ -255,7 +256,7 @@ func (in *Installer) PlanInstall(ctx context.Context, view *View, opts Options, 
 	for i, asset := range entry.Assets {
 		var src archive.Source
 		if asset.Type == pkgmodel.AssetSelf {
-			src = pkg.Archive
+			src, err = pkg.Archive, pkg.SelfErr
 		} else {
 			src, err = pkg.OpenAsset(asset.URLs)
 		}
@@ -842,9 +843,9 @@ func (in *Installer) enumerateMatches(ctx context.Context, root string, glob *pa
 		}
 	}
 	if startsWithDrive(pattern) || in.aliasesOnWindows(pattern) {
-		// Nor a name that Windows cannot hold, which Path.GetFullPath would
-		// turn into another path (e.g. "mods./" into mods, ".lip./x" into
-		// .lip/x): the reference implementation would match what the pattern does not name.
+		// Nor a name that Windows cannot hold, which full-path normalization
+		// would turn into another path (e.g. "mods./" into mods, ".lip./x" into
+		// .lip/x): matching it would hit what the pattern does not name.
 		return nil, nil
 	}
 

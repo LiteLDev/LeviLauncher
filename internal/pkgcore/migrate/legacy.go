@@ -9,9 +9,7 @@ import (
 	"golang.org/x/mod/module"
 )
 
-// This file ports the reference implementation
-// the reference implementation and the
-// PackageManifestV1*/PackageManifestV2* DTOs. The DTOs are bound with
+// This file reads tooth.json manifests of format 1 and 2. They are bound with
 // System.Text.Json default options, so binding here follows the same rules:
 // case-sensitive property names, unknown properties ignored, the last of
 // duplicate properties wins, `required` properties must be present (null is
@@ -542,7 +540,7 @@ func migrateV1ToV2(m *v1Manifest) (*v2Manifest, error) {
 	if m.commands != nil {
 		root := &v2Commands{}
 		for i, cmd := range m.commands {
-			// the reference implementation checks each command before it is read, whatever its
+			// Each command is checked before it is read, whatever its
 			// type.
 			if cmd == nil {
 				return nil, fmt.Errorf("migrate: commands[%d] is null", i)
@@ -854,7 +852,7 @@ func migrateV2ToV3(m *v2Manifest) (*jvalue, error) {
 	if m.info == nil {
 		return nil, fmt.Errorf("migrate: info is null")
 	}
-	// Since the reference implementation the tags of format 3 may be null (absent from the
+	// The tags of format 3 may be null (absent from the
 	// derived info); a null tag fails the tag check.
 	tags := jnull()
 	if m.info.tags != nil {
@@ -876,8 +874,8 @@ func migrateV2ToV3(m *v2Manifest) (*jvalue, error) {
 	// platform, whose ranges are read as SemVer ranges and whose places,
 	// without an asset_url, are of a self asset; a platform uses its own
 	// fields and else the root ones, with ranges read as npm ranges. A
-	// platform that is JSON null is read like the root (the reference implementation iterates
-	// the platforms as PackageManifestV2Platform? and tests for null).
+	// platform that is JSON null is read like the root (the platforms
+	// are nullable).
 	platforms := m.platforms
 	if platforms == nil {
 		platforms = []*v2Platform{nil}
@@ -927,7 +925,7 @@ func migrateV2ToV3(m *v2Manifest) (*jvalue, error) {
 			assets.arr = append(assets.arr, asset("self", jarr(), pls))
 		}
 
-		// the reference implementation reads the platform after the asset, before the files and
+		// The platform is read after the asset, before the files and
 		// scripts.
 		platform := ""
 		if p != nil {
@@ -969,11 +967,11 @@ func migrateV2ToV3(m *v2Manifest) (*jvalue, error) {
 		variants = append(variants, variant(platform, deps, assets, preserve, remove, scripts))
 	}
 
-	// the reference implementation added an empty variant for its own runtime when a platform
-	// is a pattern (e.g. "win-*" from a missing goarch), so that label ""
-	// has a variant for every runtime; the reference implementation inserts an empty variant
-	// without a platform, which, merged for the runtime being read, does the
-	// same without depending on the machine the reference implementation runs on.
+	// Older migrations added an empty variant for the machine's own runtime
+	// when a platform is a pattern (e.g. "win-*" from a missing goarch), so
+	// that label "" has a variant for every runtime; an empty variant without
+	// a platform is inserted instead, which, merged for the runtime being
+	// read, does the same without depending on the machine it runs on.
 	for _, v := range variants {
 		if pl, _ := v.get("platform"); strings.Contains(pl.str, "*") {
 			variants = append([]*jvalue{emptyVariant("")}, variants...)

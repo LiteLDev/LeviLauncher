@@ -5,8 +5,8 @@ import (
 	"unicode/utf8"
 )
 
-// NormalizeURL returns the text the reference implementation writes for an asset URL: the reference implementation stores
-// urls as Flurl 4.0 Url objects (Url.Parse on read) and writes
+// NormalizeURL returns the text the package manager writes for an asset URL:
+// it keeps urls as Flurl 4.0 Url objects (Url.Parse on read) and writes
 // Url.ToString(), which re-renders the URL through System.Uri. The rules
 // reproduced here (verified against Flurl 4.0.0 on .NET 10):
 //
@@ -88,7 +88,7 @@ func writeQueryFragment(b *strings.Builder, query string, hasQuery bool, frag st
 // iriTriggered reports whether System.Uri runs IRI processing
 // (IriHelper.EscapeUnescapeIri) on the components of s. Port of
 // Uri.CheckForUnicodeOrEscapedUnreserved in dotnet/runtime
-// src/libraries/System.Private.Uri/src/System/the reference implementation. It scans the
+// src/libraries/System.Private.Uri/src/System/UriExt.cs. It scans the
 // whole URL, so an escape in one component changes how the others render.
 // The trigger is any non-ASCII character, or any '%' followed by at least
 // two more characters whose decoded value (UriHelper.DecodeHexChars) is
@@ -310,7 +310,7 @@ func escapedUTF8Len(s string, isQuery bool) (n int) {
 // iriInRange reports whether System.Uri's IRI parsing decodes an escaped
 // r (and so re-escapes it in uppercase); escapes of other code points are
 // copied as written. Port of IriHelper.CheckIriUnicodeRange(uint, bool) in
-// dotnet/runtime src/libraries/System.Private.Uri/src/System/the reference implementation,
+// dotnet/runtime src/libraries/System.Private.Uri/src/System/IriHelper.cs,
 // which Uri calls with isQuery true only for the query component:
 //
 //   - BMP: U+00A0-U+D7FF, U+F900-U+FDCF and U+FDF0-U+FFEF, plus the

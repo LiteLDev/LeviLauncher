@@ -1,10 +1,10 @@
 // Package backupmods builds the mods manifest of an instance backup: which
-// mod folders belong to which installed package package, at which version, so a
-// restore reinstalls those packages through the reference implementation instead of copying their
-// folders. It is the Go port of the window's buildBackupPackagesFromSnapshot
+// mod folders belong to which installed package, at which version, so a
+// restore reinstalls those packages through the package manager instead of
+// copying their folders. It is the Go port of the window's buildBackupPackagesFromSnapshot
 // (frontend/src/hooks/useInstanceSettings.ts), with one difference: a
-// package's folders come from the files its workspace records (the reference implementation's
-// .lip/state.json), which is exact and needs no network, and only fall
+// package's folders come from the files its workspace records (the state
+// file .lip/state.json), which is exact and needs no network, and only fall
 // back to name matching when no files are recorded. The window matched mods
 // to packages through the online package index instead.
 package backupmods
@@ -33,7 +33,7 @@ const LeviLaminaIdentifier = "LiteLDev/LeviLamina"
 const leviLaminaModName = "levilamina"
 
 // ErrModsStateUnavailable reports that the installed packages could not be
-// mapped to mod folders (the reference implementation could not be queried, or LeviLamina is
+// mapped to mod folders (the package manager could not be queried, or LeviLamina is
 // installed but none of its folders or its version is known). The backup
 // would otherwise lose the packages' identity.
 var ErrModsStateUnavailable = errors.New("ERR_INSTANCE_BACKUP_MODS_STATE_UNAVAILABLE")
@@ -257,9 +257,9 @@ var (
 	loadWorkspace     = pkgfile.LoadWorkspace
 )
 
-// InstalledPackages returns the package packages installed in instanceDir with
-// the mod folders their workspace records. An error means the reference implementation could not
-// tell (ErrModsStateUnavailable wraps it).
+// InstalledPackages returns the packages installed in instanceDir with
+// the mod folders their workspace records. An error means the package
+// manager could not tell (ErrModsStateUnavailable wraps it).
 func InstalledPackages(ctx context.Context, instanceDir string) ([]Package, error) {
 	states, err := listPackageStates(ctx, instanceDir)
 	if err != nil {

@@ -411,7 +411,7 @@ func TestParsePackageSpec(t *testing.T) {
 		{in: " github.com/LiteLDev/LeviLamina#client@1.2.3 ", want: PackageSpec{ID: "github.com/LiteLDev/LeviLamina", Variant: "client", Version: "1.2.3"}, ok: true},
 		{in: "github.com/a/b@1.0.0-rc.1+build", want: PackageSpec{ID: "github.com/a/b", Version: "1.0.0-rc.1+build"}, ok: true},
 		{in: "github.com/a/b#x/y@branch:main", want: PackageSpec{ID: "github.com/a/b", Variant: "x/y", Version: "branch:main"}, ok: true},
-		// Lenient split of engine output the reference implementation would not take as an argument.
+		// Lenient split of engine output the CLI would not take as an argument.
 		{in: "a/b#C@v1", want: PackageSpec{ID: "a/b", Variant: "C", Version: "v1"}, ok: true},
 		{in: "  ", ok: false},
 		{in: "#x@1.0.0", ok: false},
@@ -508,7 +508,7 @@ func TestLockWaitHonorsContext(t *testing.T) {
 	}
 }
 
-// List only reads the state file; as with the reference implementation (one process per call) it
+// List only reads the state file; as with a CLI (one process per call) it
 // must not wait for an install running on the same instance.
 func TestListDoesNotWaitForRunningInstall(t *testing.T) {
 	recordEvents(t)
@@ -547,7 +547,7 @@ func TestListDoesNotWaitForRunningInstall(t *testing.T) {
 }
 
 // The real engine reaches GitHub through httpx's blocking system-proxy
-// transport, which waits for PAC/WPAD like the reference implementation's HttpClient.DefaultProxy
+// transport, which waits for PAC/WPAD like .NET's HttpClient.DefaultProxy
 // (the shared UI transport would go direct when the lookup is slow), and
 // refuses https -> http redirects like Flurl.
 func TestNewEngineUsesSystemProxyClient(t *testing.T) {

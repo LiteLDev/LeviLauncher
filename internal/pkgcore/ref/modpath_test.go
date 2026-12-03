@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// Ports of tests/Golang.Org.X.Mod.Tests/the reference implementation (v0.38.0-beta.1).
+// Module path checks, after the module tests of golang.org/x/mod.
 
 var checkPathTests = []struct {
 	path string

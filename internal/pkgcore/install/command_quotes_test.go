@@ -9,8 +9,7 @@ import (
 	"testing"
 )
 
-// Ports of the tests the reference implementation gained with passing hook commands
-// to cmd.exe verbatim (the reference implementation).
+// Tests of passing hook commands to cmd.exe verbatim.
 
 func runQuoted(t *testing.T, dir, command string) {
 	t.Helper()

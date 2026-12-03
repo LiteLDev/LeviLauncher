@@ -1,7 +1,7 @@
 package archive
 
-// fileIdentity is the reference implementation: the device (volume) holding a file and
-// its number on that device. Two paths name the same file exactly when their
+// fileIdentity identifies a file: the device (volume) holding it and its
+// number on that device. Two paths name the same file exactly when their
 // identities are equal, however they reach it (links, junctions, case, 8.3
 // short names, subst drives), which comparing paths cannot tell.
 type fileIdentity struct {

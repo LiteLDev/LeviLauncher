@@ -1,5 +1,5 @@
 // Package glob implements glob matching compatible with DotNet.Glob 3.1.3
-// using default options, as used by the reference implementation for variant platforms,
+// using default options, as the package format uses for variant platforms,
 // file placements, preserve_files and remove_files.
 //
 // Semantics: case-sensitive; "*" matches any run of characters except path
@@ -89,8 +89,8 @@ func toUTF16(s string) []uint16 {
 func (g *Glob) String() string { return g.pattern }
 
 // Format returns the pattern re-rendered from its tokens, exactly as
-// DotNet.Glob's Glob.ToString (GlobTokenFormatter) does. The reference implementation writes globs
-// back to JSON with ToString, so this is the text the reference implementation would serialise. It
+// DotNet.Glob's Glob.ToString (GlobTokenFormatter) does: the text a
+// glob is written back to JSON as. It
 // equals String() for every well-formed pattern, but differs for quirky
 // ones (e.g. "[abc" formats as "[abc]", "[a-zA-Z]" as "[a-z]").
 func (g *Glob) Format() string {

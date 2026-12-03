@@ -10,8 +10,8 @@ import (
 	"testing"
 )
 
-// The files in testdata/semvernet were produced by a C# harness over the reference implementation
-// v0.38.0-beta.1's the reference implementation (Semver 3.0.0): for each input it records
+// The files in testdata/semvernet were produced by a C# harness over the
+// reference package manager's version parsing (Semver 3.0.0): for each input it records
 // whether parsing succeeded, the result's ToString (or the comparison
 // result), and the exception message with its inner exception's message.
 //

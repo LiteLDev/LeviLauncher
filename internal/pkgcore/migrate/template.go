@@ -15,8 +15,8 @@ import (
 var decimalMaxMantissa = new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 96), big.NewInt(1))
 
 // ErrUnsupportedTemplate is returned for Scriban constructs outside the
-// subset implemented here. The reference implementation renders manifest strings with the full
-// Scriban 7.5 language; real manifests only use variable references, so the
+// subset implemented here. The protocol renders manifest strings with the
+// full Scriban 7.5 language; real manifests only use variable references, so the
 // rest is rejected loudly instead of being rendered differently.
 var ErrUnsupportedTemplate = errors.New("migrate: unsupported Scriban template construct")
 

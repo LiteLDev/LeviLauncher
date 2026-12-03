@@ -20,8 +20,8 @@ var terminateJobObject = windows.TerminateJobObject
 // starts, so cancellation kills them all. The job is created with
 // JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, so the tree also dies with the
 // launcher. It also has JOB_OBJECT_LIMIT_BREAKAWAY_OK, so a process may
-// create children with CREATE_BREAKAWAY_FROM_JOB as it can without a job
-// (under the reference implementation); such children escape cancellation.
+// create children with CREATE_BREAKAWAY_FROM_JOB as it can without a job;
+// such children escape cancellation.
 type processTree struct {
 	cmd *exec.Cmd
 	job windows.Handle
@@ -31,8 +31,8 @@ type processTree struct {
 }
 
 // newProcessTree prepares cmd. The command line is passed to CreateProcess
-// verbatim, so cmd.exe sees the same text as under the reference implementation (Go's own escaping
-// differs from CliWrap's). The process gets CREATE_NO_WINDOW like CliWrap
+// verbatim, so cmd.exe sees the text as written (Go's own escaping
+// would change it). The process gets CREATE_NO_WINDOW like CliWrap
 // (.NET CreateNoWindow) and starts suspended, so it joins the job before it
 // can start children.
 func newProcessTree(cmd *exec.Cmd, cmdLine string) (*processTree, error) {
@@ -81,7 +81,7 @@ func (t *processTree) started() error {
 }
 
 // release closes the job. Processes a finished script left running in the
-// background keep running, as under the reference implementation, so the kill-on-close limit is
+// background keep running, so the kill-on-close limit is
 // lifted first; a cancelled tree was already terminated.
 func (t *processTree) release() {
 	t.mu.Lock()

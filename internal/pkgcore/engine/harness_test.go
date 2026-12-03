@@ -27,7 +27,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/report"
 )
 
-// A port of the reference implementation: a workspace with the whole pipeline (the
+// The test harness: a workspace with the whole pipeline (the
 // real archive provider, resolver, solver, installer and state file
 // store) over a fake git remote whose repositories are in memory, and a
 // fake HTTP server for downloads.
@@ -74,7 +74,7 @@ func newHarness(t *testing.T) *harness {
 	return h
 }
 
-// restart starts over with a new engine, as a new the reference implementation process does.
+// restart starts over with a new engine, as a new launcher process does.
 func (h *harness) restart() {
 	rep := h.rec
 	client := &http.Client{Transport: roundTripFunc(h.serve)}

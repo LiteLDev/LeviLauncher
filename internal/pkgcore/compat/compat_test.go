@@ -12,8 +12,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/semver"
 )
 
-// Ports of tests/the reference implementation
-// (the reference implementation).
+// Tests of the tooth.json compatibility layer.
 
 const uuid3 = "289f771f-2c9a-4d73-9f3f-8492495a924d"
 
@@ -166,7 +165,7 @@ func TestDeriveNoVariantMatchesRuntimeHasNoVariants(t *testing.T) {
 
 func TestDeriveClientSideKeepsVariantEmptyAndClientLabel(t *testing.T) {
 	// The label "client" no longer stands for the variant "" on the client
-	// (the reference implementation): each label is its own variant, for the client side.
+	// side: each label is its own variant.
 	d := derive(t, multiPlatformV3, "client", "win-x64")
 	eq(t, "variants", variantNames(d), []string{"", "client"})
 	e := single(t, d, "")
@@ -238,7 +237,7 @@ platform = "win-x64"
 [variants.client.deps]
 "github.com/user/clientdep" = "2.*"
 `
-	// The TOML the reference implementation writes for it (the dependency ranges are written as
+	// The TOML written for it (the dependency ranges are written as
 	// SemVersionRange.ToString() writes them: "^2.0.0" as "2.*").
 	if got := tomlOf(d.Raw); got != want {
 		t.Errorf("document:\n%s\nwant:\n%s", got, want)

@@ -19,15 +19,20 @@ import (
 
 var pkgIdentifierPattern = regexp.MustCompile(`^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$`)
 
+// curseForgeIdentifierPattern is a package of CurseForge:
+// curseforge.com/<project id>, whose packages the package engine defines
+// from the files of the project.
+var curseForgeIdentifierPattern = regexp.MustCompile(`(?i)^curseforge\.com/[1-9][0-9]*$`)
+
 // leviLaminaPackageID is LeviLamina's package id.
 const leviLaminaPackageID = "github.com/LiteLDev/LeviLamina"
 
 // pkgClientVariant is the variant that conventionally holds the client
-// build of a package (the label "client" of a tooth.json, which the reference implementation's
-// migration keeps as the variant name). It is what a request without a
+// build of a package (the label "client" of a tooth.json, which the
+// tooth.json migration keeps as the variant name). It is what a request without a
 // variant asks for when the catalogue cannot say which variant has a client
-// entry (see choosePackageVariant), falling back to the variant "" when the reference implementation
-// finds no package for it. Installed packages are matched by package id,
+// entry (see choosePackageVariant), falling back to the variant "" when the package
+// engine finds no package for it. Installed packages are matched by package id,
 // whatever their variant.
 const pkgClientVariant = "client"
 
@@ -55,9 +60,9 @@ type packageIdentifierParts struct {
 	named bool
 }
 
-// packageRequest is what the launcher asks the reference implementation for a frontend identifier
+// packageRequest is what the launcher asks the package engine for a frontend identifier
 // ("owner/repo", "github.com/owner/repo", optionally with "#variant"). The
-// identity encoding is the reference implementation's: "<id>#" (or "<id>") is the variant "",
+// identity encoding is the package engine's: "<id>#" (or "<id>") is the variant "",
 // "<id>#<v>" the variant v. An identifier without "#" names no variant: an
 // install picks one with choosePackageVariant (rule A2 over the catalogue).
 type packageRequest struct {
@@ -134,7 +139,12 @@ func canonicalizePackageIdentifier(identifier string) packageIdentifierParts {
 // identifier without "#" no variant (an install chooses one).
 func buildPackageRequest(identifier string) (packageRequest, bool) {
 	parts := canonicalizePackageIdentifier(identifier)
-	if !pkgIdentifierPattern.MatchString(parts.base) {
+	if curseForgeIdentifierPattern.MatchString(parts.base) {
+		// Its packages have only the variant "".
+		id := "curseforge.com/" + parts.base[len("curseforge.com/"):]
+		return packageRequest{identifier: id, packageID: id, requestRef: id, named: true}, parts.variant == ""
+	}
+	if !pkgIdentifierPattern.MatchString(parts.base) || strings.HasPrefix(strings.ToLower(parts.base), "curseforge.com/") {
 		return packageRequest{}, false
 	}
 	req := packageRequest{
@@ -157,7 +167,7 @@ func buildPackageRequest(identifier string) (packageRequest, bool) {
 // package's catalogue detail, for version (or the newest version that has
 // such a variant). ok is false when the catalogue cannot say (it is
 // unreachable or does not list the package); a package listed without such
-// a variant gets "" (the reference implementation then reports what is missing).
+// a variant gets "" (the package engine then reports what is missing).
 func choosePackageVariant(ctx context.Context, packageID, version string) (variant string, ok bool) {
 	d, err := pkgFetchDetail(ctx, packageID)
 	if err != nil {
@@ -209,8 +219,8 @@ func withPackageVersion(packageRef, version string) string {
 }
 
 // pkgRoleCanonical is the variant a release read from a lip.toml has for a
-// client variant ("client" -> "", "client_<y>" -> "<y>"), as the reference implementation's
-// compatibility layer reads it; ok is false for other variants.
+// client variant ("client" -> "", "client_<y>" -> "<y>"), as the package
+// engine's compatibility layer reads it; ok is false for other variants.
 func pkgRoleCanonical(variant string) (string, bool) {
 	if variant == pkgClientVariant {
 		return "", true
@@ -222,7 +232,7 @@ func pkgRoleCanonical(variant string) (string, bool) {
 }
 
 // pkgSwitchedIdentity is the identity to request instead of packageRef (an
-// identity without a version) when the reference implementation failed the request for pkg because
+// identity without a version) when the package engine failed the request for pkg because
 // the target release keeps its client build under the other identity (rule
 // 5 of LeviLauncher's compatibility with tooth.json packages,
 // internal/pkgcore/engine/compat_legacy_variants.go): "X#client" of a
@@ -256,7 +266,7 @@ func pkgSwitchedIdentity(err error, pkg, packageRef string, orNoLabel bool) stri
 // operation (an update, or an install) of pkg without the LeviLamina pin
 // (pinned, a "LeviLamina#client") would leave, when that is the pinned one
 // or the bare identity read from a lip.toml (the build the pin clashed
-// with); ok is false otherwise. It asks the reference implementation for a dry run
+// with); ok is false otherwise. It asks the package engine for a dry run
 // (pkgPlanPackages); anything else, such as another tooth.json version,
 // keeps the pin and its failure.
 func pkgUnpinnedLeviLamina(ctx context.Context, targetDir string, update bool, pkg string,
@@ -296,7 +306,7 @@ func pkgRunSwitching(ctx context.Context, caller string, op func(context.Context
 	return pkg, err
 }
 
-// isPackageNoPackageFoundFor reports whether err is the reference implementation's failure to find a
+// isPackageNoPackageFoundFor reports whether err is the package engine's failure to find a
 // package for the package argument arg.
 func isPackageNoPackageFoundFor(err error, arg string) bool {
 	return pkgmgr.IsNoPackageFound(err) &&
@@ -413,7 +423,7 @@ func queryPackageInstallStates(
 	return entries, err
 }
 
-// isPackageAlreadyExplicitlyInstalledFor reports whether err is the reference implementation's refusal to
+// isPackageAlreadyExplicitlyInstalledFor reports whether err is the package engine's refusal to
 // install packageRef's package because it is already explicitly installed.
 func isPackageAlreadyExplicitlyInstalledFor(err error, packageRef string) bool {
 	if !pkgmgr.IsAlreadyExplicitlyInstalled(err) {
@@ -423,7 +433,7 @@ func isPackageAlreadyExplicitlyInstalledFor(err error, packageRef string) bool {
 	if !ok {
 		return true
 	}
-	// the reference implementation quotes the identity ('<id>' or '<id>#<variant>').
+	// The package engine quotes the identity ('<id>' or '<id>#<variant>').
 	msg := strings.ToLower(pkgmgr.ErrorMessage(err))
 	id := strings.ToLower(spec.ID)
 	return strings.Contains(msg, "'"+id+"'") || strings.Contains(msg, "'"+id+"#")

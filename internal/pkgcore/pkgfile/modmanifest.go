@@ -9,9 +9,9 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/ref"
 )
 
-// InstallError is McmodInstallException: installing a package failed
-// (protocol/workspace.md §4). Message is the reference implementation's message exactly; Err is the
-// inner exception (nil when none).
+// InstallError reports that installing a package failed
+// (protocol/workspace.md §4). Message is the user-facing message; Err is
+// the inner error (nil when none).
 type InstallError struct {
 	Message string
 	Err     error

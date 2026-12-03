@@ -20,8 +20,8 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/txn"
 )
 
-// A differential test against the reference the reference implementation CLI: every scenario
-// runs the reference implementation in one workspace and the engine (server side, platform
+// A differential test against the reference package manager's CLI: every
+// scenario runs that CLI in one workspace and the engine (server side, platform
 // win-x64) in another, step by step; after every step the file trees (paths,
 // contents, hidden attributes; .lip excluded), the bytes of
 // .lip/state.json, the list output and the success of the step must be

@@ -8,8 +8,8 @@ import (
 	"testing"
 )
 
-// Ported from tests/the reference implementation (the reference implementation),
-// IsMatch_ReturnsExpected and IsMatch_UnclosedBracket_MatchesLiteralBracket.
+// Cases of the upstream PathGlob tests IsMatch_ReturnsExpected and
+// IsMatch_UnclosedBracket_MatchesLiteralBracket.
 var upstreamMatch = []struct {
 	pattern, path string
 	want          bool
@@ -68,7 +68,7 @@ var upstreamMatch = []struct {
 	{"[a/b]", "[a/b]", true},
 }
 
-// Additional cases checked against the reference implementation.
+// Additional cases checked against the reference package manager.
 var extraMatch = []struct {
 	pattern, path string
 	want          bool
@@ -228,8 +228,8 @@ func TestHasMetaAndMatchesDirectories(t *testing.T) {
 	}
 }
 
-// TestGoldenCorpus replays testdata/corpus.tsv, produced by running the reference implementation
-// 0.38.0-beta.1's PathGlob over generated patterns and paths. Each line is
+// TestGoldenCorpus replays testdata/corpus.tsv, produced by running the
+// reference package manager's PathGlob over generated patterns and paths. Each line is
 // "C<TAB>pattern<TAB>result" for compilation (result "ok" or the error
 // message), "P<TAB>pattern<TAB>prefix" for FixedPrefix, or
 // "M<TAB>pattern<TAB>path<TAB>0|1" for IsMatch. Fields are JSON strings.

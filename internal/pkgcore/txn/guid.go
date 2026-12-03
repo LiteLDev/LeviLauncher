@@ -6,8 +6,7 @@ import (
 )
 
 // NewGUID is Guid.NewGuid().ToString("N"): the 32 lowercase hexadecimal
-// digits of a random version 4 UUID, which the reference implementation uses to name temporary files
-// uniquely.
+// digits of a random version 4 UUID, used to name temporary files uniquely.
 func NewGUID() string {
 	var b [16]byte
 	_, _ = rand.Read(b[:]) // crypto/rand.Read never fails.

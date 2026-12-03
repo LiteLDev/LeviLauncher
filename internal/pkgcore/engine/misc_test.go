@@ -17,8 +17,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/report"
 )
 
-// Ports of the reference implementation and the reference implementation (the reference implementation
-// v0.38.0-beta.1), the measured progress of the engine and FormatError.
+// Tests of the measured progress of the engine and of FormatError.
 
 const otherID = "example.com/other"
 
@@ -109,7 +108,7 @@ func TestInstallToothLockDryRunWritesNothing(t *testing.T) {
 }
 
 // On the client, a tooth.json's label "client" is the variant "client" and
-// its label "" the variant "" (the reference implementation).
+// its label "" the variant "".
 func TestClientEnvironmentInstallsTheLabelOfTheVariant(t *testing.T) {
 	h := newHarness(t)
 	h.side = ""

@@ -1,12 +1,11 @@
 // Package migrate converts tooth.json documents of any supported format
-// (1, 2, 3) into a rendered format 3 document, porting
-// src/the reference implementation/Migration/PackageManifests/* of the reference implementation with the changes
-// of the reference implementation (an empty variant without a platform for platform
-// patterns; see ToFormat3).
+// (1, 2, 3) into a rendered format 3 document, as the package manager
+// migrates them (for platform patterns, an empty variant without a
+// platform; see ToFormat3).
 //
 // Template rendering implements the subset of Scriban 7.5 that manifests use
 // (see renderTemplate); constructs outside it fail with
-// ErrUnsupportedTemplate rather than rendering differently from the reference implementation.
+// ErrUnsupportedTemplate rather than rendering differently from Scriban.
 package migrate
 
 import (
@@ -38,18 +37,18 @@ const formatUUID = "289f771f-2c9a-4d73-9f3f-8492495a924d"
 //     Scriban template whose model is the top-level object of the original
 //     document (so "{{version}}" and "{{tooth}}" work, and "{{info.name}}"
 //     reaches nested members); everything else is copied as-is. Duplicate
-//     object keys anywhere are an error, as in the reference implementation.
+//     object keys anywhere are an error.
 //   - format 1/2: converted per PackageManifestMigration ($(var) -> {{var}}
 //     with model {version, path}; GOOS/GOARCH -> RID; asset type inferred
 //     from URL extension; place src ending in "*" -> dir placement; script
 //     mapping; invalid dependencies dropped; when any variant platform
 //     contains "*", an empty variant without a platform is inserted at
-//     index 0, as the reference implementation does), then rendered. The output has every field the reference implementation serializes;
+//     index 0), then rendered. The output has every field of format 3;
 //     "version" is copied unnormalized and tooth path, tags and placement
 //     destinations are left for manifest.Parse to validate.
 //
-// Any error means the reference implementation cannot read the tooth.json as format 3 (the reference implementation's
-// ToothCompat.ReadToothJson turns every one into a PackageFormatException).
+// Any error means the tooth.json cannot be read as format 3 (the package
+// manager reports every one as a package format error).
 func ToFormat3(raw []byte) ([]byte, error) {
 	root, err := parseJSON(raw)
 	if err != nil {
@@ -93,9 +92,9 @@ func ToFormat3(raw []byte) ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
-// ToV3 is ToFormat3. the reference implementation named its own runtime identifier as the
-// platform of the variant it inserted for platform patterns; since the reference implementation
-// v0.38 that variant has no platform, so rid is unused.
+// ToV3 is ToFormat3. rid used to be the platform of the variant inserted
+// for platform patterns; that variant now has no platform, so rid is
+// unused.
 //
 // Deprecated: use ToFormat3.
 func ToV3(raw []byte, rid string) ([]byte, error) { return ToFormat3(raw) }
@@ -132,8 +131,7 @@ func formatVersionOf(root *jvalue) (int, error) {
 // renderV3 ports ParseV3's rendering pass: every string value is replaced
 // by Scriban.Template.Parse(s).Render(model) where model is the original
 // top-level object.
-// Duplicate member names at any depth are an error (the reference implementation's Dictionary and
-// JsonObject materialization throws on them).
+// Duplicate member names at any depth are an error.
 func renderV3(root *jvalue) (*jvalue, error) {
 	scope := func(name string) (*jvalue, bool) { return root.get(name) }
 	var walk func(v *jvalue) (*jvalue, error)
@@ -174,8 +172,8 @@ func renderV3(root *jvalue) (*jvalue, error) {
 	return walk(root)
 }
 
-// NormalizeRange validates a dependency range and returns the text the reference implementation would
-// write back: npm=true uses SemVersionRange.ParseNpm (v1/v2 platform-level
+// NormalizeRange validates a dependency range and returns the text written
+// back: npm=true uses SemVersionRange.ParseNpm (v1/v2 platform-level
 // dependencies), false uses SemVersionRange.Parse. Tests may replace it to
 // stay independent of package semver.
 var NormalizeRange = func(s string, npm bool) (string, error) {

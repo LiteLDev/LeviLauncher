@@ -21,18 +21,30 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/semver"
 )
 
-// Ports the reference implementation and Archives/the reference implementation
-// (v0.38.0-beta.1).
-
 const headsRefPrefix = "refs/heads/"
 
-// archiveHandle is ArchiveHandle: an opened archive, a key naming it in
-// messages and caches, its file tree, and, for a git archive, the commit
-// (lowercase hex) it is the tree of.
+// archiveHandle is an opened archive: a key naming it in messages and
+// caches, its file tree, and, for a git archive, the commit (lowercase hex)
+// it is the tree of. PackageFile names the local package file
+// (protocol/package.md, "Local paths") the archive is made of, whose
+// package cannot have a "self" asset.
 type archiveHandle struct {
-	Key    string
-	Source archive.Source
-	Commit string
+	Key         string
+	Source      archive.Source
+	Commit      string
+	PackageFile string
+}
+
+// selfErr is why the archive cannot be the asset of type "self" of its
+// package, or nil: a package read from a local package file alone has no
+// files of its own (protocol/workspace.md, "Installing and uninstalling").
+func (a *archiveHandle) selfErr() error {
+	if a.PackageFile == "" {
+		return nil
+	}
+	return &archive.UnavailableError{Message: "The package is read from the package file " + a.PackageFile +
+		" alone, so it has no files of its own for a \"self\" asset. Install it from a ZIP file or a" +
+		" folder that holds its files and its lip.toml instead."}
 }
 
 // specVersion is SpecVersion: a version of a remote repository, its version
@@ -45,7 +57,7 @@ type specVersion struct {
 // archiveProvider is IArchiveProvider: obtains archives of sources and
 // assets (protocol/package.md §2, §4 step 1). Failures to obtain an archive
 // are *archive.UnavailableError (ArchiveUnavailableException); other
-// errors (cancellation, failures of the reference implementation itself) are not.
+// errors (cancellation, failures of the engine itself) are not.
 type archiveProvider interface {
 	// Open opens the archive of a URL or a local path.
 	Open(ctx context.Context, target ref.Ref) (*archiveHandle, error)
@@ -97,6 +109,13 @@ type provider struct {
 	client *http.Client
 
 	tags memo[[]taggedVersion]
+
+	// readCurseForge, platform and gameVersion define the packages of
+	// CurseForge (curseforge.go); curseForge holds them by project id.
+	readCurseForge CurseForgeReader
+	platform       string
+	gameVersion    string
+	curseForge     memo[*curseForgeProject]
 }
 
 func newProvider(git gitRemote, cache *fetch.HTTPCache, proxy string, client *http.Client) *provider {
@@ -115,6 +134,9 @@ func (p *provider) Open(ctx context.Context, target ref.Ref) (*archiveHandle, er
 		if info, err := os.Stat(path); err == nil && info.IsDir() {
 			return openDirectory(target.Target, path)
 		}
+		if isPackageFile(path) {
+			return openPackageFile(target.Target, path)
+		}
 		return openFile(target.Target, path)
 	default:
 		return nil, fmt.Errorf("Internal error: %s is a remote repository, which the package manager opens by version or"+
@@ -123,6 +145,10 @@ func (p *provider) Open(ctx context.Context, target ref.Ref) (*archiveHandle, er
 }
 
 func (p *provider) ResolveGitRef(ctx context.Context, spec string, gitRef ref.GitRef) (string, error) {
+	if isCurseForge(spec) {
+		return "", unavailablef(nil, "The package manager installs a package of CurseForge by version only"+
+			" (e.g. '%s@1234567.0.0', the version of the file 1234567), not by branch, tag or commit.", spec)
+	}
 	if gitRef.Kind == ref.GitRefRev {
 		return gitRef.Name, nil
 	}
@@ -168,6 +194,13 @@ func (p *provider) OpenCommit(ctx context.Context, spec, commit string) (*archiv
 }
 
 func (p *provider) ListVersions(ctx context.Context, spec string) ([]specVersion, error) {
+	if isCurseForge(spec) {
+		project, err := p.curseForgeProject(ctx, spec)
+		if err != nil {
+			return nil, err
+		}
+		return project.versions(), nil
+	}
 	tagged, err := p.taggedVersions(ctx, spec)
 	if err != nil {
 		return nil, err
@@ -180,6 +213,9 @@ func (p *provider) ListVersions(ctx context.Context, spec string) ([]specVersion
 }
 
 func (p *provider) OpenVersion(ctx context.Context, spec string, version specVersion) (*archiveHandle, error) {
+	if isCurseForge(spec) {
+		return p.openCurseForge(ctx, spec, version.Version)
+	}
 	tagged, err := p.taggedVersions(ctx, spec)
 	if err != nil {
 		return nil, err
@@ -201,7 +237,7 @@ func (p *provider) OpenAsset(ctx context.Context, urls []string) (archive.Source
 	if err != nil {
 		return nil, archiveError(err)
 	}
-	// The URL whose download it is names it, as the reference implementation's ZipSource does.
+	// The URL whose download it is names it.
 	for _, u := range urls {
 		if base, _, _ := strings.Cut(u, "#"); p.cache.Path(fetch.HTTPKey(base)) == path {
 			opened = u
@@ -258,6 +294,23 @@ func openDirectory(key, path string) (*archiveHandle, error) {
 	return &archiveHandle{Key: key, Source: src}, nil
 }
 
+// isPackageFile reports whether a local file is a local package file: its
+// name ends with ".toml", compared ASCII case-insensitively
+// (protocol/package.md, "Local paths").
+func isPackageFile(path string) bool {
+	return len(path) >= 5 && strings.EqualFold(path[len(path)-5:], ".toml")
+}
+
+// openPackageFile opens a local package file: the archive whose only file is
+// lip.toml, holding the bytes of the file.
+func openPackageFile(key, path string) (*archiveHandle, error) {
+	src, err := archive.OpenLocalPackageFile(path)
+	if err != nil {
+		return nil, err
+	}
+	return &archiveHandle{Key: key, Source: src, PackageFile: path}, nil
+}
+
 // openFile opens a local ZIP file, read once into memory.
 func openFile(key, path string) (*archiveHandle, error) {
 	src, err := archive.OpenLocalZip(path)
@@ -280,6 +333,9 @@ func (p *provider) openGit(ctx context.Context, key, spec, commit string) (*arch
 }
 
 func (p *provider) VersionCommit(ctx context.Context, spec string, version specVersion) (string, error) {
+	if isCurseForge(spec) {
+		return "", nil // the packages of CurseForge have no commit
+	}
 	tags, err := p.taggedVersions(ctx, spec)
 	if err != nil {
 		return "", err
@@ -421,7 +477,7 @@ func (c *memo[T]) do(key string, fn func() (T, error)) (T, error) {
 	return e.val, e.err
 }
 
-// remoteGit is the gitRemote of the reference implementation: gitproto.RemoteClient, reporting the
+// remoteGit is the gitRemote of the engine: gitproto.RemoteClient, reporting the
 // packs it receives as git_fetch bars.
 type remoteGit struct {
 	client *gitproto.RemoteClient

@@ -10,9 +10,6 @@ import (
 	"time"
 )
 
-// Ports tests/the reference implementation and
-// the reference implementation.
-
 const leviLamina = "github.com/LiteLDev/LeviLamina"
 
 func TestSolve_SingleRequest_PicksFirstCandidate(t *testing.T) {
@@ -609,7 +606,7 @@ func TestInstallOrderIndices_SelfEdgesAndOutOfRange_AreIgnored(t *testing.T) {
 	}
 }
 
-// the reference implementation
+// Lazily resolved candidates.
 
 const base = "github.com/base/base"
 
@@ -665,7 +662,7 @@ func TestSolve_NewestVersionsClash_ProducesCandidatesOnlyUntilOneFits(t *testing
 	}
 }
 
-// Preferred candidates and RequestCandidate (the reference implementation, 8d287f7).
+// Preferred candidates and RequestCandidate.
 
 func solvePreferred(r Resolver, requests []Request, pinned, preferred []Candidate) (*Solution, error) {
 	return Solve(context.Background(), Problem{Requests: requests, Pinned: pinned, Preferred: preferred,

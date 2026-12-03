@@ -71,7 +71,7 @@ func TestHeaderOverlappingTrailerIsCorrupt(t *testing.T) {
 					t.Fatalf("panic: %v", p)
 				}
 			}()
-			// Like the reference implementation, the size varint is read on into the trailer, so the
+			// The size varint is read on into the trailer, so the
 			// size it ends up with may exceed MaxObjectSize.
 			var tooLarge *UnusableRepositoryError
 			if err := NewStore().Decode(pack); !errors.Is(err, ErrCorrupt) && !errors.As(err, &tooLarge) {

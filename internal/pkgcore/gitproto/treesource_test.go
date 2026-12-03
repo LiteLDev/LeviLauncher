@@ -1,7 +1,6 @@
 package gitproto
 
-// Ports of the reference implementation
-// tests/the reference implementation.
+// Tests of TreeSource.
 
 import (
 	"context"

@@ -1,6 +1,5 @@
-// Package pathglob implements the path patterns of the reference implementation (lip.schema.toml
-// "globs" and "place", protocol/workspace.md §4). It is a direct port of
-// the reference implementation at the reference implementation.
+// Package pathglob implements the path patterns of package files
+// (lip.schema.toml "globs" and "place", protocol/workspace.md §4).
 //
 // A pattern is matched segment by segment with the POSIX pattern matching
 // notation as fnmatch applies it with FNM_PATHNAME and without FNM_PERIOD:

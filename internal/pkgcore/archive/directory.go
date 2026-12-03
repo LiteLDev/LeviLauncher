@@ -8,9 +8,8 @@ import (
 	"strings"
 )
 
-// DirectorySource is a directory archive (protocol/package.md §1;
-// Sources/the reference implementation): the files below a directory of the local file
-// system, keyed by their '/'-separated path relative to it, in ordinal order.
+// DirectorySource is a directory archive (protocol/package.md §1): the files
+// below a directory of the local file system, keyed by their '/'-separated path relative to it, in ordinal order.
 // Links and other reparse points are skipped, not followed; an inaccessible
 // directory fails the listing rather than being left out. Files are read
 // where they are, when opened.

@@ -14,7 +14,7 @@ import (
 )
 
 // testdata/dotnet_inflate_truncated.json was produced by a C# harness over
-// the reference implementation's ZipSource: Deflate streams (dynamic, stored and
+// the reference package manager's ZIP reader: Deflate streams (dynamic, stored and
 // Huffman-only blocks; one of ~32 KiB, so several 8 KiB input buffers) are
 // cut after each of a set of byte counts and stored as method 8 (Deflate,
 // zlib in .NET) and method 9 (Deflate64, .NET's managed decoder) with the

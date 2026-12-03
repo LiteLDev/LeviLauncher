@@ -23,7 +23,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/gitpack"
 )
 
-// Limits of the reference implementation's GitRemoteClient.
+// Limits of RemoteClient.
 const (
 	maxCachedTrees   = 64
 	maxErrorBodyRune = 2000
@@ -66,7 +66,7 @@ type RemoteClient struct {
 	// e.g. "https://gh.bibk.top/https://github.com"; "" means none.
 	GithubProxy string
 	// TempDir is where fetched packs are written while they are read, as
-	// <guid>.tmp files deleted on close (the reference implementation uses its cache directory); ""
+	// <guid>.tmp files deleted on close (the package engine passes its cache directory); ""
 	// means os.TempDir().
 	TempDir string
 	// Objects keeps the immutable objects read; nil means a cache of the
@@ -85,7 +85,7 @@ type RemoteClient struct {
 	treeOrder []string
 }
 
-// TreeEntry is one entry of a commit's tree (the reference implementation's GitTreeEntry): a blob or
+// TreeEntry is one entry of a commit's tree: a blob or
 // symlink; trees and gitlinks are not listed.
 type TreeEntry struct {
 	// Path is relative to the root tree, with "/" separators.
@@ -101,12 +101,12 @@ type TreeEntry struct {
 // executable) file rather than a symlink: mode 100644 or 100755.
 func (e TreeEntry) IsRegularFile() bool { return e.Mode == 100644 || e.Mode == 100755 }
 
-// ArgumentError is an invalid argument (the reference implementation's ArgumentException).
+// ArgumentError is an invalid argument.
 type ArgumentError struct{ Message string }
 
 func (e *ArgumentError) Error() string { return e.Message }
 
-// normalizeObjectID is the reference implementation's NormalizeObjectId.
+// normalizeObjectID checks that objectID is a git object id and lowercases it.
 func normalizeObjectID(objectID string) (string, error) {
 	if !isObjectID(objectID) {
 		return "", &ArgumentError{Message: fmt.Sprintf(
@@ -200,8 +200,7 @@ func (c *RemoteClient) ListRefs(ctx context.Context, repoURL string, prefixes []
 	return matching, nil
 }
 
-// treeCall is one listing of a tree, shared by concurrent callers (the reference implementation's
-// Lazy<Task>).
+// treeCall is one listing of a tree, shared by concurrent callers.
 type treeCall struct {
 	done    chan struct{}
 	entries []TreeEntry
@@ -497,8 +496,8 @@ func fallbackSummary(purpose, proxied string) string {
 		" and both failed.", purpose, urlHost(proxied))
 }
 
-// isGitProtocolCause reports whether err is or wraps an error that is a
-// GitProtocolException in the reference implementation (including corrupt pack data).
+// isGitProtocolCause reports whether err is or wraps a protocol
+// error (including corrupt pack data).
 func isGitProtocolCause(err error) bool {
 	for e := range errorChain(err) {
 		if isGitProtocolError(e) {
@@ -536,8 +535,8 @@ func errorChain(err error) func(func(error) bool) {
 }
 
 // explain turns a failure of one attempt against url into an error that
-// says, in plain words, what went wrong, wrapping the failure (the reference implementation's
-// GitRemoteClient.Explain). Errors that are not about the server
+// says, in plain words, what went wrong, wrapping the failure.
+// Errors that are not about the server
 // (cancellation, local file errors) are returned as they are.
 func explain(err error, url, repoURL, purpose, notFound string) error {
 	viaProxy := url != repoURL
@@ -615,7 +614,7 @@ func explain(err error, url, repoURL, purpose, notFound string) error {
 	return err
 }
 
-// describeStatus is the reference implementation's GitRemoteClient.DescribeStatus.
+// describeStatus describes an HTTP status of server in plain words.
 func describeStatus(server, subject, purpose string, status int, github bool) string {
 	code := fmt.Sprintf("HTTP %d", status)
 	switch {
@@ -820,7 +819,7 @@ func (c *RemoteClient) readAdvertisement(ctx context.Context, repoURL string) (r
 	if err != nil {
 		return remoteInfo{}, err
 	}
-	// Go forwards these headers on redirects, which the reference implementation enables explicitly
+	// Go forwards these headers on redirects, which a redirected request needs
 	// (without Git-Protocol the redirect target answers with protocol v0).
 	req.Header.Set("Git-Protocol", gitProtocolHeader)
 	req.Header.Set("User-Agent", UserAgent)
@@ -928,7 +927,7 @@ func readCapabilities038(r *PktLineReader, repoURL string) (map[string]*string, 
 }
 
 // ensureSuccess returns a StatusError for a non-2xx response, keeping the
-// start of the body, which often says why (the reference implementation's EnsureSuccess).
+// start of the body, which often says why.
 func ensureSuccess(ctx context.Context, resp *http.Response, verb, url string) error {
 	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
 		return nil

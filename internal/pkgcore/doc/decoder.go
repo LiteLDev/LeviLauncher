@@ -6,9 +6,9 @@ import (
 )
 
 // DecoderError is the DecoderFallbackException a strict UTF8Encoding
-// (throwOnInvalidBytes: true) throws for bytes that are not UTF-8: the reference implementation
-// keeps it as the inner exception of its own message, so its message is
-// the "caused by" line the reference implementation shows.
+// (throwOnInvalidBytes: true) throws for bytes that are not UTF-8. It is
+// kept as the cause of the "not valid UTF-8" error, so its message is the
+// "caused by" line shown under it.
 type DecoderError struct {
 	// Bytes is the ill-formed subsequence (its maximal subpart, as the
 	// decoder reports it).

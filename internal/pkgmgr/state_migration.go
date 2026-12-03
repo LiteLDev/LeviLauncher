@@ -14,18 +14,17 @@ import (
 )
 
 // This file converts the state file of a workspace written by an earlier
-// launcher version, whose built-in the reference implementation named the side "platform" and the
-// platform "runtime", to the keys of the reference implementation ("side" and "platform").
-// The built-in the reference implementation follows the reference implementation, which refuses a state file with the
-// old keys, so without the conversion every existing installation would
-// fail its next package operation. The conversion only renames keys; the
-// state file is rewritten atomically, and only when the reference implementation can read the
-// result.
+// launcher version, whose package engine named the side "platform" and the
+// platform "runtime", to the current keys ("side" and "platform"). The
+// engine refuses a state file with the old keys, so without the conversion
+// every existing installation would fail its next package operation. The
+// conversion only renames keys; the state file is rewritten atomically, and
+// only when the engine can read the result.
 
 // migrateWorkspaceState rewrites <root>/.lip/state.json when it uses the
-// keys of the reference implementation before v0.40, in the state file itself and in the package
+// old keys, in the state file itself and in the package
 // files it records. It reports whether it rewrote the file. A missing state
-// file, one without the old keys, or one whose conversion the reference implementation could not
+// file, one without the old keys, or one whose conversion the engine could not
 // read is left alone.
 func migrateWorkspaceState(root string) (bool, error) {
 	path, err := pkgfile.WorkspacePath(root)
@@ -34,7 +33,7 @@ func migrateWorkspaceState(root string) (bool, error) {
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {
-		// No state file, or one the reference implementation cannot read: the reference implementation reports that itself.
+		// No state file, or one that cannot be read: the engine reports that itself.
 		return false, nil
 	}
 	converted, changed := migrateStateDocument(data)
@@ -49,7 +48,7 @@ func migrateWorkspaceState(root string) (bool, error) {
 	mutex, err := txn.Lock(absRoot)
 	if err != nil {
 		if _, busy := errors.AsType[*txn.BusyError](err); busy {
-			// Another the reference implementation is changing the workspace; it converts the file
+			// Another operation is changing the workspace; it converts the file
 			// itself, or the operation reports the busy workspace.
 			return false, nil
 		}
@@ -72,7 +71,7 @@ func migrateWorkspaceState(root string) (bool, error) {
 	return true, nil
 }
 
-// validWorkspace reports whether the reference implementation reads data as a state file named path.
+// validWorkspace reports whether the engine reads data as a state file named path.
 func validWorkspace(data []byte, path string) bool {
 	_, err := pkgfile.ParseWorkspace(data, path)
 	if err != nil {
@@ -98,7 +97,7 @@ func writeStateFile(path string, data []byte) error {
 }
 
 // migrateStateDocument converts the bytes of a state file to the keys of
-// the reference implementation, returning the new bytes and whether they differ from data.
+// the current format, returning the new bytes and whether they differ from data.
 // Bytes that are not a JSON object, or that have no old keys, are left
 // alone.
 func migrateStateDocument(data []byte) ([]byte, bool) {
@@ -232,10 +231,10 @@ func migrateManifest(value any) (any, bool) {
 	return out, true
 }
 
-// renameOldKeys returns object with the keys of the reference implementation before v0.40 replaced:
+// renameOldKeys returns object with the old keys replaced:
 // "platform", which named the side, becomes "side", and "runtime", which
 // named the platform, becomes "platform". The new key takes the place of
-// the old one, so the state file keeps the reference implementation's member order. The object is
+// the old one, so the state file keeps its member order. The object is
 // returned unchanged when it has no old keys.
 func renameOldKeys(object *doc.Object) (*doc.Object, bool) {
 	if !pkgfile.UsesOldKeys(object) {

@@ -11,9 +11,9 @@ import (
 	"testing"
 )
 
-// Ports of the tests the reference implementation, the reference implementation and
-// the reference implementation gained with the reference implementation's pack fixes (2b77373, b8d5cc5,
-// bb0f7dd, eb2b40d, f33b8c7).
+// Tests of the packer, DirectorySource and fileIdentity for the pack fixes:
+// file identity across paths and links, leaving the output and special files
+// out of a pack, and rejecting names with a backslash.
 
 func TestFileIdentitySameFileByAnotherPathIsEqual(t *testing.T) {
 	root := t.TempDir()

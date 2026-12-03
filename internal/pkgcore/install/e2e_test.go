@@ -19,9 +19,9 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/txn"
 )
 
-// A differential test against the reference the reference implementation CLI: every scenario
-// runs `the reference implementation install/uninstall` in one workspace and this installer, driven
-// as McmodService.Execute drives it, in another; the resulting trees
+// A differential test against the reference package manager's CLI: every
+// scenario runs its install/uninstall in one workspace and this installer,
+// driven as the engine drives it, in another; the resulting trees
 // (paths, contents, hidden attributes; .lip excluded) and the success of
 // every step must be the same.
 //
@@ -427,7 +427,7 @@ func diffTrees(a, b map[string]string) string {
 	return sb.String()
 }
 
-// compareMessage checks that the reference implementation printed the message of our error. The
+// compareMessage checks that the reference CLI printed the message of our error. The
 // console wraps lines, so whitespace is ignored.
 func compareMessage(t *testing.T, step int, err error, out []byte) {
 	t.Helper()

@@ -15,7 +15,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 )
 
-// Ports of tests/the reference implementation.
+// Tests of the installer.
 
 func eq[T any](t *testing.T, what string, got, want T) {
 	t.Helper()

@@ -9,8 +9,8 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/txn"
 )
 
-// LayoutError is WorkspaceLayoutException: the workspace layout cannot be
-// made right; the workspace is left unchanged. Error() is the reference implementation's message.
+// LayoutError reports that the workspace layout cannot be made right; the
+// workspace is left unchanged. Error() is the message for the user.
 type LayoutError struct {
 	Msg string
 	Err error

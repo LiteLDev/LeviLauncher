@@ -26,7 +26,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/txn"
 )
 
-// The Go counterpart of the reference implementation and SoloInstaller: a workspace
+// The test harness of the installer: a workspace
 // in t.TempDir(), packages built from in-memory sources, and helpers that
 // plan and apply one package (or one operation) through a transaction.
 
@@ -50,7 +50,7 @@ func exists(path string) bool {
 	return err == nil
 }
 
-// memSource is InMemorySource of the reference implementation: files in memory,
+// memSource is an in-memory source: files in memory,
 // in insertion order, recording what was prefetched.
 type memSource struct {
 	keys  []string
@@ -478,7 +478,7 @@ func (r *recReporter) infos(contains string) int {
 	return n
 }
 
-// faultyFS is the reference implementation over the real file system: Create and
+// faultyFS is a faulty file system over the real one: Create and
 // Rename fail on demand.
 type faultyFS struct {
 	txn.FS

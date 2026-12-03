@@ -48,7 +48,7 @@ var open atomic.Int64
 // for the next operation to undo.
 func AnyOpen() bool { return open.Load() > 0 }
 
-// Transaction is the reference implementation: the changes of one operation to a
+// Transaction is the changes of one operation to a
 // workspace, which are either all committed or all rolled back
 // (protocol/workspace.md §6, §7). See the package documentation.
 type Transaction struct {
@@ -402,7 +402,7 @@ func (t *Transaction) Begin() error {
 }
 
 // append writes a record and hands it to the operating system, which keeps
-// it when the reference implementation is killed.
+// it when the process is killed.
 func (t *Transaction) append(e entry) error {
 	if _, err := io.WriteString(t.journal, serialize(toJournal(t.root, e))+"\n"); err != nil {
 		return wrap(err, fmt.Sprintf("Cannot write to the journal '%s', where the package manager records its"+

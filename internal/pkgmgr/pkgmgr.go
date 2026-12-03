@@ -116,9 +116,9 @@ func ErrorCode(err error) string {
 }
 
 // ErrorResult is the result string handed to the GUI for a failed package
-// operation: code, then the reference implementation's full message for err (the failure, its causes
-// and its "hint:" lines, as the reference implementation prints them), so the launcher can explain
-// the failure instead of showing a bare code. Without a message it is just
+// operation: code, then the engine's full message for err (the failure, its
+// causes and its "hint:" lines, as the command line prints them), so the
+// launcher can explain the failure instead of showing a bare code. Without a message it is just
 // code.
 func ErrorResult(code string, err error) string {
 	msg := strings.TrimSpace(formatEngineError(err))

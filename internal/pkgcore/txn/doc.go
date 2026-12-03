@@ -1,7 +1,5 @@
-// Package txn ports the reference implementation's workspace transaction, journal and lock
-// (the reference implementation,
-// the reference implementation and the .lip helpers of
-// the reference implementation; protocol/workspace.md §6, §7).
+// Package txn implements the workspace transaction, journal and lock
+// (protocol/workspace.md §6, §7).
 //
 // An operation applies all of its file changes through one Transaction, and
 // either commits them or rolls all of them back:

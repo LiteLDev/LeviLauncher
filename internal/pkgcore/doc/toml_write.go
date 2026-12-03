@@ -9,8 +9,7 @@ import (
 	"strings"
 )
 
-// MarshalTOML writes a JSON object as the reference implementation writes TOML files
-// : a TOML
+// MarshalTOML writes a JSON object as a TOML file: a TOML
 // document that reads back as the same value, ending with a line break, in
 // UTF-8 without a byte order mark.
 //

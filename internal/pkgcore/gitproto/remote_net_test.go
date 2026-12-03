@@ -1,9 +1,8 @@
 package gitproto
 
-// Network tests, ports of the reference implementation
-// tests/the reference implementation.RegressionTests/Git/the reference implementation plus a
-// differential check against the reference implementation CLI. Run with PKG_NET_E2E=1;
-// PKG_REF_EXE overrides the reference implementation executable compared against.
+// Network tests of RemoteClient against real repositories, plus a
+// differential check against the reference package manager's CLI. Run with
+// PKG_NET_E2E=1; PKG_REF_EXE overrides the executable compared against.
 
 import (
 	"context"

@@ -30,8 +30,9 @@ func TestEscapeKey(t *testing.T) {
 	}
 }
 
-// TestEscapeKeyMatchesReferenceCache checks that EscapeKey reproduces the names
-// of the entries real the reference implementation installations created on this machine.
+// TestEscapeKeyMatchesReferenceCache checks that EscapeKey reproduces the
+// names of the entries that installations of the reference package manager
+// created on this machine.
 func TestEscapeKeyMatchesReferenceCache(t *testing.T) {
 	root := DefaultHTTPCache(nil).Root
 	entries, err := os.ReadDir(root)

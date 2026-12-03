@@ -75,8 +75,8 @@ type Request struct {
 	Range  Constraint
 }
 
-// Candidate is what the solver needs of a candidate (the reference implementation Candidate,
-// with its Package and Archive). Implementations are usually pointers, and
+// Candidate is what the solver needs of a candidate (a release with its
+// Package and Archive). Implementations are usually pointers, and
 // are returned in the solution as given.
 type Candidate interface {
 	// Identity is Package.Identity: the package id, then '#' and the variant

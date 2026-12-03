@@ -13,8 +13,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/txn"
 )
 
-// the reference implementation: activating packs (the workspace protocol,
-// "Bedrock content"). Once per operation, after every package of it was
+// Activating packs (the workspace protocol, "Bedrock content"). Once per operation, after every package of it was
 // uninstalled and installed, the packs that it installs are added to the
 // pack lists of the target worlds, and the packs of the packages it
 // uninstalls for good are removed from them, through the transaction of the

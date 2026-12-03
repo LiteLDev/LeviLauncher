@@ -16,7 +16,7 @@ import (
 
 // Cache kinds of `cache clean`.
 const (
-	cacheKindPackages  = "packages"  // the reference implementation's package download cache
+	cacheKindPackages  = "packages"  // the package manager's download cache
 	cacheKindDownloads = "downloads" // files downloaded or handed over for an import
 	cacheKindPartial   = "partial"   // unfinished downloads (*.partial.tmp)
 )

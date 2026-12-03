@@ -10,12 +10,12 @@ import (
 )
 
 // utf8Corpus is the corpus testdata/dotnet_utf8_errors.json was made from:
-// a C# harness over the reference implementation ran YamlJson.Parse(bytes)
+// a C# harness over the reference package manager ran YamlJson.Parse(bytes)
 // (whose StreamReader decoding TomlJson.Parse shares: its "YAML" results are
 // those of ParseTOML)
 // and PackageFileParser.ParseJson(bytes, "package.json") on each input and
-// recorded the message of the DecoderFallbackException under the reference implementation's "not
-// valid UTF-8" message ("" when the input failed otherwise or not at all).
+// recorded the message of the DecoderFallbackException under its "not valid
+// UTF-8" message ("" when the input failed otherwise or not at all).
 func utf8Corpus() [][]byte {
 	pad := func(n int) []byte {
 		if n == 0 {

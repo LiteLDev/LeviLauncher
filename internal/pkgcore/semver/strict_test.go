@@ -7,9 +7,8 @@ import (
 	"testing"
 )
 
-// Ported from tests/the reference implementation
-// (IsSatisfiedBy_Table_FollowsSemVersionRangeParse and
-// IsSatisfiedBy_Prerelease_OnlyWhenTheRangeIncludesPrereleases).
+// Tests that a range is satisfied as SemVersionRange.Parse reads it, and by
+// prereleases only when the range includes prereleases.
 func TestVersionRangeContains(t *testing.T) {
 	cases := []struct {
 		rng, version string

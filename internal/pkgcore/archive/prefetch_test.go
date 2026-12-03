@@ -10,8 +10,7 @@ import (
 	"testing"
 )
 
-// Ports of the tests the reference implementation gained with extracting ZIP archives
-// before hook commands run (the reference implementation).
+// Tests of extracting ZIP archives before hook commands run.
 
 const localHeaderSignature = 0x04034b50
 
@@ -78,7 +77,7 @@ func TestPrefetchValidEntriesOpenServesThem(t *testing.T) {
 }
 
 func TestPrefetchUnsupportedCompressionMethodFails(t *testing.T) {
-	// 14 is LZMA, which the reference implementation does not support.
+	// 14 is LZMA, which is not supported.
 	z := storedZip(t, "a.txt", "a")
 	setCompressionMethod(z, 14)
 	s, err := NewCachedZipSource(z, "the download of https://example.com/a.zip")

@@ -13,8 +13,6 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/txn"
 )
 
-// Ported from tests/the reference implementation (v0.38.0-beta.1).
-
 var commit40 = strings.Repeat("c", 40)
 
 const toothLockJSON = `{ "format_version": 3, "format_uuid": "289f771f-2c9a-4d73-9f3f-8492495a924d",` +

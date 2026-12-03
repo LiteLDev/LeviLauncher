@@ -6,8 +6,7 @@ import (
 	"testing"
 )
 
-// Ported from DotNet.Glob 3.1.3 src/DotNet.Glob.Tests/the reference implementation
-// (Does_Not_Match).
+// Ported from the DotNet.Glob 3.1.3 test suite (Does_Not_Match).
 var dotnetDoesNotMatch = []struct {
 	pattern string
 	subject []string
@@ -36,7 +35,7 @@ var dotnetDoesNotMatch = []struct {
 	{"**/~*", []string{"/"}},
 }
 
-// Ported from DotNet.Glob 3.1.3 src/DotNet.Glob.Tests/the reference implementation (IsMatch).
+// Ported from the DotNet.Glob 3.1.3 test suite (IsMatch).
 var dotnetIsMatch = []struct {
 	pattern string
 	subject []string
@@ -96,7 +95,7 @@ var dotnetIsMatch = []struct {
 	{"**/some/path/some.file*.exe", []string{"/some/path/some.file.exe"}},
 }
 
-// Cases mirroring how the reference implementation uses globs: variant platforms
+// Cases mirroring how the package engine uses globs: variant platforms
 // (Glob.Parse(variant.Platform).IsMatch(platform)), placement src globs
 // against archive keys, preserve_files against relative paths and bare file
 // names, and remove_files against relative paths (directories as rel+"/").

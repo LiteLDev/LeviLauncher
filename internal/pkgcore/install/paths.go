@@ -10,8 +10,8 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 )
 
-// Error is McmodInstallException: installing or uninstalling a package
-// failed (protocol/workspace.md §4). Error() is the reference implementation's message; the cause, if
+// Error reports that installing or uninstalling a package failed
+// (protocol/workspace.md §4). Error() is the user-facing message; the cause, if
 // any, is reachable through errors.Unwrap. A failure detected while planning
 // leaves the workspace untouched.
 type Error struct {
@@ -22,8 +22,8 @@ type Error struct {
 func (e *Error) Error() string { return e.Msg }
 func (e *Error) Unwrap() error { return e.Err }
 
-// isCancel reports whether err is a cancellation (OperationCanceledException),
-// which the reference implementation never wraps.
+// isCancel reports whether err is a cancellation, which is
+// never wrapped in an *Error.
 func isCancel(err error) bool {
 	return errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)
 }
@@ -45,14 +45,14 @@ func hasPathPrefix(p, prefix string) bool {
 	return len(p) >= len(prefix) && pathsEqual(p[:len(prefix)], prefix)
 }
 
-// IsModsDirectory is WorkspaceLayout.IsModsDirectory: whether a
-// workspace-relative path is mods itself, which the reference implementation never deletes.
+// IsModsDirectory reports whether a workspace-relative path is mods itself,
+// which is never deleted.
 func IsModsDirectory(path string) bool {
 	return pathsEqual(strings.TrimRight(path, "/"), pkgmodel.ModsDir)
 }
 
-// IsMetaPath is WorkspaceLayout.IsMetaPath: whether a workspace-relative path
-// is .lip or below it, where the reference implementation keeps its own files: packages never write
+// IsMetaPath reports whether a workspace-relative path is .lip or below it,
+// where the package engine keeps its own files: packages never write
 // there, and purge never matches it.
 func IsMetaPath(path string) bool {
 	return pathsEqual(strings.TrimRight(path, "/"), pkgmodel.MetaDir) ||

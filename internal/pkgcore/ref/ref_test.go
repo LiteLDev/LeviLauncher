@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// Ports of tests/the reference implementation (v0.38.0-beta.1).
+// Tests of Ref parsing.
 
 func TestParseValidRefReturnsParts(t *testing.T) {
 	for _, tc := range []struct {
@@ -244,8 +244,8 @@ func TestNames(t *testing.T) {
 	}
 }
 
-// TestDotnetGolden checks results recorded from the reference implementation's C# (Ref.TryParse,
-// GitRef.TryParse, Module.CheckPath and Ref.FromFile, run on .NET 10 on
+// TestDotnetGolden checks results recorded from the reference package
+// manager's C# code (Ref.TryParse, GitRef.TryParse, Module.CheckPath and Ref.FromFile, run on .NET 10 on
 // Windows) over a corpus aimed at the corners of URLs and file: URIs.
 func TestDotnetGolden(t *testing.T) {
 	data, err := os.ReadFile("testdata/dotnet_golden.json")

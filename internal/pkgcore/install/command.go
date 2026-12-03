@@ -28,15 +28,15 @@ var startCommand = (*exec.Cmd).Start
 // cancelled the runner returns ctx.Err().
 type CommandRunner func(ctx context.Context, dir, command string, output io.Writer) error
 
-// DefaultCommandRunner runs commands like the reference implementation's CommandRunner
-// , which uses CliWrap:
+// DefaultCommandRunner runs commands the way the package manager does with
+// CliWrap:
 // Cli.Wrap("cmd.exe").WithArguments("/s /c \"" + command + "\"") on Windows
 // (Cli.Wrap("sh").WithArguments(["-c", command]) elsewhere), stdin from the
 // null device, the working directory dir, the inherited environment with
-// nothing added, and stdout and stderr merged into one target (the reference implementation writes it
-// to its own stderr). cmd.exe does not parse its command line with the
-// MSVCRT rules CliWrap escapes with, so on Windows the command goes verbatim
-// (the reference implementation); /s makes cmd strip only the outer quotes added here. The
+// nothing added, and stdout and stderr merged into one target. cmd.exe
+// does not parse its command line with the MSVCRT rules CliWrap escapes
+// with, so on Windows the command goes verbatim; /s makes cmd strip only the
+// outer quotes added here. The
 // process command line is built exactly like .NET's Process does:
 // `"<resolved cmd.exe path>" /s /c "<command>"`.
 //
@@ -44,8 +44,7 @@ type CommandRunner func(ctx context.Context, dir, command string, output io.Writ
 // like CliWrap it returns once the script has exited and its output pipes
 // are closed, so it also waits for background processes the script left
 // holding them. The script runs as a process tree that is killed as a whole
-// when ctx is cancelled (the reference implementation has no cancellation of hook commands; the
-// launcher must be able to stop them); the runner then waits at most
+// when ctx is cancelled (the launcher must be able to stop hook commands); the runner then waits at most
 // commandWaitDelay for the pipes.
 func DefaultCommandRunner(ctx context.Context, dir, command string, output io.Writer) error {
 	shell, flag := "sh", "-c"
@@ -141,8 +140,8 @@ func DefaultCommandRunner(ctx context.Context, dir, command string, output io.Wr
 }
 
 // CommandFailedError is CommandFailedException: a hook command that could
-// not be started or exited with a non-zero code. Error() is the reference implementation's message;
-// Command, Dir and ExitCode are the details the reference implementation adds to the full report.
+// not be started or exited with a non-zero code. Error() is the message for
+// the user; Command, Dir and ExitCode are the details of the full report.
 type CommandFailedError struct {
 	Msg      string
 	Command  string

@@ -46,17 +46,25 @@ type Options struct {
 	// LeviLauncher's workspaces.
 	Side string
 	// Platform overrides the platform (a .NET runtime identifier) of the
-	// environment (the reference implementation's --platform); "" is the platform the state file
+	// environment (the --platform option); "" is the platform the state file
 	// records, else CurrentPlatform().
 	Platform string
 	// LegacyRoleVariants turns on LeviLauncher's temporary compatibility
 	// layer for tooth.json dependencies on "X#client" (client workspaces
-	// only; see compat_legacy_variants.go). Off by default: the engine is the reference implementation.
+	// only; see compat_legacy_variants.go). Off by default: the engine follows
+	// the protocol as is.
 	LegacyRoleVariants bool
 	// BedrockLayout is where the assets of the types "mcpack", "mcaddon" and
-	// "mcworld" go and which worlds activating packs changes; nil is the reference implementation's
-	// layout (install.ServerLayout). LeviLauncher sets its client layout.
+	// "mcworld" go and which worlds activating packs changes; nil is the
+	// server layout (install.ServerLayout). LeviLauncher sets its client layout.
 	BedrockLayout *install.BedrockLayout
+	// ReadCurseForge reads a URL of the CurseForge API with LeviLauncher's
+	// API key, for the packages of curseforge.com/<project> (curseforge.go);
+	// nil means they cannot be read.
+	ReadCurseForge CurseForgeReader
+	// GameVersion is the game version of the instance (e.g. "1.21.130.3"),
+	// which selects the files of CurseForge made for it; "" selects all.
+	GameVersion string
 }
 
 // InstalledPackage is a package of the state file.
@@ -73,9 +81,8 @@ type InstalledPackage struct {
 	Ref string
 }
 
-// Engine is McmodService (the reference implementation,
-// with the fixes of the reference implementation) for one workspace: install, update, uninstall and list
-// (protocol/workspace.md §3-§7, protocol/cli.md §5).
+// Engine is the package service for one workspace: install, update, uninstall
+// and list (protocol/workspace.md §3-§7, protocol/cli.md §5).
 type Engine struct {
 	// Dir is the absolute workspace root.
 	Dir string
@@ -233,7 +240,13 @@ func (s *mappedSequence) Next(ctx context.Context) (graph.Candidate, bool, error
 
 // newProvider returns the archive provider of one operation.
 func (e *Engine) newProvider() archiveProvider {
-	return newProvider(e.git, e.cache, e.opts.GithubProxy, e.client)
+	p := newProvider(e.git, e.cache, e.opts.GithubProxy, e.client)
+	p.readCurseForge, p.gameVersion = e.opts.ReadCurseForge, e.opts.GameVersion
+	p.platform = e.opts.Platform
+	if p.platform == "" {
+		p.platform = CurrentPlatform()
+	}
+	return p
 }
 
 // Install is McmodService.Install (protocol/cli.md §5.1).
@@ -595,7 +608,7 @@ func (e *Engine) Packages(ctx context.Context) ([]InstalledPackage, error) {
 	return out, nil
 }
 
-// CacheClean deletes the reference implementation's cache (protocol/cli.md §5.9), reporting one
+// CacheClean deletes the package cache (protocol/cli.md §5.9), reporting one
 // cache_clean bar: entries deleted out of the entries counted by a walk
 // done before deleting, ended with Done whether the clean succeeded or not.
 func (e *Engine) CacheClean(ctx context.Context) error {
@@ -633,6 +646,9 @@ func (e *Engine) openWorkspace(ctx context.Context) (*workspace, error) {
 	}
 	e.inst.WindowsNames = isWindowsPlatform(env.Platform)
 	p := e.newProvider()
+	if pp, ok := p.(*provider); ok {
+		pp.platform = env.Platform // the platform of the entries of CurseForge
+	}
 	if recorded == nil {
 		if recorded, err = e.readToothLock(ctx, root, env, p, true); err != nil {
 			return nil, err
@@ -1576,8 +1592,8 @@ func (e *Engine) execute(ctx context.Context, ws *workspace, op operation, cs ch
 			applied++
 			bar.update(applied, "")
 		}
-		// Activating packs, after every package of the operation (the reference implementation
-		// the workspace protocol, "Bedrock content").
+		// Activating packs, after every package of the operation
+		// (protocol/workspace.md, "Bedrock content").
 		var installPlans, uninstallPlans []*install.Plan
 		for _, p := range plans {
 			if installs[p.plan] {
@@ -1699,7 +1715,9 @@ func (e *Engine) pinnedCandidate(ctx context.Context, ws *workspace, p *pkgmodel
 		if err != nil {
 			return nil, err
 		}
-		spec := source.Kind == ref.KindSpec
+		// The packages of CurseForge are in no repository and have no commit.
+		cf := source.Kind == ref.KindSpec && isCurseForge(source.Target)
+		spec := source.Kind == ref.KindSpec && !cf
 		if spec && p.Commit == "" {
 			return nil, &pkgfile.LockFormatError{Message: fmt.Sprintf("The entry of '%s' has no \"commit\""+
 				" field, which every package from a remote repository (%s) must have.",
@@ -1713,7 +1731,9 @@ func (e *Engine) pinnedCandidate(ctx context.Context, ws *workspace, p *pkgmodel
 		src := archive.Defer(func() (archive.Source, error) {
 			var h *archiveHandle
 			var err error
-			if spec {
+			if cf {
+				h, err = provider.OpenVersion(ctx, source.Target, specVersion{Version: version, Tag: version.String()})
+			} else if spec {
 				h, err = provider.OpenCommit(ctx, source.Target, commit)
 			} else {
 				plain, perr := source.WithVariant("")

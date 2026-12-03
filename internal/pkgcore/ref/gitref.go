@@ -46,8 +46,7 @@ func (k GitRefKind) prefix() string {
 }
 
 // GitRef is the ref of a remote repository (protocol/package.md §2.1): a
-// version, "branch:" name, "tag:" name or "rev:" commit id. It ports GitRef
-// of the reference implementation (v0.38.0-beta.1).
+// version, "branch:" name, "tag:" name or "rev:" commit id.
 type GitRef struct {
 	Kind GitRefKind
 	// Name is the version, the branch or tag name, or the full lowercase

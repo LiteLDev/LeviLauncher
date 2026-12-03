@@ -8,8 +8,8 @@ import (
 	"strings"
 )
 
-// Error is a file system failure with a message saying what the reference implementation was doing
-// (WorkspaceErrors.Wrap); the failure is kept as its cause.
+// Error is a file system failure with a message saying what was being done;
+// the failure is kept as its cause.
 type Error struct {
 	Msg string
 	Err error
@@ -20,8 +20,8 @@ func (e *Error) Unwrap() error { return e.Err }
 
 func wrap(err error, msg string) error { return &Error{Msg: msg, Err: err} }
 
-// ErrBug is the cause of the errors returned when the reference implementation misuses a transaction
-// .
+// ErrBug is the cause of the errors returned when a transaction is misused
+// (a bug in the caller).
 var ErrBug = errors.New("txn: invalid use of a transaction")
 
 func bug(msg string) error { return &Error{Msg: msg, Err: ErrBug} }

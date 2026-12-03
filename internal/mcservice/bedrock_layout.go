@@ -20,6 +20,7 @@ import (
 
 func init() {
 	pkgmgr.BedrockLayoutFor = pkgBedrockLayout
+	pkgmgr.GameVersionFor = func(workDir string) string { return GetVersionMeta(filepath.Base(workDir)).GameVersion }
 }
 
 // excludedPackagePlayerDirs are folders under Users that are not players.
@@ -52,11 +53,11 @@ var signedInPackageGamertag = func() string {
 }
 
 // pkgBedrockLayout is where the Bedrock content of packages of an
-// instance goes (the reference implementation assets of the types "mcpack", "mcaddon" and "mcworld"):
+// instance goes (assets of the types "mcpack", "mcaddon" and "mcworld"):
 // the shared packs of the instance, the worlds of a player as importing a
 // .mcworld does, and every world of every player as the worlds whose pack
 // lists activating packs changes. Only an isolated GDK instance keeps them
-// inside its folder, the reference implementation workspace.
+// inside its folder, the package workspace.
 func pkgBedrockLayout(workDir string) *install.BedrockLayout {
 	name := filepath.Base(workDir)
 	return bedrockLayoutFor(workDir, GetContentRoots(name), GetVersionMeta(name).GameVersion)

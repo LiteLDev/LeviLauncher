@@ -11,11 +11,11 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/stjson"
 )
 
-// This file reproduces how System.Text.Json deserializes the reference implementation's records:
+// This file reproduces how System.Text.Json deserializes package manifests:
 // property names are case-sensitive, unknown properties are ignored, the
 // last duplicate property wins, C# "required" properties must be present,
 // and init-time validation (regexes, dest safety, path checks) applies.
-// Where the reference implementation would keep a JSON null in a list/string property, defaults are
+// Where System.Text.Json would keep a JSON null in a list/string property, defaults are
 // used instead (null lists -> empty, null optional strings -> "").
 
 var utf8BOM = []byte{0xEF, 0xBB, 0xBF}
@@ -24,8 +24,8 @@ var utf8BOM = []byte{0xEF, 0xBB, 0xBF}
 // skips when deserializing from a stream.
 func TrimBOM(data []byte) []byte { return bytes.TrimPrefix(data, utf8BOM) }
 
-// Parse decodes a format 3 manifest, fills defaults (empty strings/lists,
-// as the reference implementation's records do), normalizes Version, dependency ids/ranges and asset
+// Parse decodes a format 3 manifest, fills defaults (empty strings/lists),
+// normalizes Version, dependency ids/ranges and asset
 // URLs, and validates it (Validate).
 func Parse(data []byte) (*Manifest, error) {
 	m, err := decodeManifest(TrimBOM(data))
@@ -116,7 +116,7 @@ func (o JSONObject) Bool(key, what string) (bool, error) {
 
 // StringList reads an array of strings. Absent or null yields an empty
 // (non-nil) list; null elements are errors. dropEmpty skips "" entries
-// (the reference implementation's GlobListJsonConverter/UrlListJsonConverter do).
+// (as glob and URL lists do).
 func (o JSONObject) StringList(key, what string, required, dropEmpty bool) ([]string, error) {
 	raw, ok := o[key]
 	if !ok && required {
@@ -431,7 +431,7 @@ func placementTypeNames() []string {
 // for non-flags enums: member names match case-sensitively after trimming
 // surrounding spaces, and integer numbers or numeric strings select a
 // member by its declaration index. Values without a named member (which
-// the reference implementation would keep as bare numbers) are rejected.
+// System.Text.Json would keep as bare numbers) are rejected.
 func decodeEnum(raw json.RawMessage, names []string) (string, error) {
 	var n int64
 	if err := json.Unmarshal(raw, &n); err == nil && !isNull(raw) {
@@ -480,8 +480,8 @@ func (d Dependencies) MarshalJSON() ([]byte, error) {
 	return b.Bytes(), nil
 }
 
-// UnmarshalJSON decodes a JSON object of "<package id>": "<range>" like
-// the reference implementation's PackageIdToSemVersionRangeDictionary: entries keep document order,
+// UnmarshalJSON decodes a JSON object of "<package id>": "<range>":
+// entries keep document order,
 // ids are parsed and stored in PackageId.ToString form, ranges are
 // normalized with NormalizeRange, and duplicate ids are an error.
 func (d *Dependencies) UnmarshalJSON(data []byte) error {

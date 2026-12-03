@@ -13,8 +13,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 )
 
-// Ports of tests/the reference implementation
-// (v0.38.0-beta.1), for what this package does: reading tooth_lock.json and
+// Tests of tooth_lock.json migration, for what this package does: reading tooth_lock.json and
 // deriving the state file (the install/uninstall pipeline is the
 // engine's).
 

@@ -158,7 +158,7 @@ func main() {
 `
 
 func TestDefaultCommandRunnerBreakawayChild(t *testing.T) {
-	// Without a job (as under the reference implementation) a script's tools may start processes
+	// Without a job a script's tools may start processes
 	// with CREATE_BREAKAWAY_FROM_JOB; the runner's job must allow it.
 	if testing.Short() {
 		t.Skip("builds a helper")

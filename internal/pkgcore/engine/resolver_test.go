@@ -13,8 +13,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/semver"
 )
 
-// Ports of the reference implementation (the reference implementation): Resolve(source, range,
-// environment) (protocol/package.md §4), with package files and with
+// Tests of Resolve(source, range, environment) (protocol/package.md §4), with package files and with
 // tooth.json files (protocol/compatibility.md §2), over in-memory archives.
 
 const (
@@ -517,7 +516,7 @@ func TestResolveFormat3DerivesEntryForEnvironment(t *testing.T) {
 	if len(res.candidates) != 1 || markerOf(t, res.candidates[0]) != "default" {
 		t.Fatalf("%+v", res)
 	}
-	// On the client side too, the label "" is the variant "" (the reference implementation).
+	// On the client side too, the label "" is the variant "".
 	res = resolveAll(t, f.resolver(clientEnv), rURL, nil)
 	if len(res.candidates) != 1 || markerOf(t, res.candidates[0]) != "default" {
 		t.Fatalf("%+v", res)
@@ -530,7 +529,7 @@ func TestResolveFormat3DerivesEntryForEnvironment(t *testing.T) {
 
 func TestResolveClientVariantIsItsOwnVariant(t *testing.T) {
 	// A source with "#client" names the variant "client", of a package file
-	// and of a tooth.json alike (the reference implementation).
+	// and of a tooth.json alike.
 	f := newFixture()
 	f.a.addURL(rURL, strp(rPkgJSON(rSpec, "1.0.0", `"": [ `+rEntry("client", "win-x64", marker("default"))+
 		` ], "client": [ `+rEntry("client", "win-x64", marker("client"))+` ]`)))

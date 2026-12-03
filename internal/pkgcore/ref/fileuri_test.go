@@ -7,8 +7,7 @@ import (
 	"testing"
 )
 
-// Ports of the tests the reference implementation and the reference implementation gained with
-// the file: URIs of RFC 8089 (the reference implementation, 93826f0, ddb96ca).
+// Tests of refs and package arguments given as file: URIs (RFC 8089).
 
 func TestFromFileSpecialCharactersPercentEncodesThemAndRoundTrips(t *testing.T) {
 	// A '%' in a path is no escape (protocol/workspace.md §7.1, RFC 8089).

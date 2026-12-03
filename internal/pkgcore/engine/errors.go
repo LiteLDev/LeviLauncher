@@ -19,7 +19,7 @@ import (
 
 // ErrAlreadyExplicitlyInstalled matches (errors.Is) the failure of an install
 // that requests a package already explicitly installed ("... is already
-// explicitly installed ... run 'the reference implementation update ...' instead").
+// explicitly installed ... run '... update ...' instead").
 var ErrAlreadyExplicitlyInstalled = errors.New("engine: package already explicitly installed")
 
 // ErrNoPackageFound matches (errors.Is) the failure of an operation because
@@ -28,8 +28,8 @@ var ErrAlreadyExplicitlyInstalled = errors.New("engine: package already explicit
 // workspace ...").
 var ErrNoPackageFound = errors.New("engine: no package found for a package argument")
 
-// Error is the InvalidOperationException (or ArgumentException) McmodService
-// throws: an operation that cannot be carried out. Error() is the reference implementation's message;
+// Error is an operation that cannot be carried out. Error() is the message
+// for the user;
 // the cause, if any, is reachable through errors.Unwrap.
 type Error struct {
 	Msg string
@@ -49,8 +49,7 @@ func (e *Error) Is(target error) bool {
 	return e.kind != nil && target == e.kind || e.compatKind != nil && target == e.compatKind
 }
 
-// FormatError tells why an operation failed in plain words, as the reference implementation's
-// ErrorReporter prints it: the message of each
+// FormatError tells why an operation failed in plain words: the message of each
 // failure followed by the messages of its causes that add something
 // ("caused by: ..."), with credentials in URLs masked, then a line
 // "hint: ..." for every hint that applies.

@@ -23,7 +23,7 @@ import (
 //
 // A file archive is opened again for every use, so no handle is held in
 // between; its central directory is read again when the file has changed
-// (size or modification time), as the reference implementation reads it on every use.
+// (size or modification time), so it always reflects the file on disk.
 type ZipSource struct {
 	open           zipOpener
 	description    string
@@ -91,8 +91,8 @@ func OpenLocalZip(path string) (*ZipSource, error) {
 }
 
 // NewZipFileSource opens the ZIP file at path without validating it: a file
-// in the the package cache (validated when it was stored), whose errors advise 'the reference implementation
-// cache clean'. description names it in errors, e.g. "the download of <URL>
+// in the package cache (validated when it was stored), whose errors advise
+// cleaning the cache. description names it in errors, e.g. "the download of <URL>
 // (<path>)".
 func NewZipFileSource(path, description string) (*ZipSource, error) {
 	return newZipSource(fileOpener(path), description, true, "")
@@ -113,7 +113,7 @@ func NewCachedZipSource(content []byte, description string) (*ZipSource, error) 
 }
 
 // Prefetch is ZipSource.Prefetch: extracts the given files now, so that a
-// damaged file or one compressed with a method the reference implementation does not support fails
+// damaged file or one compressed with an unsupported method fails
 // here rather than when it is read.
 func (s *ZipSource) Prefetch(_ context.Context, keys []string) error {
 	for _, key := range keys {
@@ -310,7 +310,7 @@ func (s *ZipSource) open1(key string) (io.ReadCloser, error) {
 		c.Close()
 		return nil, s.readError(key, zip.ErrFormat)
 	}
-	// What ZipArchiveEntry.Open of .NET 10 serves, which the reference implementation relies on: the
+	// What ZipArchiveEntry.Open of .NET 10 serves, which packages rely on: the
 	// encryption flags are ignored (the data is served as if it were not
 	// encrypted), the CRC-32 is not checked, a stored entry is its
 	// compressed size of data, and a compressed one is what the

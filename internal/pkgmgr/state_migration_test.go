@@ -157,12 +157,12 @@ func TestMigrateWorkspaceStateConvertsOldKeys(t *testing.T) {
 			t.Errorf("migrated state file has no %s:\n%s", key, content)
 		}
 	}
-	// The member order of the reference implementation's state file is kept.
+	// The member order of the state file is kept.
 	if strings.Index(content, `"side"`) > strings.Index(content, `"platform"`) {
 		t.Errorf("side comes after platform:\n%s", content)
 	}
 	// No temporary file is left behind (the workspace lock file stays, as
-	// the reference implementation keeps it).
+	// the protocol keeps it).
 	files, err := os.ReadDir(filepath.Dir(path))
 	if err != nil {
 		t.Fatal(err)
@@ -182,7 +182,7 @@ func TestMigrateWorkspaceStateConvertsOldKeys(t *testing.T) {
 
 func TestMigrateWorkspaceStateConvertsPackageFilesOnly(t *testing.T) {
 	root := t.TempDir()
-	// The root already uses the keys of the reference implementation, the recorded package file
+	// The root already uses the current keys, the recorded package file
 	// does not.
 	content := `{
   "format": 4,

@@ -9,11 +9,10 @@ import (
 	"unicode/utf16"
 )
 
-// TOMLError is the error ParseTOML returns: a TomlFormatException of the reference implementation's
-// TomlJson. Message says what is wrong with
-// the file, and where when that is known; it does not name the file, which
-// the reference implementation's callers do (e.g. "The lip.toml is not a valid TOML file of the kind
-// the reference implementation reads.").
+// TOMLError is the error ParseTOML returns for a malformed TOML file. Message
+// says what is wrong with the file, and where when that is known; it does not
+// name the file, which callers do (e.g. "The lip.toml is not a valid TOML
+// file of the kind the package manager reads.").
 type TOMLError struct {
 	Message string
 	Err     error
@@ -26,8 +25,8 @@ func (e *TOMLError) Unwrap() error { return e.Err }
 // rejects anything nested deeper than maxJSONDepth.
 const tomlMaxNesting = 1000
 
-// ParseTOML reads a TOML file as the JSON value it represents, as the reference implementation's
-// TomlJson.Parse(byte[]) does (protocol/README.md "TOML file"): a TOML
+// ParseTOML reads a TOML file as the JSON value it represents
+// (protocol/README.md "TOML file"): a TOML
 // document read by Tomlyn 2 (TOML 1.1: \e and \xHH escapes, inline tables
 // over several lines with a trailing comma, times without seconds), where a
 // table is an object, an array an array, a string a string, an integer or a

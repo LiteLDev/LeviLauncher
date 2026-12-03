@@ -12,8 +12,7 @@ import (
 	"sync"
 )
 
-// TreeSource is a source backed by the tree of a remote git commit, porting
-// the reference implementation the reference implementation. The tree is
+// TreeSource is a source backed by the tree of a remote git commit. The tree is
 // listed once per instance (again after a failure) without downloading any
 // blob, and only the blobs of the keys read are downloaded, never through a
 // cache on disk: Open fetches its blob on every call unless Prefetch has
@@ -39,8 +38,7 @@ type TreeSource struct {
 	prefetched map[string][]byte
 }
 
-// treeClient is the part of RemoteClient a TreeSource uses (the reference implementation's
-// IGitRemoteClient).
+// treeClient is the part of RemoteClient a TreeSource uses.
 type treeClient interface {
 	ListTree(ctx context.Context, repoURL, commitish string) ([]TreeEntry, error)
 	FetchBlobs(ctx context.Context, repoURL string, blobObjectIDs []string, onBlob func(objectID string, data []byte) error) error
@@ -219,8 +217,8 @@ func (s *TreeSource) objectID(ctx context.Context, key string) (string, error) {
 	return oid, nil
 }
 
-// NotInCommitError is a key that is not a regular file of the commit (the reference implementation's
-// ArgumentException); it matches fs.ErrNotExist.
+// NotInCommitError is a key that is not a regular file of the commit; it
+// matches fs.ErrNotExist.
 type NotInCommitError struct {
 	Key     string
 	Message string
@@ -309,12 +307,12 @@ func (s *TreeSource) verifyBlob(objectID string, content []byte, e *treeEntries)
 }
 
 // CorruptBlobError is a downloaded blob whose content does not match its
-// object id (the reference implementation's InvalidDataException).
+// object id.
 type CorruptBlobError struct{ Message string }
 
 func (e *CorruptBlobError) Error() string { return e.Message }
 
-// Version tags and refs (the reference implementation ArchiveProvider).
+// Version tags and refs.
 
 const headsRefPrefix = "refs/heads/"
 
@@ -365,10 +363,9 @@ func (e *RefNotFoundError) Error() string {
 	return fmt.Sprintf("The git repository %s has no %s.", e.RepoURL, e.RefName)
 }
 
-// ResolveRef resolves a ref to a commit id, like the reference implementation's
-// ArchiveProvider.ResolveGitRef: a rev must be a full commit id and is
+// ResolveRef resolves a ref to a commit id: a rev must be a full commit id and is
 // returned lower-cased without asking the server (whether the commit
-// exists is found out when its tree is listed, as the reference implementation does); a version,
+// exists is found out when its tree is listed); a version,
 // branch or tag is looked up with ls-refs by its exact full name, and an
 // annotated tag is peeled. A ref the repository does not have is a
 // RefNotFoundError.
@@ -404,7 +401,7 @@ func (c *RemoteClient) ResolveRef(ctx context.Context, repoURL string, kind RefK
 }
 
 // OpenCommit returns a TreeSource for a full commit id, with its tree listed
-// up front (the reference implementation's ArchiveProvider.OpenCommit).
+// up front.
 func (c *RemoteClient) OpenCommit(ctx context.Context, repoURL, commit string) (*TreeSource, error) {
 	normalized, err := normalizeObjectID(commit)
 	if err != nil {

@@ -46,13 +46,17 @@ func TestLocalPackageArgument(t *testing.T) {
 	pkgDir := filepath.Join(dir, "src")
 	os.MkdirAll(pkgDir, 0o755)
 	os.WriteFile(filepath.Join(pkgDir, "lip.toml"), []byte("format = 4"), 0o644)
+	legacyDir := filepath.Join(dir, "legacy")
+	os.MkdirAll(legacyDir, 0o755)
+	os.WriteFile(filepath.Join(legacyDir, "tooth.json"), []byte("{}"), 0o644)
 	plainDir := filepath.Join(dir, "plain")
 	os.MkdirAll(plainDir, 0o755)
 
 	for _, tc := range []struct{ in, want, code string }{
 		{pkgZip, pkgZip, ""},
 		{legacyZip, legacyZip, ""},
-		{filepath.Join(pkgDir, "lip.toml"), pkgDir, ""},
+		{filepath.Join(pkgDir, "lip.toml"), filepath.Join(pkgDir, "lip.toml"), ""},
+		{filepath.Join(legacyDir, "tooth.json"), legacyDir, ""},
 		{pkgDir, pkgDir, ""},
 		{modZip, "", "ERR_PKG_LOCAL_NOT_A_PACKAGE"},
 		{nestedZip, "", "ERR_PKG_LOCAL_NOT_A_PACKAGE"},
@@ -92,7 +96,7 @@ func TestInstallLocalPackageInstallsThenUpdatesAnExplicitOne(t *testing.T) {
 	if got := InstallLocalPackage(context.Background(), "Demo", filepath.Join(src, "lip.toml")); got != "" {
 		t.Fatalf("code %q", got)
 	}
-	if !reflect.DeepEqual(installed, []string{src}) || updated != nil {
+	if !reflect.DeepEqual(installed, []string{filepath.Join(src, "lip.toml")}) || updated != nil {
 		t.Fatalf("installed %v, updated %v", installed, updated)
 	}
 

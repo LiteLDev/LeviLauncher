@@ -1,8 +1,6 @@
-// Package ref ports the reference implementation's sources (protocol/package.md §2): Ref and GitRef of
-// the reference implementation, package arguments (the reference implementation,
-// protocol/cli.md §3), Go module path checking
-// and package name comparison, all as of the reference implementation
-// v0.38.0-beta.1.
+// Package ref holds package sources (protocol/package.md §2): Ref and
+// GitRef, package arguments (protocol/cli.md §3), Go module path checking
+// and package name comparison.
 package ref
 
 import (

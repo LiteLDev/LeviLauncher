@@ -207,7 +207,7 @@ func TestInstallLeviLaminaMovesClientIdentityToPackageTomlRelease(t *testing.T) 
 
 // Rule 5 the other way: an installed LeviLamina (a release read from a
 // lip.toml) changed to a tooth.json release is asked for as it is, then, as
-// the reference implementation reports, as its client variant;
+// the package manager reports, as its client variant;
 // a tooth.json release without it (a server build only) is not installed.
 func TestInstallLeviLaminaMovesToToothJSONClientVariant(t *testing.T) {
 	restoreLeviLaminaTestDeps(t)

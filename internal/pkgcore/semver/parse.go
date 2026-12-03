@@ -110,8 +110,8 @@ func charAt(s string, i int) string {
 }
 
 // FormatError is a version or range parse failure. Its message is the one
-// of the FormatException Semver 3.0.0 throws for the same input (the reference implementation shows
-// it as the cause of its own message).
+// of the FormatException Semver 3.0.0 throws for the same input (a
+// RangeError shows it as the cause of its own message).
 type FormatError struct{ Message string }
 
 func (e *FormatError) Error() string { return e.Message }

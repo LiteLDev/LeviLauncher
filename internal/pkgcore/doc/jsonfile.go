@@ -8,8 +8,8 @@ import (
 	"unicode/utf16"
 )
 
-// JSONFileError is the error ParseJSONFile returns: the JsonException of
-// the reference implementation's JsonFile.Parse.
+// JSONFileError is the error ParseJSONFile returns for a file that is not
+// valid JSON.
 type JSONFileError struct {
 	Message string
 	Err     error
@@ -18,7 +18,7 @@ type JSONFileError struct {
 func (e *JSONFileError) Error() string { return e.Message }
 func (e *JSONFileError) Unwrap() error { return e.Err }
 
-// ParseJSONFile reads a JSON file as the reference implementation's JsonFile.Parse does
+// ParseJSONFile reads a JSON file as the protocol describes
 // (protocol/README.md "JSON file"): the bytes are decoded as .NET's
 // StreamReader does with a strict UTF-8 encoding and byte order mark
 // detection (decodeText), then read as strict JSON (JsonDocument.Parse with
@@ -45,7 +45,7 @@ func ParseJSONFile(data []byte) (any, error) {
 	return v, nil
 }
 
-// MarshalJSONFile writes a JSON value as the reference implementation writes JSON files
+// MarshalJSONFile writes a JSON value as a JSON file
 // (JsonFile.SerializeToUtf8Bytes): indented by two spaces, lines ended by
 // "\n", members in order, empty containers as {} and [], strings escaped by
 // JavaScriptEncoder.UnsafeRelaxedJsonEscaping, numbers as their JSON text,

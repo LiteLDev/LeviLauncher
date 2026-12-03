@@ -80,8 +80,8 @@ func (m *mountSource) resolve(key string) (Source, string, error) {
 // Defer returns a source that is opened on first use:
 // installed packages are rebuilt from the lock without touching their
 // archives; the archive is only opened when something reads it. open runs
-// at most once, even when used concurrently, and its failure is kept, as
-// with the reference implementation's Lazy<Task>.
+// at most once, even when used concurrently, and its failure is kept
+// for later calls.
 func Defer(open func() (Source, error)) Source {
 	return &DeferredSource{open: open}
 }
@@ -95,7 +95,7 @@ type DeferredSource struct {
 }
 
 // Load opens the underlying source, once, and returns it or the failure to
-// open it. Keys returns no keys when it fails, where the reference implementation's Keys throws: list
+// open it. Keys returns no keys when it fails: list
 // keys with ListKeys to get the failure.
 func (d *DeferredSource) Load() (Source, error) {
 	d.once.Do(func() {

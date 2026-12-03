@@ -6,13 +6,11 @@ import (
 	"os"
 )
 
-// The error types of the reference implementation's download plumbing. Like the .NET exceptions
-// they port, Error returns the error's own message only; its causes are
-// reached with errors.Unwrap / errors.As (the reference implementation's ErrorReporter prints each
-// cause that adds something as "caused by: <message>").
+// The error types of downloads. Error returns the error's own message only;
+// its causes are reached with errors.Unwrap / errors.As (an error report
+// prints each cause that adds something as "caused by: <message>").
 
-// UnavailableError is the reference implementation's ArchiveUnavailableException
-// : an archive or asset cannot be obtained.
+// UnavailableError reports an archive or asset that cannot be obtained.
 type UnavailableError struct {
 	Message string
 	Err     error
@@ -25,9 +23,9 @@ func unavailable(message string, cause error) error {
 	return &UnavailableError{Message: message, Err: cause}
 }
 
-// FileError is a file system failure with a message saying what the reference implementation was
-// doing (FileSystemExtensions.WrapFileError): an IOException, or an
-// UnauthorizedAccessException when errors.Is(e, fs.ErrPermission).
+// FileError is a file system failure with a message saying what was being
+// done: an I/O failure, or a permission failure when
+// errors.Is(e, fs.ErrPermission).
 type FileError struct {
 	Message string
 	Err     error

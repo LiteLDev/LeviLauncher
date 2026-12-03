@@ -10,7 +10,7 @@ import (
 	"unicode/utf8"
 )
 
-// the reference implementation: a file is a valid ZIP archive in the sense of
+// ZIP validation: a file is a valid ZIP archive in the sense of
 // protocol/package.md §1 when it parses as ZIP (decided by content only) and
 // every entry path is '/'-separated, not absolute, without '..' segments or
 // '\', and only regular file and directory entries are present.
@@ -78,8 +78,8 @@ func validateEntries(zr *zip.Reader, subject string) error {
 }
 
 // newZipReader parses the central directory. ErrInsecurePath (reported only
-// with GODEBUG=zipinsecurepath=0) is not an error here: the reference implementation checks the paths
-// itself.
+// with GODEBUG=zipinsecurepath=0) is not an error here: the validator checks
+// the paths itself.
 func newZipReader(r io.ReaderAt, size int64) (*zip.Reader, error) {
 	zr, err := zip.NewReader(r, size)
 	if err != nil && !errors.Is(err, zip.ErrInsecurePath) {

@@ -36,7 +36,7 @@ var _ packageEngine = (*engine.Engine)(nil)
 
 // BedrockLayoutFor is where the Bedrock content of packages of an
 // instance (an absolute workspace directory) goes: the instance's packs
-// and worlds. nil leaves the reference implementation's server layout; mcservice sets it.
+// and worlds. nil leaves the engine's server layout; mcservice sets it.
 var BedrockLayoutFor func(workDir string) *install.BedrockLayout
 
 // newEngine builds the engine for an absolute workspace directory (empty
@@ -48,13 +48,19 @@ var newEngine = func(workDir string, r report.Reporter) packageEngine {
 	if BedrockLayoutFor != nil && workDir != "" {
 		options.BedrockLayout = BedrockLayoutFor(workDir)
 	}
+	if GameVersionFor != nil && workDir != "" {
+		options.GameVersion = GameVersionFor(workDir)
+	}
+	if read := readCurseForge(); read != nil {
+		options.ReadCurseForge = read
+	}
 	configureHostEngine(&options)
 	return engine.New(workDir, options, r)
 }
 
 // engineHTTPClient carries the engine's git requests and downloads. Its
-// transport follows the Windows system proxy and, like the reference implementation's
-// HttpClient.DefaultProxy, waits for PAC/WPAD resolution instead of
+// transport follows the Windows system proxy and
+// waits for PAC/WPAD resolution instead of
 // falling back to a direct connection. It has no overall timeout (downloads
 // use an idle timeout, git requests their own contexts) and, like Flurl,
 // refuses https -> http redirects.
@@ -64,9 +70,9 @@ var engineHTTPClient = &http.Client{
 }
 
 // dirLocks serializes writing operations per workspace so the workspace
-// (.lip/state.json) has one writer at a time. List does not take it: the reference implementation
-// runs one process per call, so a List during an install reads the last
-// saved state file, which the reference implementation replaces atomically.
+// (.lip/state.json) has one writer at a time. List does not take it:
+// a List during an install reads the last saved state file, which the
+// engine replaces atomically.
 var dirLocks sync.Map // lock key -> chan struct{} (capacity 1)
 
 // cacheLock lets package operations share the download cache while
@@ -259,8 +265,8 @@ func runPackageTask(ctx context.Context, method string, workDir string, packages
 			}
 			defer unlock()
 		}
-		// An installation written by a launcher whose built-in the reference implementation used the
-		// key names of the reference implementation before v0.40 is converted before the reference implementation reads it.
+		// An installation written by an earlier launcher version, which used
+		// older state file key names, is converted before the engine reads it.
 		migrated, err := migrateWorkspaceState(dir)
 		if err != nil {
 			return err
@@ -293,7 +299,7 @@ func finishTask(meta packageTaskMeta, r *taskReporter, err error) {
 	}
 }
 
-// CacheClean clears the reference implementation's download cache once running package operations
+// CacheClean clears the package download cache once running package operations
 // have finished. It is a tracked task with Method "CacheClean", an empty
 // Target (the cache is shared by all instances) and no packages; it starts
 // before waiting for those operations, so the wait shows as a running task.
@@ -366,7 +372,7 @@ type PackageInstallState struct {
 type PackageSpec struct {
 	ID      string
 	Variant string
-	// Version is the part after "@" (a version, or another ref of the reference implementation
+	// Version is the part after "@" (a version, or another ref
 	// such as "branch:main"); "" when there is none.
 	Version string
 }
@@ -377,7 +383,7 @@ func (s PackageSpec) Identity() string {
 	return ref.Identity(s.ID, s.Variant)
 }
 
-// ParsePackageSpec parses "<id>[#<variant>][@<version>]" as the reference implementation parses
+// ParsePackageSpec parses "<id>[#<variant>][@<version>]" as the engine parses
 // a remote repository source: everything after the first "@" is the ref,
 // and a "#" before it starts the variant.
 func ParsePackageSpec(raw string) (PackageSpec, bool) {
@@ -393,7 +399,7 @@ func ParsePackageSpec(raw string) (PackageSpec, bool) {
 		return out, true
 	}
 	// List entries come from the engine; split them leniently so a version
-	// or variant the reference implementation would not accept as an argument still yields a state.
+	// or variant the engine would not accept as an argument still yields a state.
 	head, version := spec, ""
 	if at := strings.IndexByte(spec, '@'); at >= 0 {
 		head, version = spec[:at], strings.TrimSpace(spec[at+1:])
@@ -410,7 +416,7 @@ func ParsePackageSpec(raw string) (PackageSpec, bool) {
 }
 
 // PackageKey is the key of a package id in ListPackageStates: the id folded
-// ASCII case-insensitively, as the reference implementation compares package ids.
+// ASCII case-insensitively, as the engine compares package ids.
 func PackageKey(id string) string {
 	return ref.Fold(strings.TrimSpace(id))
 }
@@ -486,14 +492,14 @@ func IsPackageExplicitlyInstalled(ctx context.Context, workDir string, packageRe
 	return state.ExplicitInstalled, nil
 }
 
-// isAlreadyExplicitlyInstalled reports whether err is the reference implementation's refusal to
+// isAlreadyExplicitlyInstalled reports whether err is the engine's refusal to
 // install a package that is already explicitly installed.
 func isAlreadyExplicitlyInstalled(err error) bool {
 	return errors.Is(err, engine.ErrAlreadyExplicitlyInstalled)
 }
 
-// IsAlreadyExplicitlyInstalled reports whether err is the reference implementation's refusal to
-// install a package that is already explicitly installed (the reference implementation asks to run
+// IsAlreadyExplicitlyInstalled reports whether err is the engine's refusal to
+// install a package that is already explicitly installed (the engine asks to run
 // update instead).
 func IsAlreadyExplicitlyInstalled(err error) bool {
 	return isAlreadyExplicitlyInstalled(err)
@@ -561,14 +567,14 @@ func PlanPackages(ctx context.Context, workDir string, update bool, packages []s
 	return out, err
 }
 
-// IsNoPackageFound reports whether err is the reference implementation's failure to find a package
+// IsNoPackageFound reports whether err is the engine's failure to find a package
 // that can be installed in the workspace for a package argument (for
 // example a variant the package does not have).
 func IsNoPackageFound(err error) bool {
 	return errors.Is(err, engine.ErrNoPackageFound)
 }
 
-// formatEngineError is the full message of an engine error, as the reference implementation prints
+// formatEngineError is the full message of an engine error, as the engine reports
 // it.
 func formatEngineError(err error) string {
 	if err == nil {
@@ -578,7 +584,7 @@ func formatEngineError(err error) string {
 }
 
 // ErrorMessage is the full message of an error of a package operation, as
-// the reference implementation prints it.
+// the engine reports it.
 func ErrorMessage(err error) string {
 	return formatEngineError(err)
 }

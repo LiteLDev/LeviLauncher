@@ -16,10 +16,8 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/txn"
 )
 
-// Ports of the installer parts of the reference implementation,
-// the reference implementation, the reference implementation and
-// the reference implementation, with operations driven as McmodService.Execute
-// drives them: plan everything against one view, then apply every plan
+// Installer tests of the workspace layout, atomicity, the real file system
+// and hook commands, with operations driven as the engine drives them: plan everything against one view, then apply every plan
 // through one transaction.
 
 // operation plans the uninstalls, then the installs, against one view with

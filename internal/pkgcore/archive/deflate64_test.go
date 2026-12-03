@@ -128,7 +128,7 @@ func TestDeflate64Corrupt(t *testing.T) {
 	w.code(1, 5)    // distance 2, beyond the 1 byte decoded
 	w.fixedLit(256)
 	// .NET's Deflate64 decoder copies from its zero-filled window (checked
-	// with the reference implementation's ZipSource); zlib rejects the distance.
+	// against the reference package manager); zlib rejects the distance.
 	if got, err := io.ReadAll(newDeflate64Reader(bytes.NewReader(w.bytes()))); err != nil || string(got) != "a\x00a\x00" {
 		t.Errorf("Deflate64 distance too far: %q, %v", got, err)
 	}

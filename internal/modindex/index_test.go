@@ -158,8 +158,8 @@ func TestSharedDetails(t *testing.T) {
 	}
 }
 
-// A detail of the catalogue before the reference implementation ("tooth", "label") has no id
-// and is not a package.
+// A detail in the older catalogue shape ("tooth", "label") has no id and is
+// not a package.
 func TestOldDetailShape(t *testing.T) {
 	var d Detail
 	err := json.Unmarshal([]byte(`{"tooth":"github.com/a/b","versions":[{"version":"1.0.0","variants":{}}]}`), &d)

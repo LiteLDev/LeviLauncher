@@ -7,8 +7,8 @@ import (
 	"unicode/utf8"
 )
 
-// The file: URIs of local paths [RFC8089], as the reference implementation's Ref.PathToFileUri and
-// Ref.FileUriToPath write and read them (the reference implementation, 93826f0, ddb96ca): every
+// The file: URIs of local paths [RFC8089], as package sources write and
+// read them: every
 // octet a path segment does not allow as it is is percent-encoded, so that a
 // '%', '#' or '?' in a path is part of a name.
 

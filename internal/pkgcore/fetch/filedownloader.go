@@ -24,14 +24,12 @@ var downloadIdleTimeout = 100 * time.Second
 // errIdle cancels a download that stalled.
 var errIdle = errors.New("download stalled")
 
-// downloadBufferSize is FileDownloader's read buffer (81920 bytes).
+// downloadBufferSize is the read buffer of a download (81920 bytes).
 const downloadBufferSize = 81920
 
-// DownloadFile is the reference implementation's FileDownloader.DownloadFile
-// : it writes the body of a
-// successful (2xx) response to one GET of rawURL, following redirects
-// (httpclient.CheckRedirect unless client has its own policy), to dest,
-// creating or truncating it. There are no retries.
+// DownloadFile writes the body of a successful (2xx) response to one GET of
+// rawURL, following redirects (httpclient.CheckRedirect unless client has its
+// own policy), to dest, creating or truncating it. There are no retries.
 //
 // Once the server answered 2xx, the download is reported to r as one
 // measured StageDownload bar "Downloading <rawURL>": bytes received out of

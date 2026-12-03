@@ -19,7 +19,7 @@ const (
 	FormatVersionKey = "format_version"
 )
 
-// FormatError is the reference implementation's PackageFormatException for a tooth.json: it cannot be
+// FormatError reports a tooth.json that cannot be
 // read as format 3, or not for the environment.
 type FormatError struct {
 	Msg string
@@ -39,8 +39,8 @@ func formatErrorf(err error, format string, args ...any) *FormatError {
 	return &FormatError{Msg: fmt.Sprintf(format, args...), Err: err}
 }
 
-// unexpectedError is a tooth.json the reference implementation reads but then fails on with an
-// exception other than PackageFormatException.
+// unexpectedError is a tooth.json that reads as format 3 but then fails to
+// derive a package file for a reason other than its format.
 type unexpectedError struct{ what string }
 
 func (e *unexpectedError) Error() string { return e.what }
@@ -61,7 +61,7 @@ func FormatVersion(root any) (int, bool) {
 	return int(n), ok
 }
 
-// Tooth is a tooth.json read as format 3 (the reference implementation's PackageManifest).
+// Tooth is a tooth.json read as format 3.
 type Tooth struct {
 	// ID is the "tooth" of the tooth.json, the package id.
 	ID string
@@ -76,11 +76,9 @@ type Tooth struct {
 	// raw are the "variants" of the format 3 document, one per variant of m,
 	// to see the JSON nulls the manifest model reads as empty.
 	raw []*doc.Object
-	// nullVariants: "variants" is null, which the reference implementation's model keeps as a null
-	// list that Derive dereferences.
+	// nullVariants: "variants" is null, which Derive fails on.
 	nullVariants bool
-	// nullVersion: "version" is null, which the reference implementation's model keeps; Derive then
-	// needs a tag version.
+	// nullVersion: "version" is null; Derive then needs a tag version.
 	nullVersion bool
 }
 
@@ -98,8 +96,9 @@ func ParseToothJSON(data []byte) (*Tooth, error) {
 // ReadToothJSON is ToothCompat.ReadToothJson: it reads a tooth.json, a doc
 // value, as format 3. It fails with a *FormatError when it is not a JSON
 // object with format_version 1, 2 or 3 that reads as format 3. Another error
-// is a tooth.json the reference implementation reads into its model but then fails on
-// unexpectedly when it derives the package file (a null variant): callers fail as the reference implementation does, where they would skip a *FormatError.
+// is a tooth.json that reads as format 3 but fails unexpectedly when the
+// package file is derived (a null variant): callers fail on it, where they
+// would skip a *FormatError.
 func ReadToothJSON(root any) (*Tooth, error) {
 	return readTooth(root, nil)
 }
@@ -141,11 +140,10 @@ func toothFromFormat3(raw []byte) (*Tooth, error) {
 		return nil, err
 	}
 	o := v.(*doc.Object)
-	// the reference implementation reads a null "version" into its model, which only a tag
-	// version replaces, and null variants, which it fails on with a
-	// NullReferenceException when it derives the package file. The manifest
-	// model rejects both, so read the document without them, then report the
-	// null variants unless the rest is not valid (a PackageFormatException).
+	// A null "version" is allowed, and only a tag version replaces it; null
+	// variants make deriving the package file fail. The manifest model
+	// rejects both, so read the document without them, then report the null
+	// variants unless the rest is not valid (a *FormatError).
 	nullVersion, nullVariant := false, -1
 	if version, ok := o.Get("version"); ok && version == nil {
 		nullVersion = true
@@ -176,16 +174,15 @@ func toothFromFormat3(raw []byte) (*Tooth, error) {
 		}
 	}
 
-	// The manifest model reads JSON nulls as defaults; the reference implementation's model
-	// keeps them, so look at the format 3 document itself.
+	// The manifest model reads JSON nulls as defaults, but they
+	// matter here, so look at the format 3 document itself.
 	if info, ok := o.Get("info"); ok {
 		t.info, _ = info.(*doc.Object)
 	}
 	variants, ok := o.Get("variants")
 	switch list := variants.(type) {
 	case nil:
-		// the reference implementation's model has a null list of variants, which Derive
-		// dereferences.
+		// A null list of variants, which Derive fails on.
 		t.nullVariants = ok
 	case []any:
 		for i, item := range list {

@@ -70,8 +70,8 @@ func (b *engineBar) doneAt(cur int64) {
 	b.done()
 }
 
-// reportBar sends p with report.Report, keeping the reference implementation's percentages for a
-// legacy reporter (one without ReportProgress) where the fallback would
+// reportBar sends p with report.Report, keeping the established percentages
+// for a legacy reporter (one without ReportProgress) where the fallback would
 // differ: the fallback turns the Done update of an indeterminate bar into
 // 100, so the Done update of a failed or abandoned bar is not sent to it,
 // and it drops indeterminate updates, so with legacyOpen the bar's first

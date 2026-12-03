@@ -23,7 +23,7 @@ type FS interface {
 	// reading only (FileMode.CreateNew, FileShare.Read).
 	CreateNew(name string) (io.WriteCloser, error)
 	// Rename moves a file, replacing the destination (File.Move with
-	// overwrite; the reference implementation only renames onto a missing destination, except for
+	// overwrite; the transaction only renames onto a missing destination, except for
 	// files it replaces on purpose).
 	Rename(oldname, newname string) error
 	// Remove deletes a file or an empty directory.

@@ -18,8 +18,8 @@ func init() {
 		Args:    "<file>...",
 		Description: `Adds mods to an instance from files: a mod package (.mcmod or .zip with a
 manifest.json), a single .dll, or a LeviMC package installed with what it
-needs: a .zip with lip.toml (or tooth.json) at its root, a lip.toml, or a
-folder with one. For a .dll, --name, --type and --mod-version
+needs: a .zip with lip.toml (or tooth.json) at its root, a folder with one,
+or a .toml package file alone, whose assets are all downloaded. For a .dll, --name, --type and --mod-version
 fill in its manifest (defaults: the file name, preload-native and 0.0.0);
 they need exactly one .dll.
 

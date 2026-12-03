@@ -6,16 +6,12 @@ import (
 	"strings"
 )
 
-// This file is the reference implementation surface of the package: strict versions,
+// This file is the package-manager surface of the package: strict versions,
 // ranges with their original text (VersionRange), exact constraints and
-// version tags. It ports
-//   - the reference implementation (VersionRange,
-//     ExactVersionConstraint),
-//   - the reference implementation (ParseVersionTag and
-//     the order of ListVersions),
-//   - SemVersion.Equals / PrecedenceComparer / SortOrderComparer of
-//     WalkerCodeRanger Semver 3.0.0,
-// at the reference implementation tag v0.38.0-beta.1 (protocol/package.md §1, §2.1, §4).
+// version tags (ParseVersionTag and the order of ListVersions), with the
+// equality and ordering of SemVersion.Equals / PrecedenceComparer /
+// SortOrderComparer of WalkerCodeRanger Semver 3.0.0 (protocol/package.md
+// §1, §2.1, §4).
 
 // ParseStrict parses s as SemVersion.Parse(s, SemVersionStyles.Strict):
 // SemVer 2.0 with no leading "v", no leading zeros, no surrounding
@@ -64,7 +60,7 @@ const VersionRangeSyntax = "A version range is written like 1.2.3, ~1.2.0," +
 	" ^1.2.0, >=1.2.0 <2.0.0, 1.* or *, with SemVer versions without a leading 'v', and" +
 	" alternatives separated by ||."
 
-// VersionRange is the reference implementation's VersionRange (protocol/package.md §1): a string
+// VersionRange is a dependency version range (protocol/package.md §1): a string
 // that SemVersionRange.Parse of Semver 3.0.0 accepts with its default
 // options (standard syntax, not npm), with the matching semantics of that
 // range. The text is kept exactly as written: String, cache keys and
@@ -79,9 +75,8 @@ type VersionRange struct {
 	Range Range
 }
 
-// RangeError is the FormatException VersionRange.Parse throws: Error() is
-// the reference implementation's message, and Unwrap returns the parser's reason (the C# inner
-// exception).
+// RangeError is the error ParseVersionRange returns: Error() is the
+// range's own message, and Unwrap returns the parser's reason.
 type RangeError struct {
 	Text string
 	Err  error
@@ -118,7 +113,7 @@ func (r VersionRange) Contains(v Version) bool { return r.Range.Contains(v) }
 // String is VersionRange.ToString: the text as written.
 func (r VersionRange) String() string { return r.Text }
 
-// ExactVersionConstraint is the reference implementation's ExactVersionConstraint: it accepts
+// ExactVersionConstraint is a constraint on one exact version: it accepts
 // exactly the versions with the same SemVer precedence as Version (build
 // metadata is ignored). Used to look up one version of a repository.
 // Construct it with ExactVersion; the zero value is the constraint "=0.0.0".

@@ -5,8 +5,8 @@ import (
 	"io"
 )
 
-// faultyFS is the reference implementation over the real file system: Create and
-// Rename (File.Create and File.Move) fail on demand, as when a file is
+// faultyFS is a fault-injecting file system over the real one: Create and
+// Rename fail on demand, as when a file is
 // locked by another process or the disk is full. Remove and WriteFile can be
 // failed too, through failOther.
 type faultyFS struct {

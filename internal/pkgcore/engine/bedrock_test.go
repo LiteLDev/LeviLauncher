@@ -13,7 +13,7 @@ import (
 
 // End-to-end tests of the assets of the types "mcpack", "mcaddon" and
 // "mcworld", and of activating packs (the workspace protocol,
-// "Bedrock content"); a port of the reference implementation.
+// "Bedrock content").
 
 const (
 	bpID       = "11111111-1111-1111-1111-111111111111"

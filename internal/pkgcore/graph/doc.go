@@ -1,9 +1,8 @@
-// Package graph ports the reference implementation's GraphSolver
-// : it finds the package set S
-// of protocol/workspace.md §3 and orders it for installation (§5).
+// Package graph is the dependency solver: it finds the package set S of
+// protocol/workspace.md §3 and orders it for installation (§5).
 //
-// The resolver plugs in through small interfaces mirroring what the reference implementation's
-// Resolver supplies:
+// The resolver plugs in through small interfaces for what a Resolver
+// supplies:
 //
 //	Resolver.ResolveLazy(ctx, source, range, onDiagnostic) Sequence
 //	Candidate  identity, version, variant, commit, archive key, source Ref,

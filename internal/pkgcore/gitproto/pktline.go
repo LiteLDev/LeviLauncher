@@ -144,7 +144,7 @@ func (w *PktLineWriter) WriteLine(text string) *PktLineWriter {
 }
 
 // WriteData writes a data line. It panics if data exceeds
-// MaxPktPayloadLength, mirroring the reference implementation's ArgumentException.
+// MaxPktPayloadLength: that is a programming error, not bad input.
 func (w *PktLineWriter) WriteData(data []byte) *PktLineWriter {
 	if len(data) > MaxPktPayloadLength {
 		panic(fmt.Sprintf("A git request line of %d bytes is longer than the %d bytes git allows.", len(data), MaxPktPayloadLength))

@@ -17,10 +17,6 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/semver"
 )
 
-// Ports the reference implementation and the Candidate,
-// AssetHandle and Package records of the reference implementation and the reference implementation
-// (v0.38.0-beta.1).
-
 // environment is PackageEnvironment: the (side, platform) of a workspace.
 type environment struct {
 	Side     string
@@ -131,6 +127,7 @@ func (c *candidate) installPackage() *install.Package {
 		Version: c.version.String(),
 		Entry:   c.entry,
 		Archive: c.archive.Source,
+		SelfErr: c.archive.selfErr(),
 		OpenAsset: func(urls []string) (archive.Source, error) {
 			for _, a := range c.assets {
 				if !a.self && slices.Equal(a.urls, urls) {
@@ -157,7 +154,12 @@ func (r *resolver) newCandidate(id, variant string, version semver.Version, entr
 		h := &assetHandle{urls: asset.URLs}
 		if asset.Type == pkgmodel.AssetSelf {
 			h.self = true
-			h.open = func() (archive.Source, error) { return a.Source, nil }
+			h.open = func() (archive.Source, error) {
+				if err := a.selfErr(); err != nil {
+					return nil, err
+				}
+				return a.Source, nil
+			}
 		} else {
 			urls := asset.URLs
 			h.open = func() (archive.Source, error) { return r.provider.OpenAsset(r.ctx, urls) }
@@ -417,7 +419,19 @@ func (s *sequence) nextCandidate(ctx context.Context) (*candidate, error) {
 			}
 			return r.resolveArchive(w, a, nil)
 		}
-		if source.GitRef != nil {
+		// A version of a package of CurseForge is one of the versions the
+		// project lists (curseforge.go).
+		var only *semver.Version
+		cf := isCurseForge(source.Target)
+		if cf && source.GitRef != nil && source.GitRef.Kind == ref.GitRefVersion {
+			v, err := semver.ParseStrict(source.GitRef.Name)
+			if err != nil {
+				s.done = true
+				w.report(source.String(), err.Error(), err)
+				return nil, nil
+			}
+			only = &v
+		} else if source.GitRef != nil {
 			s.done = true
 			return r.resolvePinned(w, *source.GitRef)
 		}
@@ -434,17 +448,29 @@ func (s *sequence) nextCandidate(ctx context.Context) (*candidate, error) {
 			return nil, nil
 		}
 		for _, v := range versions {
-			if w.rng == nil || w.rng.Contains(v.Version) {
+			if (only == nil || v.Version.Equal(*only)) && (w.rng == nil || w.rng.Contains(v.Version)) {
 				s.matching = append(s.matching, v)
 			}
 		}
 		if len(s.matching) == 0 {
 			s.done = true
-			if len(versions) == 0 {
+			switch {
+			case cf && len(versions) == 0:
+				w.report(source.String(), "the project has no file that the package manager can install for"+
+					" this game (a .mcaddon, .mcpack or .mcworld file that CurseForge lets other programs"+
+					" download); download it from CurseForge and import the file instead", nil)
+			case cf:
+				what := fmt.Sprintf("that satisfies %s", w.rng)
+				if only != nil {
+					what = only.String()
+				}
+				w.report(source.String(), fmt.Sprintf("the project has no version %s; it has the versions %s;"+
+					" the version of the file 1234567 is 1234567.0.0", what, listVersions(versions)), nil)
+			case len(versions) == 0:
 				w.report(source.String(), "the repository has no version tags (tags named like 'v1.2.3'),"+
 					" so it has no version to install; a branch, tag or commit can be named with"+
 					" '@branch:<name>', '@tag:<name>' or '@rev:<commit>'", nil)
-			} else {
+			default:
 				w.report(source.String(), fmt.Sprintf("no version tag satisfies %s; the repository has the"+
 					" versions %s", w.rng, listVersions(versions)), nil)
 			}
@@ -669,7 +695,7 @@ func (r *resolver) reportNoEntry(w *walk, a *archiveHandle, pf *pkgmodel.Documen
 		}
 	}
 	// An entry for another platform of the same side: the package does not
-	// support the platform the reference implementation installs for. Whether --platform can help
+	// support the platform the engine installs for. Whether --platform can help
 	// depends on the workspace, which is not known here, so the advice is
 	// conditional.
 	platformNote := ""

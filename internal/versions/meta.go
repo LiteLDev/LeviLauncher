@@ -73,7 +73,7 @@ func legacyMetaPath(versionDir string) string {
 }
 
 // EnsureStateDir creates <instance>\.levilauncher with the hidden attribute,
-// as the reference implementation does for .lip.
+// as the package engine does for .lip.
 func EnsureStateDir(versionDir string) (string, error) {
 	dir := apppath.InstanceStateDir(versionDir)
 	if utils.DirExists(dir) {

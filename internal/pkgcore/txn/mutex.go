@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 )
 
-// Names of the reference implementation's own files in <root>/.lip.
+// Names of the package manager's own files in <root>/.lip.
 const (
 	MetaDirectory = ".lip"
 	WorkspaceFile = "state.json"
@@ -32,8 +32,7 @@ func (e *BusyError) Error() string {
 
 func (e *BusyError) Unwrap() error { return e.Err }
 
-// Mutex is the workspace lock (the reference implementation, protocol/workspace.md
-// §7.2): the file <root>/.lip/lock held open without sharing on Windows, and
+// Mutex is the workspace lock (protocol/workspace.md §7.2): the file <root>/.lip/lock held open without sharing on Windows, and
 // under an exclusive flock elsewhere. The file is never deleted. A killed
 // process releases it with its handles.
 type Mutex struct {

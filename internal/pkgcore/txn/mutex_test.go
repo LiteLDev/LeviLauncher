@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// Ports tests/the reference implementation on the real
+// Tests of the workspace lock on the real
 // file system, where the lock is enforced between handles as between
 // processes.
 

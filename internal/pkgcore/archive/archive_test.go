@@ -601,7 +601,7 @@ func TestPack_PacksEveryFileWithoutAddingAManifest(t *testing.T) {
 	if got["LegacyMoney.dll"] != "dll" || got["lang/en_US.json"] != "{}" {
 		t.Fatalf("contents %q", got)
 	}
-	// The archive is valid for the reference implementation, in ordinal order.
+	// The archive opens as a valid ZIP source, in ordinal order.
 	s, err := OpenZipFile(output)
 	if err != nil {
 		t.Fatal(err)

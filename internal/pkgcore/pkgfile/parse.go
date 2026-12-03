@@ -1,9 +1,6 @@
-// Package pkgfile ports the reference implementation's package file parser
-// , the mod manifest reader
-// and the
-// state file store, as of the reference implementation
-// v0.40.0 (protocol/package.md §3-4, protocol/workspace.md §7.1,
-// protocol/compatibility.md §3, lip.schema.toml, state.schema.json).
+// Package pkgfile holds the package file parser, the mod manifest reader
+// and the state file store (protocol/package.md §3-4, protocol/workspace.md
+// §7.1, protocol/compatibility.md §3, lip.schema.toml, state.schema.json).
 //
 // Documents are the JSON values of package doc (*doc.Object and friends);
 // the results are the plain types of package pkgmodel.
@@ -25,10 +22,10 @@ import (
 )
 
 // FormatError is PackageFormatException: a package file, or an entry of one,
-// is not valid (protocol/package.md §3). Message is the reference implementation's message exactly;
+// is not valid (protocol/package.md §3). Message is the message for the user;
 // Err is the inner exception (nil when none). Newer marks
 // NewerPackageFormatException: the package file is of a format newer than
-// this the reference implementation knows, and updating the reference implementation helps.
+// this engine knows, and updating it helps.
 type FormatError struct {
 	Message string
 	Newer   bool
@@ -59,13 +56,13 @@ func IsRuntime(value string) bool { return runtimeRegex.MatchString(value) }
 func IsSide(s string) bool { return s == pkgmodel.SideServer || s == pkgmodel.SideClient }
 
 // OldKeysMessage is the detail of the error for an entry of a package file,
-// or a state file, written with the keys of the reference implementation before v0.40, which named
+// or a state file, written with the keys of the package manager before v0.40, which named
 // the side "platform" and the platform "runtime".
 const OldKeysMessage = "uses the keys \"platform\" and \"runtime\" of the package manager before v0.40; rename" +
 	" \"platform\" to \"side\" and \"runtime\" to \"platform\""
 
 // UsesOldKeys is whether an entry of a package file, or the root of a state
-// file, uses the keys of the reference implementation before v0.40: it has a "runtime", or its
+// file, uses the keys of the package manager before v0.40: it has a "runtime", or its
 // "platform" is "server" or "client".
 func UsesOldKeys(o *doc.Object) bool {
 	if o.Has("runtime") {
@@ -99,9 +96,8 @@ func IntegerMember(root any, key string) (int64, bool) {
 
 // ParseTOML is PackageFileParser.Parse(byte[]): reads lip.toml, a TOML file
 // (protocol/README.md), and parses it as a package file. A file that is not a
-// TOML file of the kind the reference implementation reads is a *FormatError whose Err is the
-// *doc.TOMLError (whose Error() is the reference implementation's message, the file name not being
-// part of it).
+// TOML file of the kind the engine reads is a *FormatError whose Err is the
+// *doc.TOMLError (whose Error() does not name the file).
 func ParseTOML(data []byte) (*pkgmodel.Document, error) {
 	root, err := doc.ParseTOML(data)
 	if err != nil {
@@ -124,8 +120,8 @@ func ParseTOML(data []byte) (*pkgmodel.Document, error) {
 }
 
 // Parse is PackageFileParser.Parse(JsonElement): parses and validates a
-// package file (lip.schema.toml, protocol/package.md §3), checking in the reference implementation's
-// order and failing with the reference implementation's message. Keys the schema does not describe are
+// package file (lip.schema.toml, protocol/package.md §3), checking in a
+// fixed order and failing on the first problem. Keys the schema does not describe are
 // ignored. The errors are *FormatError.
 func Parse(root any) (*pkgmodel.Document, error) {
 	obj, err := requireObject(root, "$")
@@ -503,7 +499,7 @@ func readSemVersion(element any, path string) (string, error) {
 	return s, nil
 }
 
-// readString reads a string. (the reference implementation also rejects a string holding an escaped
+// readString reads a string. (A string holding an escaped
 // lone surrogate, "is not a valid Unicode string"; package doc never yields
 // one from a TOML file, which cannot hold one, and reads one of a JSON
 // file as U+FFFD.)

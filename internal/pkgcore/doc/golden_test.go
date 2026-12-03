@@ -11,10 +11,10 @@ import (
 	"testing"
 )
 
-// The testdata/*.jsonl files hold the reference implementation's own results for a corpus of inputs,
-// produced by running the reference implementation's C# code (TomlJson.Serialize, TomlJson.Parse,
-// JsonFile.Parse / SerializeToUtf8Bytes of the reference implementation; PackageFileParser.
-// ParseJson / IntegerMember and JsonNode.ToJsonString of the reference implementation)
+// The testdata/*.jsonl files hold the results of the reference package
+// manager for a corpus of inputs, produced by running its C# code
+// (TomlJson.Serialize, TomlJson.Parse, JsonFile.Parse / SerializeToUtf8Bytes,
+// PackageFileParser.ParseJson / IntegerMember and JsonNode.ToJsonString)
 // over it (diffgen_test.go).
 
 func readGolden(t *testing.T, name string) []map[string]string {
@@ -107,7 +107,7 @@ func TestGoldenParseTOML(t *testing.T) {
 		case r["kind"] == "ERR" && strings.HasPrefix(r["out"], "TomlFormatException: "):
 			want = "error: " + strings.TrimSpace(strings.TrimPrefix(r["out"], "TomlFormatException: "))
 		default:
-			// the reference implementation fails with an exception it does not catch; any error will do.
+			// The recorded run failed with an uncaught exception; any error will do.
 			if err != nil {
 				continue
 			}
@@ -156,7 +156,7 @@ func TestGoldenParseJSON(t *testing.T) {
 		v, err := ParseJSON(in, "x.json")
 		if r["kind"] == "CRASH" {
 			// An unpaired surrogate escape: in a property name, ParseJson
-			// throws an exception the reference implementation does not catch, and ParseJSON fails
+			// throws an exception that goes uncaught, and ParseJSON fails
 			// too; in a string value, JsonDocument accepts it (the harness
 			// failed later, turning it into a .NET string) and ParseJSON
 			// reads it as U+FFFD.

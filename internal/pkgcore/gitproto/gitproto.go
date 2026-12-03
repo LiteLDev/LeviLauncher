@@ -1,7 +1,6 @@
-// Package gitproto is a minimal git smart-HTTP protocol v2 client, porting
-// the reference implementation the reference implementation, the reference implementation,
-// the reference implementation and the reference implementation (RemoteClient,
-// TreeSource).
+// Package gitproto is a minimal git smart-HTTP protocol v2 client
+// (RemoteClient) with a source over the tree of a remote commit
+// (TreeSource).
 //
 // Packfile decoding lives in package gitpack.
 package gitproto
@@ -18,7 +17,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/gitpack"
 )
 
-// UserAgent is sent with every request, as the reference implementation does.
+// UserAgent is sent with every request.
 const UserAgent = "git/2.0 (LeviLauncher)"
 
 // MaxWantsPerRequest is the largest number of wants one fetch request
@@ -29,14 +28,14 @@ const (
 	gitProtocolHeader = "version=2"
 	// discoveryTimeout is Flurl's default request timeout (100 s).
 	discoveryTimeout = 100 * time.Second
-	// commandTimeout is the reference implementation's timeout for upload-pack POSTs.
+	// commandTimeout is the timeout for upload-pack POSTs.
 	commandTimeout = 30 * time.Minute
 
 	tagsRefPrefix = "refs/tags/"
 	tagPrefix     = tagsRefPrefix + "v"
 )
 
-// remoteInfo is the result of discovery (the reference implementation's RemoteInfo record).
+// remoteInfo is the result of discovery.
 type remoteInfo struct {
 	endpoint        string
 	supportsFilter  bool
@@ -53,7 +52,7 @@ type TagRef struct {
 	Commit string
 }
 
-// RemoteRef is one ref of an ls-refs response (the reference implementation's GitRemoteRef).
+// RemoteRef is one ref of an ls-refs response.
 type RemoteRef struct {
 	// Name is the full ref name, e.g. "refs/tags/v1.2.3".
 	Name string
@@ -178,7 +177,7 @@ func (t *packTracker) finish(err error) {
 }
 
 // PackFile is a fetched packfile in a temporary file that is deleted when
-// closed (the reference implementation opens it with FileOptions.DeleteOnClose).
+// closed.
 type PackFile struct {
 	f      *os.File
 	remove bool
@@ -281,7 +280,7 @@ func ReadPackfile(r *PktLineReader, w io.Writer) error {
 	}
 }
 
-// RepoKey identifies a repository for caches (the reference implementation's GetRepoKey). GitHub
+// RepoKey identifies a repository for caches. GitHub
 // resolves owner and repository names case-insensitively and ".git" is
 // optional there, so github.com URLs are lower-cased and stripped of it;
 // other URLs are kept as they are (minus trailing slashes).
@@ -379,7 +378,7 @@ func isObjectID(s string) bool {
 	return true
 }
 
-// checkErrLine is the reference implementation's ThrowIfError.
+// checkErrLine turns an "ERR" pkt-line sent by the server into an error.
 func checkErrLine(line string) error {
 	if rest, ok := strings.CutPrefix(line, "ERR "); ok {
 		return &ServerError{ServerMessage: rest}

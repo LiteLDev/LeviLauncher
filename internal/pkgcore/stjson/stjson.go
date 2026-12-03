@@ -1,6 +1,6 @@
 // Package stjson writes JSON byte-for-byte like .NET System.Text.Json with
 // JsonSerializerOptions{WriteIndented = true} and the default encoder, which
-// is how the reference implementation writes tooth_lock.json.
+// is how tooth_lock.json is written.
 //
 // Output rules: 2-space indentation; "\r\n" line endings on Windows ("\n"
 // elsewhere, see NewLine); `"key": value` with one space after the colon;

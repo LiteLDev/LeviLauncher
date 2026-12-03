@@ -11,14 +11,14 @@ import (
 	"testing"
 )
 
-// testdata/dotnet_zip_entries.json was produced by a C# harness over the reference implementation
-// v0.38.0-beta.1's the reference implementation: for each ZIP file it lists ZipSource.Keys and,
-// for each key, what ZipSource.OpenRead serves (base64) or the message of
+// testdata/dotnet_zip_entries.json was produced by a C# harness over the
+// reference package manager's ZIP reader: for each ZIP file it lists its
+// keys and, for each key, what it serves (base64) or the message of
 // the exception it throws. The archives exercise what .NET 10's
 // System.IO.Compression does and does not check: bad and zero CRC-32s,
 // encryption flags, uncompressed sizes that do not match the data,
 // truncated, corrupt and over-long Deflate data, an unsupported method and
-// compressed sizes past the end of the file. The reference 0.38.0-beta.1 build
+// compressed sizes past the end of the file. The reference package manager
 // installs files with a bad CRC-32 or the encryption flag as they are
 // stored.
 func TestZipSource_MatchesDotnet(t *testing.T) {

@@ -14,8 +14,8 @@ import (
 	"unicode/utf8"
 )
 
-// Pack writes a ZIP archive of a directory to output, replacing it (the reference implementation pack,
-// protocol/cli.md §5.11; the reference implementation): every regular file below dir at its
+// Pack writes a ZIP archive of a directory to output, replacing it (the pack
+// command, protocol/cli.md §5.11): every regular file below dir at its
 // path relative to it, except output itself (whatever path reaches it) and
 // everything below .git/ and .lip/ at its root. Files are written in ordinal
 // order of their paths; links are not followed, special files (FIFOs,

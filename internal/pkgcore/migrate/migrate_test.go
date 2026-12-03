@@ -11,19 +11,19 @@ import (
 	"testing"
 )
 
-// The files under testdata/golden were produced by the reference implementation itself: a
-// small .NET harness referencing the reference implementation (built from the v0.37.0 sources)
-// called PackageManifestMigration.Migrate for format 1/2 inputs and
-// serialized the result with System.Text.Json (as `the reference implementation migrate` does); for
+// The files under testdata/golden were produced by the reference package
+// manager itself: a small .NET harness built against it called
+// PackageManifestMigration.Migrate for format 1/2 inputs and serialized the
+// result with System.Text.Json (as its migrate command does); for
 // format 3 inputs it ran ParseV3's Scriban rendering pass; templates.jsonl
 // was rendered with Scriban 7.5.0 against a Dictionary<string, object>
 // model; ranges.json holds SemVersionRange.Parse/ParseNpm(...).ToString()
-// for every dependency range in the inputs (null when the reference implementation rejects it).
+// for every dependency range in the inputs (null when a range is rejected).
 // RuntimeInformation.RuntimeIdentifier was "win-x64".
 
 const testRID = "win-x64"
 
-// useGoldenRanges replaces NormalizeRange with the reference implementation's recorded results so the
+// useGoldenRanges replaces NormalizeRange with the recorded results so the
 // tests do not depend on package semver.
 func useGoldenRanges(t *testing.T) {
 	t.Helper()
@@ -71,8 +71,8 @@ func canonical(t *testing.T, data []byte) string {
 var pkgVersions = map[string]string{"v1.0": "1.0.0"}
 
 // pkgGlobs maps patterns to DotNet.Glob's Glob.Parse(p).ToString(), which
-// the reference implementation writes for preserve/remove files; ToV3 emits the rendered pattern and
-// leaves glob handling to the manifest/glob packages.
+// the golden files hold for preserve/remove files; ToV3 emits the rendered
+// pattern and leaves glob handling to the manifest/glob packages.
 var pkgGlobs = map[string]string{"[": "[[]"}
 
 func normalizeVersionForCompare(t *testing.T, out []byte) []byte {
@@ -141,7 +141,7 @@ func TestGoldenManifests(t *testing.T) {
 	}
 }
 
-// deferredErrors are the reference implementation migration failures that ToV3 leaves to
+// deferredErrors are recorded migration failures that ToV3 leaves to
 // manifest.Parse (which validates the same fields when parsing the output).
 var deferredErrors = []string{
 	"Invalid package tag",
@@ -324,8 +324,8 @@ func TestRenderV3NestedAndUnknown(t *testing.T) {
 }
 
 // TestToV3KeyOrder checks with encoding/json that dependency order survives
-// (including the reference implementation's first-position/last-value handling of keys that collapse
-// to the same package id).
+// (including the first-position/last-value handling of keys that collapse to
+// the same package id).
 func TestToV3KeyOrder(t *testing.T) {
 	orig := NormalizeRange
 	t.Cleanup(func() { NormalizeRange = orig })
@@ -367,7 +367,7 @@ func TestToV3KeyOrder(t *testing.T) {
 	}
 }
 
-// TestToV3WildcardPlatformInsertsEmptyVariant: the reference implementation inserts a variant
+// TestToV3WildcardPlatformInsertsEmptyVariant: migration inserts a variant
 // without a platform whatever runtime reads it (rid is unused).
 func TestToV3WildcardPlatformInsertsEmptyVariant(t *testing.T) {
 	useGoldenRanges(t)
@@ -544,8 +544,8 @@ func migrated(t *testing.T, in string) []migratedVariant {
 	return doc.Variants
 }
 
-// Ports Migrate_V2PlatformWithoutGoarch_AddsEmptyVariantWithoutPlatform of
-// the reference implementation (v0.38.0-beta.1).
+// A format 2 platform without goarch adds an empty variant without a
+// platform.
 func TestToFormat3V2PlatformWithoutGoarchAddsEmptyVariantWithoutPlatform(t *testing.T) {
 	v := migrated(t, `{
 	  "format_version": 2, "tooth": "github.com/test/tool", "version": "1.0.0",

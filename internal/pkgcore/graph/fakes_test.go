@@ -12,8 +12,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/semver"
 )
 
-// The candidates and resolvers of the reference implementation (TestCandidates,
-// FakeResolver) and the reference implementation (CountingResolver).
+// Fake candidates and resolvers for the solver tests.
 
 // parseRef reads the refs of the tests: a URL, or a remote repository
 // "<target>[#variant][@gitref]".

@@ -6,8 +6,8 @@ import (
 	"testing"
 )
 
-// Ports of tests/the reference implementation (the reference implementation), and cases
-// checked against the reference implementation's TomlJson (Tomlyn 2.10.2) by hand.
+// Tests of reading TOML, and cases checked by hand against the reference
+// package manager's TOML reader (Tomlyn 2.10.2).
 
 func readTOML(t *testing.T, toml string) string {
 	t.Helper()

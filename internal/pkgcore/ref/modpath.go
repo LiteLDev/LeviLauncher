@@ -6,9 +6,8 @@ import (
 	"unicode/utf8"
 )
 
-// ModulePathError is Module.InvalidPathError of the reference implementation's Golang.Org.X.Mod
-// : Go's "malformed module
-// path" error worded for people. Reason is the inner exception's message,
+// ModulePathError is Go's "malformed module path" error (module.InvalidPathError)
+// worded for people. Reason is the inner exception's message,
 // the reason alone.
 type ModulePathError struct {
 	Kind   string
@@ -28,7 +27,7 @@ type reasonError string
 func (e reasonError) Error() string { return string(e) }
 
 // CheckModulePath ports Module.CheckPath (golang.org/x/mod/module.CheckPath)
-// with the messages of the reference implementation. It returns nil or a *ModulePathError.
+// with messages worded for people. It returns nil or a *ModulePathError.
 func CheckModulePath(path string) error {
 	mk := func(reason string) error {
 		return &ModulePathError{Kind: "module", Path: path, Reason: reason}

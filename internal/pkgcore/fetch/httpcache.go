@@ -17,15 +17,14 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/report"
 )
 
-// HTTPCache is the reference implementation's cache (protocol/userspace.md §3,
-// the reference implementation) together with the download of
-// ZIP archives into it.
+// HTTPCache is the package download cache (protocol/userspace.md §3)
+// together with the download of ZIP archives into it.
 //
 // Entries live at <Root>/<EscapeKey(key)>. A missing entry is written
 // atomically: to <Root>/<N>.tmp, then renamed into place without replacing
 // an existing entry. Entries are never modified in place.
 type HTTPCache struct {
-	// Root is the cache directory (dirs.CacheDir() for the reference implementation's).
+	// Root is the cache directory (dirs.CacheDir() for the default cache).
 	Root string
 	// Reporter receives the cache messages ("Cache hit for key '<key>'.",
 	// "Caching file for key '<key>'...") and download progress. nil
@@ -38,7 +37,7 @@ func NewHTTPCache(root string, r report.Reporter) *HTTPCache {
 	return &HTTPCache{Root: root, Reporter: r}
 }
 
-// DefaultHTTPCache returns the reference implementation's cache, dirs.CacheDir(), reporting to r.
+// DefaultHTTPCache returns the default cache, dirs.CacheDir(), reporting to r.
 func DefaultHTTPCache(r report.Reporter) *HTTPCache {
 	return NewHTTPCache(dirs.CacheDir(), r)
 }
@@ -186,8 +185,8 @@ func (c *HTTPCache) CleanProgress(ctx context.Context, progress func(done, total
 }
 
 // CreateTemp creates a new <Root>/<N>.tmp file, open for reading and
-// writing, that is deleted when it is closed (GitRemoteClient.
-// CreateTempFile; the reference implementation keeps nothing in the system temp directory).
+// writing, that is deleted when it is closed (nothing is kept in
+// the system temp directory).
 func (c *HTTPCache) CreateTemp() (*os.File, error) {
 	if err := os.MkdirAll(c.Root, 0o755); err != nil {
 		return nil, err
@@ -200,8 +199,8 @@ func (c *HTTPCache) CreateTemp() (*os.File, error) {
 // obtained as a valid ZIP archive (see DownloadZipURL). A URL that is not
 // https fails as unavailable and the next one is tried. Only
 // *UnavailableError failures move on to the next URL; others (failing to
-// delete a damaged cached entry, cancellation) are returned at once. As in
-// the reference implementation, a failure of writing a candidate's download is one of that URL's
+// delete a damaged cached entry, cancellation) are returned at once. A
+// failure of writing a candidate's download is one of that URL's
 // candidate failures. With one failure it is returned; with several, an
 // *UnavailableError joining them.
 func (c *HTTPCache) DownloadZip(ctx context.Context, urls []string, proxy string, client *http.Client, validate func(path string) error) (string, error) {
@@ -209,8 +208,8 @@ func (c *HTTPCache) DownloadZip(ctx context.Context, urls []string, proxy string
 }
 
 // ValidateFunc validates a file of the cache: the cached download of a URL
-// or a download just made. subject names the file as the reference implementation does in the
-// messages of ZipValidator, as the subject of a sentence: "The cached
+// or a download just made. subject names the file in the
+// messages of the ZIP validator, as the subject of a sentence: "The cached
 // download of <URL> (<path>)" or "The file downloaded from <download URL>".
 type ValidateFunc func(path, subject string) error
 

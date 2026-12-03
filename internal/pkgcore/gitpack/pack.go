@@ -11,8 +11,7 @@ import (
 	"sync"
 )
 
-// cacheBudget bounds the resolved delta bases a Pack keeps in memory (the reference implementation
-// GitPackFile.CacheBudget).
+// cacheBudget bounds the resolved delta bases a Pack keeps in memory.
 const cacheBudget = 64 << 20
 
 // ReaderAtCloser is the storage behind a Pack, typically a temporary file.
@@ -21,8 +20,7 @@ type ReaderAtCloser interface {
 	io.Closer
 }
 
-// Pack is a version 2/3 packfile read lazily from r, porting the reference implementation's
-// GitPackFile: Open verifies the checksum and scans the entry headers
+// Pack is a version 2/3 packfile read lazily from r: Open verifies the checksum and scans the entry headers
 // (inflating each entry into nothing to find where it ends); objects are
 // inflated on demand and deltas are resolved against objects in the same
 // pack, keeping resolved delta bases in a cache of at most 64 MiB. A Pack
@@ -44,7 +42,7 @@ type Pack struct {
 	fullyIndexed  bool
 
 	// external supplies REF_DELTA bases from outside the pack (Store.Decode
-	// of thin packs); nil for the reference implementation's in-pack-only resolution.
+	// of thin packs); nil resolves bases inside the pack only.
 	external func(oid string) (Object, bool)
 }
 
@@ -352,7 +350,7 @@ func (p *Pack) canResolve(i int) (bool, error) {
 }
 
 // resolve undeltifies entry i. Delta bases (and intermediate chain results)
-// are cached as the reference implementation does.
+// are cached.
 func (p *Pack) resolve(i int) (ObjectType, []byte, error) {
 	var chain []int
 	cur := i
@@ -439,8 +437,8 @@ func (p *Pack) inflate(e packEntry) ([]byte, error) {
 	return out, nil
 }
 
-// byteReader is a seekable buffered reader over an io.ReaderAt (the reference implementation's
-// BufferedByteReader). It implements io.ByteReader, so compress/flate reads
+// byteReader is a seekable buffered reader over an io.ReaderAt. It
+// implements io.ByteReader, so compress/flate reads
 // exactly the bytes of a zlib stream and no more, keeping pos exact.
 type byteReader struct {
 	src   io.ReaderAt

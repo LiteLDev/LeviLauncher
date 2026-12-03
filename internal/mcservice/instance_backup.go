@@ -52,7 +52,7 @@ var (
 var instanceBackupFetchLeviLaminaVersionDB = FetchLeviLaminaVersionDB
 
 // Restore reinstalls packages and checks their state through these, so
-// tests can observe the per-package progress without running the reference implementation.
+// tests can observe the per-package progress without running the package manager.
 var (
 	instanceBackupInstallPackage         = InstallPackage
 	instanceBackupGetPackageInstallState = GetPackageInstallState
@@ -3100,7 +3100,7 @@ func restoreInstanceBackupMods(
 		errCode := instanceBackupInstallPackage(ctx, targetName, instanceBackupPackageRestoreIdentifier(item), item.Version)
 		packageProgress.add(1, item.Identifier)
 		if errCode != "" {
-			// The Details line carries only the code; the reference implementation's full message is in the log.
+			// The Details line carries only the code; the full message is in the log.
 			if head, _, found := strings.Cut(errCode, ":"); found {
 				errCode = strings.TrimSpace(head)
 			}

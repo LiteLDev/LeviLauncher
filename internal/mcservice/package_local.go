@@ -16,9 +16,10 @@ import (
 const toothFileName = "tooth.json"
 
 // IsPackageFileName reports whether a file name is that of a package file
-// (lip.toml, or tooth.json of format 3 and earlier), compared ignoring case.
+// (any .toml file, read as a lip.toml, or a tooth.json of format 3 and
+// earlier), compared ignoring case.
 func IsPackageFileName(name string) bool {
-	return strings.EqualFold(name, pkgmodel.PackageFileName) || strings.EqualFold(name, toothFileName)
+	return strings.EqualFold(filepath.Ext(name), ".toml") || strings.EqualFold(name, toothFileName)
 }
 
 // ZipIsPackage reports whether a ZIP archive is a package: it has a package
@@ -47,8 +48,10 @@ func dirIsPackage(dir string) bool {
 }
 
 // localPackageArgument is the package argument of a local package: a ZIP
-// archive with a package file at its root, a directory with one, or a
-// package file, which names its directory. The error is an error code.
+// archive with a package file at its root, a directory with one, a local
+// package file (a .toml file, read as the lip.toml of a package whose
+// assets are all downloaded), or a tooth.json, which names its directory.
+// The error is an error code.
 func localPackageArgument(path string) (string, string) {
 	path = strings.TrimSpace(path)
 	if path == "" {
@@ -67,7 +70,9 @@ func localPackageArgument(path string) (string, string) {
 		if dirIsPackage(abs) {
 			return abs, ""
 		}
-	case IsPackageFileName(filepath.Base(abs)):
+	case strings.EqualFold(filepath.Ext(abs), ".toml"):
+		return abs, ""
+	case strings.EqualFold(filepath.Base(abs), toothFileName):
 		return filepath.Dir(abs), ""
 	case strings.EqualFold(filepath.Ext(abs), ".zip"):
 		if ZipIsPackage(abs) {
@@ -79,7 +84,7 @@ func localPackageArgument(path string) (string, string) {
 
 // InstallLocalPackage installs a package from the local file system into an
 // instance: a ZIP archive with lip.toml (or tooth.json) at its root, a
-// directory with one, or the lip.toml itself. An explicitly installed
+// directory with one, or a .toml package file itself. An explicitly installed
 // package of the same identity is replaced by it.
 func InstallLocalPackage(ctx context.Context, targetName string, path string) string {
 	arg, code := localPackageArgument(path)

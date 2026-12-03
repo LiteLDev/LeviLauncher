@@ -8,7 +8,7 @@ import (
 )
 
 // RenderDocument renders every string of a package file document (the value
-// model of package doc) as a Scriban template, as the reference implementation's PackageTemplates does
+// model of package doc) as a Scriban template, as the protocol requires
 // (protocol/package.md §3): object keys are not rendered, the variables are
 // the top-level members as written, so a template in a member is never
 // rendered before another template reads it. The input is not modified.

@@ -11,9 +11,6 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/semver"
 )
 
-// Ports PackageDocument and ArchiveReader of the reference implementation
-// (v0.38.0-beta.1).
-
 // packageDocument is what makes an archive a package (protocol/package.md
 // §1): its package file (file), or, for an archive without one, its
 // tooth.json read as format 3 (legacy, protocol/compatibility.md §2).

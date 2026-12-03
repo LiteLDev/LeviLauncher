@@ -9,10 +9,10 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/txn"
 )
 
-// View is the reference implementation: the workspace as it will be when the steps
-// planned so far have run, for planning a whole operation before changing
-// anything (protocol/workspace.md §6): the file system, overlaid with the
-// files the planned steps write and delete and with the layout the operation
+// View is the workspace as it will be when the steps planned so far have run,
+// for planning a whole operation before changing anything
+// (protocol/workspace.md §6): the file system, overlaid with the files the
+// planned steps write and delete and with the layout the operation
 // establishes first.
 //
 // Paths are absolute. A View is not safe for concurrent use.

@@ -1,8 +1,6 @@
-// Package pkgmodel holds plain types for the reference implementation's format-4 package file
-// (protocol/lip.schema.toml; PackageFile and PackageEntry of
-// the reference implementation) and state file
-// (protocol/state.schema.json; LockFile and LockedPackage of
-// the reference implementation), as of the reference implementation. It does no
+// Package pkgmodel holds plain types for the format-4 package file
+// (protocol/lip.schema.toml; Document and Entry) and the state file
+// (protocol/state.schema.json; LockFile and LockedPackage). It does no
 // parsing or validation.
 package pkgmodel
 
@@ -46,7 +44,7 @@ type Document struct {
 	// Version is the version of the package: a strict SemVer 2.0.0 version
 	// without a leading "v" (a semver.Version once parsed by the caller).
 	Version string
-	// Info is information for people, unused by the reference implementation; nil when absent.
+	// Info is information for people, unused by the engine; nil when absent.
 	Info *Info
 	// Variants are the entries of each variant ("" for the default variant),
 	// in document order.

@@ -17,7 +17,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 )
 
-// the reference implementation: the assets of the types "mcpack", "mcaddon" and
+// Bedrock content: the assets of the types "mcpack", "mcaddon" and
 // "mcworld" (the workspace protocol, "Bedrock content").
 
 const (
@@ -30,12 +30,12 @@ var uuidPattern = regexp.MustCompile(`^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]
 
 // BedrockLayout is where Bedrock content goes in a workspace: directories
 // relative to the workspace root, '/'-separated, without a trailing '/'. The
-// zero value is not usable; ServerLayout is the reference implementation's layout.
+// zero value is not usable; ServerLayout is the layout of a server workspace.
 type BedrockLayout struct {
 	BehaviorPacks string
 	ResourcePacks string
 	// SkinPacks is where packs with a "skin_pack" module go; "" writes no
-	// skin pack, as the reference implementation does.
+	// skin pack, as on a server.
 	SkinPacks string
 	// Worlds is where the world of an "mcworld" asset goes; when "",
 	// WorldsUnavailable says why an "mcworld" asset cannot be installed.
@@ -50,7 +50,7 @@ type BedrockLayout struct {
 	Unavailable string
 }
 
-// ServerLayout is the layout of the reference implementation: behavior_packs/, resource_packs/ and
+// ServerLayout is the layout of a server workspace: behavior_packs/, resource_packs/ and
 // worlds/ at the workspace root, and the world of level-name in
 // server.properties as target world.
 func ServerLayout() BedrockLayout {

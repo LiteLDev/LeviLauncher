@@ -118,11 +118,11 @@ type CommitOf func(repo, tag string) (string, error)
 // explicit, the ref "<tooth>[#variant]", the commit commitOf gives for the
 // tag "v<version>" (failing when it gives none) and the files below the
 // workspace, workspace-relative and '/'-separated. With a nil commitOf (for
-// reading only, as the reference implementation list does), no commit is recorded.
+// reading only, as the list command does), no commit is recorded.
 //
 // Members with an invalid variant, a manifest that cannot be read, or no
 // entry for the variant are left out. An error is a commit that cannot be
-// obtained, or a manifest the reference implementation itself fails on unexpectedly.
+// obtained, or a manifest that cannot be read for an unexpected reason.
 func DeriveWorkspace(tl *ToothLock, root, side, platform string, commitOf CommitOf) (*pkgmodel.LockFile, error) {
 	type member struct {
 		locked  pkgmodel.LockedPackage

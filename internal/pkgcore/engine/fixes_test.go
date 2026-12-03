@@ -18,14 +18,10 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/ref"
 )
 
-// Ports of the tests the reference implementation gained after v0.38.0-beta.1 with
-// the reference implementation's engine fixes: keeping the versions of dependency packages that fit
-// (b46fb4d, d6484ba), update (c4daa6b, 54f2a69, 4204ac7, 94f5362, 2d7a555),
-// installation order of --no-dependencies (38433a1, b3cf923, 0df168f),
-// preserve and purge decided when a step runs (91f5e3a, 8c9d597, 186c6a7),
-// the journal before hook commands (0fa2c4c), resolution causes (15dfe48) and
-// the layout made only when an operation may change the workspace (0c5cf46,
-// 8ef0abe, 1dc3a6c).
+// Tests of the engine fixes: keeping the versions of dependency packages that
+// fit, update, installation order of --no-dependencies, preserve and purge
+// decided when a step runs, the journal before hook commands, resolution
+// causes and the layout made only when an operation may change the workspace.
 
 // addPackage tags version of id with a package file placing <id>.txt, with
 // the dependencies (key, range pairs).
@@ -769,7 +765,7 @@ func makeDirLink(target, link string) error {
 	return err
 }
 
-// Downloads are read into memory once and validated there (the reference implementation).
+// Downloads are read into memory once and validated there.
 
 func TestOpenCacheEntryDeletedAfterOpenStillServesTheOpenedArchive(t *testing.T) {
 	const url = "https://example.com/a.zip"

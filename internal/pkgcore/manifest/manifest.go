@@ -1,5 +1,4 @@
-// Package manifest models tooth.json format 3 (the reference implementation
-// src/the reference implementation/Entities/PackageManifest*.cs, schemas/manifest.schema.json)
+// Package manifest models tooth.json format 3 (schemas/manifest.schema.json)
 // and package identifiers/specs.
 //
 // Parse accepts only format 3 documents; callers convert older formats and
@@ -32,7 +31,7 @@ var (
 		return v.String(), nil
 	}
 	// NormalizeRange parses a dependency range (SemVersionRange.Parse) and
-	// returns the text the reference implementation writes back.
+	// returns the normalized text written back.
 	NormalizeRange = func(s string) (string, error) {
 		r, err := semver.ParseRange(s)
 		if err != nil {
@@ -45,8 +44,8 @@ var (
 		_, err := glob.Compile(pattern)
 		return err
 	}
-	// NormalizeGlob parses a preserve/remove pattern and returns the text the reference implementation
-	// writes back (GlobListJsonConverter serialises Glob.ToString, which
+	// NormalizeGlob parses a preserve/remove pattern and returns the text
+	// written back (GlobListJsonConverter serialises Glob.ToString, which
 	// re-renders the tokens).
 	NormalizeGlob = func(pattern string) (string, error) {
 		g, err := glob.Compile(pattern)
@@ -68,14 +67,14 @@ const (
 )
 
 // Manifest is a tooth.json format 3 document. Field order is the
-// serialization order used by the reference implementation (and therefore by tooth_lock.json).
+// serialization order of tooth.json (and therefore of tooth_lock.json).
 type Manifest struct {
 	FormatVersion int    `json:"format_version"`
 	FormatUUID    string `json:"format_uuid"`
 	// Tooth is the package path (Go module path rules, e.g.
 	// "github.com/LiteLDev/LeviLamina").
 	Tooth string `json:"tooth"`
-	// Version is the SemVer version in the normalized form the reference implementation writes
+	// Version is the SemVer version in its normalized written form
 	// (SemVersion.ToString of the value parsed with SemVersionStyles.Any).
 	Version  string    `json:"version"`
 	Info     Info      `json:"info"`
@@ -105,7 +104,7 @@ type Variant struct {
 type Dependency struct {
 	// ID is a package id string ("path" or "path#variant").
 	ID string
-	// Range is the range text as the reference implementation writes it back.
+	// Range is the range text as it is written back.
 	Range string
 }
 
@@ -161,7 +160,7 @@ type Scripts struct {
 	PostUninstall []string `json:"post_uninstall"`
 }
 
-// Regexes from the reference implementation. .NET's "$" (without RegexOptions.Multiline) also
+// Validation regexes. .NET's "$" (without RegexOptions.Multiline) also
 // matches before a final "\n", which "\n?$" reproduces.
 var (
 	tagRegex     = regexp.MustCompile(`^[a-z0-9-]+(:[a-z0-9-]+)?\n?$`)
@@ -204,7 +203,7 @@ func isASCIILetter(c byte) bool { return c|0x20 >= 'a' && c|0x20 <= 'z' }
 // Validate checks format version/uuid, tooth path (module.CheckPath rules),
 // version, tag/label patterns, dependency ids/ranges (including duplicate
 // ids), asset and placement types, placement dest safety and
-// preserve/remove glob patterns. Like the reference implementation, platform patterns are only
+// preserve/remove glob patterns. Platform patterns are only
 // interpreted by ResolveVariant.
 func (m *Manifest) Validate() error {
 	if m.FormatVersion != FormatVersion {
@@ -291,13 +290,13 @@ func isPlacementType(t PlacementType) bool {
 	return false
 }
 
-// MarshalIndented encodes m like the reference implementation (System.Text.Json, indented); this is
+// MarshalIndented encodes m as System.Text.Json does, indented; this is
 // also the form embedded in tooth_lock.json.
 func (m *Manifest) MarshalIndented() ([]byte, error) {
 	return stjson.Marshal(m)
 }
 
-// MarshalSTJSON writes m in the reference implementation's property order. Like the reference implementation's records, the
+// MarshalSTJSON writes m in the tooth.json property order. The
 // format version/uuid are always the current constants, nil lists are
 // written as [] and URLs are written in Flurl's normalized form.
 func (m Manifest) MarshalSTJSON(w *stjson.Writer) error {
@@ -386,7 +385,7 @@ func (m *Manifest) ResolveVariant(label, rid string, match PlatformMatcher) (*Va
 		}
 		selected = append(selected, v)
 	}
-	// the reference implementation's "all selected variants mismatch both label and platform" check
+	// The "all selected variants mismatch both label and platform" check
 	// only holds for an empty selection.
 	if len(selected) == 0 {
 		return nil, fmt.Errorf("no variant found for label '%s' and platform '%s'", label, rid)
@@ -479,7 +478,7 @@ func ParsePackageID(s string) (PackageID, error) {
 	return id, nil
 }
 
-// String formats as the reference implementation's PackageId.ToString: "path" when Variant is empty,
+// String formats id as "path" when Variant is empty,
 // else "path#variant".
 func (id PackageID) String() string {
 	if id.Variant == "" {
@@ -511,5 +510,5 @@ func ParsePackageSpec(s string) (PackageSpec, error) {
 func (s PackageSpec) String() string { return s.ID.String() + "@" + s.Version }
 
 // checkPath validates a package path with Go module path rules
-// (the reference implementation uses a port of golang.org/x/mod/module.CheckPath).
+// (golang.org/x/mod/module.CheckPath).
 func checkPath(path string) error { return module.CheckPath(path) }

@@ -92,7 +92,7 @@ func ReadPackageFileOf(src Source, archiveName string) (name string, data []byte
 	if err != nil {
 		switch err.(type) {
 		case *UnavailableError, *NotPackageError:
-			return "", nil, err // as it is, like the reference implementation's ArchiveUnavailableException
+			return "", nil, err // as it is: the archive itself is unavailable or not a package
 		}
 		of := archiveName
 		if of == "" {

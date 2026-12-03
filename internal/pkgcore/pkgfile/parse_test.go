@@ -10,10 +10,8 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 )
 
-// Ported from tests/the reference implementation
-// (the reference implementation). Documents written as JSON are parsed as the JSON value they
-// are (PackageFileParser.Parse(JsonElement)); the others are TOML files
-// (PackageFileParser.Parse(byte[])).
+// Tests of package file parsing. Documents written as JSON are parsed as the
+// JSON value they are; the others are TOML files.
 
 const validDoc = `{"format":4,"id":"example.com/owner/tool","version":"1.2.3",` +
 	`"variants":{"":[{"side":"server","platform":"win-x64"}]}}`

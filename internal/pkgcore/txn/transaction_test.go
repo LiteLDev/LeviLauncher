@@ -14,8 +14,7 @@ import (
 	"time"
 )
 
-// Ports tests/the reference implementation on
-// the real file system.
+// Tests of the workspace transaction on the real file system.
 
 type fixture struct {
 	t    *testing.T

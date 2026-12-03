@@ -9,7 +9,7 @@ import (
 // .NET reads Deflate64 entries with DeflateManagedStream (InflaterManaged,
 // OutputWindow), which hands out decoded data only between decoding steps:
 // when the compressed data ends inside a block, what was decoded since the
-// last hand-out may never be served. The reference implementation reads an entry with
+// last hand-out may never be served. An entry is read with
 // Stream.CopyToAsync, so what a truncated Deflate64 entry yields depends on
 // how those classes cut the work. dotnetDeflate64Length replays that
 // control flow, pulling the steps from a decoder as it needs them.

@@ -62,7 +62,7 @@ func init() {
 	application.RegisterEvent[string](update.EventAppUpdateStatus)
 	application.RegisterEvent[update.AppUpdateProgress](update.EventAppUpdateProgress)
 	application.RegisterEvent[string](update.EventAppUpdateError)
-	// the reference implementation daemon task stream
+	// package task stream (install/update/remove progress)
 	application.RegisterEvent[pkgmgr.PackageTaskStartedEvent](pkgmgr.EventPackageTaskStarted)
 	application.RegisterEvent[pkgmgr.PackageTaskLogEvent](pkgmgr.EventPackageTaskLog)
 	application.RegisterEvent[pkgmgr.PackageTaskProgressEvent](pkgmgr.EventPackageTaskProgress)

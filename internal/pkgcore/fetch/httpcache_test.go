@@ -61,8 +61,6 @@ func dirNames(t *testing.T, dir string) []string {
 	return names
 }
 
-// Ported from tests/the reference implementation.
-
 func TestHTTPKeyIsSha256OfURL(t *testing.T) {
 	u := "https://example.com/a.zip"
 	sum := sha256.Sum256([]byte(u))

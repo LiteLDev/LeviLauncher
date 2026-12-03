@@ -3,8 +3,7 @@ package ref
 import "regexp"
 
 // Fold lowercases ASCII letters only: package ids, identities and mod names
-// are compared ASCII case-insensitively (protocol/package.md §1;
-// PackageNames.Fold in the reference implementation).
+// are compared ASCII case-insensitively (protocol/package.md §1).
 func Fold(name string) string {
 	b := []byte(name)
 	for i, c := range b {

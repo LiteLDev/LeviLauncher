@@ -2,9 +2,10 @@ package engine
 
 // TEMPORARY COMPATIBILITY LAYER for tooth.json dependencies on "X#client".
 //
-// It is LeviLauncher's, not the reference implementation's. With Options.LegacyRoleVariants off (the
-// default, and always on server workspaces) none of it applies and the
-// engine follows the reference implementation exactly. Only internal/the reference implementation's newEngine turns it on.
+// It is LeviLauncher's own addition to the package protocol. With
+// Options.LegacyRoleVariants off (the default, and always on server
+// workspaces) none of it applies and the engine follows the protocol
+// exactly. Only internal/pkgmgr's newEngine turns it on.
 //
 // Old releases are read from a tooth.json, where LiteLDev packages keep the
 // server build in the label "" and the client build in "client" (or
@@ -36,8 +37,8 @@ package engine
 //     packages, so the plan uninstalls it unless something still needs it.
 //   - An installed "X#client" read from a lip.toml (a real client variant),
 //     or one whose archive cannot be read, is never replaced; a request
-//     for it whose release has no client variant fails as in the reference implementation, without
-//     the switch signal, with a note to uninstall it and install "X".
+//     for it whose release has no client variant fails as without the layer,
+//     but without the switch signal, with a note to uninstall it and install "X".
 //   - Plan: a dry run returning the planned packages, with which the
 //     launcher checks its pin retry before it runs it.
 //   - Typed failures for the launcher's choice of identity
@@ -59,7 +60,7 @@ package engine
 // checkClientBuild, and for ClashKey (lazily, only when a candidate of the
 // same package id is checked against it). What a read finds is marked in
 // the state file the operation writes. A record whose archive cannot be
-// read is taken literally, as the reference implementation would: no R1, no ClashKey, no
+// read is taken literally, as without the layer: no R1, no ClashKey, no
 // replacement, with a warning. Only the installation order of
 // --no-dependencies guesses: an unread record counts as a lip.toml there.
 //
@@ -92,7 +93,7 @@ package engine
 //     its call in blocker, packageIDOf, noteClashFailure and its call in
 //     recordFailure, reportsClash, search.clashReasons and clashFailures,
 //     and ResolutionError.buildClash and Is.
-//  4. internal/the reference implementation: newEngine without LegacyRoleVariants, the helpers
+//  4. internal/pkgmgr: newEngine without LegacyRoleVariants, the helpers
 //     IsClientVariantNotInPackageToml, IsClientVariantNotInToothJSON,
 //     IsClientBuildInRoleVariant and IsRoleBuildClash, and PlanPackages,
 //     PlannedPackage and planner (the dry run, Plan here).
@@ -112,7 +113,7 @@ package engine
 //       roleBuildClash) that use engine.ErrClientVariantNotIn*,
 //       engine.ErrClientBuildInRoleVariant or engine.ErrRoleBuildClash.
 // WARNING: removing the layer breaks workspaces where R1 satisfied a
-// tooth.json mod's "X#client" with a lip.toml "X": the reference implementation then needs
+// tooth.json mod's "X#client" with a lip.toml "X": the engine then needs
 // "X#client" again, which no lip.toml release has, so every operation on
 // such a workspace fails to solve. Before removing it, make sure no such
 // mod is in use (its author moved it to a lip.toml depending on bare "X"),

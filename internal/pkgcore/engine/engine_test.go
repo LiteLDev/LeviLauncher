@@ -14,9 +14,8 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/ref"
 )
 
-// Ports of the reference implementation and the reference implementation (the reference implementation
-// v0.38.0-beta.1): install, uninstall, update and list through the whole
-// pipeline of the harness.
+// Tests of install, uninstall, update and list through the whole pipeline
+// of the harness.
 
 const (
 	libID = "example.com/lib"

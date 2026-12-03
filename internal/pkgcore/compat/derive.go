@@ -33,7 +33,7 @@ func Derive(tooth []byte, side, platform string, version *semver.Version) (*pkgm
 // within it.
 //
 // It fails with a *FormatError when the variants of a label cannot be merged
-// (the reference implementation failed on them too), or when a derived entry is not valid in a
+// (the package manager fails on them too), or when a derived entry is not valid in a
 // package file.
 func (t *Tooth) Derive(side, platform string, version *semver.Version) (*pkgmodel.Document, error) {
 	if side != pkgmodel.SideServer && side != pkgmodel.SideClient {
@@ -163,11 +163,11 @@ func nullMember(o *doc.Object, key string) bool {
 	return ok && v == nil
 }
 
-// getVariant is PackageManifest.GetVariant(label, rid) of the reference implementation: the
+// getVariant returns the variant of label for rid: the
 // variants labeled label whose platform is "", rid, or a DotNet.Glob pattern
 // matching rid, merged; nil when there are none (KeyNotFoundException). A
 // *mergeFailure is an exception Derive reports as a PackageFormatException;
-// any other error one the reference implementation does not expect (a JSON null it dereferences).
+// any other error is an unexpected one (e.g. a JSON null where a value is required).
 func (t *Tooth) getVariant(label, rid string) (*mergedVariant, error) {
 	var sel []int
 	for i := range t.m.Variants {

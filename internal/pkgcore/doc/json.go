@@ -13,8 +13,8 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/stjson"
 )
 
-// JSONError is the error ParseJSON returns. Message is the message of the
-// PackageFormatException the reference implementation throws, which names the file.
+// JSONError is the error ParseJSON returns. Message is the format error
+// message, which names the file.
 type JSONError struct {
 	File    string
 	Message string

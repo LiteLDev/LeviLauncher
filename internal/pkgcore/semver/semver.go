@@ -1,7 +1,7 @@
 // Package semver implements SemVer 2.0 versions and version ranges with the
-// semantics the reference implementation gets from WalkerCodeRanger Semver 3.0.0 (SemVersion /
+// semantics of WalkerCodeRanger Semver 3.0.0 (SemVersion /
 // SemVersionRange, "standard" range syntax, strict parsing). strict.go holds
-// the reference implementation surface (ParseStrict, VersionRange, ExactVersionConstraint,
+// the package-format surface (ParseStrict, VersionRange, ExactVersionConstraint,
 // ParseVersionTag).
 //
 // Version numbers have arbitrary size (BigInteger in the C# library, Number
@@ -35,7 +35,7 @@ func Parse(s string) (Version, error) {
 }
 
 // ParseAny parses s like SemVersion.Parse with SemVersionStyles.Any (used by
-// the reference implementation for tooth.json "version"): allows leading "v"/"V", leading zeros,
+// the package engine for tooth.json "version"): allows leading "v"/"V", leading zeros,
 // missing minor/patch, surrounding whitespace.
 func ParseAny(s string) (Version, error) {
 	v, _, err := parseVersion(s, styleAny, &noWildcards, maxVersionLength)
@@ -148,7 +148,7 @@ func (r Range) Contains(v Version) bool {
 	return false
 }
 
-// String returns the range text as the reference implementation would write it back
+// String returns the range text as it is written back
 // (SemVersionRange.ToString()). Implementations should return the original
 // text when it is already in normalized form.
 func (r Range) String() string { return r.raw }

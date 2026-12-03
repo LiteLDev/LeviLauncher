@@ -167,8 +167,8 @@ func TestRoleCanonical(t *testing.T) {
 	}
 }
 
-// Off, the engine is the reference implementation: "X#client" of a tooth.json needs a client variant,
-// and nothing is marked.
+// Off, the engine follows the protocol as is: "X#client" of a tooth.json
+// needs a client variant, and nothing is marked.
 func TestCompatOff(t *testing.T) {
 	h := compatHarness(t, false)
 	h.addPackageLL("2.0.0")
@@ -254,8 +254,8 @@ func TestPackageTomlBareDependencyOnToothJSONStaysLiteral(t *testing.T) {
 }
 
 // A lip.toml's "X#client" against a lip.toml release without a client
-// variant fails as in the reference implementation; against a tooth.json release it gets the client
-// build, and its record is marked so that it stays literal later.
+// variant fails as without the layer; against a tooth.json release it gets
+// the client build, and its record is marked so that it stays literal later.
 func TestPackageTomlClientDependencyIsLiteral(t *testing.T) {
 	h := compatHarness(t, true)
 	h.addPackageLL("2.0.0")
@@ -343,8 +343,8 @@ func TestOldClientRecordUpdatedInPlace(t *testing.T) {
 	}
 }
 
-// Without the layer, the same update fails as in the reference implementation; with it, a request
-// read from a tooth.json does not replace anything.
+// Without the layer, the same update fails as the protocol says; with it, a
+// request read from a tooth.json does not replace anything.
 func TestOldClientRecordWithoutCompat(t *testing.T) {
 	h := compatHarness(t, false)
 	h.addToothLL("1.0.0")
@@ -706,7 +706,7 @@ func TestInstalledIdentityRequestsStayLiteral(t *testing.T) {
 // A request "X" over an installed lip.toml "X" whose release is a
 // tooth.json keeping its client build in "X#client" fails with
 // ErrClientBuildInRoleVariant instead of installing that release's "" (the
-// server build); without the layer it is the reference implementation.
+// server build); without the layer it installs that release's "".
 func TestClientBuildInRoleVariant(t *testing.T) {
 	h := mixedLL(t, true)
 	h.must(h.install(llID + "@2.0.0"))
@@ -873,8 +873,8 @@ func TestPinnedClientBuildClashOnlyWhenClashAlone(t *testing.T) {
 }
 
 // An installed "X#client" read from a lip.toml (a package with a real
-// client variant) whose next release has none: the request fails as the reference implementation
-// does, without the signal that makes the launcher switch to "X" (nothing
+// client variant) whose next release has none: the request fails as it does
+// without the layer, without the signal that makes the launcher switch to "X" (nothing
 // would replace the record, so "X" would be installed next to it), and the
 // message says what to do.
 func TestPackageTomlClientRecordGetsNoSwitchSignal(t *testing.T) {

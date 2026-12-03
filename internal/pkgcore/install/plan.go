@@ -6,7 +6,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 )
 
-// Plan is the reference implementation: what installing or uninstalling one package does
+// Plan is what installing or uninstalling one package does
 // to the workspace, planned and checked before anything changes
 // (protocol/workspace.md §4).
 type Plan struct {
@@ -24,8 +24,8 @@ type Plan struct {
 	OwnedFiles []string
 	Steps      []Step
 	// Packs are, for an install, the packs its Bedrock content assets write;
-	// for an uninstall, the packs of the package (the reference implementation
-	// the workspace protocol, "Bedrock content").
+	// for an uninstall, the packs of the package (the workspace protocol,
+	// "Bedrock content").
 	Packs []BedrockPack
 	// Worlds are, for an install, the world directories of its "mcworld"
 	// assets (workspace-relative).

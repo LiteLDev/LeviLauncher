@@ -9,7 +9,7 @@ import (
 	"unicode/utf8"
 )
 
-// This file emulates the parts of .NET's System.Uri that the reference implementation relies on:
+// This file emulates the parts of .NET's System.Uri that package references rely on:
 // Uri.TryCreate(..., UriKind.Absolute) for https URLs (validity only; the
 // URL is kept as written), Uri.AbsoluteUri of file: URIs and of implicit file
 // paths (new Uri(@"C:\x")), and Uri.LocalPath of file URIs. The rules were

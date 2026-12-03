@@ -250,8 +250,8 @@ func (r *taskReporter) logMessage(level string, message string) {
 
 func (r *taskReporter) Info(message string) { r.logMessage("info", message) }
 
-// Success is reported as info: the reference implementation prints step-level successes, which the UI
-// would otherwise mistake for task completion.
+// Success is reported as info: the engine reports step-level successes,
+// which the UI would otherwise mistake for task completion.
 func (r *taskReporter) Success(message string) { r.logMessage("info", message) }
 
 func (r *taskReporter) Warning(message string) { r.logMessage("warning", message) }
@@ -259,7 +259,7 @@ func (r *taskReporter) Warning(message string) { r.logMessage("warning", message
 func (r *taskReporter) Error(message string) { r.logMessage("error", message) }
 
 // Progress forwards a legacy update as is; its sources throttle themselves
-// (the reference implementation's download progress moves in steps of at least 0.1%).
+// (download progress moves in steps of at least 0.1%).
 func (r *taskReporter) Progress(id string, message string, percentage float64) {
 	emitTaskProgress(r.meta, id, message, percentage)
 }

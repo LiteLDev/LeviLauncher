@@ -8,8 +8,8 @@ import (
 	"testing"
 )
 
-// The journal and recovery parts of the reference implementation, at the
-// level of the transaction: every failure point of an operation leaves the
+// The journal and recovery parts of the atomicity tests, at the level of the
+// transaction: every failure point of an operation leaves the
 // workspace and its state file as they were, whether the operation rolls
 // back itself or is killed and recovered by the next one.
 
@@ -165,7 +165,7 @@ func TestOperation_KilledBeforeCommit_RecoveryDiscardsStagedFile(t *testing.T) {
 	change(t, tx)
 	must(t, os.WriteFile(f.full(".lip/state.json.tmp"), []byte("new"), 0o666))
 	tx.Close()
-	// A cut-off last line, as when the reference implementation is killed while writing it.
+	// A cut-off last line, as when the process is killed while writing it.
 	jf, err := os.OpenFile(f.journal(), os.O_APPEND|os.O_WRONLY, 0)
 	must(t, err)
 	jf.WriteString(`{"op":"CreateFi`)

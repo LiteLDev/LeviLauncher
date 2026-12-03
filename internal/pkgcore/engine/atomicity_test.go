@@ -15,8 +15,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/txn"
 )
 
-// Ports of the reference implementation (the reference implementation): every
-// operation is all or nothing (protocol/workspace.md §6, §7).
+// Atomicity of operations: every operation is all or nothing (protocol/workspace.md §6, §7).
 
 // addModZip writes <name>.zip, a package example.com/<name> whose asset of
 // type "mcmod" is https://example.com/<name>.mcmod; extra holds members of

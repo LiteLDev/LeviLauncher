@@ -14,10 +14,8 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/txn"
 )
 
-// Ports the tests of the reference implementation and
-// the reference implementation added with deciding preserve and
-// purge when a step runs (the reference implementation, 8c9d597), checking the write rules
-// at each write (186c6a7, 76be70f) and by long names (01fe78e).
+// Tests of deciding preserve and purge when a step runs, checking the write
+// rules at each write and by long names.
 
 // Preserve is decided when a file is written (protocol/workspace.md §4).
 
@@ -414,8 +412,7 @@ func shortNameOfNewDirectoryOrSkip(t *testing.T, path string) string {
 }
 
 func TestInstallDamagedZipEntryFailsBeforeScripts(t *testing.T) {
-	// The data of a.txt is damaged, which only extracting it reveals (the reference implementation
-	// cfaa7a1).
+	// The data of a.txt is damaged, which only extracting it reveals.
 	h := newHarness(t)
 	z := zipBytes(t, "a.txt", strings.Repeat("content ", 100))
 	corruptZipData(t, z, "a.txt")

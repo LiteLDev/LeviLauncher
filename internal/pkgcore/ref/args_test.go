@@ -7,8 +7,7 @@ import (
 	"testing"
 )
 
-// Ports of tests/the reference implementation
-// (v0.38.0-beta.1), on the real file system.
+// Tests of parsing package arguments, on the real file system.
 
 const testCommit = "0123456789abcdef0123456789abcdef01234567"
 

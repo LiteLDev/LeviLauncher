@@ -1,6 +1,5 @@
 // Package report defines how pkgcore reports log messages and progress,
-// mirroring the reference implementation's daemon callbacks (PrintInfo, PrintSuccess, PrintWarning,
-// PrintError, ReportProgress).
+// with one callback per kind (info, success, warning, error, progress).
 package report
 
 // Reporter receives user-facing messages and progress from pkgcore.
@@ -11,7 +10,7 @@ type Reporter interface {
 	Warning(message string)
 	Error(message string)
 	// Progress reports progress of one operation. id identifies the operation
-	// (the reference implementation uses a GUID per download), message describes it (the reference implementation uses
+	// (e.g. a GUID per download), message describes it (e.g.
 	// "Downloading <url>") and percentage is in [0, 100].
 	Progress(id string, message string, percentage float64)
 }

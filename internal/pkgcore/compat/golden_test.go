@@ -13,30 +13,30 @@ import (
 )
 
 // testdata/derive.jsonl.gz holds, for real-world tooth.json files and edge
-// cases, what the reference implementation derives from them: a throwaway C# harness
-// referencing src/the reference implementation called PackageDocument.ParseToothJson(bytes)
-// .ReadFor(environment, tag) and wrote TomlJson.Serialize(packageFile.Json),
-// or the kind of exception: "format" (PackageFormatException) or "other".
+// cases, what the reference package manager derives from them (recorded by a
+// throwaway C# harness): the package file as TOML-compatible JSON, or the
+// kind of failure: "format" (a format error) or "other".
 //
 // The inputs are the newest tooth.json at a tag of every package of
-// tests/the reference implementation.RegressionTests/Compatibility/corpus.json, recent versions of
+// its compatibility regression corpus, recent versions of
 // LeviLamina, LegacyScriptEngine and LeviAntiCheat, synthetic edge cases, and
 // the inputs of migrate/testdata/golden/cases.jsonl; each for (server,
 // win-x64), (client, win-x64), (client, win-arm64), (server, linux-x64), and
 // (client, win-x64) with a tag version.
 //
-// For the reference implementation, which renamed the keys "platform" and "runtime" of an entry
-// to "side" and "platform", the file was rewritten, not derived again: the
+// When the keys "platform" and "runtime" of an entry were renamed to
+// "side" and "platform", the file was rewritten, not derived again: the
 // keys of results[] and the keys of the entries in results[].toml were
 // renamed by a one-off script (rewrite_golden.py: "runtime =" to a
 // placeholder, "platform =" to "side =", the placeholder to "platform =",
 // line-anchored, and written with gzip mtime 0); the tooth inputs are
 // unchanged.
 
-// knownKindDivergence are inputs where the reference implementation fails with an exception other than
-// PackageFormatException and this port with a *FormatError: a placement whose
-// "src" is null, which the reference implementation's model keeps (and dereferences only when it
-// converts the placement) and the manifest model rejects.
+// knownKindDivergence are inputs where the reference package manager fails
+// with an error other than a format error and this package with a
+// *FormatError: a placement whose "src" is null, which its model keeps (and
+// dereferences only when it converts the placement) and the manifest model
+// rejects.
 var knownKindDivergence = map[string]bool{"edge55": true}
 
 func TestDeriveGolden(t *testing.T) {

@@ -1,9 +1,7 @@
-// Package doc holds the JSON value model the reference implementation works on and the file formats
-// that carry it: strict JSON (PackageFileParser.ParseJson), TOML files
-// , JSON files
-// and the
-// System.Text.Json text the reference implementation writes for journal records
-// .
+// Package doc holds the JSON value model the package engine works on and the
+// file formats that carry it: strict JSON (PackageFileParser.ParseJson), TOML
+// files, JSON files and the System.Text.Json text written for journal
+// records.
 //
 // A value is one of
 //
@@ -16,8 +14,8 @@
 //
 // The TOML reader is its own parser rather than a wrapper of a Go TOML
 // library, so that it keeps the order of keys and reads files as Tomlyn
-// 2.10.2 (the library the reference implementation uses) does, quirks included; testdata holds the reference implementation's
-// own results for a corpus of inputs (diffgen_test.go).
+// 2.10.2 does, quirks included; testdata holds the reference package
+// manager's own results for a corpus of inputs (diffgen_test.go).
 package doc
 
 import (

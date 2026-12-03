@@ -28,7 +28,7 @@ var (
 )
 
 // DefaultBaseURL is the JSON of the catalogue of LeviLamina mods: version 4
-// (the reference implementation's keys). levimc.org/mods/ keeps the JSON from before version 4
+// (with the package manager's keys). levimc.org/mods/ keeps the JSON from before version 4
 // for older launchers.
 const DefaultBaseURL = "https://levimc.org/api/v4/mods/"
 
@@ -256,7 +256,7 @@ func (c *Client) fetchDetail(ctx context.Context, identifier string) (*Detail, e
 		return nil, err
 	}
 	// A document without "id" is not a detail of this shape (the catalogue
-	// before the reference implementation had "tooth").
+	// before version 4 had "tooth").
 	if strings.TrimSpace(d.ID) == "" {
 		return nil, fmt.Errorf("%w: %s has no package id", ErrPackageNotFound, u)
 	}
@@ -282,9 +282,9 @@ func (c *Client) FetchDetail(ctx context.Context, identifier string) (*Detail, e
 
 // Cache keeps the fetched catalogue on disk so that commands do not fetch
 // every package each time (a full fetch takes many seconds). The details
-// keep the index's order. A cache of another shape (from before the reference implementation)
-// lives in another file (the CLI's the reference implementation-catalog.v4.json); one read anyway
-// gives details without ids, which Build skips.
+// keep the index's order. A cache of another shape (from before version 4)
+// lives in another file; one read anyway gives details without ids, which
+// Build skips.
 type Cache struct {
 	Path string
 }

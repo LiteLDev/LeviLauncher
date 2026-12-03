@@ -1010,6 +1010,8 @@
     "ERR_DEV_MODE_REQUIRED": "El Modo Desarrollador no está habilitado, y la activación automática falló. Por favor habilite el Modo Desarrollador manualmente y reintente.",
     "ERR_PKG_INVALID_IDENTIFIER": "Identificador de paquete inválido",
     "ERR_PKG_VERSION_REQUIRED": "Se requiere versión de paquete",
+    "ERR_PKG_LOCAL_NOT_FOUND": "No se encontró el paquete.",
+    "ERR_PKG_LOCAL_NOT_A_PACKAGE": "No es un paquete LeviMC (sin lip.toml).",
     "ERR_PKG_INSTALL_FAILED": "Falló la instalación del paquete",
     "ERR_PKG_UNINSTALL_FAILED": "Falló la desinstalación del paquete",
     "ERR_PKG_QUERY_FAILED": "Falló la consulta del estado del paquete",
@@ -1108,6 +1110,7 @@
   "mods": {
     "import_button": "Importar .mcmod",
     "file_filter_mcmod": "Mod de LeviLauncher (*.mcmod)",
+    "file_filter_package": "Paquete LeviMC (*.zip, lip.toml)",
     "file_filter_all": "Todos los archivos (*.*)",
     "importing_title": "Importando…",
     "importing_body": "Por favor espere mientras se procesan los archivos seleccionados.",

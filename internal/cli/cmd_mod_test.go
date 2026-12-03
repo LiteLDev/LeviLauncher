@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"archive/zip"
 	"context"
 	"encoding/json"
 	"errors"
@@ -125,6 +126,9 @@ func newModWorld(t *testing.T) *fakeModWorld {
 		},
 		uninstallPackage: func(ctx context.Context, inst Instance, id string) string {
 			return result(fmt.Sprintf("uninstall %s %s", inst.Name, id))
+		},
+		installLocal: func(ctx context.Context, inst Instance, path string) string {
+			return result(fmt.Sprintf("local %s %s", inst.Name, filepath.Base(path)))
 		},
 		installLoader: func(ctx context.Context, inst Instance, game, version string) string {
 			return result(fmt.Sprintf("loader %s %s %s", inst.Name, game, version))
@@ -640,4 +644,31 @@ func modContains(list []string, s string) bool {
 		}
 	}
 	return false
+}
+
+func TestModImportLeviMCPackages(t *testing.T) {
+	w := newModWorld(t)
+	w.survival()
+	dir := t.TempDir()
+	toml := filepath.Join(dir, "lip.toml")
+	if err := os.WriteFile(toml, []byte("format = 4"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	zipPath := filepath.Join(dir, "plugin.zip")
+	f, _ := os.Create(zipPath)
+	zw := zip.NewWriter(f)
+	wr, _ := zw.Create("lip.toml")
+	wr.Write([]byte("format = 4"))
+	zw.Close()
+	f.Close()
+
+	for _, path := range []string{toml, zipPath, dir} {
+		code, out, errs := w.h.run("mod", "import", path)
+		if code != 0 || out != "installed "+filepath.Base(path)+"\n" {
+			t.Fatalf("%s = %d %q %q", path, code, out, errs)
+		}
+		if last := w.calls[len(w.calls)-1]; last != "local Survival "+filepath.Base(path) {
+			t.Fatalf("%s call = %q", path, last)
+		}
+	}
 }

@@ -352,9 +352,9 @@ func init() {
 		"ERR_LL_NOT_SUPPORTED":       {Exit: ExitUsage, Message: "LeviLamina does not support this game version"},
 		"ERR_LL_VERSION_UNSUPPORTED": {Exit: ExitNotFound, Message: "that LeviLamina version does not support this game version"},
 		"ERR_INVALID_VERSION_FORMAT": {Exit: ExitUsage, Message: "the instance's game version is not a full version number"},
-		"ERR_LEVILAMINA_INSTALL_FAILED": {Exit: ExitFailure, Message: "The package manager could not install LeviLamina",
+		"ERR_LEVILAMINA_INSTALL_FAILED": {Exit: ExitFailure, Message: "the package manager could not install LeviLamina",
 			Hint: "run the command again with -v to see the package manager's log"},
-		"ERR_PKG_UNINSTALL_FAILED": {Exit: ExitFailure, Message: "The package manager could not remove the package",
+		"ERR_PKG_UNINSTALL_FAILED": {Exit: ExitFailure, Message: "the package manager could not remove the package",
 			Hint: "run the command again with -v to see the package manager's log"},
 		"ERR_PKG_REQUIRED_BY_DEPENDENTS": {Exit: ExitConflict, Message: "other installed mods need this package"},
 	})

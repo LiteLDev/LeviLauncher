@@ -1298,6 +1298,8 @@
     "ERR_DEV_MODE_REQUIRED": "ยังไม่ได้เปิดโหมดนักพัฒนา และการเปิดอัตโนมัติไม่สำเร็จ โปรดเปิดโหมดนักพัฒนาด้วยตนเองแล้วลองอีกครั้ง",
     "ERR_PKG_INVALID_IDENTIFIER": "รหัสระบุแพ็กเกจไม่ถูกต้อง",
     "ERR_PKG_VERSION_REQUIRED": "จำเป็นต้องระบุเวอร์ชันแพ็กเกจ",
+    "ERR_PKG_LOCAL_NOT_FOUND": "ไม่พบแพ็กเกจ",
+    "ERR_PKG_LOCAL_NOT_A_PACKAGE": "ไม่ใช่แพ็กเกจ LeviMC (ไม่มี lip.toml)",
     "ERR_PKG_INSTALL_FAILED": "ติดตั้งแพ็กเกจไม่สำเร็จ",
     "ERR_PKG_UNINSTALL_FAILED": "ถอนการติดตั้งแพ็กเกจไม่สำเร็จ",
     "ERR_PKG_QUERY_FAILED": "ตรวจสอบสถานะแพ็กเกจไม่สำเร็จ",
@@ -1397,6 +1399,7 @@
   "mods": {
     "import_button": "นำเข้า .mcmod",
     "file_filter_mcmod": "ม็อด LeviLauncher (*.mcmod)",
+    "file_filter_package": "แพ็กเกจ LeviMC (*.zip, lip.toml)",
     "file_filter_all": "ไฟล์ทั้งหมด (*.*)",
     "importing_title": "กำลังนำเข้า…",
     "importing_body": "โปรดรอขณะประมวลผลไฟล์ที่เลือก",

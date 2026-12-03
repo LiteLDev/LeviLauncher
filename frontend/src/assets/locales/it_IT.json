@@ -1010,6 +1010,8 @@
     "ERR_DEV_MODE_REQUIRED": "La Modalità Sviluppatore non è abilitata e l'attivazione automatica è fallita. Abilita manualmente la Modalità Sviluppatore e riprova.",
     "ERR_PKG_INVALID_IDENTIFIER": "Identificatore pacchetto non valido",
     "ERR_PKG_VERSION_REQUIRED": "Versione pacchetto richiesta",
+    "ERR_PKG_LOCAL_NOT_FOUND": "Pacchetto non trovato.",
+    "ERR_PKG_LOCAL_NOT_A_PACKAGE": "Non è un pacchetto LeviMC (manca lip.toml).",
     "ERR_PKG_INSTALL_FAILED": "Installazione pacchetto fallita",
     "ERR_PKG_UNINSTALL_FAILED": "Disinstallazione pacchetto fallita",
     "ERR_PKG_QUERY_FAILED": "Query stato pacchetto fallita",
@@ -1108,6 +1110,7 @@
   "mods": {
     "import_button": "Importa .mcmod",
     "file_filter_mcmod": "Mod LeviLauncher (*.mcmod)",
+    "file_filter_package": "Pacchetto LeviMC (*.zip, lip.toml)",
     "file_filter_all": "Tutti i file (*.*)",
     "importing_title": "Importazione in corso…",
     "importing_body": "Attendi mentre i file selezionati vengono elaborati.",

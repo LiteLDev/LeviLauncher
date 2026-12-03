@@ -1010,6 +1010,8 @@
     "ERR_DEV_MODE_REQUIRED": "Tryb dewelopera nie jest włączony, a automatyczne włączenie nie powiodło się. Włącz tryb dewelopera ręcznie i spróbuj ponownie.",
     "ERR_PKG_INVALID_IDENTIFIER": "Nieprawidłowy identyfikator pakietu",
     "ERR_PKG_VERSION_REQUIRED": "Wersja pakietu jest wymagana",
+    "ERR_PKG_LOCAL_NOT_FOUND": "Nie znaleziono pakietu.",
+    "ERR_PKG_LOCAL_NOT_A_PACKAGE": "To nie jest pakiet LeviMC (brak lip.toml).",
     "ERR_PKG_INSTALL_FAILED": "Nie udało się zainstalować pakietu",
     "ERR_PKG_UNINSTALL_FAILED": "Nie udało się odinstalować pakietu",
     "ERR_PKG_QUERY_FAILED": "Nie udało się odczytać stanu pakietu",
@@ -1108,6 +1110,7 @@
   "mods": {
     "import_button": "Importuj .mcmod",
     "file_filter_mcmod": "Mod LeviLauncher (*.mcmod)",
+    "file_filter_package": "Pakiet LeviMC (*.zip, lip.toml)",
     "file_filter_all": "Wszystkie pliki (*.*)",
     "importing_title": "Importowanie…",
     "importing_body": "Poczekaj na przetworzenie wybranych plików.",

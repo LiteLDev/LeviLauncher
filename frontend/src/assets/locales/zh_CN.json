@@ -1351,6 +1351,8 @@
     "ERR_DEV_MODE_REQUIRED": "系统未开启开发者模式，且自动开启失败。请手动开启开发者模式后重试。",
     "ERR_PKG_INVALID_IDENTIFIER": "包标识无效",
     "ERR_PKG_VERSION_REQUIRED": "需要指定包的版本",
+    "ERR_PKG_LOCAL_NOT_FOUND": "找不到包文件或文件夹。",
+    "ERR_PKG_LOCAL_NOT_A_PACKAGE": "不是 LeviMC 包（缺少 lip.toml）。",
     "ERR_PKG_INSTALL_FAILED": "安装包失败",
     "ERR_PKG_UNINSTALL_FAILED": "卸载包失败",
     "ERR_PKG_QUERY_FAILED": "查询包状态失败",
@@ -1461,6 +1463,7 @@
   "mods": {
     "import_button": "导入 .mcmod",
     "file_filter_mcmod": "LeviLauncher 模组 (*.mcmod)",
+    "file_filter_package": "LeviMC 包（*.zip、lip.toml）",
     "file_filter_all": "所有文件 (*.*)",
     "importing_title": "正在导入…",
     "importing_body": "请稍候，正在处理所选文件。",

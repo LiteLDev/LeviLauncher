@@ -1010,6 +1010,8 @@
     "ERR_DEV_MODE_REQUIRED": "Entwicklermodus ist nicht aktiviert und automatische Aktivierung fehlgeschlagen. Bitte aktivieren Sie den Entwicklermodus manuell und versuchen Sie es erneut.",
     "ERR_PKG_INVALID_IDENTIFIER": "Ungültiger Paket-Identifier",
     "ERR_PKG_VERSION_REQUIRED": "Paketversion ist erforderlich",
+    "ERR_PKG_LOCAL_NOT_FOUND": "Paketdatei oder Ordner nicht gefunden.",
+    "ERR_PKG_LOCAL_NOT_A_PACKAGE": "Kein LeviMC-Paket (keine lip.toml).",
     "ERR_PKG_INSTALL_FAILED": "Installieren des Pakets fehlgeschlagen",
     "ERR_PKG_UNINSTALL_FAILED": "Deinstallieren des Pakets fehlgeschlagen",
     "ERR_PKG_QUERY_FAILED": "Abfragen des Paketzustands fehlgeschlagen",
@@ -1108,6 +1110,7 @@
   "mods": {
     "import_button": ".mcmod importieren",
     "file_filter_mcmod": "LeviLauncher-Mod (*.mcmod)",
+    "file_filter_package": "LeviMC-Paket (*.zip, lip.toml)",
     "file_filter_all": "Alle Dateien (*.*)",
     "importing_title": "Importieren…",
     "importing_body": "Bitte warten Sie, während ausgewählte Dateien verarbeitet werden.",

@@ -1010,6 +1010,8 @@
     "ERR_DEV_MODE_REQUIRED": "개발자 모드가 활성화되지 않았으며 자동 활성화도 실패했습니다. 개발자 모드를 수동으로 활성화하고 다시 시도해 주세요.",
     "ERR_PKG_INVALID_IDENTIFIER": "잘못된 패키지 식별자",
     "ERR_PKG_VERSION_REQUIRED": "패키지 버전이 필요합니다",
+    "ERR_PKG_LOCAL_NOT_FOUND": "패키지를 찾을 수 없습니다.",
+    "ERR_PKG_LOCAL_NOT_A_PACKAGE": "LeviMC 패키지가 아닙니다(lip.toml 없음).",
     "ERR_PKG_INSTALL_FAILED": "패키지 설치 실패",
     "ERR_PKG_UNINSTALL_FAILED": "패키지 제거 실패",
     "ERR_PKG_QUERY_FAILED": "패키지 상태 쿼리 실패",
@@ -1108,6 +1110,7 @@
   "mods": {
     "import_button": ".mcmod 가져오기",
     "file_filter_mcmod": "LeviLauncher 모드 (*.mcmod)",
+    "file_filter_package": "LeviMC 패키지 (*.zip, lip.toml)",
     "file_filter_all": "모든 파일 (*.*)",
     "importing_title": "가져오는 중…",
     "importing_body": "선택한 파일을 처리하는 동안 기다려 주세요.",

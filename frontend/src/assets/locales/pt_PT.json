@@ -1010,6 +1010,8 @@
     "ERR_DEV_MODE_REQUIRED": "O Modo de Programador não está ativado e a ativação automática falhou. Ative manualmente o Modo de Programador e tente novamente.",
     "ERR_PKG_INVALID_IDENTIFIER": "Identificador de pacote inválido",
     "ERR_PKG_VERSION_REQUIRED": "Versão do pacote obrigatória",
+    "ERR_PKG_LOCAL_NOT_FOUND": "Pacote não encontrado.",
+    "ERR_PKG_LOCAL_NOT_A_PACKAGE": "Não é um pacote LeviMC (sem lip.toml).",
     "ERR_PKG_INSTALL_FAILED": "Falha na instalação do pacote",
     "ERR_PKG_UNINSTALL_FAILED": "Falha na desinstalação do pacote",
     "ERR_PKG_QUERY_FAILED": "Falha na consulta do estado do pacote",
@@ -1108,6 +1110,7 @@
   "mods": {
     "import_button": "Importar .mcmod",
     "file_filter_mcmod": "Mod do LeviLauncher (*.mcmod)",
+    "file_filter_package": "Pacote LeviMC (*.zip, lip.toml)",
     "file_filter_all": "Todos os ficheiros (*.*)",
     "importing_title": "A importar…",
     "importing_body": "Aguarde enquanto os ficheiros selecionados são processados.",

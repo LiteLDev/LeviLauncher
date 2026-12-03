@@ -1010,6 +1010,8 @@
     "ERR_DEV_MODE_REQUIRED": "開発者モードが有効になっておらず、自動有効化に失敗しました。手動で開発者モードを有効にして再試行してください。",
     "ERR_PKG_INVALID_IDENTIFIER": "無効な パッケージ識別子です",
     "ERR_PKG_VERSION_REQUIRED": "パッケージのバージョンが必要です",
+    "ERR_PKG_LOCAL_NOT_FOUND": "パッケージが見つかりません。",
+    "ERR_PKG_LOCAL_NOT_A_PACKAGE": "LeviMC パッケージではありません（lip.toml がありません）。",
     "ERR_PKG_INSTALL_FAILED": "パッケージのインストールに失敗しました",
     "ERR_PKG_UNINSTALL_FAILED": "パッケージのアンインストールに失敗しました",
     "ERR_PKG_QUERY_FAILED": "パッケージの状態の照会に失敗しました",
@@ -1108,6 +1110,7 @@
   "mods": {
     "import_button": ".mcmodをインポート",
     "file_filter_mcmod": "LeviLauncher Mod (*.mcmod)",
+    "file_filter_package": "LeviMC パッケージ (*.zip、lip.toml)",
     "file_filter_all": "すべてのファイル (*.*)",
     "importing_title": "インポート中…",
     "importing_body": "選択したファイルを処理しています。お待ちください。",

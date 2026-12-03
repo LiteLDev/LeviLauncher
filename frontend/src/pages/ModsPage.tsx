@@ -305,6 +305,10 @@ export const ModsPage: React.FC = () => {
                             Pattern: "*.mcmod",
                           },
                           {
+                            DisplayName: t("mods.file_filter_package"),
+                            Pattern: "*.zip;lip.toml;tooth.json",
+                          },
+                          {
                             DisplayName: t("mods.file_filter_all"),
                             Pattern: "*.*",
                           },

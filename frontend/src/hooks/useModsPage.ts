@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useBlocker } from "react-router-dom";
 import { Events } from "@wailsio/runtime";
 import {
+  InstallLocalPackage,
   InstallPackage,
   ListDir,
   UninstallPackage,
@@ -53,9 +54,15 @@ const ERR_UNSUPPORTED_MOD_FILE = "ERR_UNSUPPORTED_MOD_FILE";
 const ERR_OPEN_MOD_PACKAGE = "ERR_OPEN_MOD_PACKAGE";
 
 // .mcmod is the mod package format; .zip (same layout) and .dll stay
-// importable for files picked through "All files".
-const resolveModImportKind = (path: string): "package" | "dll" | "unsupported" => {
+// importable for files picked through "All files". A .zip with lip.toml at
+// its root is a LeviMC package, which the backend installs as one; a
+// lip.toml (or tooth.json) names the package of its folder.
+const resolveModImportKind = (
+  path: string,
+): "package" | "dll" | "localPackage" | "unsupported" => {
   const lower = path.toLowerCase();
+  const base = lower.split(/[\\/]/).pop() || lower;
+  if (base === "lip.toml" || base === "tooth.json") return "localPackage";
   if (lower.endsWith(".mcmod") || lower.endsWith(".zip")) return "package";
   if (lower.endsWith(".dll")) return "dll";
   return "unsupported";
@@ -924,6 +931,17 @@ ${t(`errors.explain.${cause}`)}` : message,
         succFiles.push(base);
       };
 
+      const importLocalPackage = async (p: string, base: string) => {
+        startImporting();
+        setCurrentFile(base);
+        const err = await InstallLocalPackage(name, p);
+        if (err) {
+          errPairs.push({ name: base, err });
+          return;
+        }
+        succFiles.push(base);
+      };
+
       const importDll = async (p: string, base: string) => {
         const baseNoExt = base.replace(/\.[^/.]+$/, "");
         setDllName(baseNoExt);
@@ -970,6 +988,8 @@ ${t(`errors.explain.${cause}`)}` : message,
         try {
           if (kind === "package") {
             await importPackage(p, base);
+          } else if (kind === "localPackage") {
+            await importLocalPackage(p, base);
           } else if (kind === "dll") {
             await importDll(p, base);
           } else {

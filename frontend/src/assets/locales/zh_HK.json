@@ -1318,6 +1318,8 @@
     "ERR_DEV_MODE_REQUIRED": "系統未開啟開發者模式，且自動開啟失敗。請手動開啟開發者模式後重試。",
     "ERR_PKG_INVALID_IDENTIFIER": "套件識別碼無效",
     "ERR_PKG_VERSION_REQUIRED": "必須指定套件的版本",
+    "ERR_PKG_LOCAL_NOT_FOUND": "找不到套件檔案或資料夾。",
+    "ERR_PKG_LOCAL_NOT_A_PACKAGE": "不是 LeviMC 套件（缺少 lip.toml）。",
     "ERR_PKG_INSTALL_FAILED": "安裝套件失敗",
     "ERR_PKG_UNINSTALL_FAILED": "解除安裝套件失敗",
     "ERR_PKG_QUERY_FAILED": "查詢套件狀態失敗",
@@ -1451,6 +1453,7 @@
   "mods": {
     "import_button": "匯入 .mcmod",
     "file_filter_mcmod": "LeviLauncher 模組 (*.mcmod)",
+    "file_filter_package": "LeviMC 套件（*.zip、lip.toml）",
     "file_filter_all": "所有檔案 (*.*)",
     "importing_title": "正在匯入…",
     "importing_body": "請稍候，正在處理所選檔案。",

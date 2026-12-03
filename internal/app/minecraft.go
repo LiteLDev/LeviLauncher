@@ -134,6 +134,12 @@ func (a *Minecraft) InstallPackage(targetName string, identifier string, version
 	return mcservice.InstallPackage(a.ctx, targetName, identifier, version)
 }
 
+// InstallLocalPackage installs a package from a local ZIP archive, directory
+// or lip.toml into an instance.
+func (a *Minecraft) InstallLocalPackage(targetName string, path string) string {
+	return mcservice.InstallLocalPackage(a.ctx, targetName, path)
+}
+
 func (a *Minecraft) UninstallPackage(targetName string, identifier string) string {
 	return mcservice.UninstallPackage(a.ctx, targetName, identifier)
 }

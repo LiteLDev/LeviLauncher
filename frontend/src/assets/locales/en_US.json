@@ -1351,6 +1351,8 @@
     "ERR_DEV_MODE_REQUIRED": "Developer Mode is not enabled, and auto-enable failed. Please enable Developer Mode manually and retry.",
     "ERR_PKG_INVALID_IDENTIFIER": "Invalid package identifier",
     "ERR_PKG_VERSION_REQUIRED": "Package version is required",
+    "ERR_PKG_LOCAL_NOT_FOUND": "Package file or folder not found.",
+    "ERR_PKG_LOCAL_NOT_A_PACKAGE": "Not a LeviMC package (no lip.toml).",
     "ERR_PKG_INSTALL_FAILED": "Failed to install package",
     "ERR_PKG_UNINSTALL_FAILED": "Failed to uninstall package",
     "ERR_PKG_QUERY_FAILED": "Failed to query package state",
@@ -1461,6 +1463,7 @@
   "mods": {
     "import_button": "Import .mcmod",
     "file_filter_mcmod": "LeviLauncher mod (*.mcmod)",
+    "file_filter_package": "LeviMC package (*.zip, lip.toml)",
     "file_filter_all": "All files (*.*)",
     "importing_title": "Importing…",
     "importing_body": "Please wait while processing selected files.",

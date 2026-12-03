@@ -49,12 +49,12 @@ export const ContentDownloadCard = () => {
         <button
           type="button"
           className="flex w-full items-center justify-between p-3 text-left rounded-xl hover:bg-surface-tertiary/50 cursor-pointer transition-all border border-transparent hover:border-border/50 dark:hover:border-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-          onClick={() => navigate(ROUTES.lip)}
+          onClick={() => navigate(ROUTES.modCatalog)}
         >
           <div className="flex items-center gap-3">
             <FaCube className="text-green-500 text-xl" />
             <span className="font-medium">
-              {t("lip.title")}
+              {t("catalog.title")}
             </span>
           </div>
         </button>

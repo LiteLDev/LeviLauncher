@@ -60,7 +60,7 @@ export const FAQ_ENTRIES = {
   install_crash: null,
   missing_dll: null,
   download_failing: null,
-  lip_install_failed: null,
+  pkg_install_failed: null,
   missing_components: null,
   non_ascii_path: null,
   uwp_support: null,

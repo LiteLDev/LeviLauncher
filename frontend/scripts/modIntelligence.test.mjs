@@ -25,13 +25,13 @@ function loadUtility(path, dependencies, globals = {}) {
 }
 
 const version = loadUtility("../src/utils/version.ts", {});
-const lipCatalog = loadUtility("../src/utils/lipCatalog.ts", {});
+const modCatalog = loadUtility("../src/utils/modCatalog.ts", {});
 const content = loadUtility(
   "../src/utils/content.ts",
   {
     "./fs": {},
     "./version": version,
-    "./lipCatalog": lipCatalog,
+    "./modCatalog": modCatalog,
     "bindings/github.com/liteldev/LeviLauncher/internal/app/userservice": {},
   },
   { AbortController, setTimeout, clearTimeout },
@@ -43,7 +43,7 @@ const resolver = loadUtility("../src/utils/modIntelligenceResolver.ts", {
 });
 const {
   buildListItems,
-  buildModLIPStateByFolder,
+  buildModPackageStateByFolder,
   compareModVersions,
   isNewerVersion,
   pickTargetVersion,
@@ -92,12 +92,12 @@ const compatibleFor = (gameVersion, installedLLVersion = "") =>
 
 const resolveState = (modVersion, compatibleLLVersions) => {
   const mod = { name: "SampleMod", folder: "SampleMod", version: modVersion };
-  const states = buildModLIPStateByFolder({
+  const states = buildModPackageStateByFolder({
     modsInfo: [mod],
-    lipSourceLoaded: true,
+    pkgSourceLoaded: true,
     selfVariantCandidates: [],
-    lipPackagesByName: { samplemod: [samplePackage] },
-    lipPackageByIdentifier: {},
+    pkgPackagesByName: { samplemod: [samplePackage] },
+    pkgPackageByIdentifier: {},
     compatibleLLVersions,
   });
   return { mod, states, state: plain(states.get("SampleMod")) };
@@ -207,14 +207,14 @@ test("isNewerVersion compares versions instead of testing for inequality", () =>
   assert.equal(compareModVersions("1.0.0-rc.10", "1.0.0-rc.9"), 1);
 });
 
-test("a lip group compares against lip's installed version", () => {
+test("a package group compares against the package's installed version", () => {
   const ll = compatibleFor("1.26.20.04");
   const { mod, states } = resolveState("1.4.0", ll);
   const build = (installedVersion) =>
     buildListItems({
       modsInfo: [mod],
-      modLIPStateByFolder: states,
-      lipInstallStateByIdentifier: new Map([
+      modPackageStateByFolder: states,
+      pkgInstallStateByIdentifier: new Map([
         [
           "github.com/example/samplemod",
           {
@@ -226,10 +226,10 @@ test("a lip group compares against lip's installed version", () => {
         ],
       ]),
       enabledByFolder: new Map([["SampleMod", true]]),
-    }).lipGroupItems[0];
+    }).pkgGroupItems[0];
   const outdated = build("1.4.0");
-  assert.equal(outdated.lipState.targetVersion, "1.5.0");
-  assert.equal(outdated.lipState.canUpdate, true);
-  assert.equal(build("1.5.0").lipState.canUpdate, false);
-  assert.equal(build("2.0.0").lipState.canUpdate, false);
+  assert.equal(outdated.pkgState.targetVersion, "1.5.0");
+  assert.equal(outdated.pkgState.canUpdate, true);
+  assert.equal(build("1.5.0").pkgState.canUpdate, false);
+  assert.equal(build("2.0.0").pkgState.canUpdate, false);
 });

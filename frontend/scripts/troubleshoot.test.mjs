@@ -61,7 +61,7 @@ test("codes map to their guides, other failures by their detail", () => {
   assert.equal(tr.guideFor("err_license_not_entitled").id, "license_not_entitled");
   assert.equal(tr.guideFor("ERR_DEV_MODE_REQUIRED").id, "developer_mode");
   assert.equal(tr.guideFor("", ["access_denied"]).id, "write_access");
-  assert.equal(tr.guideFor("", ["timeout"], "lip").id, "lip_install");
+  assert.equal(tr.guideFor("", ["timeout"], "packages").id, "pkg_install");
   assert.equal(tr.guideFor("", ["dns"]).id, "download_network");
   assert.equal(tr.guideFor("", ["tls"], "license").id, "license_network");
   assert.equal(tr.guideFor("ERR_SOMETHING_NEW", []), undefined);

@@ -22,7 +22,7 @@ import { KeybindingProvider, useKeybinding } from "@/utils/KeybindingContext";
 import { NavigationHistoryProvider } from "@/utils/NavigationHistoryContext";
 import { useThemeManager } from "@/utils/useThemeManager";
 import { DownloadsProvider } from "@/utils/DownloadsContext";
-import { LipTaskConsoleProvider } from "@/utils/LipTaskConsoleContext";
+import { PackageTaskConsoleProvider } from "@/utils/PackageTaskConsoleContext";
 import { DiagnosticsProvider } from "@/utils/DiagnosticsContext";
 import { CurrentVersionProvider } from "@/utils/CurrentVersionContext";
 import { ModIntelligenceProvider } from "@/utils/ModIntelligenceContext";
@@ -77,8 +77,8 @@ const AboutPage = lazy(() => import("@/pages/AboutPage"));
 const OnboardingPage = lazy(() => import("@/pages/OnboardingPage"));
 const CurseForgePage = lazy(() => import("@/pages/CurseForgePage"));
 const CurseForgeModPage = lazy(() => import("@/pages/CurseForgeModPage"));
-const LIPPage = lazy(() => import("@/pages/LIPPage"));
-const LIPPackagePage = lazy(() => import("@/pages/LIPPackagePage"));
+const ModCatalogPage = lazy(() => import("@/pages/ModCatalogPage"));
+const ModPackagePage = lazy(() => import("@/pages/ModPackagePage"));
 const ServersPage = lazy(() => import("@/pages/ServersPage"));
 const UpdateModal = lazy(() =>
   import("@/components/UpdateModal").then((module) => ({
@@ -283,7 +283,7 @@ function App() {
                 <CurseForgeProvider>
                   <NavigationHistoryProvider>
                     <DiagnosticsProvider>
-                    <LipTaskConsoleProvider>
+                    <PackageTaskConsoleProvider>
                       <ToastProvider
                         placement="top"
                         className="wails-no-drag z-[120] top-20"
@@ -388,10 +388,10 @@ function App() {
                                 path={ROUTES.curseForgeMod}
                                 element={<CurseForgeModPage />}
                               />
-                              <Route path={ROUTES.lip} element={<LIPPage />} />
+                              <Route path={ROUTES.modCatalog} element={<ModCatalogPage />} />
                               <Route
-                                path={ROUTES.lipPackage}
-                                element={<LIPPackagePage />}
+                                path={ROUTES.modPackage}
+                                element={<ModPackagePage />}
                               />
                               <Route
                                 path={ROUTES.updating}
@@ -522,7 +522,7 @@ function App() {
                           </Suspense>
                         ) : null}
                       </div>
-                    </LipTaskConsoleProvider>
+                    </PackageTaskConsoleProvider>
                     </DiagnosticsProvider>
                   </NavigationHistoryProvider>
                 </CurseForgeProvider>

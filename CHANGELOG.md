@@ -9,9 +9,20 @@ All notable changes to this project will be documented in this file.
 - Added **Change version** under **Instance Settings → Manage** for UWP instances: an instance can be upgraded or downgraded in place to another build of its channel, keeping its worlds, packs, mods and settings instead of setting up a new instance; the whole instance can be backed up first, and a failed upgrade restores the previous build. GDK instances do not offer it, since their builds are always downloaded whole and a new instance can import the old one's data
 - A UWP upgrade can download only what changed: the new build is assembled from the instance's unchanged files plus the changed 64 KiB blocks fetched from Windows Update, verified against Microsoft's package signature and block map (for example 57 MB instead of 930 MB from 1.21.113.1 to 1.21.114.1)
 - Downloads run in a queue of at most two at a time, can be paused and resumed from the task center, and show their progress from any page in the title bar
+- LeviMC packages can be installed from a local `.zip` with `lip.toml` at its root or from a `.toml` package file on the Mods page (import or drop), and from a folder too with `mod import`; they are installed with what they need. A `.toml` file alone installs a package whose files are all downloaded
+- `curseforge.com/<project id>` names a Bedrock add-on, pack or world of CurseForge as a package: it can be a dependency of a mod and installed by id, choosing the newest file made for the instance's game, with the files it requires; a `levilauncher://install/curseforge.com/<id>` link opens its CurseForge page
+- A package can override files of the packages it depends on: the overridden files are kept under `.lip/overrides` and restored when the overriding package is uninstalled
+- The mod catalogue can be sorted by popularity, as levimc.org/mods does (`mod search --sort popularity`)
+
+### Changed
+
+- Resolving mods sends fewer requests and runs them side by side: git commands go straight to the server, git objects read once are kept while the launcher runs, an uninstall reads only version tags, and the next candidates are read ahead
+- The GitHub proxy takes the whole GitHub URL (`<proxy>/https://github.com/...`) for every GitHub download, as levimc.org documents; package downloads are cached in the launcher's own cache folder (`Cache/Packages`), and the launcher no longer reads another tool's `config.toml`
+- Package error codes are named `ERR_PKG_*` (`ERR_LEVILAMINA_INSTALL_FAILED` for LeviLamina); `config.json` stores `github_proxy` and backups store `packages`, while the earlier keys are still read
 
 ### Fixed
 
+- Mods can be installed into an instance at the root of a drive
 - UWP packages are now installed with their real file names: percent-encoded part names such as `accessibility%400.5x.icon-….png` or `reducer_wood_block_and%20stripped_all.json` are written as `accessibility@0.5x.icon-….png` and `reducer_wood_block_and stripped_all.json`, the names the game opens; instances installed before keep the old names until they are upgraded or reinstalled
 - On macOS, the Wine shim dispatches internal Xbox SDK HTTP callbacks so the in-game social views can load. A compatible LeviWineBridge updates the online presence payload and its signature together.
 - On macOS, the profile overview now loads instead of spinning. Achievement queries are title-scoped by the account's token, so the game's Windows title ID returns nothing for an Android-title token; the shim publishes the token's title and LeviWineBridge retargets those queries, which also restores the achievements list and gamerscore

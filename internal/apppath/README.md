@@ -27,8 +27,8 @@ LeviLauncher 读写的每一个路径都在这里定义，名称常量在 `apppa
       instance.json                   实例元数据
       icon.ico                        由 LargeLogo.png 生成的图标
       xbox-auth-key-v1                UWP 实例的 Xbox 验证密钥标记
-    .lip\                             lip 的工作区状态（lip 协议规定）
-    mods\                             模组（LeviLamina 与 lip 规定）
+    .lip\                             包工作区状态（LeviMC 包协议规定）
+    mods\                             模组（LeviLamina 与 LeviMC 包协议规定）
   Backups\
     Worlds\<版本>\<文件夹>_<世界>\<世界>_<yyyyMMdd-HHmmss>.mcworld
     Instances\<实例>\<实例>_<yyyyMMdd-HHmmss>.zip
@@ -38,6 +38,7 @@ LeviLauncher 读写的每一个路径都在这里定义，名称常量在 `apppa
     Downloads\                        为导入而下载的文件，超过 1 天后启动时清理
     Imports\                          前端交给后端导入的文件，超过 1 天后启动时清理
     Upgrades\                         原地升级实例时暂放新版本与换下的旧游戏文件，升级结束后删除
+    Packages\                         模组包的下载缓存（归档与 git 对象），可随时删除
     gdk-pending-versions.json
     gamertags.json
 ```
@@ -53,7 +54,7 @@ LeviLauncher 读写的每一个路径都在这里定义，名称常量在 `apppa
 | N3 | 启动器自己的数据文件用小写 kebab-case 加扩展名 | `config.json`、`gdk-pending-versions.json` |
 | N4 | 二进制文件用 PascalCase 产品名，这是 Windows 对模块名的惯例 | `LeviLauncher.dll` |
 | N5 | 暂存文件和暂存目录叫 `<最终名>.<随机串>.tmp`，建在目标旁边（同一个卷上），写完后原子 rename 到位。不设隐藏属性，因为属性会随 rename 留在最终文件上；也不用前导点，它在 Windows 上没有隐藏的含义。需要续传的部分下载用固定名 `<最终名>.partial.tmp`，同一时间只能有一个写者 | `config.json.3f9a.tmp` |
-| N6 | 实例内归启动器管的状态集中放在 `<实例>\.levilauncher\`，和 lip 的 `.lip\` 是同一种结构。只有这种工作区状态目录允许用前导点，同样设隐藏属性 | `.levilauncher\instance.json` |
+| N6 | 实例内归启动器管的状态集中放在 `<实例>\.levilauncher\`，和包工作区的 `.lip\` 是同一种结构。只有这种工作区状态目录允许用前导点，同样设隐藏属性 | `.levilauncher\instance.json` |
 | N7 | 用户命名的部分（实例名、世界名）按 Windows 规则清洗：去掉 `<>:"/\|?*`，去掉结尾的点和空格，避开 `CON`、`NUL` 等保留名 | |
 | N8 | 生成的文件名统一为 `<名称>_<yyyyMMdd-HHmmss>.<扩展名>` | `MyWorld_20261107-142301.mcworld` |
 | N9 | 外部格式规定的名称原样保留，不受上面任何一条约束 | 见下文 |
@@ -61,13 +62,13 @@ LeviLauncher 读写的每一个路径都在这里定义，名称常量在 `apppa
 N9 保留的名称：
 
 - 游戏：`Minecraft Bedrock[ Preview]`、`Users`、`games\com.mojang\minecraftWorlds`、`resource_packs`、`level.dat`、`levelname.txt`、`AppxManifest.xml`、`MicrosoftGame.Config`、`Minecraft.Windows.exe`、`LargeLogo.png`、UWP 的 `Packages\<包族名>\LocalState`。
-- LeviLamina 与 lip：`mods\`、`manifest.json`、`.lip\`、`tooth_lock.json`、`%APPDATA%\lip`、`%LOCALAPPDATA%\lip\Cache`。
+- LeviLamina 与 LeviMC 包协议：`mods\`、`manifest.json`、`.lip\`、`lip.toml`、`tooth.json`、`tooth_lock.json`。
 - 用户可见的显示名：桌面快捷方式 `Minecraft - <实例>.lnk`。
 
 ## 写入方式
 
 - 一律通过 `internal/fsx` 写入：`WriteFileAtomic`、`CreateTemp`、`MkdirTemp`、`PartialPath`。读者只会看到写入前或写入后的完整文件。
-- 不写系统临时目录 `%TEMP%`，这一点与 lip 的 userspace 协议相同。
+- 不写系统临时目录 `%TEMP%`。
 - `apppath` 的取路径函数只计算路径，不建目录。固定目录由启动时调用一次的 `EnsureDirs` 创建；其他目录由写入方自己创建。
 - 桌面快捷方式只写当前用户的桌面（`FOLDERID_Desktop`），不写公共桌面。迁移后修复快捷方式时，旧版可能写过的桌面（`%USERPROFILE%\Desktop`、OneDrive 桌面、公共桌面）也一并检查。
 
@@ -117,7 +118,7 @@ N9 保留的名称：
 
 ### 出错时
 
-- **全有或全无：** 每一步先写进 `storage-migration.journal` 并刷盘，然后才执行，做法与 lip 的 `.lip/journal` 相同。失败时按日志倒序撤销，每撤销一步就把日志截短到还有效的记录，撤销中途出错或退出时从停下的地方接着撤销，不会把一步撤销两次。进程中途退出的话，下次启动先撤销再重试。日志里已经有 `Commit` 的迁移算完成，即使日志文件暂时删不掉。
+- **全有或全无：** 每一步先写进 `storage-migration.journal` 并刷盘，然后才执行，做法与包工作区的 `.lip/journal` 相同。失败时按日志倒序撤销，每撤销一步就把日志截短到还有效的记录，撤销中途出错或退出时从停下的地方接着撤销，不会把一步撤销两次。进程中途退出的话，下次启动先撤销再重试。日志里已经有 `Commit` 的迁移算完成，即使日志文件暂时删不掉。
 - **撤销时原位置又出现了东西**（中途退出后运行过旧版，它会重建 `versions\`、`config.json`、WebView2 配置、世界备份），不覆盖，以搬回去的原件为准：目录合并回去（`Backups`、`Cache` 逐层合并），名字被占用时新出现的那一项改名为 `-legacy`；文件也是新出现的改名为 `-legacy`，再把原件放回。原件是联接、新出现的是普通目录时无法合并，新出现的目录改名为 `<名称>-legacy` 后保留；旧目录里的 `versions-legacy`、`backups-legacy` 这类目录下次迁移时同样并入对应的位置。
 - **暂时无法迁移时：** 例如游戏还在从某个实例运行，目录无法 rename，就撤销全部改动，下次启动再试。用户数据在旧布局里时（第一次迁移），本次以旧布局运行（`apppath.SetLegacyMode`）；用户数据已经在新布局里时，本次照常以新布局运行（`storage.Deferred`）。
 - **以旧布局运行时**，实例元数据仍写 `version.json`，不搬进 `.levilauncher`，这样旧版还能读到。
@@ -144,7 +145,7 @@ N9 保留的名称：
 - 产品目录按 N1 叫 `LeviLauncher`，不用 bundle id：`~/Library/Caches/org.levimc.levilauncher.native` 和 `~/Library/WebKit/org.levimc.levilauncher.native` 由 WKWebView 自己使用。
 - 不建 `WebView2/`：WKWebView 不用它。
 - `APPDATA` 覆盖配置目录，`LOCALAPPDATA` 覆盖本机目录（供测试和便携用法）。设置了 `LOCALAPPDATA` 时，缓存和日志也放在它下面（`Cache/`、`Logs/`），不写 `~/Library`。
-- 内置 lip 同样用平台目录：配置在 `~/Library/Application Support/lip`，缓存在 `~/Library/Caches/lip`（`internal/lipcore/lipdirs`）。这与独立的 lip 在 macOS 上用的 `~/.config/lip`、`~/.cache/lip` 不同，两者不共用。
+- 内置包管理器的下载缓存在 `<缓存目录>/Packages`（`internal/pkgcore/dirs`），与其他缓存一样随平台目录放置，不读写其他工具的配置或缓存。
 
 - `Accounts/` 使用带版本头的认证加密格式，密钥由 macOS 钥匙串保护。
 - `wine.json` 保存 Wine 运行时、prefix、图形和同步配置。首次配置可通过界面选择 Wine，也可由 `LEVI_WINE_APP`、`LEVI_WINE_EXECUTABLE` 和 `LEVI_WINEPREFIX` 指定路径。自定义 Wine 可执行文件默认使用 `~/.wine`。

@@ -1,8 +1,8 @@
 import {
   compareSemverLike,
   isLeviLaminaVersionCompatible,
-  type LIPPackageDetail,
-  type LIPPackageFileInfo,
+  type PackageDetail,
+  type PackageFileInfo,
 } from "./content";
 
 export const LEVI_WINE_BRIDGE_IDENTIFIER = "github.com/wzyyyyyyy/LeviWineBridge";
@@ -50,13 +50,13 @@ const normalizeDisplayVersion = (value: string | undefined): string =>
 export function detectWineBridgeInstanceState(params: {
   modsInfo?: WineBridgeInstanceModLike[] | null;
   enabledByFolder?: Map<string, boolean> | null;
-  lipState?: { installed?: boolean; installedVersion?: string } | null;
-  modLIPStateByFolder?: Map<
+  pkgState?: { installed?: boolean; installedVersion?: string } | null;
+  modPackageStateByFolder?: Map<
     string,
     { identifierKey?: string; identifier?: string }
   > | null;
 }): WineBridgeInstanceState {
-  const { modsInfo, enabledByFolder, lipState, modLIPStateByFolder } = params;
+  const { modsInfo, enabledByFolder, pkgState, modPackageStateByFolder } = params;
   const matchedFolders: string[] = [];
   const seenFolders = new Set<string>();
   let modVersion = "";
@@ -67,7 +67,7 @@ export function detectWineBridgeInstanceState(params: {
       const nameNorm = String(mod?.name || "").trim().toLowerCase();
       const entryNorm = String(mod?.entry || "").trim().toLowerCase();
       const folderNorm = folder.toLowerCase();
-      const mapped = folder ? modLIPStateByFolder?.get(folder) : undefined;
+      const mapped = folder ? modPackageStateByFolder?.get(folder) : undefined;
       const mappedKey = mapped
         ? normalizePackageLookupKey(mapped.identifierKey || mapped.identifier || "")
         : "";
@@ -89,11 +89,11 @@ export function detectWineBridgeInstanceState(params: {
     }
   }
 
-  const lipInstalled = Boolean(lipState?.installed);
-  const lipVersion = lipInstalled
-    ? normalizeDisplayVersion(lipState?.installedVersion)
+  const pkgInstalled = Boolean(pkgState?.installed);
+  const pkgVersion = pkgInstalled
+    ? normalizeDisplayVersion(pkgState?.installedVersion)
     : "";
-  const installedVersion = lipVersion || modVersion;
+  const installedVersion = pkgVersion || modVersion;
 
   if (matchedFolders.length > 0) {
     const disabledFolders = matchedFolders.filter(
@@ -108,7 +108,7 @@ export function detectWineBridgeInstanceState(params: {
     };
   }
 
-  if (lipInstalled) {
+  if (pkgInstalled) {
     return {
       status: "enabled",
       installedVersion,
@@ -159,10 +159,10 @@ export type WineBridgeOptionState = {
 
 const pickPreferredVariant = (
   pkg: Pick<
-    LIPPackageDetail,
+    PackageDetail,
     "identifier" | "preferredVariantKey" | "files" | "variantDetails"
   >,
-): { packageIdentifier: string; files: LIPPackageFileInfo[] } => {
+): { packageIdentifier: string; files: PackageFileInfo[] } => {
   const variants = Array.isArray(pkg.variantDetails) ? pkg.variantDetails : [];
   if (variants.length > 0) {
     const preferred =
@@ -191,7 +191,7 @@ const pickPreferredVariant = (
 export function selectCompatibleWineBridgeRelease(
   pkg:
     | Pick<
-        LIPPackageDetail,
+        PackageDetail,
         "identifier" | "preferredVariantKey" | "files" | "variantDetails"
       >
     | null
@@ -214,7 +214,7 @@ export function selectCompatibleWineBridgeRelease(
 
   if (compatibleFiles.length === 0) return null;
 
-  const sortNewestFirst = (list: LIPPackageFileInfo[]) =>
+  const sortNewestFirst = (list: PackageFileInfo[]) =>
     [...list].sort((a, b) => compareSemverLike(b.version, a.version));
 
   const stable = sortNewestFirst(
@@ -234,7 +234,7 @@ export function resolveWineBridgeOptionState(params: {
   catalogStatus: WineBridgeCatalogStatus;
   pkg:
     | Pick<
-        LIPPackageDetail,
+        PackageDetail,
         "identifier" | "preferredVariantKey" | "files" | "variantDetails"
       >
     | null

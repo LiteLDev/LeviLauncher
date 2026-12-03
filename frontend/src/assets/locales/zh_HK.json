@@ -651,7 +651,7 @@
         "body": "這將把內容路徑重設為預設位置。確定要繼續嗎？"
       }
     },
-    "lip": {
+    "packages": {
       "title": "清理快取",
       "desc": "若套件下載失敗，可清理套件管理器的快取。",
       "cache_clean_button": "清理快取",
@@ -1083,7 +1083,7 @@
         "archive_label": "備份檔案",
         "location_label": "保存位置",
         "open_dir": "打開目錄",
-        "lip_summary": "已識別 {{count}} 個由套件管理器管理的模組套件：{{summary}}",
+        "pkg_summary": "已識別 {{count}} 個由套件管理器管理的模組套件：{{summary}}",
         "mode": {
           "safe": {
             "label": "安全模式"
@@ -1101,7 +1101,7 @@
           "confirm": "開始還原",
           "scope_section_title": "還原範圍",
           "created_at": "建立時間",
-          "lip_summary": "偵測到 {{count}} 個模組套件，還原時會嘗試自動補裝。",
+          "pkg_summary": "偵測到 {{count}} 個模組套件，還原時會嘗試自動補裝。",
           "conflict_loading": "正在掃描還原衝突，請稍候…",
           "conflict_summary": "發現 {{count}} 處與目前實例衝突的內容，請逐項選擇要保留備份版本還是目前版本。",
           "conflict_empty": "目前所選範圍沒有發現衝突，可以直接還原。",
@@ -1292,7 +1292,7 @@
     "ERR_LL_NOT_SUPPORTED": "目前的遊戲版本不支援 LeviLamina",
     "ERR_FETCH_LL_DB": "取得 LeviLamina 版本資料失敗",
     "ERR_INVALID_VERSION_FORMAT": "遊戲版本格式無效",
-    "ERR_LIP_INSTALL_FAILED": "安裝 LeviLamina 失敗",
+    "ERR_LEVILAMINA_INSTALL_FAILED": "安裝 LeviLamina 失敗",
     "ERR_NAME_EXISTS": "名稱已存在",
     "ERR_INVALID_NAME": "無效的名稱",
     "ERR_ICON_DECODE": "圖示解析失敗",
@@ -1316,14 +1316,16 @@
     "ERR_UNREGISTER_FAILED": "取消註冊失敗",
     "ERR_NOT_REGISTERED_THIS_VERSION": "此實例尚未註冊到系統",
     "ERR_DEV_MODE_REQUIRED": "系統未開啟開發者模式，且自動開啟失敗。請手動開啟開發者模式後重試。",
-    "ERR_LIP_PACKAGE_INVALID_IDENTIFIER": "套件識別碼無效",
-    "ERR_LIP_PACKAGE_VERSION_REQUIRED": "必須指定套件的版本",
-    "ERR_LIP_PACKAGE_INSTALL_FAILED": "安裝套件失敗",
-    "ERR_LIP_PACKAGE_UNINSTALL_FAILED": "解除安裝套件失敗",
-    "ERR_LIP_PACKAGE_QUERY_FAILED": "查詢套件狀態失敗",
-    "ERR_LIP_CACHE_CLEAN_FAILED": "清理快取失敗",
-    "ERR_LIP_PACKAGE_REQUIRED_BY_DEPENDENTS": "此套件被其他已安裝 mod 依賴，暫時無法卸載",
-    "ERR_LIP_PACKAGE_DEMOTED_TO_DEPENDENCY": "此套件仍被其他已安裝的模組依賴，無法完全解除安裝；目前僅作為依賴保留，待不再被需要時會自動清理。",
+    "ERR_PKG_INVALID_IDENTIFIER": "套件識別碼無效",
+    "ERR_PKG_VERSION_REQUIRED": "必須指定套件的版本",
+    "ERR_PKG_LOCAL_NOT_FOUND": "找不到套件檔案或資料夾。",
+    "ERR_PKG_LOCAL_NOT_A_PACKAGE": "不是 LeviMC 套件（缺少 lip.toml）。",
+    "ERR_PKG_INSTALL_FAILED": "安裝套件失敗",
+    "ERR_PKG_UNINSTALL_FAILED": "解除安裝套件失敗",
+    "ERR_PKG_QUERY_FAILED": "查詢套件狀態失敗",
+    "ERR_PKG_CACHE_CLEAN_FAILED": "清理快取失敗",
+    "ERR_PKG_REQUIRED_BY_DEPENDENTS": "此套件被其他已安裝 mod 依賴，暫時無法卸載",
+    "ERR_PKG_DEMOTED_TO_DEPENDENCY": "此套件仍被其他已安裝的模組依賴，無法完全解除安裝；目前僅作為依賴保留，待不再被需要時會自動清理。",
     "ERR_LL_MANAGED_IN_VERSION_SETTINGS": "LeviLamina 只能在實例設定中管理",
     "ERR_INSTANCE_BACKUP_INSTANCE_NOT_FOUND": "未找到要備份的實例",
     "ERR_INSTANCE_BACKUP_NO_SCOPE": "請至少選擇一個備份範圍",
@@ -1342,9 +1344,9 @@
     "ERR_INSTANCE_BACKUP_RESTORE_CONFLICT_UNRESOLVED": "仍有還原衝突尚未處理，請先完成選擇。",
     "ERR_INSTANCE_BACKUP_RESTORE_INVALID_CONFLICT_RESOLUTION": "還原衝突處理方式無效，請重新檢查選擇。",
     "ERR_INSTANCE_BACKUP_RESTORE_FULL_REQUIRES_EMPTY_TARGET": "Minecraft Bedrock 完整備份只能還原到空白目標目錄",
-    "ERR_INSTANCE_BACKUP_RESTORE_LIP_INSTALL_FAILED": "部分由套件管理器管理的模組套件安裝失敗",
-    "ERR_INSTANCE_BACKUP_RESTORE_LIP_MISSING": "部分由套件管理器管理的模組套件未能還原",
-    "ERR_INSTANCE_BACKUP_RESTORE_LIP_VERSION_MISMATCH": "部分由套件管理器管理的模組套件版本與備份不一致",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED": "部分由套件管理器管理的模組套件安裝失敗",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING": "部分由套件管理器管理的模組套件未能還原",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "部分由套件管理器管理的模組套件版本與備份不一致",
     "ERR_AUTH_FAILED": "無法取得目前帳戶的下載授權。請檢查網路，並透過啟動器頭像重新整理帳戶後重試。",
     "ERR_AUTH_TIMEOUT": "登入逾時，請重試。",
     "ERR_AUTH_DEVICE_CACHE": "無法讀取裝置授權快取，請檢查目前 Windows 使用者與檔案權限。",
@@ -1391,7 +1393,7 @@
     "ERR_UWP_INTEGRITY": "安裝包完整性檢查失敗，請重新下載。",
     "ERR_UWP_NOT_REGISTERED": "此實例尚未註冊到 Windows。請先選擇「註冊」，成功後再啟動。",
     "ERR_UWP_PREPARE": "無法為此實例準備系統註冊，請檢查實例資料夾權限後重試。",
-    "ERR_LIP_INVALID_GITHUB_PROXY": "請輸入有效的 HTTP(S) URL",
+    "ERR_PKG_INVALID_GITHUB_PROXY": "請輸入有效的 HTTP(S) URL",
     "explain": {
       "game_exited_early": "遊戲程序已啟動，但很快又退出了。常見原因是某個模組、附加包或資源包有問題，或遊戲檔案已損壞。",
       "game_no_window": "遊戲程序在執行，卻一直沒有出現視窗。可能卡在載入某個模組，或缺少執行庫、顯示卡驅動有問題。",
@@ -1411,9 +1413,9 @@
       "http_404": "伺服器上找不到該檔案（HTTP 404）。它可能已被移除或改名，請重新整理列表後重試。",
       "http_429": "伺服器正在限制請求頻率（HTTP 429）。請等待幾分鐘後重試。",
       "http_5xx": "伺服器報告了內部錯誤，問題在伺服器一側，請稍後重試。",
-      "lip_no_package": "沒有與該版本、該平台匹配的包。該模組可能尚未支援當前遊戲版本。",
-      "lip_already_installed": "該包已經安裝。請使用「更新」而不是「安裝」。",
-      "lip_conflict": "這些包的版本要求相互衝突，無法同時安裝。請移除或更新衝突的模組後重試。",
+      "pkg_no_package": "沒有與該版本、該平台匹配的包。該模組可能尚未支援當前遊戲版本。",
+      "pkg_already_installed": "該包已經安裝。請使用「更新」而不是「安裝」。",
+      "pkg_conflict": "這些包的版本要求相互衝突，無法同時安裝。請移除或更新衝突的模組後重試。",
       "corrupt_download": "下載的檔案已損壞或不完整。請在設定中清理下載快取後重試。"
     },
     "ERR_UPGRADE_IN_USE": "實例檔案正在使用中。請關閉 Minecraft 以及開著實例資料夾的視窗或程式後重試。實例沒有任何改動。",
@@ -1451,6 +1453,7 @@
   "mods": {
     "import_button": "匯入 .mcmod",
     "file_filter_mcmod": "LeviLauncher 模組 (*.mcmod)",
+    "file_filter_package": "LeviMC 套件（*.zip、*.toml）",
     "file_filter_all": "所有檔案 (*.*)",
     "importing_title": "正在匯入…",
     "importing_body": "請稍候，正在處理所選檔案。",
@@ -1493,7 +1496,7 @@
     "toggle_desc_off": "模組已關閉，啟動遊戲時不會載入。",
     "only_enabled": "僅顯示已啟用的模組",
     "drop_hint": "拖入 .mcmod 檔案以匯入模組",
-    "err_lip_install_failed_suggestion": "安裝失敗。請確認實例與 LeviLamina 安裝正常後重試。",
+    "err_pkg_install_failed_suggestion": "安裝失敗。請確認實例與 LeviLamina 安裝正常後重試。",
     "rc_warning": {
       "title": "實驗性版本警告",
       "body_1": "檢測到你即將安裝的 LeviLamina 版本 ({{version}}) 為候選發布版 (RC)。",
@@ -1518,11 +1521,11 @@
     "action_result_title_failed": "操作失敗",
     "tab_all": "全部",
     "tab_normal": "普通模組",
-    "tab_lip": "套件管理模組",
-    "lip_children_summary": "包含：{{children}}（+{{count}}）",
-    "lip_open_package": "打開套件詳情",
-    "lip_sync_loading": "本機模組已載入，正在取得線上資訊…",
-    "lip_sync_error": "暫時無法取得線上資訊，目前僅顯示本機模組。",
+    "tab_packages": "套件管理模組",
+    "pkg_children_summary": "包含：{{children}}（+{{count}}）",
+    "pkg_open_package": "打開套件詳情",
+    "pkg_sync_loading": "本機模組已載入，正在取得線上資訊…",
+    "pkg_sync_error": "暫時無法取得線上資訊，目前僅顯示本機模組。",
     "overwrite_and_import": "覆寫並匯入"
   },
   "terms": {
@@ -1617,7 +1620,7 @@
       }
     }
   },
-  "lip": {
+  "catalog": {
     "search_placeholder": "搜尋模組…",
     "sort_by": "排序",
     "select_sort": "選擇排序",
@@ -1678,6 +1681,7 @@
     "title": "LeviMC 模組",
     "sort_options": {
       "relevance": "相關性",
+      "popularity": "熱度",
       "stars": "星標",
       "updated": "最近更新",
       "newest": "最新發佈"
@@ -2240,7 +2244,7 @@
           "retry": "重試；列表載入成功一次後會被快取。"
         }
       },
-      "lip_install": {
+      "pkg_install": {
         "cause": {
           "github": "無法穩定連線 GitHub，而 LeviLamina 和模組都從那裡下載。",
           "proxy_down": "「設定 > 套件管理」中的 GitHub 代理不可用或填寫有誤。",
@@ -2257,7 +2261,7 @@
           "later": "想先玩的話，可以先不勾選 LeviLamina 安裝遊戲，之後再在實例設定中新增。"
         }
       },
-      "lip_package": {
+      "pkg_package": {
         "cause": {
           "unsupported": "該模組不支援此遊戲版本或平台。",
           "conflict": "它的依賴與已安裝的模組衝突。",
@@ -2277,8 +2281,7 @@
         },
         "step": {
           "wait": "等待版本列表更新（無需更新啟動器），然後重新整理。",
-          "supported_version": "或安裝 LeviLamina 支援的遊戲版本。",
-          "manual": "進階：使用 lip 手動安裝對應的 LeviLamina。"
+          "supported_version": "或安裝 LeviLamina 支援的遊戲版本。"
         }
       },
       "vcruntime": {
@@ -2466,7 +2469,7 @@
       "launch": "啟動遊戲",
       "install": "安裝遊戲版本",
       "download": "下載",
-      "lip": "LeviLamina 與模組",
+      "packages": "LeviLamina 與模組",
       "license": "帳戶與授權",
       "uwp": "UWP 註冊",
       "full": "全面檢查"

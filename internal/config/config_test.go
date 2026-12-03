@@ -154,3 +154,28 @@ func TestUpdateKeepsTheRunningDataRoot(t *testing.T) {
 		t.Fatalf("config.json = %+v, base root %q; want %q", got, apppath.BaseRoot(), moved)
 	}
 }
+
+func TestLoadMovesTheLegacyGithubProxyKey(t *testing.T) {
+	path := useTempConfig(t)
+	if err := os.WriteFile(path, []byte(`{"lip_github_proxy":"https://proxy.example"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	c, err := Load()
+	if err != nil || c.GithubProxy != "https://proxy.example" {
+		t.Fatalf("Load() = %+v, %v", c, err)
+	}
+	if err := Save(c); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var raw map[string]any
+	if err := json.Unmarshal(b, &raw); err != nil {
+		t.Fatal(err)
+	}
+	if raw["github_proxy"] != "https://proxy.example" || raw["lip_github_proxy"] != nil {
+		t.Fatalf("saved config = %s", b)
+	}
+}

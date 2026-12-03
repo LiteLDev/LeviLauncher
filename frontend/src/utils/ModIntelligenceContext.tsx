@@ -10,7 +10,7 @@ import React, {
 import { Events } from "@wailsio/runtime";
 import {
   FetchLeviLaminaVersionDB,
-  GetLIPPackageInstallStates,
+  GetPackageInstallStates,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
 import { GetVersionMeta } from "bindings/github.com/liteldev/LeviLauncher/internal/app/versionservice";
 import {
@@ -19,22 +19,22 @@ import {
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/modsservice";
 import * as types from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
 import {
-  fetchLIPModsSource,
-  isLIPIndexCacheFresh,
-  type LIPPackageBasicInfo,
+  fetchPackageModsSource,
+  isPackageIndexCacheFresh,
+  type PackageBasicInfo,
 } from "@/utils/content";
 import { useCurrentVersion } from "@/utils/CurrentVersionContext";
 import {
   buildListItems,
-  buildModLIPStateByFolder,
+  buildModPackageStateByFolder,
   buildSelfVariantCandidates,
-  collectCandidateLIPIdentifiers,
+  collectCandidatePackageIdentifiers,
   filterVisibleMods,
-  parseLIPPackageInstallState,
-  type CandidateLIPIdentifier,
-  type LIPPackageInstallState,
-  type LipGroupItem,
-  type ModLIPState,
+  parsePackageInstallState,
+  type CandidatePackageIdentifier,
+  type PackageInstallState,
+  type PackageGroupItem,
+  type ModPackageState,
   type ModListItem,
   normalizeIdentifierLookupKey,
   resolveCompatibleLLVersions,
@@ -43,22 +43,22 @@ import { useStartupInteractive } from "@/utils/startupState";
 
 export type InstanceModSnapshot = {
   status: "idle" | "loading" | "ready" | "refreshing" | "error";
-  lipSyncStatus: "idle" | "loading" | "ready" | "error";
-  lipSyncError: string;
+  pkgSyncStatus: "idle" | "loading" | "ready" | "error";
+  pkgSyncError: string;
   modsInfo: types.ModInfo[];
   enabledByFolder: Map<string, boolean>;
-  modLIPStateByFolder: Map<string, ModLIPState>;
-  lipGroupItems: LipGroupItem[];
+  modPackageStateByFolder: Map<string, ModPackageState>;
+  pkgGroupItems: PackageGroupItem[];
   normalItems: ModListItem[];
   // Keyed by package id (normalizeIdentifierLookupKey).
-  lipInstallStateByIdentifier: Map<string, LIPPackageInstallState>;
-  llState: LIPPackageInstallState;
+  pkgInstallStateByIdentifier: Map<string, PackageInstallState>;
+  llState: PackageInstallState;
   updatedAt: number;
   error?: string;
 };
 
 type ModIntelligenceContextValue = {
-  lipSourceLoaded: boolean;
+  pkgSourceLoaded: boolean;
   snapshotRevision: number;
   ensureInstanceHydrated: (
     instanceName: string,
@@ -68,16 +68,16 @@ type ModIntelligenceContextValue = {
   ensurePackageInstallState: (
     instanceName: string,
     identifier: string,
-  ) => Promise<LIPPackageInstallState>;
+  ) => Promise<PackageInstallState>;
   invalidateInstance: (instanceName: string, reason?: string) => void;
-  /** `reloadSource` also refetches the LIP index (the mods page's refresh button). */
+  /** `reloadSource` also refetches the package index (the mods page's refresh button). */
   refreshInstance: (
     instanceName: string,
     reason?: string,
     opts?: { reloadSource?: boolean },
   ) => Promise<void>;
-  /** Re-reads the LIP index (refetching it when stale or forced); instances re-sync against it. */
-  reloadLIPSource: (opts?: { forceRefresh?: boolean }) => Promise<void>;
+  /** Re-reads the package index (refetching it when stale or forced); instances re-sync against it. */
+  reloadPackageSource: (opts?: { forceRefresh?: boolean }) => Promise<void>;
 };
 
 const ModIntelligenceContext = createContext<
@@ -86,12 +86,12 @@ const ModIntelligenceContext = createContext<
 
 const INSTANCE_CACHE_TTL_MS = 30_000;
 const PACKAGE_STATE_CACHE_TTL_MS = 30_000;
-// Least time between automatic reloads of a stale LIP index, so an unreachable
+// Least time between automatic reloads of a stale package index, so an unreachable
 // catalogue is not refetched on every hydration.
-const LIP_SOURCE_RETRY_INTERVAL_MS = 60_000;
+const PKG_SOURCE_RETRY_INTERVAL_MS = 60_000;
 const LEVILAMINA_IDENTIFIER = "LiteLDev/LeviLamina";
 
-const emptyInstallState = (): LIPPackageInstallState => ({
+const emptyInstallState = (): PackageInstallState => ({
   installed: false,
   explicitInstalled: false,
   installedVersion: "",
@@ -195,27 +195,27 @@ const loadInstanceGameVersion = async (
 
 const buildInitialSnapshot = (): InstanceModSnapshot => ({
   status: "idle",
-  lipSyncStatus: "idle",
-  lipSyncError: "",
+  pkgSyncStatus: "idle",
+  pkgSyncError: "",
   modsInfo: [],
   enabledByFolder: new Map(),
-  modLIPStateByFolder: new Map(),
-  lipGroupItems: [],
+  modPackageStateByFolder: new Map(),
+  pkgGroupItems: [],
   normalItems: [],
-  lipInstallStateByIdentifier: new Map(),
+  pkgInstallStateByIdentifier: new Map(),
   llState: emptyInstallState(),
   updatedAt: 0,
 });
 
 type PackageStateCacheValue = {
   at: number;
-  state: LIPPackageInstallState;
+  state: PackageInstallState;
 };
 
 type ParsedInstallStateEntry = {
   identifierKey: string;
   lookupKey: string;
-  state: LIPPackageInstallState;
+  state: PackageInstallState;
 };
 
 const parseInstallStateEntries = (
@@ -235,7 +235,7 @@ const parseInstallStateEntries = (
       return {
         identifierKey,
         lookupKey: normalizeIdentifierLookupKey(identifierKey),
-        state: parseLIPPackageInstallState(record.state),
+        state: parsePackageInstallState(record.state),
       } satisfies ParsedInstallStateEntry;
     })
     .filter((item): item is ParsedInstallStateEntry => Boolean(item));
@@ -245,20 +245,20 @@ const buildFallbackSnapshot = (args: {
   base: InstanceModSnapshot;
   modsInfo: types.ModInfo[];
   enabledByFolder: Map<string, boolean>;
-  lipSyncStatus: InstanceModSnapshot["lipSyncStatus"];
-  lipSyncError?: string;
+  pkgSyncStatus: InstanceModSnapshot["pkgSyncStatus"];
+  pkgSyncError?: string;
 }): InstanceModSnapshot => {
   const {
     base,
     modsInfo,
     enabledByFolder,
-    lipSyncStatus,
-    lipSyncError = "",
+    pkgSyncStatus,
+    pkgSyncError = "",
   } = args;
   const { normalItems } = buildListItems({
     modsInfo,
-    modLIPStateByFolder: new Map(),
-    lipInstallStateByIdentifier: new Map(),
+    modPackageStateByFolder: new Map(),
+    pkgInstallStateByIdentifier: new Map(),
     enabledByFolder,
     sortDirection: "asc",
   });
@@ -266,14 +266,14 @@ const buildFallbackSnapshot = (args: {
   return {
     ...base,
     status: "ready",
-    lipSyncStatus,
-    lipSyncError,
+    pkgSyncStatus,
+    pkgSyncError,
     modsInfo,
     enabledByFolder,
-    modLIPStateByFolder: new Map(),
-    lipGroupItems: [],
+    modPackageStateByFolder: new Map(),
+    pkgGroupItems: [],
     normalItems,
-    lipInstallStateByIdentifier: new Map(),
+    pkgInstallStateByIdentifier: new Map(),
     updatedAt: Date.now(),
     error: "",
   };
@@ -284,7 +284,7 @@ export const ModIntelligenceProvider: React.FC<{
 }> = ({ children }) => {
   const { currentVersionName } = useCurrentVersion();
   const startupInteractive = useStartupInteractive();
-  const [lipSourceLoaded, setLipSourceLoaded] = useState(false);
+  const [pkgSourceLoaded, setPackageSourceLoaded] = useState(false);
   const [snapshotRevision, setRevision] = useState(0);
 
   const snapshotsRef = useRef<Map<string, InstanceModSnapshot>>(new Map());
@@ -293,25 +293,25 @@ export const ModIntelligenceProvider: React.FC<{
     new Map(),
   );
 
-  const lipPackagesByNameRef = useRef<Record<string, LIPPackageBasicInfo[]>>(
+  const pkgPackagesByNameRef = useRef<Record<string, PackageBasicInfo[]>>(
     {},
   );
-  const lipPackageByIdentifierRef = useRef<Record<string, LIPPackageBasicInfo>>(
+  const pkgPackageByIdentifierRef = useRef<Record<string, PackageBasicInfo>>(
     {},
   );
   const selfVariantCandidatesRef = useRef<
     ReturnType<typeof buildSelfVariantCandidates>
   >([]);
-  const lipSourceErrorRef = useRef("");
+  const pkgSourceErrorRef = useRef("");
   // Bumped each time the refs above are replaced; an instance synced against
   // an older version is re-synced on its next hydration.
-  const lipSourceVersionRef = useRef(0);
+  const pkgSourceVersionRef = useRef(0);
   const syncedSourceVersionRef = useRef<Map<string, number>>(new Map());
-  const lipSourceLoadRef = useRef<{
+  const pkgSourceLoadRef = useRef<{
     promise: Promise<void>;
     forced: boolean;
   } | null>(null);
-  const lipSourceAttemptAtRef = useRef(0);
+  const pkgSourceAttemptAtRef = useRef(0);
   const mountedRef = useRef(true);
   const ensureInstanceHydratedRef = useRef<
     ModIntelligenceContextValue["ensureInstanceHydrated"] | null
@@ -341,8 +341,8 @@ export const ModIntelligenceProvider: React.FC<{
   const queryInstallStates = useCallback(
     async (
       instanceName: string,
-      identifiers: CandidateLIPIdentifier[],
-    ): Promise<Map<string, LIPPackageInstallState>> => {
+      identifiers: CandidatePackageIdentifier[],
+    ): Promise<Map<string, PackageInstallState>> => {
       const normalizedName = String(instanceName || "").trim();
       if (!normalizedName || identifiers.length === 0) {
         return new Map();
@@ -359,12 +359,12 @@ export const ModIntelligenceProvider: React.FC<{
       }
 
       try {
-        const raw = await GetLIPPackageInstallStates(
+        const raw = await GetPackageInstallStates(
           normalizedName,
           requestIdentifiers,
         );
         const parsedEntries = parseInstallStateEntries(raw);
-        const nextMap = new Map<string, LIPPackageInstallState>();
+        const nextMap = new Map<string, PackageInstallState>();
 
         for (const entry of parsedEntries) {
           if (!entry.lookupKey || nextMap.has(entry.lookupKey)) {
@@ -386,15 +386,15 @@ export const ModIntelligenceProvider: React.FC<{
             installed: false,
             explicitInstalled: false,
             installedVersion: "",
-            error: "ERR_LIP_PACKAGE_QUERY_FAILED",
+            error: "ERR_PKG_QUERY_FAILED",
           });
         }
 
         return nextMap;
       } catch (error) {
         const errorCode =
-          parseErrorCode(error) || "ERR_LIP_PACKAGE_QUERY_FAILED";
-        const nextMap = new Map<string, LIPPackageInstallState>();
+          parseErrorCode(error) || "ERR_PKG_QUERY_FAILED";
+        const nextMap = new Map<string, PackageInstallState>();
 
         for (const request of identifiers) {
           const lookupKey = normalizeIdentifierLookupKey(
@@ -402,7 +402,7 @@ export const ModIntelligenceProvider: React.FC<{
           );
           if (!lookupKey || nextMap.has(lookupKey)) continue;
 
-          const state: LIPPackageInstallState = {
+          const state: PackageInstallState = {
             installed: false,
             explicitInstalled: false,
             installedVersion: "",
@@ -425,7 +425,7 @@ export const ModIntelligenceProvider: React.FC<{
     async (
       instanceName: string,
       identifier: string,
-    ): Promise<LIPPackageInstallState> => {
+    ): Promise<PackageInstallState> => {
       const normalizedIdentifier = String(identifier || "").trim();
       if (!String(instanceName || "").trim() || !normalizedIdentifier) {
         return emptyInstallState();
@@ -442,14 +442,14 @@ export const ModIntelligenceProvider: React.FC<{
           installed: false,
           explicitInstalled: false,
           installedVersion: "",
-          error: "ERR_LIP_PACKAGE_QUERY_FAILED",
+          error: "ERR_PKG_QUERY_FAILED",
         }
       );
     },
     [queryInstallStates],
   );
 
-  const syncInstanceLipState = useCallback(
+  const syncInstancePackageState = useCallback(
     async (instanceName: string, baseSnapshot: InstanceModSnapshot) => {
       const normalizedName = String(instanceName || "").trim();
       if (!normalizedName) return;
@@ -457,7 +457,7 @@ export const ModIntelligenceProvider: React.FC<{
       const currentBaseSnapshot =
         snapshotsRef.current.get(normalizedName) || baseSnapshot;
 
-      if (!lipSourceLoaded) {
+      if (!pkgSourceLoaded) {
         // LeviLamina state only needs the local package state, not the remote index.
         const llState = await queryInstallState(
           normalizedName,
@@ -468,7 +468,7 @@ export const ModIntelligenceProvider: React.FC<{
             base: snapshotsRef.current.get(normalizedName) || baseSnapshot,
             modsInfo: currentBaseSnapshot.modsInfo,
             enabledByFolder: currentBaseSnapshot.enabledByFolder,
-            lipSyncStatus: "loading",
+            pkgSyncStatus: "loading",
           }),
           llState,
         });
@@ -478,7 +478,7 @@ export const ModIntelligenceProvider: React.FC<{
       const currentSnapshot =
         snapshotsRef.current.get(normalizedName) || baseSnapshot;
 
-      if (lipSourceErrorRef.current) {
+      if (pkgSourceErrorRef.current) {
         const llState = await queryInstallState(
           normalizedName,
           LEVILAMINA_IDENTIFIER,
@@ -488,25 +488,25 @@ export const ModIntelligenceProvider: React.FC<{
             base: currentSnapshot,
             modsInfo: currentSnapshot.modsInfo,
             enabledByFolder: currentSnapshot.enabledByFolder,
-            lipSyncStatus: "error",
-            lipSyncError: lipSourceErrorRef.current,
+            pkgSyncStatus: "error",
+            pkgSyncError: pkgSourceErrorRef.current,
           }),
           llState,
         });
         return;
       }
 
-      const modLIPStateByFolder = buildModLIPStateByFolder({
+      const modPackageStateByFolder = buildModPackageStateByFolder({
         modsInfo: currentSnapshot.modsInfo,
-        lipSourceLoaded: true,
+        pkgSourceLoaded: true,
         selfVariantCandidates: selfVariantCandidatesRef.current,
-        lipPackagesByName: lipPackagesByNameRef.current,
-        lipPackageByIdentifier: lipPackageByIdentifierRef.current,
+        pkgPackagesByName: pkgPackagesByNameRef.current,
+        pkgPackageByIdentifier: pkgPackageByIdentifierRef.current,
       });
 
       const candidateIdentifiers =
-        collectCandidateLIPIdentifiers(modLIPStateByFolder);
-      const llCandidate: CandidateLIPIdentifier = {
+        collectCandidatePackageIdentifiers(modPackageStateByFolder);
+      const llCandidate: CandidatePackageIdentifier = {
         identifier: LEVILAMINA_IDENTIFIER,
         identifierKey: LEVILAMINA_IDENTIFIER,
       };
@@ -524,33 +524,33 @@ export const ModIntelligenceProvider: React.FC<{
           normalizeIdentifierLookupKey(LEVILAMINA_IDENTIFIER),
         ) || emptyInstallState();
       // Offer only releases that run on this instance's game version (#320).
-      const compatibleModLIPStateByFolder = buildModLIPStateByFolder({
+      const compatibleModPackageStateByFolder = buildModPackageStateByFolder({
         modsInfo: currentSnapshot.modsInfo,
-        lipSourceLoaded: true,
+        pkgSourceLoaded: true,
         selfVariantCandidates: selfVariantCandidatesRef.current,
-        lipPackagesByName: lipPackagesByNameRef.current,
-        lipPackageByIdentifier: lipPackageByIdentifierRef.current,
+        pkgPackagesByName: pkgPackagesByNameRef.current,
+        pkgPackageByIdentifier: pkgPackageByIdentifierRef.current,
         compatibleLLVersions: resolveCompatibleLLVersions({
           gameVersion,
           gameToLLVersions,
           installedLLVersion: llState.installed ? llState.installedVersion : "",
         }),
       });
-      const lipInstallStateByIdentifier = new Map<
+      const pkgInstallStateByIdentifier = new Map<
         string,
-        LIPPackageInstallState
+        PackageInstallState
       >();
       for (const item of candidateIdentifiers) {
         const lookupKey = normalizeIdentifierLookupKey(item.identifierKey);
         const state = allInstallStates.get(lookupKey);
         if (!state) continue;
-        lipInstallStateByIdentifier.set(lookupKey, state);
+        pkgInstallStateByIdentifier.set(lookupKey, state);
       }
 
       const llBlockingError = Boolean(llState.error);
       const hasBlockingError =
         llBlockingError ||
-        Array.from(lipInstallStateByIdentifier.values()).some((state) =>
+        Array.from(pkgInstallStateByIdentifier.values()).some((state) =>
           Boolean(state.error),
         );
 
@@ -558,27 +558,27 @@ export const ModIntelligenceProvider: React.FC<{
         const firstError =
           (llBlockingError
             ? llState.error
-            : Array.from(lipInstallStateByIdentifier.values()).find(
+            : Array.from(pkgInstallStateByIdentifier.values()).find(
                 (state) => Boolean(state.error),
-              )?.error) || "ERR_LIP_PACKAGE_QUERY_FAILED";
+              )?.error) || "ERR_PKG_QUERY_FAILED";
 
         setSnapshot(normalizedName, {
           ...buildFallbackSnapshot({
             base: currentSnapshot,
             modsInfo: currentSnapshot.modsInfo,
             enabledByFolder: currentSnapshot.enabledByFolder,
-            lipSyncStatus: "error",
-            lipSyncError: String(firstError || "").trim(),
+            pkgSyncStatus: "error",
+            pkgSyncError: String(firstError || "").trim(),
           }),
           llState,
         });
         return;
       }
 
-      const { lipGroupItems, normalItems } = buildListItems({
+      const { pkgGroupItems, normalItems } = buildListItems({
         modsInfo: currentSnapshot.modsInfo,
-        modLIPStateByFolder: compatibleModLIPStateByFolder,
-        lipInstallStateByIdentifier,
+        modPackageStateByFolder: compatibleModPackageStateByFolder,
+        pkgInstallStateByIdentifier,
         enabledByFolder: currentSnapshot.enabledByFolder,
         sortDirection: "asc",
       });
@@ -586,28 +586,28 @@ export const ModIntelligenceProvider: React.FC<{
       setSnapshot(normalizedName, {
         ...currentSnapshot,
         status: "ready",
-        lipSyncStatus: "ready",
-        lipSyncError: "",
-        modLIPStateByFolder: compatibleModLIPStateByFolder,
-        lipGroupItems,
+        pkgSyncStatus: "ready",
+        pkgSyncError: "",
+        modPackageStateByFolder: compatibleModPackageStateByFolder,
+        pkgGroupItems,
         normalItems,
-        lipInstallStateByIdentifier,
+        pkgInstallStateByIdentifier,
         llState,
         updatedAt: Date.now(),
         error: "",
       });
     },
-    [lipSourceLoaded, queryInstallState, queryInstallStates, setSnapshot],
+    [pkgSourceLoaded, queryInstallState, queryInstallStates, setSnapshot],
   );
 
   /**
-   * Loads the LIP index into the refs (content.ts refetches it once stale, or
+   * Loads the package index into the refs (content.ts refetches it once stale, or
    * when forced). Concurrent calls share one load; a forced call does not
    * settle for an unforced one already running.
    */
-  const loadLIPSource = useCallback(
+  const loadPackageSource = useCallback(
     async (forceRefresh: boolean): Promise<void> => {
-      const pending = lipSourceLoadRef.current;
+      const pending = pkgSourceLoadRef.current;
       if (pending && (pending.forced || !forceRefresh)) return pending.promise;
 
       const load = { forced: forceRefresh } as {
@@ -616,14 +616,14 @@ export const ModIntelligenceProvider: React.FC<{
       };
       load.promise = (async () => {
         if (pending) await pending.promise.catch(() => {});
-        lipSourceAttemptAtRef.current = Date.now();
+        pkgSourceAttemptAtRef.current = Date.now();
         try {
           const { packages, selfVariantRelations: relations } =
-            await fetchLIPModsSource({ forceRefresh });
+            await fetchPackageModsSource({ forceRefresh });
           if (!mountedRef.current) return;
 
-          const groupedByName: Record<string, LIPPackageBasicInfo[]> = {};
-          const groupedByIdentifier: Record<string, LIPPackageBasicInfo> = {};
+          const groupedByName: Record<string, PackageBasicInfo[]> = {};
+          const groupedByIdentifier: Record<string, PackageBasicInfo> = {};
 
           for (const pkg of packages || []) {
             const normalizedName = String(pkg?.name || "")
@@ -647,9 +647,9 @@ export const ModIntelligenceProvider: React.FC<{
             }
           }
 
-          lipSourceErrorRef.current = "";
-          lipPackagesByNameRef.current = groupedByName;
-          lipPackageByIdentifierRef.current = groupedByIdentifier;
+          pkgSourceErrorRef.current = "";
+          pkgPackagesByNameRef.current = groupedByName;
+          pkgPackageByIdentifierRef.current = groupedByIdentifier;
           selfVariantCandidatesRef.current = buildSelfVariantCandidates(
             Array.isArray(relations) ? relations : [],
           );
@@ -657,54 +657,54 @@ export const ModIntelligenceProvider: React.FC<{
           if (!mountedRef.current) return;
           // Only reached with no index loaded at all: content.ts keeps
           // serving a previously loaded one when a refetch fails.
-          lipSourceErrorRef.current =
-            parseErrorCode(error) || "ERR_LIP_PACKAGE_QUERY_FAILED";
-          lipPackagesByNameRef.current = {};
-          lipPackageByIdentifierRef.current = {};
+          pkgSourceErrorRef.current =
+            parseErrorCode(error) || "ERR_PKG_PACKAGE_QUERY_FAILED";
+          pkgPackagesByNameRef.current = {};
+          pkgPackageByIdentifierRef.current = {};
           selfVariantCandidatesRef.current = [];
         } finally {
-          if (lipSourceLoadRef.current === load) {
-            lipSourceLoadRef.current = null;
+          if (pkgSourceLoadRef.current === load) {
+            pkgSourceLoadRef.current = null;
           }
         }
 
-        const reloaded = lipSourceVersionRef.current > 0;
-        lipSourceVersionRef.current += 1;
-        setLipSourceLoaded(true);
+        const reloaded = pkgSourceVersionRef.current > 0;
+        pkgSourceVersionRef.current += 1;
+        setPackageSourceLoaded(true);
         bumpRevision();
         // On a reload, instances matched against the previous index are
-        // re-synced (the first load is handled by the lipSourceLoaded effect).
+        // re-synced (the first load is handled by the pkgSourceLoaded effect).
         if (reloaded) {
           for (const name of Array.from(snapshotsRef.current.keys())) {
             void ensureInstanceHydratedRef.current?.(name, {
               background: true,
-              reason: "lip-source-reloaded",
+              reason: "pkg-source-reloaded",
             });
           }
         }
       })();
 
-      lipSourceLoadRef.current = load;
+      pkgSourceLoadRef.current = load;
       return load.promise;
     },
     [bumpRevision],
   );
 
-  /** Whether the loaded LIP index is stale and due for an automatic reload. */
-  const shouldReloadLIPSource = useCallback(
+  /** Whether the loaded package index is stale and due for an automatic reload. */
+  const shouldReloadPackageSource = useCallback(
     () =>
-      lipSourceLoaded &&
-      !lipSourceLoadRef.current &&
-      !isLIPIndexCacheFresh() &&
-      Date.now() - lipSourceAttemptAtRef.current >=
-        LIP_SOURCE_RETRY_INTERVAL_MS,
-    [lipSourceLoaded],
+      pkgSourceLoaded &&
+      !pkgSourceLoadRef.current &&
+      !isPackageIndexCacheFresh() &&
+      Date.now() - pkgSourceAttemptAtRef.current >=
+        PKG_SOURCE_RETRY_INTERVAL_MS,
+    [pkgSourceLoaded],
   );
 
   useEffect(() => {
     if (!startupInteractive) return;
-    void loadLIPSource(false);
-  }, [startupInteractive, loadLIPSource]);
+    void loadPackageSource(false);
+  }, [startupInteractive, loadPackageSource]);
 
   const ensureInstanceHydrated = useCallback<
     ModIntelligenceContextValue["ensureInstanceHydrated"]
@@ -718,20 +718,20 @@ export const ModIntelligenceProvider: React.FC<{
       const existing = snapshotsRef.current.get(normalizedName);
       // A stale index is reloaded in the background; its completion re-syncs
       // the instances matched against the previous one.
-      if (shouldReloadLIPSource()) void loadLIPSource(false);
+      if (shouldReloadPackageSource()) void loadPackageSource(false);
       const sourceOutdated =
-        lipSourceLoaded &&
+        pkgSourceLoaded &&
         syncedSourceVersionRef.current.get(normalizedName) !==
-          lipSourceVersionRef.current;
+          pkgSourceVersionRef.current;
       if (
         !force &&
         !sourceOutdated &&
         existing &&
         existing.status === "ready" &&
         now - existing.updatedAt < INSTANCE_CACHE_TTL_MS &&
-        (!lipSourceLoaded ||
-          existing.lipSyncStatus === "ready" ||
-          existing.lipSyncStatus === "error")
+        (!pkgSourceLoaded ||
+          existing.pkgSyncStatus === "ready" ||
+          existing.pkgSyncStatus === "error")
       ) {
         return;
       }
@@ -779,13 +779,13 @@ export const ModIntelligenceProvider: React.FC<{
             base: previous,
             modsInfo: mods,
             enabledByFolder,
-            lipSyncStatus: "loading",
+            pkgSyncStatus: "loading",
           });
           setSnapshot(normalizedName, localSnapshot);
 
-          syncedVersion = lipSourceVersionRef.current;
+          syncedVersion = pkgSourceVersionRef.current;
           syncedSourceVersionRef.current.set(normalizedName, syncedVersion);
-          await syncInstanceLipState(normalizedName, localSnapshot);
+          await syncInstancePackageState(normalizedName, localSnapshot);
         } catch (error) {
           const current = snapshotsRef.current.get(normalizedName) || previous;
           setSnapshot(normalizedName, {
@@ -802,11 +802,11 @@ export const ModIntelligenceProvider: React.FC<{
         if (
           mountedRef.current &&
           syncedVersion !== null &&
-          syncedVersion !== lipSourceVersionRef.current
+          syncedVersion !== pkgSourceVersionRef.current
         ) {
           void ensureInstanceHydratedRef.current?.(normalizedName, {
             background: true,
-            reason: "lip-source-reloaded",
+            reason: "pkg-source-reloaded",
           });
         }
       })();
@@ -815,11 +815,11 @@ export const ModIntelligenceProvider: React.FC<{
       return run;
     },
     [
-      lipSourceLoaded,
-      loadLIPSource,
+      pkgSourceLoaded,
+      loadPackageSource,
       setSnapshot,
-      shouldReloadLIPSource,
-      syncInstanceLipState,
+      shouldReloadPackageSource,
+      syncInstancePackageState,
     ],
   );
 
@@ -829,23 +829,23 @@ export const ModIntelligenceProvider: React.FC<{
     ModIntelligenceContextValue["refreshInstance"]
   >(
     async (instanceName, _reason, opts) => {
-      if (opts?.reloadSource) await loadLIPSource(true);
+      if (opts?.reloadSource) await loadPackageSource(true);
       await ensureInstanceHydrated(instanceName, {
         force: true,
         background: false,
       });
     },
-    [ensureInstanceHydrated, loadLIPSource],
+    [ensureInstanceHydrated, loadPackageSource],
   );
 
   // Instances matched against the previous index re-sync once it reloads.
-  const reloadLIPSource = useCallback<
-    ModIntelligenceContextValue["reloadLIPSource"]
+  const reloadPackageSource = useCallback<
+    ModIntelligenceContextValue["reloadPackageSource"]
   >(
     async (opts) => {
-      await loadLIPSource(opts?.forceRefresh === true);
+      await loadPackageSource(opts?.forceRefresh === true);
     },
-    [loadLIPSource],
+    [loadPackageSource],
   );
 
   // A launcher left open picks up new mod versions: coming back to it
@@ -854,7 +854,7 @@ export const ModIntelligenceProvider: React.FC<{
     if (!startupInteractive) return;
     const onActive = () => {
       if (document.visibilityState === "hidden") return;
-      if (shouldReloadLIPSource()) void loadLIPSource(false);
+      if (shouldReloadPackageSource()) void loadPackageSource(false);
     };
     window.addEventListener("focus", onActive);
     document.addEventListener("visibilitychange", onActive);
@@ -862,7 +862,7 @@ export const ModIntelligenceProvider: React.FC<{
       window.removeEventListener("focus", onActive);
       document.removeEventListener("visibilitychange", onActive);
     };
-  }, [loadLIPSource, shouldReloadLIPSource, startupInteractive]);
+  }, [loadPackageSource, shouldReloadPackageSource, startupInteractive]);
 
   const invalidateInstance = useCallback<
     ModIntelligenceContextValue["invalidateInstance"]
@@ -875,8 +875,8 @@ export const ModIntelligenceProvider: React.FC<{
       setSnapshot(normalizedName, {
         ...previous,
         status: "idle",
-        lipSyncStatus: "idle",
-        lipSyncError: "",
+        pkgSyncStatus: "idle",
+        pkgSyncError: "",
         updatedAt: 0,
         error: reason ? String(reason) : "",
       });
@@ -905,7 +905,7 @@ export const ModIntelligenceProvider: React.FC<{
 
       const snapshot = snapshotsRef.current.get(normalizedName);
       if (snapshot) {
-        const fromSnapshot = snapshot.lipInstallStateByIdentifier.get(lookupKey);
+        const fromSnapshot = snapshot.pkgInstallStateByIdentifier.get(lookupKey);
         if (fromSnapshot) return fromSnapshot;
       }
 
@@ -919,11 +919,11 @@ export const ModIntelligenceProvider: React.FC<{
       packageStateCacheRef.current.set(cacheKey, { at: Date.now(), state });
 
       if (snapshot) {
-        const nextInstallMap = new Map(snapshot.lipInstallStateByIdentifier);
+        const nextInstallMap = new Map(snapshot.pkgInstallStateByIdentifier);
         nextInstallMap.set(lookupKey, state);
         setSnapshot(normalizedName, {
           ...snapshot,
-          lipInstallStateByIdentifier: nextInstallMap,
+          pkgInstallStateByIdentifier: nextInstallMap,
         });
       }
 
@@ -935,10 +935,10 @@ export const ModIntelligenceProvider: React.FC<{
   useEffect(() => {
     if (!currentVersionName) return;
     void ensureInstanceHydrated(currentVersionName, { background: true });
-  }, [currentVersionName, lipSourceLoaded, ensureInstanceHydrated]);
+  }, [currentVersionName, pkgSourceLoaded, ensureInstanceHydrated]);
 
   useEffect(() => {
-    const off = Events.On("lip_task_finished", (event: unknown) => {
+    const off = Events.On("package_task_finished", (event: unknown) => {
       const maybeEnvelope = event as { data?: unknown };
       const payload =
         maybeEnvelope &&
@@ -953,12 +953,12 @@ export const ModIntelligenceProvider: React.FC<{
 
       const target = String((payload as any).target || "").trim();
       if (target) {
-        void refreshInstance(target, "lip-task-finished");
+        void refreshInstance(target, "pkg-task-finished");
         return;
       }
 
       if (currentVersionName) {
-        void refreshInstance(currentVersionName, "lip-task-finished-current");
+        void refreshInstance(currentVersionName, "pkg-task-finished-current");
       }
     });
 
@@ -971,24 +971,24 @@ export const ModIntelligenceProvider: React.FC<{
 
   const value = useMemo<ModIntelligenceContextValue>(
     () => ({
-      lipSourceLoaded,
+      pkgSourceLoaded,
       snapshotRevision,
       ensureInstanceHydrated,
       getInstanceSnapshot,
       ensurePackageInstallState,
       invalidateInstance,
       refreshInstance,
-      reloadLIPSource,
+      reloadPackageSource,
     }),
     [
-      lipSourceLoaded,
+      pkgSourceLoaded,
       snapshotRevision,
       ensureInstanceHydrated,
       getInstanceSnapshot,
       ensurePackageInstallState,
       invalidateInstance,
       refreshInstance,
-      reloadLIPSource,
+      reloadPackageSource,
     ],
   );
 

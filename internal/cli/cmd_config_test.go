@@ -24,7 +24,7 @@ func sysSandbox(t *testing.T) string {
 	}
 	savedGUI, savedWrite, savedProxy := cfgGUIRunning, cfgCanWriteDir, cfgEffectiveProxy
 	cfgGUIRunning = func() bool { return false }
-	cfgEffectiveProxy = func() string { return config.GetLipGithubProxyOverride() }
+	cfgEffectiveProxy = func() string { return config.GetGithubProxyOverride() }
 	t.Cleanup(func() {
 		cfgGUIRunning, cfgCanWriteDir, cfgEffectiveProxy = savedGUI, savedWrite, savedProxy
 		// Never reload here: the environment is the real one again.
@@ -101,14 +101,14 @@ func TestConfigMirrorTriState(t *testing.T) {
 func TestConfigGithubProxy(t *testing.T) {
 	h := newHarness(t)
 	sysSandbox(t)
-	if code, _, errOut := h.run("config", "set", "github-proxy", "ftp://example.com"); code != ExitUsage || !strings.Contains(errOut, "ERR_LIP_INVALID_GITHUB_PROXY") {
+	if code, _, errOut := h.run("config", "set", "github-proxy", "ftp://example.com"); code != ExitUsage || !strings.Contains(errOut, "ERR_PKG_INVALID_GITHUB_PROXY") {
 		t.Fatalf("invalid proxy: %d %q", code, errOut)
 	}
 	if code, out, _ := h.run("config", "set", "github-proxy", "https://proxy.example/"); code != 0 || !strings.HasSuffix(out, "-> https://proxy.example\n") {
 		t.Fatalf("set proxy: %d %q", code, out)
 	}
-	if code, _, _ := h.run("config", "unset", "github-proxy"); code != 0 || config.GetLipGithubProxyOverride() != "" {
-		t.Fatalf("unset proxy: %d %q", code, config.GetLipGithubProxyOverride())
+	if code, _, _ := h.run("config", "unset", "github-proxy"); code != 0 || config.GetGithubProxyOverride() != "" {
+		t.Fatalf("unset proxy: %d %q", code, config.GetGithubProxyOverride())
 	}
 	if code, _, _ := h.run("config", "set", "github-proxy", " "); code != ExitUsage {
 		t.Fatalf("empty proxy: %d", code)

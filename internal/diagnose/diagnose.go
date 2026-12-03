@@ -95,11 +95,11 @@ func plan(req Request, inst *Instance, env *Env) []plannedCheck {
 	case TopicDownload:
 		ids = []string{"disk_space", "data_root", "proxy", "mirror", "clock", "ep_xbox_packages", "ep_version_db", "ep_github", "ep_github_proxy"}
 	case TopicPackages:
-		ids = []string{"proxy", "mirror", "pkg_proxy", "clock", "ep_github", "ep_github_proxy", "ep_levimc", "ep_ll_db", "ll_support", "instance_path", "instance_running"}
+		ids = []string{"proxy", "mirror", "clock", "ep_github", "ep_github_proxy", "ep_levimc", "ep_ll_db", "ll_support", "instance_path", "instance_running"}
 	case TopicLicense:
 		ids = []string{"account", "license", "elevation", "proxy", "clock", "ep_microsoft_auth", "ep_xbox_store"}
 	default: // TopicFull
-		ids = []string{"vcruntime", "gameinput", "gaming_services", "xbox_services", "developer_mode", "webview2", "data_root", "disk_space", "appdata_link", "elevation", "account", "license", "proxy", "mirror", "pkg_proxy", "clock", "ep_microsoft_auth", "ep_xbox_store", "ep_xbox_packages", "ep_version_db", "ep_github", "ep_github_proxy", "ep_levimc"}
+		ids = []string{"vcruntime", "gameinput", "gaming_services", "xbox_services", "developer_mode", "webview2", "data_root", "disk_space", "appdata_link", "elevation", "account", "license", "proxy", "mirror", "clock", "ep_microsoft_auth", "ep_xbox_store", "ep_xbox_packages", "ep_version_db", "ep_github", "ep_github_proxy", "ep_levimc"}
 	}
 	out := make([]plannedCheck, 0, len(ids)+len(env.RuntimeChecks))
 	switch req.Topic {

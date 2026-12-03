@@ -234,28 +234,13 @@ func TestHTTPCacheCreateTemp(t *testing.T) {
 }
 
 func TestRewriteGithub(t *testing.T) {
-	type tc struct{ proxy, in, want string }
-	for _, c := range []tc{
-		{"https://github.bibk.top", "https://github.com/LiteLDev/LeviLamina/releases/download/v1.0.0/x.zip", "https://github.bibk.top/LiteLDev/LeviLamina/releases/download/v1.0.0/x.zip"},
-		{"https://mirror.example/gh/?a=1", "https://github.com/a/b?q=1", "https://mirror.example/gh/a/b?q=1"},
-		{"https://mirror.example/gh/?a=1", "https://github.com/a/b", "https://mirror.example/gh/a/b?a=1"},
-		{"https://github.bibk.top", "https://GITHUB.com/a/b", "https://github.bibk.top/a/b"},
-		// 0.38 no longer carries the fragment over.
-		{"https://github.bibk.top", "https://github.com/a/b#frag", "https://github.bibk.top/a/b"},
-	} {
-		if got, ok := RewriteGithub(c.proxy, c.in); !ok || got != c.want {
-			t.Errorf("RewriteGithub(%q, %q) = %q, %v; want %q", c.proxy, c.in, got, ok, c.want)
-		}
+	// The proxy takes the whole URL of the request (githubproxy).
+	if got, ok := RewriteGithub("https://github.bibk.top", "https://github.com/a/b.zip"); !ok ||
+		got != "https://github.bibk.top/https://github.com/a/b.zip" {
+		t.Errorf("RewriteGithub = %q, %v", got, ok)
 	}
-	for _, c := range []tc{
-		{"", "https://github.com/a/b", ""},
-		{"https://p", "https://codeload.github.com/a/b", ""},
-		{"https://p", "https://raw.githubusercontent.com/a/b", ""},
-		{"https://github.com", "https://github.com/a/b", ""},
-	} {
-		if got, ok := RewriteGithub(c.proxy, c.in); ok || got != c.in {
-			t.Errorf("RewriteGithub(%q, %q) = %q, %v; want no proxy", c.proxy, c.in, got, ok)
-		}
+	if got, ok := RewriteGithub("", "https://github.com/a/b"); ok || got != "https://github.com/a/b" {
+		t.Errorf("RewriteGithub without proxy = %q, %v", got, ok)
 	}
 }
 
@@ -484,7 +469,7 @@ func TestDownloadZipErrors(t *testing.T) {
 	// Through the proxy and directly.
 	_, err = c.DownloadZip(ctx, []string{"https://github.com/o/r/a.zip"}, "https://proxy.example", client, validZip)
 	var agg *AggregateError
-	if err == nil || err.Error() != "Could not download https://github.com/o/r/a.zip, neither through the GitHub proxy (https://proxy.example/o/r/a.zip) nor directly." ||
+	if err == nil || err.Error() != "Could not download https://github.com/o/r/a.zip, neither through the GitHub proxy (https://proxy.example/https://github.com/o/r/a.zip) nor directly." ||
 		!errors.As(err, &agg) || agg.Message != "Every download address failed." || len(agg.Errs) != 2 {
 		t.Errorf("proxy and direct: %v", err)
 	}
@@ -502,7 +487,7 @@ func TestDownloadZipErrors(t *testing.T) {
 
 	// An invalid proxy is named as such.
 	_, err = c.DownloadZip(ctx, []string{"https://github.com/o/r/a.zip"}, "not a url", client, validZip)
-	if !errors.As(err, &agg) || len(agg.Errs) != 2 || !strings.HasPrefix(agg.Errs[0].Error(), "The GitHub proxy set in github_proxy does not give a valid URL (not a url/o/r/a.zip).") {
+	if !errors.As(err, &agg) || len(agg.Errs) != 2 || !strings.HasPrefix(agg.Errs[0].Error(), "The GitHub proxy set in LeviLauncher's settings does not give a valid URL (not a url/https://github.com/o/r/a.zip).") {
 		t.Errorf("invalid proxy: %v", err)
 	}
 }

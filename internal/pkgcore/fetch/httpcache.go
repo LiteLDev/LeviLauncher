@@ -319,9 +319,7 @@ func (c *HTTPCache) download(ctx context.Context, rawURL, proxy string, client *
 				// An invalid github_proxy value is accepted by the configuration and fails
 				// only here.
 				err = unavailable(fmt.Sprintf(
-					"The GitHub proxy set in github_proxy does not give a valid URL (%s). Set a"+
-						" valid URL with 'the package manager config set github_proxy <URL>', or remove it with"+
-						" 'the package manager config delete github_proxy'.", u), err)
+					"The GitHub proxy set in LeviLauncher's settings does not give a valid URL (%s). Set a valid one there, or clear it.", u), err)
 			}
 			errs = append(errs, err)
 		}

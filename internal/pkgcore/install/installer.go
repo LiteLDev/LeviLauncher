@@ -59,6 +59,10 @@ type Installer struct {
 	RunCommand CommandRunner
 	// Layout is where Bedrock content goes; nil is ServerLayout.
 	Layout *BedrockLayout
+	// WindowsNames: the platform of the environment is a Windows platform,
+	// so the names Windows cannot hold are refused off Windows too, as the
+	// files are used through Wine there.
+	WindowsNames bool
 
 	barSeq atomic.Int64
 	// caseInsensitive caches whether the file system of each workspace root
@@ -387,7 +391,7 @@ func (in *Installer) plan(ctx context.Context, pkg *Package, m *mounted, root st
 				" which is not a valid path inside the workspace (a relative path with '/' separators"+
 				" and without '..'). Report this to the author of the package.", lbl, target)}
 		}
-		if aliasesOnWindows(strings.Join(segments, "/")) {
+		if in.aliasesOnWindows(strings.Join(segments, "/")) {
 			return &Error{Msg: fmt.Sprintf("Cannot install %s: its package file places a file at"+
 				" '%s', which is not a valid path on Windows (a name in it ends with '.' or a"+
 				" space, or contains ':'). Report this to the author of the package.", lbl, target)}
@@ -688,7 +692,7 @@ func (in *Installer) PlanUninstall(ctx context.Context, view *View, opts Options
 		if !ok {
 			file = ""
 		}
-		if !isSafeRelativePath(file) || aliasesOnWindows(file) || IsMetaPath(file) ||
+		if !isSafeRelativePath(file) || in.aliasesOnWindows(file) || IsMetaPath(file) ||
 			ownedByAnother(file) {
 			continue
 		}
@@ -837,7 +841,7 @@ func (in *Installer) enumerateMatches(ctx context.Context, root string, glob *pa
 			return nil, nil
 		}
 	}
-	if startsWithDrive(pattern) || aliasesOnWindows(pattern) {
+	if startsWithDrive(pattern) || in.aliasesOnWindows(pattern) {
 		// Nor a name that Windows cannot hold, which Path.GetFullPath would
 		// turn into another path (e.g. "mods./" into mods, ".lip./x" into
 		// .lip/x): the reference implementation would match what the pattern does not name.

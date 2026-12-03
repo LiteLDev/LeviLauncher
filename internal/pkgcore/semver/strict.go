@@ -60,8 +60,8 @@ type Constraint interface {
 
 // VersionRangeSyntax is VersionRange.Syntax: how a range is written, for
 // messages.
-const VersionRangeSyntax = "A version range is written like 1.2.3, >=1.2.0 <2.0.0," +
-	" ^1.2.0, ~1.2.0, 1.* or *, with SemVer versions without a leading 'v', and" +
+const VersionRangeSyntax = "A version range is written like 1.2.3, ~1.2.0," +
+	" ^1.2.0, >=1.2.0 <2.0.0, 1.* or *, with SemVer versions without a leading 'v', and" +
 	" alternatives separated by ||."
 
 // VersionRange is the reference implementation's VersionRange (protocol/package.md §1): a string

@@ -227,7 +227,7 @@ func TestTreeSourceHashMismatch(t *testing.T) {
 	}
 	want := "The content of 'a.dll' downloaded from commit " + tsCommit + " in " + tsRepoURL + " is corrupt: its git object id is " +
 		tsOid("tampered") + ", but it should be " + tsOid("a") + ". The data was damaged on the way. Try again; if you use a GitHub" +
-		" proxy, try without it ('the package manager config delete github_proxy'); if this keeps happening, report it as a package manager bug."
+		" proxy, try without it; if this keeps happening, report it as a LeviLauncher bug."
 	if cb.Message != want {
 		t.Fatalf("got %q", cb.Message)
 	}

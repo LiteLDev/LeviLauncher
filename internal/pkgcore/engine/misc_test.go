@@ -245,7 +245,7 @@ func TestProviderValidatesDownloadsAndFallsBackFromTheProxy(t *testing.T) {
 	}
 	msg := FormatError(err)
 	if !strings.Contains(msg, "Could not download https://github.com/o/r/releases/b.zip, neither through the GitHub"+
-		" proxy (https://proxy.example/o/r/releases/b.zip) nor directly.") {
+		" proxy (https://proxy.example/https://github.com/o/r/releases/b.zip) nor directly.") {
 		t.Fatal(msg)
 	}
 

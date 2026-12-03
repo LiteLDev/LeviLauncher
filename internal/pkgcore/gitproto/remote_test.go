@@ -508,25 +508,8 @@ func TestRemoteGithubProxyRewritesURL(t *testing.T) {
 	if _, err := h.client("https://proxy.example.com/gh").ListRefs(context.Background(), "https://github.com/LiteLDev/LeviLamina.git", nil); err != nil {
 		t.Fatal(err)
 	}
-	if len(h.calls) != 1 || h.calls[0].url != "https://proxy.example.com/gh/LiteLDev/LeviLamina.git/git-upload-pack" {
+	if len(h.calls) != 1 || h.calls[0].url != "https://proxy.example.com/gh/https://github.com/LiteLDev/LeviLamina.git/git-upload-pack" {
 		t.Fatalf("calls %+v", h.calls)
-	}
-}
-
-func TestRewriteGithub(t *testing.T) {
-	for _, tc := range []struct{ proxy, in, want string }{
-		{"https://p.example/gh", "https://github.com/A/B.git", "https://p.example/gh/A/B.git"},
-		{"https://p.example/gh/", "https://GitHub.com/A/B.git", "https://p.example/gh/A/B.git"},
-		{"https://p.example", "https://github.com/A/B/releases/download/v1/x.zip?a=1", "https://p.example/A/B/releases/download/v1/x.zip?a=1"},
-		{"https://p.example/?k=v", "https://github.com/A", "https://p.example/A?k=v"},
-		{"", "https://github.com/A/B.git", ""},
-		{"https://p.example", "https://example.com/A/B.git", ""},
-		{"https://github.com", "https://github.com/A/B.git", ""},
-	} {
-		got, ok := rewriteGithub(tc.proxy, tc.in)
-		if got != tc.want || ok != (tc.want != "") {
-			t.Errorf("rewriteGithub(%q, %q) = %q, %v", tc.proxy, tc.in, got, ok)
-		}
 	}
 }
 
@@ -584,7 +567,7 @@ func TestRemoteGithubProxyAndGithubFail(t *testing.T) {
 			t.Fatalf("inner %v", e)
 		}
 	}
-	if !strings.HasSuffix(agg.Errs[0].Error(), " If the GitHub proxy does not support git repositories, remove it with 'the package manager config delete github_proxy'.") ||
+	if !strings.HasSuffix(agg.Errs[0].Error(), " If the GitHub proxy does not support git repositories, choose another one in LeviLauncher's settings.") ||
 		!strings.HasPrefix(agg.Errs[0].Error(), "The GitHub proxy proxy.example.com found no such repository") {
 		t.Fatalf("proxy error %q", agg.Errs[0])
 	}
@@ -600,8 +583,7 @@ func TestRemoteInvalidProxyFallsBack(t *testing.T) {
 	var agg *AggregateError
 	var ip *InvalidProxyError
 	if !errors.As(err, &agg) || !errors.As(agg.Errs[0], &ip) ||
-		ip.Message != "The GitHub proxy set in github_proxy does not give a valid URL (not a url/a/b.git). Set a valid URL with"+
-			" 'the package manager config set github_proxy <URL>', or remove it with 'the package manager config delete github_proxy'." {
+		ip.Message != "The GitHub proxy set in LeviLauncher's settings does not give a valid URL (not a url/https://github.com/a/b.git). Set a valid one there, or clear it." {
 		t.Fatalf("got %v", err)
 	}
 }

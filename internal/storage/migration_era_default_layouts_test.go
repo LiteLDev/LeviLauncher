@@ -391,7 +391,7 @@ func TestMigration_E1_V1xFullDefault(t *testing.T) {
 		`versions\A\LargeLogo.ico`:              "\x00\x00\x01\x00ico",
 		`versions\A\mods\M\manifest.json.close`: `{"name":"M"}`,
 		`versions\A\Minecraft Bedrock\Users\Shared\games\com.mojang\minecraftWorlds\w1\level.dat`: "\x0a\x00level",
-		`versions\A\.lip\state.json`:                     "ws: 1\n",
+		`versions\A\.lip\state.json`:                         "ws: 1\n",
 		`versions\A\lip.toml`:                                "lip: 1\n",
 		`versions\U\AppxManifest.xml`:                        "<Package/>",
 		`versions\U\.levilauncher-xbox-auth-key-v1`:          "patched\n",

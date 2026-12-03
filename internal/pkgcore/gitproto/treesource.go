@@ -304,8 +304,8 @@ func (s *TreeSource) verifyBlob(objectID string, content []byte, e *treeEntries)
 	return &CorruptBlobError{Message: fmt.Sprintf("The content of %s downloaded from commit"+
 		" %s in %s is corrupt: its git object id is %s, but it should"+
 		" be %s. The data was damaged on the way. Try again; if you use a GitHub"+
-		" proxy, try without it ('the package manager config delete github_proxy'); if this keeps happening,"+
-		" report it as a package manager bug.", pathsOf([]string{objectID}, e)[0], s.commitish, s.repoURL, actual, objectID)}
+		" proxy, try without it; if this keeps happening,"+
+		" report it as a LeviLauncher bug.", pathsOf([]string{objectID}, e)[0], s.commitish, s.repoURL, actual, objectID)}
 }
 
 // CorruptBlobError is a downloaded blob whose content does not match its

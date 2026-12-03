@@ -140,7 +140,7 @@ func summarize(failures []error) string {
 }
 
 const networkHint = "The package manager could not reach the server. Check your network connection. If GitHub is slow or" +
-	" blocked where you are, set a GitHub proxy with 'the package manager config set github_proxy <URL>'."
+	" blocked where you are, set a GitHub proxy in LeviLauncher's settings."
 
 // hintsOf is ErrorReporter.Hints: what the user can do about an error.
 func hintsOf(err error) []string {
@@ -151,7 +151,7 @@ func hintsOf(err error) []string {
 			" version for typos, and that the repository is public."}
 	case isHTTP && (status == 403 || status == 429):
 		return []string{"The server refused the request, possibly because too many requests were sent." +
-			" Wait a while and try again, or set a GitHub proxy with 'the package manager config set github_proxy <URL>'."}
+			" Wait a while and try again, or set a GitHub proxy in LeviLauncher's settings."}
 	case isHTTP && status >= 500:
 		return []string{"The server had a problem. Try again later."}
 	case isHTTP:

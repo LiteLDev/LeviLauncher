@@ -31,35 +31,7 @@ var (
 // configuredGithubProxy is the proxy the user chose in the launcher, or
 // "" when none was saved.
 func configuredGithubProxy() string {
-	return completeGithubProxy(strings.TrimSpace(githubProxyOverride()))
-}
-
-// fullURLProxyHosts are GitHub proxies that take the whole GitHub URL after
-// their own (https://gh-proxy.org/https://github.com/owner/repo). The reference implementation only
-// appends a request's path to the proxy, so these must be configured with
-// "/https://github.com"; without it they answer 404 (gh-proxy.org) or 400
-// (ghproxy.vip).
-var fullURLProxyHosts = []string{"gh-proxy.org", "ghproxy.vip", "gh.bibk.top"}
-
-const githubOrigin = "https://github.com"
-
-// completeGithubProxy adds "/https://github.com" to a bare full-URL proxy
-// (such as "https://gh-proxy.org", the form earlier launcher versions
-// offered and saved) so that the reference implementation's path rewrite reaches GitHub through it.
-// Any other proxy is returned unchanged.
-func completeGithubProxy(proxy string) string {
-	parsed, err := url.Parse(proxy)
-	if err != nil || parsed.Host == "" || strings.Trim(parsed.Path, "/") != "" ||
-		parsed.RawQuery != "" || parsed.Fragment != "" {
-		return proxy
-	}
-	host := strings.ToLower(parsed.Hostname())
-	for _, h := range fullURLProxyHosts {
-		if host == h || strings.HasSuffix(host, "."+h) {
-			return strings.TrimRight(proxy, "/") + "/" + githubOrigin
-		}
-	}
-	return proxy
+	return strings.TrimSpace(githubProxyOverride())
 }
 
 // GithubProxy returns the GitHub proxy shown in the launcher settings (only
@@ -101,7 +73,7 @@ func normalizeGithubProxy(raw string) (string, error) {
 
 	parsed.Path = strings.TrimRight(parsed.Path, "/")
 	parsed.RawPath = ""
-	return completeGithubProxy(parsed.String()), nil
+	return parsed.String(), nil
 }
 
 // SetGithubProxy validates and persists the GitHub proxy. It applies to the

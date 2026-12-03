@@ -130,6 +130,10 @@ func (e *Engine) HTTPClient() *http.Client { return e.client }
 // Close releases the engine. It must not be used afterwards.
 func (e *Engine) Close() error { return nil }
 
+// isWindowsPlatform reports whether a platform (a .NET runtime identifier)
+// is a Windows one, such as "win-x64".
+func isWindowsPlatform(platform string) bool { return strings.HasPrefix(platform, "win") }
+
 // CurrentPlatform returns the platform of this process, its .NET runtime
 // identifier (RuntimeInformation.RuntimeIdentifier), e.g. "win-x64",
 // "linux-arm64".
@@ -627,6 +631,7 @@ func (e *Engine) openWorkspace(ctx context.Context) (*workspace, error) {
 	if err != nil {
 		return nil, err
 	}
+	e.inst.WindowsNames = isWindowsPlatform(env.Platform)
 	p := e.newProvider()
 	if recorded == nil {
 		if recorded, err = e.readToothLock(ctx, root, env, p, true); err != nil {

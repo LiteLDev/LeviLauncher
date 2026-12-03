@@ -84,10 +84,14 @@ func trimEndingSeparator(p string) string {
 
 func isSeparator(c byte) bool { return c == '/' || c == filepath.Separator }
 
-// isInside is McmodInstaller.IsInside: whether path is strictly below
-// directory.
+// isInside is whether path is strictly below directory. A root, such as
+// "C:\" or "/", already ends with a separator.
 func isInside(directory, path string) bool {
-	return hasPathPrefix(path, trimEndingSeparator(directory)+string(filepath.Separator))
+	prefix := trimEndingSeparator(directory)
+	if prefix == "" || !isSeparator(prefix[len(prefix)-1]) {
+		prefix += string(filepath.Separator)
+	}
+	return len(path) > len(prefix) && hasPathPrefix(path, prefix)
 }
 
 // parentDir is Path.GetDirectoryName of a full path; false at a root.
@@ -155,12 +159,13 @@ func startsWithDrive(path string) bool {
 		path[1] == ':'
 }
 
-// aliasesOnWindows reports whether, on Windows, a '/'-separated path has a
-// name that ends with '.' or a space, or contains ':': Windows drops
-// trailing dots and spaces, which would alias another path, and takes ':'
-// for an alternate data stream. Elsewhere it is false.
-func aliasesOnWindows(path string) bool {
-	if !onWindows {
+// aliasesOnWindows reports whether, on Windows or for a Windows platform
+// (Installer.WindowsNames), a '/'-separated path has a name that ends with
+// '.' or a space, or contains ':': Windows drops trailing dots and spaces,
+// which would alias another path, and takes ':' for an alternate data
+// stream. Elsewhere it is false.
+func (in *Installer) aliasesOnWindows(path string) bool {
+	if !onWindows && !in.WindowsNames {
 		return false
 	}
 	for _, s := range strings.Split(strings.TrimRight(path, "/"), "/") {

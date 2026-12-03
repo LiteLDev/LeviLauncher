@@ -19,6 +19,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/githubproxy"
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/gitpack"
 )
 
@@ -553,8 +554,7 @@ func explain(err error, url, repoURL, purpose, notFound string) error {
 	subject := upperFirst(server)
 	proxyAdvice := ""
 	if viaProxy {
-		proxyAdvice = " If the GitHub proxy does not support git repositories, remove it with" +
-			" 'the package manager config delete github_proxy'."
+		proxyAdvice = " If the GitHub proxy does not support git repositories, choose another one in LeviLauncher's settings."
 	}
 
 	var uriErr *uriFormatError
@@ -562,9 +562,7 @@ func explain(err error, url, repoURL, purpose, notFound string) error {
 	// fails only here.
 	if viaProxy && errors.As(err, &uriErr) {
 		return &InvalidProxyError{Message: fmt.Sprintf(
-			"The GitHub proxy set in github_proxy does not give a valid URL (%s). Set a valid"+
-				" URL with 'the package manager config set github_proxy <URL>', or remove it with"+
-				" 'the package manager config delete github_proxy'.", url), Err: err}
+			"The GitHub proxy set in LeviLauncher's settings does not give a valid URL (%s). Set a valid one there, or clear it.", url), Err: err}
 	}
 
 	var (
@@ -683,82 +681,9 @@ func (c *RemoteClient) candidateURLs(repoURL string) []string {
 	return []string{repoURL}
 }
 
-// rewriteGithub is the reference implementation's GithubProxy.Rewrite: the URL of a github.com request
-// sent through the proxy, built by appending the request's path segments to
-// the proxy URL (like Flurl's AppendPathSegments) and, when the request has
-// a query, replacing the proxy's query with it. It reports false when no
-// proxy applies: proxy is empty, the host is not github.com (compared
-// case-insensitively) or the rewritten URL is the original one.
-func rewriteGithub(proxy, rawURL string) (string, bool) {
-	if proxy == "" || !isGithub(rawURL) {
-		return "", false
-	}
-	base, query, fragment := splitURL(proxy)
-	reqBase, reqQuery, _ := splitURL(rawURL)
-	path := reqBase
-	if i := strings.Index(path, "://"); i >= 0 {
-		path = path[i+3:]
-		if j := strings.IndexByte(path, '/'); j >= 0 {
-			path = path[j:]
-		} else {
-			path = ""
-		}
-	}
-	var segs []string
-	for _, s := range strings.Split(path, "/") {
-		if s != "" {
-			segs = append(segs, cleanSegment(s))
-		}
-	}
-	if len(segs) > 0 {
-		base = strings.TrimRight(base, "/") + "/" + strings.Join(segs, "/")
-	}
-	if reqQuery != "" {
-		query = reqQuery
-	}
-	out := base
-	if query != "" {
-		out += "?" + query
-	}
-	if fragment != "" {
-		out += "#" + fragment
-	}
-	if out == rawURL {
-		return "", false
-	}
-	return out, true
-}
-
-// splitURL splits s into the part before the query, the query and the
-// fragment (without their '?' and '#').
-func splitURL(s string) (base, query, fragment string) {
-	if i := strings.IndexByte(s, '#'); i >= 0 {
-		s, fragment = s[:i], s[i+1:]
-	}
-	if i := strings.IndexByte(s, '?'); i >= 0 {
-		s, query = s[:i], s[i+1:]
-	}
-	return s, query, fragment
-}
-
-// cleanSegment percent-encodes the bytes of a path segment that may not
-// appear in a URL path, keeping existing %XX escapes (Flurl CleanSegment).
-func cleanSegment(s string) string {
-	const hex = "0123456789ABCDEF"
-	var b strings.Builder
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' ||
-			strings.IndexByte("-._~!$&'()*+,;=:@%", c) >= 0 {
-			b.WriteByte(c)
-			continue
-		}
-		b.WriteByte('%')
-		b.WriteByte(hex[c>>4])
-		b.WriteByte(hex[c&0xF])
-	}
-	return b.String()
-}
+// rewriteGithub is the URL of a GitHub request sent through the proxy
+// (githubproxy.Rewrite); false when no proxy applies.
+func rewriteGithub(proxy, rawURL string) (string, bool) { return githubproxy.Rewrite(proxy, rawURL) }
 
 // newRequest builds a request for an absolute http(s) URL; any other URL is
 // a uriFormatError.

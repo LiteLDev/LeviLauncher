@@ -1126,3 +1126,36 @@ func TestUpdateInOneOperationPlansAgainstTheView(t *testing.T) {
 	eq(t, "x", h.read("dir/x.txt"), "2")
 	eq(t, "y", h.fileExists("dir/y.txt"), false)
 }
+
+func TestIsInsideAWorkspaceAtTheRootOfADrive(t *testing.T) {
+	root := string(filepath.Separator)
+	if v := filepath.VolumeName(os.TempDir()); v != "" {
+		root = v + string(filepath.Separator)
+	}
+	inside := filepath.Join(root, "mods", "a.dll")
+	if !isInside(root, inside) {
+		t.Fatalf("%q is not inside %q", inside, root)
+	}
+	if isInside(root, root) {
+		t.Fatalf("%q is inside itself", root)
+	}
+	dir := filepath.Join(root, "ws")
+	if !isInside(dir, filepath.Join(dir, "x")) || isInside(dir, dir) || isInside(dir, dir+"x") {
+		t.Fatal("isInside of a directory")
+	}
+}
+
+func TestWindowsNamesAreRefusedForAWindowsPlatform(t *testing.T) {
+	wine := &Installer{WindowsNames: true}
+	for _, p := range []string{"mods/a.", "mods/a ", "mods/a:b", "a./b"} {
+		if !wine.aliasesOnWindows(p) {
+			t.Errorf("%q accepted for a Windows platform", p)
+		}
+	}
+	if wine.aliasesOnWindows("mods/a.dll") {
+		t.Error("mods/a.dll refused")
+	}
+	if !onWindows && (&Installer{}).aliasesOnWindows("mods/a.") {
+		t.Error("refused for another platform off Windows")
+	}
+}

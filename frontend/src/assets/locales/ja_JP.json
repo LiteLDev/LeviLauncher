@@ -1320,6 +1320,7 @@
       "current_installed_version_label": "現在インストール済みのバージョン",
       "checking_current_installed_version": "現在インストール済みのバージョンを確認しています…",
       "prerelease": "プレリリース",
+      "released_on": "公開日 {{date}}",
       "no_client_variant": "この Mod には {{platform}} のクライアント向けバリアントがないため、LeviLauncher ではインストールできません。"
     },
     "guide": {

@@ -390,7 +390,7 @@
         "body": "コンテンツパスをデフォルトの場所に戻します。よろしいですか？"
       }
     },
-    "lip": {
+    "packages": {
       "title": "キャッシュを削除",
       "desc": "パッケージのダウンロードに失敗する場合は、パッケージマネージャーのキャッシュを削除してください。",
       "cache_clean_button": "キャッシュを削除",
@@ -814,7 +814,7 @@
         "archive_label": "バックアップファイル",
         "location_label": "保存先",
         "open_dir": "フォルダーを開く",
-        "lip_summary": "管理のパッケージを {{count}} 件検出しました：{{summary}}",
+        "pkg_summary": "管理のパッケージを {{count}} 件検出しました：{{summary}}",
         "mode": {
           "safe": {
             "label": "安全モード"
@@ -832,7 +832,7 @@
           "confirm": "復元を開始",
           "scope_section_title": "復元範囲",
           "created_at": "作成日時",
-          "lip_summary": "管理パッケージを {{count}} 件検出しました。復元時に自動で再インストールを試みます。",
+          "pkg_summary": "管理パッケージを {{count}} 件検出しました。復元時に自動で再インストールを試みます。",
           "conflict_loading": "復元時の競合を確認しています。しばらくお待ちください…",
           "conflict_summary": "現在のインスタンスと競合する項目が {{count}} 件見つかりました。各項目について、バックアップ版を使うか現在の版を残すか選択してください。",
           "conflict_empty": "選択した範囲では競合が見つかりませんでした。このまま復元できます。",
@@ -985,7 +985,7 @@
     "ERR_LL_NOT_SUPPORTED": "このゲームバージョンでは LeviLamina はサポートされていません",
     "ERR_FETCH_LL_DB": "LeviLamina バージョンデータベースの取得に失敗しました",
     "ERR_INVALID_VERSION_FORMAT": "無効なゲームバージョン形式です",
-    "ERR_LIP_INSTALL_FAILED": "LeviLamina のインストールに失敗しました",
+    "ERR_LEVILAMINA_INSTALL_FAILED": "LeviLamina のインストールに失敗しました",
     "ERR_NAME_EXISTS": "その名前は既に存在します",
     "ERR_INVALID_NAME": "無効な名前です",
     "ERR_ICON_DECODE": "アイコンのデコードに失敗しました",
@@ -1008,14 +1008,16 @@
     "ERR_UNREGISTER_FAILED": "登録解除に失敗しました",
     "ERR_NOT_REGISTERED_THIS_VERSION": "このインスタンスはシステムに登録されていません",
     "ERR_DEV_MODE_REQUIRED": "開発者モードが有効になっておらず、自動有効化に失敗しました。手動で開発者モードを有効にして再試行してください。",
-    "ERR_LIP_PACKAGE_INVALID_IDENTIFIER": "無効な パッケージ識別子です",
-    "ERR_LIP_PACKAGE_VERSION_REQUIRED": "パッケージのバージョンが必要です",
-    "ERR_LIP_PACKAGE_INSTALL_FAILED": "パッケージのインストールに失敗しました",
-    "ERR_LIP_PACKAGE_UNINSTALL_FAILED": "パッケージのアンインストールに失敗しました",
-    "ERR_LIP_PACKAGE_QUERY_FAILED": "パッケージの状態の照会に失敗しました",
-    "ERR_LIP_CACHE_CLEAN_FAILED": "キャッシュの削除に失敗しました",
-    "ERR_LIP_PACKAGE_REQUIRED_BY_DEPENDENTS": "このパッケージは他のインストール済み mod に依存されているため、現在はアンインストールできません",
-    "ERR_LIP_PACKAGE_DEMOTED_TO_DEPENDENCY": "このパッケージはほかのインストール済みModから必要とされているため、完全にはアンインストールできません。現在は依存関係としてのみ保持され、不要になった時点で削除されます。",
+    "ERR_PKG_INVALID_IDENTIFIER": "無効な パッケージ識別子です",
+    "ERR_PKG_VERSION_REQUIRED": "パッケージのバージョンが必要です",
+    "ERR_PKG_LOCAL_NOT_FOUND": "パッケージが見つかりません。",
+    "ERR_PKG_LOCAL_NOT_A_PACKAGE": "LeviMC パッケージではありません（lip.toml がありません）。",
+    "ERR_PKG_INSTALL_FAILED": "パッケージのインストールに失敗しました",
+    "ERR_PKG_UNINSTALL_FAILED": "パッケージのアンインストールに失敗しました",
+    "ERR_PKG_QUERY_FAILED": "パッケージの状態の照会に失敗しました",
+    "ERR_PKG_CACHE_CLEAN_FAILED": "キャッシュの削除に失敗しました",
+    "ERR_PKG_REQUIRED_BY_DEPENDENTS": "このパッケージは他のインストール済み mod に依存されているため、現在はアンインストールできません",
+    "ERR_PKG_DEMOTED_TO_DEPENDENCY": "このパッケージはほかのインストール済みModから必要とされているため、完全にはアンインストールできません。現在は依存関係としてのみ保持され、不要になった時点で削除されます。",
     "ERR_LL_MANAGED_IN_VERSION_SETTINGS": "LeviLaminaはインスタンス設定でのみ管理できます",
     "ERR_INSTANCE_BACKUP_INSTANCE_NOT_FOUND": "バックアップ対象のインスタンスが見つかりません",
     "ERR_INSTANCE_BACKUP_NO_SCOPE": "少なくとも 1 つのバックアップ範囲を選択してください",
@@ -1034,9 +1036,9 @@
     "ERR_INSTANCE_BACKUP_RESTORE_CONFLICT_UNRESOLVED": "未解決の復元競合があります。先にすべての処理方法を選択してください。",
     "ERR_INSTANCE_BACKUP_RESTORE_INVALID_CONFLICT_RESOLUTION": "選択された復元競合の処理方法が無効です。内容を見直してください。",
     "ERR_INSTANCE_BACKUP_RESTORE_FULL_REQUIRES_EMPTY_TARGET": "Minecraft Bedrock の完全バックアップは空の対象ディレクトリにのみ復元できます",
-    "ERR_INSTANCE_BACKUP_RESTORE_LIP_INSTALL_FAILED": "一部の 管理パッケージのインストールに失敗しました",
-    "ERR_INSTANCE_BACKUP_RESTORE_LIP_MISSING": "一部の 管理パッケージを復元できませんでした",
-    "ERR_INSTANCE_BACKUP_RESTORE_LIP_VERSION_MISMATCH": "一部の 管理パッケージのバージョンがバックアップと一致しません",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED": "一部の 管理パッケージのインストールに失敗しました",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING": "一部の 管理パッケージを復元できませんでした",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "一部の 管理パッケージのバージョンがバックアップと一致しません",
     "ERR_AUTH_FAILED": "現在のアカウントでダウンロードを認証できませんでした。接続を確認し、ランチャーのアバターからアカウントを更新して再試行してください。",
     "ERR_AUTH_TIMEOUT": "サインインがタイムアウトしました。もう一度お試しください。",
     "ERR_AUTH_DEVICE_CACHE": "デバイス認証のキャッシュを読み取れませんでした。現在のWindowsユーザーとファイルのアクセス許可を確認してください。",
@@ -1083,7 +1085,7 @@
     "ERR_UWP_INTEGRITY": "インストーラーの整合性チェックに失敗しました。もう一度ダウンロードしてください。",
     "ERR_UWP_NOT_REGISTERED": "このインスタンスはWindowsに登録されていません。先に「登録」を選び、登録が完了してから起動してください。",
     "ERR_UWP_PREPARE": "このインスタンスのWindowsへの登録準備ができませんでした。インスタンスフォルダーのアクセス許可を確認してから、もう一度お試しください。",
-    "ERR_LIP_INVALID_GITHUB_PROXY": "有効な HTTP(S) URL を入力してください"
+    "ERR_PKG_INVALID_GITHUB_PROXY": "有効な HTTP(S) URL を入力してください"
   },
   "filemanager": {
     "sort": {
@@ -1108,6 +1110,7 @@
   "mods": {
     "import_button": ".mcmodをインポート",
     "file_filter_mcmod": "LeviLauncher Mod (*.mcmod)",
+    "file_filter_package": "LeviMC パッケージ (*.zip、*.toml)",
     "file_filter_all": "すべてのファイル (*.*)",
     "importing_title": "インポート中…",
     "importing_body": "選択したファイルを処理しています。お待ちください。",
@@ -1150,7 +1153,7 @@
     "toggle_desc_off": "Modは無効になっており、ゲーム開始時に読み込まれません。",
     "only_enabled": "有効なModのみ表示",
     "drop_hint": ".mcmodファイルをドロップしてModをインポート",
-    "err_lip_install_failed_suggestion": "インストールに失敗しました。インスタンスとLeviLaminaが正しくインストールされているか確認してから、もう一度お試しください。",
+    "err_pkg_install_failed_suggestion": "インストールに失敗しました。インスタンスとLeviLaminaが正しくインストールされているか確認してから、もう一度お試しください。",
     "rc_warning": {
       "title": "実験的バージョン警告",
       "body_1": "インストールしようとしている LeviLamina バージョン ({{version}}) はリリース候補版 (RC) です。",
@@ -1175,11 +1178,11 @@
     "action_result_title_failed": "操作失敗",
     "tab_all": "すべて",
     "tab_normal": "通常Mod",
-    "tab_lip": "パッケージ Mod",
-    "lip_children_summary": "含む: {{children}} (+{{count}})",
-    "lip_open_package": "パッケージを開く",
-    "lip_sync_loading": "ローカルのModを読み込みました。オンライン情報を取得しています…",
-    "lip_sync_error": "オンライン情報を一時的に取得できません。ローカルのModのみ表示しています。",
+    "tab_packages": "パッケージ Mod",
+    "pkg_children_summary": "含む: {{children}} (+{{count}})",
+    "pkg_open_package": "パッケージを開く",
+    "pkg_sync_loading": "ローカルのModを読み込みました。オンライン情報を取得しています…",
+    "pkg_sync_error": "オンライン情報を一時的に取得できません。ローカルのModのみ表示しています。",
     "overwrite_and_import": "上書きしてインポート"
   },
   "terms": {
@@ -1274,7 +1277,7 @@
       }
     }
   },
-  "lip": {
+  "catalog": {
     "search_placeholder": "Mod を検索…",
     "sort_by": "並び替え",
     "select_sort": "並び替えを選択",
@@ -1320,6 +1323,7 @@
       "current_installed_version_label": "現在インストール済みのバージョン",
       "checking_current_installed_version": "現在インストール済みのバージョンを確認しています…",
       "prerelease": "プレリリース",
+      "released_on": "公開日 {{date}}",
       "no_client_variant": "この Mod には {{platform}} のクライアント向けバリアントがないため、LeviLauncher ではインストールできません。"
     },
     "guide": {
@@ -1334,6 +1338,7 @@
     "title": "LeviMC Mods",
     "sort_options": {
       "relevance": "関連度",
+      "popularity": "人気",
       "stars": "スター",
       "updated": "更新順",
       "newest": "新着順"

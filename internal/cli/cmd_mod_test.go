@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"archive/zip"
 	"context"
 	"encoding/json"
 	"errors"
@@ -13,15 +14,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/liteldev/LeviLauncher/internal/lip"
-	"github.com/liteldev/LeviLauncher/internal/lipindex"
+	"github.com/liteldev/LeviLauncher/internal/modindex"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/versions"
 )
 
 // The catalogue fixtures are for Windows x64, the launcher's platform;
 // the tests run on any platform.
-func init() { lipindex.TargetPlatform = "win-x64" }
+func init() { modindex.TargetPlatform = "win-x64" }
 
 // Catalogue documents for the mod command tests.
 var modTestDetails = map[string]string{
@@ -41,7 +42,7 @@ var modTestDetails = map[string]string{
 type fakeModWorld struct {
 	t         *testing.T
 	h         *harness
-	states    map[string]map[string]types.LIPPackageInstallState // instance -> lookup key -> state
+	states    map[string]map[string]types.PackageInstallState // instance -> lookup key -> state
 	calls     []string
 	catErr    error
 	dbErr     error
@@ -51,19 +52,19 @@ type fakeModWorld struct {
 
 func newModWorld(t *testing.T) *fakeModWorld {
 	h := newHarness(t)
-	w := &fakeModWorld{t: t, h: h, states: map[string]map[string]types.LIPPackageInstallState{}, results: map[string]string{}}
+	w := &fakeModWorld{t: t, h: h, states: map[string]map[string]types.PackageInstallState{}, results: map[string]string{}}
 	saved := modOps
 	t.Cleanup(func() { modOps = saved })
 	// In a fixed order: the catalogue's index order is the default order.
-	details := func() []*lipindex.Detail {
+	details := func() []*modindex.Detail {
 		ids := make([]string, 0, len(modTestDetails))
 		for id := range modTestDetails {
 			ids = append(ids, id)
 		}
 		sort.Strings(ids)
-		var out []*lipindex.Detail
+		var out []*modindex.Detail
 		for _, id := range ids {
-			var d lipindex.Detail
+			var d modindex.Detail
 			if err := json.Unmarshal([]byte(modTestDetails[id]), &d); err != nil {
 				t.Fatal(err)
 			}
@@ -81,16 +82,16 @@ func newModWorld(t *testing.T) *fakeModWorld {
 		return ""
 	}
 	modOps = modBackend{
-		catalog: func(ctx context.Context, refresh bool) (*lipindex.Index, time.Time, bool, error) {
+		catalog: func(ctx context.Context, refresh bool) (*modindex.Index, time.Time, bool, error) {
 			if w.catErr != nil {
 				return nil, time.Time{}, false, w.catErr
 			}
-			return lipindex.Build(details()), time.Now(), false, nil
+			return modindex.Build(details()), time.Now(), false, nil
 		},
-		fetchDetail: func(ctx context.Context, id string) (*lipindex.Detail, error) {
+		fetchDetail: func(ctx context.Context, id string) (*modindex.Detail, error) {
 			for k, doc := range modTestDetails {
 				if k == id {
-					var d lipindex.Detail
+					var d modindex.Detail
 					_ = json.Unmarshal([]byte(doc), &d)
 					return &d, nil
 				}
@@ -98,7 +99,7 @@ func newModWorld(t *testing.T) *fakeModWorld {
 			if w.catErr != nil {
 				return nil, w.catErr
 			}
-			return nil, lipindex.ErrPackageNotFound
+			return nil, modindex.ErrPackageNotFound
 		},
 		loaderDB: func() (map[string][]string, error) {
 			if w.dbErr != nil {
@@ -106,17 +107,17 @@ func newModWorld(t *testing.T) *fakeModWorld {
 			}
 			return map[string][]string{"1.26.51.01": {"26.51.0", "26.51.1"}, "1.26.60.05": {"26.60.0", "26.60.4", "26.60.5-rc.1"}}, nil
 		},
-		installStates: func(ctx context.Context, inst Instance, ids []string) []types.LIPPackageInstallStateEntry {
-			var out []types.LIPPackageInstallStateEntry
+		installStates: func(ctx context.Context, inst Instance, ids []string) []types.PackageInstallStateEntry {
+			var out []types.PackageInstallStateEntry
 			for _, id := range ids {
-				out = append(out, types.LIPPackageInstallStateEntry{IdentifierKey: id, State: w.states[inst.Name][lipindex.LookupKey(id)]})
+				out = append(out, types.PackageInstallStateEntry{IdentifierKey: id, State: w.states[inst.Name][modindex.LookupKey(id)]})
 			}
 			return out
 		},
-		listPackages: func(ctx context.Context, inst Instance) (map[string]lip.PackageInstallState, error) {
-			out := map[string]lip.PackageInstallState{}
+		listPackages: func(ctx context.Context, inst Instance) (map[string]pkgmgr.PackageInstallState, error) {
+			out := map[string]pkgmgr.PackageInstallState{}
 			for k, s := range w.states[inst.Name] {
-				out[k] = lip.PackageInstallState{ID: k, Installed: s.Installed, ExplicitInstalled: s.ExplicitInstalled}
+				out[k] = pkgmgr.PackageInstallState{ID: k, Installed: s.Installed, ExplicitInstalled: s.ExplicitInstalled}
 			}
 			return out, nil
 		},
@@ -125,6 +126,9 @@ func newModWorld(t *testing.T) *fakeModWorld {
 		},
 		uninstallPackage: func(ctx context.Context, inst Instance, id string) string {
 			return result(fmt.Sprintf("uninstall %s %s", inst.Name, id))
+		},
+		installLocal: func(ctx context.Context, inst Instance, path string) string {
+			return result(fmt.Sprintf("local %s %s", inst.Name, filepath.Base(path)))
 		},
 		installLoader: func(ctx context.Context, inst Instance, game, version string) string {
 			return result(fmt.Sprintf("loader %s %s %s", inst.Name, game, version))
@@ -205,7 +209,7 @@ func (w *fakeModWorld) survival() Instance {
 	modWriteMod(w.t, inst, "LegacyMoney", types.ModManifestJson{Name: "LegacyMoney", Version: "0.9.1", Entry: "LegacyMoney.dll", Type: "preload-native"}, true)
 	modWriteMod(w.t, inst, "BetterChatLocal", types.ModManifestJson{Name: "Chatty", Version: "1.0", Entry: "chat.dll", Type: "preload-native", Author: "me"}, false)
 	modWriteMod(w.t, inst, "Tweaks", types.ModManifestJson{Name: "Tweaks", Version: "0.1", Entry: "t.dll", Type: "preload-native"}, true)
-	w.states["Survival"] = map[string]types.LIPPackageInstallState{
+	w.states["Survival"] = map[string]types.PackageInstallState{
 		"github.com/liteldev/levilamina":  {Installed: true, InstalledVersion: "26.60.4"},
 		"github.com/liteldev/legacymoney": {Installed: true, ExplicitInstalled: true, InstalledVersion: "0.9.1"},
 	}
@@ -390,12 +394,12 @@ func TestModRemove(t *testing.T) {
 	if !modContains(w.calls, "remove Tweaks") || !modContains(w.calls, "uninstall Survival github.com/LiteLDev/LegacyMoney") {
 		t.Fatalf("calls = %v", w.calls)
 	}
-	w.results["uninstall"] = "ERR_LIP_PACKAGE_DEMOTED_TO_DEPENDENCY"
+	w.results["uninstall"] = "ERR_PKG_DEMOTED_TO_DEPENDENCY"
 	code, out, errs = w.h.run("mod", "rm", "LiteLDev/LegacyMoney", "-y")
 	if code != 0 || !strings.Contains(errs, "dependency") || !strings.Contains(out, "kept") {
 		t.Fatalf("demoted = %d %q %q", code, out, errs)
 	}
-	w.states["Survival"]["github.com/liteldev/legacymoney"] = types.LIPPackageInstallState{Installed: true, InstalledVersion: "0.9.1"}
+	w.states["Survival"]["github.com/liteldev/legacymoney"] = types.PackageInstallState{Installed: true, InstalledVersion: "0.9.1"}
 	code, _, errs = w.h.run("mod", "rm", "LiteLDev/LegacyMoney", "-y")
 	if code != ExitConflict || !strings.Contains(errs, "need") {
 		t.Fatalf("required = %d %q", code, errs)
@@ -404,7 +408,7 @@ func TestModRemove(t *testing.T) {
 		t.Fatalf("unknown = %d", code)
 	}
 	// Offline with an explicit catalogue package: refuse to guess.
-	w.states["Survival"]["github.com/liteldev/legacymoney"] = types.LIPPackageInstallState{Installed: true, ExplicitInstalled: true}
+	w.states["Survival"]["github.com/liteldev/legacymoney"] = types.PackageInstallState{Installed: true, ExplicitInstalled: true}
 	w.catErr = errors.New("offline")
 	if code, _, errs = w.h.run("mod", "rm", "BetterChatLocal", "-y"); code != ExitNetwork {
 		t.Fatalf("offline guard = %d %q", code, errs)
@@ -425,7 +429,7 @@ func TestModInstall(t *testing.T) {
 		t.Fatalf("call = %q", last)
 	}
 	// Same version again: nothing to do.
-	w.states["Survival"]["github.com/liteldev/legacymoney"] = types.LIPPackageInstallState{Installed: true, ExplicitInstalled: true, InstalledVersion: "0.9.2"}
+	w.states["Survival"]["github.com/liteldev/legacymoney"] = types.PackageInstallState{Installed: true, ExplicitInstalled: true, InstalledVersion: "0.9.2"}
 	n := len(w.calls)
 	code, out, _ = w.h.run("mod", "install", "LiteLDev/LegacyMoney")
 	if code != 0 || !strings.Contains(out, "already installed") || len(w.calls) != n {
@@ -452,7 +456,7 @@ func TestModInstall(t *testing.T) {
 		t.Fatalf("--no-loader-change = %d %q", code, errs)
 	}
 	// Replacing an installed LeviLamina asks first.
-	w.states["Survival"]["github.com/liteldev/levilamina"] = types.LIPPackageInstallState{Installed: true, InstalledVersion: "26.51.1"}
+	w.states["Survival"]["github.com/liteldev/levilamina"] = types.PackageInstallState{Installed: true, InstalledVersion: "26.51.1"}
 	if code, _, errs = w.h.run("mod", "install", "LiteLDev/LegacyMoney"); code != ExitUsage || !strings.Contains(errs, "--yes") {
 		t.Fatalf("replace loader = %d %q", code, errs)
 	}
@@ -468,7 +472,7 @@ func TestModInstall(t *testing.T) {
 	if code, _, _ = w.h.run("mod", "install", "LiteLDev/LeviLamina"); code != ExitUsage {
 		t.Fatalf("LeviLamina = %d", code)
 	}
-	w.results["install"] = "ERR_LIP_PACKAGE_INSTALL_FAILED"
+	w.results["install"] = "ERR_PKG_INSTALL_FAILED"
 	code, _, errs = w.h.run("mod", "install", "LiteLDev/LegacyMoney", "Some/Chat", "-y")
 	if code != ExitFailure || !strings.Contains(errs, "2 of 2 failed") {
 		t.Fatalf("failed batch = %d %q", code, errs)
@@ -499,10 +503,10 @@ func TestModUpdate(t *testing.T) {
 	}
 	// An installed pre-release newer than the latest stable is not
 	// "updated" back to it.
-	w.states["Survival"]["github.com/liteldev/legacymoney"] = types.LIPPackageInstallState{Installed: true, ExplicitInstalled: true, InstalledVersion: "1.0.0-beta.1"}
+	w.states["Survival"]["github.com/liteldev/legacymoney"] = types.PackageInstallState{Installed: true, ExplicitInstalled: true, InstalledVersion: "1.0.0-beta.1"}
 	n := len(w.calls)
 	code, out, errs = w.h.run("mod", "update", "--all", "-y")
-	if code != 0 || out != "" || !strings.Contains(errs, "newer than the catalogue's latest stable 0.9.2") || !strings.Contains(errs, "mod install LiteLDev/LegacyMoney@0.9.2") || len(w.calls) != n {
+	if code != 0 || out != "" || !strings.Contains(errs, "newer than 0.9.2, the newest version that runs on Minecraft 1.26.60.05") || !strings.Contains(errs, "mod install LiteLDev/LegacyMoney@0.9.2") || len(w.calls) != n {
 		t.Fatalf("pre-release = %d %q %q %v", code, out, errs, w.calls[n:])
 	}
 	// --json still says why.
@@ -516,7 +520,53 @@ func TestModUpdate(t *testing.T) {
 	if !modUpdateWouldDowngrade("2.0.0-beta.2", "1.9.0") || modUpdateWouldDowngrade("1.0.0-rc.1", "1.0.0") || modUpdateWouldDowngrade("1.0", "0.9.2") {
 		t.Fatal("modUpdateWouldDowngrade")
 	}
-	code, _, errs = w.h.run("mod", "update", "Tweaks")
+	// An instance on an older game updates to the newest version that runs
+	// on it, not the catalogue's newest (#320).
+	old := w.h.add("OldGame", "1.26.51.01", "release", versions.PackageTypeGDK)
+	modWriteMod(w.t, old, "LegacyMoney", types.ModManifestJson{Name: "LegacyMoney", Version: "0.9.0", Entry: "LegacyMoney.dll", Type: "preload-native"}, true)
+	w.states["OldGame"] = map[string]types.PackageInstallState{
+		"github.com/liteldev/levilamina":  {Installed: true, InstalledVersion: "26.51.1"},
+		"github.com/liteldev/legacymoney": {Installed: true, ExplicitInstalled: true, InstalledVersion: "0.9.0"},
+	}
+	code, out, errs = w.h.run("mod", "update", "--all", "--dry-run", "--json", "-i", "OldGame")
+	plan = nil
+	if code != 0 || json.Unmarshal([]byte(out), &plan) != nil || len(plan) != 1 || plan[0].To != "0.9.1" {
+		t.Fatalf("older game plan = %d %q %q", code, out, errs)
+	}
+	code, out, _ = w.h.run("mod", "list", "--json", "-i", "OldGame")
+	if code != 0 || !strings.Contains(out, `"latest": "0.9.1"`) || !strings.Contains(out, `"outdated": true`) {
+		t.Fatalf("older game list = %d %q", code, out)
+	}
+	// Nothing newer runs on the game: no update.
+	modWriteMod(w.t, old, "LegacyMoney", types.ModManifestJson{Name: "LegacyMoney", Version: "0.9.1", Entry: "LegacyMoney.dll", Type: "preload-native"}, true)
+	w.states["OldGame"]["github.com/liteldev/legacymoney"] = types.PackageInstallState{Installed: true, ExplicitInstalled: true, InstalledVersion: "0.9.1"}
+	n = len(w.calls)
+	code, out, errs = w.h.run("mod", "update", "LegacyMoney", "-y", "-i", "OldGame")
+	if code != 0 || out != "" || !strings.Contains(errs, "already the newest version (0.9.1)") || len(w.calls) != n {
+		t.Fatalf("older game up to date = %d %q %q %v", code, out, errs, w.calls[n:])
+	}
+	// No version runs on the game at all.
+	ancient := w.h.add("Ancient", "1.21.50.07", "release", versions.PackageTypeGDK)
+	modWriteMod(w.t, ancient, "LegacyMoney", types.ModManifestJson{Name: "LegacyMoney", Version: "0.9.0", Entry: "LegacyMoney.dll", Type: "preload-native"}, true)
+	w.states["Ancient"] = map[string]types.PackageInstallState{
+		"github.com/liteldev/legacymoney": {Installed: true, ExplicitInstalled: true, InstalledVersion: "0.9.0"},
+	}
+	code, _, errs = w.h.run("mod", "update", "LegacyMoney", "-y", "-i", "Ancient")
+	if code != 0 || !strings.Contains(errs, "in the mod catalogue runs on Minecraft 1.21.50.07; nothing to update") || len(w.calls) != n {
+		t.Fatalf("unsupported game = %d %q %v", code, errs, w.calls[n:])
+	}
+	// Without the LeviLamina database the targets are the catalogue's
+	// latest versions, with a warning.
+	w.dbErr = errors.New("offline")
+	modWriteMod(w.t, old, "LegacyMoney", types.ModManifestJson{Name: "LegacyMoney", Version: "0.9.0", Entry: "LegacyMoney.dll", Type: "preload-native"}, true)
+	w.states["OldGame"]["github.com/liteldev/legacymoney"] = types.PackageInstallState{Installed: true, ExplicitInstalled: true, InstalledVersion: "0.9.0"}
+	code, out, errs = w.h.run("mod", "update", "--all", "--dry-run", "--json", "-i", "OldGame")
+	plan = nil
+	if code != 0 || json.Unmarshal([]byte(out), &plan) != nil || len(plan) != 1 || plan[0].To != "0.9.2" || !strings.Contains(errs, "could not load the LeviLamina version list") {
+		t.Fatalf("no db = %d %q %q", code, out, errs)
+	}
+	w.dbErr = nil
+	code, _, errs = w.h.run("mod", "update", "Tweaks", "-i", "Survival")
 	if code != 0 || !strings.Contains(errs, "not installed from the mod catalogue") {
 		t.Fatalf("local = %d %q", code, errs)
 	}
@@ -602,20 +652,20 @@ func TestModSearchAndShow(t *testing.T) {
 	if code, _, _ = w.h.run("mod", "show", "LiteLDev/LegacyMoney#server"); code != ExitNotFound {
 		t.Fatalf("missing variant = %d", code)
 	}
-	w.catErr = errors.New("ERR_LIP_INDEX_TIMEOUT: slow")
-	if code, _, errs = w.h.run("mod", "search"); code != ExitNetwork || !strings.Contains(errs, "ERR_LIP_INDEX_TIMEOUT") {
+	w.catErr = errors.New("ERR_PKG_INDEX_TIMEOUT: slow")
+	if code, _, errs = w.h.run("mod", "search"); code != ExitNetwork || !strings.Contains(errs, "ERR_PKG_INDEX_TIMEOUT") {
 		t.Fatalf("timeout = %d %q", code, errs)
 	}
 }
 
 func TestModBackendErrors(t *testing.T) {
 	cases := map[string]int{
-		"ERR_UWP_UNSUPPORTED_FEATURE":            ExitConflict,
-		"ERR_LIP_PACKAGE_REQUIRED_BY_DEPENDENTS": ExitConflict,
-		"ERR_LIP_PACKAGE_INSTALL_FAILED":         ExitFailure,
-		"ERR_FETCH_LL_DB":                        ExitNetwork,
-		"ERR_DUPLICATE_FOLDER":                   ExitConflict,
-		"ERR_LIP_PACKAGE_INVALID_IDENTIFIER":     ExitUsage,
+		"ERR_UWP_UNSUPPORTED_FEATURE":    ExitConflict,
+		"ERR_PKG_REQUIRED_BY_DEPENDENTS": ExitConflict,
+		"ERR_PKG_INSTALL_FAILED":         ExitFailure,
+		"ERR_FETCH_LL_DB":                ExitNetwork,
+		"ERR_DUPLICATE_FOLDER":           ExitConflict,
+		"ERR_PKG_INVALID_IDENTIFIER":     ExitUsage,
 	}
 	for code, exit := range cases {
 		if e := modBackendError(code); e.Exit != exit || e.Code != code || e.Message == "" {
@@ -628,7 +678,7 @@ func TestModBackendErrors(t *testing.T) {
 	if modBackendError("") != nil {
 		t.Error("empty result is success")
 	}
-	if e := modCatalogError(errors.New("boom")); e.Code != "ERR_LIP_INDEX_UNAVAILABLE" || e.Exit != ExitNetwork {
+	if e := modCatalogError(errors.New("boom")); e.Code != "ERR_PKG_INDEX_UNAVAILABLE" || e.Exit != ExitNetwork {
 		t.Errorf("catalogError = %+v", e)
 	}
 }
@@ -640,4 +690,31 @@ func modContains(list []string, s string) bool {
 		}
 	}
 	return false
+}
+
+func TestModImportLeviMCPackages(t *testing.T) {
+	w := newModWorld(t)
+	w.survival()
+	dir := t.TempDir()
+	toml := filepath.Join(dir, "lip.toml")
+	if err := os.WriteFile(toml, []byte("format = 4"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	zipPath := filepath.Join(dir, "plugin.zip")
+	f, _ := os.Create(zipPath)
+	zw := zip.NewWriter(f)
+	wr, _ := zw.Create("lip.toml")
+	wr.Write([]byte("format = 4"))
+	zw.Close()
+	f.Close()
+
+	for _, path := range []string{toml, zipPath, dir} {
+		code, out, errs := w.h.run("mod", "import", path)
+		if code != 0 || out != "installed "+filepath.Base(path)+"\n" {
+			t.Fatalf("%s = %d %q %q", path, code, out, errs)
+		}
+		if last := w.calls[len(w.calls)-1]; last != "local Survival "+filepath.Base(path) {
+			t.Fatalf("%s call = %q", path, last)
+		}
+	}
 }

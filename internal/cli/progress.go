@@ -10,8 +10,8 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/eventsink"
 	"github.com/liteldev/LeviLauncher/internal/launch"
 	"github.com/liteldev/LeviLauncher/internal/leviloader"
-	"github.com/liteldev/LeviLauncher/internal/lip"
 	"github.com/liteldev/LeviLauncher/internal/msixvc"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/update"
 	"github.com/liteldev/LeviLauncher/internal/vcruntime"
@@ -179,7 +179,7 @@ func (p *Progress) Listen(fn func(name string, data any)) {
 }
 
 // Sink returns an event sink that renders the backend's known progress
-// events (downloads, extraction, LIP tasks, backups, self-update, runtime
+// events (downloads, extraction, package tasks, backups, self-update, runtime
 // installers, loader migration, launch) and passes every event to the
 // Listen functions. Run installs it as the process-wide default, so most
 // commands never need to call it.
@@ -247,7 +247,7 @@ func (p *Progress) render(name string, payload any) {
 				p.Count(v.SubCurrent, v.SubTotal, v.SubUnit)
 			}
 		}
-	case lip.LipTaskProgressEvent:
+	case pkgmgr.PackageTaskProgressEvent:
 		if v.Message != "" {
 			p.Phase("%s", v.Message)
 		}
@@ -259,9 +259,9 @@ func (p *Progress) render(name string, payload any) {
 		case v.Percentage > 0:
 			p.Percent(v.Percentage)
 		}
-	case lip.LipTaskLogEvent:
+	case pkgmgr.PackageTaskLogEvent:
 		if v.Message != "" {
-			p.c.Verbosef("lip: %s", v.Message)
+			p.c.Verbosef("pkg: %s", v.Message)
 		}
 	}
 	switch name {

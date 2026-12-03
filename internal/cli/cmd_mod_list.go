@@ -4,7 +4,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/liteldev/LeviLauncher/internal/lipindex"
+	"github.com/liteldev/LeviLauncher/internal/modindex"
 )
 
 // modListItem is one element of `mod list --json`: a local mod, or the
@@ -74,7 +74,7 @@ func runModList(c *Ctx) error {
 	if err != nil {
 		return err
 	}
-	v, err := modLoadView(c, inst, !inst.IsUWP(), c.Bool("refresh"))
+	v, err := modLoadView(c, inst, !inst.IsUWP(), c.Bool("refresh"), true)
 	if err != nil {
 		return err
 	}
@@ -118,7 +118,7 @@ func runModList(c *Ctx) error {
 		for _, it := range picked {
 			src := it.Source
 			if it.Package != nil && it.Source == "catalog" {
-				src = lipShortID(it.Package.ID)
+				src = shortPackageID(it.Package.ID)
 				if !it.Package.Explicit {
 					src += " (dependency)"
 				}
@@ -169,7 +169,7 @@ func modListItems(v *modView) []modListItem {
 	out := []modListItem{}
 	for _, g := range v.listing.Groups {
 		it := modListItem{
-			Ref: lipShortID(g.Identifier), Name: g.PackageName, Version: g.InstalledVersion,
+			Ref: shortPackageID(g.Identifier), Name: g.PackageName, Version: g.InstalledVersion,
 			Latest: g.TargetVersion, Outdated: modOutdated(g.CanUpdate, g.InstalledVersion, g.TargetVersion), Source: "catalog",
 			Package: &modPackageInfo{ID: g.Identifier, Installed: true, Explicit: g.Explicit, InstalledVersion: g.InstalledVersion},
 			Enabled: g.AllEnabled, State: modState(g.AllEnabled, g.AnyEnabled),
@@ -187,7 +187,7 @@ func modListItems(v *modView) []modListItem {
 			Source: "local", Enabled: f.Enabled, State: modState(f.Enabled, f.Enabled),
 			Folders: []string{item.Folder}, Mods: []modFolderInfo{f},
 		}
-		if item.State.Source == lipindex.SourceUnique {
+		if item.State.Source == modindex.SourceUnique {
 			it.Latest, it.Outdated = item.State.TargetVersion, modOutdated(item.State.CanUpdate, item.Mod.Version, item.State.TargetVersion)
 			it.Package = &modPackageInfo{ID: item.State.Identifier}
 		}

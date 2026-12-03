@@ -94,7 +94,7 @@ func installFakeBackup(t *testing.T) *fakeBackup {
 		for _, s := range req.Scopes {
 			sr := types.InstanceBackupRestoreScopeResult{Key: s, Status: "success"}
 			if f.status == "partial" && s == "mods" {
-				sr.Status, sr.Warnings = "partial", []string{"ERR_INSTANCE_BACKUP_RESTORE_LIP_INSTALL_FAILED"}
+				sr.Status, sr.Warnings = "partial", []string{"ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED"}
 			}
 			r.ScopeResults = append(r.ScopeResults, sr)
 		}
@@ -121,8 +121,8 @@ func TestBackupCreate(t *testing.T) {
 	if code != 0 || out != `C:\B\Survival\x.zip`+"\n" {
 		t.Fatalf("create: %d %q %q", code, out, errOut)
 	}
-	if !reflect.DeepEqual(f.req.Scopes, []string{"gameData", "mods"}) || len(f.req.ModsLIPPackages) != 1 ||
-		f.req.ModsLIPPackages[0].Identifier != "LiteLDev/LegacyMoney" || f.req.ScopeModes["gameData"] != "safe" {
+	if !reflect.DeepEqual(f.req.Scopes, []string{"gameData", "mods"}) || len(f.req.ModsPackages) != 1 ||
+		f.req.ModsPackages[0].Identifier != "LiteLDev/LegacyMoney" || f.req.ScopeModes["gameData"] != "safe" {
 		t.Fatalf("request: %+v", f.req)
 	}
 	code, out, _ = h.run("backup", "create", "Survival", "--scope", "game-data", "--full", "--json")

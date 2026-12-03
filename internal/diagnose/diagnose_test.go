@@ -96,7 +96,7 @@ func TestRuntimeChecksMatchTopic(t *testing.T) {
 	env.RuntimeChecks = []RuntimeCheck{
 		{ID: "wine_runtime", Run: func(context.Context) Check { return Check{Status: StatusOK} }},
 	}
-	for _, topic := range []string{"", TopicFull, TopicInstall, TopicLaunch, TopicLicense, TopicDownload, TopicUWP, TopicLIP} {
+	for _, topic := range []string{"", TopicFull, TopicInstall, TopicLaunch, TopicLicense, TopicDownload, TopicUWP, TopicPackages} {
 		report := Run(context.Background(), env, Request{Topic: topic})
 		want := topic == "" || topic == TopicFull || topic == TopicInstall || topic == TopicLaunch
 		if has(report, "wine_runtime") != want {
@@ -216,7 +216,7 @@ func TestStaleLocalProxy(t *testing.T) {
 	env := fakeEnv()
 	env.Proxy = func() (ProxyInfo, error) { return ProxyInfo{Manual: "127.0.0.1:7890"}, nil }
 	env.Dial = func(context.Context, string) error { return errors.New("connection refused") }
-	r := Run(context.Background(), env, Request{Topic: TopicLIP})
+	r := Run(context.Background(), env, Request{Topic: TopicPackages})
 	c := find(t, r, "proxy")
 	if c.Status != StatusFail || c.Params["reason"] != "unreachable" || c.Params["local"] != "true" || c.Params["address"] != "127.0.0.1:7890" {
 		t.Errorf("proxy = %+v", c)
@@ -272,14 +272,14 @@ func TestClockSkew(t *testing.T) {
 
 func TestLeviLaminaSupport(t *testing.T) {
 	env := fakeEnv()
-	r := Run(context.Background(), env, Request{Topic: TopicLIP, Instance: "a"})
+	r := Run(context.Background(), env, Request{Topic: TopicPackages, Instance: "a"})
 	if c := find(t, r, "ll_support"); c.Status != StatusOK || c.Params["latest"] != "1.6.1" {
 		t.Errorf("ll_support = %+v", c)
 	}
 	env.Instance = func(name string) (Instance, bool) {
 		return Instance{Name: name, Dir: `C:\x`, GameVersion: "1.26.99", Channel: "release", PackageType: "gdk"}, true
 	}
-	r = Run(context.Background(), env, Request{Topic: TopicLIP, Instance: "a"})
+	r = Run(context.Background(), env, Request{Topic: TopicPackages, Instance: "a"})
 	if c := find(t, r, "ll_support"); c.Status != StatusWarn || c.Params["reason"] != "unsupported" {
 		t.Errorf("ll_support = %+v", c)
 	}

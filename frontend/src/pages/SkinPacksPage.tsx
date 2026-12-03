@@ -50,6 +50,7 @@ import {
 import { GetLocalUserGamertag } from "bindings/github.com/liteldev/LeviLauncher/internal/app/userservice";
 import {
   GetContentRoots,
+  GetSkinPackDirectories,
   ListPackDetailsForVersion,
   DeletePack,
   TransferPackToVersion,
@@ -101,6 +102,7 @@ export default function SkinPacksPage() {
     Record<string, string>
   >({});
   const [packs, setPacks] = React.useState<any[]>([]);
+  const [skinPackDirectories, setSkinPackDirectories] = React.useState<string[]>([]);
   const packsLoadGeneration = React.useRef(0);
   const [resultSuccess, setResultSuccess] = React.useState<string[]>([]);
   const [resultFailed, setResultFailed] = React.useState<
@@ -180,6 +182,7 @@ export default function SkinPacksPage() {
           setSelectedPlayer("");
           setPlayerGamertagMap({});
           setPacks([]);
+          setSkinPackDirectories([]);
         } else {
           const r = await GetContentRoots(name);
           if (generation !== packsLoadGeneration.current) return;
@@ -247,9 +250,14 @@ export default function SkinPacksPage() {
             })();
           }
 
-          const withTime = await ListPackDetailsForVersion(name, nextPlayer || "", PackType.PackTypeSkins);
+          const player = nextPlayer || "";
+          const [withTime, directories] = await Promise.all([
+            ListPackDetailsForVersion(name, player, PackType.PackTypeSkins),
+            GetSkinPackDirectories(name, player),
+          ]);
           if (generation !== packsLoadGeneration.current) return;
           setPacks(withTime);
+          setSkinPackDirectories(directories);
           Promise.resolve()
             .then(async () => {
               const readCache = () => {
@@ -322,6 +330,7 @@ export default function SkinPacksPage() {
 
   React.useEffect(() => {
     setPacks([]);
+    setSkinPackDirectories([]);
     refreshAll();
     if (selectedPlayer) {
       localStorage.setItem("content.selectedPlayer", selectedPlayer);
@@ -594,33 +603,46 @@ export default function SkinPacksPage() {
                       </Dropdown.Popover>
                     </Dropdown>
                   )}
-                  <Button
-                    onPress={async () => {
-                      if (!roots.resourcePacks) return;
-                      const dir = roots.resourcePacks.replace(
-                        /[\\/]resource_packs[\\/]?$/,
-                        "",
-                      );
-                      const sep = roots.resourcePacks.includes("/")
-                        ? "/"
-                        : "\\";
-                      let sp = `${dir}${sep}skin_packs`;
-                      if (selectedPlayer && roots.usersRoot && !isSharedMode) {
-                        const userSep = roots.usersRoot.includes("/") ? "/" : "\\";
-                        sp = `${roots.usersRoot.replace(/[\\/]+$/, "")}${userSep}${selectedPlayer}${userSep}games${userSep}com.mojang${userSep}skin_packs`;
-                      }
-                      await openDirectory(sp);
-                    }}
-                    isDisabled={!roots.resourcePacks}
-                    variant={"secondary"}
-                    className={cn(
-                      "rounded-full",
-                      "bg-surface-secondary text-foreground dark:text-zinc-200 font-medium",
-                    )}
-                  >
-                    {<FaFolderOpen />}
-                    {t("common.open")}
-                  </Button>
+                  {skinPackDirectories.length > 1 ? (
+                    <Dropdown>
+                      <Button
+                        aria-label={t("common.open_folder")}
+                        variant="secondary"
+                        className="rounded-full bg-surface-secondary"
+                      >
+                        <FaFolderOpen />
+                        {t("common.open")}
+                      </Button>
+                      <Dropdown.Popover className={COMPONENT_STYLES.dropdown.content}>
+                        <Dropdown.Menu
+                          aria-label={t("common.open_folder")}
+                          onAction={(path) => void openDirectory(String(path))}
+                        >
+                          {skinPackDirectories.map((path) => {
+                            const relative = path.startsWith(roots.usersRoot + "/") ||
+                              path.startsWith(roots.usersRoot + "\\");
+                            const label = relative ? path.slice(roots.usersRoot.length + 1) : path;
+                            return (
+                              <Dropdown.Item key={path} id={path} textValue={label}>
+                                <Label>{label}</Label>
+                              </Dropdown.Item>
+                            );
+                          })}
+                        </Dropdown.Menu>
+                      </Dropdown.Popover>
+                    </Dropdown>
+                  ) : (
+                    <Button
+                      aria-label={t("common.open_folder")}
+                      onPress={() => void openDirectory(skinPackDirectories[0])}
+                      isDisabled={!skinPackDirectories.length}
+                      variant="secondary"
+                      className="rounded-full bg-surface-secondary"
+                    >
+                      <FaFolderOpen />
+                      {t("common.open")}
+                    </Button>
+                  )}
                   <Tooltip>
                     <Button
                       isIconOnly

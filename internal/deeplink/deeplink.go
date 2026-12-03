@@ -1,5 +1,5 @@
-// Package deeplink parses levilauncher:// links, the links levimc.org and
-// lip's lip:// links share a grammar with:
+// Package deeplink parses levilauncher:// links, whose grammar the install
+// links of levimc.org share:
 //
 //	levilauncher://install/<module-path>[?version=<semver>][&variant=<variant>]
 //
@@ -19,7 +19,7 @@ import (
 
 	"golang.org/x/mod/module"
 
-	"github.com/liteldev/LeviLauncher/internal/lipcore/semver"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/semver"
 )
 
 // Scheme is the URI scheme the launcher registers.
@@ -186,7 +186,7 @@ func single(q url.Values, key string) (string, error) {
 
 // parseQuery splits a query like url.ParseQuery, except that '+' stays '+'
 // (url.ParseQuery reads it as a space): a SemVer version's build metadata
-// uses '+', and lip reads lip:// links the same way.
+// uses '+'.
 func parseQuery(raw string) (url.Values, error) {
 	q := url.Values{}
 	for _, part := range strings.Split(raw, "&") {

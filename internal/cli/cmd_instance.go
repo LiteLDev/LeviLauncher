@@ -44,7 +44,7 @@ var (
 	instRegister                = instancereg.Register
 	instUnregister              = instancereg.Unregister
 	instDevModeEnabled          = winreg.IsDevModeEnabled
-	instSystemDataPath          = utils.GetMinecraftGDKDataPath
+	instSystemDataPath          = mcservice.GetMinecraftGDKDataPath
 	instContentRoots            = func(inst Instance) types.ContentRoots { return mcservice.GetContentRoots(inst.Name) }
 	instOpenFolder              = instExplorer
 )

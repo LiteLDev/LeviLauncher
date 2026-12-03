@@ -53,7 +53,7 @@ func init() {
 		Description: `Writes a .zip archive to the launcher's backups folder and prints its path.
 By default every scope that exists is backed up: game-data (worlds, packs and
 settings; --full for all game data) and, on GDK instances, mods. Mods
-installed from the LIP catalogue are recorded by name and version, so a
+installed from the mod catalogue are recorded by name and version, so a
 restore reinstalls them; other mods are stored as folders.`,
 		Examples: []string{"backup create", "backup create Survival --scope game-data --full", "backup create -i Survival --json"},
 		Flags: []*Flag{
@@ -82,7 +82,7 @@ it lists the backups of every instance, including removed ones.`,
 (default: the instance the archive was made from). Where the archive and the
 instance both have a world, pack, mod or file, keep one of them: --prefer
 decides for all, --resolve for one conflict (IDs from --dry-run), and on a
-console the others are asked. Restoring mods reinstalls the recorded LIP
+console the others are asked. Restoring mods reinstalls the recorded catalogue
 packages, which needs the network.
 
 Exit status: 0 restored, 7 partly restored, 4 the game is running or the
@@ -121,8 +121,8 @@ archive is for another kind of instance (GDK/UWP).`,
 		"ERR_INSTANCE_BACKUP_RESTORE_INVALID_CONFLICT_RESOLUTION": {Exit: ExitUsage, Message: "a conflict decision names no conflict of this restore"},
 		"ERR_INSTANCE_BACKUP_RESTORE_CONFLICT_UNRESOLVED":         {Exit: ExitUsage, Message: "some conflicts have no decision", Hint: "add --prefer backup or --prefer current"},
 		"ERR_INSTANCE_BACKUP_RESTORE_FULL_REQUIRES_EMPTY_TARGET":  {Exit: ExitConflict, Message: "a full game-data backup can only be restored into empty game data"},
-		"ERR_INSTANCE_BACKUP_RESTORE_LIP_INSTALL_FAILED":          {Exit: ExitNetwork, Message: "reinstalling the recorded mod packages failed"},
-		"ERR_INSTANCE_BACKUP_RESTORE_LIP_MISSING":                 {Exit: ExitFailure, Message: "some recorded mod packages are not installed after the restore"},
+		"ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED":          {Exit: ExitNetwork, Message: "reinstalling the recorded mod packages failed"},
+		"ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING":                 {Exit: ExitFailure, Message: "some recorded mod packages are not installed after the restore"},
 		"ERR_UWP_UNSUPPORTED_FEATURE":                             {Exit: ExitConflict, Message: "UWP instances have no mods"},
 	})
 }
@@ -238,7 +238,7 @@ func runBackupCreate(c *Ctx) error {
 	if err != nil {
 		return err
 	}
-	req := types.InstanceBackupRequest{Scopes: keys, ScopeModes: modes, ModsLIPPackages: []types.InstanceBackupModsLIPPackage{}}
+	req := types.InstanceBackupRequest{Scopes: keys, ScopeModes: modes, ModsPackages: []types.InstanceBackupModsPackage{}}
 	for _, s := range info.Scopes {
 		if s.Key == bkBackendGameData && s.Shared && containsFold(keys, bkBackendGameData) {
 			c.Warn("instance %s shares its game data with other instances; the backup holds that shared data", inst.Name)
@@ -248,7 +248,7 @@ func runBackupCreate(c *Ctx) error {
 		c.Progress().Phase("Reading the installed mod packages")
 		pkgs, err := bkPackages(c.Context(), inst.Dir)
 		if err == nil {
-			req.ModsLIPPackages, err = backupmods.Build(pkgs, bkScanMods(filepath.Join(inst.Dir, "mods")))
+			req.ModsPackages, err = backupmods.Build(pkgs, bkScanMods(filepath.Join(inst.Dir, "mods")))
 		}
 		if err != nil {
 			if c.Context().Err() != nil {
@@ -276,7 +276,7 @@ func runBackupCreate(c *Ctx) error {
 	out := backupCreateResult{
 		Instance: inst.Name, ArchivePath: res.ArchivePath, BackupDir: res.BackupDir,
 		IncludedScopes: cliScopes(res.IncludedScopes), Files: last.TotalFiles, Bytes: last.TotalBytes,
-		ModPackages: len(req.ModsLIPPackages),
+		ModPackages: len(req.ModsPackages),
 	}
 	if fi, err := os.Stat(out.ArchivePath); err == nil && out.Bytes == 0 {
 		out.Bytes = fi.Size()
@@ -747,9 +747,9 @@ func renderRestorePlan(c *Ctx, plan restorePlan) error {
 // restoreWarningText renders the backend's restore warnings.
 var restoreWarningText = map[string]string{
 	"ERR_LL_NOT_SUPPORTED":                             "LeviLamina does not support this game version; the recorded mod packages were not reinstalled",
-	"ERR_INSTANCE_BACKUP_RESTORE_LIP_INSTALL_FAILED":   "some recorded mod packages could not be reinstalled",
-	"ERR_INSTANCE_BACKUP_RESTORE_LIP_VERSION_MISMATCH": "some mod packages were reinstalled at another version",
-	"ERR_INSTANCE_BACKUP_RESTORE_LIP_MISSING":          "some recorded mod packages are missing after the restore",
+	"ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED":   "some recorded mod packages could not be reinstalled",
+	"ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "some mod packages were reinstalled at another version",
+	"ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING":          "some recorded mod packages are missing after the restore",
 	"versions.edit.backup.shared_warning":              "the game data is shared with other instances",
 	"versions.edit.backup.mode.full.warning":           "the backup holds all game data",
 }

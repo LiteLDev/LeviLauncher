@@ -6,9 +6,9 @@ import (
 
 	"github.com/liteldev/LeviLauncher/internal/launch"
 	"github.com/liteldev/LeviLauncher/internal/leviloader"
-	"github.com/liteldev/LeviLauncher/internal/lip"
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
 	"github.com/liteldev/LeviLauncher/internal/msixvc"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 
 	"github.com/liteldev/LeviLauncher/internal/peeditor"
 
@@ -62,11 +62,11 @@ func init() {
 	application.RegisterEvent[string](update.EventAppUpdateStatus)
 	application.RegisterEvent[update.AppUpdateProgress](update.EventAppUpdateProgress)
 	application.RegisterEvent[string](update.EventAppUpdateError)
-	// lip daemon task stream
-	application.RegisterEvent[lip.LipTaskStartedEvent](lip.EventLipTaskStarted)
-	application.RegisterEvent[lip.LipTaskLogEvent](lip.EventLipTaskLog)
-	application.RegisterEvent[lip.LipTaskProgressEvent](lip.EventLipTaskProgress)
-	application.RegisterEvent[lip.LipTaskFinishedEvent](lip.EventLipTaskFinished)
+	// package task stream (install/update/remove progress)
+	application.RegisterEvent[pkgmgr.PackageTaskStartedEvent](pkgmgr.EventPackageTaskStarted)
+	application.RegisterEvent[pkgmgr.PackageTaskLogEvent](pkgmgr.EventPackageTaskLog)
+	application.RegisterEvent[pkgmgr.PackageTaskProgressEvent](pkgmgr.EventPackageTaskProgress)
+	application.RegisterEvent[pkgmgr.PackageTaskFinishedEvent](pkgmgr.EventPackageTaskFinished)
 	application.RegisterEvent[types.FilesDroppedEvent]("files-dropped")
 	application.RegisterEvent[deeplink.Request](deeplink.EventOpen)
 }

@@ -30,11 +30,11 @@ const (
 	WorldBackupsDirName    = "Worlds"
 	InstanceBackupsDirName = "Instances"
 
-	CacheDirName               = "Cache"
-	InstallersDirName          = "Installers"
-	UpdatesDirName             = "Updates"
-	DownloadsDirName           = "Downloads"
-	ImportsDirName             = "Imports"
+	CacheDirName      = "Cache"
+	InstallersDirName = "Installers"
+	UpdatesDirName    = "Updates"
+	DownloadsDirName  = "Downloads"
+	ImportsDirName    = "Imports"
 	// UpgradesDirName stages a new game build while an instance is upgraded in
 	// place; it shares the volume of Instances, so the swap is a rename.
 	UpgradesDirName            = "Upgrades"
@@ -50,7 +50,7 @@ const (
 	MigrationLockFileName = "storage-migration.lock"
 
 	// InstanceStateDirName holds the launcher's state inside an instance, as
-	// .lip holds lip's.
+	// .lip holds the package workspace state.
 	InstanceStateDirName  = ".levilauncher"
 	InstanceMetaFileName  = "instance.json"
 	InstanceIconFileName  = "icon.ico"
@@ -291,12 +291,4 @@ func EnsureDirs() error {
 		}
 	}
 	return nil
-}
-
-func MinecraftData(isPreview bool) string {
-	suffix := "Minecraft Bedrock"
-	if isPreview {
-		suffix = "Minecraft Bedrock Preview"
-	}
-	return filepath.Join(AppData(), suffix)
 }

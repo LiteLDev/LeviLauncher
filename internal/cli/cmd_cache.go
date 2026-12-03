@@ -10,13 +10,13 @@ import (
 	"strings"
 
 	"github.com/liteldev/LeviLauncher/internal/apppath"
-	"github.com/liteldev/LeviLauncher/internal/lip"
-	"github.com/liteldev/LeviLauncher/internal/lipcore/lipdirs"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/dirs"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 )
 
 // Cache kinds of `cache clean`.
 const (
-	cacheKindPackages  = "packages"  // lip's package download cache
+	cacheKindPackages  = "packages"  // the package manager's download cache
 	cacheKindDownloads = "downloads" // files downloaded or handed over for an import
 	cacheKindPartial   = "partial"   // unfinished downloads (*.partial.tmp)
 )
@@ -34,8 +34,8 @@ type cacheResult struct {
 
 // Seams replaced by tests.
 var (
-	cacheLipDir   = lipdirs.CacheDir
-	cacheLipClean = lip.CacheClean
+	cachePackageDir   = dirs.CacheDir
+	cachePackageClean = pkgmgr.CacheClean
 	// cacheDownloadDirs hold files downloaded or copied for an import.
 	cacheDownloadDirs = func() []string { return []string{apppath.DownloadsDir(), apppath.ImportsDir()} }
 	// cachePartialDirs hold resumable downloads.
@@ -54,7 +54,7 @@ func init() {
 		Summary: "free disk space used by caches",
 		Args:    "[packages|downloads|partial]...",
 		Description: `Kinds (default: all three):
-  packages   the mod package cache (downloaded LIP packages)
+  packages   the mod package cache (downloaded mod packages)
   downloads  CurseForge and other files downloaded for an import
   partial    unfinished downloads; the next download starts over
 
@@ -66,7 +66,7 @@ Files of a download that is running are kept. Game installers are managed with
 		Run:      runCacheClean,
 	})
 	RegisterBackendErrors(map[string]BackendError{
-		"ERR_LIP_CACHE_CLEAN_FAILED": {Exit: ExitFailure, Message: "cleaning the mod package cache failed"},
+		"ERR_PKG_CACHE_CLEAN_FAILED": {Exit: ExitFailure, Message: "cleaning the mod package cache failed"},
 	})
 }
 
@@ -131,7 +131,7 @@ func planCacheKind(kind string) cachePlan {
 	p := cachePlan{kind: kind}
 	switch kind {
 	case cacheKindPackages:
-		root := cacheLipDir()
+		root := cachePackageDir()
 		_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 			if err != nil {
 				return nil
@@ -199,7 +199,7 @@ func (p *cachePlan) clean(ctx context.Context) (cacheResult, error) {
 		if p.items == 0 {
 			return res, nil
 		}
-		if err := cacheLipClean(ctx); err != nil {
+		if err := cachePackageClean(ctx); err != nil {
 			return res, err
 		}
 		res.Items, res.Bytes = p.items, p.bytes

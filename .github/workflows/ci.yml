@@ -87,13 +87,17 @@ jobs:
         working-directory: frontend
         run: npm ci
 
-      - name: Test the lip catalogue logic against the shared fixture
+      - name: Test the mod catalogue logic against the shared fixture
         working-directory: frontend
-        run: npm run test:lipcatalog
+        run: npm run test:modcatalog
 
       - name: Test the levilauncher:// link routes
         working-directory: frontend
         run: npm run test:deeplink
+
+      - name: Test the troubleshooting guides and FAQ links
+        working-directory: frontend
+        run: npm run test:troubleshoot
 
       - name: Generate Wails bindings
         shell: bash
@@ -286,10 +290,10 @@ jobs:
             ./internal/httpx
             ./internal/launch
             ./internal/leviloader
-            ./internal/lip
-            ./internal/lipcore/archive
-            ./internal/lipcore/install
-            ./internal/lipcore/lipdirs
+            ./internal/pkgmgr
+            ./internal/pkgcore/archive
+            ./internal/pkgcore/install
+            ./internal/pkgcore/dirs
             ./internal/mods
             ./internal/nativeinstall
             ./internal/oslang

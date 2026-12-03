@@ -1,14 +1,14 @@
 import * as types from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
 import type {
-  LIPPackageBasicInfo,
-  LIPSelfVariantRelation,
+  PackageBasicInfo,
+  PackageSelfVariantRelation,
 } from "@/utils/content";
 
 const LEVILAMINA_NORMALIZED = "levilamina";
 
 type MappingKind = "none" | "name" | "self_variant";
 
-export type ModLIPState = {
+export type ModPackageState = {
   sourceType: "none" | "ambiguous" | "unique" | "levilamina";
   identifier: string;
   identifierKey: string;
@@ -24,11 +24,11 @@ export type ModListItem = {
   key: string;
   folder: string;
   mod: types.ModInfo;
-  lipState: ModLIPState;
+  pkgState: ModPackageState;
 };
 
-export type LipGroupItem = {
-  kind: "lip";
+export type PackageGroupItem = {
+  kind: "packages";
   key: string;
   identifier: string;
   identifierKey: string;
@@ -43,17 +43,17 @@ export type LipGroupItem = {
   extraChildrenCount: number;
   allEnabled: boolean;
   anyEnabled: boolean;
-  lipState: ModLIPState;
+  pkgState: ModPackageState;
 };
 
-export type LIPPackageInstallState = {
+export type PackageInstallState = {
   installed: boolean;
   explicitInstalled: boolean;
   installedVersion: string;
   error: string;
 };
 
-type LIPAliasCandidate = {
+type PackageAliasCandidate = {
   identifier: string;
   identifierKey: string;
   lookupKey: string;
@@ -71,7 +71,7 @@ const normalizeName = (value: string): string =>
 const normalizeIdentifier = (value: string): string =>
   String(value || "").trim();
 
-// LIP package states are keyed by package id, lowercased: lip matches an
+// package states are keyed by package id, lowercased: the package manager matches an
 // installed package by its id whatever its variant, so "LiteLDev/Foo",
 // "github.com/LiteLDev/Foo#client" and "github.com/liteldev/foo@1.0.0" all
 // share the key "github.com/liteldev/foo".
@@ -228,7 +228,7 @@ const isPackageHintMatched = (hint: string, rawValue: string): boolean => {
 };
 
 const isSelfVariantCandidateFuzzyMatched = (
-  candidate: LIPAliasCandidate,
+  candidate: PackageAliasCandidate,
   values: string[],
 ): boolean => {
   const hasAliasTokenMatch = candidate.matchTokens.some((token) =>
@@ -268,7 +268,7 @@ const formatChildPreview = (
   };
 };
 
-export const buildDefaultModLIPState = (): ModLIPState => ({
+export const buildDefaultModPackageState = (): ModPackageState => ({
   sourceType: "none",
   identifier: "",
   identifierKey: "",
@@ -293,9 +293,9 @@ export const filterVisibleMods = (
 ): types.ModInfo[] =>
   Array.isArray(mods) ? mods.filter((mod) => !isLeviLaminaMod(mod)) : [];
 
-export const parseLIPPackageInstallState = (
+export const parsePackageInstallState = (
   value: unknown,
-): LIPPackageInstallState => {
+): PackageInstallState => {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return {
       installed: false,
@@ -314,9 +314,9 @@ export const parseLIPPackageInstallState = (
 };
 
 export const buildSelfVariantCandidates = (
-  relations: LIPSelfVariantRelation[],
-): LIPAliasCandidate[] => {
-  const dedup = new Map<string, LIPAliasCandidate>();
+  relations: PackageSelfVariantRelation[],
+): PackageAliasCandidate[] => {
+  const dedup = new Map<string, PackageAliasCandidate>();
 
   for (const relation of relations || []) {
     const identifier = String(relation.identifier || "").trim();
@@ -348,23 +348,23 @@ export const buildSelfVariantCandidates = (
   return Array.from(dedup.values());
 };
 
-export const buildModLIPStateByFolder = (args: {
+export const buildModPackageStateByFolder = (args: {
   modsInfo: types.ModInfo[];
-  lipSourceLoaded: boolean;
-  selfVariantCandidates: LIPAliasCandidate[];
-  lipPackagesByName: Record<string, LIPPackageBasicInfo[]>;
-  lipPackageByIdentifier: Record<string, LIPPackageBasicInfo>;
-}): Map<string, ModLIPState> => {
-  const map = new Map<string, ModLIPState>();
+  pkgSourceLoaded: boolean;
+  selfVariantCandidates: PackageAliasCandidate[];
+  pkgPackagesByName: Record<string, PackageBasicInfo[]>;
+  pkgPackageByIdentifier: Record<string, PackageBasicInfo>;
+}): Map<string, ModPackageState> => {
+  const map = new Map<string, ModPackageState>();
   const {
     modsInfo,
-    lipSourceLoaded,
+    pkgSourceLoaded,
     selfVariantCandidates,
-    lipPackagesByName,
-    lipPackageByIdentifier,
+    pkgPackagesByName,
+    pkgPackageByIdentifier,
   } = args;
 
-  const selfVariantCandidatesByAlias = new Map<string, LIPAliasCandidate[]>();
+  const selfVariantCandidatesByAlias = new Map<string, PackageAliasCandidate[]>();
   for (const candidate of selfVariantCandidates) {
     const list = selfVariantCandidatesByAlias.get(candidate.alias) || [];
     list.push(candidate);
@@ -389,8 +389,8 @@ export const buildModLIPStateByFolder = (args: {
       continue;
     }
 
-    if (!lipSourceLoaded) {
-      map.set(folder, buildDefaultModLIPState());
+    if (!pkgSourceLoaded) {
+      map.set(folder, buildDefaultModPackageState());
       continue;
     }
 
@@ -401,7 +401,7 @@ export const buildModLIPStateByFolder = (args: {
       .filter(Boolean)
       .filter((value, index, arr) => arr.indexOf(value) === index);
 
-    const aliasMatchesMap = new Map<string, LIPAliasCandidate>();
+    const aliasMatchesMap = new Map<string, PackageAliasCandidate>();
     for (const alias of aliasesToCheck) {
       const candidates = selfVariantCandidatesByAlias.get(alias) || [];
       for (const candidate of candidates) {
@@ -442,7 +442,7 @@ export const buildModLIPStateByFolder = (args: {
 
     if (aliasMatches.length === 1) {
       const matched = aliasMatches[0];
-      const matchedPackage = lipPackageByIdentifier[matched.lookupKey];
+      const matchedPackage = pkgPackageByIdentifier[matched.lookupKey];
       const targetVersion = pickTargetVersion(matchedPackage?.versions || []);
       const canUpdate =
         Boolean(targetVersion) &&
@@ -471,11 +471,11 @@ export const buildModLIPStateByFolder = (args: {
 
     const normalizedModName = normalizeName(mod.name || "");
     const nameCandidates = normalizedModName
-      ? lipPackagesByName[normalizedModName] || []
+      ? pkgPackagesByName[normalizedModName] || []
       : [];
 
     if (nameCandidates.length === 0) {
-      map.set(folder, buildDefaultModLIPState());
+      map.set(folder, buildDefaultModPackageState());
       continue;
     }
 
@@ -517,16 +517,16 @@ export const buildModLIPStateByFolder = (args: {
   return map;
 };
 
-export type CandidateLIPIdentifier = {
+export type CandidatePackageIdentifier = {
   identifier: string;
   identifierKey: string;
 };
 
-export const collectCandidateLIPIdentifiers = (
-  modLIPStateByFolder: Map<string, ModLIPState>,
-): CandidateLIPIdentifier[] => {
-  const identifiers = new Map<string, CandidateLIPIdentifier>();
-  for (const state of modLIPStateByFolder.values()) {
+export const collectCandidatePackageIdentifiers = (
+  modPackageStateByFolder: Map<string, ModPackageState>,
+): CandidatePackageIdentifier[] => {
+  const identifiers = new Map<string, CandidatePackageIdentifier>();
+  for (const state of modPackageStateByFolder.values()) {
     if (state.sourceType !== "unique") continue;
     const identifier = String(state.identifier || "").trim();
     const identifierKey = normalizeIdentifier(
@@ -547,15 +547,15 @@ export const collectCandidateLIPIdentifiers = (
 
 export const buildListItems = (args: {
   modsInfo: types.ModInfo[];
-  modLIPStateByFolder: Map<string, ModLIPState>;
-  lipInstallStateByIdentifier: Map<string, LIPPackageInstallState>;
+  modPackageStateByFolder: Map<string, ModPackageState>;
+  pkgInstallStateByIdentifier: Map<string, PackageInstallState>;
   enabledByFolder: Map<string, boolean>;
   sortDirection?: "asc" | "desc";
-}): { lipGroupItems: LipGroupItem[]; normalItems: ModListItem[] } => {
+}): { pkgGroupItems: PackageGroupItem[]; normalItems: ModListItem[] } => {
   const {
     modsInfo,
-    modLIPStateByFolder,
-    lipInstallStateByIdentifier,
+    modPackageStateByFolder,
+    pkgInstallStateByIdentifier,
     enabledByFolder,
     sortDirection = "asc",
   } = args;
@@ -578,7 +578,7 @@ export const buildListItems = (args: {
     const folder = resolveModFolder(mod);
     if (!folder) continue;
 
-    const state = modLIPStateByFolder.get(folder);
+    const state = modPackageStateByFolder.get(folder);
     if (
       !state ||
       state.sourceType !== "unique" ||
@@ -621,17 +621,17 @@ export const buildListItems = (args: {
     if (childLabel) current.childLabels.push(childLabel);
   }
 
-  const lipGroupItems: LipGroupItem[] = [];
+  const pkgGroupItems: PackageGroupItem[] = [];
   for (const group of grouped.values()) {
-    const installState = lipInstallStateByIdentifier.get(
+    const installState = pkgInstallStateByIdentifier.get(
       normalizeIdentifierLookupKey(group.identifierKey),
     );
-    const installedByLIP = Boolean(installState?.installed);
+    const installedByPackage = Boolean(installState?.installed);
     const queryError = String(installState?.error || "").trim();
-    const treatedAsLip =
-      installedByLIP ||
+    const treatedAsPackage =
+      installedByPackage ||
       (group.hasSelfVariantMapping && Boolean(queryError));
-    if (!treatedAsLip) continue;
+    if (!treatedAsPackage) continue;
 
     const uniqueFolders = Array.from(new Set(group.folders));
     const allEnabled =
@@ -666,9 +666,9 @@ export const buildListItems = (args: {
 
     const previewData = formatChildPreview(group.childLabels);
 
-    lipGroupItems.push({
-      kind: "lip",
-      key: `lip:${group.identifierKey}`,
+    pkgGroupItems.push({
+      kind: "packages",
+      key: `pkg:${group.identifierKey}`,
       identifier: group.identifier,
       identifierKey: group.identifierKey,
       displayIdentifier: group.identifier,
@@ -682,7 +682,7 @@ export const buildListItems = (args: {
       extraChildrenCount: previewData.extra,
       allEnabled,
       anyEnabled,
-      lipState: {
+      pkgState: {
         sourceType: "unique",
         identifier: group.identifier,
         identifierKey: group.identifierKey,
@@ -695,7 +695,7 @@ export const buildListItems = (args: {
     });
   }
 
-  lipGroupItems.sort((a, b) => {
+  pkgGroupItems.sort((a, b) => {
     const nameA = String(a.packageName || "").toLowerCase();
     const nameB = String(b.packageName || "").toLowerCase();
     if (nameA < nameB) return sortDirection === "asc" ? -1 : 1;
@@ -703,16 +703,16 @@ export const buildListItems = (args: {
     return 0;
   });
 
-  const lipManagedFolderSet = new Set<string>();
-  for (const group of lipGroupItems) {
+  const pkgManagedFolderSet = new Set<string>();
+  for (const group of pkgGroupItems) {
     for (const folder of group.folders) {
-      lipManagedFolderSet.add(folder);
+      pkgManagedFolderSet.add(folder);
     }
   }
 
   const normalMods = modsInfo.filter((mod) => {
     const folder = resolveModFolder(mod);
-    return folder ? !lipManagedFolderSet.has(folder) : false;
+    return folder ? !pkgManagedFolderSet.has(folder) : false;
   });
 
   normalMods.sort((a, b) => {
@@ -730,9 +730,9 @@ export const buildListItems = (args: {
       key: `mod:${folder}`,
       folder,
       mod,
-      lipState: modLIPStateByFolder.get(folder) || buildDefaultModLIPState(),
+      pkgState: modPackageStateByFolder.get(folder) || buildDefaultModPackageState(),
     };
   });
 
-  return { lipGroupItems, normalItems };
+  return { pkgGroupItems, normalItems };
 };

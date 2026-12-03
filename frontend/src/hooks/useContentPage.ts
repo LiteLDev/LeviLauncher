@@ -13,6 +13,7 @@ import {
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/versionservice";
 import { GetLocalUserGamertag } from "bindings/github.com/liteldev/LeviLauncher/internal/app/userservice";
 import { GetContentRoots } from "bindings/github.com/liteldev/LeviLauncher/internal/app/contentservice";
+import { PackType } from "bindings/github.com/liteldev/LeviLauncher/internal/packages/models";
 import * as types from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
 import { readCurrentVersionName } from "@/utils/currentVersion";
 import { compareVersions } from "@/utils/version";
@@ -31,6 +32,28 @@ type TransferTargetVersion = {
   gameVersion: string;
   type: string;
   icon?: string;
+};
+
+const countPacksByType = async (versionName: string, player: string) => {
+  if (!versionName) {
+    return { resources: 0, behavior: 0, skins: 0 };
+  }
+  try {
+    const list = await contentService.ListPacksForVersion(versionName, player);
+    const packs = Array.isArray(list) ? list : [];
+    let resources = 0;
+    let behavior = 0;
+    let skins = 0;
+    for (const pack of packs) {
+      const packType = Number(pack?.manifest?.pack_type || 0);
+      if (packType === PackType.PackTypeResources) resources += 1;
+      else if (packType === PackType.PackTypeBehavior) behavior += 1;
+      else if (packType === PackType.PackTypeSkins) skins += 1;
+    }
+    return { resources, behavior, skins };
+  } catch {
+    return { resources: 0, behavior: 0, skins: 0 };
+  }
 };
 
 export const useContentPage = (t: TFunc) => {
@@ -125,6 +148,8 @@ export const useContentPage = (t: TFunc) => {
         setWorldsCount(0);
         setResCount(0);
         setBpCount(0);
+        setSkinCount(0);
+        setServersCount(0);
         setScreenshotsCount(0);
       } else {
         const r = await GetContentRoots(name);
@@ -144,19 +169,26 @@ export const useContentPage = (t: TFunc) => {
           setPlayers([]);
           setSelectedPlayer("");
           setPlayerGamertagMap({});
-          const [worlds, skins, servers, screenshots] = await Promise.all([
+          const [worlds, packCounts, servers, screenshots] = await Promise.all([
             countDirectories(safe.worlds || ""),
-            countDirectories(safe.skinPacks || ""),
+            countPacksByType(name, ""),
             minecraft.ListServers(name, ""),
             contentService.ListScreenshots(name, ""),
           ]);
           setWorldsCount(worlds);
-          setSkinCount(skins);
+          setResCount(packCounts.resources);
+          setBpCount(packCounts.behavior);
+          setSkinCount(packCounts.skins);
           setServersCount(servers?.length || 0);
           setScreenshotsCount(screenshots?.length || 0);
         } else if (safe.usersRoot) {
-          const names = await listPlayers(safe.usersRoot);
+          const [names, sharedPackCounts] = await Promise.all([
+            listPlayers(safe.usersRoot),
+            countPacksByType(name, ""),
+          ]);
           setPlayers(names);
+          setResCount(sharedPackCounts.resources);
+          setBpCount(sharedPackCounts.behavior);
 
           let nextPlayer = names[0] || "";
           const currentPlayer =
@@ -173,25 +205,15 @@ export const useContentPage = (t: TFunc) => {
           }
 
           const loadCounts = async (player: string) => {
+            const skinPlayer = isShared ? "" : player;
+            if (skinPlayer) {
+              setSkinCount((await countPacksByType(name, skinPlayer)).skins);
+            } else {
+              setSkinCount(sharedPackCounts.skins);
+            }
             if (player) {
               const wp = resolveContentPath(safe, "minecraftWorlds", player);
               setWorldsCount(await countDirectories(wp));
-              if (isShared) {
-                if (safe.resourcePacks) {
-                  const dir = safe.resourcePacks.replace(
-                    /[\\/]resource_packs[\\/]?$/,
-                    "",
-                  );
-                  const sep = safe.resourcePacks.includes("/") ? "/" : "\\";
-                  const sp = `${dir}${sep}skin_packs`;
-                  setSkinCount(await countDirectories(sp));
-                } else {
-                  setSkinCount(0);
-                }
-              } else {
-                const sp = resolveContentPath(safe, "skin_packs", player);
-                setSkinCount(await countDirectories(sp));
-              }
               const srvs = await (minecraft as any)?.ListServers?.(
                 name,
                 player,
@@ -208,7 +230,6 @@ export const useContentPage = (t: TFunc) => {
               }
             } else {
               setWorldsCount(0);
-              setSkinCount(0);
               setServersCount(0);
               setScreenshotsCount(0);
             }
@@ -249,12 +270,12 @@ export const useContentPage = (t: TFunc) => {
           setSelectedPlayer("");
           setPlayerGamertagMap({});
           setWorldsCount(0);
+          setResCount(0);
+          setBpCount(0);
           setSkinCount(0);
           setServersCount(0);
           setScreenshotsCount(0);
         }
-        setResCount(await countDirectories(safe.resourcePacks));
-        setBpCount(await countDirectories(safe.behaviorPacks));
       }
     } catch (e) {
       setError(t("contentpage.error_resolve_paths") as string);
@@ -267,39 +288,24 @@ export const useContentPage = (t: TFunc) => {
     setLoading(true);
     setSelectedPlayer(player);
     try {
+      const name = currentVersionName || readCurrentVersionName();
+      setSkinCount((await countPacksByType(name, isSharedMode ? "" : player)).skins);
       if (!roots.usersRoot || !player) {
         setWorldsCount(0);
-        setSkinCount(0);
         setServersCount(0);
         setScreenshotsCount(0);
         return;
       }
       const wp = resolveContentPath(roots, "minecraftWorlds", player);
       setWorldsCount(await countDirectories(wp));
-      if (isSharedMode) {
-        if (roots.resourcePacks) {
-          const dir = roots.resourcePacks.replace(
-            /[\\/]resource_packs[\\/]?$/,
-            "",
-          );
-          const sep = roots.resourcePacks.includes("/") ? "/" : "\\";
-          const sp = `${dir}${sep}skin_packs`;
-          setSkinCount(await countDirectories(sp));
-        } else {
-          setSkinCount(0);
-        }
-      } else {
-        const sp = resolveContentPath(roots, "skin_packs", player);
-        setSkinCount(await countDirectories(sp));
-      }
       const srvs = await (minecraft as any)?.ListServers?.(
-        currentVersionName || readCurrentVersionName(),
+        name,
         player,
       );
       setServersCount(srvs?.length || 0);
       try {
         const shots = await (contentService as any)?.ListScreenshots?.(
-          currentVersionName || readCurrentVersionName(),
+          name,
           player,
         );
         setScreenshotsCount(Array.isArray(shots) ? shots.length : 0);

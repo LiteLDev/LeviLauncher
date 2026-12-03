@@ -5,7 +5,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/liteldev/LeviLauncher/internal/lipindex"
+	"github.com/liteldev/LeviLauncher/internal/modindex"
 )
 
 func init() {
@@ -66,41 +66,41 @@ shows it.`,
 
 // modInstallStep is one planned package install.
 type modInstallStep struct {
-	ref     lipindex.Reference
-	pkg     *lipindex.Package
-	variant lipindex.Variant
-	plan    lipindex.Plan
+	ref     modindex.Reference
+	pkg     *modindex.Package
+	variant modindex.Variant
+	plan    modindex.Plan
 }
 
 func (s modInstallStep) name() string {
-	return modFirstNonEmpty(s.pkg.Name, lipShortID(s.pkg.Identifier))
+	return modFirstNonEmpty(s.pkg.Name, shortPackageID(s.pkg.Identifier))
 }
 
 func modPlanError(s modInstallStep, inst Instance) *Error {
 	p := s.plan
 	switch p.Blocker {
-	case lipindex.BlockVersionNotFound:
-		e := Errorf(ExitNotFound, "ERR_LIP_PACKAGE_VERSION_NOT_FOUND", "%s has no version %s", lipShortID(s.pkg.Identifier), p.Version)
+	case modindex.BlockVersionNotFound:
+		e := Errorf(ExitNotFound, "ERR_PKG_VERSION_NOT_FOUND", "%s has no version %s", shortPackageID(s.pkg.Identifier), p.Version)
 		if len(s.variant.Versions) > 0 {
-			return e.WithHint("%s mod show %s --versions", ProgramName, lipShortID(s.pkg.Identifier))
+			return e.WithHint("%s mod show %s --versions", ProgramName, shortPackageID(s.pkg.Identifier))
 		}
 		return e
-	case lipindex.BlockLoaderDBUnavailable:
+	case modindex.BlockLoaderDBUnavailable:
 		return modBackendError("ERR_FETCH_LL_DB")
-	case lipindex.BlockGameUnsupported:
+	case modindex.BlockGameUnsupported:
 		games := "none"
 		if len(p.SupportedGames) > 0 {
 			games = strings.Join(p.SupportedGames, ", ")
 		}
-		return Errorf(ExitUsage, "ERR_LIP_GAME_VERSION_UNSUPPORTED", "%s %s does not run on Minecraft %s (supported: %s)",
+		return Errorf(ExitUsage, "ERR_PKG_GAME_VERSION_UNSUPPORTED", "%s %s does not run on Minecraft %s (supported: %s)",
 			s.name(), p.Version, Dash(inst.Meta.GameVersion), games).
-			WithHint("%s mod show %s --versions", ProgramName, lipShortID(s.pkg.Identifier))
-	case lipindex.BlockLoaderCheckFailed:
-		return modBackendError("ERR_LIP_PACKAGE_QUERY_FAILED")
-	case lipindex.BlockNoCompatibleLoader:
+			WithHint("%s mod show %s --versions", ProgramName, shortPackageID(s.pkg.Identifier))
+	case modindex.BlockLoaderCheckFailed:
+		return modBackendError("ERR_PKG_QUERY_FAILED")
+	case modindex.BlockNoCompatibleLoader:
 		return Errorf(ExitUsage, "ERR_LL_NO_COMPATIBLE_VERSION", "no LeviLamina release for Minecraft %s fits %s %s (it needs %s)",
 			Dash(inst.Meta.GameVersion), s.name(), p.Version, strings.Join(p.File.LLRanges, " or "))
-	case lipindex.BlockLoaderVersionInvalid:
+	case modindex.BlockLoaderVersionInvalid:
 		return Errorf(ExitNotFound, "ERR_LL_VERSION_UNSUPPORTED", "that LeviLamina version cannot run %s %s on Minecraft %s (choose from: %s)",
 			s.name(), p.Version, Dash(inst.Meta.GameVersion), strings.Join(p.LoaderOptions, ", "))
 	}
@@ -108,13 +108,13 @@ func modPlanError(s modInstallStep, inst Instance) *Error {
 }
 
 func runModInstall(c *Ctx) error {
-	refs := make([]lipindex.Reference, 0, len(c.Args))
+	refs := make([]modindex.Reference, 0, len(c.Args))
 	for _, a := range c.Args {
-		r, ok := lipindex.ParseReference(a)
+		r, ok := modindex.ParseReference(a)
 		if !ok {
-			return modBackendError("ERR_LIP_PACKAGE_INVALID_IDENTIFIER").WithDetail(a)
+			return modBackendError("ERR_PKG_INVALID_IDENTIFIER").WithDetail(a)
 		}
-		if lipindex.IsLeviLamina(r.ID) {
+		if modindex.IsLeviLamina(r.ID) {
 			return modErrLoader()
 		}
 		refs = append(refs, r)
@@ -126,20 +126,20 @@ func runModInstall(c *Ctx) error {
 	if err := modRequireGDK(inst); err != nil {
 		return err
 	}
-	var db lipindex.LoaderDB
+	var db modindex.LoaderDB
 	dbLoaded := false
 	b := newModBatch(c, len(refs))
 	for _, ref := range refs {
 		if b.interrupted() {
 			break
 		}
-		item := lipShortID(ref.ID)
+		item := shortPackageID(ref.ID)
 		pkg, _, err := modFetchPackage(c, ref)
 		if err != nil {
 			b.fail(item, err)
 			continue
 		}
-		item = lipShortID(pkg.Identifier)
+		item = shortPackageID(pkg.Identifier)
 		variant, err := modPickVariant(pkg, ref.Variant, ref.HasVariant)
 		if err != nil {
 			b.fail(item, err)
@@ -154,13 +154,13 @@ func runModInstall(c *Ctx) error {
 			}
 		}
 		step := modInstallStep{ref: ref, pkg: pkg, variant: variant}
-		states, _ := modQueryStates(c, inst, []string{lipindex.LeviLaminaID, variant.PackageIdentifier})
-		step.plan = lipindex.Decide(lipindex.PlanInput{
+		states, _ := modQueryStates(c, inst, []string{modindex.LeviLaminaID, variant.PackageIdentifier})
+		step.plan = modindex.Decide(modindex.PlanInput{
 			Variant: variant, Version: ref.Version, GameVersion: inst.Meta.GameVersion, DB: db,
-			Loader: states[lipindex.LookupKey(lipindex.LeviLaminaID)], Pkg: states[lipindex.LookupKey(pkg.Identifier)],
+			Loader: states[modindex.LookupKey(modindex.LeviLaminaID)], Pkg: states[modindex.LookupKey(pkg.Identifier)],
 			LoaderVersion: c.String("loader-version"),
 		})
-		if step.plan.Blocker == lipindex.BlockLoaderVersionInvalid {
+		if step.plan.Blocker == modindex.BlockLoaderVersionInvalid {
 			b.fail(item, Errorf(ExitNotFound, "ERR_LL_VERSION_UNSUPPORTED", "LeviLamina %s does not fit %s %s on Minecraft %s (choose from: %s)",
 				c.String("loader-version"), step.name(), step.plan.Version, Dash(inst.Meta.GameVersion), strings.Join(step.plan.LoaderOptions, ", ")))
 			continue
@@ -183,8 +183,8 @@ func runModInstall(c *Ctx) error {
 // runInstallStep confirms and runs one planned install.
 func runInstallStep(c *Ctx, inst Instance, s modInstallStep) (modBatchResult, string, error) {
 	p := s.plan
-	id := lipShortID(s.pkg.Identifier)
-	if p.Action == lipindex.ActionReinstall && !p.NeedsLoader && p.InstalledVersion != "" && !c.Bool("reinstall") {
+	id := shortPackageID(s.pkg.Identifier)
+	if p.Action == modindex.ActionReinstall && !p.NeedsLoader && p.InstalledVersion != "" && !c.Bool("reinstall") {
 		return modBatchResult{Status: "unchanged", To: p.Version},
 			fmt.Sprintf("%s %s is already installed", s.name(), p.Version), nil
 	}
@@ -205,19 +205,19 @@ func runInstallStep(c *Ctx, inst Instance, s modInstallStep) (modBatchResult, st
 		} else {
 			plan = append(plan, "install LeviLamina "+p.LoaderVersion)
 		}
-		if lipindex.IsReleaseCandidate(p.LoaderVersion) {
+		if modindex.IsReleaseCandidate(p.LoaderVersion) {
 			risks = append(risks, "LeviLamina "+p.LoaderVersion+" is a release candidate")
 		}
 	}
-	verb := map[string]string{lipindex.ActionInstall: "install", lipindex.ActionUpgrade: "upgrade",
-		lipindex.ActionDowngrade: "downgrade", lipindex.ActionReinstall: "reinstall", lipindex.ActionPromote: "install"}[p.Action]
+	verb := map[string]string{modindex.ActionInstall: "install", modindex.ActionUpgrade: "upgrade",
+		modindex.ActionDowngrade: "downgrade", modindex.ActionReinstall: "reinstall", modindex.ActionPromote: "install"}[p.Action]
 	switch p.Action {
-	case lipindex.ActionUpgrade, lipindex.ActionDowngrade:
+	case modindex.ActionUpgrade, modindex.ActionDowngrade:
 		plan = append(plan, fmt.Sprintf("%s %s %s -> %s", verb, id, p.InstalledVersion, p.Version))
 	default:
 		plan = append(plan, fmt.Sprintf("%s %s %s", verb, id, p.Version))
 	}
-	if p.Action == lipindex.ActionDowngrade {
+	if p.Action == modindex.ActionDowngrade {
 		risks = append(risks, "this is a downgrade")
 	}
 	summary := "Will " + strings.Join(plan, ", then ")
@@ -245,7 +245,7 @@ func runInstallStep(c *Ctx, inst Instance, s modInstallStep) (modBatchResult, st
 	// the reference names none; otherwise the variant chosen is installed
 	// ("<id>#<variant>", "<id>#" for the default variant).
 	target := s.variant.PackageIdentifier
-	if !s.ref.HasVariant && p.Action != lipindex.ActionInstall {
+	if !s.ref.HasVariant && p.Action != modindex.ActionInstall {
 		target = s.pkg.Identifier
 	}
 	prog.Phase("Installing %s %s", id, p.Version)
@@ -259,13 +259,13 @@ func runInstallStep(c *Ctx, inst Instance, s modInstallStep) (modBatchResult, st
 	}
 	res := modBatchResult{Status: p.Action, From: p.InstalledVersion, To: p.Version}
 	switch p.Action {
-	case lipindex.ActionUpgrade:
+	case modindex.ActionUpgrade:
 		return res, fmt.Sprintf("upgraded %s %s -> %s", s.name(), p.InstalledVersion, p.Version), nil
-	case lipindex.ActionDowngrade:
+	case modindex.ActionDowngrade:
 		return res, fmt.Sprintf("downgraded %s %s -> %s", s.name(), p.InstalledVersion, p.Version), nil
-	case lipindex.ActionPromote:
+	case modindex.ActionPromote:
 		return res, fmt.Sprintf("installed %s %s (was a dependency only)", s.name(), p.Version), nil
-	case lipindex.ActionReinstall:
+	case modindex.ActionReinstall:
 		return res, fmt.Sprintf("reinstalled %s %s", s.name(), p.Version), nil
 	}
 	res.From = ""
@@ -285,13 +285,23 @@ type modUpdatePlanItem struct {
 // a version, e.g. from an installed pre-release newer than the latest
 // stable release. Versions that are not semantic versions never count.
 func modUpdateWouldDowngrade(from, to string) bool {
-	if _, ok := lipindex.ParseSemver(from); !ok {
+	if _, ok := modindex.ParseSemver(from); !ok {
 		return false
 	}
-	if _, ok := lipindex.ParseSemver(to); !ok {
+	if _, ok := modindex.ParseSemver(to); !ok {
 		return false
 	}
-	return lipindex.CompareSemverLike(to, from) < 0
+	return modindex.CompareSemverLike(to, from) < 0
+}
+
+// modNoUpdateNotice says why a mod is not updated: it is the newest
+// version, or no catalogue version runs on the instance's game.
+func modNoUpdateNotice(c *Ctx, inst Instance, label, target string) {
+	if target == "" && strings.TrimSpace(inst.Meta.GameVersion) != "" {
+		c.Notice("no version of %s in the mod catalogue runs on Minecraft %s; nothing to update", label, inst.Meta.GameVersion)
+		return
+	}
+	c.Notice("%s is already the newest version (%s)", label, Dash(target))
 }
 
 func runModUpdate(c *Ctx) error {
@@ -305,7 +315,7 @@ func runModUpdate(c *Ctx) error {
 	if err := modRequireGDK(inst); err != nil {
 		return err
 	}
-	v, err := modLoadView(c, inst, true, c.Bool("refresh"))
+	v, err := modLoadView(c, inst, true, c.Bool("refresh"), true)
 	if err != nil {
 		return err
 	}
@@ -321,7 +331,7 @@ func runModUpdate(c *Ctx) error {
 	var cands []cand
 	seen := map[string]bool{}
 	add := func(label, id, from string) {
-		k := lipindex.LookupKey(id)
+		k := modindex.LookupKey(id)
 		if seen[k] {
 			return
 		}
@@ -335,7 +345,7 @@ func runModUpdate(c *Ctx) error {
 			}
 		}
 		for _, it := range v.listing.Items {
-			if it.State.Source == lipindex.SourceUnique && it.State.CanUpdate {
+			if it.State.Source == modindex.SourceUnique && it.State.CanUpdate {
 				add(modFirstNonEmpty(it.Mod.Name, it.Folder), it.State.Identifier, it.Mod.Version)
 			}
 		}
@@ -349,44 +359,54 @@ func runModUpdate(c *Ctx) error {
 			case t.group != nil && t.group.CanUpdate:
 				add(t.group.PackageName, t.group.Identifier, t.group.InstalledVersion)
 			case t.group != nil:
-				c.Notice("%s is already the newest version (%s)", t.label(), Dash(t.group.TargetVersion))
-			case t.item != nil && t.item.State.Source == lipindex.SourceUnique && t.item.State.CanUpdate:
+				modNoUpdateNotice(c, inst, t.label(), t.group.TargetVersion)
+			case t.item != nil && t.item.State.Source == modindex.SourceUnique && t.item.State.CanUpdate:
 				add(t.label(), t.item.State.Identifier, t.item.Mod.Version)
-			case t.item != nil && t.item.State.Source == lipindex.SourceUnique:
-				c.Notice("%s is already the newest version (%s)", t.label(), Dash(t.item.State.TargetVersion))
-			case t.item != nil && t.item.State.Source == lipindex.SourceAmbiguous:
+			case t.item != nil && t.item.State.Source == modindex.SourceUnique:
+				modNoUpdateNotice(c, inst, t.label(), t.item.State.TargetVersion)
+			case t.item != nil && t.item.State.Source == modindex.SourceAmbiguous:
 				c.Notice("%s matches several catalogue mods, so it cannot be updated automatically", t.label())
 			default:
 				c.Notice("%s was not installed from the mod catalogue; nothing to update", t.label())
 			}
 		}
 	}
-	// The catalogue may be cached; take the target versions fresh.
+	// The catalogue may be cached; take the target versions fresh. A target
+	// is the newest version that runs on the instance's game (#320).
 	plan := []modUpdatePlanItem{}
 	held := 0
+	game := inst.Meta.GameVersion
+	if v.dbErr != nil && len(cands) > 0 {
+		c.Warn("could not load the LeviLamina version list, so update targets are the catalogue's latest versions and may not run on Minecraft %s", game)
+	}
 	for _, cd := range cands {
-		to := ""
+		var pkg *modindex.Package
 		if d, err := modOps.fetchDetail(c.Context(), cd.id); err == nil {
-			if p, ok := lipindex.ParsePackage(d); ok {
-				to = p.LatestVersion()
+			if p, ok := modindex.ParsePackage(d); ok {
+				pkg = p
 			}
 		}
-		if to == "" {
+		if pkg == nil {
 			if p, ok := v.index.Find(cd.id); ok {
-				to = p.LatestVersion()
+				pkg = p
 			}
 		}
-		if to == "" || lipindex.NormalizeSemverInput(strings.ToLower(to)) == lipindex.NormalizeSemverInput(strings.ToLower(cd.from)) {
+		to := modindex.UpdateTarget(pkg, game, v.db)
+		if to == "" || modindex.NormalizeSemverInput(strings.ToLower(to)) == modindex.NormalizeSemverInput(strings.ToLower(cd.from)) {
 			continue
 		}
 		if modUpdateWouldDowngrade(cd.from, to) {
 			// A warning, so --json still says why the mod was not updated.
-			c.Warn("%s %s is newer than the catalogue's latest stable %s; to downgrade, run: %s mod install %s@%s",
-				cd.label, cd.from, to, ProgramName, lipShortID(cd.id), to)
+			latest := "the catalogue's latest stable " + to
+			if v.db != nil {
+				latest = fmt.Sprintf("%s, the newest version that runs on Minecraft %s", to, game)
+			}
+			c.Warn("%s %s is newer than %s; to downgrade, run: %s mod install %s@%s",
+				cd.label, cd.from, latest, ProgramName, shortPackageID(cd.id), to)
 			held++
 			continue
 		}
-		plan = append(plan, modUpdatePlanItem{Mod: cd.label, Package: lipShortID(cd.id), From: cd.from, To: to, id: cd.id})
+		plan = append(plan, modUpdatePlanItem{Mod: cd.label, Package: shortPackageID(cd.id), From: cd.from, To: to, id: cd.id})
 	}
 	if len(plan) == 0 {
 		if c.G.JSON && c.Bool("dry-run") {

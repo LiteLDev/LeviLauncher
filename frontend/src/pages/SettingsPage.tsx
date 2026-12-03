@@ -1,4 +1,4 @@
-import { GITHUB_PROXY_PRESETS as LIP_GITHUB_PROXY_PRESETS, githubProxyLabel as lipGithubProxyLabel } from "@/constants/githubProxy";
+import { GITHUB_PROXY_PRESETS as PKG_GITHUB_PROXY_PRESETS, githubProxyLabel as pkgGithubProxyLabel } from "@/constants/githubProxy";
 import { openDirectory } from "@/utils/explorer";
 import { ModalAction, ModalPanel, ModalDescription, ModalNotice } from "@/components/ModalPrimitives";
 import {
@@ -53,8 +53,8 @@ import {
   SetDisableDiscordRPC,
   SetEnableBetaUpdates,
   ResetBaseRoot,
-  GetLipGithubProxy,
-  SetLipGithubProxy,
+  GetGithubProxy,
+  SetGithubProxy,
   IsMirrorEnabled,
   SetMirrorEnabled,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
@@ -75,7 +75,7 @@ import { COMPONENT_STYLES } from "@/constants/componentStyles";
 import { CustomColorPicker } from "@/components/CustomColorPicker";
 import { BackgroundAppearanceSettings } from "@/components/BackgroundAppearanceSettings";
 import { useSettings, ThemeMode } from "@/hooks/useSettings";
-import { LipTaskProgress } from "@/utils/LipTaskConsoleContext";
+import { PackageTaskProgress } from "@/utils/PackageTaskConsoleContext";
 
 const normalizeHexColor = (
   value: string | undefined,
@@ -219,8 +219,8 @@ export const SettingsPage: React.FC = () => {
     setThemeSettingMode,
     loadingSunTimes,
     refreshSunTimes,
-    cleaningLipCache,
-    cleanLipCache,
+    cleaningPackageCache,
+    cleanPackageCache,
     processModalOpen,
     setProcessModalOpen,
     processes,
@@ -258,7 +258,7 @@ export const SettingsPage: React.FC = () => {
     { tab: "personalization", section: "layout", keys: ["audit.usability.appearance_layout", "settings.layout.title_navbar", "settings.appearance.disable_animations"] },
     { tab: "personalization", section: "wallpaper", keys: ["audit.usability.appearance_wallpaper", "settings.appearance.background_image", "settings.appearance.background_blur", "settings.appearance.background_brightness", "settings.appearance.background_opacity"] },
     { tab: "personalization", section: "material", keys: ["audit.usability.appearance_material"] },
-    { tab: "components", keys: ["settings.tabs.components", "settings.mirror_source.title", "settings.lip.title", "settings.lip.desc", "settings.lip.cache_clean_button", "settings.lip.github_proxy.title"] },
+    { tab: "components", keys: ["settings.tabs.components", "settings.mirror_source.title", "settings.packages.title", "settings.packages.desc", "settings.packages.cache_clean_button", "settings.packages.github_proxy.title"] },
     ...(hasWineSettings ? [{ tab: "wine", keys: ["settings.wine.title", "settings.wine.prefix", "settings.wine.graphics", "settings.wine.d3dmetal_version", "settings.wine.advanced", "settings.wine.sync", "settings.wine.max_fps", "settings.wine.metal_fx", "settings.wine.thread_qos", "settings.wine.rosetta_avx", "settings.wine.compat_debug_log", "settings.wine.shader_cache", "settings.wine.kill_wine", "settings.wine.download_source"] }] : []),
     { tab: "others", keys: ["settings.troubleshoot.title", "settings.process.title", "settings.experimental.title", "settings.experimental.instance_backup.title"] },
     { tab: "privacy", keys: ["settings.tabs.privacy", "settings.privacy.analytics.title"] },
@@ -364,18 +364,18 @@ export const SettingsPage: React.FC = () => {
   const activeCustomThemeColor = normalizeHexColor(
     themeSettingMode === "light" ? lightCustomThemeColor : darkCustomThemeColor,
   );
-  const [lipGithubProxyDraft, setLipGithubProxyDraft] = React.useState("");
-  const [savingLipGithubProxy, setSavingLipGithubProxy] =
+  const [pkgGithubProxyDraft, setPackageGithubProxyDraft] = React.useState("");
+  const [savingPackageGithubProxy, setSavingPackageGithubProxy] =
     React.useState(false);
-  const [lipGithubProxyError, setLipGithubProxyError] = React.useState("");
+  const [pkgGithubProxyError, setPackageGithubProxyError] = React.useState("");
 
   React.useEffect(() => {
-    if (typeof GetLipGithubProxy !== "function") return;
+    if (typeof GetGithubProxy !== "function") return;
     let cancelled = false;
-    GetLipGithubProxy()
+    GetGithubProxy()
       .then((value) => {
         if (cancelled) return;
-        setLipGithubProxyDraft(String(value || ""));
+        setPackageGithubProxyDraft(String(value || ""));
       })
       .catch(() => { });
     return () => {
@@ -383,35 +383,35 @@ export const SettingsPage: React.FC = () => {
     };
   }, []);
 
-  const saveLipGithubProxy = async (override?: string) => {
-    if (savingLipGithubProxy || typeof SetLipGithubProxy !== "function") {
+  const savePackageGithubProxy = async (override?: string) => {
+    if (savingPackageGithubProxy || typeof SetGithubProxy !== "function") {
       return;
     }
-    setSavingLipGithubProxy(true);
-    setLipGithubProxyError("");
+    setSavingPackageGithubProxy(true);
+    setPackageGithubProxyError("");
     try {
-      const error = await SetLipGithubProxy((override ?? lipGithubProxyDraft).trim());
+      const error = await SetGithubProxy((override ?? pkgGithubProxyDraft).trim());
       if (error) {
-        setLipGithubProxyError(
+        setPackageGithubProxyError(
           t(`errors.${error}`, {
-            defaultValue: t("settings.lip.github_proxy.save_failed"),
+            defaultValue: t("settings.packages.github_proxy.save_failed"),
           }),
         );
         return;
       }
-      if (typeof GetLipGithubProxy === "function") {
-        setLipGithubProxyDraft(String((await GetLipGithubProxy()) || ""));
+      if (typeof GetGithubProxy === "function") {
+        setPackageGithubProxyDraft(String((await GetGithubProxy()) || ""));
       }
-      toast.success(t("settings.lip.github_proxy.save_success"));
+      toast.success(t("settings.packages.github_proxy.save_success"));
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      setLipGithubProxyError(
+      setPackageGithubProxyError(
         t(`errors.${message}`, {
-          defaultValue: t("settings.lip.github_proxy.save_failed"),
+          defaultValue: t("settings.packages.github_proxy.save_failed"),
         }),
       );
     } finally {
-      setSavingLipGithubProxy(false);
+      setSavingPackageGithubProxy(false);
     }
   };
 
@@ -2525,20 +2525,20 @@ export const SettingsPage: React.FC = () => {
               {hasWineSettings && selectedTab === "wine" && <WineSettingsPanel />}
               {selectedTab === "components" && (
                 <div className="flex flex-col gap-6">
-                  {/* LIP */}
+                  {/* package */}
                   <div className="flex items-center justify-between gap-4">
                     <div className="flex flex-col gap-1 min-w-0">
-                      <p className="font-medium">{t("settings.lip.title")}</p>
+                      <p className="font-medium">{t("settings.packages.title")}</p>
                       <p className="text-xs text-muted dark:text-zinc-400">
-                        {t("settings.lip.desc")}
+                        {t("settings.packages.desc")}
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <Button
                         size="sm"
-                        isDisabled={cleaningLipCache}
+                        isDisabled={cleaningPackageCache}
                         onPress={() => {
-                          void cleanLipCache().then((err) => {
+                          void cleanPackageCache().then((err) => {
                             if (err) {
                               toast(t("common.error"), {
                                 description: t(`errors.${err}`, {
@@ -2552,7 +2552,7 @@ export const SettingsPage: React.FC = () => {
 
                             toast(t("common.success"), {
                               description: t(
-                                "settings.lip.cache_clean_success",
+                                "settings.packages.cache_clean_success",
                               ),
                               variant: "success",
                               timeout: 2000,
@@ -2563,14 +2563,14 @@ export const SettingsPage: React.FC = () => {
                         className={"rounded-full"}
                       >
                         {/* Busy state is the progress bar below (it shows a
-                            "waiting to start" row before lip reports). */}
-                        {cleaningLipCache
-                          ? t("settings.lip.cache_cleaning")
-                          : t("settings.lip.cache_clean_button")}
+                            "waiting to start" row before the package manager reports). */}
+                        {cleaningPackageCache
+                          ? t("settings.packages.cache_cleaning")
+                          : t("settings.packages.cache_clean_button")}
                       </Button>
                     </div>
                   </div>
-                  {cleaningLipCache ? <LipTaskProgress className="-mt-2" /> : null}
+                  {cleaningPackageCache ? <PackageTaskProgress className="-mt-2" /> : null}
 
                   <Separator className="bg-surface-tertiary/50" />
 
@@ -2611,28 +2611,28 @@ export const SettingsPage: React.FC = () => {
                     <>
                       <Separator className="bg-surface-tertiary/50" />
 
-                      {/* LIP GitHub proxy */}
+                      {/* package GitHub proxy */}
                       <div className="flex flex-col gap-3">
                         <div className="flex flex-col gap-1 min-w-0">
                           <p className="font-medium">
-                            {t("settings.lip.github_proxy.title")}
+                            {t("settings.packages.github_proxy.title")}
                           </p>
                           <p className="text-xs text-muted dark:text-zinc-400">
-                            {t("settings.lip.github_proxy.desc")}
+                            {t("settings.packages.github_proxy.desc")}
                           </p>
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                           <Select
                             aria-label={t(
-                              "settings.lip.github_proxy.title",
+                              "settings.packages.github_proxy.title",
                             )}
                             className="w-full sm:w-56 shrink-0"
-                            isDisabled={savingLipGithubProxy}
+                            isDisabled={savingPackageGithubProxy}
                             value={
-                              LIP_GITHUB_PROXY_PRESETS.includes(
-                                lipGithubProxyDraft.trim().replace(/\/+$/, ""),
+                              PKG_GITHUB_PROXY_PRESETS.includes(
+                                pkgGithubProxyDraft.trim().replace(/\/+$/, ""),
                               )
-                                ? lipGithubProxyDraft.trim().replace(/\/+$/, "")
+                                ? pkgGithubProxyDraft.trim().replace(/\/+$/, "")
                                 : "custom"
                             }
                             onChange={(key) => {
@@ -2641,13 +2641,13 @@ export const SettingsPage: React.FC = () => {
                               if (val === "custom") {
                                 // Clear the field so a URL can be typed in and
                                 // saved with the button.
-                                setLipGithubProxyDraft("");
-                                setLipGithubProxyError("");
+                                setPackageGithubProxyDraft("");
+                                setPackageGithubProxyError("");
                                 return;
                               }
-                              setLipGithubProxyDraft(val);
-                              setLipGithubProxyError("");
-                              void saveLipGithubProxy(val);
+                              setPackageGithubProxyDraft(val);
+                              setPackageGithubProxyError("");
+                              void savePackageGithubProxy(val);
                             }}
                           >
                             <Select.Trigger
@@ -2665,25 +2665,25 @@ export const SettingsPage: React.FC = () => {
                               <ListBox
                                 className={COMPONENT_STYLES.select.listbox}
                               >
-                                {LIP_GITHUB_PROXY_PRESETS.map((url) => (
+                                {PKG_GITHUB_PROXY_PRESETS.map((url) => (
                                   <ListBox.Item
                                     key={url}
                                     id={url}
-                                    textValue={lipGithubProxyLabel(url)}
+                                    textValue={pkgGithubProxyLabel(url)}
                                   >
-                                    <Label>{lipGithubProxyLabel(url)}</Label>
+                                    <Label>{pkgGithubProxyLabel(url)}</Label>
                                     <ListBox.ItemIndicator />
                                   </ListBox.Item>
                                 ))}
                                 <ListBox.Item
                                   id="custom"
                                   textValue={t(
-                                    "settings.lip.github_proxy.preset_custom",
+                                    "settings.packages.github_proxy.preset_custom",
                                   )}
                                 >
                                   <Label>
                                     {t(
-                                      "settings.lip.github_proxy.preset_custom",
+                                      "settings.packages.github_proxy.preset_custom",
                                     )}
                                   </Label>
                                   <ListBox.ItemIndicator />
@@ -2696,16 +2696,16 @@ export const SettingsPage: React.FC = () => {
                               "group flex-1 min-w-0",
                               COMPONENT_STYLES.input.mainWrapper,
                             )}
-                            value={lipGithubProxyDraft}
-                            isInvalid={Boolean(lipGithubProxyError)}
-                            isDisabled={savingLipGithubProxy}
+                            value={pkgGithubProxyDraft}
+                            isInvalid={Boolean(pkgGithubProxyError)}
+                            isDisabled={savingPackageGithubProxy}
                             onChange={(value) => {
-                              setLipGithubProxyDraft(value);
-                              if (lipGithubProxyError)
-                                setLipGithubProxyError("");
+                              setPackageGithubProxyDraft(value);
+                              if (pkgGithubProxyError)
+                                setPackageGithubProxyError("");
                             }}
                             aria-label={t(
-                              "settings.lip.github_proxy.title",
+                              "settings.packages.github_proxy.title",
                             )}
                           >
                             <InputGroup
@@ -2724,10 +2724,10 @@ export const SettingsPage: React.FC = () => {
                             </InputGroup>
                           </TextField>
                           <Button
-                            isDisabled={savingLipGithubProxy}
-                            onPress={() => void saveLipGithubProxy()}
+                            isDisabled={savingPackageGithubProxy}
+                            onPress={() => void savePackageGithubProxy()}
                             variant={"primary"}
-                            isPending={savingLipGithubProxy}
+                            isPending={savingPackageGithubProxy}
                             className={cn(
                               "rounded-full shrink-0",
                               "bg-brand-500 hover:bg-brand-500 brand-primary-foreground font-bold shadow-lg shadow-brand-900/20",
@@ -2745,9 +2745,9 @@ export const SettingsPage: React.FC = () => {
                             )}
                           </Button>
                         </div>
-                        {lipGithubProxyError && (
+                        {pkgGithubProxyError && (
                           <p role="alert" className="text-sm text-danger px-1">
-                            {lipGithubProxyError}
+                            {pkgGithubProxyError}
                           </p>
                         )}
                       </div>

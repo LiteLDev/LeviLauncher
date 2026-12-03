@@ -6,14 +6,14 @@
 // and troubleshoot.guide.<id>.step.<key>; the lists here fix which keys a
 // guide has and in which order they are shown (most common cause first).
 
-import { FAQ_ENTRIES, type FaqId, type FaqLanguage } from "@/utils/faqEntries";
+import { FAQ_ENTRIES, type FaqEntry, type FaqId, type FaqLanguage } from "@/utils/faqEntries";
 
 // What the diagnostics look at; matches the backend's diagnose topics.
 export type DiagnosticTopic =
   | "launch"
   | "install"
   | "download"
-  | "lip"
+  | "packages"
   | "license"
   | "uwp"
   | "full";
@@ -139,7 +139,7 @@ export const GUIDES = g({
       { key: "official_once", action: "open_minecraft_store" },
       { key: "diagnose", action: "diagnose" },
     ],
-    faq: "preview_license",
+    faq: "need_license",
     topic: "license",
   },
   license_network: {
@@ -193,7 +193,7 @@ export const GUIDES = g({
     faq: "download_failing",
     topic: "download",
   },
-  lip_install: {
+  pkg_install: {
     causes: ["github", "proxy_down", "stale_proxy", "cache", "timeout"],
     steps: [
       { key: "diagnose", action: "diagnose" },
@@ -203,10 +203,10 @@ export const GUIDES = g({
       { key: "dns" },
       { key: "later" },
     ],
-    faq: "lip_install_failed",
-    topic: "lip",
+    faq: "pkg_install_failed",
+    topic: "packages",
   },
-  lip_package: {
+  pkg_package: {
     causes: ["unsupported", "conflict", "network"],
     steps: [
       { key: "version" },
@@ -214,17 +214,16 @@ export const GUIDES = g({
       { key: "diagnose", action: "diagnose" },
     ],
     faq: "greyed_out",
-    topic: "lip",
+    topic: "packages",
   },
   ll_unsupported: {
     causes: ["new_version", "preview", "uwp"],
     steps: [
       { key: "wait" },
       { key: "supported_version", action: "open_download_page" },
-      { key: "manual" },
     ],
     faq: "ll_unsupported",
-    topic: "lip",
+    topic: "packages",
   },
   vcruntime: {
     causes: ["missing", "damaged", "system"],
@@ -382,11 +381,11 @@ const CODE_GUIDES: Record<string, GuideId> = {
   ERR_AUTH_DEVICE_BUSY: "account",
   ERR_UWP_DOWNLOAD_URL: "download_network",
   ERR_DOWNLOAD_FAILED: "download_network",
-  ERR_LIP_INSTALL_FAILED: "lip_install",
-  ERR_FETCH_LL_DB: "lip_install",
-  ERR_LIP_PACKAGE_INSTALL_FAILED: "lip_install",
-  ERR_LIP_PACKAGE_QUERY_FAILED: "lip_install",
-  ERR_LIP_CACHE_CLEAN_FAILED: "lip_install",
+  ERR_LEVILAMINA_INSTALL_FAILED: "pkg_install",
+  ERR_FETCH_LL_DB: "pkg_install",
+  ERR_PKG_INSTALL_FAILED: "pkg_install",
+  ERR_PKG_QUERY_FAILED: "pkg_install",
+  ERR_PKG_CACHE_CLEAN_FAILED: "pkg_install",
   ERR_LL_NOT_SUPPORTED: "ll_unsupported",
   ERR_LL_VERSION_UNSUPPORTED: "ll_unsupported",
   ERR_VCRUNTIME_MISSING: "vcruntime",
@@ -468,7 +467,7 @@ export const guideFor = (
     if (CAUSE_GUIDES[cause]) return GUIDES[CAUSE_GUIDES[cause]];
   }
   if (causes.some((cause) => NETWORK_CAUSES.has(cause))) {
-    if (fallbackTopic === "lip") return GUIDES.lip_install;
+    if (fallbackTopic === "packages") return GUIDES.pkg_install;
     if (fallbackTopic === "license") return GUIDES.license_network;
     return GUIDES.download_network;
   }
@@ -487,19 +486,23 @@ export const faqLanguage = (lng: string | undefined): FaqLanguage => {
   return "en";
 };
 
+const faqRoot = (lang: FaqLanguage): string => `${FAQ_BASE}${lang === "en" ? "" : `${lang}/`}faq/`;
+
 // faqUrl links to an FAQ question in the reader's language (English for
-// languages the FAQ is not translated into).
+// languages the FAQ is not translated into), or to the FAQ index when the
+// FAQ no longer answers that question.
 export const faqUrl = (id: FaqId, lng?: string): string => {
-  const entry = FAQ_ENTRIES[id];
+  const entry: FaqEntry | null = FAQ_ENTRIES[id];
   const lang = faqLanguage(lng);
-  const prefix = lang === "en" ? "" : `${lang}/`;
-  return `${FAQ_BASE}${prefix}faq/play/windows/${entry.section}/#${encodeURIComponent(entry[lang])}`;
+  if (!entry) return faqRoot(lang);
+  return `${faqRoot(lang)}play/windows/${entry.section}/#${encodeURIComponent(entry[lang])}`;
 };
 
-export const faqIndexUrl = (lng?: string): string => {
-  const lang = faqLanguage(lng);
-  return `${FAQ_BASE}${lang === "en" ? "" : `${lang}/`}faq/`;
-};
+export const faqIndexUrl = (lng?: string): string => faqRoot(faqLanguage(lng));
+
+// faqHasQuestion tells whether faqUrl leads to the question itself rather
+// than the FAQ index, so a link can be labelled for where it goes.
+export const faqHasQuestion = (id: FaqId): boolean => FAQ_ENTRIES[id] !== null;
 
 // --- Account licenses -----------------------------------------------------
 

@@ -22,6 +22,7 @@
     "test:modcatalog": "node --test scripts/modCatalog.test.mjs",
     "test:deeplink": "node --test scripts/deeplink.test.mjs",
     "test:wine-bridge": "node --test scripts/wine-bridge.test.mjs",
+    "test:mod-intelligence": "node --test scripts/modIntelligence.test.mjs",
     "test:package-index-cache": "node --test scripts/package-index-cache.test.mjs",
     "styles:check": "node ./scripts/check-materials.mjs"
   },

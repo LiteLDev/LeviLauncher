@@ -169,6 +169,8 @@ export interface PackageBasicInfo extends ModCatalogEntry {
   projectUrl: string;
   /** The preferred variant's versions, newest first (empty until the detail is loaded). */
   versions: string[];
+  /** The preferred variant's releases, newest first, with their LeviLamina ranges (per-version compatibility). */
+  files?: PackageFileInfo[];
   /** LeviLamina ranges any version of the installable variants depends on. */
   llDependencyRanges: string[];
   /** The variants the launcher can install, preferred first. */
@@ -627,7 +629,7 @@ const buildPackageIndexResult = (
     const detail = details[entry.id] ?? null;
     const parsed = buildPackageDetail(entry, detail);
     detailsByIdentifier[entry.id] = parsed;
-    const { files: _files, variantDetails: _variants, detail: _detail, ...basic } = parsed;
+    const { variantDetails: _variants, detail: _detail, ...basic } = parsed;
     // Listed only with a variant the launcher can install (as Go and
     // LeviLauncher-Android do): the index's side and platform are unions, so an
     // entry can pass launcherEntries with none, and one whose detail failed

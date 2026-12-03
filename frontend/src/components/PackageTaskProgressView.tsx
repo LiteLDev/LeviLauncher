@@ -188,7 +188,7 @@ export function PackageTaskProgressView({
     // A task without a plan (e.g. the cache clean) only has step bars.
     primaryRow = null;
   } else if (outer && outer.total > 0) {
-    // A batch item may run no the package manager task at all (e.g. a plain folder delete):
+    // A batch item may run no package task at all (e.g. a plain folder delete):
     // the measured item counter is all there is to show.
     primaryRow = null;
   } else {

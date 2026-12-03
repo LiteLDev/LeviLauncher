@@ -27,7 +27,7 @@ import (
 // .lip/state.json, the list output and the success of the step must be
 // the same.
 //
-//	PKG_E2E=1 PKG_REF=C:\...\lip.exe go test ./internal/pkgcore/engine -run E2E -v -timeout 30m
+//	PKG_E2E=1 PKG_REF=C:\...\reference.exe go test ./internal/pkgcore/engine -run E2E -v -timeout 30m
 //
 // Packages of local directories cannot depend on each other (dependency keys
 // are remote repositories), so dependencies are exercised by

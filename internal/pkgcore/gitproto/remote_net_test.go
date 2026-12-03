@@ -37,7 +37,7 @@ func pkg038() string {
 	if p := os.Getenv("PKG_REF_EXE"); p != "" {
 		return p
 	}
-	return filepath.Join(os.TempDir(), "the package manager-0.38", "lip.exe")
+	return filepath.Join(os.TempDir(), "pkg-ref-0.38", "reference.exe")
 }
 
 func TestNetRemoteLeviLamina(t *testing.T) {

@@ -13,7 +13,7 @@ import (
 // a C# harness over the reference implementation ran YamlJson.Parse(bytes)
 // (whose StreamReader decoding TomlJson.Parse shares: its "YAML" results are
 // those of ParseTOML)
-// and PackageFileParser.ParseJson(bytes, "lip.json") on each input and
+// and PackageFileParser.ParseJson(bytes, "package.json") on each input and
 // recorded the message of the DecoderFallbackException under the reference implementation's "not
 // valid UTF-8" message ("" when the input failed otherwise or not at all).
 func utf8Corpus() [][]byte {
@@ -94,8 +94,8 @@ func TestDotnetUTF8Errors(t *testing.T) {
 		if got := cause(err, "The file is not valid UTF-8 text. Save it with the UTF-8 encoding."); got != golden.YAML[i] {
 			t.Errorf("ParseTOML(case %d, % x...) cause %q, want %q", i, in[:min(len(in), 8)], got, golden.YAML[i])
 		}
-		_, err = ParseJSON(in, "lip.json")
-		if got := cause(err, "Invalid lip.json: not valid UTF-8."); got != golden.JSON[i] {
+		_, err = ParseJSON(in, "package.json")
+		if got := cause(err, "Invalid package.json: not valid UTF-8."); got != golden.JSON[i] {
 			t.Errorf("ParseJSON(case %d, % x...) cause %q, want %q", i, in[:min(len(in), 8)], got, golden.JSON[i])
 		}
 	}

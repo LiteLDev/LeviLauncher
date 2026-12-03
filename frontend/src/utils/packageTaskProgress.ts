@@ -1,4 +1,4 @@
-// Progress bars of the package manager tasks, built from package_task_progress events. Every value
+// Progress bars of package tasks, built from package_task_progress events. Every value
 // shown comes from a measured event (bytes, objects, files, packages); nothing
 // here is derived from elapsed time.
 

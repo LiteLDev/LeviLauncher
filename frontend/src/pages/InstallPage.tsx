@@ -126,7 +126,7 @@ export default function InstallPage() {
   const [failureDetails, setFailureDetails] = useState("");
   const failure = useMemo(() => splitErrorResult(failureDetails), [failureDetails]);
   const [installing, setInstalling] = useState<boolean>(false);
-  // The LeviLamina and LeviWineBridge steps run the package manager tasks; their progress
+  // The LeviLamina and LeviWineBridge steps run package tasks; their progress
   // replaces the extraction bar while running.
   const [installingLL, setInstallingLL] = useState<boolean>(false);
   const [installingWineBridge, setInstallingWineBridge] = useState<boolean>(false);

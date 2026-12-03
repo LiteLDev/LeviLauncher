@@ -117,10 +117,10 @@ export function resolvePlayerDisplayName(
   return typeof gt === "string" && gt.trim() ? gt : key;
 }
 
-// ------------------------------------------------------------------ the package manager catalogue
+// ------------------------------------------------------------------ package catalogue
 //
 // The catalogue is levimc.org/mods, read from its JSON at
-// levimc.org/api/v4/mods/ (the package manager v0.40's keys; /mods/ itself keeps the JSON from
+// levimc.org/api/v4/mods/ (the keys of package format 4 with "side" and "platform"; /mods/ itself keeps the JSON from
 // before version 4 for older launchers): its index (`index.json`) lists every mod
 // with what the filters need, and each mod's detail (`<id>/index.json`) its
 // versions, each with variants of entries {side, platform, deps}. The
@@ -693,7 +693,7 @@ const fetchPackageIndexResult = async (options?: {
         controller.signal,
       );
       if (entries.length > 0 && Object.keys(details).length === 0) {
-        throw new Error("Failed to fetch the package manager package details");
+        throw new Error("Failed to fetch package details");
       }
       // A detail that failed this time is reused from the previous load (as
       // Go's FetchDetails does); without one the mod is not listed.

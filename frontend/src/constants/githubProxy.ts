@@ -1,7 +1,6 @@
 // GitHub proxies offered in the GitHub proxy pickers; any other URL can
-// still be typed in by hand. the package manager appends the repository path to the proxy, so
-// proxies that take a whole GitHub URL (gh-proxy.org, ghproxy.vip) end in
-// "/https://github.com".
+// still be typed in by hand. A proxy takes the whole GitHub URL; a value
+// ending in "/https://github.com" is read without that ending.
 export const GITHUB_PROXY_PRESETS = [
   "https://gh.bibk.top/https://github.com",
   "https://gh-proxy.org/https://github.com",

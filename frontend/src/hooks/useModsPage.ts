@@ -1151,7 +1151,7 @@ ${t(`errors.explain.${cause}`)}` : message,
     );
   };
 
-  // Whether uninstallModWithFallback runs a the package manager task for this mod (the other
+  // Whether uninstallModWithFallback runs a package task for this mod (the other
   // mods are deleted directly, with nothing for a progress bar to measure).
   const uninstallRunsPackageTask = (mod: types.ModInfo): boolean => {
     if (isLeviLaminaMod(mod)) return false;

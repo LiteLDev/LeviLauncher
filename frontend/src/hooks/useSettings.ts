@@ -418,7 +418,7 @@ export const useSettings = (i18n: { language: string }) => {
   const cleanPackageCache = async (): Promise<string> => {
     setCleaningPackageCache(true);
     try {
-      // CacheClean is a the package manager task with an empty target; its cache_clean bar
+      // CacheClean is a package task with an empty target; its cache_clean bar
       // counts the cache entries deleted.
       return await runWithPackageTask(
         {

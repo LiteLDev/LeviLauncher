@@ -26,7 +26,7 @@ const (
 	BlockVersionNotFound      = "ERR_PKG_VERSION_NOT_FOUND"
 )
 
-// PlanInput is what deciding an install needs (LIPInstallDialog).
+// PlanInput is what deciding an install needs (the install dialog of ModPackagePage.tsx).
 type PlanInput struct {
 	Variant Variant
 	// Version is the requested version; "" picks the newest version the

@@ -3,7 +3,7 @@
 // matching, catalogue search, mapping installed mods to catalogue packages
 // and planning an install. It is a Go port of the window's TypeScript
 // (frontend/src/utils/content.ts, modIntelligenceResolver.ts,
-// LeviLaminaContext.tsx, LIPInstallDialog.tsx and LIPPage.tsx) so the
+// LeviLaminaContext.tsx, ModPackagePage.tsx and ModCatalogPage.tsx) so the
 // command line behaves as the window does. It has no Wails dependency.
 package modindex
 

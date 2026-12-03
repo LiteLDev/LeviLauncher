@@ -18,7 +18,7 @@ import (
 // System.IO.Compression does and does not check: bad and zero CRC-32s,
 // encryption flags, uncompressed sizes that do not match the data,
 // truncated, corrupt and over-long Deflate data, an unsupported method and
-// compressed sizes past the end of the file. Real lip.exe 0.38.0-beta.1
+// compressed sizes past the end of the file. The reference 0.38.0-beta.1 build
 // installs files with a bad CRC-32 or the encryption flag as they are
 // stored.
 func TestZipSource_MatchesDotnet(t *testing.T) {

@@ -121,7 +121,7 @@
     if (scenario.startsWith('pkg-progress') && name === 'GetMods') return (state.fixtureMods = state.fixtureMods || ['Fixture mod A', 'Fixture mod B', 'Fixture mod C']).map(mod => ({ name: mod, entry: mod + '.dll', version: '1.0.0', type: 'native', author: 'Fixture', folder: mod }));
     // pkg-progress-delete: only Fixture mod A is pkg-managed (with a late final
     // update of its task, as Wails may deliver it); the others are deleted
-    // directly, running no the package manager task.
+    // directly, running no package task.
     if (scenario === 'pkg-progress-delete' && name === 'DeleteMod') {
       if (args[1] === 'Fixture mod A') { const result = await state.runPackageTask('UninstallPackage', args); const lateEmit = state.pkgLastEmit; setTimeout(() => lateEmit('package_task_progress', { progressId: 'task', stage: 'task', current: 1, total: 1, unit: 'packages', item: 'Fixture mod A@1.0.0', package: '', message: '', percentage: 100, done: true, indeterminate: false }), 30); state.fixtureMods = state.fixtureMods.filter(mod => mod !== args[1]); return result; }
       state.pkgPaused++; await new Promise(resolve => state.pkgReleases.push(resolve)); state.fixtureMods = state.fixtureMods.filter(mod => mod !== args[1]); return '';
@@ -297,7 +297,7 @@
     if (name.startsWith('Is') || name.startsWith('Can') || name.startsWith('GetEnable') || name.startsWith('GetDisable')) return false;
     return '';
   };
-  // pkg-progress scenarios replay measured the package manager task events. Each task stops at
+  // pkg-progress scenarios replay measured package task events. Each task stops at
   // its pauses until the test calls window.__audit.pkgContinue(), which resumes
   // the oldest paused task; with state.pkgFail set, the task fails after its
   // last pause.

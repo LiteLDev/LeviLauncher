@@ -25,7 +25,7 @@ import (
 // (paths, contents, hidden attributes; .lip excluded) and the success of
 // every step must be the same.
 //
-//	PKG_E2E=1 PKG_REF=C:\...\lip.exe go test -run TestE2E ./internal/pkgcore/install
+//	PKG_E2E=1 PKG_REF=C:\...\reference.exe go test -run TestE2E ./internal/pkgcore/install
 
 type e2ePkg struct {
 	name, version string

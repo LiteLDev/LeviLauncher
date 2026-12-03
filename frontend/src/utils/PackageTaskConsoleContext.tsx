@@ -930,12 +930,12 @@ export const PackageTaskConsoleProvider: React.FC<{
 export const usePackageTaskConsole = (): PackageTaskConsoleContextValue =>
   useContext(PackageTaskConsoleContext);
 
-// Live progress of the running the package manager task session, for pages that show it
+// Live progress of the running package task session, for pages that show it
 // inline (feedbackMode "inline").
 export const usePackageTaskProgress = (): PackageTaskProgressSnapshot =>
   useContext(PackageTaskProgressContext);
 
-// Inline progress of the running the package manager task session; renders nothing unless a
+// Inline progress of the running package task session; renders nothing unless a
 // session is running.
 export const PackageTaskProgress: React.FC<{ className?: string }> = ({
   className,

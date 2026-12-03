@@ -1,4 +1,4 @@
-// Run against npm run dev:ui-review. the package manager tasks replay fixture events that
+// Run against npm run dev:ui-review. Package tasks replay fixture events that
 // stop at each pause until window.__audit.pkgContinue() is called.
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
@@ -164,7 +164,7 @@ async function run(label, check) {
     });
 
     await run('mods-batch-uninstall-plain-delete', async page => {
-      // Only Fixture mod A runs a the package manager task; B and C are deleted directly.
+      // Only Fixture mod A runs a package task; B and C are deleted directly.
       await open(page, 'pkg-progress-delete', ROUTES.mods);
       await page.getByText('Fixture mod A', { exact: true }).first().waitFor();
       await page.getByRole('checkbox', { name: translations.common.select_all }).first().click({ force: true });
@@ -183,7 +183,7 @@ async function run(label, check) {
       // returned) must not show up under mod B.
       await page.waitForTimeout(300);
       assert.equal(await progressDialog.getByText(progress.stage_task, { exact: true }).count(), 0);
-      // No the package manager task runs for mod B: no "waiting for the package manager".
+      // No package task runs for mod B: no "waiting for the package task".
       assert.equal(await progressDialog.getByText(translations.catalog.task_console.waiting_start, { exact: true }).count(), 0);
       await shot(page, 'mods-batch-uninstall-plain-delete');
       await page.evaluate(() => window.__audit.pkgContinue());
@@ -209,7 +209,7 @@ async function run(label, check) {
     });
 
     await run('cache-clean-then-mods-uninstall', async page => {
-      // The cache clean does not lock navigation; a the package manager session started
+      // The cache clean does not lock navigation; a package session started
       // meanwhile must survive the cache clean finishing first.
       await open(page, 'pkg-progress', ROUTES.settings, { tab: 'components' });
       await page.getByText(translations.settings.packages.title, { exact: true }).first().waitFor().catch(async () => {

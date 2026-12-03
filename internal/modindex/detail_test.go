@@ -87,7 +87,7 @@ func TestCatalogDeps(t *testing.T) {
 	}
 
 	// The cache keeps the document's order, which its own JSON loses.
-	cache := Cache{Path: filepath.Join(t.TempDir(), "lip.json")}
+	cache := Cache{Path: filepath.Join(t.TempDir(), "mod.json")}
 	if err := cache.Save([]*Detail{d}, time.Now()); err != nil {
 		t.Fatal(err)
 	}

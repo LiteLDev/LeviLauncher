@@ -15,7 +15,7 @@ const (
 	// makes it a package (ToothCompat.ToothFileName).
 	ToothFileName = "tooth.json"
 	// FormatVersionKey is the member of tooth.json, tooth_lock.json and
-	// liprc.json that holds their format (ToothCompat.FormatVersionKey).
+	// configuration file of format 3 and earlier that holds their format (ToothCompat.FormatVersionKey).
 	FormatVersionKey = "format_version"
 )
 
@@ -46,7 +46,7 @@ type unexpectedError struct{ what string }
 func (e *unexpectedError) Error() string { return e.what }
 
 // FormatVersion is ToothCompat.FormatVersion: the format_version of a
-// tooth.json, tooth_lock.json or liprc.json (a doc value) when it is an
+// tooth.json, tooth_lock.json or that configuration file (a doc value) when it is an
 // integer (PackageFileParser.IntegerMember).
 func FormatVersion(root any) (int, bool) {
 	o, ok := root.(*doc.Object)

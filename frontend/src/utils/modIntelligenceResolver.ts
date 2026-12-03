@@ -71,7 +71,7 @@ const normalizeName = (value: string): string =>
 const normalizeIdentifier = (value: string): string =>
   String(value || "").trim();
 
-// package package states are keyed by package id, lowercased: the package manager matches an
+// package states are keyed by package id, lowercased: the package manager matches an
 // installed package by its id whatever its variant, so "LiteLDev/Foo",
 // "github.com/LiteLDev/Foo#client" and "github.com/liteldev/foo@1.0.0" all
 // share the key "github.com/liteldev/foo".

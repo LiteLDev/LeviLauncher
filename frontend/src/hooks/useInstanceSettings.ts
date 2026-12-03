@@ -68,7 +68,7 @@ type InstanceBackupInfo = {
 
 type InstanceBackupModsPackage = {
   identifier: string;
-  // Filled in by the backend when the backup is created: the the package manager package id
+  // Filled in by the backend when the backup is created: the package id
   // and the identity the workspace recorded.
   packageId: string | undefined;
   identity: string | undefined;

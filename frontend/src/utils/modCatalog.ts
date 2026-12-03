@@ -239,7 +239,7 @@ const parseRef = (value: unknown): CatalogModRef | null => {
 
 /**
  * A mod's detail (`/mods/<id>/index.json`), or null when it is not one (no
- * id, or the shape of the site before the package manager v0.40: `tooth` instead of `id`).
+ * id, or the earlier shape of the site: `tooth` instead of `id`).
  */
 export function parseCatalogModDetail(json: unknown): CatalogModDetail | null {
   if (!isRecord(json)) return null;

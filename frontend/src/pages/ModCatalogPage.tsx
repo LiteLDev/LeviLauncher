@@ -80,10 +80,10 @@ import { routeTo } from "@/constants/routes";
 const PAGE_SIZE = 20;
 const ALL_GAME_VERSION = "__all_game__";
 const ALL_LL_VERSION = "__all_ll__";
-/** the package manager's guide to writing lip.toml (docs/guides/creating_packages.md of LiteLDev/the package manager). */
+/** The LeviMC guide to writing lip.toml. */
 const PKG_DEVELOPER_GUIDE_URL =
   "https://levimc.org/lip/guides/creating_packages.html";
-const HIDDEN_PKG_PACKAGES = new Set([
+const HIDDEN_CATALOG_PACKAGES = new Set([
   "levilamina",
   "levilamina-loc",
   "crashlogger",
@@ -164,9 +164,9 @@ const shouldHidePackage = (pkg: PackageBasicInfo): boolean => {
   const identifierLastSegment =
     identifier.split("/").filter(Boolean).pop() || "";
   return (
-    HIDDEN_PKG_PACKAGES.has(name) ||
-    HIDDEN_PKG_PACKAGES.has(identifier) ||
-    HIDDEN_PKG_PACKAGES.has(identifierLastSegment)
+    HIDDEN_CATALOG_PACKAGES.has(name) ||
+    HIDDEN_CATALOG_PACKAGES.has(identifier) ||
+    HIDDEN_CATALOG_PACKAGES.has(identifierLastSegment)
   );
 };
 

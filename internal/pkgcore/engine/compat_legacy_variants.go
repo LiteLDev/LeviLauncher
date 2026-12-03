@@ -97,17 +97,17 @@ package engine
 //     IsClientBuildInRoleVariant and IsRoleBuildClash, and PlanPackages,
 //     PlannedPackage and planner (the dry run, Plan here).
 //  5. internal/mcservice:
-//     - lip_package.go: delete pkgRoleCanonical, pkgSwitchedIdentity and
+//     - package.go: delete pkgRoleCanonical, pkgSwitchedIdentity and
 //       pkgRunSwitching. InstallPackage calls pkgInstallPackages /
 //       pkgUpdatePackages directly again (no run wrapper, no pin retry on
 //       IsRoleBuildClash, no pkgUnpinnedLeviLamina dry run and no
 //       pkgPlanPackages), with main's "#client" -> bare fallback on
 //       isPackageNoPackageFoundFor for the request made when the catalogue
-//       cannot say (git show 12c663e:internal/mcservice/lip_package.go).
+//       cannot say (git show 12c663e:internal/mcservice/package.go).
 //     - levilamina.go: InstallLeviLamina loses its run wrapper and calls
 //       pkgUpdatePackages / pkgInstallPackages with pkg again, with main's
 //       fallback (git show 12c663e:internal/mcservice/levilamina.go).
-//     - lip_identity_test.go and levilamina_test.go: delete the tests and
+//     - package_identity_test.go and levilamina_test.go: delete the tests and
 //       helpers (wrapNoClientVariant, clientBuildInRoleVariant,
 //       roleBuildClash) that use engine.ErrClientVariantNotIn*,
 //       engine.ErrClientBuildInRoleVariant or engine.ErrRoleBuildClash.

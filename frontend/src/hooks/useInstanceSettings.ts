@@ -28,7 +28,7 @@ import {
 } from "@/utils/currentVersion";
 import { useModIntelligence } from "@/utils/ModIntelligenceContext";
 import { normalizeIdentifierLookupKey } from "@/utils/modIntelligenceResolver";
-import { useLipTaskConsole } from "@/utils/LipTaskConsoleContext";
+import { usePackageTaskConsole } from "@/utils/PackageTaskConsoleContext";
 import { useTranslation } from "react-i18next";
 import { getIntlLocale } from "@/utils/intlLocale";
 import { ROUTES } from "@/constants/routes";
@@ -66,9 +66,9 @@ type InstanceBackupInfo = {
   errorCode: string;
 };
 
-type InstanceBackupModsLIPPackage = {
+type InstanceBackupModsPackage = {
   identifier: string;
-  // Filled in by the backend when the backup is created: the lip package id
+  // Filled in by the backend when the backup is created: the the package manager package id
   // and the identity the workspace recorded.
   packageId: string | undefined;
   identity: string | undefined;
@@ -80,7 +80,7 @@ type InstanceBackupModsLIPPackage = {
 type InstanceBackupRequest = {
   scopes: string[];
   scopeModes: Record<string, string>;
-  modsLipPackages: InstanceBackupModsLIPPackage[];
+  modsPackages: InstanceBackupModsPackage[];
 };
 
 type InstanceBackupResult = {
@@ -109,7 +109,7 @@ type InstanceBackupArchiveInfo = {
   includedScopes: string[];
   scopeModes: Record<string, string>;
   scopes: InstanceBackupArchiveScope[];
-  modsLipPackages: InstanceBackupModsLIPPackage[];
+  modsPackages: InstanceBackupModsPackage[];
   rawModFolders: string[];
   bedrockWhitelistRoots: string[];
   errorCode: string;
@@ -274,9 +274,9 @@ const toInstanceBackupInfo = (value: unknown): InstanceBackupInfo => {
   };
 };
 
-const toInstanceBackupModsLIPPackage = (
+const toInstanceBackupModsPackage = (
   value: unknown,
-): InstanceBackupModsLIPPackage => {
+): InstanceBackupModsPackage => {
   const record = asRecord(value);
   return {
     identifier: String(record.identifier ?? "").trim(),
@@ -342,9 +342,9 @@ const toInstanceBackupArchiveInfo = (
           .map(toInstanceBackupArchiveScope)
           .filter((item) => item.key)
       : [],
-    modsLipPackages: Array.isArray(record.modsLipPackages)
-      ? record.modsLipPackages
-          .map(toInstanceBackupModsLIPPackage)
+    modsPackages: Array.isArray(record.modsPackages)
+      ? record.modsPackages
+          .map(toInstanceBackupModsPackage)
           .filter((item) => item.identifier)
       : [],
     rawModFolders: toStringArray(record.rawModFolders),
@@ -533,7 +533,7 @@ const toInstanceBackupRestoreConflictInfo = (
 
 export const useInstanceSettings = () => {
   const { t } = useTranslation();
-  const { runWithLipTask } = useLipTaskConsole();
+  const { runWithPackageTask } = usePackageTaskConsole();
   const {
     ensureInstanceHydrated,
     getInstanceSnapshot,
@@ -547,26 +547,26 @@ export const useInstanceSettings = () => {
   const returnToPath: string = String(
     location?.state?.returnTo || ROUTES.instances,
   );
-  const ERR_LIP_PACKAGE_DEMOTED_TO_DEPENDENCY =
-    "ERR_LIP_PACKAGE_DEMOTED_TO_DEPENDENCY";
-  const ERR_LIP_PACKAGE_REQUIRED_BY_DEPENDENTS =
-    "ERR_LIP_PACKAGE_REQUIRED_BY_DEPENDENTS";
+  const ERR_PKG_DEMOTED_TO_DEPENDENCY =
+    "ERR_PKG_DEMOTED_TO_DEPENDENCY";
+  const ERR_PKG_REQUIRED_BY_DEPENDENTS =
+    "ERR_PKG_REQUIRED_BY_DEPENDENTS";
   const ERR_INSTANCE_BACKUP_MODS_STATE_UNAVAILABLE =
     "ERR_INSTANCE_BACKUP_MODS_STATE_UNAVAILABLE";
 
-  const buildBackupLipPackagesFromSnapshot = React.useCallback(
+  const buildBackupPackagePackagesFromSnapshot = React.useCallback(
     (
       snapshot: any,
       allMods: unknown,
-    ): InstanceBackupModsLIPPackage[] | null => {
-      const groups = Array.isArray(snapshot?.lipGroupItems)
-        ? snapshot.lipGroupItems
+    ): InstanceBackupModsPackage[] | null => {
+      const groups = Array.isArray(snapshot?.pkgGroupItems)
+        ? snapshot.pkgGroupItems
         : [];
       const installStateMap =
-        snapshot?.lipInstallStateByIdentifier instanceof Map
-          ? snapshot.lipInstallStateByIdentifier
+        snapshot?.pkgInstallStateByIdentifier instanceof Map
+          ? snapshot.pkgInstallStateByIdentifier
           : new Map<string, any>();
-      const packages: InstanceBackupModsLIPPackage[] = [];
+      const packages: InstanceBackupModsPackage[] = [];
       const seen = new Set<string>();
 
       for (const group of groups) {
@@ -758,8 +758,8 @@ export const useInstanceSettings = () => {
   const [backupScopeModes, setBackupScopeModes] = React.useState<
     Record<string, string>
   >({});
-  const [backupPreparedLipPackages, setBackupPreparedLipPackages] =
-    React.useState<InstanceBackupModsLIPPackage[]>([]);
+  const [backupPreparedPackagePackages, setBackupPreparedPackagePackages] =
+    React.useState<InstanceBackupModsPackage[]>([]);
   const [backingUpInstance, setBackingUpInstance] =
     React.useState<boolean>(false);
   const [backupSuccessOpen, setBackupSuccessOpen] =
@@ -937,11 +937,11 @@ export const useInstanceSettings = () => {
     resolvedLLTargetVersion,
   ]);
   const llInstallActionLabelKey = React.useMemo(
-    () => `lip.files.${llInstallActionKind}`,
+    () => `catalog.files.${llInstallActionKind}`,
     [llInstallActionKind],
   );
   const llInstallSuccessKey = React.useMemo(
-    () => `lip.files.${llInstallActionKind}_success`,
+    () => `catalog.files.${llInstallActionKind}_success`,
     [llInstallActionKind],
   );
 
@@ -1162,9 +1162,9 @@ export const useInstanceSettings = () => {
 
   const llUninstallWarning = React.useMemo(() => {
     if (!llUninstallBlocked) return "";
-    return resolveToastText(ERR_LIP_PACKAGE_REQUIRED_BY_DEPENDENTS);
+    return resolveToastText(ERR_PKG_REQUIRED_BY_DEPENDENTS);
   }, [
-    ERR_LIP_PACKAGE_REQUIRED_BY_DEPENDENTS,
+    ERR_PKG_REQUIRED_BY_DEPENDENTS,
     llUninstallBlocked,
     resolveToastText,
   ]);
@@ -1318,19 +1318,19 @@ export const useInstanceSettings = () => {
     [backupScopes, getBackupScopeMode, selectedBackupScopeSet],
   );
 
-  const backupLipPackageCount = React.useMemo(
-    () => backupPreparedLipPackages.length,
-    [backupPreparedLipPackages],
+  const backupPackagePackageCount = React.useMemo(
+    () => backupPreparedPackagePackages.length,
+    [backupPreparedPackagePackages],
   );
 
-  const backupLipPackageSummary = React.useMemo(() => {
-    const identifiers = backupPreparedLipPackages
+  const backupPackagePackageSummary = React.useMemo(() => {
+    const identifiers = backupPreparedPackagePackages
       .map((item) => String(item.identifier || "").trim())
       .filter(Boolean);
     const preview = identifiers.slice(0, 2).join(", ");
     if (identifiers.length <= 2) return preview;
     return `${preview} +${identifiers.length - 2}`;
-  }, [backupPreparedLipPackages]);
+  }, [backupPreparedPackagePackages]);
 
   const restoreHasHighRiskScope = React.useMemo(
     () =>
@@ -1600,15 +1600,15 @@ export const useInstanceSettings = () => {
 
   const isBackupModsSnapshotReady = React.useCallback((snapshot: any) => {
     const snapshotStatus = String(snapshot?.status || "").trim();
-    const lipSyncStatus = String(snapshot?.lipSyncStatus || "").trim();
+    const pkgSyncStatus = String(snapshot?.pkgSyncStatus || "").trim();
     const snapshotError = String(snapshot?.error || "").trim();
-    const lipSyncError = String(snapshot?.lipSyncError || "").trim();
+    const pkgSyncError = String(snapshot?.pkgSyncError || "").trim();
     return (
       snapshot &&
       snapshotStatus === "ready" &&
-      lipSyncStatus === "ready" &&
+      pkgSyncStatus === "ready" &&
       !snapshotError &&
-      !lipSyncError
+      !pkgSyncError
     );
   }, []);
 
@@ -1660,9 +1660,9 @@ export const useInstanceSettings = () => {
             {
               targetName,
               snapshotStatus: String(snapshot?.status || "").trim(),
-              lipSyncStatus: String(snapshot?.lipSyncStatus || "").trim(),
+              pkgSyncStatus: String(snapshot?.pkgSyncStatus || "").trim(),
               snapshotError: String(snapshot?.error || "").trim(),
-              lipSyncError: String(snapshot?.lipSyncError || "").trim(),
+              pkgSyncError: String(snapshot?.pkgSyncError || "").trim(),
             },
           );
           setError(ERR_INSTANCE_BACKUP_MODS_STATE_UNAVAILABLE);
@@ -1683,14 +1683,14 @@ export const useInstanceSettings = () => {
       setBackupResult(null);
       setRestoreResult(null);
       setBackupScopeModes(nextModes);
-      const preparedLipPackages = modsScope
-        ? buildBackupLipPackagesFromSnapshot(snapshot, allMods)
+      const preparedPackagePackages = modsScope
+        ? buildBackupPackagePackagesFromSnapshot(snapshot, allMods)
         : [];
-      if (modsScope && !preparedLipPackages) {
+      if (modsScope && !preparedPackagePackages) {
         setError(ERR_INSTANCE_BACKUP_MODS_STATE_UNAVAILABLE);
         return false;
       }
-      setBackupPreparedLipPackages(preparedLipPackages || []);
+      setBackupPreparedPackagePackages(preparedPackagePackages || []);
       setSelectedBackupScopes(
         scopes
           .filter(
@@ -1708,7 +1708,7 @@ export const useInstanceSettings = () => {
       setBackupInfoLoading(false);
     }
   }, [
-    buildBackupLipPackagesFromSnapshot,
+    buildBackupPackagePackagesFromSnapshot,
     ERR_INSTANCE_BACKUP_MODS_STATE_UNAVAILABLE,
     getInstanceSnapshot,
     isBackupModsSnapshotReady,
@@ -1811,7 +1811,7 @@ export const useInstanceSettings = () => {
           },
           {},
         ),
-        modsLipPackages: backupPreparedLipPackages,
+        modsPackages: backupPreparedPackagePackages,
       };
       const resolvedResult = toInstanceBackupResult(
         await BackupInstance(targetName, request),
@@ -1835,7 +1835,7 @@ export const useInstanceSettings = () => {
       setBackingUpInstance(false);
     }
   }, [
-    backupPreparedLipPackages,
+    backupPreparedPackagePackages,
     backupScopeModes,
     backupScopes,
     instanceBackupExperimentalEnabled,
@@ -2213,7 +2213,7 @@ export const useInstanceSettings = () => {
       try {
         const installLL = (minecraft as any)?.InstallLeviLamina;
         if (typeof installLL === "function") {
-          await runWithLipTask(
+          await runWithPackageTask(
             {
               action: llInstallActionKind,
               target: targetName,
@@ -2245,8 +2245,8 @@ export const useInstanceSettings = () => {
       } catch (e: any) {
         const rawError = String(e?.message || e || "");
         let toastKeyOrMsg = rawError;
-        if (rawError.includes("ERR_LIP_INSTALL_FAILED")) {
-          toastKeyOrMsg = "mods.err_lip_install_failed_suggestion";
+        if (rawError.includes("ERR_LEVILAMINA_INSTALL_FAILED")) {
+          toastKeyOrMsg = "mods.err_pkg_install_failed_suggestion";
         }
         toast(undefined, {
           description: resolveToastText(toastKeyOrMsg),
@@ -2266,7 +2266,7 @@ export const useInstanceSettings = () => {
       llInstallSuccessKey,
       resolveToastText,
       resolvedLLTargetVersion,
-      runWithLipTask,
+      runWithPackageTask,
       refreshInstance,
       t,
       targetName,
@@ -2367,7 +2367,7 @@ export const useInstanceSettings = () => {
     if (!targetName) return false;
     if (llUninstallBlocked) {
       toast(undefined, {
-        description: resolveToastText(ERR_LIP_PACKAGE_REQUIRED_BY_DEPENDENTS),
+        description: resolveToastText(ERR_PKG_REQUIRED_BY_DEPENDENTS),
         variant: "danger",
         timeout: 2000,
       });
@@ -2376,7 +2376,7 @@ export const useInstanceSettings = () => {
     setUninstallingLL(true);
     let demotedToDependency = false;
     try {
-      await runWithLipTask(
+      await runWithPackageTask(
         {
           action: "uninstall",
           target: targetName,
@@ -2388,7 +2388,7 @@ export const useInstanceSettings = () => {
           const err = await (minecraft as any)?.UninstallLeviLamina?.(
             targetName,
           );
-          if (err === ERR_LIP_PACKAGE_DEMOTED_TO_DEPENDENCY) {
+          if (err === ERR_PKG_DEMOTED_TO_DEPENDENCY) {
             demotedToDependency = true;
             addLog("warning", `LeviLamina: ${err}`);
             return;
@@ -2416,8 +2416,8 @@ export const useInstanceSettings = () => {
     } catch (e) {
       const errCode = String((e as any)?.message || e || "").trim();
       if (
-        errCode === ERR_LIP_PACKAGE_DEMOTED_TO_DEPENDENCY ||
-        errCode === ERR_LIP_PACKAGE_REQUIRED_BY_DEPENDENTS
+        errCode === ERR_PKG_DEMOTED_TO_DEPENDENCY ||
+        errCode === ERR_PKG_REQUIRED_BY_DEPENDENTS
       ) {
         await refreshLLStateForUninstall();
       }
@@ -2431,15 +2431,15 @@ export const useInstanceSettings = () => {
       setUninstallingLL(false);
     }
   }, [
-    ERR_LIP_PACKAGE_DEMOTED_TO_DEPENDENCY,
-    ERR_LIP_PACKAGE_REQUIRED_BY_DEPENDENTS,
+    ERR_PKG_DEMOTED_TO_DEPENDENCY,
+    ERR_PKG_REQUIRED_BY_DEPENDENTS,
     llUninstallBlocked,
     llUninstallConfirmOnClose,
     openDemotedWarning,
     refreshLLStateForUninstall,
     refreshInstance,
     resolveToastText,
-    runWithLipTask,
+    runWithPackageTask,
     t,
     targetName,
   ]);
@@ -2504,9 +2504,9 @@ export const useInstanceSettings = () => {
     selectedBackupScopes,
     selectedBackupScopeSet,
     backupScopeModes,
-    backupPreparedLipPackages,
-    backupLipPackageCount,
-    backupLipPackageSummary,
+    backupPreparedPackagePackages,
+    backupPackagePackageCount,
+    backupPackagePackageSummary,
     backupFullModeSelected,
     backingUpInstance,
     instanceBackupExperimentalEnabled,

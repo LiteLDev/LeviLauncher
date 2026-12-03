@@ -1,5 +1,5 @@
 // GitHub proxies offered in the GitHub proxy pickers; any other URL can
-// still be typed in by hand. lip appends the repository path to the proxy, so
+// still be typed in by hand. the package manager appends the repository path to the proxy, so
 // proxies that take a whole GitHub URL (gh-proxy.org, ghproxy.vip) end in
 // "/https://github.com".
 export const GITHUB_PROXY_PRESETS = [

@@ -651,7 +651,7 @@
         "body": "This will reset the content path to the default location. Are you sure?"
       }
     },
-    "lip": {
+    "packages": {
       "title": "Clear cache",
       "desc": "Clear the package manager's cache if package downloads fail.",
       "cache_clean_button": "Clean Cache",
@@ -1083,7 +1083,7 @@
         "archive_label": "Backup file",
         "location_label": "Saved in",
         "open_dir": "Open folder",
-        "lip_summary": "{{count}} managed packages detected: {{summary}}",
+        "pkg_summary": "{{count}} managed packages detected: {{summary}}",
         "mode": {
           "safe": {
             "label": "Safe mode"
@@ -1101,7 +1101,7 @@
           "confirm": "Start restore",
           "scope_section_title": "Restore scopes",
           "created_at": "Created at",
-          "lip_summary": "Detected {{count}} managed packages. Restore will try to reinstall them automatically.",
+          "pkg_summary": "Detected {{count}} managed packages. Restore will try to reinstall them automatically.",
           "conflict_loading": "Scanning restore conflicts. Please wait…",
           "conflict_summary": "{{count}} conflicts were found with the current instance. Choose whether to keep the backup version or the current version for each item.",
           "conflict_empty": "No conflicts were found for the selected scopes. You can restore directly.",
@@ -1296,9 +1296,9 @@
       "http_404": "The file was not found on the server (HTTP 404). It may have been removed or renamed; refresh the list and try again.",
       "http_429": "The server is limiting requests (HTTP 429). Wait a few minutes before trying again.",
       "http_5xx": "The server reported an internal error. This is on the server side; try again later.",
-      "lip_no_package": "No package matches this version for your platform. The mod may not support this game version yet.",
-      "lip_already_installed": "This package is already installed. Use Update instead of Install.",
-      "lip_conflict": "The packages cannot be installed together because their version requirements conflict. Remove or update the conflicting mod and try again.",
+      "pkg_no_package": "No package matches this version for your platform. The mod may not support this game version yet.",
+      "pkg_already_installed": "This package is already installed. Use Update instead of Install.",
+      "pkg_conflict": "The packages cannot be installed together because their version requirements conflict. Remove or update the conflicting mod and try again.",
       "corrupt_download": "The downloaded file is damaged or incomplete. Clear the download cache in settings and try again."
     },
     "ERR_GAME_ALREADY_RUNNING": "Detected the current instance of Minecraft is already running. Please close it before launching or switch to another instance.",
@@ -1325,7 +1325,7 @@
     "ERR_LL_NOT_SUPPORTED": "LeviLamina is not supported for this game version",
     "ERR_FETCH_LL_DB": "Failed to fetch LeviLamina version database",
     "ERR_INVALID_VERSION_FORMAT": "Invalid game version format",
-    "ERR_LIP_INSTALL_FAILED": "Failed to install LeviLamina",
+    "ERR_LEVILAMINA_INSTALL_FAILED": "Failed to install LeviLamina",
     "ERR_NAME_EXISTS": "Name already exists",
     "ERR_INVALID_NAME": "Invalid name",
     "ERR_ICON_DECODE": "Icon decode failed",
@@ -1349,14 +1349,14 @@
     "ERR_UNREGISTER_FAILED": "Unregister failed",
     "ERR_NOT_REGISTERED_THIS_VERSION": "This instance is not registered with the system",
     "ERR_DEV_MODE_REQUIRED": "Developer Mode is not enabled, and auto-enable failed. Please enable Developer Mode manually and retry.",
-    "ERR_LIP_PACKAGE_INVALID_IDENTIFIER": "Invalid package identifier",
-    "ERR_LIP_PACKAGE_VERSION_REQUIRED": "Package version is required",
-    "ERR_LIP_PACKAGE_INSTALL_FAILED": "Failed to install package",
-    "ERR_LIP_PACKAGE_UNINSTALL_FAILED": "Failed to uninstall package",
-    "ERR_LIP_PACKAGE_QUERY_FAILED": "Failed to query package state",
-    "ERR_LIP_CACHE_CLEAN_FAILED": "Failed to clean cache",
-    "ERR_LIP_PACKAGE_REQUIRED_BY_DEPENDENTS": "This package is required by other installed mods and cannot be uninstalled now",
-    "ERR_LIP_PACKAGE_DEMOTED_TO_DEPENDENCY": "This package is still required by other installed mods, so it cannot be fully uninstalled. It is now kept only as a dependency and will be removed once nothing needs it.",
+    "ERR_PKG_INVALID_IDENTIFIER": "Invalid package identifier",
+    "ERR_PKG_VERSION_REQUIRED": "Package version is required",
+    "ERR_PKG_INSTALL_FAILED": "Failed to install package",
+    "ERR_PKG_UNINSTALL_FAILED": "Failed to uninstall package",
+    "ERR_PKG_QUERY_FAILED": "Failed to query package state",
+    "ERR_PKG_CACHE_CLEAN_FAILED": "Failed to clean cache",
+    "ERR_PKG_REQUIRED_BY_DEPENDENTS": "This package is required by other installed mods and cannot be uninstalled now",
+    "ERR_PKG_DEMOTED_TO_DEPENDENCY": "This package is still required by other installed mods, so it cannot be fully uninstalled. It is now kept only as a dependency and will be removed once nothing needs it.",
     "ERR_LL_MANAGED_IN_VERSION_SETTINGS": "LeviLamina can only be managed in Instance Settings",
     "ERR_INSTANCE_BACKUP_INSTANCE_NOT_FOUND": "The instance to back up was not found",
     "ERR_INSTANCE_BACKUP_NO_SCOPE": "Please select at least one backup scope",
@@ -1375,9 +1375,9 @@
     "ERR_INSTANCE_BACKUP_RESTORE_CONFLICT_UNRESOLVED": "Some restore conflicts are still unresolved. Finish choosing a resolution for each conflict first.",
     "ERR_INSTANCE_BACKUP_RESTORE_INVALID_CONFLICT_RESOLUTION": "The selected restore conflict resolution is invalid. Please review your choices.",
     "ERR_INSTANCE_BACKUP_RESTORE_FULL_REQUIRES_EMPTY_TARGET": "Full Minecraft Bedrock backups can only be restored into an empty target directory",
-    "ERR_INSTANCE_BACKUP_RESTORE_LIP_INSTALL_FAILED": "Some managed packages failed to install",
-    "ERR_INSTANCE_BACKUP_RESTORE_LIP_MISSING": "Some managed packages were not restored",
-    "ERR_INSTANCE_BACKUP_RESTORE_LIP_VERSION_MISMATCH": "Some managed package versions do not match the backup",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED": "Some managed packages failed to install",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING": "Some managed packages were not restored",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "Some managed package versions do not match the backup",
     "ERR_AUTH_FAILED": "Microsoft sign-in or authorization failed. Check your connection and retry.",
     "ERR_AUTH_BROWSER_STORE_UNAVAILABLE": "Microsoft Store installation authorization is unavailable. Sign in again with the Microsoft account that owns the game, then retry.",
     "ERR_AUTH_TIMEOUT": "Sign-in timed out. Please try again.",
@@ -1425,7 +1425,7 @@
     "ERR_UWP_INTEGRITY": "The installer failed its integrity check. Download it again.",
     "ERR_UWP_NOT_REGISTERED": "This instance is not registered with Windows. Select Register first, then launch it once registration succeeds.",
     "ERR_UWP_PREPARE": "Could not prepare this instance for registration with Windows. Check the instance folder permissions, then try again.",
-    "ERR_LIP_INVALID_GITHUB_PROXY": "Enter a valid HTTP(S) URL",
+    "ERR_PKG_INVALID_GITHUB_PROXY": "Enter a valid HTTP(S) URL",
     "ERR_UPGRADE_IN_USE": "The instance's files are in use. Close Minecraft and any window or program using the instance folder, then try again. Nothing was changed.",
     "ERR_UPGRADE_SWAP_FAILED": "Could not swap the game files. The instance was restored to its previous version.",
     "ERR_UPGRADE_PACKAGE_MISMATCH": "This installer is for a different package type (GDK/UWP) than the instance.",
@@ -1503,7 +1503,7 @@
     "toggle_desc_off": "Mod is disabled and will not load when the game starts.",
     "only_enabled": "Only show enabled mods",
     "drop_hint": "Drop .mcmod files here to import mods",
-    "err_lip_install_failed_suggestion": "Installation failed. Check that the instance and LeviLamina are installed correctly, then try again.",
+    "err_pkg_install_failed_suggestion": "Installation failed. Check that the instance and LeviLamina are installed correctly, then try again.",
     "rc_warning": {
       "title": "Experimental Version Warning",
       "body_1": "The LeviLamina version ({{version}}) you are about to install is a Release Candidate (RC).",
@@ -1528,11 +1528,11 @@
     "action_result_title_failed": "Operation Failed",
     "tab_all": "All",
     "tab_normal": "Normal Mods",
-    "tab_lip": "Package Mods",
-    "lip_children_summary": "Includes: {{children}} (+{{count}})",
-    "lip_open_package": "Open Package",
-    "lip_sync_loading": "Local mods are ready. Loading online details…",
-    "lip_sync_error": "Online details are temporarily unavailable. Showing local mods only.",
+    "tab_packages": "Package Mods",
+    "pkg_children_summary": "Includes: {{children}} (+{{count}})",
+    "pkg_open_package": "Open Package",
+    "pkg_sync_loading": "Local mods are ready. Loading online details…",
+    "pkg_sync_error": "Online details are temporarily unavailable. Showing local mods only.",
     "overwrite_and_import": "Overwrite and import"
   },
   "terms": {
@@ -1627,7 +1627,7 @@
       }
     }
   },
-  "lip": {
+  "catalog": {
     "search_placeholder": "Search mods…",
     "sort_by": "Sort by",
     "select_sort": "Select sort",
@@ -2249,7 +2249,7 @@
           "retry": "Retry; once the list loads it is cached."
         }
       },
-      "lip_install": {
+      "pkg_install": {
         "cause": {
           "github": "GitHub, where LeviLamina and mods are downloaded from, cannot be reached reliably.",
           "proxy_down": "The GitHub proxy set in Settings > Package Management is down or entered incorrectly.",
@@ -2266,7 +2266,7 @@
           "later": "To play now, install the game without LeviLamina and add it later from the instance settings."
         }
       },
-      "lip_package": {
+      "pkg_package": {
         "cause": {
           "unsupported": "The mod does not support this game version or platform.",
           "conflict": "Its dependencies conflict with mods already installed.",
@@ -2286,8 +2286,7 @@
         },
         "step": {
           "wait": "Wait for the version list to be updated (no launcher update is needed), then refresh.",
-          "supported_version": "Or install a game version that LeviLamina supports.",
-          "manual": "Advanced: install a matching LeviLamina manually with lip."
+          "supported_version": "Or install a game version that LeviLamina supports."
         }
       },
       "vcruntime": {
@@ -2477,7 +2476,7 @@
       "launch": "Launching a game",
       "install": "Installing a game version",
       "download": "Downloads",
-      "lip": "LeviLamina and mods",
+      "packages": "LeviLamina and mods",
       "license": "Account and licenses",
       "uwp": "UWP registration",
       "full": "Full check"

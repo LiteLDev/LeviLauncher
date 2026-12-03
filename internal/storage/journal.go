@@ -12,7 +12,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/fsx"
 )
 
-// The journal makes a migration all or nothing, as lip's .lip/journal does
+// The journal makes a migration all or nothing, as the package workspace's .lip/journal does
 // for a workspace operation: each change is appended and flushed before it is
 // made, so a migration that fails or is interrupted is undone from the
 // journal, by this process or by the next start.

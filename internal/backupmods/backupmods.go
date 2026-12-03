@@ -1,12 +1,12 @@
 // Package backupmods builds the mods manifest of an instance backup: which
-// mod folders belong to which installed LIP package, at which version, so a
-// restore reinstalls those packages through lip instead of copying their
-// folders. It is the Go port of the window's buildBackupLipPackagesFromSnapshot
+// mod folders belong to which installed package package, at which version, so a
+// restore reinstalls those packages through the reference implementation instead of copying their
+// folders. It is the Go port of the window's buildBackupPackagesFromSnapshot
 // (frontend/src/hooks/useInstanceSettings.ts), with one difference: a
-// package's folders come from the files its workspace records (lip 0.38's
+// package's folders come from the files its workspace records (the reference implementation's
 // .lip/state.json), which is exact and needs no network, and only fall
 // back to name matching when no files are recorded. The window matched mods
-// to packages through the online LIP index instead.
+// to packages through the online package index instead.
 package backupmods
 
 import (
@@ -19,9 +19,9 @@ import (
 
 	json "github.com/goccy/go-json"
 	"github.com/liteldev/LeviLauncher/internal/fsx"
-	"github.com/liteldev/LeviLauncher/internal/lip"
-	"github.com/liteldev/LeviLauncher/internal/lipcore/install"
-	"github.com/liteldev/LeviLauncher/internal/lipcore/pkgfile"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgfile"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/utils"
 )
@@ -33,7 +33,7 @@ const LeviLaminaIdentifier = "LiteLDev/LeviLamina"
 const leviLaminaModName = "levilamina"
 
 // ErrModsStateUnavailable reports that the installed packages could not be
-// mapped to mod folders (lip could not be queried, or LeviLamina is
+// mapped to mod folders (the reference implementation could not be queried, or LeviLamina is
 // installed but none of its folders or its version is known). The backup
 // would otherwise lose the packages' identity.
 var ErrModsStateUnavailable = errors.New("ERR_INSTANCE_BACKUP_MODS_STATE_UNAVAILABLE")
@@ -45,7 +45,7 @@ type Mod struct {
 	Version string
 }
 
-// Package is an installed LIP package.
+// Package is an installed package package.
 type Package struct {
 	ID       string // package id: "github.com/Owner/Repo"
 	Variant  string // "" or e.g. "client"
@@ -56,17 +56,17 @@ type Package struct {
 	Folders []string
 }
 
-// Build returns the backup's LIP packages, sorted by identifier
+// Build returns the backup's package packages, sorted by identifier
 // (case-insensitively). A package whose folders or version cannot be told is
 // left out: its folders are then backed up as plain folders. LeviLamina is
 // the exception: when it is installed but cannot be mapped, Build fails with
 // ErrModsStateUnavailable, as the window does.
-func Build(pkgs []Package, mods []Mod) ([]types.InstanceBackupModsLIPPackage, error) {
+func Build(pkgs []Package, mods []Mod) ([]types.InstanceBackupModsPackage, error) {
 	modByFolder := map[string]Mod{}
 	for _, m := range mods {
 		modByFolder[strings.ToLower(m.Folder)] = m
 	}
-	out := []types.InstanceBackupModsLIPPackage{}
+	out := []types.InstanceBackupModsPackage{}
 	seen := map[string]bool{}
 	for _, p := range pkgs {
 		identifier, ok := Identifier(p.ID, p.Variant)
@@ -102,7 +102,7 @@ func Build(pkgs []Package, mods []Mod) ([]types.InstanceBackupModsLIPPackage, er
 			continue
 		}
 		seen[key] = true
-		out = append(out, types.InstanceBackupModsLIPPackage{
+		out = append(out, types.InstanceBackupModsPackage{
 			Identifier:        identifier,
 			Version:           version,
 			ExplicitInstalled: p.Explicit,
@@ -253,12 +253,12 @@ func ScanMods(modsDir string) []Mod {
 
 // Seams replaced by tests.
 var (
-	listPackageStates = lip.ListPackageStates
+	listPackageStates = pkgmgr.ListPackageStates
 	loadWorkspace     = pkgfile.LoadWorkspace
 )
 
-// InstalledPackages returns the LIP packages installed in instanceDir with
-// the mod folders their workspace records. An error means lip could not
+// InstalledPackages returns the package packages installed in instanceDir with
+// the mod folders their workspace records. An error means the reference implementation could not
 // tell (ErrModsStateUnavailable wraps it).
 func InstalledPackages(ctx context.Context, instanceDir string) ([]Package, error) {
 	states, err := listPackageStates(ctx, instanceDir)
@@ -273,11 +273,11 @@ func InstalledPackages(ctx context.Context, instanceDir string) ([]Package, erro
 	if lf, ok, err := loadWorkspace(instanceDir); err == nil && ok && lf != nil {
 		for i := range lf.Packages {
 			p := &lf.Packages[i]
-			spec, ok := lip.ParsePackageSpec(install.LockedIdentity(p))
+			spec, ok := pkgmgr.ParsePackageSpec(install.LockedIdentity(p))
 			if !ok {
 				continue
 			}
-			k := lip.PackageKey(spec.ID)
+			k := pkgmgr.PackageKey(spec.ID)
 			recorded[k] = true
 			for _, f := range p.Files {
 				if folder, ok := modFolderOf(f); ok {

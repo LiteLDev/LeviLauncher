@@ -10,8 +10,8 @@ import (
 	"testing"
 
 	"github.com/liteldev/LeviLauncher/internal/apppath"
-	"github.com/liteldev/LeviLauncher/internal/lip"
-	"github.com/liteldev/LeviLauncher/internal/lipcore/engine"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/engine"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 )
 
 func TestResolveSupportedLeviLaminaVersionsUsesExactGameVersionOnly(t *testing.T) {
@@ -67,15 +67,15 @@ func TestInstallLeviLaminaInstallsExactMatchedVersion(t *testing.T) {
 			"1.21.80.03": {"0.13.0", "0.13.1"},
 		}, nil
 	}
-	lipListPackageStates = func(ctx context.Context, workDir string) (map[string]lip.PackageInstallState, error) {
-		return map[string]lip.PackageInstallState{}, nil
+	pkgListPackageStates = func(ctx context.Context, workDir string) (map[string]pkgmgr.PackageInstallState, error) {
+		return map[string]pkgmgr.PackageInstallState{}, nil
 	}
-	lipInstallPackages = func(ctx context.Context, workDir string, packages []string) error {
+	pkgInstallPackages = func(ctx context.Context, workDir string, packages []string) error {
 		installedWorkDir = workDir
 		installedPackages = append([]string{}, packages...)
 		return nil
 	}
-	lipUpdatePackages = func(ctx context.Context, workDir string, packages []string) error {
+	pkgUpdatePackages = func(ctx context.Context, workDir string, packages []string) error {
 		t.Fatalf("update should not be used when package is not explicitly installed")
 		return nil
 	}
@@ -103,18 +103,18 @@ func TestLeviLaminaUsesMigratedClientIdentity(t *testing.T) {
 	fetchLeviLaminaVersionDB = func() (map[string][]string, error) {
 		return map[string][]string{"1.21.80.03": {"0.13.0", "0.13.1"}}, nil
 	}
-	ws := &fakeLipWorkspace{
-		states: map[string]lip.PackageInstallState{
+	ws := &fakePackageWorkspace{
+		states: map[string]pkgmgr.PackageInstallState{
 			"github.com/liteldev/levilamina": migratedState("github.com/LiteLDev/LeviLamina", "client", "0.13.0", true),
 		},
 	}
-	useFakeLipWorkspace(t, ws)
-	lipResolveTargetDir = resolveLIPTargetDir
+	useFakePackageWorkspace(t, ws)
+	pkgResolveTargetDir = resolvePackageTargetDir
 
 	if got := InstallLeviLamina(context.Background(), "1.21.80.03", "Demo", "0.13.1"); got != "" {
 		t.Fatalf("unexpected error code: %q", got)
 	}
-	ws.postStates = map[string]lip.PackageInstallState{}
+	ws.postStates = map[string]pkgmgr.PackageInstallState{}
 	if got := UninstallLeviLamina(context.Background(), "Demo"); got != "" {
 		t.Fatalf("unexpected error code: %q", got)
 	}
@@ -133,12 +133,12 @@ func TestInstallLeviLaminaSwitchesToUpdateWhenAlreadyExplicit(t *testing.T) {
 	fetchLeviLaminaVersionDB = func() (map[string][]string, error) {
 		return map[string][]string{"1.21.80.03": {"0.13.1"}}, nil
 	}
-	ws := &fakeLipWorkspace{
-		states:     map[string]lip.PackageInstallState{},
+	ws := &fakePackageWorkspace{
+		states:     map[string]pkgmgr.PackageInstallState{},
 		installErr: []error{fmt.Errorf("Cannot install 'github.com/LiteLDev/LeviLamina@0.13.1': package 'github.com/LiteLDev/LeviLamina' is already explicitly installed (version 0.13.0). %w", engine.ErrAlreadyExplicitlyInstalled)},
 	}
-	useFakeLipWorkspace(t, ws)
-	lipResolveTargetDir = resolveLIPTargetDir
+	useFakePackageWorkspace(t, ws)
+	pkgResolveTargetDir = resolvePackageTargetDir
 
 	if got := InstallLeviLamina(context.Background(), "1.21.80.03", "Demo", ""); got != "" {
 		t.Fatalf("unexpected error code: %q", got)
@@ -160,12 +160,12 @@ func TestInstallLeviLaminaFallsBackToBareRepositoryWithoutClientVariant(t *testi
 	fetchLeviLaminaVersionDB = func() (map[string][]string, error) {
 		return map[string][]string{"1.21.80.03": {"0.13.1"}}, nil
 	}
-	ws := &fakeLipWorkspace{
-		states:     map[string]lip.PackageInstallState{},
-		installErr: []error{wrapNoClientVariant("github.com/LiteLDev/LeviLamina#client@0.13.1", engine.ErrClientVariantNotInLipToml)},
+	ws := &fakePackageWorkspace{
+		states:     map[string]pkgmgr.PackageInstallState{},
+		installErr: []error{wrapNoClientVariant("github.com/LiteLDev/LeviLamina#client@0.13.1", engine.ErrClientVariantNotInPackageToml)},
 	}
-	useFakeLipWorkspace(t, ws)
-	lipResolveTargetDir = resolveLIPTargetDir
+	useFakePackageWorkspace(t, ws)
+	pkgResolveTargetDir = resolvePackageTargetDir
 
 	if got := InstallLeviLamina(context.Background(), "1.21.80.03", "Demo", ""); got != "" {
 		t.Fatalf("unexpected error code: %q", got)
@@ -178,7 +178,7 @@ func TestInstallLeviLaminaFallsBackToBareRepositoryWithoutClientVariant(t *testi
 
 // Rule 5: an installed LeviLamina#client updated to a version without a
 // client variant (a release read from a lip.toml) becomes LeviLamina.
-func TestInstallLeviLaminaMovesClientIdentityToLipTomlRelease(t *testing.T) {
+func TestInstallLeviLaminaMovesClientIdentityToPackageTomlRelease(t *testing.T) {
 	restoreLeviLaminaTestDeps(t)
 	versionsDir := setupLeviLaminaTestVersionsDir(t)
 	if err := os.MkdirAll(filepath.Join(versionsDir, "Demo"), 0o755); err != nil {
@@ -187,14 +187,14 @@ func TestInstallLeviLaminaMovesClientIdentityToLipTomlRelease(t *testing.T) {
 	fetchLeviLaminaVersionDB = func() (map[string][]string, error) {
 		return map[string][]string{"1.21.80.03": {"0.13.0", "0.14.0"}}, nil
 	}
-	ws := &fakeLipWorkspace{
-		states: map[string]lip.PackageInstallState{
+	ws := &fakePackageWorkspace{
+		states: map[string]pkgmgr.PackageInstallState{
 			"github.com/liteldev/levilamina": migratedState("github.com/LiteLDev/LeviLamina", "client", "0.13.0", true),
 		},
-		updateErrs: []error{wrapNoClientVariant("github.com/LiteLDev/LeviLamina#client@0.14.0", engine.ErrClientVariantNotInLipToml)},
+		updateErrs: []error{wrapNoClientVariant("github.com/LiteLDev/LeviLamina#client@0.14.0", engine.ErrClientVariantNotInPackageToml)},
 	}
-	useFakeLipWorkspace(t, ws)
-	lipResolveTargetDir = resolveLIPTargetDir
+	useFakePackageWorkspace(t, ws)
+	pkgResolveTargetDir = resolvePackageTargetDir
 
 	if got := InstallLeviLamina(context.Background(), "1.21.80.03", "Demo", "0.14.0"); got != "" {
 		t.Fatalf("unexpected error code: %q", got)
@@ -207,7 +207,7 @@ func TestInstallLeviLaminaMovesClientIdentityToLipTomlRelease(t *testing.T) {
 
 // Rule 5 the other way: an installed LeviLamina (a release read from a
 // lip.toml) changed to a tooth.json release is asked for as it is, then, as
-// lip reports, as its client variant;
+// the reference implementation reports, as its client variant;
 // a tooth.json release without it (a server build only) is not installed.
 func TestInstallLeviLaminaMovesToToothJSONClientVariant(t *testing.T) {
 	restoreLeviLaminaTestDeps(t)
@@ -218,27 +218,27 @@ func TestInstallLeviLaminaMovesToToothJSONClientVariant(t *testing.T) {
 	fetchLeviLaminaVersionDB = func() (map[string][]string, error) {
 		return map[string][]string{"1.21.80.03": {"0.13.0", "0.14.0"}}, nil
 	}
-	ws := &fakeLipWorkspace{
-		states: map[string]lip.PackageInstallState{
+	ws := &fakePackageWorkspace{
+		states: map[string]pkgmgr.PackageInstallState{
 			"github.com/liteldev/levilamina": migratedState("github.com/LiteLDev/LeviLamina", "", "0.14.0", true),
 		},
 		updateErrs: []error{clientBuildInRoleVariant("github.com/LiteLDev/LeviLamina@0.13.0")},
 	}
-	useFakeLipWorkspace(t, ws)
-	lipResolveTargetDir = resolveLIPTargetDir
+	useFakePackageWorkspace(t, ws)
+	pkgResolveTargetDir = resolvePackageTargetDir
 	if got := InstallLeviLamina(context.Background(), "1.21.80.03", "Demo", "0.13.0"); got != "" {
 		t.Fatalf("unexpected error code: %q", got)
 	}
 	ws.expect(t, []string{"update", "update"}, [][]string{{"github.com/LiteLDev/LeviLamina@0.13.0"},
 		{"github.com/LiteLDev/LeviLamina#client@0.13.0"}})
 
-	ws = &fakeLipWorkspace{
-		states:     map[string]lip.PackageInstallState{},
+	ws = &fakePackageWorkspace{
+		states:     map[string]pkgmgr.PackageInstallState{},
 		installErr: []error{wrapNoClientVariant("github.com/LiteLDev/LeviLamina#client@0.13.0", engine.ErrClientVariantNotInToothJSON)},
 	}
-	useFakeLipWorkspace(t, ws)
-	lipResolveTargetDir = resolveLIPTargetDir
-	if got := InstallLeviLamina(context.Background(), "1.21.80.03", "Demo", "0.13.0"); got != "ERR_LIP_INSTALL_FAILED" {
+	useFakePackageWorkspace(t, ws)
+	pkgResolveTargetDir = resolvePackageTargetDir
+	if got := InstallLeviLamina(context.Background(), "1.21.80.03", "Demo", "0.13.0"); got != "ERR_LEVILAMINA_INSTALL_FAILED" {
 		t.Fatalf("unexpected error code: %q", got)
 	}
 	ws.expect(t, []string{"install"}, [][]string{{"github.com/LiteLDev/LeviLamina#client@0.13.0"}})
@@ -279,7 +279,7 @@ func TestInstanceBackupSupportsLeviLaminaReturnsNonDefinitiveOnFetchFailure(t *t
 
 func restoreLeviLaminaTestDeps(t *testing.T) {
 	t.Helper()
-	restoreLipQueryDeps(t)
+	restorePackageQueryDeps(t)
 	originalFetch := fetchLeviLaminaVersionDB
 	t.Cleanup(func() {
 		fetchLeviLaminaVersionDB = originalFetch

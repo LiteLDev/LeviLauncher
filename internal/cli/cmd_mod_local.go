@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/liteldev/LeviLauncher/internal/lipindex"
+	"github.com/liteldev/LeviLauncher/internal/modindex"
 )
 
 func init() {
@@ -259,10 +259,10 @@ func runModRemove(c *Ctx) error {
 		switch {
 		case t.group != nil:
 			pid = t.group.Identifier
-			key = lipindex.LookupKey(pid)
+			key = modindex.LookupKey(pid)
 		case t.packageID != "" && len(t.folders) == 0:
 			pid = t.packageID
-			key = lipindex.LookupKey(pid)
+			key = modindex.LookupKey(pid)
 		}
 		if seen[key] {
 			continue
@@ -311,24 +311,24 @@ func modRemoveOne(c *Ctx, inst Instance, p modRemovePlan) (modBatchResult, strin
 	}
 	if p.target.group != nil && !p.target.group.Explicit {
 		st, _ := modQueryStates(c, inst, []string{p.packageID})
-		if s := st[lipindex.LookupKey(p.packageID)]; s.Installed && !s.Explicit {
-			return modBatchResult{}, "", modBackendError("ERR_LIP_PACKAGE_REQUIRED_BY_DEPENDENTS").
-				WithHint("remove the mods that depend on %s first (see %s mod list)", lipShortID(p.packageID), ProgramName)
+		if s := st[modindex.LookupKey(p.packageID)]; s.Installed && !s.Explicit {
+			return modBatchResult{}, "", modBackendError("ERR_PKG_REQUIRED_BY_DEPENDENTS").
+				WithHint("remove the mods that depend on %s first (see %s mod list)", shortPackageID(p.packageID), ProgramName)
 		}
 	}
 	prog := c.Progress()
-	prog.Phase("Removing %s", lipShortID(p.packageID))
+	prog.Phase("Removing %s", shortPackageID(p.packageID))
 	r := modOps.uninstallPackage(c.Context(), inst, p.packageID)
 	prog.Done()
 	code, _, _ := SplitBackendCode(r)
 	switch {
 	case r == "":
 		return modBatchResult{Status: "removed"}, "removed " + item, nil
-	case code == "ERR_LIP_PACKAGE_DEMOTED_TO_DEPENDENCY":
+	case code == "ERR_PKG_DEMOTED_TO_DEPENDENCY":
 		c.Warn("%s is still needed by other mods, so it stays installed as a dependency", item)
 		return modBatchResult{Status: "kept-as-dependency"}, "kept " + item + " as a dependency of other mods", nil
-	case code == "ERR_LIP_PACKAGE_REQUIRED_BY_DEPENDENTS":
-		return modBatchResult{}, "", modBackendError(r).WithHint("remove the mods that depend on %s first", lipShortID(p.packageID))
+	case code == "ERR_PKG_REQUIRED_BY_DEPENDENTS":
+		return modBatchResult{}, "", modBackendError(r).WithHint("remove the mods that depend on %s first", shortPackageID(p.packageID))
 	}
 	if err := c.Context().Err(); err != nil {
 		return modBatchResult{}, "", err
@@ -343,7 +343,7 @@ func modRemoveOfflineGuard(c *Ctx, v *modView) error {
 	if err == nil {
 		explicit := false
 		for _, s := range states {
-			if s.ExplicitInstalled && !lipindex.IsLeviLamina(s.ID) {
+			if s.ExplicitInstalled && !modindex.IsLeviLamina(s.ID) {
 				explicit = true
 			}
 		}

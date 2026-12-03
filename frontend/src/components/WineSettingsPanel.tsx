@@ -539,15 +539,15 @@ export function WineSettingsPanel() {
                     <ListBox.ItemIndicator />
                   </ListBox.Item>
                 ))}
-                <ListBox.Item id="custom" textValue={t("settings.lip.github_proxy.preset_custom")}>
-                  <Label>{t("settings.lip.github_proxy.preset_custom")}</Label>
+                <ListBox.Item id="custom" textValue={t("settings.packages.github_proxy.preset_custom")}>
+                  <Label>{t("settings.packages.github_proxy.preset_custom")}</Label>
                   <ListBox.ItemIndicator />
                 </ListBox.Item>
               </ListBox>
             </Select.Popover>
           </Select>
           <TextField className="min-w-0" value={proxy} onChange={setProxy} isDisabled={saving || locked}>
-            <Label>{t("settings.lip.github_proxy.title")}</Label>
+            <Label>{t("settings.packages.github_proxy.title")}</Label>
             <Input type="url" spellCheck={false} aria-describedby={downloadError ? "wine-download-error" : undefined} placeholder="https://gh-proxy.org/https://github.com" />
           </TextField>
           <Button className="justify-self-start" variant="outline" isDisabled={saving || locked || proxy === download.githubProxy}

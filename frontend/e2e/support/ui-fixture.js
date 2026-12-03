@@ -118,17 +118,17 @@
       if (output) output.textContent = name + ': ' + JSON.stringify(args);
     }
     await new Promise(resolve => setTimeout(resolve, 80));
-    if (scenario.startsWith('lip-progress') && name === 'GetMods') return (state.fixtureMods = state.fixtureMods || ['Fixture mod A', 'Fixture mod B', 'Fixture mod C']).map(mod => ({ name: mod, entry: mod + '.dll', version: '1.0.0', type: 'native', author: 'Fixture', folder: mod }));
-    // lip-progress-delete: only Fixture mod A is lip-managed (with a late final
+    if (scenario.startsWith('pkg-progress') && name === 'GetMods') return (state.fixtureMods = state.fixtureMods || ['Fixture mod A', 'Fixture mod B', 'Fixture mod C']).map(mod => ({ name: mod, entry: mod + '.dll', version: '1.0.0', type: 'native', author: 'Fixture', folder: mod }));
+    // pkg-progress-delete: only Fixture mod A is pkg-managed (with a late final
     // update of its task, as Wails may deliver it); the others are deleted
-    // directly, running no lip task.
-    if (scenario === 'lip-progress-delete' && name === 'DeleteMod') {
-      if (args[1] === 'Fixture mod A') { const result = await state.runLipTask('UninstallLIPPackage', args); const lateEmit = state.lipLastEmit; setTimeout(() => lateEmit('lip_task_progress', { progressId: 'task', stage: 'task', current: 1, total: 1, unit: 'packages', item: 'Fixture mod A@1.0.0', package: '', message: '', percentage: 100, done: true, indeterminate: false }), 30); state.fixtureMods = state.fixtureMods.filter(mod => mod !== args[1]); return result; }
-      state.lipPaused++; await new Promise(resolve => state.lipReleases.push(resolve)); state.fixtureMods = state.fixtureMods.filter(mod => mod !== args[1]); return '';
+    // directly, running no the package manager task.
+    if (scenario === 'pkg-progress-delete' && name === 'DeleteMod') {
+      if (args[1] === 'Fixture mod A') { const result = await state.runPackageTask('UninstallPackage', args); const lateEmit = state.pkgLastEmit; setTimeout(() => lateEmit('package_task_progress', { progressId: 'task', stage: 'task', current: 1, total: 1, unit: 'packages', item: 'Fixture mod A@1.0.0', package: '', message: '', percentage: 100, done: true, indeterminate: false }), 30); state.fixtureMods = state.fixtureMods.filter(mod => mod !== args[1]); return result; }
+      state.pkgPaused++; await new Promise(resolve => state.pkgReleases.push(resolve)); state.fixtureMods = state.fixtureMods.filter(mod => mod !== args[1]); return '';
     }
-    if (scenario.startsWith('lip-progress') && name === 'DeleteMod') { const result = await state.runLipTask('UninstallLIPPackage', args); state.fixtureMods = state.fixtureMods.filter(mod => mod !== args[1]); return result; }
-    if (scenario.startsWith('lip-progress') && name === 'GetLIPPackageInstallStates') return (args[1] || []).map(identifierKey => { const installed = !!state.llInstalled && /levilamina/i.test(identifierKey); return { identifierKey, state: { installed, explicitInstalled: installed, installedVersion: installed ? '0.2.0' : '', error: '' } }; });
-    if (scenario.startsWith('lip-progress') && ['InstallLeviLamina', 'UninstallLeviLamina', 'InstallLIPPackage', 'UninstallLIPPackage', 'CacheClean'].includes(name)) return state.runLipTask(name, args);
+    if (scenario.startsWith('pkg-progress') && name === 'DeleteMod') { const result = await state.runPackageTask('UninstallPackage', args); state.fixtureMods = state.fixtureMods.filter(mod => mod !== args[1]); return result; }
+    if (scenario.startsWith('pkg-progress') && name === 'GetPackageInstallStates') return (args[1] || []).map(identifierKey => { const installed = !!state.llInstalled && /levilamina/i.test(identifierKey); return { identifierKey, state: { installed, explicitInstalled: installed, installedVersion: installed ? '0.2.0' : '', error: '' } }; });
+    if (scenario.startsWith('pkg-progress') && ['InstallLeviLamina', 'UninstallLeviLamina', 'InstallPackage', 'UninstallPackage', 'CacheClean'].includes(name)) return state.runPackageTask(name, args);
     if (name === 'TakeFiles') return state.openedFiles?.shift() ?? [];
     if (name === 'TakeSponsorPrompt') {
       const count = Number(sponsorParams.get('count') || '100');
@@ -273,9 +273,9 @@
     if (name === 'ListMinecraftProcesses') return state.processes;
     if (name === 'KillProcess' || name === 'KillAllMinecraftProcesses') { if (scenario === 'process-error' && !state.recovered) return 'Fixture: Access is denied'; state.processes = []; return ''; }
     if (name === 'CheckUpdate') return { isUpdate: false };
-    if (name === 'GetLipGithubProxy') return state.lipGithubProxy || 'https://gh-proxy.org/https://github.com';
-    if (name === 'SetLipGithubProxy') { state.lipGithubProxy = args[0] || 'https://gh-proxy.org/https://github.com'; return ''; }
-    if ((scenario.startsWith('catalog') || scenario.startsWith('lip-progress')) && name === 'FetchLeviLaminaVersionDB') return { '1.21.0': ['0.1.0', '0.2.0'] };
+    if (name === 'GetGithubProxy') return state.pkgGithubProxy || 'https://gh-proxy.org/https://github.com';
+    if (name === 'SetGithubProxy') { state.pkgGithubProxy = args[0] || 'https://gh-proxy.org/https://github.com'; return ''; }
+    if ((scenario.startsWith('catalog') || scenario.startsWith('pkg-progress')) && name === 'FetchLeviLaminaVersionDB') return { '1.21.0': ['0.1.0', '0.2.0'] };
     if (scenario.startsWith('catalog') && name === 'GetCurseForgeGameVersions') return [{ id: 1, name: '1.21.0' }, { id: 2, name: '1.20.0' }];
     if (scenario.startsWith('catalog') && name === 'GetCurseForgeCategories') return [];
     if (scenario.startsWith('catalog') && name === 'SearchCurseForgeMods') {
@@ -297,14 +297,14 @@
     if (name.startsWith('Is') || name.startsWith('Can') || name.startsWith('GetEnable') || name.startsWith('GetDisable')) return false;
     return '';
   };
-  // lip-progress scenarios replay measured lip task events. Each task stops at
-  // its pauses until the test calls window.__audit.lipContinue(), which resumes
-  // the oldest paused task; with state.lipFail set, the task fails after its
+  // pkg-progress scenarios replay measured the package manager task events. Each task stops at
+  // its pauses until the test calls window.__audit.pkgContinue(), which resumes
+  // the oldest paused task; with state.pkgFail set, the task fails after its
   // last pause.
-  state.lipPaused = 0;
-  state.lipReleases = [];
-  state.lipContinue = () => { const release = state.lipReleases.shift(); if (release) release(); };
-  state.runLipTask = async (name, args) => {
+  state.pkgPaused = 0;
+  state.pkgReleases = [];
+  state.pkgContinue = () => { const release = state.pkgReleases.shift(); if (release) release(); };
+  state.runPackageTask = async (name, args) => {
     const ll = 'github.com/LiteLDev/LeviLamina';
     const plans = {
       InstallLeviLamina: {
@@ -331,7 +331,7 @@
           { progressId: 'sc-1', stage: 'scripts', current: 3, total: 3, unit: 'commands', done: true },
           { progressId: 'task', stage: 'task', current: 2, total: 2, unit: 'packages', done: true }]]
       },
-      UninstallLIPPackage: {
+      UninstallPackage: {
         method: 'Uninstall', target: args[0], packages: [String(args[1] || '')], phases: [
           [{ progressId: 'task', stage: 'task', current: 0, total: 1, unit: 'packages', item: String(args[1] || '') + '@1.0.0' },
           { progressId: 'rm-1', stage: 'remove', package: String(args[1] || '') + '@1.0.0', current: 30, total: 120, unit: 'files', item: 'mods/' + String(args[1] || '') + '/' + String(args[1] || '') + '.dll' }],
@@ -345,28 +345,28 @@
       },
     };
     const plan = plans[name] || { method: 'Install', target: args[0], packages: [String(args[1] || '')], phases: [[{ progressId: 'task', stage: 'task', current: 1, total: 1, unit: 'packages', done: true }]] };
-    const taskId = 'lip-fixture-' + (state.lipTaskSeq = (state.lipTaskSeq || 0) + 1);
+    const taskId = 'pkg-fixture-' + (state.pkgTaskSeq = (state.pkgTaskSeq || 0) + 1);
     const base = () => ({ taskId, method: plan.method, target: plan.target, packages: plan.packages, timestamp: Date.now() });
     const emit = (event, data) => window._wails.dispatchWailsEvent({ name: event, data: { ...base(), ...data } });
-    state.lipLastEmit = emit;
-    emit('lip_task_started', {});
-    emit('lip_task_log', { level: 'info', message: 'Fixture task ' + plan.method, raw: '' });
+    state.pkgLastEmit = emit;
+    emit('package_task_started', {});
+    emit('package_task_log', { level: 'info', message: 'Fixture task ' + plan.method, raw: '' });
     for (const [index, phase] of plan.phases.entries()) {
-      for (const update of phase) emit('lip_task_progress', { message: '', percentage: update.total > 0 ? update.current * 100 / update.total : 0, package: '', item: '', done: false, indeterminate: false, ...update });
+      for (const update of phase) emit('package_task_progress', { message: '', percentage: update.total > 0 ? update.current * 100 / update.total : 0, package: '', item: '', done: false, indeterminate: false, ...update });
       if (index < plan.phases.length - 1) {
-        state.lipPaused++;
-        await new Promise(resolve => { state.lipReleases.push(resolve); });
+        state.pkgPaused++;
+        await new Promise(resolve => { state.pkgReleases.push(resolve); });
       }
     }
-    if (state.lipFail) {
+    if (state.pkgFail) {
       const error = 'Fixture: failed to remove plugins/LeviLamina (file in use)';
-      emit('lip_task_log', { level: 'error', message: error, raw: error });
-      emit('lip_task_finished', { success: false, error, stderr: '', durationMs: 1 });
-      return 'ERR_LIP_PACKAGE_UNINSTALL_FAILED';
+      emit('package_task_log', { level: 'error', message: error, raw: error });
+      emit('package_task_finished', { success: false, error, stderr: '', durationMs: 1 });
+      return 'ERR_PKG_UNINSTALL_FAILED';
     }
     if (name === 'InstallLeviLamina') state.llInstalled = true;
     if (name === 'UninstallLeviLamina') state.llInstalled = false;
-    emit('lip_task_finished', { success: true, error: '', stderr: '', durationMs: 1 });
+    emit('package_task_finished', { success: true, error: '', stderr: '', durationMs: 1 });
     return '';
   };
   state.downloads = scenario === 'uwp-downloads' ? {

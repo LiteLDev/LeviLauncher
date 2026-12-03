@@ -19,9 +19,9 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/downloader"
 	"github.com/liteldev/LeviLauncher/internal/gdkversions"
 	"github.com/liteldev/LeviLauncher/internal/httpx"
-	"github.com/liteldev/LeviLauncher/internal/lip"
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
 	"github.com/liteldev/LeviLauncher/internal/nativeinstall"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/utils"
 	"github.com/liteldev/LeviLauncher/internal/uwpdownload"
 	"github.com/liteldev/LeviLauncher/internal/versions"
@@ -67,7 +67,7 @@ type gameInstallBackend struct {
 	fetchLoaderDB   func(ctx context.Context) (map[string][]string, error)
 	installLoader   func(ctx context.Context, gameVersion, name, version string) string
 	uninstallLoader func(ctx context.Context, name string) string
-	loaderStates    func(ctx context.Context, dir string) (map[string]lip.PackageInstallState, error)
+	loaderStates    func(ctx context.Context, dir string) (map[string]pkgmgr.PackageInstallState, error)
 }
 
 // gi is the game-install backend; tests replace it.
@@ -151,7 +151,7 @@ func realGameInstallBackend() gameInstallBackend {
 		},
 		installLoader:   mcservice.InstallLeviLamina,
 		uninstallLoader: mcservice.UninstallLeviLamina,
-		loaderStates:    lip.ListPackageStates,
+		loaderStates:    pkgmgr.ListPackageStates,
 	}
 }
 
@@ -220,14 +220,14 @@ func init() {
 		"ERR_FETCH_LL_DB": {Exit: ExitNetwork, Message: "cannot download the LeviLamina version list"},
 		"ERR_LL_NOT_SUPPORTED": {Exit: ExitUsage, Message: "LeviLamina does not support this game version",
 			Hint: ProgramName + " installer search --loader"},
-		"ERR_LL_VERSION_UNSUPPORTED":  {Exit: ExitNotFound, Message: "this LeviLamina version does not support the game version"},
-		"ERR_INVALID_VERSION_FORMAT":  {Exit: ExitUsage, Message: "the instance's game version is not known"},
-		"ERR_UWP_UNSUPPORTED_FEATURE": {Exit: ExitConflict, Message: "LeviLamina needs a GDK instance; UWP instances are not supported"},
-		"ERR_LIP_INSTALL_FAILED":      {Exit: ExitFailure, Message: "installing LeviLamina failed", Hint: "run with -v for the package manager's log"},
-		"ERR_LIP_PACKAGE_REQUIRED_BY_DEPENDENTS": {Exit: ExitConflict,
+		"ERR_LL_VERSION_UNSUPPORTED":    {Exit: ExitNotFound, Message: "this LeviLamina version does not support the game version"},
+		"ERR_INVALID_VERSION_FORMAT":    {Exit: ExitUsage, Message: "the instance's game version is not known"},
+		"ERR_UWP_UNSUPPORTED_FEATURE":   {Exit: ExitConflict, Message: "LeviLamina needs a GDK instance; UWP instances are not supported"},
+		"ERR_LEVILAMINA_INSTALL_FAILED": {Exit: ExitFailure, Message: "installing LeviLamina failed", Hint: "run with -v for the package manager's log"},
+		"ERR_PKG_REQUIRED_BY_DEPENDENTS": {Exit: ExitConflict,
 			Message: "LeviLamina is required by installed mods and cannot be removed on its own"},
-		"ERR_LIP_PACKAGE_UNINSTALL_FAILED": {Exit: ExitFailure, Message: "removing LeviLamina failed", Hint: "run with -v for the package manager's log"},
-		"ERR_TARGET_NOT_FOUND":             {Exit: ExitNotFound, Message: "the instance folder was not found"},
+		"ERR_PKG_UNINSTALL_FAILED": {Exit: ExitFailure, Message: "removing LeviLamina failed", Hint: "run with -v for the package manager's log"},
+		"ERR_TARGET_NOT_FOUND":     {Exit: ExitNotFound, Message: "the instance folder was not found"},
 	})
 }
 

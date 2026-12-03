@@ -28,7 +28,7 @@ export const useDeepLinks = (
       try {
         const link = await TakePending();
         if (!link || link.action !== "install" || !link.modulePath) return;
-        navigateRef.current(routeTo.lipPackageFromLink(link));
+        navigateRef.current(routeTo.modPackageFromLink(link));
       } catch (err) {
         console.warn("Failed to take the pending levilauncher:// link", err);
       }

@@ -390,7 +390,7 @@
         "body": "Isto redefinirá o caminho do conteúdo para a localização predefinida. Tem a certeza?"
       }
     },
-    "lip": {
+    "packages": {
       "title": "Limpar cache",
       "desc": "Limpe a cache do gestor de pacotes se as transferências de pacotes falharem.",
       "cache_clean_button": "Limpar cache",
@@ -814,7 +814,7 @@
         "archive_label": "Ficheiro de backup",
         "location_label": "Guardado em",
         "open_dir": "Abrir pasta",
-        "lip_summary": "{{count}} pacotes geridos detetados: {{summary}}",
+        "pkg_summary": "{{count}} pacotes geridos detetados: {{summary}}",
         "mode": {
           "safe": {
             "label": "Modo seguro"
@@ -832,7 +832,7 @@
           "confirm": "Iniciar restauro",
           "scope_section_title": "Restaurar âmbitos",
           "created_at": "Criado em",
-          "lip_summary": "{{count}} pacotes geridos detetados. O restauro tentará reinstalá-los automaticamente.",
+          "pkg_summary": "{{count}} pacotes geridos detetados. O restauro tentará reinstalá-los automaticamente.",
           "conflict_loading": "A analisar conflitos de restauro. Aguarde…",
           "conflict_summary": "{{count}} conflitos encontrados com a instância atual. Escolha para cada item se mantém a versão de backup ou a versão atual.",
           "conflict_empty": "Nenhum conflito encontrado para os âmbitos selecionados. Pode restaurar diretamente.",
@@ -985,7 +985,7 @@
     "ERR_LL_NOT_SUPPORTED": "LeviLamina não é suportado para esta versão do jogo",
     "ERR_FETCH_LL_DB": "Falha ao obter base de dados de versões do LeviLamina",
     "ERR_INVALID_VERSION_FORMAT": "Formato de versão do jogo inválido",
-    "ERR_LIP_INSTALL_FAILED": "Falha na instalação do LeviLamina",
+    "ERR_LEVILAMINA_INSTALL_FAILED": "Falha na instalação do LeviLamina",
     "ERR_NAME_EXISTS": "O nome já existe",
     "ERR_INVALID_NAME": "Nome inválido",
     "ERR_ICON_DECODE": "Falha ao descodificar ícone",
@@ -1008,14 +1008,14 @@
     "ERR_UNREGISTER_FAILED": "Falha ao cancelar registo",
     "ERR_NOT_REGISTERED_THIS_VERSION": "Esta instância não está registada no sistema",
     "ERR_DEV_MODE_REQUIRED": "O Modo de Programador não está ativado e a ativação automática falhou. Ative manualmente o Modo de Programador e tente novamente.",
-    "ERR_LIP_PACKAGE_INVALID_IDENTIFIER": "Identificador de pacote inválido",
-    "ERR_LIP_PACKAGE_VERSION_REQUIRED": "Versão do pacote obrigatória",
-    "ERR_LIP_PACKAGE_INSTALL_FAILED": "Falha na instalação do pacote",
-    "ERR_LIP_PACKAGE_UNINSTALL_FAILED": "Falha na desinstalação do pacote",
-    "ERR_LIP_PACKAGE_QUERY_FAILED": "Falha na consulta do estado do pacote",
-    "ERR_LIP_CACHE_CLEAN_FAILED": "Não foi possível limpar a cache",
-    "ERR_LIP_PACKAGE_REQUIRED_BY_DEPENDENTS": "Este pacote é exigido por outros mods instalados e não pode ser desinstalado agora",
-    "ERR_LIP_PACKAGE_DEMOTED_TO_DEPENDENCY": "Outros mods instalados ainda precisam deste pacote, por isso não pode ser totalmente desinstalado. Passa a ser mantido apenas como dependência e será removido assim que deixar de ser necessário.",
+    "ERR_PKG_INVALID_IDENTIFIER": "Identificador de pacote inválido",
+    "ERR_PKG_VERSION_REQUIRED": "Versão do pacote obrigatória",
+    "ERR_PKG_INSTALL_FAILED": "Falha na instalação do pacote",
+    "ERR_PKG_UNINSTALL_FAILED": "Falha na desinstalação do pacote",
+    "ERR_PKG_QUERY_FAILED": "Falha na consulta do estado do pacote",
+    "ERR_PKG_CACHE_CLEAN_FAILED": "Não foi possível limpar a cache",
+    "ERR_PKG_REQUIRED_BY_DEPENDENTS": "Este pacote é exigido por outros mods instalados e não pode ser desinstalado agora",
+    "ERR_PKG_DEMOTED_TO_DEPENDENCY": "Outros mods instalados ainda precisam deste pacote, por isso não pode ser totalmente desinstalado. Passa a ser mantido apenas como dependência e será removido assim que deixar de ser necessário.",
     "ERR_LL_MANAGED_IN_VERSION_SETTINGS": "O LeviLamina só pode ser gerido nas definições da instância",
     "ERR_INSTANCE_BACKUP_INSTANCE_NOT_FOUND": "Instância para backup não encontrada",
     "ERR_INSTANCE_BACKUP_NO_SCOPE": "Selecione pelo menos um âmbito de backup",
@@ -1034,9 +1034,9 @@
     "ERR_INSTANCE_BACKUP_RESTORE_CONFLICT_UNRESOLVED": "Alguns conflitos de restauro ainda não foram resolvidos. Termine primeiro de escolher uma resolução para cada conflito.",
     "ERR_INSTANCE_BACKUP_RESTORE_INVALID_CONFLICT_RESOLUTION": "A resolução de conflito de restauro selecionada é inválida. Verifique as suas escolhas.",
     "ERR_INSTANCE_BACKUP_RESTORE_FULL_REQUIRES_EMPTY_TARGET": "Backups completos do Minecraft Bedrock só podem ser restaurados num diretório de destino vazio",
-    "ERR_INSTANCE_BACKUP_RESTORE_LIP_INSTALL_FAILED": "Alguns pacotes geridos não puderam ser instalados",
-    "ERR_INSTANCE_BACKUP_RESTORE_LIP_MISSING": "Alguns pacotes geridos não foram restaurados",
-    "ERR_INSTANCE_BACKUP_RESTORE_LIP_VERSION_MISMATCH": "Algumas versões de pacotes geridos não correspondem ao backup",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED": "Alguns pacotes geridos não puderam ser instalados",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING": "Alguns pacotes geridos não foram restaurados",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "Algumas versões de pacotes geridos não correspondem ao backup",
     "ERR_AUTH_FAILED": "Não foi possível autorizar as transferências para a conta atual. Verifique a ligação, atualize a conta através do avatar do iniciador e tente novamente.",
     "ERR_AUTH_TIMEOUT": "O início de sessão expirou. Tenta novamente.",
     "ERR_AUTH_DEVICE_CACHE": "Não foi possível ler a cache de autorização do dispositivo. Verifica o utilizador do Windows e as permissões dos ficheiros.",
@@ -1083,7 +1083,7 @@
     "ERR_UWP_INTEGRITY": "O instalador não passou na verificação de integridade. Transfere-o novamente.",
     "ERR_UWP_NOT_REGISTERED": "Esta instância não está registada no Windows. Seleciona primeiro «Registar» e inicia-a assim que o registo for concluído.",
     "ERR_UWP_PREPARE": "Não foi possível preparar esta instância para o registo no Windows. Verifica as permissões da pasta da instância e tenta novamente.",
-    "ERR_LIP_INVALID_GITHUB_PROXY": "Insira um URL HTTP(S) válido"
+    "ERR_PKG_INVALID_GITHUB_PROXY": "Insira um URL HTTP(S) válido"
   },
   "filemanager": {
     "sort": {
@@ -1150,7 +1150,7 @@
     "toggle_desc_off": "O mod está desativado e não será carregado ao iniciar o jogo.",
     "only_enabled": "Mostrar apenas mods ativados",
     "drop_hint": "Larga aqui ficheiros .mcmod para importar mods",
-    "err_lip_install_failed_suggestion": "A instalação falhou. Verifica se a instância e o LeviLamina estão bem instalados e tenta novamente.",
+    "err_pkg_install_failed_suggestion": "A instalação falhou. Verifica se a instância e o LeviLamina estão bem instalados e tenta novamente.",
     "rc_warning": {
       "title": "Aviso de versão experimental",
       "body_1": "A versão do LeviLamina ({{version}}) que está prestes a instalar é uma Release Candidate (RC).",
@@ -1175,11 +1175,11 @@
     "action_result_title_failed": "Operação falhada",
     "tab_all": "Todos",
     "tab_normal": "Mods normais",
-    "tab_lip": "Mods de pacotes",
-    "lip_children_summary": "Inclui: {{children}} (+{{count}})",
-    "lip_open_package": "Abrir pacote",
-    "lip_sync_loading": "Os mods locais estão prontos. A carregar as informações online…",
-    "lip_sync_error": "As informações online estão temporariamente indisponíveis. Apenas os mods locais são apresentados.",
+    "tab_packages": "Mods de pacotes",
+    "pkg_children_summary": "Inclui: {{children}} (+{{count}})",
+    "pkg_open_package": "Abrir pacote",
+    "pkg_sync_loading": "Os mods locais estão prontos. A carregar as informações online…",
+    "pkg_sync_error": "As informações online estão temporariamente indisponíveis. Apenas os mods locais são apresentados.",
     "overwrite_and_import": "Substituir e importar"
   },
   "terms": {
@@ -1274,7 +1274,7 @@
       }
     }
   },
-  "lip": {
+  "catalog": {
     "search_placeholder": "Pesquisar mods…",
     "sort_by": "Ordenar por",
     "select_sort": "Selecionar ordenação",

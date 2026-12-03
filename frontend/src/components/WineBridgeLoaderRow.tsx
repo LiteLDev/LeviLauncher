@@ -7,14 +7,14 @@ import * as minecraft from "bindings/github.com/liteldev/LeviLauncher/internal/a
 import { EnableMod } from "bindings/github.com/liteldev/LeviLauncher/internal/app/modsservice";
 import { routeTo } from "@/constants/routes";
 import {
-  fetchLIPPackageDetailDirect,
-  type LIPPackageDetail,
+  fetchPackageDetailDirect,
+  type PackageDetail,
 } from "@/utils/content";
-import { useLipTaskConsole } from "@/utils/LipTaskConsoleContext";
+import { usePackageTaskConsole } from "@/utils/PackageTaskConsoleContext";
 import { useModIntelligence } from "@/utils/ModIntelligenceContext";
 import {
   normalizeIdentifierLookupKey,
-  type LIPPackageInstallState,
+  type PackageInstallState,
 } from "@/utils/modIntelligenceResolver";
 import {
   LEVI_WINE_BRIDGE_IDENTIFIER,
@@ -40,7 +40,7 @@ export const WineBridgeLoaderRow: React.FC<WineBridgeLoaderRowProps> = ({
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { runWithLipTask } = useLipTaskConsole();
+  const { runWithPackageTask } = usePackageTaskConsole();
   const {
     ensureInstanceHydrated,
     getInstanceSnapshot,
@@ -51,9 +51,9 @@ export const WineBridgeLoaderRow: React.FC<WineBridgeLoaderRowProps> = ({
 
   const [catalogStatus, setCatalogStatus] =
     useState<WineBridgeCatalogStatus>("idle");
-  const [pkgDetail, setPkgDetail] = useState<LIPPackageDetail | null>(null);
+  const [pkgDetail, setPkgDetail] = useState<PackageDetail | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
-  const [lipState, setLipState] = useState<LIPPackageInstallState | null>(null);
+  const [pkgState, setPackageState] = useState<PackageInstallState | null>(null);
   const [stateLoading, setStateLoading] = useState(false);
   const [installing, setInstalling] = useState(false);
   const [enabling, setEnabling] = useState(false);
@@ -62,7 +62,7 @@ export const WineBridgeLoaderRow: React.FC<WineBridgeLoaderRowProps> = ({
     const controller = new AbortController();
     let active = true;
     setCatalogStatus("loading");
-    fetchLIPPackageDetailDirect(LEVI_WINE_BRIDGE_IDENTIFIER, {
+    fetchPackageDetailDirect(LEVI_WINE_BRIDGE_IDENTIFIER, {
       forceRefresh: reloadToken > 0,
       signal: controller.signal,
     })
@@ -101,7 +101,7 @@ export const WineBridgeLoaderRow: React.FC<WineBridgeLoaderRowProps> = ({
           name,
           LEVI_WINE_BRIDGE_IDENTIFIER,
         );
-        setLipState(pkgState);
+        setPackageState(pkgState);
       } catch {
         // Keep best-effort snapshot state on failure.
       } finally {
@@ -125,7 +125,7 @@ export const WineBridgeLoaderRow: React.FC<WineBridgeLoaderRowProps> = ({
     ])
       .then(([, pkgState]) => {
         if (!cancelled) {
-          setLipState(pkgState);
+          setPackageState(pkgState);
         }
       })
       .catch(() => {})
@@ -151,22 +151,22 @@ export const WineBridgeLoaderRow: React.FC<WineBridgeLoaderRowProps> = ({
     [getInstanceSnapshot, snapshotRevision, targetName],
   );
 
-  const effectiveLipState = useMemo(() => {
+  const effectivePackageState = useMemo(() => {
     const lookupKey = normalizeIdentifierLookupKey(LEVI_WINE_BRIDGE_IDENTIFIER);
-    const fromSnapshot = snapshot?.lipInstallStateByIdentifier?.get(lookupKey);
+    const fromSnapshot = snapshot?.pkgInstallStateByIdentifier?.get(lookupKey);
     if (fromSnapshot?.installed) return fromSnapshot;
-    return lipState ?? fromSnapshot ?? null;
-  }, [lipState, snapshot]);
+    return pkgState ?? fromSnapshot ?? null;
+  }, [pkgState, snapshot]);
 
   const instanceState = useMemo(
     () =>
       detectWineBridgeInstanceState({
         modsInfo: snapshot?.modsInfo,
         enabledByFolder: snapshot?.enabledByFolder,
-        lipState: effectiveLipState,
-        modLIPStateByFolder: snapshot?.modLIPStateByFolder,
+        pkgState: effectivePackageState,
+        modPackageStateByFolder: snapshot?.modPackageStateByFolder,
       }),
-    [effectiveLipState, snapshot],
+    [effectivePackageState, snapshot],
   );
 
   const optionState = useMemo(
@@ -200,13 +200,13 @@ export const WineBridgeLoaderRow: React.FC<WineBridgeLoaderRowProps> = ({
     const candidate = optionState.candidate;
     if (!name || !candidate || installing || enabling || busy) return;
 
-    const installPackage = (minecraft as any)?.InstallLIPPackage;
+    const installPackage = (minecraft as any)?.InstallPackage;
     if (typeof installPackage !== "function") return;
 
     const isUpdate = instanceState.status !== "not_installed";
     setInstalling(true);
     try {
-      await runWithLipTask(
+      await runWithPackageTask(
         {
           action: isUpdate ? "upgrade" : "install",
           target: name,
@@ -252,7 +252,7 @@ export const WineBridgeLoaderRow: React.FC<WineBridgeLoaderRowProps> = ({
     installing,
     instanceState.status,
     optionState.candidate,
-    runWithLipTask,
+    runWithPackageTask,
     syncInstanceState,
     t,
     targetName,
@@ -303,7 +303,7 @@ export const WineBridgeLoaderRow: React.FC<WineBridgeLoaderRowProps> = ({
   ]);
 
   const handleViewDetails = useCallback(() => {
-    navigate(routeTo.lipPackage(LEVI_WINE_BRIDGE_IDENTIFIER));
+    navigate(routeTo.modPackage(LEVI_WINE_BRIDGE_IDENTIFIER));
   }, [navigate]);
 
   const actionsDisabled = busy || installing || enabling;

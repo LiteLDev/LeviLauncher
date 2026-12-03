@@ -93,7 +93,7 @@ func isUWPInstaller(path string) bool {
 
 // UpgradeInstance replaces the game files of an existing instance with
 // another build of the same channel and package type, keeping everything the
-// user added: isolated game data, mods, lip state and launcher settings.
+// user added: isolated game data, mods, the reference implementation state and launcher settings.
 //
 // The new build is extracted next to the instances (Cache\Upgrades, same
 // volume), the instance's own entries are moved into it, and the two folders
@@ -323,7 +323,7 @@ func swapInstance(instDir, newDir, oldDir string) string {
 // entries from oldDir into the new build at newDir:
 //   - entries the new build ships are left behind (they are game files);
 //   - top-level binaries the new build no longer ships are left behind;
-//   - backups of the old executable (Minecraft.Windows.exe.bak from lip's
+//   - backups of the old executable (Minecraft.Windows.exe.bak from the reference implementation's
 //     PeEditor, .orig from the launcher's import patch) are left behind: a
 //     later LeviLamina uninstall restores the .bak over the game, which
 //     would bring the old build's executable back (refreshExecutableBackups
@@ -370,16 +370,16 @@ func upgradeMoves(oldDir, newDir string) ([][2]string, error) {
 }
 
 // isExecutableBackup reports a backup copy of a top-level executable:
-// "<name>.exe.bak" (lip's PeEditor -b) or "<name>.exe.orig" (peeditor's
+// "<name>.exe.bak" (the reference implementation's PeEditor -b) or "<name>.exe.orig" (peeditor's
 // ReplaceFileW backup).
 func isExecutableBackup(name string) bool {
 	lower := strings.ToLower(name)
 	return strings.HasSuffix(lower, ".exe.bak") || strings.HasSuffix(lower, ".exe.orig")
 }
 
-// refreshExecutableBackups keeps lip's restore point valid across an upgrade.
-// LeviLamina installed through lip patches the executable in place and keeps
-// the unpatched one as "<exe>.bak"; uninstalling (also when lip moves to a
+// refreshExecutableBackups keeps the reference implementation's restore point valid across an upgrade.
+// LeviLamina installed through the reference implementation patches the executable in place and keeps
+// the unpatched one as "<exe>.bak"; uninstalling (also when the reference implementation moves to a
 // newer LeviLamina) renames that .bak back over the executable. For every
 // such .bak in oldDir whose executable the new build ships, the new build's
 // own, still unpatched executable is copied to "<exe>.bak" in newDir.

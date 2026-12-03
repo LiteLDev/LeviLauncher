@@ -112,7 +112,7 @@ export const FAQ_ENTRIES = {
     "zh-Hans": "levilauncher-下载游戏版本或其他内容一直失败-网络错误-换网络、开代理都不行-怎么排查-启动器日志在哪",
     "zh-Hant": "levilauncher-下載遊戲版本或其他內容一直失敗-網絡錯誤-換網絡、開代理都不行-怎麼排查-啟動器日誌在哪",
   },
-  lip_install_failed: {
+  pkg_install_failed: {
     section: "install",
     "en": "installing-levilamina-into-an-instance-in-levilauncher-keeps-failing-or-hangs-on-resolving-with-err-lip-install-failed-context-deadline-exceeded-http-404-500-504-connection-to-127-0-0-1-443-failed-etc-how-do-i-fix-it",
     "zh-Hans": "在-levilauncher-中给实例安装-levilamina-一直失败或卡在-resolving-报-err-lip-install-failed-context-deadline-exceeded、http-404-500-504、连接-127-0-0-1-443-失败等-怎么解决",

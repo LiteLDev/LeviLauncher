@@ -25,7 +25,7 @@ function loadUtility(path, dependencies) {
 
 function setup(extraGlobals = {}) {
   const version = loadUtility("../src/utils/version.ts", {});
-  const lipCatalog = loadUtility("../src/utils/lipCatalog.ts", {});
+  const modCatalog = loadUtility("../src/utils/modCatalog.ts", {});
   const contentSource = readFileSync(
     new URL("../src/utils/content.ts", import.meta.url),
     "utf8",
@@ -40,7 +40,7 @@ function setup(extraGlobals = {}) {
   const contentDeps = {
     "./fs": {},
     "./version": version,
-    "./lipCatalog": lipCatalog,
+    "./modCatalog": modCatalog,
     "bindings/github.com/liteldev/LeviLauncher/internal/app/userservice": {},
   };
   runInNewContext(outputText, {
@@ -219,7 +219,7 @@ test("resolves option state across loading, unavailable, incompatible, and compa
   assert.equal(incompatible.switchDisabled, true);
 });
 
-test("fetchLIPPackageDetailDirect fetches only the target mod detail and caches it", async () => {
+test("fetchPackageDetailDirect fetches only the target mod detail and caches it", async () => {
   const urls = [];
   const api = setup({
     fetch: async (url) => {
@@ -252,10 +252,10 @@ test("fetchLIPPackageDetailDirect fetches only the target mod detail and caches 
     },
   });
 
-  const first = await api.content.fetchLIPPackageDetailDirect(
+  const first = await api.content.fetchPackageDetailDirect(
     api.LEVI_WINE_BRIDGE_IDENTIFIER,
   );
-  const second = await api.content.fetchLIPPackageDetailDirect(
+  const second = await api.content.fetchPackageDetailDirect(
     api.LEVI_WINE_BRIDGE_IDENTIFIER,
   );
 
@@ -282,7 +282,7 @@ test("detectWineBridgeInstanceState handles not installed, enabled in LeviClient
       api.detectWineBridgeInstanceState({
         modsInfo: [],
         enabledByFolder: new Map(),
-        lipState: { installed: false, installedVersion: "" },
+        pkgState: { installed: false, installedVersion: "" },
       }),
     ),
     {
@@ -293,7 +293,7 @@ test("detectWineBridgeInstanceState handles not installed, enabled in LeviClient
     },
   );
 
-  // LIP installs LeviWineBridge into mods/LeviClient with manifest name LeviWineBridge.
+  // package installs LeviWineBridge into mods/LeviClient with manifest name LeviWineBridge.
   assert.deepEqual(
     plain(
       api.detectWineBridgeInstanceState({
@@ -306,7 +306,7 @@ test("detectWineBridgeInstanceState handles not installed, enabled in LeviClient
           },
         ],
         enabledByFolder: new Map([["LeviClient", true]]),
-        lipState: { installed: true, installedVersion: "0.1.3" },
+        pkgState: { installed: true, installedVersion: "0.1.3" },
       }),
     ),
     {
@@ -330,7 +330,7 @@ test("detectWineBridgeInstanceState handles not installed, enabled in LeviClient
           },
         ],
         enabledByFolder: new Map([["LeviClient", false]]),
-        lipState: { installed: true, installedVersion: "0.1.2" },
+        pkgState: { installed: true, installedVersion: "0.1.2" },
       }),
     ),
     {
@@ -341,7 +341,7 @@ test("detectWineBridgeInstanceState handles not installed, enabled in LeviClient
     },
   );
 
-  // Manual zip import (not tracked by LIP).
+  // Manual zip import (not tracked by package).
   assert.deepEqual(
     plain(
       api.detectWineBridgeInstanceState({
@@ -354,7 +354,7 @@ test("detectWineBridgeInstanceState handles not installed, enabled in LeviClient
           },
         ],
         enabledByFolder: new Map([["CustomFolder", true]]),
-        lipState: { installed: false, installedVersion: "" },
+        pkgState: { installed: false, installedVersion: "" },
       }),
     ),
     {

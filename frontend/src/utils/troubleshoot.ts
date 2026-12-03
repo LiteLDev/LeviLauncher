@@ -13,7 +13,7 @@ export type DiagnosticTopic =
   | "launch"
   | "install"
   | "download"
-  | "lip"
+  | "packages"
   | "license"
   | "uwp"
   | "full";
@@ -193,7 +193,7 @@ export const GUIDES = g({
     faq: "download_failing",
     topic: "download",
   },
-  lip_install: {
+  pkg_install: {
     causes: ["github", "proxy_down", "stale_proxy", "cache", "timeout"],
     steps: [
       { key: "diagnose", action: "diagnose" },
@@ -203,10 +203,10 @@ export const GUIDES = g({
       { key: "dns" },
       { key: "later" },
     ],
-    faq: "lip_install_failed",
-    topic: "lip",
+    faq: "pkg_install_failed",
+    topic: "packages",
   },
-  lip_package: {
+  pkg_package: {
     causes: ["unsupported", "conflict", "network"],
     steps: [
       { key: "version" },
@@ -214,17 +214,16 @@ export const GUIDES = g({
       { key: "diagnose", action: "diagnose" },
     ],
     faq: "greyed_out",
-    topic: "lip",
+    topic: "packages",
   },
   ll_unsupported: {
     causes: ["new_version", "preview", "uwp"],
     steps: [
       { key: "wait" },
       { key: "supported_version", action: "open_download_page" },
-      { key: "manual" },
     ],
     faq: "ll_unsupported",
-    topic: "lip",
+    topic: "packages",
   },
   vcruntime: {
     causes: ["missing", "damaged", "system"],
@@ -382,11 +381,11 @@ const CODE_GUIDES: Record<string, GuideId> = {
   ERR_AUTH_DEVICE_BUSY: "account",
   ERR_UWP_DOWNLOAD_URL: "download_network",
   ERR_DOWNLOAD_FAILED: "download_network",
-  ERR_LIP_INSTALL_FAILED: "lip_install",
-  ERR_FETCH_LL_DB: "lip_install",
-  ERR_LIP_PACKAGE_INSTALL_FAILED: "lip_install",
-  ERR_LIP_PACKAGE_QUERY_FAILED: "lip_install",
-  ERR_LIP_CACHE_CLEAN_FAILED: "lip_install",
+  ERR_LEVILAMINA_INSTALL_FAILED: "pkg_install",
+  ERR_FETCH_LL_DB: "pkg_install",
+  ERR_PKG_INSTALL_FAILED: "pkg_install",
+  ERR_PKG_QUERY_FAILED: "pkg_install",
+  ERR_PKG_CACHE_CLEAN_FAILED: "pkg_install",
   ERR_LL_NOT_SUPPORTED: "ll_unsupported",
   ERR_LL_VERSION_UNSUPPORTED: "ll_unsupported",
   ERR_VCRUNTIME_MISSING: "vcruntime",
@@ -468,7 +467,7 @@ export const guideFor = (
     if (CAUSE_GUIDES[cause]) return GUIDES[CAUSE_GUIDES[cause]];
   }
   if (causes.some((cause) => NETWORK_CAUSES.has(cause))) {
-    if (fallbackTopic === "lip") return GUIDES.lip_install;
+    if (fallbackTopic === "packages") return GUIDES.pkg_install;
     if (fallbackTopic === "license") return GUIDES.license_network;
     return GUIDES.download_network;
   }

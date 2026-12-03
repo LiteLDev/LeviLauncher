@@ -1,11 +1,13 @@
 package app
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"strings"
 
 	"github.com/liteldev/LeviLauncher/internal/explorer"
+	"github.com/liteldev/LeviLauncher/internal/mcservice"
 	"github.com/liteldev/LeviLauncher/internal/mods"
 	"github.com/liteldev/LeviLauncher/internal/types"
 )
@@ -27,6 +29,11 @@ func (s *ModsService) ImportModZip(name string, data []byte, overwrite bool) str
 func (s *ModsService) ImportModZipPath(name string, path string, overwrite bool) string {
 	if strings.TrimSpace(path) == "" {
 		return "ERR_OPEN_ZIP"
+	}
+	// A ZIP archive with a package file at its root is a package, which the
+	// package manager installs with what it needs.
+	if mcservice.ZipIsPackage(path) {
+		return mcservice.InstallLocalPackage(context.Background(), name, path)
 	}
 	b, err := os.ReadFile(path)
 	if err != nil {

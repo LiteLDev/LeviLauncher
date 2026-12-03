@@ -63,7 +63,7 @@ func TestInstanceCreateRollsBack(t *testing.T) {
 	f.file("Release 1.21.51.02.msixvc", 1)
 	for _, step := range []string{"meta", "copy", "loader"} {
 		f.calls = nil
-		f.fail = map[string]string{step: "ERR_LIP_INSTALL_FAILED"}
+		f.fail = map[string]string{step: "ERR_LEVILAMINA_INSTALL_FAILED"}
 		code, _, errs := h.run("install", "1.21.51.02", "--loader", "--copy-data-from", "system")
 		if code != ExitFailure || !f.called("delete 1.21.51.02") || !strings.Contains(errs, "Removed the half-created instance") {
 			t.Errorf("%s: exit %d calls %v errs %s", step, code, f.calls, errs)

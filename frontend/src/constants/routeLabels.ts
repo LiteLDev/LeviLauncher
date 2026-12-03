@@ -10,8 +10,8 @@ export const ROUTE_LABEL_KEYS: Record<string, string> = {
   [ROUTES.mods]: "nav.mods",
   [ROUTES.curseForge]: "CurseForge",
   [ROUTES.curseForgeMod]: "nav.mod_details",
-  [ROUTES.lip]: "lip.title",
-  [ROUTES.lipPackage]: "nav.package_details",
+  [ROUTES.modCatalog]: "catalog.title",
+  [ROUTES.modPackage]: "nav.package_details",
   [ROUTES.content]: "launcherpage.content_manage",
   [ROUTES.contentWorlds]: "contentpage.worlds",
   [ROUTES.contentWorldEditor]: "contentpage.world_leveldat_editor",
@@ -28,7 +28,7 @@ export const ROUTE_LABEL_KEYS: Record<string, string> = {
 
 export const getRouteLabelKey = (pathname: string): string => {
   if (ROUTE_LABEL_KEYS[pathname]) return ROUTE_LABEL_KEYS[pathname];
-  for (const route of [ROUTES.curseForgeMod, ROUTES.lipPackage]) {
+  for (const route of [ROUTES.curseForgeMod, ROUTES.modPackage]) {
     const parent = route.slice(0, route.indexOf("/:id"));
     if (pathname === parent || pathname.startsWith(`${parent}/`)) {
       return ROUTE_LABEL_KEYS[route];

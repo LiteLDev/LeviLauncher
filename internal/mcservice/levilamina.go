@@ -14,7 +14,7 @@ import (
 	json "github.com/goccy/go-json"
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/httpx"
-	"github.com/liteldev/LeviLauncher/internal/lip"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/utils"
 )
 
@@ -188,45 +188,45 @@ func InstallLeviLamina(ctx context.Context, mcVersion string, targetName string,
 
 	// Change an installed LeviLamina in place, whatever variant it was
 	// installed with; otherwise request its client variant.
-	states, listErr := queryLIPPackageStates(ctx, targetDir)
+	states, listErr := queryPackageStates(ctx, targetDir)
 	if listErr != nil {
-		log.Printf("InstallLeviLamina: lip list failed, fallback to install-first strategy: %v", listErr)
+		log.Printf("InstallLeviLamina: the package manager list failed, fallback to install-first strategy: %v", listErr)
 	}
-	// The identity follows the target release (lipRunSwitching); a tooth.json release
+	// The identity follows the target release (pkgRunSwitching); a tooth.json release
 	// without the client label holds only a server build, which is not
 	// installed on a client.
-	state, installed := lipInstalledFor(states, leviLaminaPackageID, "")
-	ref := leviLaminaPackageID + "#" + lipClientVariant
+	state, installed := pkgInstalledFor(states, leviLaminaPackageID, "")
+	ref := leviLaminaPackageID + "#" + pkgClientVariant
 	if installed && strings.TrimSpace(state.Identity) != "" {
 		ref = state.Identity
 	}
 	var pkg string
 	run := func(op func(context.Context, string, []string) error) error {
 		var err error
-		pkg, err = lipRunSwitching(ctx, "InstallLeviLamina", op, targetDir, ref, llVersion, nil, false)
+		pkg, err = pkgRunSwitching(ctx, "InstallLeviLamina", op, targetDir, ref, llVersion, nil, false)
 		return err
 	}
 
 	if state.ExplicitInstalled {
-		log.Printf("Updating LeviLamina %s for %s using LIP", llVersion, targetName)
-		if err := run(lipUpdatePackages); err != nil {
-			log.Printf("InstallLeviLamina: lip update failed: %s", lip.ErrorMessage(err))
-			return "ERR_LIP_INSTALL_FAILED"
+		log.Printf("Updating LeviLamina %s for %s using package", llVersion, targetName)
+		if err := run(pkgUpdatePackages); err != nil {
+			log.Printf("InstallLeviLamina: the package manager update failed: %s", pkgmgr.ErrorMessage(err))
+			return "ERR_LEVILAMINA_INSTALL_FAILED"
 		}
 		return ""
 	}
 
-	log.Printf("Installing LeviLamina %s for %s using LIP", llVersion, targetName)
-	err = run(lipInstallPackages)
+	log.Printf("Installing LeviLamina %s for %s using package", llVersion, targetName)
+	err = run(pkgInstallPackages)
 	if err != nil {
-		if !isLipAlreadyExplicitlyInstalledFor(err, leviLaminaPackageID) {
-			log.Printf("InstallLeviLamina: lip install failed: %s", lip.ErrorMessage(err))
-			return "ERR_LIP_INSTALL_FAILED"
+		if !isPackageAlreadyExplicitlyInstalledFor(err, leviLaminaPackageID) {
+			log.Printf("InstallLeviLamina: the package manager install failed: %s", pkgmgr.ErrorMessage(err))
+			return "ERR_LEVILAMINA_INSTALL_FAILED"
 		}
-		log.Printf("InstallLeviLamina: package already installed, switching to update: %s", lip.ErrorMessage(err))
-		if updateErr := lipUpdatePackages(ctx, targetDir, []string{pkg}); updateErr != nil {
-			log.Printf("InstallLeviLamina: lip update failed: %s", lip.ErrorMessage(updateErr))
-			return "ERR_LIP_INSTALL_FAILED"
+		log.Printf("InstallLeviLamina: package already installed, switching to update: %s", pkgmgr.ErrorMessage(err))
+		if updateErr := pkgUpdatePackages(ctx, targetDir, []string{pkg}); updateErr != nil {
+			log.Printf("InstallLeviLamina: the package manager update failed: %s", pkgmgr.ErrorMessage(updateErr))
+			return "ERR_LEVILAMINA_INSTALL_FAILED"
 		}
 	}
 
@@ -243,6 +243,6 @@ func UninstallLeviLamina(ctx context.Context, targetName string) string {
 		return "ERR_TARGET_NOT_FOUND"
 	}
 
-	log.Printf("Uninstalling LeviLamina for %s using LIP", targetName)
-	return uninstallLIPPackageByID(ctx, "UninstallLeviLamina", targetName, targetDir, leviLaminaPackageID, leviLaminaPackageID)
+	log.Printf("Uninstalling LeviLamina for %s using package", targetName)
+	return uninstallPackageByID(ctx, "UninstallLeviLamina", targetName, targetDir, leviLaminaPackageID, leviLaminaPackageID)
 }

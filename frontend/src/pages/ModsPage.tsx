@@ -45,16 +45,16 @@ import { FiUploadCloud, FiAlertTriangle } from "react-icons/fi";
 import { FileDropOverlay } from "@/components/FileDropOverlay";
 import { useFileDrag } from "@/hooks/useFileDrag";
 import { useModsPage } from "@/hooks/useModsPage";
-import type { LipGroupItem, ModListItem } from "@/utils/modIntelligenceResolver";
+import type { PackageGroupItem, ModListItem } from "@/utils/modIntelligenceResolver";
 import { PageHeader } from "@/components/PageHeader";
 import { PageContainer } from "@/components/PageContainer";
 import { LAYOUT } from "@/constants/layout";
 import { cn } from "@/utils/cn";
 import { COMPONENT_STYLES } from "@/constants/componentStyles";
 
-const resolveLipChildrenSummary = (
+const resolvePackageChildrenSummary = (
   t: (key: string, opts?: Record<string, unknown>) => string,
-  item: LipGroupItem,
+  item: PackageGroupItem,
 ): string => {
   if (!item.childPreview) {
     return item.childLabels.join(", ");
@@ -62,7 +62,7 @@ const resolveLipChildrenSummary = (
   if (item.extraChildrenCount <= 0) {
     return item.childPreview;
   }
-  return t("mods.lip_children_summary", {
+  return t("mods.pkg_children_summary", {
     children: item.childPreview,
     count: item.extraChildrenCount,
   });
@@ -305,6 +305,10 @@ export const ModsPage: React.FC = () => {
                             Pattern: "*.mcmod",
                           },
                           {
+                            DisplayName: t("mods.file_filter_package"),
+                            Pattern: "*.zip;*.toml;tooth.json",
+                          },
+                          {
                             DisplayName: t("mods.file_filter_all"),
                             Pattern: "*.*",
                           },
@@ -426,28 +430,28 @@ export const ModsPage: React.FC = () => {
                 <Tabs.Indicator className={COMPONENT_STYLES.tabs.cursor} />
               </Tabs.Tab>
               <Tabs.Tab
-                key="lip"
-                id={"lip"}
+                key="packages"
+                id={"packages"}
                 className={COMPONENT_STYLES.tabs.tabContent}
               >
-                {t("mods.tab_lip") as string}
+                {t("mods.tab_packages") as string}
                 <Tabs.Indicator className={COMPONENT_STYLES.tabs.cursor} />
               </Tabs.Tab>
             </Tabs.List>
           </Tabs.ListContainer>
         </Tabs>
 
-        {(mp.lipInfoPending || mp.lipInfoWarning) && (
+        {(mp.pkgInfoPending || mp.pkgInfoWarning) && (
           <div
             className={cn(
               "rounded-2xl border px-4 py-3 flex items-start gap-3 launcher-material-blur",
-              mp.lipInfoWarning
+              mp.pkgInfoWarning
                 ? "border-amber-200/60 bg-amber-50/70 dark:border-amber-900/30 dark:bg-amber-900/10"
                 : "border-brand-200/60 bg-brand-50/70 dark:border-brand-900/30 dark:bg-brand-900/10",
             )}
           >
             <div className="pt-0.5 shrink-0">
-              {mp.lipInfoWarning ? (
+              {mp.pkgInfoWarning ? (
                 <FiAlertTriangle className="text-amber-600 dark:text-amber-400" />
               ) : (
                 <Spinner size="sm" color={"accent"} />
@@ -457,18 +461,18 @@ export const ModsPage: React.FC = () => {
               <p
                 className={cn(
                   "text-sm font-medium",
-                  mp.lipInfoWarning
+                  mp.pkgInfoWarning
                     ? "text-amber-700 dark:text-amber-300"
                     : "text-brand-700 dark:text-brand-300",
                 )}
               >
-                {mp.lipInfoWarning
-                  ? t("mods.lip_sync_error")
-                  : t("mods.lip_sync_loading")}
+                {mp.pkgInfoWarning
+                  ? t("mods.pkg_sync_error")
+                  : t("mods.pkg_sync_loading")}
               </p>
-              {mp.lipInfoWarning && (
+              {mp.pkgInfoWarning && (
                 <p className="mt-1 text-xs text-amber-700/80 dark:text-amber-300/80 font-mono break-all">
-                  {mp.lipInfoWarning}
+                  {mp.pkgInfoWarning}
                 </p>
               )}
             </div>
@@ -628,7 +632,7 @@ export const ModsPage: React.FC = () => {
                 const modItem = item as ModListItem;
                 const mod = modItem.mod;
                 const folder = modItem.folder;
-                const lipState = modItem.lipState;
+                const pkgState = modItem.pkgState;
 
                 return (
                   <div
@@ -682,13 +686,13 @@ export const ModsPage: React.FC = () => {
                       <div className="text-foreground dark:text-zinc-300 truncate text-sm">
                         {mod.version || "-"}
                       </div>
-                      {lipState.sourceType === "unique" ? (
+                      {pkgState.sourceType === "unique" ? (
                         <div className="mt-1">
-                          {lipState.canUpdate ? (
+                          {pkgState.canUpdate ? (
                             <Chip size="sm" variant="soft" color={"success"}>
                               <Chip.Label>
                                 {t("mods.update_available", {
-                                  version: lipState.targetVersion,
+                                  version: pkgState.targetVersion,
                                 })}
                               </Chip.Label>
                             </Chip>
@@ -705,8 +709,8 @@ export const ModsPage: React.FC = () => {
                       className="col-start-3 row-start-1 md:col-start-4 md:row-start-1 flex items-center justify-end gap-2 pr-1"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      {lipState.sourceType === "unique" &&
-                      lipState.canUpdate ? (
+                      {pkgState.sourceType === "unique" &&
+                      pkgState.canUpdate ? (
                         <Button
                           isIconOnly
                           size="sm"
@@ -772,8 +776,8 @@ export const ModsPage: React.FC = () => {
                             <Dropdown.Item
                               key="update"
                               isDisabled={
-                                lipState.sourceType !== "unique" ||
-                                !lipState.canUpdate
+                                pkgState.sourceType !== "unique" ||
+                                !pkgState.canUpdate
                               }
                               id={"update"}
                               textValue={t("mods.action_update")}
@@ -821,16 +825,16 @@ export const ModsPage: React.FC = () => {
                 );
               }
 
-              const lipItem = item as LipGroupItem;
-              const lipState = lipItem.lipState;
-              const childrenSummary = resolveLipChildrenSummary(
+              const pkgItem = item as PackageGroupItem;
+              const pkgState = pkgItem.pkgState;
+              const childrenSummary = resolvePackageChildrenSummary(
                 t as any,
-                lipItem,
+                pkgItem,
               );
 
               return (
                 <div
-                  key={item.key || `${lipItem.identifier}-${idx}`}
+                  key={item.key || `${pkgItem.identifier}-${idx}`}
                   className={cn(
                     "grid rounded-2xl border transition-all p-3 bg-surface/60 dark:bg-surface-secondary/40 hover:bg-surface/80 dark:hover:bg-surface-secondary/80",
                     listGridColumns,
@@ -865,10 +869,10 @@ export const ModsPage: React.FC = () => {
                     </div>
                     <div className="min-w-0 flex flex-col justify-center">
                       <div className="font-bold text-foreground dark:text-zinc-100 truncate text-base">
-                        {lipItem.packageName}
+                        {pkgItem.packageName}
                       </div>
                       <div className="text-xs text-muted dark:text-zinc-400 truncate font-mono">
-                        {lipItem.displayIdentifier}
+                        {pkgItem.displayIdentifier}
                       </div>
                       <div className="text-xs text-muted dark:text-zinc-400 truncate mt-0.5">
                         {childrenSummary}
@@ -878,14 +882,14 @@ export const ModsPage: React.FC = () => {
 
                   <div className="col-start-3 row-start-2 md:col-start-3 md:row-start-1 min-w-0 flex flex-col justify-center items-start">
                     <div className="text-foreground dark:text-zinc-300 truncate text-sm">
-                      {lipItem.installedVersion || "-"}
+                      {pkgItem.installedVersion || "-"}
                     </div>
                     <div className="mt-1">
-                      {lipState.canUpdate ? (
+                      {pkgState.canUpdate ? (
                         <Chip size="sm" variant="soft" color={"success"}>
                           <Chip.Label>
                             {t("mods.update_available", {
-                              version: lipState.targetVersion,
+                              version: pkgState.targetVersion,
                             })}
                           </Chip.Label>
                         </Chip>
@@ -901,11 +905,11 @@ export const ModsPage: React.FC = () => {
                     className="col-start-3 row-start-1 md:col-start-4 md:row-start-1 flex items-center justify-end gap-2 pr-1"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    {lipState.canUpdate ? (
+                    {pkgState.canUpdate ? (
                       <Button
                         isIconOnly
                         size="sm"
-                        onPress={() => void mp.handleUpdateLipGroup(lipItem)}
+                        onPress={() => void mp.handleUpdatePackageGroup(pkgItem)}
                         aria-label={t("mods.action_update") as string}
                         variant={"ghost"}
                         className={"text-brand-600 dark:text-brand-400"}
@@ -915,10 +919,10 @@ export const ModsPage: React.FC = () => {
                     ) : null}
                     <Switch
                       size="sm"
-                      isSelected={lipItem.allEnabled}
+                      isSelected={pkgItem.allEnabled}
                       aria-label={t("mods.toggle_label") as string}
                       onChange={(value: boolean) => {
-                        void mp.toggleLipGroupEnabled(lipItem, value);
+                        void mp.togglePackageGroupEnabled(pkgItem, value);
                       }}
                       className={"group"}
                     >
@@ -940,27 +944,27 @@ export const ModsPage: React.FC = () => {
                           variant={"ghost"}
                           className={"text-muted"}
                           aria-label={t("audit.mods.more_actions", {
-                            name: lipItem.packageName,
+                            name: pkgItem.packageName,
                           })}
                         >
                           <FaEllipsisVertical />
                         </Button>
                         <Tooltip.Content>
                           {t("audit.mods.more_actions", {
-                            name: lipItem.packageName,
+                            name: pkgItem.packageName,
                           })}
                         </Tooltip.Content>
                       </Tooltip>
                       <Dropdown.Popover
                         className={COMPONENT_STYLES.dropdown.content}
                       >
-                        <Dropdown.Menu aria-label="lip actions">
+                        <Dropdown.Menu aria-label="package actions">
                           <Dropdown.Item
                             key="uninstall"
                             id={"uninstall"}
                             textValue={t("mods.action_uninstall")}
                             onAction={() =>
-                              void mp.openDeleteForLipGroup(lipItem)
+                              void mp.openDeleteForPackageGroup(pkgItem)
                             }
                             variant="danger"
                           >
@@ -968,13 +972,13 @@ export const ModsPage: React.FC = () => {
                             <Label>{t("mods.action_uninstall")}</Label>
                             <Dropdown.ItemIndicator />
                           </Dropdown.Item>
-                          {mp.isLipGroupPromotable(lipItem) ? (
+                          {mp.isPackageGroupPromotable(pkgItem) ? (
                             <Dropdown.Item
                               key="promote"
                               id={"promote"}
                               textValue={t("mods.action_promote_install")}
                               onAction={() =>
-                                void mp.handlePromoteLipGroup(lipItem)
+                                void mp.handlePromotePackageGroup(pkgItem)
                               }
                             >
                               {<LuDownload />}
@@ -984,11 +988,11 @@ export const ModsPage: React.FC = () => {
                           ) : null}
                           <Dropdown.Item
                             key="update"
-                            isDisabled={!lipState.canUpdate}
+                            isDisabled={!pkgState.canUpdate}
                             id={"update"}
                             textValue={t("mods.action_update")}
                             onAction={() =>
-                              void mp.handleUpdateLipGroup(lipItem)
+                              void mp.handleUpdatePackageGroup(pkgItem)
                             }
                           >
                             {<FaSync />}
@@ -996,17 +1000,17 @@ export const ModsPage: React.FC = () => {
                             <Dropdown.ItemIndicator />
                           </Dropdown.Item>
                           <Dropdown.Item
-                            key="openLip"
-                            id={"openLip"}
-                            textValue={t("mods.lip_open_package")}
+                            key="openPackage"
+                            id={"openPackage"}
+                            textValue={t("mods.pkg_open_package")}
                             onAction={() =>
-                              mp.openLIPPackageDetails(
-                                lipItem.displayIdentifier || lipItem.identifier,
+                              mp.openPackageDetails(
+                                pkgItem.displayIdentifier || pkgItem.identifier,
                               )
                             }
                           >
                             {<FaInfoCircle />}
-                            <Label>{t("mods.lip_open_package")}</Label>
+                            <Label>{t("mods.pkg_open_package")}</Label>
                             <Dropdown.ItemIndicator />
                           </Dropdown.Item>
                         </Dropdown.Menu>
@@ -1053,8 +1057,8 @@ export const ModsPage: React.FC = () => {
               }}
               isDisabled={
                 !mp.activeMod ||
-                mp.getModLIPState(mp.activeMod).sourceType !== "unique" ||
-                !mp.getModLIPState(mp.activeMod).canUpdate
+                mp.getModPackageState(mp.activeMod).sourceType !== "unique" ||
+                !mp.getModPackageState(mp.activeMod).canUpdate
               }
               variant={"secondary"}
             >
@@ -1075,7 +1079,7 @@ export const ModsPage: React.FC = () => {
               { label: t("mods.field_entry"), value: mp.activeMod.entry || "-", mono: true, fullWidth: true },
               ...(mp.activeMod.author ? [{ label: t("mods.field_author"), value: mp.activeMod.author }] : []),
               { label: t("mods.action_update"), value: (() => {
-                const state = mp.getModLIPState(mp.activeMod);
+                const state = mp.getModPackageState(mp.activeMod);
                 if (state.sourceType !== "unique") return t("mods.no_update_source");
                 if (!state.canUpdate) return t("mods.update_latest");
                 return t("mods.update_available", { version: state.targetVersion });
@@ -1268,7 +1272,7 @@ export const ModsPage: React.FC = () => {
         onConfirm={mp.closeDemotedWarning}
       >
         <ModalDescription className="whitespace-pre-wrap">
-          {t("errors.ERR_LIP_PACKAGE_DEMOTED_TO_DEPENDENCY")}
+          {t("errors.ERR_PKG_DEMOTED_TO_DEPENDENCY")}
         </ModalDescription>
         {mp.demotedWarningNames.length > 0 ? (
           <ModalNotice tone="warning" className="whitespace-pre-wrap break-all font-mono">

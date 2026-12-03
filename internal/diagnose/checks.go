@@ -11,6 +11,8 @@ import (
 	"strings"
 	"time"
 	"unicode"
+
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/githubproxy"
 )
 
 // Endpoints the launcher depends on.
@@ -23,8 +25,8 @@ const (
 	urlLeviMC        = "https://levimc.org/"
 	// DefaultGithubProxy is what "Use mirror" routes GitHub through.
 	DefaultGithubProxy = "https://gh-proxy.org/https://github.com"
-	// llDBPath is fetched through a GitHub proxy to test it end to end.
-	llDBPath = "/LiteLDev/levilamina-client-version-db/raw/refs/heads/main/v2/version-db.json"
+	// llDBURL is fetched through a GitHub proxy to test it end to end.
+	llDBURL = "https://github.com/LiteLDev/levilamina-client-version-db/raw/refs/heads/main/v2/version-db.json"
 )
 
 // Disk space thresholds: a GDK install needs its package plus the extracted
@@ -492,7 +494,11 @@ func checkGithubProxy(ctx context.Context, env *Env, _ Request, _ *Instance) Che
 	if !active {
 		proxy = DefaultGithubProxy
 	}
-	target := proxy + llDBPath
+	// The proxy takes the whole GitHub URL (githubproxy).
+	target, ok := githubproxy.Rewrite(proxy, llDBURL)
+	if !ok {
+		target = llDBURL
+	}
 	c := probeCheck(env.shared.probe(ctx, target), target, true)
 	c.Params["proxy"] = proxy
 	c.Params["active"] = strconv.FormatBool(active)

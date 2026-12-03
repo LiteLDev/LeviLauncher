@@ -9,7 +9,7 @@ func init() {
 	for _, n := range []*Noun{
 		{Name: "instance", Group: GroupManage, Default: "show",
 			Summary: "installed Minecraft instances: list, inspect, create, change and remove them"},
-		{Name: "mod", Group: GroupManage, Summary: "mods of an instance: local, LIP catalogue and imported"},
+		{Name: "mod", Group: GroupManage, Summary: "mods of an instance: local, package catalogue and imported"},
 		{Name: "loader", Group: GroupManage, Note: "(LeviLamina)", Summary: "the LeviLamina mod loader of an instance"},
 		{Name: "world", Group: GroupManage, Summary: "worlds of an instance and player"},
 		{Name: "pack", Group: GroupManage, Summary: "resource, behavior and skin packs of an instance"},

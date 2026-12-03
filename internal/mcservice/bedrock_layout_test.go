@@ -1,0 +1,105 @@
+package mcservice
+
+import (
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/liteldev/LeviLauncher/internal/types"
+)
+
+func isolatedRoots(workDir string) types.ContentRoots {
+	base := filepath.Join(workDir, "Minecraft Bedrock")
+	com := filepath.Join(base, "Users", "Shared", "games", "com.mojang")
+	return types.ContentRoots{
+		Base:          base,
+		PackageType:   "gdk",
+		UsersRoot:     filepath.Join(base, "Users"),
+		ResourcePacks: filepath.Join(com, "resource_packs"),
+		BehaviorPacks: filepath.Join(com, "behavior_packs"),
+		IsIsolation:   true,
+	}
+}
+
+func mkdirs(t *testing.T, dirs ...string) {
+	t.Helper()
+	for _, d := range dirs {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestBedrockLayoutForIsolatedGDKInstance(t *testing.T) {
+	workDir := t.TempDir()
+	roots := isolatedRoots(workDir)
+	worlds := filepath.Join(roots.UsersRoot, "123", "games", "com.mojang", "minecraftWorlds")
+	mkdirs(t, filepath.Join(worlds, "abc"), filepath.Join(worlds, "def"), filepath.Join(roots.UsersRoot, "Shared"))
+
+	layout := bedrockLayoutFor(workDir, roots, "1.26.10.0")
+	if layout.Unavailable != "" {
+		t.Fatalf("unavailable: %s", layout.Unavailable)
+	}
+	const com = "Minecraft Bedrock/Users/Shared/games/com.mojang"
+	if layout.BehaviorPacks != com+"/behavior_packs" || layout.ResourcePacks != com+"/resource_packs" ||
+		layout.SkinPacks != com+"/skin_packs" {
+		t.Errorf("packs: %+v", layout)
+	}
+	if layout.Worlds != "Minecraft Bedrock/Users/123/games/com.mojang/minecraftWorlds" {
+		t.Errorf("worlds: %q (%s)", layout.Worlds, layout.WorldsUnavailable)
+	}
+	targets, err := layout.TargetWorlds(workDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{layout.Worlds + "/abc", layout.Worlds + "/def"}
+	if !reflect.DeepEqual(targets, want) {
+		t.Errorf("targets %v, want %v", targets, want)
+	}
+}
+
+func TestBedrockLayoutForOldGameHasNoSkinPacks(t *testing.T) {
+	workDir := t.TempDir()
+	layout := bedrockLayoutFor(workDir, isolatedRoots(workDir), "1.21.50.7")
+	if layout.SkinPacks != "" {
+		t.Errorf("skin packs %q", layout.SkinPacks)
+	}
+	if layout.Worlds != "" || !strings.Contains(layout.WorldsUnavailable, "player profile") {
+		t.Errorf("worlds without a player: %q %q", layout.Worlds, layout.WorldsUnavailable)
+	}
+}
+
+func TestBedrockLayoutForSeveralPlayersUsesSignedInAccount(t *testing.T) {
+	workDir := t.TempDir()
+	roots := isolatedRoots(workDir)
+	mkdirs(t, filepath.Join(roots.UsersRoot, "111"), filepath.Join(roots.UsersRoot, "222"))
+	saved := signedInPackageGamertag
+	defer func() { signedInPackageGamertag = saved }()
+
+	signedInPackageGamertag = func() string { return "" }
+	if layout := bedrockLayoutFor(workDir, roots, "1.21.0"); layout.Worlds != "" || layout.WorldsUnavailable == "" {
+		t.Errorf("several players and no account: %+v", layout)
+	}
+}
+
+func TestBedrockLayoutForNotIsolatedInstanceIsUnavailable(t *testing.T) {
+	workDir := t.TempDir()
+	roots := isolatedRoots(t.TempDir())
+	roots.IsIsolation = false
+	if layout := bedrockLayoutFor(workDir, roots, "1.21.0"); layout.Unavailable == "" {
+		t.Errorf("layout %+v", layout)
+	}
+}
+
+func TestGameVersionAbove(t *testing.T) {
+	for _, c := range []struct {
+		v    string
+		want bool
+	}{{"1.26.0.1", true}, {"1.26.0.0", false}, {"1.26", false}, {"1.25.99.0", false}, {"1.27", true}} {
+		if got := gameVersionAbove(c.v, "1.26.0.0"); got != c.want {
+			t.Errorf("%s: %v", c.v, got)
+		}
+	}
+}

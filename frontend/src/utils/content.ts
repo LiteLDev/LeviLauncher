@@ -646,9 +646,35 @@ const buildLIPIndexResult = (
 };
 
 let cachedLIPIndexResult: ParsedLIPIndexResult | null = null;
+let cachedLIPIndexFetchedAt = 0;
 let cachedLIPIndexResultPromise: Promise<ParsedLIPIndexResult> | null = null;
-const cachedDirectLIPPackageDetails = new Map<string, LIPPackageDetail>();
+const cachedDirectLIPPackageDetails = new Map<
+  string,
+  { detail: LIPPackageDetail; fetchedAt: number }
+>();
 const LIP_INDEX_FETCH_TIMEOUT_MS = 30_000;
+
+/**
+ * How long a loaded catalogue (and a directly fetched detail) is reused before
+ * it is fetched again, as the CLI's `catalogMaxAge`: a launcher left open then
+ * picks up new mod versions.
+ */
+export const LIP_INDEX_CACHE_TTL_MS = 30 * 60 * 1000;
+
+const isLIPCacheFresh = (fetchedAt: number): boolean =>
+  fetchedAt > 0 && Date.now() - fetchedAt < LIP_INDEX_CACHE_TTL_MS;
+
+/** Whether a catalogue is loaded and younger than {@link LIP_INDEX_CACHE_TTL_MS}. */
+export const isLIPIndexCacheFresh = (): boolean =>
+  cachedLIPIndexResult !== null && isLIPCacheFresh(cachedLIPIndexFetchedAt);
+
+// After a failed refetch the stale catalogue is served without retrying for
+// this long, so an offline launcher does not wait on the network every call.
+const LIP_INDEX_RETRY_INTERVAL_MS = 60_000;
+let lipIndexRetryAfter = 0;
+// Loads are numbered so one that finishes after a newer one is discarded.
+let lipIndexLoadSeq = 0;
+let lipIndexAppliedSeq = 0;
 
 const fetchLIPIndexResult = async (options?: {
   forceRefresh?: boolean;
@@ -657,71 +683,88 @@ const fetchLIPIndexResult = async (options?: {
   const forceRefresh = options?.forceRefresh === true;
   const previous = cachedLIPIndexResult;
 
-  if (!forceRefresh && cachedLIPIndexResult) {
+  if (
+    !forceRefresh &&
+    cachedLIPIndexResult &&
+    (isLIPCacheFresh(cachedLIPIndexFetchedAt) || Date.now() < lipIndexRetryAfter)
+  ) {
     return cachedLIPIndexResult;
   }
 
-  if (!forceRefresh && cachedLIPIndexResultPromise) {
-    return cachedLIPIndexResultPromise;
+  let load = forceRefresh ? null : cachedLIPIndexResultPromise;
+  if (!load) {
+    const seq = ++lipIndexLoadSeq;
+    let started: Promise<ParsedLIPIndexResult> | null = null;
+    started = (async (): Promise<ParsedLIPIndexResult> => {
+      const controller = new AbortController();
+      let timeoutTriggered = false;
+      const abort = () => controller.abort();
+      const timeoutId = globalThis.setTimeout(() => {
+        timeoutTriggered = true;
+        controller.abort();
+      }, LIP_INDEX_FETCH_TIMEOUT_MS);
+      if (options?.signal) {
+        if (options.signal.aborted) {
+          controller.abort();
+        } else {
+          options.signal.addEventListener("abort", abort, { once: true });
+        }
+      }
+
+      try {
+        // Only mods whose latest version runs on the launcher's side and
+        // platform are listed, and only theirs are fetched.
+        const entries = launcherEntries(
+          parseLipCatalog(await fetchLIPJson(LIP_INDEX_URL, controller.signal)),
+        );
+        const details = await fetchLIPModDetails(
+          entries.map((entry) => entry.id),
+          controller.signal,
+        );
+        if (entries.length > 0 && Object.keys(details).length === 0) {
+          throw new Error("Failed to fetch lip package details");
+        }
+        // A detail that failed this time is reused from the previous load (as
+        // Go's FetchDetails does); without one the mod is not listed.
+        for (const entry of entries) {
+          const old = previous?.detailsByIdentifier[entry.id]?.detail;
+          if (!details[entry.id] && old) details[entry.id] = old;
+        }
+        const result = buildLIPIndexResult(entries, details);
+        if (seq < lipIndexAppliedSeq && cachedLIPIndexResult) {
+          return cachedLIPIndexResult;
+        }
+        lipIndexAppliedSeq = seq;
+        cachedLIPIndexResult = result;
+        cachedLIPIndexFetchedAt = Date.now();
+        lipIndexRetryAfter = 0;
+        return result;
+      } catch (error) {
+        lipIndexRetryAfter = Date.now() + LIP_INDEX_RETRY_INTERVAL_MS;
+        if (timeoutTriggered) {
+          throw new Error("ERR_LIP_INDEX_TIMEOUT");
+        }
+        throw error;
+      } finally {
+        globalThis.clearTimeout(timeoutId);
+        options?.signal?.removeEventListener("abort", abort);
+        if (cachedLIPIndexResultPromise === started) {
+          cachedLIPIndexResultPromise = null;
+        }
+      }
+    })();
+    cachedLIPIndexResultPromise = started;
+    load = started;
   }
 
-  cachedLIPIndexResultPromise = (async () => {
-    const controller = new AbortController();
-    let timeoutTriggered = false;
-    const abort = () => controller.abort();
-    const timeoutId = globalThis.setTimeout(() => {
-      timeoutTriggered = true;
-      controller.abort();
-    }, LIP_INDEX_FETCH_TIMEOUT_MS);
-    if (options?.signal) {
-      if (options.signal.aborted) {
-        controller.abort();
-      } else {
-        options.signal.addEventListener("abort", abort, { once: true });
-      }
-    }
-
-    try {
-      // Only mods whose latest version runs on the launcher's side and
-      // platform are listed, and only theirs are fetched.
-      const entries = launcherEntries(
-        parseLipCatalog(await fetchLIPJson(LIP_INDEX_URL, controller.signal)),
-      );
-      const details = await fetchLIPModDetails(
-        entries.map((entry) => entry.id),
-        controller.signal,
-      );
-      if (entries.length > 0 && Object.keys(details).length === 0) {
-        throw new Error("Failed to fetch lip package details");
-      }
-      // A detail that failed this time is reused from the previous load (as
-      // Go's FetchDetails does); without one the mod is not listed.
-      for (const entry of entries) {
-        const old = previous?.detailsByIdentifier[entry.id]?.detail;
-        if (!details[entry.id] && old) details[entry.id] = old;
-      }
-      cachedLIPIndexResult = buildLIPIndexResult(entries, details);
-      return cachedLIPIndexResult;
-    } catch (error) {
-      if (timeoutTriggered) {
-        throw new Error("ERR_LIP_INDEX_TIMEOUT");
-      }
-      throw error;
-    } finally {
-      globalThis.clearTimeout(timeoutId);
-      options?.signal?.removeEventListener("abort", abort);
-    }
-  })();
-
   try {
-    return await cachedLIPIndexResultPromise;
+    return await load;
   } catch (error) {
+    // A failed (re)load keeps serving the previous catalogue, even a stale one.
     if (cachedLIPIndexResult) {
       return cachedLIPIndexResult;
     }
     throw error;
-  } finally {
-    cachedLIPIndexResultPromise = null;
   }
 };
 
@@ -740,6 +783,21 @@ export async function fetchLIPSelfVariantRelations(options?: {
 }): Promise<LIPSelfVariantRelation[]> {
   const result = await fetchLIPIndexResult(options);
   return result.selfVariantRelations;
+}
+
+/** The listed mods and their self-variant relations, from one load of the index. */
+export async function fetchLIPModsSource(options?: {
+  forceRefresh?: boolean;
+  signal?: AbortSignal;
+}): Promise<{
+  packages: LIPPackageBasicInfo[];
+  selfVariantRelations: LIPSelfVariantRelation[];
+}> {
+  const result = await fetchLIPIndexResult(options);
+  return {
+    packages: result.packages,
+    selfVariantRelations: result.selfVariantRelations,
+  };
 }
 
 const findLIPPackageDetail = (
@@ -794,7 +852,10 @@ export async function fetchLIPPackageDetail(
     if (!detail) return cached;
     const parsed = buildLIPPackageDetail(cached ?? entryFromDetail(detail), detail);
     result.detailsByIdentifier[parsed.identifier] = parsed;
-    cachedDirectLIPPackageDetails.set(parsed.identifier.toLowerCase(), parsed);
+    cachedDirectLIPPackageDetails.set(parsed.identifier.toLowerCase(), {
+      detail: parsed,
+      fetchedAt: Date.now(),
+    });
     return parsed;
   } catch {
     return cached;
@@ -821,7 +882,7 @@ export async function fetchLIPPackageDetailDirect(
 
   const cacheKey = targetBase.toLowerCase();
   if (!options?.forceRefresh) {
-    if (cachedLIPIndexResult) {
+    if (cachedLIPIndexResult && isLIPCacheFresh(cachedLIPIndexFetchedAt)) {
       const fromIndex = findLIPPackageDetail(
         cachedLIPIndexResult.detailsByIdentifier,
         targetBase,
@@ -829,7 +890,9 @@ export async function fetchLIPPackageDetailDirect(
       if (fromIndex?.detail) return fromIndex;
     }
     const fromDirect = cachedDirectLIPPackageDetails.get(cacheKey);
-    if (fromDirect?.detail) return fromDirect;
+    if (fromDirect?.detail.detail && isLIPCacheFresh(fromDirect.fetchedAt)) {
+      return fromDirect.detail;
+    }
   }
 
   const url = buildLIPModDetailUrl(targetBase);
@@ -846,12 +909,23 @@ export async function fetchLIPPackageDetailDirect(
       ? findLIPPackageDetail(cachedLIPIndexResult.detailsByIdentifier, targetBase)
       : null;
     const parsed = buildLIPPackageDetail(existing ?? entryFromDetail(detail), detail);
-    cachedDirectLIPPackageDetails.set(cacheKey, parsed);
-    cachedDirectLIPPackageDetails.set(parsed.identifier.toLowerCase(), parsed);
+    const cacheEntry = { detail: parsed, fetchedAt: Date.now() };
+    cachedDirectLIPPackageDetails.set(cacheKey, cacheEntry);
+    cachedDirectLIPPackageDetails.set(parsed.identifier.toLowerCase(), cacheEntry);
     if (cachedLIPIndexResult) {
       cachedLIPIndexResult.detailsByIdentifier[parsed.identifier] = parsed;
     }
     return parsed;
+  } catch (error) {
+    // Refetching a stale detail that fails keeps serving the stale one.
+    if (options?.forceRefresh || options?.signal?.aborted) throw error;
+    const stale =
+      cachedDirectLIPPackageDetails.get(cacheKey)?.detail ??
+      (cachedLIPIndexResult
+        ? findLIPPackageDetail(cachedLIPIndexResult.detailsByIdentifier, targetBase)
+        : null);
+    if (stale?.detail) return stale;
+    throw error;
   } finally {
     globalThis.clearTimeout(timeoutId);
     options?.signal?.removeEventListener("abort", abort);

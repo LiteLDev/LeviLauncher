@@ -15,8 +15,8 @@ import {
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/modsservice";
 import * as types from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
 import {
-  fetchLIPPackagesIndex,
-  fetchLIPSelfVariantRelations,
+  fetchLIPModsSource,
+  isLIPIndexCacheFresh,
   type LIPPackageBasicInfo,
 } from "@/utils/content";
 import { useCurrentVersion } from "@/utils/CurrentVersionContext";
@@ -65,7 +65,14 @@ type ModIntelligenceContextValue = {
     identifier: string,
   ) => Promise<LIPPackageInstallState>;
   invalidateInstance: (instanceName: string, reason?: string) => void;
-  refreshInstance: (instanceName: string, reason?: string) => Promise<void>;
+  /** `reloadSource` also refetches the LIP index (the mods page's refresh button). */
+  refreshInstance: (
+    instanceName: string,
+    reason?: string,
+    opts?: { reloadSource?: boolean },
+  ) => Promise<void>;
+  /** Re-reads the LIP index (refetching it when stale or forced); instances re-sync against it. */
+  reloadLIPSource: (opts?: { forceRefresh?: boolean }) => Promise<void>;
 };
 
 const ModIntelligenceContext = createContext<
@@ -74,6 +81,9 @@ const ModIntelligenceContext = createContext<
 
 const INSTANCE_CACHE_TTL_MS = 30_000;
 const PACKAGE_STATE_CACHE_TTL_MS = 30_000;
+// Least time between automatic reloads of a stale LIP index, so an unreachable
+// catalogue is not refetched on every hydration.
+const LIP_SOURCE_RETRY_INTERVAL_MS = 60_000;
 const LEVILAMINA_IDENTIFIER = "LiteLDev/LeviLamina";
 
 const emptyInstallState = (): LIPPackageInstallState => ({
@@ -207,6 +217,26 @@ export const ModIntelligenceProvider: React.FC<{
     ReturnType<typeof buildSelfVariantCandidates>
   >([]);
   const lipSourceErrorRef = useRef("");
+  // Bumped each time the refs above are replaced; an instance synced against
+  // an older version is re-synced on its next hydration.
+  const lipSourceVersionRef = useRef(0);
+  const syncedSourceVersionRef = useRef<Map<string, number>>(new Map());
+  const lipSourceLoadRef = useRef<{
+    promise: Promise<void>;
+    forced: boolean;
+  } | null>(null);
+  const lipSourceAttemptAtRef = useRef(0);
+  const mountedRef = useRef(true);
+  const ensureInstanceHydratedRef = useRef<
+    ModIntelligenceContextValue["ensureInstanceHydrated"] | null
+  >(null);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const bumpRevision = useCallback(() => {
     setRevision((prev) => prev + 1);
@@ -466,66 +496,111 @@ export const ModIntelligenceProvider: React.FC<{
     [lipSourceLoaded, queryInstallState, queryInstallStates, setSnapshot],
   );
 
-  useEffect(() => {
-    if (!startupInteractive) return;
-    let cancelled = false;
+  /**
+   * Loads the LIP index into the refs (content.ts refetches it once stale, or
+   * when forced). Concurrent calls share one load; a forced call does not
+   * settle for an unforced one already running.
+   */
+  const loadLIPSource = useCallback(
+    async (forceRefresh: boolean): Promise<void> => {
+      const pending = lipSourceLoadRef.current;
+      if (pending && (pending.forced || !forceRefresh)) return pending.promise;
 
-    const loadLIPSource = async () => {
-      lipSourceErrorRef.current = "";
-      try {
-        const [packages, relations] = await Promise.all([
-          fetchLIPPackagesIndex(),
-          fetchLIPSelfVariantRelations(),
-        ]);
-        if (cancelled) return;
+      const load = { forced: forceRefresh } as {
+        promise: Promise<void>;
+        forced: boolean;
+      };
+      load.promise = (async () => {
+        if (pending) await pending.promise.catch(() => {});
+        lipSourceAttemptAtRef.current = Date.now();
+        try {
+          const { packages, selfVariantRelations: relations } =
+            await fetchLIPModsSource({ forceRefresh });
+          if (!mountedRef.current) return;
 
-        const groupedByName: Record<string, LIPPackageBasicInfo[]> = {};
-        const groupedByIdentifier: Record<string, LIPPackageBasicInfo> = {};
+          const groupedByName: Record<string, LIPPackageBasicInfo[]> = {};
+          const groupedByIdentifier: Record<string, LIPPackageBasicInfo> = {};
 
-        for (const pkg of packages || []) {
-          const normalizedName = String(pkg?.name || "")
-            .trim()
-            .toLowerCase();
-          if (normalizedName) {
-            if (!Array.isArray(groupedByName[normalizedName])) {
-              groupedByName[normalizedName] = [];
+          for (const pkg of packages || []) {
+            const normalizedName = String(pkg?.name || "")
+              .trim()
+              .toLowerCase();
+            if (normalizedName) {
+              if (!Array.isArray(groupedByName[normalizedName])) {
+                groupedByName[normalizedName] = [];
+              }
+              groupedByName[normalizedName].push(pkg);
             }
-            groupedByName[normalizedName].push(pkg);
+
+            const identifierLookupKey = normalizeIdentifierLookupKey(
+              String(pkg?.identifier || ""),
+            );
+            if (
+              identifierLookupKey &&
+              !groupedByIdentifier[identifierLookupKey]
+            ) {
+              groupedByIdentifier[identifierLookupKey] = pkg;
+            }
           }
 
-          const identifierLookupKey = normalizeIdentifierLookupKey(
-            String(pkg?.identifier || ""),
+          lipSourceErrorRef.current = "";
+          lipPackagesByNameRef.current = groupedByName;
+          lipPackageByIdentifierRef.current = groupedByIdentifier;
+          selfVariantCandidatesRef.current = buildSelfVariantCandidates(
+            Array.isArray(relations) ? relations : [],
           );
-          if (
-            identifierLookupKey &&
-            !groupedByIdentifier[identifierLookupKey]
-          ) {
-            groupedByIdentifier[identifierLookupKey] = pkg;
+        } catch (error) {
+          if (!mountedRef.current) return;
+          // Only reached with no index loaded at all: content.ts keeps
+          // serving a previously loaded one when a refetch fails.
+          lipSourceErrorRef.current =
+            parseErrorCode(error) || "ERR_LIP_PACKAGE_QUERY_FAILED";
+          lipPackagesByNameRef.current = {};
+          lipPackageByIdentifierRef.current = {};
+          selfVariantCandidatesRef.current = [];
+        } finally {
+          if (lipSourceLoadRef.current === load) {
+            lipSourceLoadRef.current = null;
           }
         }
 
-        lipPackagesByNameRef.current = groupedByName;
-        lipPackageByIdentifierRef.current = groupedByIdentifier;
-        selfVariantCandidatesRef.current = buildSelfVariantCandidates(
-          Array.isArray(relations) ? relations : [],
-        );
-      } catch (error) {
-        if (cancelled) return;
-        lipSourceErrorRef.current =
-          parseErrorCode(error) || "ERR_LIP_PACKAGE_QUERY_FAILED";
-        lipPackagesByNameRef.current = {};
-        lipPackageByIdentifierRef.current = {};
-        selfVariantCandidatesRef.current = [];
-      } finally {
-        if (!cancelled) setLipSourceLoaded(true);
-      }
-    };
+        const reloaded = lipSourceVersionRef.current > 0;
+        lipSourceVersionRef.current += 1;
+        setLipSourceLoaded(true);
+        bumpRevision();
+        // On a reload, instances matched against the previous index are
+        // re-synced (the first load is handled by the lipSourceLoaded effect).
+        if (reloaded) {
+          for (const name of Array.from(snapshotsRef.current.keys())) {
+            void ensureInstanceHydratedRef.current?.(name, {
+              background: true,
+              reason: "lip-source-reloaded",
+            });
+          }
+        }
+      })();
 
-    void loadLIPSource();
-    return () => {
-      cancelled = true;
-    };
-  }, [startupInteractive]);
+      lipSourceLoadRef.current = load;
+      return load.promise;
+    },
+    [bumpRevision],
+  );
+
+  /** Whether the loaded LIP index is stale and due for an automatic reload. */
+  const shouldReloadLIPSource = useCallback(
+    () =>
+      lipSourceLoaded &&
+      !lipSourceLoadRef.current &&
+      !isLIPIndexCacheFresh() &&
+      Date.now() - lipSourceAttemptAtRef.current >=
+        LIP_SOURCE_RETRY_INTERVAL_MS,
+    [lipSourceLoaded],
+  );
+
+  useEffect(() => {
+    if (!startupInteractive) return;
+    void loadLIPSource(false);
+  }, [startupInteractive, loadLIPSource]);
 
   const ensureInstanceHydrated = useCallback<
     ModIntelligenceContextValue["ensureInstanceHydrated"]
@@ -537,8 +612,16 @@ export const ModIntelligenceProvider: React.FC<{
       const force = opts?.force === true;
       const now = Date.now();
       const existing = snapshotsRef.current.get(normalizedName);
+      // A stale index is reloaded in the background; its completion re-syncs
+      // the instances matched against the previous one.
+      if (shouldReloadLIPSource()) void loadLIPSource(false);
+      const sourceOutdated =
+        lipSourceLoaded &&
+        syncedSourceVersionRef.current.get(normalizedName) !==
+          lipSourceVersionRef.current;
       if (
         !force &&
+        !sourceOutdated &&
         existing &&
         existing.status === "ready" &&
         now - existing.updatedAt < INSTANCE_CACHE_TTL_MS &&
@@ -553,6 +636,7 @@ export const ModIntelligenceProvider: React.FC<{
       if (pending) return pending;
 
       const run = (async () => {
+        let syncedVersion: number | null = null;
         const previous =
           snapshotsRef.current.get(normalizedName) || buildInitialSnapshot();
         setSnapshot(normalizedName, {
@@ -595,6 +679,8 @@ export const ModIntelligenceProvider: React.FC<{
           });
           setSnapshot(normalizedName, localSnapshot);
 
+          syncedVersion = lipSourceVersionRef.current;
+          syncedSourceVersionRef.current.set(normalizedName, syncedVersion);
           await syncInstanceLipState(normalizedName, localSnapshot);
         } catch (error) {
           const current = snapshotsRef.current.get(normalizedName) || previous;
@@ -608,25 +694,71 @@ export const ModIntelligenceProvider: React.FC<{
         } finally {
           inFlightRef.current.delete(normalizedName);
         }
+        // The index was reloaded while this run matched against the old one.
+        if (
+          mountedRef.current &&
+          syncedVersion !== null &&
+          syncedVersion !== lipSourceVersionRef.current
+        ) {
+          void ensureInstanceHydratedRef.current?.(normalizedName, {
+            background: true,
+            reason: "lip-source-reloaded",
+          });
+        }
       })();
 
       inFlightRef.current.set(normalizedName, run);
       return run;
     },
-    [lipSourceLoaded, setSnapshot, syncInstanceLipState],
+    [
+      lipSourceLoaded,
+      loadLIPSource,
+      setSnapshot,
+      shouldReloadLIPSource,
+      syncInstanceLipState,
+    ],
   );
+
+  ensureInstanceHydratedRef.current = ensureInstanceHydrated;
 
   const refreshInstance = useCallback<
     ModIntelligenceContextValue["refreshInstance"]
   >(
-    async (instanceName) => {
+    async (instanceName, _reason, opts) => {
+      if (opts?.reloadSource) await loadLIPSource(true);
       await ensureInstanceHydrated(instanceName, {
         force: true,
         background: false,
       });
     },
-    [ensureInstanceHydrated],
+    [ensureInstanceHydrated, loadLIPSource],
   );
+
+  // Instances matched against the previous index re-sync once it reloads.
+  const reloadLIPSource = useCallback<
+    ModIntelligenceContextValue["reloadLIPSource"]
+  >(
+    async (opts) => {
+      await loadLIPSource(opts?.forceRefresh === true);
+    },
+    [loadLIPSource],
+  );
+
+  // A launcher left open picks up new mod versions: coming back to it
+  // reloads an index older than its TTL, which re-syncs the instances.
+  useEffect(() => {
+    if (!startupInteractive) return;
+    const onActive = () => {
+      if (document.visibilityState === "hidden") return;
+      if (shouldReloadLIPSource()) void loadLIPSource(false);
+    };
+    window.addEventListener("focus", onActive);
+    document.addEventListener("visibilitychange", onActive);
+    return () => {
+      window.removeEventListener("focus", onActive);
+      document.removeEventListener("visibilitychange", onActive);
+    };
+  }, [loadLIPSource, shouldReloadLIPSource, startupInteractive]);
 
   const invalidateInstance = useCallback<
     ModIntelligenceContextValue["invalidateInstance"]
@@ -742,6 +874,7 @@ export const ModIntelligenceProvider: React.FC<{
       ensurePackageInstallState,
       invalidateInstance,
       refreshInstance,
+      reloadLIPSource,
     }),
     [
       lipSourceLoaded,
@@ -751,6 +884,7 @@ export const ModIntelligenceProvider: React.FC<{
       ensurePackageInstallState,
       invalidateInstance,
       refreshInstance,
+      reloadLIPSource,
     ],
   );
 

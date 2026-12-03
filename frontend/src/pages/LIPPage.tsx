@@ -38,6 +38,7 @@ import { Browser } from "@wailsio/runtime";
 import {
   compareSemverLike,
   fetchLIPPackagesIndex,
+  isLIPIndexCacheFresh,
   normalizeSemverInput,
   isLeviLaminaVersionCompatible,
   type LIPPackageBasicInfo,
@@ -179,8 +180,12 @@ const LIPPage: React.FC = () => {
     mappingInitialized,
     normalizeGameVersion,
   } = useLeviLamina();
-  const { ensureInstanceHydrated, getInstanceSnapshot, snapshotRevision } =
-    useModIntelligence();
+  const {
+    ensureInstanceHydrated,
+    getInstanceSnapshot,
+    reloadLIPSource,
+    snapshotRevision,
+  } = useModIntelligence();
   const [searchParams] = useSearchParams();
   const [queryInput, setQueryInput] = useState("");
   const [query, setQuery] = useState("");
@@ -283,6 +288,9 @@ const LIPPage: React.FC = () => {
     try {
       const list = await fetchLIPPackagesIndex({ forceRefresh });
       setAllPackages(list.filter((pkg) => !shouldHidePackage(pkg)));
+      // The index just refetched is cached: hand it to the mods context too
+      // (a failed refetch served the stale one, which the context already has).
+      if (forceRefresh && isLIPIndexCacheFresh()) void reloadLIPSource();
     } catch (err) {
       console.error(err);
       setError(t("common.load_failed"));

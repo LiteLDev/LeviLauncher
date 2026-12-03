@@ -1110,7 +1110,7 @@
   "mods": {
     "import_button": ".mcmod 가져오기",
     "file_filter_mcmod": "LeviLauncher 모드 (*.mcmod)",
-    "file_filter_package": "LeviMC 패키지 (*.zip, lip.toml)",
+    "file_filter_package": "LeviMC 패키지 (*.zip, *.toml)",
     "file_filter_all": "모든 파일 (*.*)",
     "importing_title": "가져오는 중…",
     "importing_body": "선택한 파일을 처리하는 동안 기다려 주세요.",

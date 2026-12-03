@@ -1463,7 +1463,7 @@
   "mods": {
     "import_button": "导入 .mcmod",
     "file_filter_mcmod": "LeviLauncher 模组 (*.mcmod)",
-    "file_filter_package": "LeviMC 包（*.zip、lip.toml）",
+    "file_filter_package": "LeviMC 包（*.zip、*.toml）",
     "file_filter_all": "所有文件 (*.*)",
     "importing_title": "正在导入…",
     "importing_body": "请稍候，正在处理所选文件。",

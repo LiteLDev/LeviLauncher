@@ -28,7 +28,16 @@ export const useDeepLinks = (
       try {
         const link = await TakePending();
         if (!link || link.action !== "install" || !link.modulePath) return;
-        navigateRef.current(routeTo.modPackageFromLink(link));
+        // curseforge.com/<project id> is a project of CurseForge, which has
+        // its own page.
+        const curseForge = /^curseforge\.com\/([1-9][0-9]*)$/i.exec(
+          link.modulePath,
+        );
+        navigateRef.current(
+          curseForge
+            ? routeTo.curseForgeMod(curseForge[1])
+            : routeTo.modPackageFromLink(link),
+        );
       } catch (err) {
         console.warn("Failed to take the pending levilauncher:// link", err);
       }

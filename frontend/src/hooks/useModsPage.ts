@@ -55,14 +55,15 @@ const ERR_OPEN_MOD_PACKAGE = "ERR_OPEN_MOD_PACKAGE";
 
 // .mcmod is the mod package format; .zip (same layout) and .dll stay
 // importable for files picked through "All files". A .zip with lip.toml at
-// its root is a LeviMC package, which the backend installs as one; a
-// lip.toml (or tooth.json) names the package of its folder.
+// its root is a LeviMC package, which the backend installs as one; a .toml
+// file is the package file of a package whose assets are all downloaded,
+// and a tooth.json names the package of its folder.
 const resolveModImportKind = (
   path: string,
 ): "package" | "dll" | "localPackage" | "unsupported" => {
   const lower = path.toLowerCase();
   const base = lower.split(/[\\/]/).pop() || lower;
-  if (base === "lip.toml" || base === "tooth.json") return "localPackage";
+  if (base.endsWith(".toml") || base === "tooth.json") return "localPackage";
   if (lower.endsWith(".mcmod") || lower.endsWith(".zip")) return "package";
   if (lower.endsWith(".dll")) return "dll";
   return "unsupported";

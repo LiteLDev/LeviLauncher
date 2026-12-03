@@ -1110,7 +1110,7 @@
   "mods": {
     "import_button": ".mcmodをインポート",
     "file_filter_mcmod": "LeviLauncher Mod (*.mcmod)",
-    "file_filter_package": "LeviMC パッケージ (*.zip、lip.toml)",
+    "file_filter_package": "LeviMC パッケージ (*.zip、*.toml)",
     "file_filter_all": "すべてのファイル (*.*)",
     "importing_title": "インポート中…",
     "importing_body": "選択したファイルを処理しています。お待ちください。",

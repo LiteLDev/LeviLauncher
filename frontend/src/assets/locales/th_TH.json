@@ -1399,7 +1399,7 @@
   "mods": {
     "import_button": "นำเข้า .mcmod",
     "file_filter_mcmod": "ม็อด LeviLauncher (*.mcmod)",
-    "file_filter_package": "แพ็กเกจ LeviMC (*.zip, lip.toml)",
+    "file_filter_package": "แพ็กเกจ LeviMC (*.zip, *.toml)",
     "file_filter_all": "ไฟล์ทั้งหมด (*.*)",
     "importing_title": "กำลังนำเข้า…",
     "importing_body": "โปรดรอขณะประมวลผลไฟล์ที่เลือก",

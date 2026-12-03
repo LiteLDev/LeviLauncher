@@ -306,7 +306,7 @@ export const ModsPage: React.FC = () => {
                           },
                           {
                             DisplayName: t("mods.file_filter_package"),
-                            Pattern: "*.zip;lip.toml;tooth.json",
+                            Pattern: "*.zip;*.toml;tooth.json",
                           },
                           {
                             DisplayName: t("mods.file_filter_all"),

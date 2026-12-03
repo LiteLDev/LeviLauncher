@@ -1110,7 +1110,7 @@
   "mods": {
     "import_button": "Importer .mcmod",
     "file_filter_mcmod": "Mod LeviLauncher (*.mcmod)",
-    "file_filter_package": "Paquet LeviMC (*.zip, lip.toml)",
+    "file_filter_package": "Paquet LeviMC (*.zip, *.toml)",
     "file_filter_all": "Tous les fichiers (*.*)",
     "importing_title": "Importation en cours…",
     "importing_body": "Veuillez patienter pendant le traitement des fichiers sélectionnés.",

@@ -791,8 +791,8 @@ func TestOldRecordsReadLazily(t *testing.T) {
 		t.Fatalf("trees listed: %d then %d", n1-n0, n2-n1)
 	}
 
-	// Offline (the archives gone), an old record is taken literally, with a
-	// warning: the operation goes as without the layer.
+	// Offline (the archives and the tags gone), an old record is taken
+	// literally, with a warning: the operation goes as without the layer.
 	var outcomes []string
 	for _, on := range []bool{false, true} {
 		h = compatHarness(t, false)
@@ -804,6 +804,9 @@ func TestOldRecordsReadLazily(t *testing.T) {
 		h.git.mu.Lock()
 		for k := range h.git.trees {
 			delete(h.git.trees, k)
+		}
+		for repo := range h.git.refs {
+			h.git.failRefs[repo] = errors.New("offline")
 		}
 		h.git.mu.Unlock()
 		err := h.uninstall("github.com/compat/other")

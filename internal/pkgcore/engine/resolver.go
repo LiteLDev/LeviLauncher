@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/archive"
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/compat"
@@ -187,8 +188,9 @@ type resolver struct {
 	provider  archiveProvider
 	env       environment
 	onWarning func(string)
-	// onRead is told the key of every archive whose package file is read.
-	onRead func(key string)
+	// onRead is told the key of every archive whose package file is read,
+	// also by a read ahead; it may be called concurrently.
+	onRead atomic.Pointer[func(key string)]
 
 	warnedMu sync.Mutex
 	warned   map[string]bool
@@ -206,6 +208,14 @@ type resolver struct {
 	// compat and origins: compat_legacy_variants.go.
 	compat  bool
 	origins sync.Map
+
+	// installed are the installed packages of remote repositories
+	// (knowInstalled), by installedKey.
+	installedMu sync.Mutex
+	installed   map[string]*candidate
+
+	// speculation: speculation.go.
+	spec speculation
 }
 
 func newResolver(ctx context.Context, p archiveProvider, env environment, onWarning func(string)) *resolver {
@@ -249,6 +259,67 @@ func (r *resolver) PinCommit(source ref.Ref, commit string) {
 	_, _ = r.commits.do(key, func() (string, error) { return commit, nil })
 }
 
+// knowInstalled makes the candidate of a version tag that points to the
+// commit of an installed package be that package, as the state file
+// records it, instead of reading the archive again: a commit names its
+// files, so the archive, its package file and the candidate it gives are
+// those the package was installed from. The tag is still read, since it may
+// point elsewhere now. Only packages of a remote repository without a ref or
+// with a version ref are taken.
+func (r *resolver) knowInstalled(c *candidate) {
+	if c.source.Kind != ref.KindSpec || (c.source.GitRef != nil && c.source.GitRef.Kind != ref.GitRefVersion) ||
+		c.archive == nil || c.archive.Commit == "" || c.fromTooth {
+		return
+	}
+	r.installedMu.Lock()
+	defer r.installedMu.Unlock()
+	if r.installed == nil {
+		r.installed = map[string]*candidate{}
+	}
+	key := installedKey(c.source.Target, c.variant, c.version, c.archive.Commit)
+	if _, ok := r.installed[key]; !ok {
+		r.installed[key] = c
+	}
+}
+
+func installedKey(spec, variant string, version semver.Version, commit string) string {
+	return ref.Fold(spec) + "#" + variant + "@" + version.String() + " " + strings.ToLower(commit)
+}
+
+// installedFor is the installed package (knowInstalled) of the source at
+// version whose commit is commit, as resolved for the source with the
+// archive key key; nil when there is none.
+func (r *resolver) installedFor(source ref.Ref, version semver.Version, commit, key string) *candidate {
+	if commit == "" {
+		return nil
+	}
+	r.installedMu.Lock()
+	c := r.installed[installedKey(source.Target, source.Variant, version, commit)]
+	r.installedMu.Unlock()
+	if c == nil {
+		return nil
+	}
+	resolved := c.withSource(r, source)
+	resolved.installed = false
+	resolved.archive = &archiveHandle{Key: key, Source: c.archive.Source, Commit: c.archive.Commit}
+	return resolved
+}
+
+// installedAt is installedFor the tag of a version of a remote repository.
+func (r *resolver) installedAt(source ref.Ref, v specVersion) *candidate {
+	r.installedMu.Lock()
+	none := len(r.installed) == 0
+	r.installedMu.Unlock()
+	if none {
+		return nil
+	}
+	commit, err := r.provider.VersionCommit(r.ctx, source.Target, v)
+	if err != nil {
+		return nil
+	}
+	return r.installedFor(source, v.Version, commit, source.Target+"@"+v.Tag)
+}
+
 // ResolveLazy implements graph.Resolver.
 func (r *resolver) ResolveLazy(ctx context.Context, source graph.Ref, rng graph.Constraint,
 	onDiagnostic func(graph.Diagnostic)) graph.Sequence {
@@ -273,6 +344,13 @@ type walk struct {
 	// toothDependent and failures: compat_legacy_variants.go.
 	toothDependent bool
 	failures       roleFailures
+	// speculative: a read ahead (speculation.go), which reports nothing.
+	speculative bool
+	// ctx is the context of the reads: the operation's, quiet for a read
+	// ahead.
+	ctx context.Context
+	// stop, for a read ahead, is closed when its scope ends.
+	stop chan struct{}
 }
 
 func (w *walk) report(archiveName, reason string, cause error) {
@@ -285,7 +363,7 @@ func (w *walk) report(archiveName, reason string, cause error) {
 // resolve is ResolveLazyWithCauses: the candidate sequence of a source,
 // produced lazily; every path that produces no candidate is reported.
 func (r *resolver) resolve(source ref.Ref, rng graph.Constraint, onDiagnostic func(graph.Diagnostic)) *sequence {
-	return &sequence{r: r, w: walk{source: source, rng: rng, sink: onDiagnostic}}
+	return &sequence{r: r, w: walk{source: source, rng: rng, sink: onDiagnostic, ctx: r.ctx}}
 }
 
 // sequence is the lazily produced candidate sequence of one Resolve call.
@@ -296,6 +374,9 @@ type sequence struct {
 	done     bool
 	matching []specVersion
 	next     int
+	// prefetchedUpTo and lastArchiveSmall: lookAhead (speculation.go).
+	prefetchedUpTo   int
+	lastArchiveSmall bool
 }
 
 func (s *sequence) Next(ctx context.Context) (graph.Candidate, bool, error) {
@@ -325,7 +406,7 @@ func (s *sequence) nextCandidate(ctx context.Context) (*candidate, error) {
 				return nil, err
 			}
 			a, err := r.archives.do(source.Target, func() (*archiveHandle, error) {
-				return r.provider.Open(r.ctx, plain)
+				return r.provider.Open(w.ctx, plain)
 			})
 			if err != nil {
 				if !isUnavailable(err) {
@@ -342,7 +423,7 @@ func (s *sequence) nextCandidate(ctx context.Context) (*candidate, error) {
 		}
 
 		versions, err := r.versions.do(source.Target, func() ([]specVersion, error) {
-			return r.provider.ListVersions(r.ctx, source.Target)
+			return r.provider.ListVersions(w.ctx, source.Target)
 		})
 		if err != nil {
 			s.done = true
@@ -375,10 +456,25 @@ func (s *sequence) nextCandidate(ctx context.Context) (*candidate, error) {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
+		// A read ahead stops with its scope, not to read archives no search
+		// waits for.
+		if w.stop != nil && isClosed(w.stop) {
+			return nil, context.Canceled
+		}
 		v := s.matching[s.next]
+		position := s.next
 		s.next++
+		if !w.speculative {
+			r.lookAhead(s, position)
+		}
+		if !w.toothDependent {
+			if c := r.installedAt(source, v); c != nil {
+				s.lastArchiveSmall = false
+				return c, nil
+			}
+		}
 		a, err := r.archives.do(source.Target+"@"+v.Tag, func() (*archiveHandle, error) {
-			return r.provider.OpenVersion(r.ctx, source.Target, v)
+			return r.provider.OpenVersion(w.ctx, source.Target, v)
 		})
 		if err != nil {
 			if !isUnavailable(err) {
@@ -387,6 +483,7 @@ func (s *sequence) nextCandidate(ctx context.Context) (*candidate, error) {
 			w.report(source.Target+"@"+v.Tag, err.Error(), err)
 			continue
 		}
+		s.lastArchiveSmall = !w.speculative && r.speculating() && a.Source != nil && smallArchive(a.Source)
 		version := v.Version
 		c, err := r.resolveArchive(w, a, &version)
 		if err != nil || c != nil {
@@ -403,15 +500,22 @@ func (s *sequence) nextCandidate(ctx context.Context) (*candidate, error) {
 func (r *resolver) resolvePinned(w *walk, gitRef ref.GitRef) (*candidate, error) {
 	source := w.source
 	commit, err := r.commits.do(ref.Fold(source.Target)+"@"+gitRef.String(), func() (string, error) {
-		return r.provider.ResolveGitRef(r.ctx, source.Target, gitRef)
+		return r.provider.ResolveGitRef(w.ctx, source.Target, gitRef)
 	})
 	var a *archiveHandle
+	if err == nil && gitRef.Kind == ref.GitRefVersion && !w.toothDependent {
+		if v, perr := semver.ParseStrict(gitRef.Name); perr == nil {
+			if c := r.installedFor(source, v, commit, source.Target+"@"+gitRef.String()); c != nil {
+				return c, nil
+			}
+		}
+	}
 	if err == nil {
 		if gitRef.Kind == ref.GitRefVersion {
 			// The archive of a version ref is named like that of the same
 			// version without a ref.
 			a, err = r.archives.do(source.Target+"@"+gitRef.String()+" "+commit, func() (*archiveHandle, error) {
-				h, err := r.provider.OpenCommit(r.ctx, source.Target, commit)
+				h, err := r.provider.OpenCommit(w.ctx, source.Target, commit)
 				if err != nil {
 					return nil, err
 				}
@@ -421,7 +525,7 @@ func (r *resolver) resolvePinned(w *walk, gitRef ref.GitRef) (*candidate, error)
 			})
 		} else {
 			a, err = r.archives.do(source.Target+"@rev:"+commit, func() (*archiveHandle, error) {
-				return r.provider.OpenCommit(r.ctx, source.Target, commit)
+				return r.provider.OpenCommit(w.ctx, source.Target, commit)
 			})
 		}
 	}
@@ -452,8 +556,8 @@ func (r *resolver) resolvePinned(w *walk, gitRef ref.GitRef) (*candidate, error)
 func (r *resolver) resolveArchive(w *walk, a *archiveHandle, tagVersion *semver.Version) (*candidate, error) {
 	source := w.source
 	d, err := r.documents.do(a.Key, func() (*packageDocument, error) {
-		if r.onRead != nil {
-			r.onRead(a.Key)
+		if f := r.onRead.Load(); f != nil {
+			(*f)(a.Key)
 		}
 		return readArchive(a)
 	})
@@ -483,7 +587,7 @@ func (r *resolver) resolveArchive(w *walk, a *archiveHandle, tagVersion *semver.
 		}
 		// protocol/compatibility.md §2: the version of a package read from a
 		// tooth.json is its tag version.
-		if semver.ComparePrecedence(version, *tagVersion) != 0 && r.warnOnce(a.Key) {
+		if semver.ComparePrecedence(version, *tagVersion) != 0 && !w.speculative && r.warnOnce(a.Key) {
 			r.onWarning(fmt.Sprintf("%s: its tooth.json declares the version %s, but it is tagged as"+
 				" version %s; using the tag version %s.", a.Key, version, tagVersion, tagVersion))
 		}

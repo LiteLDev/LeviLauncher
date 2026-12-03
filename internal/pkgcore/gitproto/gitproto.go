@@ -19,7 +19,7 @@ import (
 )
 
 // UserAgent is sent with every request, as the reference implementation does.
-const UserAgent = "git/2.0 (the package manager)"
+const UserAgent = "git/2.0 (LeviLauncher)"
 
 // MaxWantsPerRequest is the largest number of wants one fetch request
 // sends; FetchBlobs batches larger sets.

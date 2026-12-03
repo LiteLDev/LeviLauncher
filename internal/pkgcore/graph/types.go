@@ -121,6 +121,20 @@ type Resolver interface {
 	ResolveLazy(ctx context.Context, source Ref, rng Constraint, onDiagnostic func(Diagnostic)) Sequence
 }
 
+// SpeculativeResolver is a Resolver that can read ahead, in the background,
+// what a search will likely ask it for, so that independent reads overlap
+// instead of following one another. Reading ahead changes no result.
+type SpeculativeResolver interface {
+	Resolver
+	// BeginSpeculation starts reading ahead; reading ahead stops when every
+	// scope begun has ended (the returned function ends this one).
+	BeginSpeculation() (end func())
+	// Prefetch reads ahead the first candidate of ResolveLazy(source, rng)
+	// and, transitively, the first candidates of its dependencies. It does
+	// nothing outside a scope.
+	Prefetch(source Ref, rng Constraint)
+}
+
 // SliceSequence is a Sequence over a slice.
 type SliceSequence []Candidate
 

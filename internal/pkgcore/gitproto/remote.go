@@ -29,8 +29,15 @@ const (
 )
 
 // RemoteClient is a client for the git smart-HTTP protocol version 2
-// (read-only, upload-pack), porting the reference implementation
-// the reference implementation.
+// (read-only, upload-pack).
+//
+// The first request to a repository is sent straight to its
+// git-upload-pack endpoint, assuming a protocol version 2 server with
+// shallow and partial fetches (as GitHub is), which saves the round trip of
+// the capability advertisement. When that request fails, the client reads
+// the advertisement (GET info/refs) as it would otherwise have done first,
+// and repeats the request with what the server really offers; a server that
+// does not answer as assumed is never assumed again by this client.
 //
 // ListTree uses a shallow partial fetch (deepen 1, filter blob:none) so only
 // commits and trees are transferred; FetchBlobs then fetches individual
@@ -46,6 +53,9 @@ const (
 // Measured progress of every pack received is reported to the function set
 // with WithPackProgress on the call's context.
 //
+// File lists of commits and blobs are kept in Objects (a cache of the
+// client's own when nil) and read from it instead of the remote.
+//
 // The zero value is usable; a RemoteClient is safe for concurrent use and
 // must not be copied after first use.
 type RemoteClient struct {
@@ -58,8 +68,16 @@ type RemoteClient struct {
 	// <guid>.tmp files deleted on close (the reference implementation uses its cache directory); ""
 	// means os.TempDir().
 	TempDir string
+	// Objects keeps the immutable objects read; nil means a cache of the
+	// client's own.
+	Objects *ObjectCache
 
-	remotes sync.Map // repo key -> remoteInfo
+	remotesMu    sync.Mutex
+	remotes      map[string]*remoteCall // repo key -> discovery, shared by concurrent callers
+	notAssumable sync.Map               // repo key -> struct{}: not a server as assumed
+
+	objectsOnce sync.Once
+	ownObjects  *ObjectCache
 
 	treesMu   sync.Mutex
 	trees     map[string]*treeCall
@@ -134,35 +152,33 @@ func (c *RemoteClient) ListRefs(ctx context.Context, repoURL string, prefixes []
 
 	refs, err := withProxyFallback(c, ctx, repoURL, "list the tags and branches of "+repoURL, "",
 		func(url string) ([]RemoteRef, error) {
-			remote, err := c.discover(ctx, url)
-			if err != nil {
-				return nil, err
-			}
-			var result []RemoteRef
-			err = c.postCommand(ctx, remote, body, func(r *PktLineReader) error {
-				for {
-					typ, err := r.Read()
-					if err != nil {
-						return err
+			return withRemote(c, ctx, url, func(remote remoteInfo) ([]RemoteRef, error) {
+				var result []RemoteRef
+				err := c.postCommand(ctx, remote, body, func(r *PktLineReader) error {
+					for {
+						typ, err := r.Read()
+						if err != nil {
+							return err
+						}
+						if typ == PktFlush {
+							return nil
+						}
+						if typ != PktData {
+							return protocolErrorf("Unexpected %s packet in the ls-refs response; expected a ref line or a flush.", typ)
+						}
+						line := r.PayloadText()
+						if err := checkErrLine(line); err != nil {
+							return err
+						}
+						ref, err := parseRef(line)
+						if err != nil {
+							return err
+						}
+						result = append(result, ref)
 					}
-					if typ == PktFlush {
-						return nil
-					}
-					if typ != PktData {
-						return protocolErrorf("Unexpected %s packet in the ls-refs response; expected a ref line or a flush.", typ)
-					}
-					line := r.PayloadText()
-					if err := checkErrLine(line); err != nil {
-						return err
-					}
-					ref, err := parseRef(line)
-					if err != nil {
-						return err
-					}
-					result = append(result, ref)
-				}
+				})
+				return result, err
 			})
-			return result, err
 		})
 	if err != nil {
 		return nil, err
@@ -253,49 +269,56 @@ func (c *RemoteClient) ListTree(ctx context.Context, repoURL, commitish string) 
 }
 
 func (c *RemoteClient) fetchTree(ctx context.Context, repoURL, objectID string) ([]TreeEntry, error) {
+	repoKey := RepoKey(repoURL)
+	if tree, ok := c.objects().Tree(repoKey, objectID); ok {
+		return tree, nil
+	}
 	notFound := fmt.Sprintf("The git repository %s has no commit %s. The commit may"+
 		" have been removed from the repository (for example by a force push), or the commit"+
 		" id is wrong; check it, or pick another version of the package.", repoURL, objectID)
 	purpose := fmt.Sprintf("list the files of commit %s in %s", objectID, repoURL)
-	return withProxyFallback(c, ctx, repoURL, purpose, notFound, func(url string) ([]TreeEntry, error) {
-		remote, err := c.discover(ctx, url)
-		if err != nil {
-			return nil, err
-		}
-		if !remote.supportsShallow || !remote.supportsFilter {
-			return nil, &UnsupportedServerError{Message: fmt.Sprintf(
-				"The server at %s does not support shallow partial fetches (the 'shallow'"+
-					" and 'filter' features of the fetch command).", url)}
-		}
-
-		pack, err := c.fetchPack(ctx, url, remote, []string{objectID}, true, true)
-		if err != nil {
-			return nil, err
-		}
-		defer pack.Close()
-		store := gitpack.NewStore()
-		if err := pack.ReadObjects(func(oid string, t gitpack.ObjectType, data []byte) error {
-			if t != gitpack.ObjBlob {
-				store.Add(oid, gitpack.Object{Type: t, Data: data})
+	entries, err := withProxyFallback(c, ctx, repoURL, purpose, notFound, func(url string) ([]TreeEntry, error) {
+		return withRemote(c, ctx, url, func(remote remoteInfo) ([]TreeEntry, error) {
+			if !remote.supportsShallow || !remote.supportsFilter {
+				return nil, &UnsupportedServerError{Message: fmt.Sprintf(
+					"The server at %s does not support shallow partial fetches (the 'shallow'"+
+						" and 'filter' features of the fetch command).", url)}
 			}
-			return nil
-		}); err != nil {
-			return nil, err
-		}
 
-		// Inside the fallback, so an incomplete pack from the proxy is
-		// retried directly.
-		files, err := store.ListTree(objectID)
-		if err != nil {
-			return nil, err
-		}
-		entries := make([]TreeEntry, len(files))
-		for i, f := range files {
-			mode, _ := strconv.Atoi(f.Mode)
-			entries[i] = TreeEntry{Path: f.Path, Mode: mode, ObjectID: f.OID}
-		}
-		return entries, nil
+			pack, err := c.fetchPack(ctx, url, remote, []string{objectID}, true, true)
+			if err != nil {
+				return nil, err
+			}
+			defer pack.Close()
+			store := gitpack.NewStore()
+			if err := pack.ReadObjects(func(oid string, t gitpack.ObjectType, data []byte) error {
+				if t != gitpack.ObjBlob {
+					store.Add(oid, gitpack.Object{Type: t, Data: data})
+				}
+				return nil
+			}); err != nil {
+				return nil, err
+			}
+
+			// Inside the fallback, so an incomplete pack from the proxy is
+			// retried directly.
+			files, err := store.ListTree(objectID)
+			if err != nil {
+				return nil, err
+			}
+			entries := make([]TreeEntry, len(files))
+			for i, f := range files {
+				mode, _ := strconv.Atoi(f.Mode)
+				entries[i] = TreeEntry{Path: f.Path, Mode: mode, ObjectID: f.OID}
+			}
+			return entries, nil
+		})
 	})
+	if err != nil {
+		return nil, err
+	}
+	c.objects().AddTree(repoKey, objectID, entries)
+	return entries, nil
 }
 
 // callbackError marks an error returned by FetchBlobs' onBlob, so it is
@@ -320,6 +343,15 @@ func (c *RemoteClient) FetchBlobs(ctx context.Context, repoURL string, blobObjec
 			return err
 		}
 		remaining.add(oid)
+	}
+	repoKey := RepoKey(repoURL)
+	for _, oid := range remaining.list() {
+		if data, ok := c.objects().Blob(repoKey, oid); ok {
+			remaining.remove(oid)
+			if err := onBlob(oid, data); err != nil {
+				return err
+			}
+		}
 	}
 	if remaining.len() == 0 {
 		return nil
@@ -376,11 +408,9 @@ func (c *RemoteClient) fetchBlobBatch(ctx context.Context, repoURL string, batch
 			}
 		}
 
-		remote, err := c.discover(ctx, url)
-		var pack *gitpack.Pack
-		if err == nil {
-			pack, err = c.fetchPack(ctx, url, remote, wanted, false, false)
-		}
+		pack, err := withRemote(c, ctx, url, func(remote remoteInfo) (*gitpack.Pack, error) {
+			return c.fetchPack(ctx, url, remote, wanted, false, false)
+		})
 		if err != nil {
 			if ctx.Err() != nil {
 				return nil, ctx.Err()
@@ -397,6 +427,7 @@ func (c *RemoteClient) fetchBlobBatch(ctx context.Context, repoURL string, batch
 				return &UnusableRepositoryError{Reason: fmt.Sprintf(
 					"the object %s was requested as a file (blob) but is a %s", oid, gitpack.TypeName(t))}
 			}
+			c.objects().AddBlob(RepoKey(repoURL), oid, data)
 			if err := onBlob(oid, data); err != nil {
 				return &callbackError{err: err}
 			}
@@ -753,12 +784,110 @@ func (c *RemoteClient) httpClient() *http.Client {
 	return defaultHTTPClient
 }
 
-// discover ports GitRemoteClient.Discover; results are cached per RepoKey.
+// objects is the cache of immutable objects the client reads from and adds
+// to.
+func (c *RemoteClient) objects() *ObjectCache {
+	if c.Objects != nil {
+		return c.Objects
+	}
+	c.objectsOnce.Do(func() { c.ownObjects = NewObjectCache(DefaultObjectCacheBytes) })
+	return c.ownObjects
+}
+
+// remoteCall is one discovery of a repository, shared by concurrent callers.
+type remoteCall struct {
+	done chan struct{}
+	info remoteInfo
+	err  error
+}
+
+// knows reports whether the capabilities of the repository were read.
+func (c *RemoteClient) knows(key string) bool {
+	c.remotesMu.Lock()
+	defer c.remotesMu.Unlock()
+	call, ok := c.remotes[key]
+	if !ok {
+		return false
+	}
+	select {
+	case <-call.done:
+		return call.err == nil
+	default:
+		return true
+	}
+}
+
+// withRemote runs op against the remote at url. Until the capabilities of
+// the remote are known, op is first run against the remote as assumed (see
+// RemoteClient); when that fails, the capabilities are read and op runs
+// again with them, so that it fails, if it does, as it would have without
+// the assumption.
+func withRemote[T any](c *RemoteClient, ctx context.Context, url string, op func(remoteInfo) (T, error)) (T, error) {
+	key := RepoKey(url)
+	if _, notAssumable := c.notAssumable.Load(key); !notAssumable && !c.knows(key) {
+		result, err := op(remoteInfo{endpoint: url, supportsFilter: true, supportsShallow: true})
+		if err == nil {
+			return result, nil
+		}
+		if ctx.Err() != nil {
+			var zero T
+			return zero, err
+		}
+		c.notAssumable.Store(key, struct{}{})
+	}
+	remote, err := c.discover(ctx, url)
+	if err != nil {
+		var zero T
+		return zero, err
+	}
+	return op(remote)
+}
+
+// discover reads the capabilities of the remote at repoURL, once per
+// client: concurrent callers share one request, and a failure is not kept.
 func (c *RemoteClient) discover(ctx context.Context, repoURL string) (remoteInfo, error) {
 	key := RepoKey(repoURL)
-	if cached, ok := c.remotes.Load(key); ok {
-		return cached.(remoteInfo), nil
+	for {
+		c.remotesMu.Lock()
+		if c.remotes == nil {
+			c.remotes = map[string]*remoteCall{}
+		}
+		call, ok := c.remotes[key]
+		if !ok {
+			call = &remoteCall{done: make(chan struct{})}
+			c.remotes[key] = call
+		}
+		c.remotesMu.Unlock()
+
+		if !ok {
+			call.info, call.err = c.readAdvertisement(ctx, repoURL)
+			close(call.done)
+		} else {
+			select {
+			case <-call.done:
+			case <-ctx.Done():
+				return remoteInfo{}, ctx.Err()
+			}
+		}
+		if call.err == nil {
+			return call.info, nil
+		}
+		c.remotesMu.Lock()
+		if c.remotes[key] == call {
+			delete(c.remotes, key)
+		}
+		c.remotesMu.Unlock()
+		// A discovery another caller canceled is not this caller's failure.
+		if ok && ctx.Err() == nil && (errors.Is(call.err, context.Canceled) || errors.Is(call.err, context.DeadlineExceeded)) {
+			continue
+		}
+		return remoteInfo{}, call.err
 	}
+}
+
+// readAdvertisement reads the capability advertisement of the remote
+// (GET info/refs).
+func (c *RemoteClient) readAdvertisement(ctx context.Context, repoURL string) (remoteInfo, error) {
 
 	base := strings.TrimRight(repoURL, "/")
 	infoRefs := base + "/info/refs?service=git-upload-pack"
@@ -823,7 +952,6 @@ func (c *RemoteClient) discover(ctx context.Context, repoURL string) (remoteInfo
 			}
 		}
 	}
-	c.remotes.Store(key, info)
 	return info, nil
 }
 

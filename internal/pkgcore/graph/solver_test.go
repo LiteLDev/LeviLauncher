@@ -785,3 +785,43 @@ func TestRequestCandidate_PackageOfRef_StandsInOnlyWithVersionInRange(t *testing
 		})
 	}
 }
+
+// speculativeResolver records what the search tells it to read ahead.
+type speculativeResolver struct {
+	*fakeResolver
+	scopes, ended int
+	prefetched    []string
+}
+
+func (s *speculativeResolver) BeginSpeculation() func() {
+	s.scopes++
+	return func() { s.ended++ }
+}
+
+func (s *speculativeResolver) Prefetch(source Ref, rng Constraint) {
+	text := source.Text
+	if rng != nil {
+		text += " " + rng.String()
+	}
+	s.prefetched = append(s.prefetched, text)
+}
+
+func TestSolve_SpeculativeResolver_ReadsAheadTheRequirementsItMeetsWithTheSameResult(t *testing.T) {
+	build := func() *fakeResolver {
+		r := newResolver()
+		r.add(pkg("github.com/a/app", "1.0.0", pkgOpts{deps: []Dependency{dep("github.com/a/lib", ">=1.0.0")}}))
+		r.addVersions("github.com/a/lib", "1.1.0", "1.0.0")
+		return r
+	}
+	plain := solve(t, build(), []Request{request("github.com/a/app")}).Order
+	sr := &speculativeResolver{fakeResolver: build()}
+	sol, err := Solve(context.Background(), Problem{Requests: []Request{request("github.com/a/app")}, Resolver: sr})
+	if err != nil {
+		t.Fatal(err)
+	}
+	equal(t, names(plain), names(sol.Order))
+	if sr.scopes != 1 || sr.ended != 1 {
+		t.Fatalf("scopes %d, ended %d", sr.scopes, sr.ended)
+	}
+	equal(t, []string{"github.com/a/app", "github.com/a/lib >=1.0.0"}, sr.prefetched)
+}

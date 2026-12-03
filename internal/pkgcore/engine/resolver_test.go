@@ -200,6 +200,13 @@ func (f *fakeArchives) OpenAsset(context.Context, []string) (archive.Source, err
 
 func (f *fakeArchives) Forget(string) error { return nil }
 
+func (f *fakeArchives) VersionCommit(_ context.Context, spec string, v specVersion) (string, error) {
+	if r, ok := f.repos[spec]; ok {
+		return r.tags[v.Tag], nil
+	}
+	return "", nil
+}
+
 type resolveResult struct {
 	candidates  []*candidate
 	diagnostics []string
@@ -427,7 +434,8 @@ func TestResolveSameSourceTwiceListsAndReadsOnce(t *testing.T) {
 	f.a.addTag(rSpec, "v1.0.0", simple4(rSpec, "1.0.0", ""))
 	r := f.resolver(serverEnv)
 	reads := 0
-	r.onRead = func(string) { reads++ }
+	onRead := func(string) { reads++ }
+	r.onRead.Store(&onRead)
 	resolveAll(t, r, rSpec, nil)
 	resolveAll(t, r, rSpec, nil)
 	if f.a.listCount != 1 || reads != 1 || len(f.a.opened) != 1 {
@@ -550,5 +558,30 @@ func TestResolveOutsideRangeNoCandidate(t *testing.T) {
 	res := resolveAll(t, f.resolver(serverEnv), rURL, rng(">=2.0.0"))
 	if len(res.candidates) != 0 || res.diagnostics[0] != rURL+": version 1.0.0 does not satisfy >=2.0.0" {
 		t.Fatalf("%q", res.diagnostics)
+	}
+}
+
+func TestResolveTagOfInstalledPackageGivesItWithoutOpeningTheArchive(t *testing.T) {
+	f := newFixture()
+	commit := f.a.addTag(rSpec, "v1.0.0", simple4(rSpec, "1.0.0", ""))
+	r := f.resolver(serverEnv)
+	first := resolveAll(t, r, rSpec, nil).candidates
+	if len(first) != 1 {
+		t.Fatalf("candidates %v", first)
+	}
+	installed := first[0]
+	if installed.archive.Commit != commit {
+		t.Fatalf("commit %q, want %q", installed.archive.Commit, commit)
+	}
+
+	r = f.resolver(serverEnv)
+	r.knowInstalled(installed)
+	opened := len(f.a.opened)
+	again := resolveAll(t, r, rSpec, nil).candidates
+	if len(again) != 1 || len(f.a.opened) != opened {
+		t.Fatalf("candidates %v, opened %v", again, f.a.opened[opened:])
+	}
+	if c := again[0]; c.Identity() != installed.Identity() || c.Commit() != commit || c.installed {
+		t.Fatalf("candidate %+v", c)
 	}
 }

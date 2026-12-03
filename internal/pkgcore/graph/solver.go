@@ -388,6 +388,17 @@ func (s *search) run(requests []Request, pinned []Candidate) (*Solution, error) 
 		s.addEdges(c, -1, " (installed)")
 	}
 
+	// A resolver that reads ahead is told, while the search runs, the
+	// requirements it is about to meet. The search still decides one
+	// requirement after another, in the same order, from the same
+	// candidates, so reading ahead changes how long it takes, not what it
+	// finds.
+	if sr, ok := s.resolver.(SpeculativeResolver); ok {
+		end := sr.BeginSpeculation()
+		defer end()
+	}
+	s.readAhead(0)
+
 	failed, err := s.solve(0, 0)
 	if err != nil {
 		return nil, err
@@ -599,6 +610,7 @@ func (s *search) solve(index, level int) (nogood, error) {
 		agendaCount := len(s.agenda)
 		s.members.add(key.Identity, &member{candidate, key, level})
 		s.addEdges(candidate, level, "")
+		s.readAhead(agendaCount)
 
 		result, err := s.solve(index+1, level+1)
 		if err != nil || result == nil {
@@ -859,12 +871,9 @@ func (s *search) satisfyingMember(r *requirement, ch *choices) (Candidate, error
 
 	// Only members named like a candidate are looked up, so that members of unrelated
 	// packages never make the requirement's repository open the tag of their version.
-	if ok, err := ch.has(s.ctx, 0); err != nil || !ok {
+	identities, err := s.candidateIdentities(r, ch)
+	if err != nil || identities == nil {
 		return nil, err
-	}
-	identities := map[string]bool{}
-	for _, k := range ch.candidateKeys {
-		identities[k.Identity] = true
 	}
 	for _, m := range s.members.values() {
 		if !identities[m.key.Identity] {
@@ -934,12 +943,9 @@ func (s *search) preferredCandidate(r *requirement, ch *choices) (Candidate, err
 			return c, nil
 		}
 	}
-	if ok, err := ch.has(s.ctx, 0); err != nil || !ok {
+	identities, err := s.candidateIdentities(r, ch)
+	if err != nil || identities == nil {
 		return nil, err
-	}
-	identities := map[string]bool{}
-	for _, k := range ch.candidateKeys {
-		identities[k.Identity] = true
 	}
 	for _, c := range s.preferred {
 		key := KeyOf(c)
@@ -957,11 +963,62 @@ func (s *search) preferredCandidate(r *requirement, ch *choices) (Candidate, err
 	return nil, nil
 }
 
+// candidateIdentities is the folded identities of the candidates of a
+// requirement, or nil when it has none. A remote repository has candidates
+// only of its own package id and the variant of the source
+// (protocol/package.md §2.1), so their identity is known without reading
+// one, which would read the newest version of the repository even when a
+// member, such as an installed package, is the one to look up. For other
+// sources, and for the refs that the compatibility of tooth.json resolves
+// to other identities, the loaded candidates tell.
+func (s *search) candidateIdentities(r *requirement, ch *choices) (map[string]bool, error) {
+	if r.ref.Spec && r.ref.Compat == "" && r.ref.Variant != ClientLabel {
+		return map[string]bool{specIdentity(r.ref): true}, nil
+	}
+	if ok, err := ch.has(s.ctx, 0); err != nil || !ok {
+		return nil, err
+	}
+	identities := map[string]bool{}
+	for _, k := range ch.candidateKeys {
+		identities[k.Identity] = true
+	}
+	return identities, nil
+}
+
+// specIdentity is the folded identity of the candidates of a remote
+// repository.
+func specIdentity(r Ref) string {
+	if r.Variant == "" {
+		return Fold(r.Target)
+	}
+	return Fold(r.Target + "#" + r.Variant)
+}
+
+// readAhead tells a resolver that reads ahead about the requirements of the
+// agenda from position from on, which the search is about to meet.
+func (s *search) readAhead(from int) {
+	sr, ok := s.resolver.(SpeculativeResolver)
+	if !ok {
+		return
+	}
+	for _, r := range s.agenda[from:] {
+		rng := r.rng
+		// A member that may satisfy it is looked up by its version
+		// (satisfyingMember), not by the newest candidate.
+		if r.ref.specWithoutRef() && r.ref.Compat == "" && r.ref.Variant != ClientLabel {
+			if m := s.members.get(specIdentity(r.ref)); m != nil && (rng == nil || rng.Contains(m.candidate.Version())) {
+				rng = ExactVersion{m.candidate.Version()}
+			}
+		}
+		sr.Prefetch(r.ref, rng)
+	}
+}
+
 // isPinnedSatisfier: whether a candidate resolved from a remote repository
 // with a ref stands in for a requirement without a ref (protocol/workspace.md
 // §3): same repository (ignoring ASCII case) and variant, a version in the
 // requirement's range, and a candidate of the requirement to stand in for,
-// of which only the first is loaded. A package of a ref thus stands in for
+// of which only one is loaded. A package of a ref thus stands in for
 // the tag versions of its repository, while a requirement with a ref still
 // needs exactly its own candidates.
 func (s *search) isPinnedSatisfier(r *requirement, ch *choices, c Candidate) (bool, error) {
@@ -975,6 +1032,16 @@ func (s *search) isPinnedSatisfier(r *requirement, ch *choices, c Candidate) (bo
 	wanted := r.ref
 	if !namesEqual(wanted.Target, pinned.Target) || wanted.Variant != c.Variant() {
 		return false, nil
+	}
+	// A candidate of the tag of its own version, which is one of the
+	// requirement's, is the cheapest to find: when the tag points to the
+	// commit of an installed package, the resolver gives it without reading
+	// the archive again; the newest candidate, otherwise loaded first, would
+	// be read for nothing.
+	if len(ch.candidates) == 0 {
+		if ok, err := s.resolve(r.ref, ExactVersion{c.Version()}).has(s.ctx, 0); err != nil || ok {
+			return ok, err
+		}
 	}
 	return ch.has(s.ctx, 0)
 }

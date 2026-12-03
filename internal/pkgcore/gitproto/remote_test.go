@@ -298,12 +298,12 @@ func TestRemoteListRefsParsesRefsAndPeeledTags(t *testing.T) {
 	if !reflect.DeepEqual(refs, want) {
 		t.Fatalf("refs %+v", refs)
 	}
-	get := h.calls[0]
-	if get.method != "GET" || get.url != testRepoURL+"/info/refs?service=git-upload-pack" ||
-		get.header.Get("Git-Protocol") != "version=2" || get.header.Get("User-Agent") != "git/2.0 (the package manager)" {
-		t.Fatalf("discovery %+v", get)
+	// The command goes to the server at once, without reading what it
+	// offers first.
+	if n := h.count(func(c call) bool { return strings.Contains(c.url, "/info/refs") }); n != 0 {
+		t.Fatalf("%d discoveries", n)
 	}
-	post := h.calls[1]
+	post := h.calls[0]
 	body := string(post.body)
 	for _, s := range []string{"command=ls-refs\n", "ref-prefix refs/tags/v\n", "peel\n"} {
 		if !strings.Contains(body, s) {
@@ -311,8 +311,101 @@ func TestRemoteListRefsParsesRefsAndPeeledTags(t *testing.T) {
 		}
 	}
 	if post.url != testRepoURL+"/git-upload-pack" || post.header.Get("Content-Type") != "application/x-git-upload-pack-request" ||
-		post.header.Get("Accept") != "application/x-git-upload-pack-result" || post.header.Get("Git-Protocol") != "version=2" {
+		post.header.Get("Accept") != "application/x-git-upload-pack-result" || post.header.Get("Git-Protocol") != "version=2" ||
+		post.header.Get("User-Agent") != "git/2.0 (LeviLauncher)" {
 		t.Fatalf("post %+v", post)
+	}
+}
+
+func TestRemoteListRefsServerRejectingCommandWithoutAdvertisementIsReadAndRetriedOnce(t *testing.T) {
+	advertised := false
+	h := newHosts(map[string]http.HandlerFunc{"example.com": func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet:
+			advertised = true
+			w.Write(advertisement(allFeatures))
+		case !advertised:
+			statusHandler(400, "bad request")(w, r)
+		default:
+			w.Write(pkt(strings.Repeat("a", 40)+" refs/tags/v1.0.0", "0000"))
+		}
+	}})
+	c := h.client("")
+	first, err := c.ListRefs(context.Background(), testRepoURL, []string{"refs/tags/v"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := c.ListRefs(context.Background(), testRepoURL, []string{"refs/tags/v"})
+	if err != nil || len(first) != 1 || !reflect.DeepEqual(first, second) {
+		t.Fatalf("%v %v %v", first, second, err)
+	}
+	var methods []string
+	for _, c := range h.calls {
+		methods = append(methods, c.method)
+	}
+	// POST (rejected), GET info/refs, POST; then the server is not assumed
+	// again.
+	if want := []string{"POST", "GET", "POST", "POST"}; !reflect.DeepEqual(methods, want) {
+		t.Fatalf("calls %v", methods)
+	}
+}
+
+func TestRemoteConcurrentCallsToServerNeedingAdvertisementReadItOnce(t *testing.T) {
+	var mu sync.Mutex
+	advertised := false
+	h := newHosts(map[string]http.HandlerFunc{"example.com": func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		defer mu.Unlock()
+		switch {
+		case r.Method == http.MethodGet:
+			advertised = true
+			w.Write(advertisement(allFeatures))
+		case !advertised:
+			statusHandler(400, "bad request")(w, r)
+		default:
+			w.Write(pkt("0000"))
+		}
+	}})
+	c := h.client("")
+	var wg sync.WaitGroup
+	for range 8 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if _, err := c.ListRefs(context.Background(), testRepoURL, nil); err != nil {
+				t.Error(err)
+			}
+		}()
+	}
+	wg.Wait()
+	if n := h.count(func(c call) bool { return c.method == http.MethodGet }); n != 1 {
+		t.Fatalf("%d discoveries", n)
+	}
+}
+
+func TestRemoteCommandRedirectedFollowsWithGitProtocol(t *testing.T) {
+	h := newHosts(map[string]http.HandlerFunc{"github.com": func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/Old/Name.git/git-upload-pack":
+			w.Header().Set("Location", "https://github.com/New/Name.git/git-upload-pack")
+			w.WriteHeader(http.StatusPermanentRedirect)
+		case "/New/Name.git/git-upload-pack":
+			w.Write(pkt("0000"))
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}})
+	if _, err := h.client("").ListRefs(context.Background(), "https://github.com/Old/Name.git", nil); err != nil {
+		t.Fatal(err)
+	}
+	if n := h.count(func(c call) bool {
+		return c.method == http.MethodPost && c.url == "https://github.com/New/Name.git/git-upload-pack" &&
+			c.header.Get("Git-Protocol") == "version=2"
+	}); n != 1 {
+		t.Fatalf("calls %+v", h.calls)
+	}
+	if n := h.count(func(c call) bool { return strings.Contains(c.url, "/info/refs") }); n != 0 {
+		t.Fatalf("%d discoveries", n)
 	}
 }
 
@@ -344,7 +437,8 @@ func TestRemoteListRefsHTTPErrorDoesNotRetry(t *testing.T) {
 		if !errors.As(err, &re) || re.StatusCode != status {
 			t.Fatalf("%d: got %v", status, err)
 		}
-		if n := len(h.calls); n != 1 {
+		// The command assumed, then the advertisement read once.
+		if n := len(h.calls); n != 2 || h.count(func(c call) bool { return c.method == http.MethodGet }) != 1 {
 			t.Fatalf("%d: %d calls", status, n)
 		}
 	}
@@ -414,9 +508,8 @@ func TestRemoteGithubProxyRewritesURL(t *testing.T) {
 	if _, err := h.client("https://proxy.example.com/gh").ListRefs(context.Background(), "https://github.com/LiteLDev/LeviLamina.git", nil); err != nil {
 		t.Fatal(err)
 	}
-	if h.calls[0].url != "https://proxy.example.com/gh/LiteLDev/LeviLamina.git/info/refs?service=git-upload-pack" ||
-		h.calls[1].url != "https://proxy.example.com/gh/LiteLDev/LeviLamina.git/git-upload-pack" {
-		t.Fatalf("calls %v %v", h.calls[0].url, h.calls[1].url)
+	if len(h.calls) != 1 || h.calls[0].url != "https://proxy.example.com/gh/LiteLDev/LeviLamina.git/git-upload-pack" {
+		t.Fatalf("calls %+v", h.calls)
 	}
 }
 
@@ -457,9 +550,18 @@ func TestRemoteGithubProxyFailsFallsBackForEachRequest(t *testing.T) {
 		t.Fatalf("%v %v", first, second)
 	}
 	// A request that fails through the proxy goes to GitHub directly; the
-	// next one tries the proxy again (protocol/userspace.md §2).
-	if n := h.count(func(c call) bool { return strings.HasPrefix(c.url, "https://proxy.example.com/") }); n != 2 {
-		t.Fatalf("proxy calls %d", n)
+	// next one tries the proxy again (protocol/userspace.md §2). The first,
+	// sent to the proxy as to a git server, reads what it offers (and fails
+	// again) before falling back.
+	if n := h.count(func(c call) bool {
+		return strings.HasPrefix(c.url, "https://proxy.example.com/") && strings.HasSuffix(c.url, "/git-upload-pack")
+	}); n != 1 {
+		t.Fatalf("proxy posts %d", n)
+	}
+	if n := h.count(func(c call) bool {
+		return strings.HasPrefix(c.url, "https://proxy.example.com/") && strings.Contains(c.url, "/info/refs")
+	}); n != 2 {
+		t.Fatalf("proxy discoveries %d", n)
 	}
 	if n := h.count(func(c call) bool { return c.url == repo+"/git-upload-pack" }); n != 2 {
 		t.Fatalf("github posts %d", n)
@@ -534,24 +636,30 @@ func TestRemoteFetchBlobsProxyIncompletePack(t *testing.T) {
 func TestRemoteRedirectedRepositoryPostsToTarget(t *testing.T) {
 	inner := gitHandler(allFeatures, fixed(pkt("0000")))
 	h := newHosts(map[string]http.HandlerFunc{"github.com": func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.Path, "/Old/Name.git/info/refs") {
+		switch {
+		case r.URL.Path == "/Old/Name.git/git-upload-pack":
+			// A server that answers the command only after its
+			// advertisement was read.
+			w.WriteHeader(400)
+		case strings.HasPrefix(r.URL.Path, "/Old/Name.git/info/refs"):
 			w.Header().Set("Location", "https://github.com/New/Name.git/info/refs?service=git-upload-pack")
 			w.WriteHeader(301)
-			return
+		default:
+			inner(w, r)
 		}
-		inner(w, r)
 	}})
 	if _, err := h.client("").ListRefs(context.Background(), "https://github.com/Old/Name.git", nil); err != nil {
 		t.Fatal(err)
 	}
 	// Without Git-Protocol the redirect target would answer with protocol
 	// version 0.
-	target := h.calls[1]
+	target := h.calls[2]
 	if target.url != "https://github.com/New/Name.git/info/refs?service=git-upload-pack" ||
-		target.header.Get("Git-Protocol") != "version=2" || target.header.Get("User-Agent") != "git/2.0 (the package manager)" {
+		target.header.Get("Git-Protocol") != "version=2" || target.header.Get("User-Agent") != "git/2.0 (LeviLauncher)" {
 		t.Fatalf("redirected discovery %+v", target)
 	}
-	if posts := h.posts(); len(posts) != 1 || posts[0].url != "https://github.com/New/Name.git/git-upload-pack" {
+	if posts := h.posts(); len(posts) != 2 || posts[0].url != "https://github.com/Old/Name.git/git-upload-pack" ||
+		posts[1].url != "https://github.com/New/Name.git/git-upload-pack" {
 		t.Fatalf("posts %+v", posts)
 	}
 }
@@ -729,15 +837,21 @@ func TestRemoteListTreeNotAnObjectID(t *testing.T) {
 
 func TestRemoteListTreeWithoutShallowPartialFetch(t *testing.T) {
 	for _, features := range []string{"shallow", "filter", ""} {
-		h := newHosts(map[string]http.HandlerFunc{"example.com": gitHandler(features, fixed(nil))})
+		// A server that rejects the shallow partial fetch it was assumed to
+		// support.
+		h := newHosts(map[string]http.HandlerFunc{"example.com": gitHandler(features,
+			fixed(pkt("ERR unexpected line: 'filter blob:none'", "0000")))})
 		_, err := h.client("").ListTree(context.Background(), testRepoURL, strings.Repeat("a", 40))
 		var pe *ProtocolError
-		if !errors.As(err, &pe) {
+		if !errors.As(err, &pe) || !strings.Contains(err.Error(), "shallow and partial fetches") {
 			t.Fatalf("%q: %v", features, err)
 		}
-		// The repository is never cloned in full.
-		if len(h.posts()) != 0 {
-			t.Fatalf("%q: fetched", features)
+		// The repository is never cloned in full: only the shallow partial
+		// fetch was asked for.
+		posts := h.posts()
+		if len(posts) != 1 || !strings.Contains(string(posts[0].body), "deepen 1\n") ||
+			!strings.Contains(string(posts[0].body), "filter blob:none\n") {
+			t.Fatalf("%q: posts %+v", features, posts)
 		}
 	}
 }
@@ -815,7 +929,7 @@ func TestRemoteFetchBlobsManyIDsBatchesRequests(t *testing.T) {
 	if err.Error() != want {
 		t.Fatalf("got %q", err)
 	}
-	if len(h.calls) != 3 {
+	if len(h.calls) != 2 {
 		t.Fatalf("%d calls", len(h.calls))
 	}
 	posts := h.posts()
@@ -1014,5 +1128,66 @@ func TestRemoteOpenCommit(t *testing.T) {
 	}
 	if _, err := h.client("").OpenCommit(context.Background(), testRepoURL, "main"); err == nil {
 		t.Fatal("non-id accepted")
+	}
+}
+
+func TestRemoteSharedObjectCacheReadsEachObjectOnceAcrossClients(t *testing.T) {
+	withoutBlobs, tagID, blobIDs := createRepositoryPack(false)
+	withBlobs, _, _ := createRepositoryPack(true)
+	h := newHosts(map[string]http.HandlerFunc{"github.com": func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		if strings.Contains(string(body), "deepen 1") {
+			w.Write(fetchResponse(withoutBlobs, true))
+		} else {
+			w.Write(fetchResponse(withBlobs, false))
+		}
+	}})
+	objects := NewObjectCache(DefaultObjectCacheBytes)
+	repo := "https://github.com/owner/repo.git"
+	read := func() ([]TreeEntry, []byte) {
+		c := &RemoteClient{HTTP: &http.Client{Transport: h}, Objects: objects}
+		tree, err := c.ListTree(context.Background(), repo, tagID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var content []byte
+		if err := c.FetchBlobs(context.Background(), repo, []string{blobIDs["lip.toml"]}, func(_ string, data []byte) error {
+			content = data
+			return nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+		return tree, content
+	}
+	firstTree, firstBlob := read()
+	secondTree, secondBlob := read()
+	if !reflect.DeepEqual(firstTree, secondTree) || !bytes.Equal(firstBlob, sPackageFile) || !bytes.Equal(secondBlob, sPackageFile) {
+		t.Fatalf("%v %v %q %q", firstTree, secondTree, firstBlob, secondBlob)
+	}
+	if n := len(h.calls); n != 2 {
+		t.Fatalf("%d calls", n)
+	}
+}
+
+func TestObjectCacheDropsTheLeastRecentlyUsed(t *testing.T) {
+	c := NewObjectCache(64*3 + 30)
+	c.AddBlob("r", "a", make([]byte, 10))
+	c.AddBlob("r", "b", make([]byte, 10))
+	c.AddBlob("r", "c", make([]byte, 10))
+	if _, ok := c.Blob("r", "a"); !ok {
+		t.Fatal("a dropped too early")
+	}
+	c.AddBlob("r", "d", make([]byte, 10))
+	if _, ok := c.Blob("r", "b"); ok {
+		t.Fatal("b, used least recently, kept")
+	}
+	for _, id := range []string{"a", "c", "d"} {
+		if _, ok := c.Blob("r", id); !ok {
+			t.Fatalf("%s dropped", id)
+		}
+	}
+	c.AddBlob("r", "huge", make([]byte, MaxCachedBlobBytes+1))
+	if _, ok := c.Blob("r", "huge"); ok {
+		t.Fatal("a blob over the limit was kept")
 	}
 }

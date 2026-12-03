@@ -899,3 +899,25 @@ func TestOperationsInvalidWorkspaceFileFailWithoutChanges(t *testing.T) {
 		equalMaps(t, h.snapshot(), before)
 	}
 }
+
+func TestUninstallKeptPackagesAtTheirTagsReadsOnlyTags(t *testing.T) {
+	// lib 1.0.0 is installed, though 1.1.0 is newer; app needs lib.
+	h := newHarness(t)
+	h.addLibAndApp(false, false)
+	h.must(h.install(libID+"@1.0.0", appID))
+	before := len(h.git.treesListed())
+
+	h.must(h.uninstall(libID))
+
+	// The tags of lib still point to the installed commit, which names the
+	// archive, so no archive is read again, the newest version of lib
+	// neither.
+	for _, p := range h.lock().Packages {
+		if stringMember(p.Manifest, "id") == libID && p.Explicit {
+			t.Fatal("lib still explicitly installed")
+		}
+	}
+	if listed := h.git.treesListed()[before:]; len(listed) != 0 {
+		t.Fatalf("trees listed: %v", listed)
+	}
+}

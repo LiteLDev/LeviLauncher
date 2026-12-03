@@ -12,6 +12,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"sync"
 	"unicode/utf16"
 
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/archive"
@@ -115,9 +116,10 @@ func New(dir string, opts Options, r report.Reporter) *Engine {
 		newID:  newGUID,
 	}
 	e.git = &remoteGit{
-		client: &gitproto.RemoteClient{HTTP: client, GithubProxy: opts.GithubProxy, TempDir: dirs.CacheDir()},
-		rep:    rep,
-		ids:    func() string { return e.newID() },
+		client: &gitproto.RemoteClient{HTTP: client, GithubProxy: opts.GithubProxy, TempDir: dirs.CacheDir(),
+			Objects: gitproto.SharedObjects},
+		rep: rep,
+		ids: func() string { return e.newID() },
 	}
 	return e
 }
@@ -198,6 +200,14 @@ type installedPackageResolver struct{ ws *workspace }
 func (r *installedPackageResolver) ResolveLazy(ctx context.Context, source graph.Ref, rng graph.Constraint,
 	onDiagnostic func(graph.Diagnostic)) graph.Sequence {
 	return &mappedSequence{inner: r.ws.resolver.ResolveLazy(ctx, source, rng, onDiagnostic), ws: r.ws}
+}
+
+// BeginSpeculation and Prefetch: reading ahead is the wrapped resolver's
+// (speculation.go).
+func (r *installedPackageResolver) BeginSpeculation() func() { return r.ws.resolver.BeginSpeculation() }
+
+func (r *installedPackageResolver) Prefetch(source graph.Ref, rng graph.Constraint) {
+	r.ws.resolver.Prefetch(source, rng)
 }
 
 type mappedSequence struct {
@@ -644,6 +654,22 @@ func (e *Engine) openWorkspace(ctx context.Context) (*workspace, error) {
 	ws.asInstalled = func(ctx context.Context, c *candidate) (*candidate, error) {
 		return e.asInstalled(ctx, ws, c)
 	}
+	// The installed packages are the candidates of the tags that still point
+	// to their commits, which the resolver then need not read again (an
+	// uninstall, above all, reads only tags). Packages that the
+	// compatibility of tooth.json may read otherwise are left out.
+	if recorded != nil && recorded.Side == env.Side && recorded.Platform == env.Platform {
+		for i := range lf.Packages {
+			pkg := &lf.Packages[i]
+			if res.compat && (ws.knownOrigin(pkg) != originPackageToml || isRoleVariant(pkg.Variant) ||
+				ws.recordDependsOnRole(pkg)) {
+				continue
+			}
+			if c, err := e.pinnedCandidate(ctx, ws, pkg); err == nil {
+				res.knowInstalled(c)
+			}
+		}
+	}
 	return ws, nil
 }
 
@@ -1069,12 +1095,23 @@ func (e *Engine) solve(ctx context.Context, ws *workspace, requests []graph.Requ
 	preferred []graph.Candidate) (*graph.Solution, error) {
 	bar := e.newBar(report.StageResolve, report.UnitPackages, "Resolving dependencies", 0)
 	defer bar.done()
-	read := int64(0)
-	ws.resolver.onRead = func(key string) {
-		read++
-		bar.update(read, key)
+	var mu sync.Mutex
+	read, finished := int64(0), false
+	onRead := func(key string) {
+		mu.Lock()
+		defer mu.Unlock()
+		if !finished { // a read ahead may end after the search
+			read++
+			bar.update(read, key)
+		}
 	}
-	defer func() { ws.resolver.onRead = nil }()
+	ws.resolver.onRead.Store(&onRead)
+	defer func() {
+		ws.resolver.onRead.Store(nil)
+		mu.Lock()
+		finished = true
+		mu.Unlock()
+	}()
 	return graph.Solve(ctx, graph.Problem{Requests: requests, Pinned: pinned, Preferred: preferred,
 		Resolver: ws.solverResolver()})
 }

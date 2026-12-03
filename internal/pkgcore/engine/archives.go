@@ -52,6 +52,10 @@ type archiveProvider interface {
 	// ListVersions lists the version tags of a remote repository, highest
 	// precedence first, at equal precedence the ordinally greater tag first.
 	ListVersions(ctx context.Context, spec string) ([]specVersion, error)
+	// VersionCommit is the commit the tag of one version points to, as
+	// ListVersions read it; "" when the provider cannot tell it without
+	// opening the archive.
+	VersionCommit(ctx context.Context, spec string, version specVersion) (string, error)
 	// OpenVersion opens the git archive of one version; its key is
 	// "spec@version".
 	OpenVersion(ctx context.Context, spec string, version specVersion) (*archiveHandle, error)
@@ -275,6 +279,19 @@ func (p *provider) openGit(ctx context.Context, key, spec, commit string) (*arch
 	return &archiveHandle{Key: key, Source: src, Commit: commit}, nil
 }
 
+func (p *provider) VersionCommit(ctx context.Context, spec string, version specVersion) (string, error) {
+	tags, err := p.taggedVersions(ctx, spec)
+	if err != nil {
+		return "", err
+	}
+	for _, t := range tags {
+		if t.Version.Tag == version.Tag {
+			return strings.ToLower(t.Commit), nil
+		}
+	}
+	return "", nil
+}
+
 // taggedVersions is GetTaggedVersions: the version tags of a repository,
 // listed once (failures are not kept, so later calls retry).
 func (p *provider) taggedVersions(ctx context.Context, spec string) ([]taggedVersion, error) {
@@ -422,7 +439,11 @@ func (g *remoteGit) ListRefs(ctx context.Context, repoURL string, prefixes []str
 func (g *remoteGit) OpenTree(ctx context.Context, repoURL, commit, key string) (archive.Source, error) {
 	t := &treeSource{key: key, git: g}
 	t.message.Store(ptr("Listing files of " + key))
-	src, err := g.client.CreateTreeSource(gitproto.WithPackProgress(ctx, t.progress(&t.message)), repoURL, commit)
+	// A read ahead (speculation.go) shows nothing.
+	if !isQuiet(ctx) {
+		ctx = gitproto.WithPackProgress(ctx, t.progress(&t.message))
+	}
+	src, err := g.client.CreateTreeSource(ctx, repoURL, commit)
 	if err != nil {
 		return nil, err
 	}
@@ -444,7 +465,10 @@ type treeSource struct {
 func (t *treeSource) Prefetch(ctx context.Context, keys []string) error {
 	var msg atomic.Pointer[string]
 	msg.Store(ptr("Fetching files of " + t.key))
-	return t.TreeSource.Prefetch(gitproto.WithPackProgress(ctx, t.progress(&msg)), keys)
+	if !isQuiet(ctx) {
+		ctx = gitproto.WithPackProgress(ctx, t.progress(&msg))
+	}
+	return t.TreeSource.Prefetch(ctx, keys)
 }
 
 func ptr[T any](v T) *T { return &v }

@@ -28,8 +28,8 @@ type BrowserCode = { requestID: string; userCode: string; verificationURL: strin
 // FAQ question that explains each license situation.
 const LICENSE_FAQ: Record<string, FaqId> = {
   preview_only: "license_not_entitled",
-  release_only: "preview_license",
-  trial: "preview_license",
+  release_only: "license_not_entitled",
+  trial: "need_license",
   none: "license_not_entitled",
   error: "license_not_entitled",
   partial_error: "license_not_entitled",

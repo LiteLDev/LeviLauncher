@@ -6,7 +6,7 @@
 // and troubleshoot.guide.<id>.step.<key>; the lists here fix which keys a
 // guide has and in which order they are shown (most common cause first).
 
-import { FAQ_ENTRIES, type FaqId, type FaqLanguage } from "@/utils/faqEntries";
+import { FAQ_ENTRIES, type FaqEntry, type FaqId, type FaqLanguage } from "@/utils/faqEntries";
 
 // What the diagnostics look at; matches the backend's diagnose topics.
 export type DiagnosticTopic =
@@ -139,7 +139,7 @@ export const GUIDES = g({
       { key: "official_once", action: "open_minecraft_store" },
       { key: "diagnose", action: "diagnose" },
     ],
-    faq: "preview_license",
+    faq: "need_license",
     topic: "license",
   },
   license_network: {
@@ -487,19 +487,23 @@ export const faqLanguage = (lng: string | undefined): FaqLanguage => {
   return "en";
 };
 
+const faqRoot = (lang: FaqLanguage): string => `${FAQ_BASE}${lang === "en" ? "" : `${lang}/`}faq/`;
+
 // faqUrl links to an FAQ question in the reader's language (English for
-// languages the FAQ is not translated into).
+// languages the FAQ is not translated into), or to the FAQ index when the
+// FAQ no longer answers that question.
 export const faqUrl = (id: FaqId, lng?: string): string => {
-  const entry = FAQ_ENTRIES[id];
+  const entry: FaqEntry | null = FAQ_ENTRIES[id];
   const lang = faqLanguage(lng);
-  const prefix = lang === "en" ? "" : `${lang}/`;
-  return `${FAQ_BASE}${prefix}faq/play/windows/${entry.section}/#${encodeURIComponent(entry[lang])}`;
+  if (!entry) return faqRoot(lang);
+  return `${faqRoot(lang)}play/windows/${entry.section}/#${encodeURIComponent(entry[lang])}`;
 };
 
-export const faqIndexUrl = (lng?: string): string => {
-  const lang = faqLanguage(lng);
-  return `${FAQ_BASE}${lang === "en" ? "" : `${lang}/`}faq/`;
-};
+export const faqIndexUrl = (lng?: string): string => faqRoot(faqLanguage(lng));
+
+// faqHasQuestion tells whether faqUrl leads to the question itself rather
+// than the FAQ index, so a link can be labelled for where it goes.
+export const faqHasQuestion = (id: FaqId): boolean => FAQ_ENTRIES[id] !== null;
 
 // --- Account licenses -----------------------------------------------------
 

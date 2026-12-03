@@ -55,10 +55,6 @@ func GetAppDataPath() string {
 	return apppath.AppData()
 }
 
-func GetMinecraftGDKDataPath(ispreview bool) string {
-	return apppath.MinecraftData(ispreview)
-}
-
 func FileExists(path string) bool {
 	_, err := os.Stat(path)
 	if err != nil {

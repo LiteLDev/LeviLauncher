@@ -127,7 +127,7 @@ func realGameInstallBackend() gameInstallBackend {
 			return mcservice.SaveVersionMeta(name, gameVersion, channel, isolation, false, false, "", "")
 		},
 		inheritable:      mcservice.ListInheritableVersionNames,
-		systemDataDir:    utils.GetMinecraftGDKDataPath,
+		systemDataDir:    mcservice.GetMinecraftGDKDataPath,
 		copyFromSystem:   mcservice.CopyVersionDataFromGDK,
 		copyFromInstance: mcservice.CopyVersionDataFromVersion,
 		deleteInstance:   mcservice.DeleteVersionFolder,

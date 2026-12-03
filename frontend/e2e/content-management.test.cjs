@@ -28,6 +28,11 @@ async function run() {
             modTime: 1700000000 + index - 1,
           }));
         }
+        if (name === "GetSkinPackDirectories") {
+          const shared = "C:\\Fixture\\users\\Shared\\games\\com.mojang\\skin_packs";
+          const player = "C:\\Fixture\\users\\player-one\\games\\com.mojang\\skin_packs";
+          return args[1] ? [shared, player] : [shared];
+        }
         if (name === "ReadWorldLevelDatFields") {
           return { version: 9, fields: [
             { name: "Greeting", tag: "string", valueString: "old" },
@@ -64,6 +69,18 @@ async function run() {
       assert.deepEqual(await page.evaluate(() => window.__audit.packReads), [{
         name: "ListPackDetailsForVersion", args: ["UI test instance", player, kind],
       }]);
+      if (kind === 7) {
+        const open = page.getByRole("button", { name: translations.common.open_folder, exact: true });
+        for (const folder of ["Shared", player]) {
+          const relative = `${folder}\\games\\com.mojang\\skin_packs`;
+          await open.click();
+          await page.getByRole("menuitem", { name: relative, exact: true }).click();
+          const target = `C:\\Fixture\\users\\${relative}`;
+          await page.waitForFunction(path => window.__audit.calls.some(
+            call => call.name === "OpenPathDir" && call.args[0] === path,
+          ), target);
+        }
+      }
     }
 
     await navigate("/content/worlds/worldEdit?path=C%3A%2FFixture%2Fhealthy");
@@ -82,7 +99,7 @@ async function run() {
       version: 9, fields: [{ name: "Greeting", tag: "string", valueString: "new" }],
     });
     assert.deepEqual(errors, []);
-    console.log("One metadata call per refresh for resources, behaviors and skins; dates, sizes and changed-field saves passed.");
+    console.log("Pack refresh, dates, sizes, skin directory selection and changed-field saves passed.");
   } finally {
     await browser.close();
   }

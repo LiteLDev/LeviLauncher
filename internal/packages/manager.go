@@ -29,7 +29,7 @@ type RawManifest struct {
 }
 
 func (PackManager) LoadPacksForVersion(_ string, resourcePacksDir, behaviorPacksDir string, skinPacksDirs ...string) ([]Pack, error) {
-	var packs []Pack
+	packs := []Pack{}
 	scanPackManifests(resourcePacksDir, behaviorPacksDir, skinPacksDirs, func(dir string, kind PackType, raw *RawManifest) {
 		packs = append(packs, Pack{Path: dir, Manifest: raw.packManifest(dir, kind)})
 	})

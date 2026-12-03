@@ -257,6 +257,7 @@
     if (name === 'GetLanguageNames') return [{ code: 'zh_CN', language: '简体中文' }, { code: 'en_US', language: 'English' }];
     if (name === 'GetAppVersion') return '1.0.0-preview';
     if (name === 'GetContentRoots') return { base: state.baseRoot, usersRoot: 'C:\\Fixture\\users', resourcePacks: 'C:\\Fixture\\resource_packs', behaviorPacks: 'C:\\Fixture\\behavior_packs', isIsolation: true, isPreview: false };
+    if (name === 'GetSkinPackDirectories') return [];
     if (name === 'ListDir') {
       const path = String(args[0]);
       if (path.endsWith('users')) { if (scenario === 'players-error' && !state.recovered) throw new Error('Fixture: player directory access denied'); return [{ name: 'player-one', path: path + '\\player-one', isDir: true }]; }

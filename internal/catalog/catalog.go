@@ -18,7 +18,7 @@ import (
 	"strings"
 
 	"github.com/liteldev/LeviLauncher/internal/gdkversions"
-	"github.com/liteldev/LeviLauncher/internal/lipindex"
+	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/uwpdownload"
 )
 
@@ -236,12 +236,12 @@ const Latest = "latest"
 
 // VersionEqual reports whether two versions are the same build number,
 // segment by segment, so "1.21.50.7" equals "1.21.50.07".
-func VersionEqual(a, b string) bool { return lipindex.VersionEqual(a, b) }
+func VersionEqual(a, b string) bool { return modindex.VersionEqual(a, b) }
 
 // HasVersionPrefix reports whether prefix names version on dotted segment
 // boundaries: "1.21.50" matches "1.21.50.07", "1.21.5" does not, and a
 // version is a prefix of itself.
-func HasVersionPrefix(version, prefix string) bool { return lipindex.HasVersionPrefix(version, prefix) }
+func HasVersionPrefix(version, prefix string) bool { return modindex.HasVersionPrefix(version, prefix) }
 
 // Resolution errors. Resolve wraps them with the spec.
 var (

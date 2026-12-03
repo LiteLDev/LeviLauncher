@@ -3,19 +3,19 @@ package catalog
 import (
 	"strings"
 
-	"github.com/liteldev/LeviLauncher/internal/lipindex"
+	"github.com/liteldev/LeviLauncher/internal/modindex"
 )
 
 // LoaderDB maps a game version ("1.21.132.01") to the LeviLamina versions
-// that support it, newest first. It is lipindex's type, shared with the mod
+// that support it, newest first. It is modindex's type, shared with the mod
 // commands.
-type LoaderDB = lipindex.LoaderDB
+type LoaderDB = modindex.LoaderDB
 
 // NormalizeLoaderDB cleans the LeviLamina version database as the window
 // does: game versions lose a leading "v", each version list is trimmed,
 // de-duplicated and sorted newest first (releases above their
 // pre-releases), and game versions without any version are dropped.
-func NormalizeLoaderDB(raw map[string][]string) LoaderDB { return lipindex.NormalizeLoaderDB(raw) }
+func NormalizeLoaderDB(raw map[string][]string) LoaderDB { return modindex.NormalizeLoaderDB(raw) }
 
 // LoaderLatest returns the newest version of list (sorted newest first),
 // pre-releases included, as the instance settings page offers it.
@@ -55,10 +55,10 @@ func FindLoaderVersion(list []string, want string) (string, bool) {
 // CompareLoaderVersions orders LeviLamina versions by semantic version, a
 // release above its pre-releases; a version that is not semver sorts below
 // every semver one, and two such versions compare as text.
-func CompareLoaderVersions(a, b string) int { return lipindex.CompareSemverLike(a, b) }
+func CompareLoaderVersions(a, b string) int { return modindex.CompareSemverLike(a, b) }
 
 // IsPrerelease reports whether a LeviLamina version is a pre-release.
-func IsPrerelease(v string) bool { return lipindex.IsPrerelease(v) }
+func IsPrerelease(v string) bool { return modindex.IsPrerelease(v) }
 
 // Loader actions.
 const (
@@ -76,8 +76,8 @@ func LoaderAction(current, target string) string {
 	if current == "" {
 		return ActionInstall
 	}
-	sc, okC := lipindex.ParseSemver(current)
-	st, okT := lipindex.ParseSemver(target)
+	sc, okC := modindex.ParseSemver(current)
+	st, okT := modindex.ParseSemver(target)
 	if !okC || !okT {
 		if strings.EqualFold(strings.TrimPrefix(current, "v"), strings.TrimPrefix(target, "v")) {
 			return ActionReinstall

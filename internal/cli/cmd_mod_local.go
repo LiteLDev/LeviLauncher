@@ -7,16 +7,19 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/liteldev/LeviLauncher/internal/lipindex"
+	"github.com/liteldev/LeviLauncher/internal/mcservice"
+	"github.com/liteldev/LeviLauncher/internal/modindex"
 )
 
 func init() {
 	Register(&Command{
 		Path:    "mod import",
-		Summary: "add mods from .mcmod, .zip or .dll files",
+		Summary: "add mods from .mcmod, .zip, .dll or package files",
 		Args:    "<file>...",
 		Description: `Adds mods to an instance from files: a mod package (.mcmod or .zip with a
-manifest.json) or a single .dll. For a .dll, --name, --type and --mod-version
+manifest.json), a single .dll, or a LeviMC package installed with what it
+needs: a .zip with lip.toml (or tooth.json) at its root, a folder with one,
+or a .toml package file alone, whose assets are all downloaded. For a .dll, --name, --type and --mod-version
 fill in its manifest (defaults: the file name, preload-native and 0.0.0);
 they need exactly one .dll.
 
@@ -27,6 +30,7 @@ one the file fails with exit 4.`,
 			`mod import C:\Downloads\BetterChat.mcmod`,
 			`mod import Tweaks.dll --name Tweaks --mod-version 1.2.0`,
 			`mod import *.zip -i Survival --skip-existing`,
+			`mod import ./MyPlugin/lip.toml`,
 		},
 		Flags: []*Flag{
 			StringFlag("name", "", "<name>", "mod name (and folder) for a .dll"),
@@ -102,10 +106,20 @@ named. --open also opens it in Explorer.`,
 	})
 }
 
-// modImportKind classifies a file by extension.
+// modImportKind classifies a file by extension; a LeviMC package (a ZIP
+// archive with a package file at its root, a package file, or a folder with
+// one) is "levimc".
 func modImportKind(path string) (string, error) {
+	if info, err := os.Stat(path); err == nil && info.IsDir() || mcservice.IsPackageFileName(filepath.Base(path)) {
+		return "levimc", nil
+	}
 	switch strings.ToLower(filepath.Ext(path)) {
-	case ".mcmod", ".zip":
+	case ".zip":
+		if mcservice.ZipIsPackage(path) {
+			return "levimc", nil
+		}
+		return "package", nil
+	case ".mcmod":
 		return "package", nil
 	case ".dll":
 		return "dll", nil
@@ -154,6 +168,14 @@ func runModImport(c *Ctx) error {
 			break
 		}
 		label := filepath.Base(path)
+		if kinds[i] == "levimc" {
+			if e := modBackendError(modOps.installLocal(c.Context(), inst, path)); e != nil {
+				b.fail(label, e)
+				continue
+			}
+			b.ok(modBatchResult{Item: label, Status: "installed"}, label, "installed "+label)
+			continue
+		}
 		dllName := strings.TrimSpace(c.String("name"))
 		if kinds[i] == "dll" && dllName == "" {
 			dllName = strings.TrimSpace(strings.TrimSuffix(filepath.Base(path), filepath.Ext(path)))
@@ -259,10 +281,10 @@ func runModRemove(c *Ctx) error {
 		switch {
 		case t.group != nil:
 			pid = t.group.Identifier
-			key = lipindex.LookupKey(pid)
+			key = modindex.LookupKey(pid)
 		case t.packageID != "" && len(t.folders) == 0:
 			pid = t.packageID
-			key = lipindex.LookupKey(pid)
+			key = modindex.LookupKey(pid)
 		}
 		if seen[key] {
 			continue
@@ -311,24 +333,24 @@ func modRemoveOne(c *Ctx, inst Instance, p modRemovePlan) (modBatchResult, strin
 	}
 	if p.target.group != nil && !p.target.group.Explicit {
 		st, _ := modQueryStates(c, inst, []string{p.packageID})
-		if s := st[lipindex.LookupKey(p.packageID)]; s.Installed && !s.Explicit {
-			return modBatchResult{}, "", modBackendError("ERR_LIP_PACKAGE_REQUIRED_BY_DEPENDENTS").
-				WithHint("remove the mods that depend on %s first (see %s mod list)", lipShortID(p.packageID), ProgramName)
+		if s := st[modindex.LookupKey(p.packageID)]; s.Installed && !s.Explicit {
+			return modBatchResult{}, "", modBackendError("ERR_PKG_REQUIRED_BY_DEPENDENTS").
+				WithHint("remove the mods that depend on %s first (see %s mod list)", shortPackageID(p.packageID), ProgramName)
 		}
 	}
 	prog := c.Progress()
-	prog.Phase("Removing %s", lipShortID(p.packageID))
+	prog.Phase("Removing %s", shortPackageID(p.packageID))
 	r := modOps.uninstallPackage(c.Context(), inst, p.packageID)
 	prog.Done()
 	code, _, _ := SplitBackendCode(r)
 	switch {
 	case r == "":
 		return modBatchResult{Status: "removed"}, "removed " + item, nil
-	case code == "ERR_LIP_PACKAGE_DEMOTED_TO_DEPENDENCY":
+	case code == "ERR_PKG_DEMOTED_TO_DEPENDENCY":
 		c.Warn("%s is still needed by other mods, so it stays installed as a dependency", item)
 		return modBatchResult{Status: "kept-as-dependency"}, "kept " + item + " as a dependency of other mods", nil
-	case code == "ERR_LIP_PACKAGE_REQUIRED_BY_DEPENDENTS":
-		return modBatchResult{}, "", modBackendError(r).WithHint("remove the mods that depend on %s first", lipShortID(p.packageID))
+	case code == "ERR_PKG_REQUIRED_BY_DEPENDENTS":
+		return modBatchResult{}, "", modBackendError(r).WithHint("remove the mods that depend on %s first", shortPackageID(p.packageID))
 	}
 	if err := c.Context().Err(); err != nil {
 		return modBatchResult{}, "", err
@@ -343,7 +365,7 @@ func modRemoveOfflineGuard(c *Ctx, v *modView) error {
 	if err == nil {
 		explicit := false
 		for _, s := range states {
-			if s.ExplicitInstalled && !lipindex.IsLeviLamina(s.ID) {
+			if s.ExplicitInstalled && !modindex.IsLeviLamina(s.ID) {
 				explicit = true
 			}
 		}

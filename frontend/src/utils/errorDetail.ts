@@ -2,7 +2,7 @@
 // shows: the code, the raw technical detail and plain-language causes.
 //
 // The backend keeps the full text of a failure in the result string after the
-// code (lip's message with its "hint:" lines, the Windows error of a failed
+// code (the package manager's message with its "hint:" lines, the Windows error of a failed
 // launch, ...), and the same text goes to the launcher log. Nothing here
 // shortens it; explainErrorDetail only adds readable explanations next to it.
 
@@ -98,10 +98,10 @@ const RULE_GROUPS: Rule[][] = [
     },
   ],
   [
-    { key: "lip_no_package", pattern: /no package found/i },
-    { key: "lip_already_installed", pattern: /already explicitly installed/i },
+    { key: "pkg_no_package", pattern: /no package found/i },
+    { key: "pkg_already_installed", pattern: /already explicitly installed/i },
     {
-      key: "lip_conflict",
+      key: "pkg_conflict",
       pattern:
         /conflict|cannot satisfy|unsatisfiable|no version|incompatible|not compatible/i,
     },

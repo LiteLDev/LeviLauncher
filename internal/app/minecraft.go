@@ -23,9 +23,9 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/lang"
 	"github.com/liteldev/LeviLauncher/internal/launch"
 	"github.com/liteldev/LeviLauncher/internal/leviloader"
-	"github.com/liteldev/LeviLauncher/internal/lip"
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
 	"github.com/liteldev/LeviLauncher/internal/packages"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/registry"
 	"github.com/liteldev/LeviLauncher/internal/storage"
 	"github.com/liteldev/LeviLauncher/internal/types"
@@ -130,20 +130,26 @@ func (a *Minecraft) UninstallLeviLamina(targetName string) string {
 	return mcservice.UninstallLeviLamina(a.ctx, targetName)
 }
 
-func (a *Minecraft) InstallLIPPackage(targetName string, identifier string, version string) string {
-	return mcservice.InstallLIPPackage(a.ctx, targetName, identifier, version)
+func (a *Minecraft) InstallPackage(targetName string, identifier string, version string) string {
+	return mcservice.InstallPackage(a.ctx, targetName, identifier, version)
 }
 
-func (a *Minecraft) UninstallLIPPackage(targetName string, identifier string) string {
-	return mcservice.UninstallLIPPackage(a.ctx, targetName, identifier)
+// InstallLocalPackage installs a package from a local ZIP archive, directory
+// or lip.toml into an instance.
+func (a *Minecraft) InstallLocalPackage(targetName string, path string) string {
+	return mcservice.InstallLocalPackage(a.ctx, targetName, path)
 }
 
-func (a *Minecraft) GetLIPPackageInstallState(targetName string, identifier string) types.LIPPackageInstallState {
-	return mcservice.GetLIPPackageInstallState(a.ctx, targetName, identifier)
+func (a *Minecraft) UninstallPackage(targetName string, identifier string) string {
+	return mcservice.UninstallPackage(a.ctx, targetName, identifier)
 }
 
-func (a *Minecraft) GetLIPPackageInstallStates(targetName string, identifiers []string) []types.LIPPackageInstallStateEntry {
-	return mcservice.GetLIPPackageInstallStates(a.ctx, targetName, identifiers)
+func (a *Minecraft) GetPackageInstallState(targetName string, identifier string) types.PackageInstallState {
+	return mcservice.GetPackageInstallState(a.ctx, targetName, identifier)
+}
+
+func (a *Minecraft) GetPackageInstallStates(targetName string, identifiers []string) []types.PackageInstallStateEntry {
+	return mcservice.GetPackageInstallStates(a.ctx, targetName, identifiers)
 }
 
 type KnownFolder struct {
@@ -283,22 +289,22 @@ func NewMinecraftWithDeps(deps MinecraftDeps) *Minecraft {
 	}
 }
 
-func (a *Minecraft) GetLIPPackageReadme(projectURL string) (string, error) {
-	return lip.FetchPackageReadme(projectURL)
+func (a *Minecraft) GetPackageReadme(projectURL string) (string, error) {
+	return pkgmgr.FetchPackageReadme(projectURL)
 }
 
-func (a *Minecraft) GetLipGithubProxy() string {
-	return lip.GithubProxy()
+func (a *Minecraft) GetGithubProxy() string {
+	return pkgmgr.GithubProxy()
 }
 
-func (a *Minecraft) SetLipGithubProxy(proxy string) string {
-	return lip.SetGithubProxy(proxy)
+func (a *Minecraft) SetGithubProxy(proxy string) string {
+	return pkgmgr.SetGithubProxy(proxy)
 }
 
 func (a *Minecraft) CacheClean() string {
-	if err := lip.CacheClean(a.ctx); err != nil {
-		log.Printf("lip: cache clean failed: %v", err)
-		return lip.ErrorResult(lip.ErrorCode(err), err)
+	if err := pkgmgr.CacheClean(a.ctx); err != nil {
+		log.Printf("pkg: cache clean failed: %v", err)
+		return pkgmgr.ErrorResult(pkgmgr.ErrorCode(err), err)
 	}
 	return ""
 }

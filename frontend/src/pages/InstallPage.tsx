@@ -29,18 +29,18 @@ import { useVersionStatus } from "@/utils/VersionStatusContext";
 import { useLeviLamina } from "@/utils/LeviLaminaContext";
 import { useModIntelligence } from "@/utils/ModIntelligenceContext";
 import {
-  LipTaskProgress,
-  useLipTaskConsole,
-  useLipTaskProgress,
-} from "@/utils/LipTaskConsoleContext";
+  PackageTaskProgress,
+  usePackageTaskConsole,
+  usePackageTaskProgress,
+} from "@/utils/PackageTaskConsoleContext";
 import { resolveInstallError } from "@/utils/installError";
 import { ErrorDetail } from "@/components/ErrorDetail";
 import { splitErrorResult } from "@/utils/errorDetail";
 import { saveCurrentVersionName } from "@/utils/currentVersion";
 import { setNavLockReason } from "@/hooks/useAppNavigation";
 import {
-  fetchLIPPackageDetailDirect,
-  type LIPPackageDetail,
+  fetchPackageDetailDirect,
+  type PackageDetail,
 } from "@/utils/content";
 import {
   LEVI_WINE_BRIDGE_IDENTIFIER,
@@ -95,8 +95,8 @@ function formatInstallSize(n: number): string {
 
 export default function InstallPage() {
   const { t } = useTranslation();
-  const { runWithLipTask } = useLipTaskConsole();
-  const lipProgress = useLipTaskProgress();
+  const { runWithPackageTask } = usePackageTaskConsole();
+  const pkgProgress = usePackageTaskProgress();
   const navigate = useNavigate();
   const location = useLocation() as any;
   const { refreshAll } = useVersionStatus();
@@ -126,7 +126,7 @@ export default function InstallPage() {
   const [failureDetails, setFailureDetails] = useState("");
   const failure = useMemo(() => splitErrorResult(failureDetails), [failureDetails]);
   const [installing, setInstalling] = useState<boolean>(false);
-  // The LeviLamina and LeviWineBridge steps run lip tasks; their progress
+  // The LeviLamina and LeviWineBridge steps run package tasks; their progress
   // replaces the extraction bar while running.
   const [installingLL, setInstallingLL] = useState<boolean>(false);
   const [installingWineBridge, setInstallingWineBridge] = useState<boolean>(false);
@@ -167,7 +167,7 @@ export default function InstallPage() {
   const [wineBridgeCatalogStatus, setWineBridgeCatalogStatus] =
     useState<WineBridgeCatalogStatus>("idle");
   const [wineBridgeDetail, setWineBridgeDetail] =
-    useState<LIPPackageDetail | null>(null);
+    useState<PackageDetail | null>(null);
   const [wineBridgeReloadToken, setWineBridgeReloadToken] = useState<number>(0);
   const [installerDir, setInstallerDir] = useState<string>("");
   const [downloadResolved, setDownloadResolved] = useState<boolean>(false);
@@ -435,7 +435,7 @@ export default function InstallPage() {
     const controller = new AbortController();
     let active = true;
     setWineBridgeCatalogStatus("loading");
-    fetchLIPPackageDetailDirect(LEVI_WINE_BRIDGE_IDENTIFIER, {
+    fetchPackageDetailDirect(LEVI_WINE_BRIDGE_IDENTIFIER, {
       forceRefresh: wineBridgeReloadToken > 0,
       signal: controller.signal,
     })
@@ -639,7 +639,7 @@ export default function InstallPage() {
           const installLL = (minecraft as any)?.InstallLeviLamina;
           if (typeof installLL === "function") {
             setInstallingLL(true);
-            await runWithLipTask(
+            await runWithPackageTask(
               {
                 action: "install",
                 target: name,
@@ -669,11 +669,11 @@ export default function InstallPage() {
 
         if (shouldInstallWineBridge && wineBridgeOption.candidate) {
           const candidate = wineBridgeOption.candidate;
-          const installPackage = (minecraft as any)?.InstallLIPPackage;
+          const installPackage = (minecraft as any)?.InstallPackage;
           if (typeof installPackage === "function") {
             try {
               setInstallingWineBridge(true);
-              await runWithLipTask(
+              await runWithPackageTask(
                 {
                   action: "install",
                   target: name,
@@ -699,7 +699,7 @@ export default function InstallPage() {
               setWineBridgeInstalledVersion(candidate.version);
             } catch (e: any) {
               const rawErr = String(
-                e?.message || e || "ERR_LIP_INSTALL_FAILED",
+                e?.message || e || "ERR_LEVILAMINA_INSTALL_FAILED",
               );
               setWineBridgeWarning(rawErr);
               toast(t("common.tip"), {
@@ -920,11 +920,11 @@ export default function InstallPage() {
                               {t("downloadpage.install.wine_bridge_installing")}
                             </div>
                           )}
-                          {lipProgress.status === "running" ? (
-                            <LipTaskProgress />
+                          {pkgProgress.status === "running" ? (
+                            <PackageTaskProgress />
                           ) : (
                             <InstallProgressRow
-                              label={t("lip.task_console.waiting_start")}
+                              label={t("catalog.task_console.waiting_start")}
                             />
                           )}
                         </div>
@@ -1070,7 +1070,7 @@ export default function InstallPage() {
                                     );
                                   }
                                   navigate(
-                                    routeTo.lipPackageFromLink({
+                                    routeTo.modPackageFromLink({
                                       modulePath: LEVI_WINE_BRIDGE_IDENTIFIER,
                                     }),
                                   );

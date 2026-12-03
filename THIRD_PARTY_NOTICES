@@ -57,7 +57,7 @@ Chadwick (2020) and the Wails Project Developers (2022).
 
 == levimc-kit sprites ==
 
-frontend/src/components/LipTagIcon.tsx
+frontend/src/components/ModTagIcon.tsx
   The pixel icons of the featured mod tags are generated from levimc-kit
   (kit/assets/sprites.mjs of https://github.com/LiteLDev/levimc.org).
   MIT License, Copyright (c) 2026 LeviMC:

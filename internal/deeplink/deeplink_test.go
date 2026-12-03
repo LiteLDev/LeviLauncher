@@ -62,7 +62,7 @@ func TestParseRejects(t *testing.T) {
 		raw  string
 	}{
 		{"empty", ""},
-		{"other scheme", "lip://install/github.com/a/b"},
+		{"other scheme", "foo://install/github.com/a/b"},
 		{"http", "https://levimc.org/mods/github.com/a/b"},
 		{"scheme only", "levilauncher:"},
 		{"opaque", "levilauncher:install/github.com/a/b"},

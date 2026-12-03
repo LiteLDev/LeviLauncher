@@ -96,7 +96,7 @@ func TestGetInstanceBackupInfoMarksMissingModsScopeUnavailable(t *testing.T) {
 	}
 }
 
-func TestBackupInstanceWritesSafeArchiveAndLIPMetadata(t *testing.T) {
+func TestBackupInstanceWritesSafeArchiveAndPackageMetadata(t *testing.T) {
 	baseRoot, appDataDir, versionsDir := setupInstanceBackupEnv(t)
 	versionDir := createTestInstance(t, versionsDir, "Source", versions.VersionMeta{
 		GameVersion:     "1.21.80",
@@ -126,22 +126,22 @@ func TestBackupInstanceWritesSafeArchiveAndLIPMetadata(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(modsDir, "raw_mod", "manifest.json"), []byte(`{"name":"raw","version":"1.0.0"}`), 0o644); err != nil {
 		t.Fatalf("write raw manifest: %v", err)
 	}
-	if err := os.MkdirAll(filepath.Join(modsDir, "lip_mod"), 0o755); err != nil {
-		t.Fatalf("mkdir lip mod: %v", err)
+	if err := os.MkdirAll(filepath.Join(modsDir, "pkg_mod"), 0o755); err != nil {
+		t.Fatalf("mkdir mod: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(modsDir, "lip_mod", "manifest.json"), []byte(`{"name":"lip","version":"2.0.0"}`), 0o644); err != nil {
-		t.Fatalf("write lip manifest: %v", err)
+	if err := os.WriteFile(filepath.Join(modsDir, "pkg_mod", "manifest.json"), []byte(`{"name":"pkg","version":"2.0.0"}`), 0o644); err != nil {
+		t.Fatalf("write the package manager manifest: %v", err)
 	}
 
 	result := BackupInstance("Source", types.InstanceBackupRequest{
 		Scopes:     []string{"gameData", "mods"},
 		ScopeModes: map[string]string{"gameData": "safe"},
-		ModsLIPPackages: []types.InstanceBackupModsLIPPackage{
+		ModsPackages: []types.InstanceBackupModsPackage{
 			{
 				Identifier:        "LiteLDev/Foo",
 				Version:           "2.0.0",
 				ExplicitInstalled: true,
-				Folders:           []string{"lip_mod"},
+				Folders:           []string{"pkg_mod"},
 			},
 		},
 	})
@@ -163,8 +163,8 @@ func TestBackupInstanceWritesSafeArchiveAndLIPMetadata(t *testing.T) {
 	if _, ok := names["mods/raw/raw_mod/manifest.json"]; !ok {
 		t.Fatalf("raw mod entry missing: %v", mapKeys(names))
 	}
-	if _, ok := names["mods/raw/lip_mod/manifest.json"]; ok {
-		t.Fatalf("lip managed mod should not be archived as raw: %v", mapKeys(names))
+	if _, ok := names["mods/raw/pkg_mod/manifest.json"]; ok {
+		t.Fatalf("the package manager managed mod should not be archived as raw: %v", mapKeys(names))
 	}
 	for name := range names {
 		if strings.Contains(name, "private/secret.txt") {
@@ -186,8 +186,8 @@ func TestBackupInstanceWritesSafeArchiveAndLIPMetadata(t *testing.T) {
 	if manifest.ScopeModes[instanceBackupScopeGameData] != instanceBackupModeSafe {
 		t.Fatalf("unexpected scope modes: %+v", manifest.ScopeModes)
 	}
-	if len(manifest.LIPPackages) != 1 || manifest.LIPPackages[0].Identifier != "LiteLDev/Foo" {
-		t.Fatalf("unexpected lip packages: %+v", manifest.LIPPackages)
+	if len(manifest.Packages) != 1 || manifest.Packages[0].Identifier != "LiteLDev/Foo" {
+		t.Fatalf("unexpected packages: %+v", manifest.Packages)
 	}
 	if len(manifest.RawModFolders) != 1 || manifest.RawModFolders[0] != "raw_mod" {
 		t.Fatalf("unexpected raw mod folders: %+v", manifest.RawModFolders)
@@ -907,13 +907,13 @@ func TestRestoreInstanceBackupFullRejectsNonEmptyTarget(t *testing.T) {
 	}
 }
 
-func TestRestoreInstanceBackupModsSkipsLipWhenLLUnsupported(t *testing.T) {
-	restoreLipResolveTargetDir := lipResolveTargetDir
+func TestRestoreInstanceBackupModsSkipsPackagesWhenLLUnsupported(t *testing.T) {
+	restorePackageResolveTargetDir := pkgResolveTargetDir
 	restoreFetchLLDB := instanceBackupFetchLeviLaminaVersionDB
-	lipChecked := false
-	lipResolveTargetDir = func(targetName string) (string, string) {
-		lipChecked = true
-		return resolveLIPTargetDir(targetName)
+	pkgChecked := false
+	pkgResolveTargetDir = func(targetName string) (string, string) {
+		pkgChecked = true
+		return resolvePackageTargetDir(targetName)
 	}
 	instanceBackupFetchLeviLaminaVersionDB = func() (map[string][]string, error) {
 		return map[string][]string{
@@ -921,7 +921,7 @@ func TestRestoreInstanceBackupModsSkipsLipWhenLLUnsupported(t *testing.T) {
 		}, nil
 	}
 	t.Cleanup(func() {
-		lipResolveTargetDir = restoreLipResolveTargetDir
+		pkgResolveTargetDir = restorePackageResolveTargetDir
 		instanceBackupFetchLeviLaminaVersionDB = restoreFetchLLDB
 	})
 
@@ -938,21 +938,21 @@ func TestRestoreInstanceBackupModsSkipsLipWhenLLUnsupported(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(sourceDir, "mods", "raw_mod", "manifest.json"), []byte(`{"name":"raw","version":"1.0.0"}`), 0o644); err != nil {
 		t.Fatalf("write raw manifest: %v", err)
 	}
-	if err := os.MkdirAll(filepath.Join(sourceDir, "mods", "lip_mod"), 0o755); err != nil {
-		t.Fatalf("mkdir lip mod: %v", err)
+	if err := os.MkdirAll(filepath.Join(sourceDir, "mods", "pkg_mod"), 0o755); err != nil {
+		t.Fatalf("mkdir mod: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(sourceDir, "mods", "lip_mod", "manifest.json"), []byte(`{"name":"lip","version":"2.0.0"}`), 0o644); err != nil {
-		t.Fatalf("write lip manifest: %v", err)
+	if err := os.WriteFile(filepath.Join(sourceDir, "mods", "pkg_mod", "manifest.json"), []byte(`{"name":"pkg","version":"2.0.0"}`), 0o644); err != nil {
+		t.Fatalf("write the package manager manifest: %v", err)
 	}
 
 	backup := BackupInstance("Source", types.InstanceBackupRequest{
 		Scopes: []string{"mods"},
-		ModsLIPPackages: []types.InstanceBackupModsLIPPackage{
+		ModsPackages: []types.InstanceBackupModsPackage{
 			{
 				Identifier:        "LiteLDev/Foo",
 				Version:           "2.0.0",
 				ExplicitInstalled: true,
-				Folders:           []string{"lip_mod"},
+				Folders:           []string{"pkg_mod"},
 			},
 		},
 	})
@@ -974,8 +974,8 @@ func TestRestoreInstanceBackupModsSkipsLipWhenLLUnsupported(t *testing.T) {
 	if result.Status != "partial" {
 		t.Fatalf("expected partial result, got %+v", result)
 	}
-	if lipChecked {
-		t.Fatalf("lip should not be queried when LeviLamina is unsupported")
+	if pkgChecked {
+		t.Fatalf("the package manager should not be queried when LeviLamina is unsupported")
 	}
 	scopeResult := result.ScopeResults[0]
 	if !containsString(scopeResult.Warnings, "ERR_LL_NOT_SUPPORTED") {
@@ -984,18 +984,18 @@ func TestRestoreInstanceBackupModsSkipsLipWhenLLUnsupported(t *testing.T) {
 	if !utils.DirExists(filepath.Join(targetDir, "mods", "raw_mod")) {
 		t.Fatalf("expected raw mod restored")
 	}
-	if utils.DirExists(filepath.Join(targetDir, "mods", "lip_mod")) {
-		t.Fatalf("lip managed folder should not be restored as raw")
+	if utils.DirExists(filepath.Join(targetDir, "mods", "pkg_mod")) {
+		t.Fatalf("the package manager managed folder should not be restored as raw")
 	}
 }
 
 func TestRestoreInstanceBackupModsTreatsLegacyThreePartVersionAsUnsupported(t *testing.T) {
-	restoreLipResolveTargetDir := lipResolveTargetDir
+	restorePackageResolveTargetDir := pkgResolveTargetDir
 	restoreFetchLLDB := instanceBackupFetchLeviLaminaVersionDB
-	lipChecked := false
-	lipResolveTargetDir = func(targetName string) (string, string) {
-		lipChecked = true
-		return resolveLIPTargetDir(targetName)
+	pkgChecked := false
+	pkgResolveTargetDir = func(targetName string) (string, string) {
+		pkgChecked = true
+		return resolvePackageTargetDir(targetName)
 	}
 	instanceBackupFetchLeviLaminaVersionDB = func() (map[string][]string, error) {
 		return map[string][]string{
@@ -1003,7 +1003,7 @@ func TestRestoreInstanceBackupModsTreatsLegacyThreePartVersionAsUnsupported(t *t
 		}, nil
 	}
 	t.Cleanup(func() {
-		lipResolveTargetDir = restoreLipResolveTargetDir
+		pkgResolveTargetDir = restorePackageResolveTargetDir
 		instanceBackupFetchLeviLaminaVersionDB = restoreFetchLLDB
 	})
 
@@ -1020,21 +1020,21 @@ func TestRestoreInstanceBackupModsTreatsLegacyThreePartVersionAsUnsupported(t *t
 	if err := os.WriteFile(filepath.Join(sourceDir, "mods", "raw_mod", "manifest.json"), []byte(`{"name":"raw","version":"1.0.0"}`), 0o644); err != nil {
 		t.Fatalf("write raw manifest: %v", err)
 	}
-	if err := os.MkdirAll(filepath.Join(sourceDir, "mods", "lip_mod"), 0o755); err != nil {
-		t.Fatalf("mkdir lip mod: %v", err)
+	if err := os.MkdirAll(filepath.Join(sourceDir, "mods", "pkg_mod"), 0o755); err != nil {
+		t.Fatalf("mkdir mod: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(sourceDir, "mods", "lip_mod", "manifest.json"), []byte(`{"name":"lip","version":"2.0.0"}`), 0o644); err != nil {
-		t.Fatalf("write lip manifest: %v", err)
+	if err := os.WriteFile(filepath.Join(sourceDir, "mods", "pkg_mod", "manifest.json"), []byte(`{"name":"pkg","version":"2.0.0"}`), 0o644); err != nil {
+		t.Fatalf("write the package manager manifest: %v", err)
 	}
 
 	backup := BackupInstance("Source", types.InstanceBackupRequest{
 		Scopes: []string{"mods"},
-		ModsLIPPackages: []types.InstanceBackupModsLIPPackage{
+		ModsPackages: []types.InstanceBackupModsPackage{
 			{
 				Identifier:        "LiteLDev/Foo",
 				Version:           "2.0.0",
 				ExplicitInstalled: true,
-				Folders:           []string{"lip_mod"},
+				Folders:           []string{"pkg_mod"},
 			},
 		},
 	})
@@ -1056,8 +1056,8 @@ func TestRestoreInstanceBackupModsTreatsLegacyThreePartVersionAsUnsupported(t *t
 	if result.Status != "partial" {
 		t.Fatalf("expected partial result, got %+v", result)
 	}
-	if lipChecked {
-		t.Fatalf("lip should not be queried for legacy three-part versions")
+	if pkgChecked {
+		t.Fatalf("the package manager should not be queried for legacy three-part versions")
 	}
 	scopeResult := result.ScopeResults[0]
 	if !containsString(scopeResult.Warnings, "ERR_LL_NOT_SUPPORTED") {
@@ -1066,8 +1066,8 @@ func TestRestoreInstanceBackupModsTreatsLegacyThreePartVersionAsUnsupported(t *t
 	if !utils.DirExists(filepath.Join(targetDir, "mods", "raw_mod")) {
 		t.Fatalf("expected raw mod restored")
 	}
-	if utils.DirExists(filepath.Join(targetDir, "mods", "lip_mod")) {
-		t.Fatalf("lip managed folder should not be restored as raw")
+	if utils.DirExists(filepath.Join(targetDir, "mods", "pkg_mod")) {
+		t.Fatalf("the package manager managed folder should not be restored as raw")
 	}
 }
 
@@ -1275,4 +1275,36 @@ func createLegacySourcePathsArchive(t *testing.T, archivePath string, sourcePath
 	}
 
 	return legacyArchivePath
+}
+
+func TestInspectInstanceBackupArchiveReadsLegacyPackagesKey(t *testing.T) {
+	for _, key := range []string{"packages", "lipPackages"} {
+		t.Run(key, func(t *testing.T) {
+			var buf bytes.Buffer
+			zw := zip.NewWriter(&buf)
+			w, err := zw.Create(instanceBackupManifestName)
+			if err != nil {
+				t.Fatal(err)
+			}
+			manifest := `{"formatVersion":2,"name":"A","gameVersion":"1.21.0.1","type":"release","createdAt":"2026-01-01T00:00:00Z","selectedScopes":["mods"],"` +
+				key + `":[{"identifier":"LiteLDev/Foo","version":"1.0.0","explicitInstalled":true}]}`
+			if _, err := w.Write([]byte(manifest)); err != nil {
+				t.Fatal(err)
+			}
+			if err := zw.Close(); err != nil {
+				t.Fatal(err)
+			}
+			zr, err := zip.NewReader(bytes.NewReader(buf.Bytes()), int64(buf.Len()))
+			if err != nil {
+				t.Fatal(err)
+			}
+			archive, err := inspectInstanceBackupArchive("a.zip", zr.File)
+			if err != nil {
+				t.Fatalf("inspect: %v", err)
+			}
+			if len(archive.manifest.Packages) != 1 || archive.manifest.Packages[0].Identifier != "LiteLDev/Foo" {
+				t.Fatalf("packages = %+v", archive.manifest.Packages)
+			}
+		})
+	}
 }

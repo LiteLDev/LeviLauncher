@@ -111,9 +111,9 @@ type InstanceBackupScopeMode struct {
 	Warning    string `json:"warning,omitempty"`
 }
 
-type InstanceBackupModsLIPPackage struct {
+type InstanceBackupModsPackage struct {
 	Identifier string `json:"identifier"`
-	// PackageID is the lip package id ("github.com/owner/repo") and Identity
+	// PackageID is package id ("github.com/owner/repo") and Identity
 	// the identity the workspace recorded (<id>[#<variant>]); both are filled
 	// in by the backend when the backup is created and are absent from older
 	// backups.
@@ -125,9 +125,9 @@ type InstanceBackupModsLIPPackage struct {
 }
 
 type InstanceBackupRequest struct {
-	Scopes          []string                       `json:"scopes"`
-	ScopeModes      map[string]string              `json:"scopeModes"`
-	ModsLIPPackages []InstanceBackupModsLIPPackage `json:"modsLipPackages"`
+	Scopes       []string                    `json:"scopes"`
+	ScopeModes   map[string]string           `json:"scopeModes"`
+	ModsPackages []InstanceBackupModsPackage `json:"modsPackages"`
 }
 
 type InstanceBackupInfo struct {
@@ -152,21 +152,21 @@ type InstanceBackupArchiveScope struct {
 }
 
 type InstanceBackupArchiveInfo struct {
-	FormatVersion         int                            `json:"formatVersion"`
-	Name                  string                         `json:"name"`
-	ArchivePath           string                         `json:"archivePath"`
-	ArchiveName           string                         `json:"archiveName"`
-	GameVersion           string                         `json:"gameVersion"`
-	Type                  string                         `json:"type"`
-	EnableIsolation       bool                           `json:"enableIsolation"`
-	CreatedAt             string                         `json:"createdAt"`
-	IncludedScopes        []string                       `json:"includedScopes"`
-	ScopeModes            map[string]string              `json:"scopeModes"`
-	Scopes                []InstanceBackupArchiveScope   `json:"scopes"`
-	ModsLIPPackages       []InstanceBackupModsLIPPackage `json:"modsLipPackages"`
-	RawModFolders         []string                       `json:"rawModFolders"`
-	BedrockWhitelistRoots []string                       `json:"bedrockWhitelistRoots"`
-	ErrorCode             string                         `json:"errorCode"`
+	FormatVersion         int                          `json:"formatVersion"`
+	Name                  string                       `json:"name"`
+	ArchivePath           string                       `json:"archivePath"`
+	ArchiveName           string                       `json:"archiveName"`
+	GameVersion           string                       `json:"gameVersion"`
+	Type                  string                       `json:"type"`
+	EnableIsolation       bool                         `json:"enableIsolation"`
+	CreatedAt             string                       `json:"createdAt"`
+	IncludedScopes        []string                     `json:"includedScopes"`
+	ScopeModes            map[string]string            `json:"scopeModes"`
+	Scopes                []InstanceBackupArchiveScope `json:"scopes"`
+	ModsPackages          []InstanceBackupModsPackage  `json:"modsPackages"`
+	RawModFolders         []string                     `json:"rawModFolders"`
+	BedrockWhitelistRoots []string                     `json:"bedrockWhitelistRoots"`
+	ErrorCode             string                       `json:"errorCode"`
 }
 
 type InstanceBackupRestoreRequest struct {
@@ -237,7 +237,7 @@ type InstanceBackupRestoreProgress struct {
 	Ts          int64  `json:"ts"`
 	// Sub-progress inside the current step, measured from counted work only:
 	// bytes extracted while "extracting", files copied while restoring a
-	// scope, explicit lip packages reinstalled for the mods scope. SubTotal is
+	// scope, explicit packages reinstalled for the mods scope. SubTotal is
 	// omitted when the step has no measured sub-progress; an omitted
 	// SubCurrent next to a SubTotal means 0. SubUnit is "bytes", "files" or
 	// "packages". SubLabel names the item being worked on and may be empty.
@@ -321,7 +321,7 @@ type FilesDroppedEvent struct {
 	Target string   `json:"target"`
 }
 
-type LIPPackageInstallState struct {
+type PackageInstallState struct {
 	Identifier        string `json:"identifier"`
 	PackageRef        string `json:"packageRef"`
 	Installed         bool   `json:"installed"`
@@ -330,7 +330,7 @@ type LIPPackageInstallState struct {
 	Error             string `json:"error"`
 }
 
-type LIPPackageInstallStateEntry struct {
-	IdentifierKey string                 `json:"identifierKey"`
-	State         LIPPackageInstallState `json:"state"`
+type PackageInstallStateEntry struct {
+	IdentifierKey string              `json:"identifierKey"`
+	State         PackageInstallState `json:"state"`
 }

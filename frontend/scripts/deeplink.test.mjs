@@ -1,6 +1,6 @@
 // levilauncher:// links are parsed and validated by the backend
 // (internal/deeplink); the frontend turns the request into the package page
-// route that LIPPackagePage reads back (`:id` = `<id>[#<variant>]`,
+// route that ModPackagePage reads back (`:id` = `<id>[#<variant>]`,
 // `?link=1[&version=]`).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -17,7 +17,7 @@ runInNewContext(outputText, { exports: routes, URLSearchParams });
 
 const parse = (route) => {
   const url = new URL(route, "http://launcher");
-  const prefix = "/lip/package/";
+  const prefix = "/mods-catalog/package/";
   assert.ok(url.pathname.startsWith(prefix), route);
   const segment = url.pathname.slice(prefix.length);
   assert.ok(!segment.includes("/"), "the id stays one path segment");
@@ -25,7 +25,7 @@ const parse = (route) => {
 };
 
 test("a link with version and variant opens the variant's install dialog", () => {
-  const route = routes.routeTo.lipPackageFromLink({
+  const route = routes.routeTo.modPackageFromLink({
     modulePath: "github.com/LiteLDev/LegacyScriptEngine",
     version: "0.17.0-rc.1+build.5",
     variant: "client/lua",
@@ -37,7 +37,7 @@ test("a link with version and variant opens the variant's install dialog", () =>
 });
 
 test("a link without version or variant asks for the latest of the preferred variant", () => {
-  const { id, search } = parse(routes.routeTo.lipPackageFromLink({ modulePath: "github.com/LiteLDev/Arke" }));
+  const { id, search } = parse(routes.routeTo.modPackageFromLink({ modulePath: "github.com/LiteLDev/Arke" }));
   assert.equal(id, "github.com/LiteLDev/Arke");
   assert.equal(search.get("link"), "1");
   assert.equal(search.has("version"), false);

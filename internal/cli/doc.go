@@ -80,7 +80,7 @@
 //   - Long operations block until the real outcome is known, pass
 //     c.Context() (cancelled on Ctrl-C) to every blocking call, and report
 //     progress with c.Progress() (Phase, Bytes, Count, Done). Backend events
-//     (downloads, extraction, LIP tasks, backups, self-update, runtime
+//     (downloads, extraction, package tasks, backups, self-update, runtime
 //     installers, loader migration) are rendered automatically: Run installs
 //     the progress sink as eventsink's default. Progress.Listen observes raw
 //     events (done/error).

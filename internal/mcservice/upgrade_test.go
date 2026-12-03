@@ -41,7 +41,7 @@ func TestSwapInstanceKeepsUserDataAndTakesNewBuild(t *testing.T) {
 	writeTestFile(t, filepath.Join(inst, "data", "resource.pak"), "old pak")
 	writeTestFile(t, filepath.Join(inst, "Minecraft Bedrock", "Users", "x", "world.dat"), "world")
 	writeTestFile(t, filepath.Join(inst, "mods", "LeviLamina", "a.dll"), "mod")
-	writeTestFile(t, filepath.Join(inst, ".lip", "state.json"), "lip")
+	writeTestFile(t, filepath.Join(inst, ".lip", "state.json"), "pkg")
 	writeTestFile(t, filepath.Join(inst, apppath.InstanceStateDirName, apppath.InstanceMetaFileName), "meta")
 	writeTestFile(t, filepath.Join(inst, apppath.InstanceStateDirName, apppath.InstanceAuthKeyMarker), "old marker")
 	writeTestFile(t, filepath.Join(inst, apppath.LegacyInstanceAuthKeyMarker), "legacy marker")
@@ -60,7 +60,7 @@ func TestSwapInstanceKeepsUserDataAndTakesNewBuild(t *testing.T) {
 		"data/resource.pak":                   "new pak",
 		"Minecraft Bedrock/Users/x/world.dat": "world",
 		"mods/LeviLamina/a.dll":               "mod",
-		".lip/state.json":                     "lip",
+		".lip/state.json":                     "pkg",
 		apppath.InstanceStateDirName + "/" + apppath.InstanceMetaFileName:  "meta",
 		apppath.InstanceStateDirName + "/" + apppath.InstanceAuthKeyMarker: "new marker",
 		"notes.txt": "user file",
@@ -107,7 +107,7 @@ func TestSwapInstanceRollsBackWhenNewBuildCannotMove(t *testing.T) {
 	}
 }
 
-// A lip-installed LeviLamina keeps the unpatched executable as
+// A LeviLamina installed as a package keeps the unpatched executable as
 // Minecraft.Windows.exe.bak and renames it back on uninstall. The old build's
 // .bak must not survive the upgrade, or the next LeviLamina update restores
 // the old executable over the new game.
@@ -144,8 +144,8 @@ func TestSwapInstanceReplacesExecutableBackups(t *testing.T) {
 	}
 }
 
-// Without a lip backup in the old instance no .bak is invented.
-func TestSwapInstanceWritesNoBackupWithoutLip(t *testing.T) {
+// Without a .bak from a package install in the old instance, none is invented.
+func TestSwapInstanceWritesNoBackupWithoutPackages(t *testing.T) {
 	root := t.TempDir()
 	inst := filepath.Join(root, "Instances", "A")
 	newDir := filepath.Join(root, "Upgrades", "A_new")

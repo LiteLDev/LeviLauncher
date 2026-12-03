@@ -8,8 +8,8 @@ import (
 
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/config"
-	"github.com/liteldev/LeviLauncher/internal/lip"
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/utils"
 )
 
@@ -19,7 +19,6 @@ const (
 	cfgSourceSet     = "set"     // saved in the launcher settings
 	cfgSourceDefault = "default" // the built-in default
 	cfgSourceAuto    = "auto"    // detected (mirror: region; GitHub proxy: mirrors on)
-	cfgSourceLip     = "lip"     // github_proxy of lip's own config.toml
 	cfgSourcePath    = "path"    // a read-only folder or file of the launcher
 )
 
@@ -58,10 +57,9 @@ func (k *cfgKey) readOnly() bool { return k.set == nil }
 
 // Seams replaced by tests.
 var (
-	cfgGUIRunning  = GUIRunning
-	cfgCanWriteDir = utils.CanWriteDir
-	// cfgEffectiveProxy reads lip's own config.toml too.
-	cfgEffectiveProxy = lip.EffectiveGithubProxy
+	cfgGUIRunning     = GUIRunning
+	cfgCanWriteDir    = utils.CanWriteDir
+	cfgEffectiveProxy = pkgmgr.EffectiveGithubProxy
 )
 
 // cfgKeys lists the settings in display order.
@@ -122,24 +120,22 @@ var cfgKeys = []*cfgKey{
 		get: func() (string, string) {
 			eff := cfgEffectiveProxy()
 			switch {
-			case config.GetLipGithubProxyOverride() != "":
+			case config.GetGithubProxyOverride() != "":
 				return eff, cfgSourceSet
 			case eff == "":
 				return "", cfgSourceDefault
-			case utils.IsMirrorEnabled() && cfgIsDefaultProxy(eff):
-				return eff, cfgSourceAuto
 			}
-			return eff, cfgSourceLip
+			return eff, cfgSourceAuto
 		},
 		set: func(c *Ctx, raw string) error {
 			if strings.TrimSpace(raw) == "" {
 				return UsageError("the GitHub proxy cannot be empty").
 					WithHint("%s config unset github-proxy", ProgramName)
 			}
-			return backendResult(lip.SetGithubProxy(raw))
+			return backendResult(pkgmgr.SetGithubProxy(raw))
 		},
 		unset: func(c *Ctx) error {
-			return cfgWrite(config.Update(func(a *config.AppConfig) { a.LipGithubProxy = "" }))
+			return cfgWrite(config.Update(func(a *config.AppConfig) { a.GithubProxy = "" }))
 		},
 	},
 	{
@@ -251,16 +247,6 @@ func cfgLoad() config.AppConfig {
 	return c
 }
 
-// cfgDefaultGithubProxy is lip's built-in proxy, used while mirrors are on
-// and no proxy is configured (internal/lip defaultLipGithubProxy).
-const cfgDefaultGithubProxy = "https://gh-proxy.org/https://github.com"
-
-// cfgIsDefaultProxy reports whether the effective proxy is the built-in
-// default rather than one from lip's config.toml.
-func cfgIsDefaultProxy(effective string) bool {
-	return strings.EqualFold(strings.TrimRight(effective, "/"), cfgDefaultGithubProxy)
-}
-
 func cfgBoolValue(v, def bool) (string, string) {
 	if v == def {
 		return onOff(v), cfgSourceDefault
@@ -354,7 +340,7 @@ func init() {
 	Register(&Command{
 		Path:        "config list",
 		Summary:     "list launcher settings and folders",
-		Description: "SOURCE is set (saved), default, auto (detected) or lip (lip's own config).\n\n" + keyHelp,
+		Description: "SOURCE is set (saved), default, or auto (detected).\n\n" + keyHelp,
 		Examples:    []string{"config list", "config list --json"},
 		Run:         runConfigList,
 	})
@@ -393,7 +379,7 @@ func init() {
 		"ERR_CREATE_TARGET_DIR": {Exit: ExitFailure, Message: "cannot create the folder"},
 		"ERR_WRITE_FILE":        {Exit: ExitFailure, Message: "cannot save the launcher settings"},
 		"ERR_INVALID_PARAM":     {Exit: ExitUsage, Message: "invalid value"},
-		"ERR_LIP_INVALID_GITHUB_PROXY": {Exit: ExitUsage, Message: "the GitHub proxy must be an http or https URL with a host",
+		"ERR_PKG_INVALID_GITHUB_PROXY": {Exit: ExitUsage, Message: "the GitHub proxy must be an http or https URL with a host",
 			Hint: ProgramName + " config set github-proxy https://example.com"},
 	})
 }

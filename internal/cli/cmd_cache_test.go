@@ -11,28 +11,28 @@ import (
 )
 
 type cacheFixture struct {
-	lip, downloads, imports, installers string
-	cleaned                             int
+	pkgs, downloads, imports, installers string
+	cleaned                              int
 }
 
 func newCacheFixture(t *testing.T) *cacheFixture {
 	t.Helper()
 	root := t.TempDir()
 	f := &cacheFixture{
-		lip: filepath.Join(root, "lip"), downloads: filepath.Join(root, "Downloads"),
+		pkgs: filepath.Join(root, "packages"), downloads: filepath.Join(root, "Downloads"),
 		imports: filepath.Join(root, "Imports"), installers: filepath.Join(root, "Installers"),
 	}
-	saved := []any{cacheLipDir, cacheLipClean, cacheDownloadDirs, cachePartialDirs}
+	saved := []any{cachePackageDir, cachePackageClean, cacheDownloadDirs, cachePartialDirs}
 	t.Cleanup(func() {
-		cacheLipDir = saved[0].(func() string)
-		cacheLipClean = saved[1].(func(context.Context) error)
+		cachePackageDir = saved[0].(func() string)
+		cachePackageClean = saved[1].(func(context.Context) error)
 		cacheDownloadDirs = saved[2].(func() []string)
 		cachePartialDirs = saved[3].(func() []string)
 	})
-	cacheLipDir = func() string { return f.lip }
-	cacheLipClean = func(context.Context) error {
+	cachePackageDir = func() string { return f.pkgs }
+	cachePackageClean = func(context.Context) error {
 		f.cleaned++
-		return os.RemoveAll(f.lip)
+		return os.RemoveAll(f.pkgs)
 	}
 	cacheDownloadDirs = func() []string { return []string{f.downloads, f.imports} }
 	cachePartialDirs = func() []string { return []string{f.downloads, f.installers} }
@@ -54,7 +54,7 @@ func exists(p string) bool { _, err := os.Stat(p); return err == nil }
 func TestCacheClean(t *testing.T) {
 	h := newHarness(t)
 	f := newCacheFixture(t)
-	writeSized(t, filepath.Join(f.lip, "a", "pkg.zip"), 100)
+	writeSized(t, filepath.Join(f.pkgs, "a", "pkg.zip"), 100)
 	writeSized(t, filepath.Join(f.downloads, "map.mcworld"), 10)
 	writeSized(t, filepath.Join(f.imports, "pack.mcpack"), 5)
 	writeSized(t, filepath.Join(f.downloads, "big.zip.partial.tmp"), 7)
@@ -109,10 +109,10 @@ func TestCacheClean(t *testing.T) {
 func TestCacheCleanErrors(t *testing.T) {
 	h := newHarness(t)
 	f := newCacheFixture(t)
-	writeSized(t, filepath.Join(f.lip, "x"), 1)
-	cacheLipClean = func(context.Context) error { return errors.New("ERR_LIP_CACHE_CLEAN_FAILED: locked") }
-	if code, _, errOut := h.run("cache", "clean", "packages", "--yes"); code != ExitFailure || !strings.Contains(errOut, "[ERR_LIP_CACHE_CLEAN_FAILED]") {
-		t.Fatalf("lip failure: %d %q", code, errOut)
+	writeSized(t, filepath.Join(f.pkgs, "x"), 1)
+	cachePackageClean = func(context.Context) error { return errors.New("ERR_PKG_CACHE_CLEAN_FAILED: locked") }
+	if code, _, errOut := h.run("cache", "clean", "packages", "--yes"); code != ExitFailure || !strings.Contains(errOut, "[ERR_PKG_CACHE_CLEAN_FAILED]") {
+		t.Fatalf("the package manager failure: %d %q", code, errOut)
 	}
 	if code, _, errOut := h.run("cache", "clean", "packges"); code != ExitUsage || !strings.Contains(errOut, `did you mean "packages"?`) {
 		t.Fatalf("unknown kind: %d %q", code, errOut)

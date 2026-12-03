@@ -8,9 +8,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/liteldev/LeviLauncher/internal/lip"
-	"github.com/liteldev/LeviLauncher/internal/lipcore/doc"
-	"github.com/liteldev/LeviLauncher/internal/lipcore/pkgmodel"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/doc"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 )
 
 func TestIdentifier(t *testing.T) {
@@ -137,10 +137,10 @@ func TestInstalledPackages(t *testing.T) {
 	savedList, savedLoad := listPackageStates, loadWorkspace
 	t.Cleanup(func() { listPackageStates, loadWorkspace = savedList, savedLoad })
 
-	listPackageStates = func(context.Context, string) (map[string]lip.PackageInstallState, error) {
-		return map[string]lip.PackageInstallState{
-			lip.PackageKey("github.com/LiteLDev/LegacyMoney"): {ID: "github.com/LiteLDev/LegacyMoney", Installed: true, ExplicitInstalled: true, InstalledVersion: "0.9.1"},
-			lip.PackageKey("github.com/o/legacy"):             {ID: "github.com/o/legacy", Installed: true, InstalledVersion: "1.0.0"},
+	listPackageStates = func(context.Context, string) (map[string]pkgmgr.PackageInstallState, error) {
+		return map[string]pkgmgr.PackageInstallState{
+			pkgmgr.PackageKey("github.com/LiteLDev/LegacyMoney"): {ID: "github.com/LiteLDev/LegacyMoney", Installed: true, ExplicitInstalled: true, InstalledVersion: "0.9.1"},
+			pkgmgr.PackageKey("github.com/o/legacy"):             {ID: "github.com/o/legacy", Installed: true, InstalledVersion: "1.0.0"},
 		}, nil
 	}
 	manifest := doc.NewObject()
@@ -170,7 +170,7 @@ func TestInstalledPackages(t *testing.T) {
 		t.Errorf("a package without recorded files must have nil folders, got %v", f)
 	}
 
-	listPackageStates = func(context.Context, string) (map[string]lip.PackageInstallState, error) {
+	listPackageStates = func(context.Context, string) (map[string]pkgmgr.PackageInstallState, error) {
 		return nil, errors.New("broken workspace")
 	}
 	if _, err := InstalledPackages(context.Background(), t.TempDir()); !errors.Is(err, ErrModsStateUnavailable) {

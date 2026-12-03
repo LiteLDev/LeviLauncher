@@ -17,9 +17,9 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/diagnose"
 	"github.com/liteldev/LeviLauncher/internal/gameinput"
 	"github.com/liteldev/LeviLauncher/internal/httpx"
-	"github.com/liteldev/LeviLauncher/internal/lip"
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
 	"github.com/liteldev/LeviLauncher/internal/nativeinstall"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/registry"
 	"github.com/liteldev/LeviLauncher/internal/utils"
 	"github.com/liteldev/LeviLauncher/internal/uwp"
@@ -95,8 +95,8 @@ func newDiagnoseEnv() *diagnose.Env {
 			return probe(ctx, client, url)
 		},
 		Mirror:            utils.IsMirrorEnabled,
-		GithubProxy:       lip.EffectiveGithubProxy,
-		GithubProxyCustom: func() bool { return strings.TrimSpace(config.GetLipGithubProxyOverride()) != "" },
+		GithubProxy:       pkgmgr.EffectiveGithubProxy,
+		GithubProxyCustom: func() bool { return strings.TrimSpace(config.GetGithubProxyOverride()) != "" },
 		LLVersions: func(ctx context.Context) (map[string][]string, error) {
 			type result struct {
 				db  map[string][]string

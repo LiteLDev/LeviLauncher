@@ -1,7 +1,7 @@
 import { ProgressBar } from "@heroui/react";
 import { cn } from "@/utils/cn";
 
-// Mirrors LipTaskProgressView's row (label + amount/percent above a small
+// Mirrors PackageTaskProgressView's row (label + amount/percent above a small
 // bar) so the extract bar and the LeviLamina step look the same in one slot.
 export function InstallProgressRow({
   label,

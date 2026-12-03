@@ -102,17 +102,17 @@ func createProgressTestSource(t *testing.T, versionsDir string, appDataDir strin
 	writeProgressTestFile(t, filepath.Join(sourceDir, "mods", "raw_a", "manifest.json"), 40)
 	writeProgressTestFile(t, filepath.Join(sourceDir, "mods", "raw_a", "lib", "a.dll"), 70000)
 	writeProgressTestFile(t, filepath.Join(sourceDir, "mods", "raw_b", "manifest.json"), 30)
-	writeProgressTestFile(t, filepath.Join(sourceDir, "mods", "lip_a", "manifest.json"), 30)
-	writeProgressTestFile(t, filepath.Join(sourceDir, "mods", "lip_b", "manifest.json"), 30)
-	writeProgressTestFile(t, filepath.Join(sourceDir, "mods", "lip_dep", "manifest.json"), 30)
+	writeProgressTestFile(t, filepath.Join(sourceDir, "mods", "pkg_a", "manifest.json"), 30)
+	writeProgressTestFile(t, filepath.Join(sourceDir, "mods", "pkg_b", "manifest.json"), 30)
+	writeProgressTestFile(t, filepath.Join(sourceDir, "mods", "pkg_dep", "manifest.json"), 30)
 	return sourceDir
 }
 
-func progressTestLIPPackages() []types.InstanceBackupModsLIPPackage {
-	return []types.InstanceBackupModsLIPPackage{
-		{Identifier: "LiteLDev/Bravo", Version: "1.0.0", ExplicitInstalled: true, Folders: []string{"lip_b"}},
-		{Identifier: "LiteLDev/Alpha", Version: "2.0.0", ExplicitInstalled: true, Folders: []string{"lip_a"}},
-		{Identifier: "LiteLDev/Dep", Version: "3.0.0", ExplicitInstalled: false, Folders: []string{"lip_dep"}},
+func progressTestPackages() []types.InstanceBackupModsPackage {
+	return []types.InstanceBackupModsPackage{
+		{Identifier: "LiteLDev/Bravo", Version: "1.0.0", ExplicitInstalled: true, Folders: []string{"pkg_b"}},
+		{Identifier: "LiteLDev/Alpha", Version: "2.0.0", ExplicitInstalled: true, Folders: []string{"pkg_a"}},
+		{Identifier: "LiteLDev/Dep", Version: "3.0.0", ExplicitInstalled: false, Folders: []string{"pkg_dep"}},
 	}
 }
 
@@ -174,9 +174,9 @@ func TestBackupInstanceEmitsMeasuredCreateProgress(t *testing.T) {
 			events := recordInstanceBackupCreateProgress(t)
 
 			result := BackupInstance("Source", types.InstanceBackupRequest{
-				Scopes:          []string{"gameData", "mods"},
-				ScopeModes:      map[string]string{"gameData": mode},
-				ModsLIPPackages: progressTestLIPPackages(),
+				Scopes:       []string{"gameData", "mods"},
+				ScopeModes:   map[string]string{"gameData": mode},
+				ModsPackages: progressTestPackages(),
 			})
 			if result.ErrorCode != "" {
 				t.Fatalf("backup failed: %q", result.ErrorCode)
@@ -262,14 +262,14 @@ func assertInstanceBackupSubProgress(t *testing.T, name string, series []types.I
 	}
 }
 
-func stubInstanceBackupLIP(t *testing.T, failing string) *[]string {
+func stubInstanceBackupPackages(t *testing.T, failing string) *[]string {
 	t.Helper()
 	installed := &[]string{}
-	previousInstall := instanceBackupInstallLIPPackage
-	previousState := instanceBackupGetLIPPackageInstallState
+	previousInstall := instanceBackupInstallPackage
+	previousState := instanceBackupGetPackageInstallState
 	previousFetch := instanceBackupFetchLeviLaminaVersionDB
 	versionByID := map[string]string{}
-	instanceBackupInstallLIPPackage = func(ctx context.Context, targetName string, identifier string, version string) string {
+	instanceBackupInstallPackage = func(ctx context.Context, targetName string, identifier string, version string) string {
 		*installed = append(*installed, identifier)
 		if identifier == failing {
 			return "ERR_FAKE_INSTALL"
@@ -277,16 +277,16 @@ func stubInstanceBackupLIP(t *testing.T, failing string) *[]string {
 		versionByID[identifier] = version
 		return ""
 	}
-	instanceBackupGetLIPPackageInstallState = func(ctx context.Context, targetName string, identifier string) types.LIPPackageInstallState {
+	instanceBackupGetPackageInstallState = func(ctx context.Context, targetName string, identifier string) types.PackageInstallState {
 		version, ok := versionByID[identifier]
-		return types.LIPPackageInstallState{Identifier: identifier, Installed: ok, InstalledVersion: version}
+		return types.PackageInstallState{Identifier: identifier, Installed: ok, InstalledVersion: version}
 	}
 	instanceBackupFetchLeviLaminaVersionDB = func() (map[string][]string, error) {
 		return map[string][]string{"1.21.80": {"1.0.0"}}, nil
 	}
 	t.Cleanup(func() {
-		instanceBackupInstallLIPPackage = previousInstall
-		instanceBackupGetLIPPackageInstallState = previousState
+		instanceBackupInstallPackage = previousInstall
+		instanceBackupGetPackageInstallState = previousState
 		instanceBackupFetchLeviLaminaVersionDB = previousFetch
 	})
 	return installed
@@ -296,9 +296,9 @@ func TestRestoreInstanceBackupEmitsMeasuredSubProgress(t *testing.T) {
 	_, appDataDir, versionsDir := setupInstanceBackupEnv(t)
 	createProgressTestSource(t, versionsDir, appDataDir)
 	backup := BackupInstance("Source", types.InstanceBackupRequest{
-		Scopes:          []string{"gameData", "mods"},
-		ScopeModes:      map[string]string{"gameData": instanceBackupModeSafe},
-		ModsLIPPackages: progressTestLIPPackages(),
+		Scopes:       []string{"gameData", "mods"},
+		ScopeModes:   map[string]string{"gameData": instanceBackupModeSafe},
+		ModsPackages: progressTestPackages(),
 	})
 	if backup.ErrorCode != "" {
 		t.Fatalf("backup failed: %q", backup.ErrorCode)
@@ -310,7 +310,7 @@ func TestRestoreInstanceBackupEmitsMeasuredSubProgress(t *testing.T) {
 		EnableIsolation: true,
 	})
 	_ = createTestGameDataDir(t, targetDir, appDataDir, false, true)
-	installed := stubInstanceBackupLIP(t, "LiteLDev/Bravo")
+	installed := stubInstanceBackupPackages(t, "LiteLDev/Bravo")
 	events := recordInstanceBackupRestoreProgress(t)
 
 	result := RestoreInstanceBackup(context.Background(), "Target", types.InstanceBackupRestoreRequest{
@@ -318,7 +318,7 @@ func TestRestoreInstanceBackupEmitsMeasuredSubProgress(t *testing.T) {
 		Scopes:      []string{"gameData", "mods"},
 	})
 	if result.Status != "partial" {
-		t.Fatalf("expected partial result (one lip install fails), got %+v", result)
+		t.Fatalf("expected partial result (one the package manager install fails), got %+v", result)
 	}
 
 	// Step semantics are unchanged: the step events carry no sub-progress.
@@ -360,7 +360,7 @@ func TestRestoreInstanceBackupEmitsMeasuredSubProgress(t *testing.T) {
 	assertInstanceBackupSubProgress(t, "mods files", mods, int64(modFiles))
 
 	packages := filterInstanceBackupSubProgress(*events, "restoring_scope", "mods", "mods:packages", instanceBackupProgressUnitPackages)
-	assertInstanceBackupSubProgress(t, "lip packages", packages, 2)
+	assertInstanceBackupSubProgress(t, "the package manager packages", packages, 2)
 	var labels []string
 	for _, event := range packages {
 		labels = append(labels, event.SubLabel)
@@ -381,7 +381,7 @@ func TestRestoreInstanceBackupEmitsMeasuredSubProgress(t *testing.T) {
 	// The install-state check runs over every recorded package (explicit and
 	// dependency) as its own bar, after the install bar has closed.
 	verify := filterInstanceBackupSubProgress(*events, "restoring_scope", "mods", "mods:verify", instanceBackupProgressUnitPackages)
-	assertInstanceBackupSubProgress(t, "lip verify", verify, 3)
+	assertInstanceBackupSubProgress(t, "the package manager verify", verify, 3)
 
 	// Every sub-progress event carries a bar id, and within the mods step the
 	// bars run one after another: files, packages, verify, never interleaved.

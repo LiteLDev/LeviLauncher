@@ -20,8 +20,8 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/content"
 	"github.com/liteldev/LeviLauncher/internal/eventsink"
 	"github.com/liteldev/LeviLauncher/internal/fsx"
-	"github.com/liteldev/LeviLauncher/internal/lip"
 	"github.com/liteldev/LeviLauncher/internal/packages"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/utils"
 	"github.com/liteldev/LeviLauncher/internal/versions"
@@ -51,11 +51,11 @@ var (
 
 var instanceBackupFetchLeviLaminaVersionDB = FetchLeviLaminaVersionDB
 
-// Restore reinstalls lip packages and checks their state through these, so
-// tests can observe the per-package progress without running lip.
+// Restore reinstalls packages and checks their state through these, so
+// tests can observe the per-package progress without running the package manager.
 var (
-	instanceBackupInstallLIPPackage         = InstallLIPPackage
-	instanceBackupGetLIPPackageInstallState = GetLIPPackageInstallState
+	instanceBackupInstallPackage         = InstallPackage
+	instanceBackupGetPackageInstallState = GetPackageInstallState
 )
 
 // emitInstanceBackupRestoreProgressEvent and emitInstanceBackupCreateProgressEvent
@@ -425,18 +425,20 @@ type instanceBackupContext struct {
 }
 
 type instanceBackupManifest struct {
-	PackageType           string                               `json:"packageType,omitempty"`
-	FormatVersion         int                                  `json:"formatVersion"`
-	Name                  string                               `json:"name"`
-	GameVersion           string                               `json:"gameVersion"`
-	Type                  string                               `json:"type"`
-	EnableIsolation       bool                                 `json:"enableIsolation"`
-	CreatedAt             time.Time                            `json:"createdAt"`
-	SelectedScopes        []string                             `json:"selectedScopes"`
-	ScopeModes            map[string]string                    `json:"scopeModes,omitempty"`
-	BedrockWhitelistRoots []string                             `json:"bedrockWhitelistRoots,omitempty"`
-	LIPPackages           []types.InstanceBackupModsLIPPackage `json:"lipPackages,omitempty"`
-	RawModFolders         []string                             `json:"rawModFolders,omitempty"`
+	PackageType           string                            `json:"packageType,omitempty"`
+	FormatVersion         int                               `json:"formatVersion"`
+	Name                  string                            `json:"name"`
+	GameVersion           string                            `json:"gameVersion"`
+	Type                  string                            `json:"type"`
+	EnableIsolation       bool                              `json:"enableIsolation"`
+	CreatedAt             time.Time                         `json:"createdAt"`
+	SelectedScopes        []string                          `json:"selectedScopes"`
+	ScopeModes            map[string]string                 `json:"scopeModes,omitempty"`
+	BedrockWhitelistRoots []string                          `json:"bedrockWhitelistRoots,omitempty"`
+	Packages              []types.InstanceBackupModsPackage `json:"packages,omitempty"`
+	// LegacyPackages is Packages as backups made before 2026-12 name it; read only.
+	LegacyPackages []types.InstanceBackupModsPackage `json:"lipPackages,omitempty"`
+	RawModFolders  []string                          `json:"rawModFolders,omitempty"`
 }
 
 type instanceBackupArchive struct {
@@ -523,12 +525,12 @@ func BackupInstance(name string, request types.InstanceBackupRequest) types.Inst
 		return result
 	}
 
-	lipPackages := []types.InstanceBackupModsLIPPackage(nil)
+	pkgList := []types.InstanceBackupModsPackage(nil)
 	rawModFolders := []string(nil)
 	if containsString(selectedScopes, instanceBackupScopeMods) {
-		lipPackages, _ = normalizeInstanceBackupModsLIPPackages(request.ModsLIPPackages, ctx.modsPath)
-		recordInstanceBackupLIPIdentities(ctx.versionDir, lipPackages)
-		rawModFolders = collectInstanceBackupRawModFolders(ctx.modsPath, lipPackages)
+		pkgList, _ = normalizeInstanceBackupModsPackages(request.ModsPackages, ctx.modsPath)
+		recordInstanceBackupPackageIdentities(ctx.versionDir, pkgList)
+		rawModFolders = collectInstanceBackupRawModFolders(ctx.modsPath, pkgList)
 	}
 
 	// Size the archive with a dry run of the writer below, so the progress
@@ -600,7 +602,7 @@ func BackupInstance(name string, request types.InstanceBackupRequest) types.Inst
 		SelectedScopes:        append([]string{}, selectedScopes...),
 		ScopeModes:            copyStringMap(scopeModes),
 		BedrockWhitelistRoots: append([]string{}, instanceBackupSafeBedrockRoots...),
-		LIPPackages:           cloneInstanceBackupModsLIPPackages(lipPackages),
+		Packages:              cloneInstanceBackupModsPackages(pkgList),
 		RawModFolders:         append([]string{}, rawModFolders...),
 	}
 	if err := writeInstanceBackupManifestToZip(zw, manifest); err != nil {
@@ -1096,17 +1098,17 @@ func normalizeInstanceBackupScopeMode(scope types.InstanceBackupScope, requested
 	return "", false
 }
 
-func normalizeInstanceBackupModsLIPPackages(
-	packages []types.InstanceBackupModsLIPPackage,
+func normalizeInstanceBackupModsPackages(
+	packages []types.InstanceBackupModsPackage,
 	modsPath string,
-) ([]types.InstanceBackupModsLIPPackage, map[string]struct{}) {
+) ([]types.InstanceBackupModsPackage, map[string]struct{}) {
 	validFolders := make(map[string]struct{})
 	if !utils.DirExists(modsPath) || len(packages) == 0 {
 		return nil, validFolders
 	}
 
 	seen := make(map[string]struct{}, len(packages))
-	normalized := make([]types.InstanceBackupModsLIPPackage, 0, len(packages))
+	normalized := make([]types.InstanceBackupModsPackage, 0, len(packages))
 	for _, item := range packages {
 		identifier := strings.TrimSpace(item.Identifier)
 		version := strings.TrimSpace(item.Version)
@@ -1117,13 +1119,13 @@ func normalizeInstanceBackupModsLIPPackages(
 		if len(folders) == 0 {
 			continue
 		}
-		// One entry per lip package: "Owner/Repo" and "Owner/Repo#client"
+		// One entry per package: "Owner/Repo" and "Owner/Repo#client"
 		// name the same installed package.
 		packageID := ""
 		lookupKey := strings.ToLower(identifier)
-		if req, ok := buildLIPPackageRequest(identifier); ok {
+		if req, ok := buildPackageRequest(identifier); ok {
 			packageID = req.packageID
-			lookupKey = lip.PackageKey(req.packageID)
+			lookupKey = pkgmgr.PackageKey(req.packageID)
 		}
 		if _, ok := seen[lookupKey]; ok {
 			continue
@@ -1132,7 +1134,7 @@ func normalizeInstanceBackupModsLIPPackages(
 		for _, folder := range folders {
 			validFolders[strings.ToLower(folder)] = struct{}{}
 		}
-		normalized = append(normalized, types.InstanceBackupModsLIPPackage{
+		normalized = append(normalized, types.InstanceBackupModsPackage{
 			Identifier:        identifier,
 			PackageID:         packageID,
 			Version:           version,
@@ -1146,49 +1148,49 @@ func normalizeInstanceBackupModsLIPPackages(
 	return normalized, validFolders
 }
 
-// recordInstanceBackupLIPIdentities records, for each package installed in
+// recordInstanceBackupPackageIdentities records, for each package installed in
 // versionDir, the identity its workspace records (best effort: a failed
 // query leaves Identity empty).
-func recordInstanceBackupLIPIdentities(versionDir string, packages []types.InstanceBackupModsLIPPackage) {
+func recordInstanceBackupPackageIdentities(versionDir string, packages []types.InstanceBackupModsPackage) {
 	if len(packages) == 0 || strings.TrimSpace(versionDir) == "" {
 		return
 	}
-	states, err := queryLIPPackageStates(context.Background(), versionDir)
+	states, err := queryPackageStates(context.Background(), versionDir)
 	if err != nil {
-		log.Printf("BackupInstance: failed to query lip packages in %s: %v", versionDir, err)
+		log.Printf("BackupInstance: failed to query packages in %s: %v", versionDir, err)
 		return
 	}
 	for i := range packages {
 		if packages[i].PackageID == "" {
 			continue
 		}
-		if state, ok := lipPackageStateFor(states, packages[i].PackageID); ok {
+		if state, ok := packageStateFor(states, packages[i].PackageID); ok {
 			packages[i].Identity = state.Identity
 		}
 	}
 }
 
-// instanceBackupLIPRestoreIdentifier is the identifier a recorded package is
+// instanceBackupPackageRestoreIdentifier is the identifier a recorded package is
 // reinstalled with: its recorded identity (whose variant "client", from
 // tooth_lock.json, requests the bare repository), otherwise the frontend
 // identifier of older backups ("Owner/Repo" or "Owner/Repo#client").
-func instanceBackupLIPRestoreIdentifier(item types.InstanceBackupModsLIPPackage) string {
+func instanceBackupPackageRestoreIdentifier(item types.InstanceBackupModsPackage) string {
 	identity := strings.TrimSpace(item.Identity)
 	if identity == "" {
 		return item.Identifier
 	}
-	identityReq, ok := buildLIPPackageRequest(identity)
+	identityReq, ok := buildPackageRequest(identity)
 	if !ok {
 		return item.Identifier
 	}
 	// Use the identity only when it names the recorded package.
 	packageID := strings.TrimSpace(item.PackageID)
 	if packageID == "" {
-		if req, ok := buildLIPPackageRequest(item.Identifier); ok {
+		if req, ok := buildPackageRequest(item.Identifier); ok {
 			packageID = req.packageID
 		}
 	}
-	if packageID != "" && lip.PackageKey(packageID) != lip.PackageKey(identityReq.packageID) {
+	if packageID != "" && pkgmgr.PackageKey(packageID) != pkgmgr.PackageKey(identityReq.packageID) {
 		return item.Identifier
 	}
 	return identity
@@ -1220,15 +1222,15 @@ func normalizeInstanceBackupFolderList(folders []string, modsPath string) []stri
 
 func collectInstanceBackupRawModFolders(
 	modsPath string,
-	lipPackages []types.InstanceBackupModsLIPPackage,
+	pkgList []types.InstanceBackupModsPackage,
 ) []string {
 	if !utils.DirExists(modsPath) {
 		return nil
 	}
-	lipFolderSet := make(map[string]struct{})
-	for _, item := range lipPackages {
+	pkgFolderSet := make(map[string]struct{})
+	for _, item := range pkgList {
 		for _, folder := range item.Folders {
-			lipFolderSet[strings.ToLower(strings.TrimSpace(folder))] = struct{}{}
+			pkgFolderSet[strings.ToLower(strings.TrimSpace(folder))] = struct{}{}
 		}
 	}
 	entries, err := os.ReadDir(modsPath)
@@ -1244,7 +1246,7 @@ func collectInstanceBackupRawModFolders(
 		if name == "" {
 			continue
 		}
-		if _, ok := lipFolderSet[strings.ToLower(name)]; ok {
+		if _, ok := pkgFolderSet[strings.ToLower(name)]; ok {
 			continue
 		}
 		hasPayload, err := instanceBackupDirContainsPayload(filepath.Join(modsPath, name))
@@ -1259,13 +1261,13 @@ func collectInstanceBackupRawModFolders(
 	return rawFolders
 }
 
-func cloneInstanceBackupModsLIPPackages(items []types.InstanceBackupModsLIPPackage) []types.InstanceBackupModsLIPPackage {
+func cloneInstanceBackupModsPackages(items []types.InstanceBackupModsPackage) []types.InstanceBackupModsPackage {
 	if len(items) == 0 {
 		return nil
 	}
-	cloned := make([]types.InstanceBackupModsLIPPackage, 0, len(items))
+	cloned := make([]types.InstanceBackupModsPackage, 0, len(items))
 	for _, item := range items {
-		cloned = append(cloned, types.InstanceBackupModsLIPPackage{
+		cloned = append(cloned, types.InstanceBackupModsPackage{
 			Identifier:        item.Identifier,
 			PackageID:         item.PackageID,
 			Identity:          item.Identity,
@@ -1287,6 +1289,10 @@ func inspectInstanceBackupArchive(archivePath string, files []*zip.File) (instan
 	if err := json.Unmarshal(manifestBytes, &manifest); err != nil {
 		return instanceBackupArchive{}, wrapInstanceBackupInvalidError(err)
 	}
+	if len(manifest.Packages) == 0 {
+		manifest.Packages = manifest.LegacyPackages
+	}
+	manifest.LegacyPackages = nil
 	if manifest.FormatVersion != instanceBackupFormatVersion {
 		return instanceBackupArchive{}, wrapInstanceBackupInvalidError(os.ErrInvalid)
 	}
@@ -1323,7 +1329,7 @@ func buildInstanceBackupArchiveInfo(archivePath string, archive instanceBackupAr
 		CreatedAt:             archive.manifest.CreatedAt.Format(time.RFC3339),
 		IncludedScopes:        append([]string{}, archive.manifest.SelectedScopes...),
 		ScopeModes:            copyStringMap(archive.manifest.ScopeModes),
-		ModsLIPPackages:       cloneInstanceBackupModsLIPPackages(archive.manifest.LIPPackages),
+		ModsPackages:          cloneInstanceBackupModsPackages(archive.manifest.Packages),
 		RawModFolders:         append([]string{}, archive.manifest.RawModFolders...),
 		BedrockWhitelistRoots: append([]string{}, archive.manifest.BedrockWhitelistRoots...),
 	}
@@ -3062,21 +3068,21 @@ func restoreInstanceBackupMods(
 		progress.finish(true)
 	}
 
-	lipPackages := cloneInstanceBackupModsLIPPackages(archive.manifest.LIPPackages)
-	if len(lipPackages) == 0 {
+	pkgList := cloneInstanceBackupModsPackages(archive.manifest.Packages)
+	if len(pkgList) == 0 {
 		result.Status = "success"
 		return result
 	}
 
 	if supported, definitive := instanceBackupSupportsLeviLamina(target.gameVersion); definitive && !supported {
 		result.Warnings = []string{"ERR_LL_NOT_SUPPORTED"}
-		result.Details = formatInstanceBackupLIPPackageDetails(lipPackages)
+		result.Details = formatInstanceBackupPackageDetails(pkgList)
 		result.Status = "partial"
 		return result
 	}
 
-	explicitPackages := make([]types.InstanceBackupModsLIPPackage, 0, len(lipPackages))
-	for _, item := range lipPackages {
+	explicitPackages := make([]types.InstanceBackupModsPackage, 0, len(pkgList))
+	for _, item := range pkgList {
 		if item.ExplicitInstalled {
 			explicitPackages = append(explicitPackages, item)
 		}
@@ -3091,10 +3097,10 @@ func restoreInstanceBackupMods(
 	failedInstalls := make([]string, 0)
 	for _, item := range explicitPackages {
 		packageProgress.announce(item.Identifier)
-		errCode := instanceBackupInstallLIPPackage(ctx, targetName, instanceBackupLIPRestoreIdentifier(item), item.Version)
+		errCode := instanceBackupInstallPackage(ctx, targetName, instanceBackupPackageRestoreIdentifier(item), item.Version)
 		packageProgress.add(1, item.Identifier)
 		if errCode != "" {
-			// The Details line carries only the code; lip's full message is in the log.
+			// The Details line carries only the code; the full message is in the log.
 			if head, _, found := strings.Cut(errCode, ":"); found {
 				errCode = strings.TrimSpace(head)
 			}
@@ -3105,30 +3111,30 @@ func restoreInstanceBackupMods(
 	}
 	packageProgress.finish(false)
 	if len(failedInstalls) > 0 {
-		result.Warnings = append(result.Warnings, "ERR_INSTANCE_BACKUP_RESTORE_LIP_INSTALL_FAILED")
+		result.Warnings = append(result.Warnings, "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED")
 		result.Details = append(result.Details, failedInstalls...)
 	}
 
 	// A "packages" bar over every recorded package whose install state is
 	// checked, counted as each check returns.
-	verifyProgress := step.subProgress("mods:verify", instanceBackupProgressUnitPackages, int64(len(lipPackages)), 1)
+	verifyProgress := step.subProgress("mods:verify", instanceBackupProgressUnitPackages, int64(len(pkgList)), 1)
 	verifyProgress.announce("")
 	missingPackages := make([]string, 0)
-	for _, item := range lipPackages {
-		state := instanceBackupGetLIPPackageInstallState(ctx, targetName, instanceBackupLIPRestoreIdentifier(item))
+	for _, item := range pkgList {
+		state := instanceBackupGetPackageInstallState(ctx, targetName, instanceBackupPackageRestoreIdentifier(item))
 		verifyProgress.add(1, item.Identifier)
 		if !state.Installed {
 			missingPackages = append(missingPackages, fmt.Sprintf("%s@%s", item.Identifier, item.Version))
 			continue
 		}
 		if compareInstanceBackupVersion(state.InstalledVersion, item.Version) != 0 {
-			result.Warnings = append(result.Warnings, "ERR_INSTANCE_BACKUP_RESTORE_LIP_VERSION_MISMATCH")
+			result.Warnings = append(result.Warnings, "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH")
 			result.Details = append(result.Details, fmt.Sprintf("%s: expected %s, got %s", item.Identifier, item.Version, strings.TrimSpace(state.InstalledVersion)))
 		}
 	}
 	verifyProgress.finish(false)
 	if len(missingPackages) > 0 {
-		result.Warnings = append(result.Warnings, "ERR_INSTANCE_BACKUP_RESTORE_LIP_MISSING")
+		result.Warnings = append(result.Warnings, "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING")
 		result.Details = append(result.Details, missingPackages...)
 	}
 
@@ -3142,9 +3148,9 @@ func restoreInstanceBackupMods(
 	default:
 		result.Status = "failed"
 		if len(failedInstalls) > 0 {
-			result.ErrorCode = "ERR_INSTANCE_BACKUP_RESTORE_LIP_INSTALL_FAILED"
+			result.ErrorCode = "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED"
 		} else {
-			result.ErrorCode = "ERR_INSTANCE_BACKUP_RESTORE_LIP_MISSING"
+			result.ErrorCode = "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING"
 		}
 	}
 	return result
@@ -3534,7 +3540,7 @@ func uniqueEntryName(parentDir string, name string, isDir bool) string {
 	}
 }
 
-func formatInstanceBackupLIPPackageDetails(items []types.InstanceBackupModsLIPPackage) []string {
+func formatInstanceBackupPackageDetails(items []types.InstanceBackupModsPackage) []string {
 	details := make([]string, 0, len(items))
 	for _, item := range items {
 		if strings.TrimSpace(item.Identifier) == "" || strings.TrimSpace(item.Version) == "" {

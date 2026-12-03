@@ -13,7 +13,7 @@ let directories = [];
 runInNewContext(outputText, {
   exports,
   require(name) {
-    assert.ok(["./fs", "./version", "./lipCatalog", "bindings/github.com/liteldev/LeviLauncher/internal/app/userservice"].includes(name));
+    assert.ok(["./fs", "./version", "./modCatalog", "bindings/github.com/liteldev/LeviLauncher/internal/app/userservice"].includes(name));
     if (name === "./fs") {
       return { listDirectories: async () => directories };
     }

@@ -139,14 +139,14 @@ test("opting in loads the configured GA4 tag once and disables advertising", () 
 
 test("route visits exclude dynamic identifiers and unknown paths", () => {
   const app = setup({ "ll.clarity.enabled": "true", "ll.clarity.choiceMade": "1" });
-  app.navigate("/lip/package/private-package");
-  app.navigate("/lip/package/another-private-package");
+  app.navigate("/mods-catalog/package/private-package");
+  app.navigate("/mods-catalog/package/another-private-package");
   app.navigate("/content/worlds/worldEdit");
   app.navigate("/private-folder");
   const views = app.pageViews();
   assert.equal(views.length, 5);
-  assert.equal(views[1][2].page_location, "http://wails.localhost/lip/package/:id");
-  assert.equal(views[2][2].page_referrer, "http://wails.localhost/lip/package/:id");
+  assert.equal(views[1][2].page_location, "http://wails.localhost/mods-catalog/package/:id");
+  assert.equal(views[2][2].page_referrer, "http://wails.localhost/mods-catalog/package/:id");
   assert.equal(views[3][2].page_location, "http://wails.localhost/content/worlds/worldEdit");
   assert.equal(views[4][2].page_location, "http://wails.localhost/other");
   assert.doesNotMatch(JSON.stringify(app.window.dataLayer), /private-package|private-folder/);

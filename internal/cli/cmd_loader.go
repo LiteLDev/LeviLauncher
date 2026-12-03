@@ -7,13 +7,13 @@ import (
 	"strings"
 
 	"github.com/liteldev/LeviLauncher/internal/catalog"
-	"github.com/liteldev/LeviLauncher/internal/lip"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 )
 
 // The loader commands manage LeviLamina on a GDK instance: the versions
 // that support its game version, installing or changing it, and removing it.
 
-// giLeviLaminaPackage is LeviLamina's package id in lip workspaces.
+// giLeviLaminaPackage is LeviLamina's package id in workspaces.
 const giLeviLaminaPackage = "github.com/LiteLDev/LeviLamina"
 
 type loaderVersionItem struct {
@@ -60,7 +60,7 @@ it. The game must not be running.`,
 	Register(&Command{
 		Path:    "loader remove",
 		Summary: "remove LeviLamina from an instance",
-		Description: `Removes LeviLamina from a GDK instance. Mods installed from the LIP
+		Description: `Removes LeviLamina from a GDK instance. Mods installed from the package
 catalogue that need it keep it installed: remove them first. Asks for
 confirmation; --yes skips it. Removing it when it is not installed does
 nothing.`,
@@ -267,7 +267,7 @@ func runLoaderRemove(c *Ctx) error {
 		}
 		c.Verbosef("cannot read the installed packages of %s: %v", inst.Name, serr)
 	}
-	state := states[lip.PackageKey(giLeviLaminaPackage)]
+	state := states[pkgmgr.PackageKey(giLeviLaminaPackage)]
 	res := loaderRemoveResult{Instance: inst.Name}
 	if current != "" {
 		v := current
@@ -280,12 +280,12 @@ func runLoaderRemove(c *Ctx) error {
 	if state.Installed && !state.ExplicitInstalled {
 		var deps []string
 		for k, s := range states {
-			if k != lip.PackageKey(giLeviLaminaPackage) && s.ExplicitInstalled {
+			if k != pkgmgr.PackageKey(giLeviLaminaPackage) && s.ExplicitInstalled {
 				deps = append(deps, strings.TrimPrefix(s.ID, "github.com/"))
 			}
 		}
 		sort.Strings(deps)
-		e := Backend("ERR_LIP_PACKAGE_REQUIRED_BY_DEPENDENTS")
+		e := Backend("ERR_PKG_REQUIRED_BY_DEPENDENTS")
 		if len(deps) > 0 {
 			e.Message = fmt.Sprintf("LeviLamina is required by the installed packages %s on %s", strings.Join(deps, ", "), inst.Name)
 			e.Hint = fmt.Sprintf("remove them first: %s mod remove <mod> -i %s", ProgramName, quoteArg(inst.Name))
@@ -306,7 +306,7 @@ func runLoaderRemove(c *Ctx) error {
 	p.Phase("Removing LeviLamina from %s", inst.Name)
 	code := gi.uninstallLoader(c.Context(), inst.Name)
 	p.Done()
-	if code == "ERR_LIP_PACKAGE_DEMOTED_TO_DEPENDENCY" {
+	if code == "ERR_PKG_DEMOTED_TO_DEPENDENCY" {
 		c.Warn("LeviLamina is still needed by other installed packages and was kept as their dependency")
 		res.Kept = true
 		return giRenderLoaderRemove(c, res)

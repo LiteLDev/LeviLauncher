@@ -45,9 +45,9 @@ import { PageHeader } from "@/components/PageHeader";
 import LeviLaminaIcon from "@/assets/images/LeviLamina.png";
 import { useInstanceSettings } from "@/hooks/useInstanceSettings";
 import {
-  LipTaskProgress,
-  useLipTaskProgress,
-} from "@/utils/LipTaskConsoleContext";
+  PackageTaskProgress,
+  usePackageTaskProgress,
+} from "@/utils/PackageTaskConsoleContext";
 import { OpenModsExplorer } from "bindings/github.com/liteldev/LeviLauncher/internal/app/modsservice";
 import { WineBridgeLoaderRow } from "@/components/WineBridgeLoaderRow";
 
@@ -211,7 +211,7 @@ const getScopeDisplayLabel = (
 export default function InstanceSettingsPage() {
   const { t } = useTranslation();
   const vs = useInstanceSettings();
-  const lipProgress = useLipTaskProgress();
+  const pkgProgress = usePackageTaskProgress();
   const currentLLVersionText =
     vs.currentLLVersion ||
     (t("versions.edit.loader.ll_not_installed") as unknown as string);
@@ -1150,11 +1150,11 @@ export default function InstanceSettingsPage() {
                       ) : null}
                       {isSelected &&
                       scope.key === "mods" &&
-                      vs.backupLipPackageCount > 0 ? (
+                      vs.backupPackagePackageCount > 0 ? (
                         <div className="rounded-2xl border border-brand-200/70 dark:border-brand-500/30 bg-brand-50/80 dark:bg-brand-500/10 px-3 py-2 text-xs text-brand-700 dark:text-brand-300">
-                          {t("versions.edit.backup.lip_summary", {
-                            count: vs.backupLipPackageCount,
-                            summary: vs.backupLipPackageSummary || "-",
+                          {t("versions.edit.backup.pkg_summary", {
+                            count: vs.backupPackagePackageCount,
+                            summary: vs.backupPackagePackageSummary || "-",
                           })}
                         </div>
                       ) : null}
@@ -1311,13 +1311,13 @@ export default function InstanceSettingsPage() {
                           ) : null}
                         </div>
                         {scope.key === "mods" &&
-                        vs.restoreArchiveInfo?.modsLipPackages?.length ? (
+                        vs.restoreArchiveInfo?.modsPackages?.length ? (
                           <div className="rounded-xl border border-border/70 dark:border-white/10 bg-surface/55 dark:bg-surface/5 px-3 py-2.5">
                             <div className="flex flex-wrap items-center">
                               <span className="text-xs leading-6 text-foreground dark:text-zinc-300">
-                                {t("versions.edit.backup.restore.lip_summary", {
+                                {t("versions.edit.backup.restore.pkg_summary", {
                                   count:
-                                    vs.restoreArchiveInfo.modsLipPackages
+                                    vs.restoreArchiveInfo.modsPackages
                                       .length,
                                 })}
                               </span>
@@ -2135,7 +2135,7 @@ export default function InstanceSettingsPage() {
         onConfirm={vs.closeDemotedWarning}
       >
         <ModalDescription className="whitespace-pre-wrap">
-          {t("errors.ERR_LIP_PACKAGE_DEMOTED_TO_DEPENDENCY")}
+          {t("errors.ERR_PKG_DEMOTED_TO_DEPENDENCY")}
         </ModalDescription>
         {vs.demotedWarningNames.length > 0 ? (
           <ModalNotice tone="warning" className="whitespace-pre-wrap break-all font-mono">
@@ -2222,7 +2222,7 @@ export default function InstanceSettingsPage() {
           vs.closeLLInstallConfirm();
         }}
         type="primary"
-        title={t("lip.package.confirm_install_title")}
+        title={t("catalog.package.confirm_install_title")}
         confirmText={t("common.confirm")}
         cancelText={t("common.cancel")}
         showCancelButton
@@ -2239,7 +2239,7 @@ export default function InstanceSettingsPage() {
         }}
       >
         <ModalDescription className="whitespace-pre-wrap">
-          {t("lip.package.confirm_install_body", {
+          {t("catalog.package.confirm_install_body", {
             action: llInstallActionLabel,
             package: "LeviLamina",
             version: vs.resolvedLLTargetVersion || "-",
@@ -2247,15 +2247,15 @@ export default function InstanceSettingsPage() {
           })}
         </ModalDescription>
         {vs.installingLL ? (
-          lipProgress.status === "running" ? (
-            <LipTaskProgress className="pt-4" />
+          pkgProgress.status === "running" ? (
+            <PackageTaskProgress className="pt-4" />
           ) : (
             <div className="pt-4">
               <ProgressBar
                 size="sm"
                 isIndeterminate
                 color="accent"
-                aria-label={t("lip.task_console.waiting_start")}
+                aria-label={t("catalog.task_console.waiting_start")}
               >
                 <ProgressBar.Track>
                   <ProgressBar.Fill />

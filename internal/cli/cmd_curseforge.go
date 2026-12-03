@@ -19,8 +19,8 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/curseforge/client"
 	cftypes "github.com/liteldev/LeviLauncher/internal/curseforge/client/types"
 	"github.com/liteldev/LeviLauncher/internal/downloader"
-	"github.com/liteldev/LeviLauncher/internal/lipindex"
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
+	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/packages"
 )
 
@@ -312,7 +312,7 @@ func resolveCFGame(c *Ctx, cl client.CurseClient, want string) (string, error) {
 				continue
 			}
 			ok := strings.EqualFold(want, "latest") || n == want || strings.HasPrefix(n, want+".")
-			if ok && (best == "" || lipindex.CompareVersions(n, best) > 0) {
+			if ok && (best == "" || modindex.CompareVersions(n, best) > 0) {
 				best = n
 			}
 		}
@@ -880,7 +880,7 @@ func runCFInstall(c *Ctx) error {
 		typ = "skin_pack"
 	}
 	if typ == "skin_pack" && !inst.IsUWP() &&
-		lipindex.CompareVersions(modFirstNonEmpty(inst.Meta.GameVersion, "0"), skinPackPlayerMaxVersion) <= 0 {
+		modindex.CompareVersions(modFirstNonEmpty(inst.Meta.GameVersion, "0"), skinPackPlayerMaxVersion) <= 0 {
 		if players, _ := ListPlayers(inst); len(players) > 0 {
 			if player, err = c.ResolvePlayer(inst); err != nil {
 				return err

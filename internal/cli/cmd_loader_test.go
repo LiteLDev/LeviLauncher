@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/liteldev/LeviLauncher/internal/lip"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/types"
 )
 
@@ -84,9 +84,9 @@ func TestLoaderInstall(t *testing.T) {
 	if code, _, _ := h.run("loader", "install", "-i", "U"); code != ExitConflict {
 		t.Errorf("uwp: %d", code)
 	}
-	f.fail["loader"] = "ERR_LIP_INSTALL_FAILED"
+	f.fail["loader"] = "ERR_LEVILAMINA_INSTALL_FAILED"
 	if code, _, _ := h.run("loader", "install", "1.9.2", "--reinstall", "-y"); code != ExitFailure {
-		t.Errorf("lip failure: %d", code)
+		t.Errorf("the package manager failure: %d", code)
 	}
 	delete(f.fail, "loader")
 	// The game is running.
@@ -108,27 +108,27 @@ func TestLoaderRemove(t *testing.T) {
 		t.Errorf("absent: %d %q %s", code, out, errs)
 	}
 	writeLoaderManifest(t, main.Dir, "1.9.2")
-	ll := lip.PackageKey(giLeviLaminaPackage)
-	f.states = map[string]lip.PackageInstallState{ll: {ID: giLeviLaminaPackage, Installed: true, ExplicitInstalled: true}}
+	ll := pkgmgr.PackageKey(giLeviLaminaPackage)
+	f.states = map[string]pkgmgr.PackageInstallState{ll: {ID: giLeviLaminaPackage, Installed: true, ExplicitInstalled: true}}
 	if code, _, errs := h.run("loader", "remove"); code != ExitUsage || !strings.Contains(errs, "--yes") {
 		t.Errorf("unconfirmed: %d %s", code, errs)
 	}
 	if code, out, _ := h.run("loader", "rm", "-y"); code != 0 || strings.TrimSpace(out) != "Removed LeviLamina from Main" || !f.called("loader-remove Main") {
 		t.Errorf("remove: %d %q", code, out)
 	}
-	f.uninst = "ERR_LIP_PACKAGE_DEMOTED_TO_DEPENDENCY"
+	f.uninst = "ERR_PKG_DEMOTED_TO_DEPENDENCY"
 	code, out, errs := h.run("loader", "remove", "-y", "--json")
 	var res loaderRemoveResult
 	if code != 0 || json.Unmarshal([]byte(out), &res) != nil || !res.Kept || res.Removed || !strings.Contains(errs, "kept") {
 		t.Errorf("demoted: %d %s %s", code, out, errs)
 	}
-	f.uninst = "ERR_LIP_PACKAGE_UNINSTALL_FAILED"
+	f.uninst = "ERR_PKG_UNINSTALL_FAILED"
 	if code, _, _ := h.run("loader", "remove", "-y"); code != ExitFailure {
 		t.Errorf("failure: %d", code)
 	}
-	f.states = map[string]lip.PackageInstallState{
+	f.states = map[string]pkgmgr.PackageInstallState{
 		ll: {ID: giLeviLaminaPackage, Installed: true},
-		lip.PackageKey("github.com/A/LegacyMoney"): {ID: "github.com/A/LegacyMoney", Installed: true, ExplicitInstalled: true},
+		pkgmgr.PackageKey("github.com/A/LegacyMoney"): {ID: "github.com/A/LegacyMoney", Installed: true, ExplicitInstalled: true},
 	}
 	if code, _, errs := h.run("loader", "remove", "-y"); code != ExitConflict || !strings.Contains(errs, "A/LegacyMoney") {
 		t.Errorf("dependents: %d %s", code, errs)

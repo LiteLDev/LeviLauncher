@@ -23,9 +23,9 @@ test("a bare code has no detail", () => {
 });
 
 test("detail after the code keeps its line breaks", () => {
-  const raw = "ERR_LIP_PACKAGE_INSTALL_FAILED: No package found for 'x'\nhint: try another version";
+  const raw = "ERR_PKG_INSTALL_FAILED: No package found for 'x'\nhint: try another version";
   const got = splitErrorResult(raw);
-  assert.equal(got.code, "ERR_LIP_PACKAGE_INSTALL_FAILED");
+  assert.equal(got.code, "ERR_PKG_INSTALL_FAILED");
   assert.equal(got.detail, "No package found for 'x'\nhint: try another version");
 });
 

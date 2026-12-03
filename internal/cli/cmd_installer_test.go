@@ -14,7 +14,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/catalog"
 	"github.com/liteldev/LeviLauncher/internal/downloader"
 	"github.com/liteldev/LeviLauncher/internal/gdkversions"
-	"github.com/liteldev/LeviLauncher/internal/lip"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/uwpdownload"
 	"github.com/liteldev/LeviLauncher/internal/versions"
 )
@@ -80,7 +80,7 @@ type fakeInstall struct {
 	uwpMeta  versions.VersionMeta
 	inherit  []string
 	sysData  string
-	states   map[string]lip.PackageInstallState
+	states   map[string]pkgmgr.PackageInstallState
 	uninst   string
 	calls    []string
 	metas    map[string]versions.VersionMeta
@@ -253,7 +253,7 @@ func newFakeInstall(t *testing.T, h *harness) *fakeInstall {
 			f.call("loader-remove %s", name)
 			return f.uninst
 		},
-		loaderStates: func(context.Context, string) (map[string]lip.PackageInstallState, error) {
+		loaderStates: func(context.Context, string) (map[string]pkgmgr.PackageInstallState, error) {
 			return f.states, nil
 		},
 	}

@@ -19,16 +19,19 @@ var (
 )
 
 type AppConfig struct {
-	BaseRoot            string `json:"base_root"`
-	WindowWidth         int    `json:"window_width"`
-	WindowHeight        int    `json:"window_height"`
-	DisableDiscordRPC   bool   `json:"disable_discord_rpc"`
-	EnableBetaUpdates   bool   `json:"enable_beta_updates"`
-	LoaderMigratedV1    bool   `json:"loader_migrated_v1"`
-	OnGameLaunch        string `json:"on_game_launch,omitempty"`
-	OnGameExit          string `json:"on_game_exit,omitempty"`
-	MinimizeToTray      bool   `json:"minimize_to_tray,omitempty"`
-	LipGithubProxy      string `json:"lip_github_proxy,omitempty"`
+	BaseRoot          string `json:"base_root"`
+	WindowWidth       int    `json:"window_width"`
+	WindowHeight      int    `json:"window_height"`
+	DisableDiscordRPC bool   `json:"disable_discord_rpc"`
+	EnableBetaUpdates bool   `json:"enable_beta_updates"`
+	LoaderMigratedV1  bool   `json:"loader_migrated_v1"`
+	OnGameLaunch      string `json:"on_game_launch,omitempty"`
+	OnGameExit        string `json:"on_game_exit,omitempty"`
+	MinimizeToTray    bool   `json:"minimize_to_tray,omitempty"`
+	GithubProxy       string `json:"github_proxy,omitempty"`
+	// LegacyGithubProxy is GithubProxy as configs written before 2026-12 name
+	// it; readLocked moves it to GithubProxy and it is never written.
+	LegacyGithubProxy   string `json:"lip_github_proxy,omitempty"`
 	LauncherLaunchCount uint64 `json:"launcher_launch_count,omitempty"`
 	// MirrorSourceEnabled is nil until the user flips the global mirror
 	// switch; a nil value means "follow the China-user detection".
@@ -161,6 +164,10 @@ func readLocked() (AppConfig, error) {
 			log.Printf("config.Reload: invalid config at %s: %v", p, err)
 			return AppConfig{}, fmt.Errorf("ERR_CONFIG_CORRUPTED: %w", err)
 		}
+		if c.GithubProxy == "" {
+			c.GithubProxy = c.LegacyGithubProxy
+		}
+		c.LegacyGithubProxy = ""
 		return c, nil
 	} else if !os.IsNotExist(err) {
 		log.Printf("config.Reload: read config failed at %s: %v", p, err)
@@ -313,19 +320,19 @@ func GetMirrorSourceOverride() (bool, bool) {
 	return *c.MirrorSourceEnabled, true
 }
 
-// GetLipGithubProxyOverride returns the user-configured lip GitHub proxy.
+// GetGithubProxyOverride returns the GitHub proxy the user configured for packages.
 // An empty result means no override has been saved.
-func GetLipGithubProxyOverride() string {
+func GetGithubProxyOverride() string {
 	configMutex.RLock()
 	if isLoaded {
-		v := strings.TrimSpace(cachedConfig.LipGithubProxy)
+		v := strings.TrimSpace(cachedConfig.GithubProxy)
 		configMutex.RUnlock()
 		return v
 	}
 	configMutex.RUnlock()
 
 	c, _ := Load()
-	return strings.TrimSpace(c.LipGithubProxy)
+	return strings.TrimSpace(c.GithubProxy)
 }
 
 // GetCurrentInstance returns the saved default instance name, or "".

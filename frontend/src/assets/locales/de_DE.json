@@ -1323,6 +1323,7 @@
       "current_installed_version_label": "Aktuell installierte Version",
       "checking_current_installed_version": "Aktuell installierte Version wird geprüft…",
       "prerelease": "Vorabversion",
+      "released_on": "Veröffentlicht am {{date}}",
       "no_client_variant": "Diese Mod hat keine Variante für den Client unter {{platform}}, daher kann LeviLauncher sie nicht installieren."
     },
     "guide": {

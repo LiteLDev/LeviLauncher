@@ -647,9 +647,35 @@ const buildPackageIndexResult = (
 };
 
 let cachedPackageIndexResult: ParsedPackageIndexResult | null = null;
+let cachedPackageIndexFetchedAt = 0;
 let cachedPackageIndexResultPromise: Promise<ParsedPackageIndexResult> | null = null;
-const cachedDirectPackageDetails = new Map<string, PackageDetail>();
+const cachedDirectPackageDetails = new Map<
+  string,
+  { detail: PackageDetail; fetchedAt: number }
+>();
 const PKG_INDEX_FETCH_TIMEOUT_MS = 30_000;
+
+/**
+ * How long a loaded catalogue (and a directly fetched detail) is reused before
+ * it is fetched again, as the CLI's `catalogMaxAge`: a launcher left open then
+ * picks up new mod versions.
+ */
+export const PKG_INDEX_CACHE_TTL_MS = 30 * 60 * 1000;
+
+const isPackageCacheFresh = (fetchedAt: number): boolean =>
+  fetchedAt > 0 && Date.now() - fetchedAt < PKG_INDEX_CACHE_TTL_MS;
+
+/** Whether a catalogue is loaded and younger than {@link PKG_INDEX_CACHE_TTL_MS}. */
+export const isPackageIndexCacheFresh = (): boolean =>
+  cachedPackageIndexResult !== null && isPackageCacheFresh(cachedPackageIndexFetchedAt);
+
+// After a failed refetch the stale catalogue is served without retrying for
+// this long, so an offline launcher does not wait on the network every call.
+const PKG_INDEX_RETRY_INTERVAL_MS = 60_000;
+let pkgIndexRetryAfter = 0;
+// Loads are numbered so one that finishes after a newer one is discarded.
+let pkgIndexLoadSeq = 0;
+let pkgIndexAppliedSeq = 0;
 
 const fetchPackageIndexResult = async (options?: {
   forceRefresh?: boolean;
@@ -658,71 +684,88 @@ const fetchPackageIndexResult = async (options?: {
   const forceRefresh = options?.forceRefresh === true;
   const previous = cachedPackageIndexResult;
 
-  if (!forceRefresh && cachedPackageIndexResult) {
+  if (
+    !forceRefresh &&
+    cachedPackageIndexResult &&
+    (isPackageCacheFresh(cachedPackageIndexFetchedAt) || Date.now() < pkgIndexRetryAfter)
+  ) {
     return cachedPackageIndexResult;
   }
 
-  if (!forceRefresh && cachedPackageIndexResultPromise) {
-    return cachedPackageIndexResultPromise;
+  let load = forceRefresh ? null : cachedPackageIndexResultPromise;
+  if (!load) {
+    const seq = ++pkgIndexLoadSeq;
+    let started: Promise<ParsedPackageIndexResult> | null = null;
+    started = (async (): Promise<ParsedPackageIndexResult> => {
+      const controller = new AbortController();
+      let timeoutTriggered = false;
+      const abort = () => controller.abort();
+      const timeoutId = globalThis.setTimeout(() => {
+        timeoutTriggered = true;
+        controller.abort();
+      }, PKG_INDEX_FETCH_TIMEOUT_MS);
+      if (options?.signal) {
+        if (options.signal.aborted) {
+          controller.abort();
+        } else {
+          options.signal.addEventListener("abort", abort, { once: true });
+        }
+      }
+
+      try {
+        // Only mods whose latest version runs on the launcher's side and
+        // platform are listed, and only theirs are fetched.
+        const entries = launcherEntries(
+          parseModCatalog(await fetchPackageJson(PKG_INDEX_URL, controller.signal)),
+        );
+        const details = await fetchCatalogModDetails(
+          entries.map((entry) => entry.id),
+          controller.signal,
+        );
+        if (entries.length > 0 && Object.keys(details).length === 0) {
+          throw new Error("Failed to fetch package details");
+        }
+        // A detail that failed this time is reused from the previous load (as
+        // Go's FetchDetails does); without one the mod is not listed.
+        for (const entry of entries) {
+          const old = previous?.detailsByIdentifier[entry.id]?.detail;
+          if (!details[entry.id] && old) details[entry.id] = old;
+        }
+        const result = buildPackageIndexResult(entries, details);
+        if (seq < pkgIndexAppliedSeq && cachedPackageIndexResult) {
+          return cachedPackageIndexResult;
+        }
+        pkgIndexAppliedSeq = seq;
+        cachedPackageIndexResult = result;
+        cachedPackageIndexFetchedAt = Date.now();
+        pkgIndexRetryAfter = 0;
+        return result;
+      } catch (error) {
+        pkgIndexRetryAfter = Date.now() + PKG_INDEX_RETRY_INTERVAL_MS;
+        if (timeoutTriggered) {
+          throw new Error("ERR_PKG_INDEX_TIMEOUT");
+        }
+        throw error;
+      } finally {
+        globalThis.clearTimeout(timeoutId);
+        options?.signal?.removeEventListener("abort", abort);
+        if (cachedPackageIndexResultPromise === started) {
+          cachedPackageIndexResultPromise = null;
+        }
+      }
+    })();
+    cachedPackageIndexResultPromise = started;
+    load = started;
   }
 
-  cachedPackageIndexResultPromise = (async () => {
-    const controller = new AbortController();
-    let timeoutTriggered = false;
-    const abort = () => controller.abort();
-    const timeoutId = globalThis.setTimeout(() => {
-      timeoutTriggered = true;
-      controller.abort();
-    }, PKG_INDEX_FETCH_TIMEOUT_MS);
-    if (options?.signal) {
-      if (options.signal.aborted) {
-        controller.abort();
-      } else {
-        options.signal.addEventListener("abort", abort, { once: true });
-      }
-    }
-
-    try {
-      // Only mods whose latest version runs on the launcher's side and
-      // platform are listed, and only theirs are fetched.
-      const entries = launcherEntries(
-        parseModCatalog(await fetchPackageJson(PKG_INDEX_URL, controller.signal)),
-      );
-      const details = await fetchCatalogModDetails(
-        entries.map((entry) => entry.id),
-        controller.signal,
-      );
-      if (entries.length > 0 && Object.keys(details).length === 0) {
-        throw new Error("Failed to fetch package details");
-      }
-      // A detail that failed this time is reused from the previous load (as
-      // Go's FetchDetails does); without one the mod is not listed.
-      for (const entry of entries) {
-        const old = previous?.detailsByIdentifier[entry.id]?.detail;
-        if (!details[entry.id] && old) details[entry.id] = old;
-      }
-      cachedPackageIndexResult = buildPackageIndexResult(entries, details);
-      return cachedPackageIndexResult;
-    } catch (error) {
-      if (timeoutTriggered) {
-        throw new Error("ERR_PKG_INDEX_TIMEOUT");
-      }
-      throw error;
-    } finally {
-      globalThis.clearTimeout(timeoutId);
-      options?.signal?.removeEventListener("abort", abort);
-    }
-  })();
-
   try {
-    return await cachedPackageIndexResultPromise;
+    return await load;
   } catch (error) {
+    // A failed (re)load keeps serving the previous catalogue, even a stale one.
     if (cachedPackageIndexResult) {
       return cachedPackageIndexResult;
     }
     throw error;
-  } finally {
-    cachedPackageIndexResultPromise = null;
   }
 };
 
@@ -741,6 +784,21 @@ export async function fetchPackageSelfVariantRelations(options?: {
 }): Promise<PackageSelfVariantRelation[]> {
   const result = await fetchPackageIndexResult(options);
   return result.selfVariantRelations;
+}
+
+/** The listed mods and their self-variant relations, from one load of the index. */
+export async function fetchPackageModsSource(options?: {
+  forceRefresh?: boolean;
+  signal?: AbortSignal;
+}): Promise<{
+  packages: PackageBasicInfo[];
+  selfVariantRelations: PackageSelfVariantRelation[];
+}> {
+  const result = await fetchPackageIndexResult(options);
+  return {
+    packages: result.packages,
+    selfVariantRelations: result.selfVariantRelations,
+  };
 }
 
 const findPackageDetail = (
@@ -795,7 +853,10 @@ export async function fetchPackageDetail(
     if (!detail) return cached;
     const parsed = buildPackageDetail(cached ?? entryFromDetail(detail), detail);
     result.detailsByIdentifier[parsed.identifier] = parsed;
-    cachedDirectPackageDetails.set(parsed.identifier.toLowerCase(), parsed);
+    cachedDirectPackageDetails.set(parsed.identifier.toLowerCase(), {
+      detail: parsed,
+      fetchedAt: Date.now(),
+    });
     return parsed;
   } catch {
     return cached;
@@ -822,7 +883,7 @@ export async function fetchPackageDetailDirect(
 
   const cacheKey = targetBase.toLowerCase();
   if (!options?.forceRefresh) {
-    if (cachedPackageIndexResult) {
+    if (cachedPackageIndexResult && isPackageCacheFresh(cachedPackageIndexFetchedAt)) {
       const fromIndex = findPackageDetail(
         cachedPackageIndexResult.detailsByIdentifier,
         targetBase,
@@ -830,7 +891,9 @@ export async function fetchPackageDetailDirect(
       if (fromIndex?.detail) return fromIndex;
     }
     const fromDirect = cachedDirectPackageDetails.get(cacheKey);
-    if (fromDirect?.detail) return fromDirect;
+    if (fromDirect?.detail.detail && isPackageCacheFresh(fromDirect.fetchedAt)) {
+      return fromDirect.detail;
+    }
   }
 
   const url = buildCatalogModDetailUrl(targetBase);
@@ -847,12 +910,23 @@ export async function fetchPackageDetailDirect(
       ? findPackageDetail(cachedPackageIndexResult.detailsByIdentifier, targetBase)
       : null;
     const parsed = buildPackageDetail(existing ?? entryFromDetail(detail), detail);
-    cachedDirectPackageDetails.set(cacheKey, parsed);
-    cachedDirectPackageDetails.set(parsed.identifier.toLowerCase(), parsed);
+    const cacheEntry = { detail: parsed, fetchedAt: Date.now() };
+    cachedDirectPackageDetails.set(cacheKey, cacheEntry);
+    cachedDirectPackageDetails.set(parsed.identifier.toLowerCase(), cacheEntry);
     if (cachedPackageIndexResult) {
       cachedPackageIndexResult.detailsByIdentifier[parsed.identifier] = parsed;
     }
     return parsed;
+  } catch (error) {
+    // Refetching a stale detail that fails keeps serving the stale one.
+    if (options?.forceRefresh || options?.signal?.aborted) throw error;
+    const stale =
+      cachedDirectPackageDetails.get(cacheKey)?.detail ??
+      (cachedPackageIndexResult
+        ? findPackageDetail(cachedPackageIndexResult.detailsByIdentifier, targetBase)
+        : null);
+    if (stale?.detail) return stale;
+    throw error;
   } finally {
     globalThis.clearTimeout(timeoutId);
     options?.signal?.removeEventListener("abort", abort);

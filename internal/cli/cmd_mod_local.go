@@ -257,7 +257,7 @@ func runModRemove(c *Ctx) error {
 	if err != nil {
 		return err
 	}
-	v, err := modLoadView(c, inst, !inst.IsUWP(), false)
+	v, err := modLoadView(c, inst, !inst.IsUWP(), false, false)
 	if err != nil {
 		return err
 	}
@@ -387,7 +387,7 @@ func runModToggle(c *Ctx, enable bool) error {
 	if err != nil {
 		return err
 	}
-	v, err := modLoadView(c, inst, false, false)
+	v, err := modLoadView(c, inst, false, false, false)
 	if err != nil {
 		return err
 	}
@@ -461,7 +461,7 @@ func runModSet(c *Ctx) error {
 	if err != nil {
 		return err
 	}
-	v, err := modLoadView(c, inst, false, false)
+	v, err := modLoadView(c, inst, false, false, false)
 	if err != nil {
 		return err
 	}
@@ -524,7 +524,7 @@ func runModPath(c *Ctx) error {
 	}
 	dir := modsDir(inst)
 	if c.Arg(0) != "" {
-		v, err := modLoadView(c, inst, false, false)
+		v, err := modLoadView(c, inst, false, false, false)
 		if err != nil {
 			return err
 		}

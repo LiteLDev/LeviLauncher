@@ -506,7 +506,7 @@ func TestModUpdate(t *testing.T) {
 	w.states["Survival"]["github.com/liteldev/legacymoney"] = types.PackageInstallState{Installed: true, ExplicitInstalled: true, InstalledVersion: "1.0.0-beta.1"}
 	n := len(w.calls)
 	code, out, errs = w.h.run("mod", "update", "--all", "-y")
-	if code != 0 || out != "" || !strings.Contains(errs, "newer than the catalogue's latest stable 0.9.2") || !strings.Contains(errs, "mod install LiteLDev/LegacyMoney@0.9.2") || len(w.calls) != n {
+	if code != 0 || out != "" || !strings.Contains(errs, "newer than 0.9.2, the newest version that runs on Minecraft 1.26.60.05") || !strings.Contains(errs, "mod install LiteLDev/LegacyMoney@0.9.2") || len(w.calls) != n {
 		t.Fatalf("pre-release = %d %q %q %v", code, out, errs, w.calls[n:])
 	}
 	// --json still says why.
@@ -520,7 +520,53 @@ func TestModUpdate(t *testing.T) {
 	if !modUpdateWouldDowngrade("2.0.0-beta.2", "1.9.0") || modUpdateWouldDowngrade("1.0.0-rc.1", "1.0.0") || modUpdateWouldDowngrade("1.0", "0.9.2") {
 		t.Fatal("modUpdateWouldDowngrade")
 	}
-	code, _, errs = w.h.run("mod", "update", "Tweaks")
+	// An instance on an older game updates to the newest version that runs
+	// on it, not the catalogue's newest (#320).
+	old := w.h.add("OldGame", "1.26.51.01", "release", versions.PackageTypeGDK)
+	modWriteMod(w.t, old, "LegacyMoney", types.ModManifestJson{Name: "LegacyMoney", Version: "0.9.0", Entry: "LegacyMoney.dll", Type: "preload-native"}, true)
+	w.states["OldGame"] = map[string]types.PackageInstallState{
+		"github.com/liteldev/levilamina":  {Installed: true, InstalledVersion: "26.51.1"},
+		"github.com/liteldev/legacymoney": {Installed: true, ExplicitInstalled: true, InstalledVersion: "0.9.0"},
+	}
+	code, out, errs = w.h.run("mod", "update", "--all", "--dry-run", "--json", "-i", "OldGame")
+	plan = nil
+	if code != 0 || json.Unmarshal([]byte(out), &plan) != nil || len(plan) != 1 || plan[0].To != "0.9.1" {
+		t.Fatalf("older game plan = %d %q %q", code, out, errs)
+	}
+	code, out, _ = w.h.run("mod", "list", "--json", "-i", "OldGame")
+	if code != 0 || !strings.Contains(out, `"latest": "0.9.1"`) || !strings.Contains(out, `"outdated": true`) {
+		t.Fatalf("older game list = %d %q", code, out)
+	}
+	// Nothing newer runs on the game: no update.
+	modWriteMod(w.t, old, "LegacyMoney", types.ModManifestJson{Name: "LegacyMoney", Version: "0.9.1", Entry: "LegacyMoney.dll", Type: "preload-native"}, true)
+	w.states["OldGame"]["github.com/liteldev/legacymoney"] = types.PackageInstallState{Installed: true, ExplicitInstalled: true, InstalledVersion: "0.9.1"}
+	n = len(w.calls)
+	code, out, errs = w.h.run("mod", "update", "LegacyMoney", "-y", "-i", "OldGame")
+	if code != 0 || out != "" || !strings.Contains(errs, "already the newest version (0.9.1)") || len(w.calls) != n {
+		t.Fatalf("older game up to date = %d %q %q %v", code, out, errs, w.calls[n:])
+	}
+	// No version runs on the game at all.
+	ancient := w.h.add("Ancient", "1.21.50.07", "release", versions.PackageTypeGDK)
+	modWriteMod(w.t, ancient, "LegacyMoney", types.ModManifestJson{Name: "LegacyMoney", Version: "0.9.0", Entry: "LegacyMoney.dll", Type: "preload-native"}, true)
+	w.states["Ancient"] = map[string]types.PackageInstallState{
+		"github.com/liteldev/legacymoney": {Installed: true, ExplicitInstalled: true, InstalledVersion: "0.9.0"},
+	}
+	code, _, errs = w.h.run("mod", "update", "LegacyMoney", "-y", "-i", "Ancient")
+	if code != 0 || !strings.Contains(errs, "in the mod catalogue runs on Minecraft 1.21.50.07; nothing to update") || len(w.calls) != n {
+		t.Fatalf("unsupported game = %d %q %v", code, errs, w.calls[n:])
+	}
+	// Without the LeviLamina database the targets are the catalogue's
+	// latest versions, with a warning.
+	w.dbErr = errors.New("offline")
+	modWriteMod(w.t, old, "LegacyMoney", types.ModManifestJson{Name: "LegacyMoney", Version: "0.9.0", Entry: "LegacyMoney.dll", Type: "preload-native"}, true)
+	w.states["OldGame"]["github.com/liteldev/legacymoney"] = types.PackageInstallState{Installed: true, ExplicitInstalled: true, InstalledVersion: "0.9.0"}
+	code, out, errs = w.h.run("mod", "update", "--all", "--dry-run", "--json", "-i", "OldGame")
+	plan = nil
+	if code != 0 || json.Unmarshal([]byte(out), &plan) != nil || len(plan) != 1 || plan[0].To != "0.9.2" || !strings.Contains(errs, "could not load the LeviLamina version list") {
+		t.Fatalf("no db = %d %q %q", code, out, errs)
+	}
+	w.dbErr = nil
+	code, _, errs = w.h.run("mod", "update", "Tweaks", "-i", "Survival")
 	if code != 0 || !strings.Contains(errs, "not installed from the mod catalogue") {
 		t.Fatalf("local = %d %q", code, errs)
 	}

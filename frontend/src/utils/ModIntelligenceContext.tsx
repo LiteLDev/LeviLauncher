@@ -15,8 +15,8 @@ import {
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/modsservice";
 import * as types from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
 import {
-  fetchPackagesIndex,
-  fetchPackageSelfVariantRelations,
+  fetchPackageModsSource,
+  isPackageIndexCacheFresh,
   type PackageBasicInfo,
 } from "@/utils/content";
 import { useCurrentVersion } from "@/utils/CurrentVersionContext";
@@ -65,7 +65,14 @@ type ModIntelligenceContextValue = {
     identifier: string,
   ) => Promise<PackageInstallState>;
   invalidateInstance: (instanceName: string, reason?: string) => void;
-  refreshInstance: (instanceName: string, reason?: string) => Promise<void>;
+  /** `reloadSource` also refetches the package index (the mods page's refresh button). */
+  refreshInstance: (
+    instanceName: string,
+    reason?: string,
+    opts?: { reloadSource?: boolean },
+  ) => Promise<void>;
+  /** Re-reads the package index (refetching it when stale or forced); instances re-sync against it. */
+  reloadPackageSource: (opts?: { forceRefresh?: boolean }) => Promise<void>;
 };
 
 const ModIntelligenceContext = createContext<
@@ -74,6 +81,9 @@ const ModIntelligenceContext = createContext<
 
 const INSTANCE_CACHE_TTL_MS = 30_000;
 const PACKAGE_STATE_CACHE_TTL_MS = 30_000;
+// Least time between automatic reloads of a stale package index, so an unreachable
+// catalogue is not refetched on every hydration.
+const PKG_SOURCE_RETRY_INTERVAL_MS = 60_000;
 const LEVILAMINA_IDENTIFIER = "LiteLDev/LeviLamina";
 
 const emptyInstallState = (): PackageInstallState => ({
@@ -207,6 +217,26 @@ export const ModIntelligenceProvider: React.FC<{
     ReturnType<typeof buildSelfVariantCandidates>
   >([]);
   const pkgSourceErrorRef = useRef("");
+  // Bumped each time the refs above are replaced; an instance synced against
+  // an older version is re-synced on its next hydration.
+  const pkgSourceVersionRef = useRef(0);
+  const syncedSourceVersionRef = useRef<Map<string, number>>(new Map());
+  const pkgSourceLoadRef = useRef<{
+    promise: Promise<void>;
+    forced: boolean;
+  } | null>(null);
+  const pkgSourceAttemptAtRef = useRef(0);
+  const mountedRef = useRef(true);
+  const ensureInstanceHydratedRef = useRef<
+    ModIntelligenceContextValue["ensureInstanceHydrated"] | null
+  >(null);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const bumpRevision = useCallback(() => {
     setRevision((prev) => prev + 1);
@@ -466,66 +496,111 @@ export const ModIntelligenceProvider: React.FC<{
     [pkgSourceLoaded, queryInstallState, queryInstallStates, setSnapshot],
   );
 
-  useEffect(() => {
-    if (!startupInteractive) return;
-    let cancelled = false;
+  /**
+   * Loads the package index into the refs (content.ts refetches it once stale, or
+   * when forced). Concurrent calls share one load; a forced call does not
+   * settle for an unforced one already running.
+   */
+  const loadPackageSource = useCallback(
+    async (forceRefresh: boolean): Promise<void> => {
+      const pending = pkgSourceLoadRef.current;
+      if (pending && (pending.forced || !forceRefresh)) return pending.promise;
 
-    const loadPackageSource = async () => {
-      pkgSourceErrorRef.current = "";
-      try {
-        const [packages, relations] = await Promise.all([
-          fetchPackagesIndex(),
-          fetchPackageSelfVariantRelations(),
-        ]);
-        if (cancelled) return;
+      const load = { forced: forceRefresh } as {
+        promise: Promise<void>;
+        forced: boolean;
+      };
+      load.promise = (async () => {
+        if (pending) await pending.promise.catch(() => {});
+        pkgSourceAttemptAtRef.current = Date.now();
+        try {
+          const { packages, selfVariantRelations: relations } =
+            await fetchPackageModsSource({ forceRefresh });
+          if (!mountedRef.current) return;
 
-        const groupedByName: Record<string, PackageBasicInfo[]> = {};
-        const groupedByIdentifier: Record<string, PackageBasicInfo> = {};
+          const groupedByName: Record<string, PackageBasicInfo[]> = {};
+          const groupedByIdentifier: Record<string, PackageBasicInfo> = {};
 
-        for (const pkg of packages || []) {
-          const normalizedName = String(pkg?.name || "")
-            .trim()
-            .toLowerCase();
-          if (normalizedName) {
-            if (!Array.isArray(groupedByName[normalizedName])) {
-              groupedByName[normalizedName] = [];
+          for (const pkg of packages || []) {
+            const normalizedName = String(pkg?.name || "")
+              .trim()
+              .toLowerCase();
+            if (normalizedName) {
+              if (!Array.isArray(groupedByName[normalizedName])) {
+                groupedByName[normalizedName] = [];
+              }
+              groupedByName[normalizedName].push(pkg);
             }
-            groupedByName[normalizedName].push(pkg);
+
+            const identifierLookupKey = normalizeIdentifierLookupKey(
+              String(pkg?.identifier || ""),
+            );
+            if (
+              identifierLookupKey &&
+              !groupedByIdentifier[identifierLookupKey]
+            ) {
+              groupedByIdentifier[identifierLookupKey] = pkg;
+            }
           }
 
-          const identifierLookupKey = normalizeIdentifierLookupKey(
-            String(pkg?.identifier || ""),
+          pkgSourceErrorRef.current = "";
+          pkgPackagesByNameRef.current = groupedByName;
+          pkgPackageByIdentifierRef.current = groupedByIdentifier;
+          selfVariantCandidatesRef.current = buildSelfVariantCandidates(
+            Array.isArray(relations) ? relations : [],
           );
-          if (
-            identifierLookupKey &&
-            !groupedByIdentifier[identifierLookupKey]
-          ) {
-            groupedByIdentifier[identifierLookupKey] = pkg;
+        } catch (error) {
+          if (!mountedRef.current) return;
+          // Only reached with no index loaded at all: content.ts keeps
+          // serving a previously loaded one when a refetch fails.
+          pkgSourceErrorRef.current =
+            parseErrorCode(error) || "ERR_PKG_PACKAGE_QUERY_FAILED";
+          pkgPackagesByNameRef.current = {};
+          pkgPackageByIdentifierRef.current = {};
+          selfVariantCandidatesRef.current = [];
+        } finally {
+          if (pkgSourceLoadRef.current === load) {
+            pkgSourceLoadRef.current = null;
           }
         }
 
-        pkgPackagesByNameRef.current = groupedByName;
-        pkgPackageByIdentifierRef.current = groupedByIdentifier;
-        selfVariantCandidatesRef.current = buildSelfVariantCandidates(
-          Array.isArray(relations) ? relations : [],
-        );
-      } catch (error) {
-        if (cancelled) return;
-        pkgSourceErrorRef.current =
-          parseErrorCode(error) || "ERR_PKG_QUERY_FAILED";
-        pkgPackagesByNameRef.current = {};
-        pkgPackageByIdentifierRef.current = {};
-        selfVariantCandidatesRef.current = [];
-      } finally {
-        if (!cancelled) setPackageSourceLoaded(true);
-      }
-    };
+        const reloaded = pkgSourceVersionRef.current > 0;
+        pkgSourceVersionRef.current += 1;
+        setPackageSourceLoaded(true);
+        bumpRevision();
+        // On a reload, instances matched against the previous index are
+        // re-synced (the first load is handled by the pkgSourceLoaded effect).
+        if (reloaded) {
+          for (const name of Array.from(snapshotsRef.current.keys())) {
+            void ensureInstanceHydratedRef.current?.(name, {
+              background: true,
+              reason: "pkg-source-reloaded",
+            });
+          }
+        }
+      })();
 
-    void loadPackageSource();
-    return () => {
-      cancelled = true;
-    };
-  }, [startupInteractive]);
+      pkgSourceLoadRef.current = load;
+      return load.promise;
+    },
+    [bumpRevision],
+  );
+
+  /** Whether the loaded package index is stale and due for an automatic reload. */
+  const shouldReloadPackageSource = useCallback(
+    () =>
+      pkgSourceLoaded &&
+      !pkgSourceLoadRef.current &&
+      !isPackageIndexCacheFresh() &&
+      Date.now() - pkgSourceAttemptAtRef.current >=
+        PKG_SOURCE_RETRY_INTERVAL_MS,
+    [pkgSourceLoaded],
+  );
+
+  useEffect(() => {
+    if (!startupInteractive) return;
+    void loadPackageSource(false);
+  }, [startupInteractive, loadPackageSource]);
 
   const ensureInstanceHydrated = useCallback<
     ModIntelligenceContextValue["ensureInstanceHydrated"]
@@ -537,8 +612,16 @@ export const ModIntelligenceProvider: React.FC<{
       const force = opts?.force === true;
       const now = Date.now();
       const existing = snapshotsRef.current.get(normalizedName);
+      // A stale index is reloaded in the background; its completion re-syncs
+      // the instances matched against the previous one.
+      if (shouldReloadPackageSource()) void loadPackageSource(false);
+      const sourceOutdated =
+        pkgSourceLoaded &&
+        syncedSourceVersionRef.current.get(normalizedName) !==
+          pkgSourceVersionRef.current;
       if (
         !force &&
+        !sourceOutdated &&
         existing &&
         existing.status === "ready" &&
         now - existing.updatedAt < INSTANCE_CACHE_TTL_MS &&
@@ -553,6 +636,7 @@ export const ModIntelligenceProvider: React.FC<{
       if (pending) return pending;
 
       const run = (async () => {
+        let syncedVersion: number | null = null;
         const previous =
           snapshotsRef.current.get(normalizedName) || buildInitialSnapshot();
         setSnapshot(normalizedName, {
@@ -595,6 +679,8 @@ export const ModIntelligenceProvider: React.FC<{
           });
           setSnapshot(normalizedName, localSnapshot);
 
+          syncedVersion = pkgSourceVersionRef.current;
+          syncedSourceVersionRef.current.set(normalizedName, syncedVersion);
           await syncInstancePackageState(normalizedName, localSnapshot);
         } catch (error) {
           const current = snapshotsRef.current.get(normalizedName) || previous;
@@ -608,25 +694,71 @@ export const ModIntelligenceProvider: React.FC<{
         } finally {
           inFlightRef.current.delete(normalizedName);
         }
+        // The index was reloaded while this run matched against the old one.
+        if (
+          mountedRef.current &&
+          syncedVersion !== null &&
+          syncedVersion !== pkgSourceVersionRef.current
+        ) {
+          void ensureInstanceHydratedRef.current?.(normalizedName, {
+            background: true,
+            reason: "pkg-source-reloaded",
+          });
+        }
       })();
 
       inFlightRef.current.set(normalizedName, run);
       return run;
     },
-    [pkgSourceLoaded, setSnapshot, syncInstancePackageState],
+    [
+      pkgSourceLoaded,
+      loadPackageSource,
+      setSnapshot,
+      shouldReloadPackageSource,
+      syncInstancePackageState,
+    ],
   );
+
+  ensureInstanceHydratedRef.current = ensureInstanceHydrated;
 
   const refreshInstance = useCallback<
     ModIntelligenceContextValue["refreshInstance"]
   >(
-    async (instanceName) => {
+    async (instanceName, _reason, opts) => {
+      if (opts?.reloadSource) await loadPackageSource(true);
       await ensureInstanceHydrated(instanceName, {
         force: true,
         background: false,
       });
     },
-    [ensureInstanceHydrated],
+    [ensureInstanceHydrated, loadPackageSource],
   );
+
+  // Instances matched against the previous index re-sync once it reloads.
+  const reloadPackageSource = useCallback<
+    ModIntelligenceContextValue["reloadPackageSource"]
+  >(
+    async (opts) => {
+      await loadPackageSource(opts?.forceRefresh === true);
+    },
+    [loadPackageSource],
+  );
+
+  // A launcher left open picks up new mod versions: coming back to it
+  // reloads an index older than its TTL, which re-syncs the instances.
+  useEffect(() => {
+    if (!startupInteractive) return;
+    const onActive = () => {
+      if (document.visibilityState === "hidden") return;
+      if (shouldReloadPackageSource()) void loadPackageSource(false);
+    };
+    window.addEventListener("focus", onActive);
+    document.addEventListener("visibilitychange", onActive);
+    return () => {
+      window.removeEventListener("focus", onActive);
+      document.removeEventListener("visibilitychange", onActive);
+    };
+  }, [loadPackageSource, shouldReloadPackageSource, startupInteractive]);
 
   const invalidateInstance = useCallback<
     ModIntelligenceContextValue["invalidateInstance"]
@@ -742,6 +874,7 @@ export const ModIntelligenceProvider: React.FC<{
       ensurePackageInstallState,
       invalidateInstance,
       refreshInstance,
+      reloadPackageSource,
     }),
     [
       pkgSourceLoaded,
@@ -751,6 +884,7 @@ export const ModIntelligenceProvider: React.FC<{
       ensurePackageInstallState,
       invalidateInstance,
       refreshInstance,
+      reloadPackageSource,
     ],
   );
 

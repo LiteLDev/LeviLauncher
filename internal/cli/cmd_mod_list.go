@@ -74,7 +74,7 @@ func runModList(c *Ctx) error {
 	if err != nil {
 		return err
 	}
-	v, err := modLoadView(c, inst, !inst.IsUWP(), c.Bool("refresh"))
+	v, err := modLoadView(c, inst, !inst.IsUWP(), c.Bool("refresh"), true)
 	if err != nil {
 		return err
 	}

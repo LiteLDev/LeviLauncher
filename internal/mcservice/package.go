@@ -6,6 +6,7 @@ import (
 	"log"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 	"time"
 
@@ -411,6 +412,7 @@ func queryPackageInstallStates(
 				state.Installed = matched.Installed
 				state.ExplicitInstalled = matched.ExplicitInstalled
 				state.InstalledVersion = matched.InstalledVersion
+				state.Folders = append([]string(nil), matched.Folders...)
 			}
 		}
 
@@ -626,4 +628,44 @@ func GetPackageInstallState(ctx context.Context, targetName string, identifier s
 		}
 	}
 	return entries[0].State
+}
+
+// GetInstalledPackageStates lists every installed package of targetName, with
+// the mod folders the workspace records as its files. A package manager
+// failure yields no entries: callers then fall back to matching catalogue
+// names, as without install records.
+func GetInstalledPackageStates(ctx context.Context, targetName string) []types.PackageInstallStateEntry {
+	targetDir, errCode := pkgResolveTargetDir(targetName)
+	if errCode != "" {
+		return []types.PackageInstallStateEntry{}
+	}
+	states, err := queryPackageStates(ctx, targetDir)
+	if err != nil {
+		log.Printf("GetInstalledPackageStates: the package manager query failed in %s: %v", targetName, err)
+		return []types.PackageInstallStateEntry{}
+	}
+	keys := make([]string, 0, len(states))
+	for key := range states {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	entries := make([]types.PackageInstallStateEntry, 0, len(keys))
+	for _, key := range keys {
+		state := states[key]
+		if !state.Installed || strings.TrimSpace(state.ID) == "" {
+			continue
+		}
+		entries = append(entries, types.PackageInstallStateEntry{
+			IdentifierKey: state.ID,
+			State: types.PackageInstallState{
+				Identifier:        state.ID,
+				PackageRef:        state.Identity,
+				Installed:         true,
+				ExplicitInstalled: state.ExplicitInstalled,
+				InstalledVersion:  state.InstalledVersion,
+				Folders:           append([]string(nil), state.Folders...),
+			},
+		})
+	}
+	return entries
 }

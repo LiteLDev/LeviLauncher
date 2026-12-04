@@ -328,6 +328,9 @@ type PackageInstallState struct {
 	ExplicitInstalled bool   `json:"explicitInstalled"`
 	InstalledVersion  string `json:"installedVersion"`
 	Error             string `json:"error"`
+	// Folders are the mod folders the workspace records as the package's
+	// files ("mods/<folder>/..."); empty when it records none.
+	Folders []string `json:"folders,omitempty"`
 }
 
 type PackageInstallStateEntry struct {

@@ -10,6 +10,7 @@ import React, {
 import { Events } from "@wailsio/runtime";
 import {
   FetchLeviLaminaVersionDB,
+  GetInstalledPackageStates,
   GetPackageInstallStates,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
 import { GetVersionMeta } from "bindings/github.com/liteldev/LeviLauncher/internal/app/versionservice";
@@ -25,6 +26,7 @@ import {
 } from "@/utils/content";
 import { useCurrentVersion } from "@/utils/CurrentVersionContext";
 import {
+  buildInstalledPackageFolders,
   buildListItems,
   buildModPackageStateByFolder,
   buildSelfVariantCandidates,
@@ -32,6 +34,7 @@ import {
   filterVisibleMods,
   parsePackageInstallState,
   type CandidatePackageIdentifier,
+  type InstalledPackageFolderBinding,
   type PackageInstallState,
   type PackageGroupItem,
   type ModPackageState,
@@ -449,6 +452,28 @@ export const ModIntelligenceProvider: React.FC<{
     [queryInstallStates],
   );
 
+  /**
+   * The mod folders the package manager records for the instance's installed
+   * packages, keyed case-insensitively. Empty when the records cannot be
+   * read; the catalogue name matching then applies as before.
+   */
+  const loadInstalledPackageFolders = useCallback(
+    async (
+      instanceName: string,
+    ): Promise<Map<string, InstalledPackageFolderBinding>> => {
+      try {
+        const raw = await GetInstalledPackageStates(instanceName);
+        const states = parseInstallStateEntries(raw).map(
+          (entry) => entry.state,
+        );
+        return buildInstalledPackageFolders(states);
+      } catch {
+        return new Map();
+      }
+    },
+    [],
+  );
+
   const syncInstancePackageState = useCallback(
     async (instanceName: string, baseSnapshot: InstanceModSnapshot) => {
       const normalizedName = String(instanceName || "").trim();
@@ -496,12 +521,18 @@ export const ModIntelligenceProvider: React.FC<{
         return;
       }
 
+      // The package manager's install records name the mod folders of each
+      // package, whatever the catalogue calls it.
+      const installedPackageFolders =
+        await loadInstalledPackageFolders(normalizedName);
+
       const modPackageStateByFolder = buildModPackageStateByFolder({
         modsInfo: currentSnapshot.modsInfo,
         pkgSourceLoaded: true,
         selfVariantCandidates: selfVariantCandidatesRef.current,
         pkgPackagesByName: pkgPackagesByNameRef.current,
         pkgPackageByIdentifier: pkgPackageByIdentifierRef.current,
+        installedPackageFolders,
       });
 
       const candidateIdentifiers =
@@ -530,6 +561,7 @@ export const ModIntelligenceProvider: React.FC<{
         selfVariantCandidates: selfVariantCandidatesRef.current,
         pkgPackagesByName: pkgPackagesByNameRef.current,
         pkgPackageByIdentifier: pkgPackageByIdentifierRef.current,
+        installedPackageFolders,
         compatibleLLVersions: resolveCompatibleLLVersions({
           gameVersion,
           gameToLLVersions,
@@ -597,7 +629,13 @@ export const ModIntelligenceProvider: React.FC<{
         error: "",
       });
     },
-    [pkgSourceLoaded, queryInstallState, queryInstallStates, setSnapshot],
+    [
+      pkgSourceLoaded,
+      loadInstalledPackageFolders,
+      queryInstallState,
+      queryInstallStates,
+      setSnapshot,
+    ],
   );
 
   /**

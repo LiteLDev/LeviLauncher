@@ -22,6 +22,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Mods installed as LeviMC packages are linked to their package by the mod folders the package manager records, so a package whose catalogue name differs from its mods' manifest names (for example TACZ Bedrock, which installs the `tacz` folder) is no longer shown as a normal mod, and its update and uninstall actions work
 - Mods can be installed into an instance at the root of a drive
 - UWP packages are now installed with their real file names: percent-encoded part names such as `accessibility%400.5x.icon-….png` or `reducer_wood_block_and%20stripped_all.json` are written as `accessibility@0.5x.icon-….png` and `reducer_wood_block_and stripped_all.json`, the names the game opens; instances installed before keep the old names until they are upgraded or reinstalled
 - On macOS, the Wine shim dispatches internal Xbox SDK HTTP callbacks so the in-game social views can load. A compatible LeviWineBridge updates the online presence payload and its signature together.

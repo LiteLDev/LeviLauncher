@@ -79,6 +79,10 @@ type InstalledPackage struct {
 	// Ref is the source it was installed from: the source of the request or
 	// the key of the dependency it was resolved for.
 	Ref string
+	// Files are the workspace-relative paths the state file records as the
+	// package's, e.g. "mods/foo/foo.dll". Empty when it records none (a
+	// workspace derived from tooth_lock.json without files).
+	Files []string
 }
 
 // Engine is the package service for one workspace: install, update, uninstall
@@ -603,6 +607,7 @@ func (e *Engine) Packages(ctx context.Context) ([]InstalledPackage, error) {
 			Version:  install.LockedVersion(p),
 			Explicit: p.Explicit,
 			Ref:      p.Ref,
+			Files:    slices.Clone(p.Files),
 		})
 	}
 	return out, nil

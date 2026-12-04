@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"strings"
 	"sync"
@@ -67,6 +68,8 @@ type fakeEngineState struct {
 	err      error
 	explicit []string
 	implicit []string
+	// files are the workspace files of a package id, by folded id.
+	files map[string][]string
 	// onCall runs inside every operation (after recording the call).
 	onCall func(ctx context.Context, r report.Reporter) error
 	// onCacheClean runs inside CacheClean.
@@ -101,11 +104,30 @@ func (f *fakeEngine) Uninstall(ctx context.Context, packages []string, dryRun, i
 	return f.record(ctx, engineCall{method: "Uninstall", packages: packages, dryRun: dryRun, ignoreScripts: ignoreScripts, noDependencies: noDependencies})
 }
 
-func (f *fakeEngine) List(ctx context.Context) ([]string, []string, error) {
+func (f *fakeEngine) Packages(ctx context.Context) ([]engine.InstalledPackage, error) {
 	if err := f.record(ctx, engineCall{method: "List"}); err != nil {
-		return nil, nil, err
+		return nil, err
 	}
-	return f.shared.explicit, f.shared.implicit, nil
+	var out []engine.InstalledPackage
+	appendSpecs := func(specs []string, explicit bool) {
+		for _, raw := range specs {
+			spec, ok := ParsePackageSpec(raw)
+			if !ok {
+				continue
+			}
+			out = append(out, engine.InstalledPackage{
+				Identity: spec.Identity(),
+				ID:       spec.ID,
+				Variant:  spec.Variant,
+				Version:  spec.Version,
+				Explicit: explicit,
+				Files:    f.shared.files[strings.ToLower(spec.ID)],
+			})
+		}
+	}
+	appendSpecs(f.shared.explicit, true)
+	appendSpecs(f.shared.implicit, false)
+	return out, nil
 }
 
 // CacheClean records the call and runs onCacheClean (not onCall, so tests
@@ -320,6 +342,9 @@ func TestListPackageStates(t *testing.T) {
 	state := useFakeEngine(t)
 	state.explicit = []string{"github.com/LiteLDev/LeviLamina#client@1.2.3"}
 	state.implicit = []string{"github.com/LiteLDev/CrashLogger@1.3.3", "github.com/LiteLDev/PeEditor@3.9.2"}
+	state.files = map[string][]string{
+		"github.com/liteldev/levilamina": {"mods/LeviLamina/LeviLamina.dll", "mods/LeviLamina/manifest.json"},
+	}
 	dir := t.TempDir()
 
 	states, err := ListPackageStates(context.Background(), dir)
@@ -339,8 +364,9 @@ func TestListPackageStates(t *testing.T) {
 		Installed:         true,
 		ExplicitInstalled: true,
 		InstalledVersion:  "1.2.3",
+		Folders:           []string{"LeviLamina"},
 	}
-	if ll != want {
+	if !reflect.DeepEqual(ll, want) {
 		t.Fatalf("LeviLamina state = %+v, want %+v", ll, want)
 	}
 	dep := states["github.com/liteldev/crashlogger"]
@@ -354,7 +380,7 @@ func TestListPackageStates(t *testing.T) {
 	// Lookups match the package id whatever variant or version is asked for.
 	for _, ref := range []string{"github.com/LiteLDev/LeviLamina", "github.com/liteldev/levilamina#client@9.9.9", "github.com/LiteLDev/LeviLamina@1.0.0"} {
 		got, err := GetPackageInstallState(context.Background(), dir, ref)
-		if err != nil || got != ll {
+		if err != nil || !reflect.DeepEqual(got, ll) {
 			t.Fatalf("GetPackageInstallState(%q) = %+v, %v", ref, got, err)
 		}
 	}
@@ -373,11 +399,30 @@ func TestListPackageStates(t *testing.T) {
 	}
 }
 
+// installedPackage is an installed package from a "<id>[#<variant>][@<version>]"
+// spec, with the given workspace files.
+func installedPackage(spec string, explicit bool, files ...string) engine.InstalledPackage {
+	s, ok := ParsePackageSpec(spec)
+	if !ok {
+		panic("invalid package spec: " + spec)
+	}
+	return engine.InstalledPackage{
+		Identity: s.Identity(),
+		ID:       s.ID,
+		Variant:  s.Variant,
+		Version:  s.Version,
+		Explicit: explicit,
+		Files:    files,
+	}
+}
+
 func TestBuildPackageInstallStateIndexKeysByPackageID(t *testing.T) {
-	states := buildPackageInstallStateIndex(
-		[]string{"example.com/a/b#x@2.0.0"},
-		[]string{"Example.com/A/B@1.0.0", "example.com/c/d#y@1.0.0", "example.com/c/d@1.1.0", ""},
-	)
+	states := buildPackageInstallStateIndex([]engine.InstalledPackage{
+		installedPackage("example.com/a/b#x@2.0.0", true),
+		installedPackage("Example.com/A/B@1.0.0", false),
+		installedPackage("example.com/c/d#y@1.0.0", false),
+		installedPackage("example.com/c/d@1.1.0", false),
+	})
 	if len(states) != 2 {
 		t.Fatalf("unexpected states: %+v", states)
 	}
@@ -392,12 +437,45 @@ func TestBuildPackageInstallStateIndexKeysByPackageID(t *testing.T) {
 }
 
 func TestBuildPackageInstallStateIndexPrefersLaterExplicitVariant(t *testing.T) {
-	states := buildPackageInstallStateIndex(
-		[]string{"example.com/a/b@2.0.0"},
-		[]string{"example.com/a/b#x@1.0.0"},
-	)
+	states := buildPackageInstallStateIndex([]engine.InstalledPackage{
+		installedPackage("example.com/a/b@2.0.0", true),
+		installedPackage("example.com/a/b#x@1.0.0", false),
+	})
 	if s := states["example.com/a/b"]; !s.ExplicitInstalled || s.Identity != "example.com/a/b" {
 		t.Fatalf("unexpected state: %+v", s)
+	}
+}
+
+func TestBuildPackageInstallStateIndexKeepsFoldersOfEveryVariant(t *testing.T) {
+	states := buildPackageInstallStateIndex([]engine.InstalledPackage{
+		installedPackage("example.com/a/b#client@1.0.0", true, "mods/client/client.dll"),
+		installedPackage("example.com/a/b#server@1.0.0", false, "mods/server/server.dll"),
+	})
+	s := states["example.com/a/b"]
+	if s.Identity != "example.com/a/b#client" || !reflect.DeepEqual(s.Folders, []string{"client", "server"}) {
+		t.Fatalf("unexpected state: %+v", s)
+	}
+}
+
+func TestBuildPackageInstallStateIndexGivesModFolders(t *testing.T) {
+	states := buildPackageInstallStateIndex([]engine.InstalledPackage{
+		installedPackage("example.com/a/b@1.0.0", true,
+			"mods/zeta/zeta.dll",
+			"mods/Alpha/Alpha.dll",
+			"mods/zeta/config.json",
+			"bedrock_runtime_data",
+			`mods\Beta\manifest.json`,
+		),
+	})
+	got := states["example.com/a/b"].Folders
+	want := []string{"Alpha", "Beta", "zeta"}
+	if len(got) != len(want) {
+		t.Fatalf("folders = %v, want %v", got, want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("folders = %v, want %v", got, want)
+		}
 	}
 }
 

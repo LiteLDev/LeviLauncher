@@ -114,6 +114,11 @@ func TestInstallRemoteRepositoryRecordsWorkspaceFile(t *testing.T) {
 		t.Fatalf("package = %+v", p)
 	}
 	equal(t, p.Files, []string{"lib/lib.dll"})
+	if ps := h.packages(); len(ps) != 1 {
+		t.Fatalf("Packages = %+v", ps)
+	} else {
+		equal(t, ps[0].Files, []string{"lib/lib.dll"})
+	}
 	want, _ := doc.ParseJSON([]byte(libPackageFile("1.0.0", false)), "lip.toml")
 	if !doc.Equal(want, p.Manifest) {
 		t.Fatalf("manifest = %s", doc.MarshalJSONCompact(p.Manifest))

@@ -3,6 +3,7 @@ package mcservice
 import (
 	"context"
 	"errors"
+	"reflect"
 	"testing"
 
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
@@ -23,9 +24,11 @@ func TestGetPackageInstallStatesBatchQuery(t *testing.T) {
 		return map[string]pkgmgr.PackageInstallState{
 			"github.com/liteldev/foo": {
 				Identity:          "github.com/LiteLDev/Foo#client",
+				ID:                "github.com/LiteLDev/Foo",
 				Installed:         true,
 				ExplicitInstalled: true,
 				InstalledVersion:  "1.2.3",
+				Folders:           []string{"foo"},
 			},
 		}, nil
 	}
@@ -47,12 +50,52 @@ func TestGetPackageInstallStatesBatchQuery(t *testing.T) {
 	if entries[0].State.InstalledVersion != "1.2.3" {
 		t.Fatalf("unexpected installed version: %q", entries[0].State.InstalledVersion)
 	}
+	if !reflect.DeepEqual(entries[0].State.Folders, []string{"foo"}) {
+		t.Fatalf("unexpected folders: %v", entries[0].State.Folders)
+	}
 
 	if entries[1].IdentifierKey != "LiteLDev/Bar" {
 		t.Fatalf("unexpected second identifier key: %q", entries[1].IdentifierKey)
 	}
 	if entries[1].State.Installed {
 		t.Fatalf("expected second package to be absent, got %+v", entries[1].State)
+	}
+}
+
+func TestGetInstalledPackageStatesListsPackagesWithFolders(t *testing.T) {
+	restorePackageQueryDeps(t)
+	pkgResolveTargetDir = func(targetName string) (string, string) {
+		if targetName != "Demo" {
+			t.Fatalf("unexpected target name: %s", targetName)
+		}
+		return `C:\demo`, ""
+	}
+	pkgListPackageStates = func(ctx context.Context, workDir string) (map[string]pkgmgr.PackageInstallState, error) {
+		return map[string]pkgmgr.PackageInstallState{
+			"github.com/example/alpha": {
+				Identity:         "github.com/Example/Alpha",
+				ID:               "github.com/Example/Alpha",
+				Installed:        true,
+				InstalledVersion: "1.0.0",
+				Folders:          []string{"alpha"},
+			},
+			"github.com/example/beta": {
+				ID:        "github.com/Example/Beta",
+				Installed: false,
+			},
+		}, nil
+	}
+
+	entries := GetInstalledPackageStates(context.Background(), "Demo")
+	if len(entries) != 1 {
+		t.Fatalf("expected 1 entry, got %d: %+v", len(entries), entries)
+	}
+	if entries[0].IdentifierKey != "github.com/Example/Alpha" {
+		t.Fatalf("unexpected identifier key: %q", entries[0].IdentifierKey)
+	}
+	state := entries[0].State
+	if !state.Installed || state.InstalledVersion != "1.0.0" || !reflect.DeepEqual(state.Folders, []string{"alpha"}) {
+		t.Fatalf("unexpected state: %+v", state)
 	}
 }
 

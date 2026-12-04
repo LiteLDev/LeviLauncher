@@ -323,7 +323,10 @@
       "wine_bridge_failed_toast": "ติดตั้งเกมและ LeviLamina แล้ว แต่ติดตั้ง LeviWineBridge ไม่สำเร็จ",
       "wine_bridge_failed_title": "LeviWineBridge ไม่ได้ถูกติดตั้ง",
       "wine_bridge_failed_body": "Minecraft และ LeviLamina พร้อมเล่นแล้ว คุณสามารถติดตั้ง LeviWineBridge ภายหลังจากแคตตาล็อกม็อด",
-      "wine_bridge_open_catalog": "ติดตั้ง LeviWineBridge"
+      "wine_bridge_open_catalog": "ติดตั้ง LeviWineBridge",
+      "pending_mod_hint": "จะติดตั้ง {{name}} {{version}} หลังจากสร้างอินสแตนซ์แล้ว",
+      "pending_mod_installing": "กำลังติดตั้ง {{name}}…",
+      "pending_mod_failed_title": "สร้างอินสแตนซ์แล้ว แต่ติดตั้ง {{name}} ไม่สำเร็จ"
     },
     "customappx": {
       "modal": {
@@ -1613,7 +1616,9 @@
       "checking_current_installed_version": "กำลังตรวจสอบเวอร์ชันที่ติดตั้งอยู่…",
       "prerelease": "รุ่นก่อนเผยแพร่",
       "released_on": "เผยแพร่เมื่อ {{date}}",
-      "no_client_variant": "ม็อดนี้ไม่มีรูปแบบย่อยสำหรับไคลเอนต์บน {{platform}} จึงไม่สามารถติดตั้งผ่าน LeviLauncher ได้"
+      "no_client_variant": "ม็อดนี้ไม่มีรูปแบบย่อยสำหรับไคลเอนต์บน {{platform}} จึงไม่สามารถติดตั้งผ่าน LeviLauncher ได้",
+      "new_instance_hint": "เวอร์ชัน {{version}} ทำงานบน Minecraft {{gameVersion}} กับ LeviLamina {{llVersion}} อินสแตนซ์ใหม่ของเกมเวอร์ชันนั้นสามารถรันได้",
+      "new_instance_button": "อินสแตนซ์ใหม่สำหรับ Minecraft {{gameVersion}}"
     },
     "guide": {
       "open_button": "คู่มือนักพัฒนา",

@@ -58,9 +58,12 @@ import {
   ListVersionMetas,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/versionservice";
 import {
+  FetchHistoricalVersions,
   GetPackageReadme,
   InstallPackage,
+  IsMirrorEnabled,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
+import { pickSetupTarget } from "@/utils/modIntelligenceResolver";
 import { PageContainer } from "@/components/PageContainer";
 import { UnifiedModal } from "@/components/UnifiedModal";
 import { COMPONENT_STYLES } from "@/constants/componentStyles";
@@ -841,6 +844,13 @@ const ModPackagePage: React.FC = () => {
 
   const dialogRequiresLL = Boolean(installDialogFileState?.hasLLRequirement);
 
+  // The release GDK builds that can be downloaded, read once a version that
+  // needs another game is chosen: a new instance of such a build can run it.
+  const [gdkReleaseVersions, setGdkReleaseVersions] = useState<
+    string[] | null
+  >(null);
+  const gdkReleaseVersionsRequested = useRef(false);
+
   const dialogInstancePackageState =
     useMemo<InstancePackageState | null>(() => {
       const instanceName = String(installDialogSelectedInstance || "").trim();
@@ -1021,6 +1031,79 @@ const ModPackagePage: React.FC = () => {
     installDialogFileState,
     installDialogInstanceGameVersion,
     mappingAvailable,
+  ]);
+
+  const dialogNeedsOtherGame =
+    installDialogOpen &&
+    Boolean(installDialogFileState?.hasLLRequirement) &&
+    mappingReady &&
+    mappingAvailable &&
+    !installDialogGameVersionCompatible;
+
+  useEffect(() => {
+    if (!dialogNeedsOtherGame || gdkReleaseVersionsRequested.current) return;
+    gdkReleaseVersionsRequested.current = true;
+    void (async () => {
+      try {
+        const preferCN = await IsMirrorEnabled();
+        const data: any = await FetchHistoricalVersions(preferCN);
+        if (!data?._source) throw new Error("version catalog unavailable");
+        setGdkReleaseVersions(
+          (data.releaseVersions || [])
+            .map((v: any) =>
+              String(v?.version || "").replace(/^Release\s*/, "").trim(),
+            )
+            .filter(Boolean),
+        );
+      } catch (e) {
+        console.error("FetchHistoricalVersions failed", e);
+        gdkReleaseVersionsRequested.current = false;
+      }
+    })();
+  }, [dialogNeedsOtherGame]);
+
+  // The game and LeviLamina of a new instance on which the chosen version
+  // runs, as the package manager sets up the game of a pack.
+  const dialogSetupTarget = useMemo(() => {
+    if (!dialogNeedsOtherGame || !gdkReleaseVersions) return null;
+    return pickSetupTarget({
+      llRanges: installDialogFileState?.file.llDependencyRanges || [],
+      gameToLLVersions,
+      availableGames: gdkReleaseVersions,
+    });
+  }, [
+    dialogNeedsOtherGame,
+    gameToLLVersions,
+    gdkReleaseVersions,
+    installDialogFileState,
+  ]);
+
+  const handleCreateInstanceForVersion = useCallback(() => {
+    if (!dialogSetupTarget || !installDialogTriggerVersion) return;
+    setInstallDialogOpen(false);
+    navigate(ROUTES.install, {
+      state: {
+        mirrorVersion: dialogSetupTarget.gameVersion,
+        mirrorType: "Release",
+        packageType: "gdk",
+        isLeviLaminaSupported: true,
+        llVersion: dialogSetupTarget.llVersion,
+        pendingPackage: {
+          identifier: activePackageIdentifier,
+          name: pkg?.name || activePackageIdentifier,
+          version: installDialogTriggerVersion,
+        },
+        returnTo: `${location.pathname}${location.search}`,
+      },
+    });
+  }, [
+    activePackageIdentifier,
+    dialogSetupTarget,
+    installDialogTriggerVersion,
+    location.pathname,
+    location.search,
+    navigate,
+    pkg?.name,
   ]);
 
   const installDialogVersionInstallable = useMemo<boolean>(() => {
@@ -1980,6 +2063,27 @@ const ModPackagePage: React.FC = () => {
                 gameVersion:
                   installDialogInstanceGameVersion || t("contentpage.none"),
               })}
+            </div>
+          ) : null}
+          {dialogSetupTarget && !actionRunning ? (
+            <div className="flex flex-col gap-2 rounded-xl bg-surface-secondary/60 p-3">
+              <div className="text-xs text-muted dark:text-zinc-400">
+                {t("catalog.files.new_instance_hint", {
+                  version: installDialogTriggerVersion,
+                  gameVersion: dialogSetupTarget.gameVersion,
+                  llVersion: dialogSetupTarget.llVersion,
+                })}
+              </div>
+              <Button
+                size="sm"
+                variant="secondary"
+                className="self-start"
+                onPress={handleCreateInstanceForVersion}
+              >
+                {t("catalog.files.new_instance_button", {
+                  gameVersion: dialogSetupTarget.gameVersion,
+                })}
+              </Button>
             </div>
           ) : null}
           {actionRunning ? (

@@ -319,6 +319,64 @@ export const resolveCompatibleLLVersions = (args: {
 };
 
 /**
+ * The game version and LeviLamina version of a new instance on which a
+ * release needing the LeviLamina ranges `llRanges` runs, as the package
+ * manager sets up the game and the loader of a pack: the first pair found
+ * by searching the LeviLamina versions of `gameToLLVersions` that satisfy
+ * the ranges, stable ones first and then newest first, and taking for each
+ * the newest game version the DB lists it for among `availableGames` (every
+ * game version when null). null when there is none. Mirrors
+ * modindex.SetupTarget.
+ */
+export const pickSetupTarget = (args: {
+  llRanges: string[];
+  gameToLLVersions: Record<string, string[]> | null | undefined;
+  availableGames?: string[] | null;
+}): { gameVersion: string; llVersion: string } | null => {
+  const ranges = (args.llRanges || [])
+    .map((item) => String(item || "").trim())
+    .filter(Boolean);
+  const db = args.gameToLLVersions || {};
+  if (ranges.length === 0) return null;
+  const games = Object.keys(db)
+    .map((game) => game.trim())
+    .filter(Boolean)
+    .sort((a, b) => compareVersions(b, a));
+  const available = args.availableGames
+    ? args.availableGames
+        .map((game) => String(game || "").trim().replace(/^v/i, ""))
+        .filter(Boolean)
+    : null;
+  // "1.21.50.7" is the build "1.21.50.07".
+  const isAvailable = (game: string) =>
+    !available || available.some((item) => compareVersions(item, game) === 0);
+  const loaders: string[] = [];
+  for (const game of games) {
+    for (const raw of db[game] || []) {
+      const ll = String(raw || "").trim();
+      if (ll && !loaders.includes(ll) && isLeviLaminaVersionCompatible(ll, ranges)) {
+        loaders.push(ll);
+      }
+    }
+  }
+  loaders.sort((a, b) => {
+    const stableA = isStableVersion(a);
+    const stableB = isStableVersion(b);
+    if (stableA !== stableB) return stableA ? -1 : 1;
+    return compareModVersions(b, a);
+  });
+  for (const llVersion of loaders) {
+    for (const gameVersion of games) {
+      if (!isAvailable(gameVersion)) continue;
+      if ((db[gameVersion] || []).some((ll) => String(ll || "").trim() === llVersion)) {
+        return { gameVersion, llVersion };
+      }
+    }
+  }
+  return null;
+};
+
+/**
  * Whether a release can run on the instance. `compatibleLLVersions` are the
  * LeviLamina versions the instance can run (null when unknown, then every
  * release counts); a release that depends on no LeviLamina range runs on any.

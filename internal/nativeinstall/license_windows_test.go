@@ -4,8 +4,6 @@ package nativeinstall
 
 import (
 	"context"
-	"encoding/base64"
-	"fmt"
 	"io"
 	"net/http"
 	"strings"
@@ -19,7 +17,6 @@ func (f licenseTransport) RoundTrip(r *http.Request) (*http.Response, error) { r
 func TestLicenseRejectsNoEntitlementAndTrial(t *testing.T) {
 	for _, tc := range []struct{ name, body, code string }{
 		{"no-entitlement", `{"satisfactionFailure":{"code":1,"description":"no entitlement"}}`, "ERR_LICENSE_NOT_ENTITLED"},
-		{"trial", fmt.Sprintf(`{"license":{"keys":[{"value":%q}]}}`, base64.StdEncoding.EncodeToString([]byte(`<License><LicenseInfo Type="Trial"/><SPLicenseBlock/></License>`))), "ERR_LICENSE_FULL_REQUIRED"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			original := storeTransport

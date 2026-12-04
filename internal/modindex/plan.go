@@ -235,3 +235,42 @@ func Decide(in PlanInput) Plan {
 	}
 	return p
 }
+
+// SetupTarget is the game version and the LeviLamina version of a new
+// instance on which a package version with the LeviLamina ranges ranges
+// runs, as the package manager sets up the game and the loader of a pack
+// (lip-install(1), "Setting up"): the first pair (loader, game) found by
+// searching the LeviLamina versions of db that satisfy ranges, stable ones
+// first and then newest first, and taking for each the newest game version
+// db lists it for that available accepts (nil accepts every one). ok is
+// false when there is none.
+func SetupTarget(ranges []string, db LoaderDB, available func(game string) bool) (game, loader string, ok bool) {
+	if len(ranges) == 0 || len(db) == 0 {
+		return "", "", false
+	}
+	games := db.GameVersions()
+	seen := map[string]bool{}
+	var loaders []string
+	for _, g := range games {
+		for _, v := range db[g] {
+			if !seen[v] && Compatible(v, ranges) {
+				seen[v] = true
+				loaders = append(loaders, v)
+			}
+		}
+	}
+	sort.SliceStable(loaders, func(i, j int) bool {
+		if a, b := IsStable(loaders[i]), IsStable(loaders[j]); a != b {
+			return a
+		}
+		return comparePlanVersions(loaders[i], loaders[j]) > 0
+	})
+	for _, l := range loaders {
+		for _, g := range games {
+			if (available == nil || available(g)) && contains(db[g], l) {
+				return g, l, true
+			}
+		}
+	}
+	return "", "", false
+}

@@ -338,7 +338,10 @@
       "wine_bridge_failed_toast": "游戏与 LeviLamina 已安装完成，但 LeviWineBridge 安装失败。",
       "wine_bridge_failed_title": "LeviWineBridge 安装未完成",
       "wine_bridge_failed_body": "游戏与 LeviLamina 已就绪，你可以直接启动游戏，或稍后前往模组目录重新安装 LeviWineBridge。",
-      "wine_bridge_open_catalog": "前往安装 LeviWineBridge"
+      "wine_bridge_open_catalog": "前往安装 LeviWineBridge",
+      "pending_mod_hint": "实例创建后将安装 {{name}} {{version}}。",
+      "pending_mod_installing": "正在安装 {{name}}…",
+      "pending_mod_failed_title": "实例已创建，但 {{name}} 安装失败"
     },
     "customappx": {
       "modal": {
@@ -1677,7 +1680,9 @@
       "checking_current_installed_version": "正在检查当前已安装版本…",
       "prerelease": "预发布",
       "released_on": "发布于 {{date}}",
-      "no_client_variant": "此模组没有可在 {{platform}} 客户端上安装的变体，LeviLauncher 无法安装。"
+      "no_client_variant": "此模组没有可在 {{platform}} 客户端上安装的变体，LeviLauncher 无法安装。",
+      "new_instance_hint": "版本 {{version}} 可在 Minecraft {{gameVersion}} + LeviLamina {{llVersion}} 上运行，可以为它新建一个该游戏版本的实例。",
+      "new_instance_button": "新建 Minecraft {{gameVersion}} 实例"
     },
     "guide": {
       "open_button": "开发者指南",

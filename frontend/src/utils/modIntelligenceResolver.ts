@@ -10,7 +10,7 @@ import { compareVersions } from "@/utils/version";
 
 const LEVILAMINA_NORMALIZED = "levilamina";
 
-type MappingKind = "none" | "name" | "self_variant";
+type MappingKind = "none" | "name" | "self_variant" | "install";
 
 export type ModPackageState = {
   sourceType: "none" | "ambiguous" | "unique" | "levilamina";
@@ -55,6 +55,26 @@ export type PackageInstallState = {
   explicitInstalled: boolean;
   installedVersion: string;
   error: string;
+  /**
+   * The package id the package manager recorded (install records only; "" in
+   * states built without one).
+   */
+  identifier?: string;
+  /**
+   * The mod folders the workspace records as the package's files
+   * ("mods/<folder>/..."), when the package manager reports them.
+   */
+  folders?: string[];
+};
+
+/**
+ * A package the install records give a mod folder to. The display name is
+ * filled from the catalogue when the package is listed there.
+ */
+export type InstalledPackageFolderBinding = {
+  identifier: string;
+  identifierKey: string;
+  packageName: string;
 };
 
 type PackageAliasCandidate = {
@@ -495,11 +515,22 @@ export const parsePackageInstallState = (
     };
   }
   const record = value as Record<string, unknown>;
+  const folders = Array.isArray(record.folders)
+    ? Array.from(
+        new Set(
+          record.folders
+            .map((folder) => String(folder ?? "").trim())
+            .filter(Boolean),
+        ),
+      )
+    : [];
   return {
     installed: Boolean(record.installed),
     explicitInstalled: Boolean(record.explicitInstalled),
     installedVersion: String(record.installedVersion ?? "").trim(),
     error: String(record.error ?? "").trim(),
+    identifier: String(record.identifier ?? "").trim(),
+    folders,
   };
 };
 
@@ -538,12 +569,48 @@ export const buildSelfVariantCandidates = (
   return Array.from(dedup.values());
 };
 
+/**
+ * Maps the mod folders the package manager records to the package that owns
+ * them, keyed by folder in lower case. The install record is authoritative: a
+ * package's display name need not match its mods' manifest names (TACZ
+ * Bedrock installs the "tacz" folder), while the heuristics below only know a
+ * package through its catalogue name.
+ */
+export const buildInstalledPackageFolders = (
+  states: Iterable<PackageInstallState>,
+): Map<string, InstalledPackageFolderBinding> => {
+  const map = new Map<string, InstalledPackageFolderBinding>();
+  for (const state of states) {
+    if (!state?.installed) continue;
+    const identifier = String(state.identifier || "").trim();
+    if (!identifier) continue;
+    const folders = Array.isArray(state.folders) ? state.folders : [];
+    for (const raw of folders) {
+      const folder = String(raw || "").trim();
+      const key = folder.toLowerCase();
+      if (!key || map.has(key)) continue;
+      map.set(key, {
+        identifier,
+        identifierKey: normalizeIdentifier(identifier),
+        packageName: identifier,
+      });
+    }
+  }
+  return map;
+};
+
 export const buildModPackageStateByFolder = (args: {
   modsInfo: types.ModInfo[];
   pkgSourceLoaded: boolean;
   selfVariantCandidates: PackageAliasCandidate[];
   pkgPackagesByName: Record<string, PackageBasicInfo[]>;
   pkgPackageByIdentifier: Record<string, PackageBasicInfo>;
+  /**
+   * The mod folders the install records give each package. A folder recorded
+   * by a package belongs to it whatever the mod's manifest or the package
+   * name; the name heuristics only handle workspaces without install records.
+   */
+  installedPackageFolders?: Map<string, InstalledPackageFolderBinding>;
   /**
    * The LeviLamina versions the instance can run; only releases compatible
    * with one of them are offered. Null or omitted when unknown.
@@ -557,6 +624,7 @@ export const buildModPackageStateByFolder = (args: {
     selfVariantCandidates,
     pkgPackagesByName,
     pkgPackageByIdentifier,
+    installedPackageFolders,
   } = args;
   const compatibleLLVersions = args.compatibleLLVersions ?? null;
 
@@ -587,6 +655,45 @@ export const buildModPackageStateByFolder = (args: {
 
     if (!pkgSourceLoaded) {
       map.set(folder, buildDefaultModPackageState());
+      continue;
+    }
+
+    // The install record is authoritative: the package manager writes the
+    // files of the package's mods under mods/<folder>/.
+    const installedPackage = installedPackageFolders?.get(
+      folder.trim().toLowerCase(),
+    );
+    if (installedPackage) {
+      const matchedPackage =
+        pkgPackageByIdentifier[
+          normalizeIdentifierLookupKey(
+            installedPackage.identifierKey || installedPackage.identifier,
+          )
+        ];
+      const targetVersion = pickTargetVersion(
+        matchedPackage,
+        mod.version || "",
+        compatibleLLVersions,
+      );
+      const canUpdate = isNewerVersion(targetVersion, mod.version || "");
+      const identifier = String(
+        matchedPackage?.identifier || installedPackage.identifier,
+      ).trim();
+      const identifierKey = normalizeIdentifier(identifier);
+
+      map.set(folder, {
+        sourceType: "unique",
+        identifier,
+        identifierKey,
+        targetVersion,
+        canUpdate,
+        packageName:
+          String(matchedPackage?.name || "").trim() ||
+          installedPackage.packageName ||
+          identifier,
+        mappingKind: "install",
+        matchedAlias: "",
+      });
       continue;
     }
 

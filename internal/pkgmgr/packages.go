@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"path/filepath"
 	"runtime"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -28,7 +29,7 @@ type packageEngine interface {
 	Install(ctx context.Context, packages []string, dryRun, ignoreScripts, noDependencies bool) error
 	Update(ctx context.Context, packages []string, dryRun, ignoreScripts bool) error
 	Uninstall(ctx context.Context, packages []string, dryRun, ignoreScripts, noDependencies bool) error
-	List(ctx context.Context) (explicit, implicit []string, err error)
+	Packages(ctx context.Context) ([]engine.InstalledPackage, error)
 	CacheClean(ctx context.Context) error
 }
 
@@ -365,6 +366,10 @@ type PackageInstallState struct {
 	Installed         bool
 	ExplicitInstalled bool
 	InstalledVersion  string
+	// Folders are the mod folders the workspace records as the package's
+	// files ("mods/<folder>/..."), sorted case-insensitively; nil when it
+	// records none.
+	Folders []string
 }
 
 // PackageSpec is a package argument "<id>[#<variant>][@<version>]" or an
@@ -421,50 +426,90 @@ func PackageKey(id string) string {
 	return ref.Fold(strings.TrimSpace(id))
 }
 
-// buildPackageInstallStateIndex indexes List output by package id
+// buildPackageInstallStateIndex indexes installed packages by package id
 // (PackageKey). When several variants of one id are installed, the
 // explicitly installed one is kept, otherwise the first.
-func buildPackageInstallStateIndex(explicit, implicit []string) map[string]PackageInstallState {
+func buildPackageInstallStateIndex(packages []engine.InstalledPackage) map[string]PackageInstallState {
 	states := make(map[string]PackageInstallState)
-	merge := func(specs []string, isExplicit bool) {
-		for _, raw := range specs {
-			spec, ok := ParsePackageSpec(raw)
-			if !ok {
+	// Every variant of a package id keeps its folders: the retained state
+	// stands for all of them.
+	filesByKey := make(map[string][]string)
+	merge := func(explicit bool) {
+		for _, p := range packages {
+			if p.Explicit != explicit {
 				continue
 			}
-			key := PackageKey(spec.ID)
+			key := PackageKey(p.ID)
+			filesByKey[key] = append(filesByKey[key], p.Files...)
 			if _, exists := states[key]; exists {
-				// Explicit entries are merged first, so the first one wins.
+				// Explicit packages are merged first, so the first one wins.
 				continue
 			}
 			states[key] = PackageInstallState{
-				Identity:          spec.Identity(),
-				ID:                spec.ID,
-				Variant:           spec.Variant,
+				Identity:          p.Identity,
+				ID:                p.ID,
+				Variant:           p.Variant,
 				Installed:         true,
-				ExplicitInstalled: isExplicit,
-				InstalledVersion:  spec.Version,
+				ExplicitInstalled: p.Explicit,
+				InstalledVersion:  p.Version,
 			}
 		}
 	}
-	merge(explicit, true)
-	merge(implicit, false)
+	merge(true)
+	merge(false)
+	for key, state := range states {
+		state.Folders = modFolders(filesByKey[key])
+		states[key] = state
+	}
 	return states
 }
 
+// modFolders returns the folders of the "mods/<folder>/..." paths in files,
+// without duplicates and sorted case-insensitively.
+func modFolders(files []string) []string {
+	seen := make(map[string]bool)
+	var out []string
+	for _, file := range files {
+		folder, ok := modFolderOf(file)
+		if !ok {
+			continue
+		}
+		key := strings.ToLower(folder)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		out = append(out, folder)
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		return strings.ToLower(out[i]) < strings.ToLower(out[j])
+	})
+	return out
+}
+
+// modFolderOf returns <folder> of a workspace path "mods/<folder>/...".
+func modFolderOf(file string) (string, bool) {
+	f := strings.ReplaceAll(strings.TrimSpace(file), `\`, "/")
+	parts := strings.Split(f, "/")
+	if len(parts) < 3 || !strings.EqualFold(parts[0], "mods") || parts[1] == "" {
+		return "", false
+	}
+	return parts[1], true
+}
+
 // ListPackageStates returns the installed packages of workDir keyed by
-// package id (PackageKey).
+// package id (PackageKey), with the mod folders their files record.
 func ListPackageStates(ctx context.Context, workDir string) (map[string]PackageInstallState, error) {
-	var explicit, implicit []string
+	var packages []engine.InstalledPackage
 	err := runPackageTask(ctx, "List", workDir, nil, false, false, func(ctx context.Context, e packageEngine) error {
 		var err error
-		explicit, implicit, err = e.List(ctx)
+		packages, err = e.Packages(ctx)
 		return err
 	})
 	if err != nil {
 		return nil, err
 	}
-	return buildPackageInstallStateIndex(explicit, implicit), nil
+	return buildPackageInstallStateIndex(packages), nil
 }
 
 // GetPackageInstallState returns the state of the package with the id of

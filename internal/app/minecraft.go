@@ -152,6 +152,12 @@ func (a *Minecraft) GetPackageInstallStates(targetName string, identifiers []str
 	return mcservice.GetPackageInstallStates(a.ctx, targetName, identifiers)
 }
 
+// GetInstalledPackageStates returns the instance's installed packages with the
+// mod folders the workspace records for each.
+func (a *Minecraft) GetInstalledPackageStates(targetName string) []types.PackageInstallStateEntry {
+	return mcservice.GetInstalledPackageStates(a.ctx, targetName)
+}
+
 type KnownFolder struct {
 	Name string `json:"name"`
 	Path string `json:"path"`

@@ -42,6 +42,7 @@ const resolver = loadUtility("../src/utils/modIntelligenceResolver.ts", {
   "bindings/github.com/liteldev/LeviLauncher/internal/types/models": {},
 });
 const {
+  buildInstalledPackageFolders,
   buildListItems,
   buildModPackageStateByFolder,
   compareModVersions,
@@ -205,6 +206,63 @@ test("isNewerVersion compares versions instead of testing for inequality", () =>
   assert.equal(isNewerVersion("1.2.3", "1.2.3+build.5"), false);
   assert.equal(isNewerVersion("1.2.4", "1.2.3.7"), true);
   assert.equal(compareModVersions("1.0.0-rc.10", "1.0.0-rc.9"), 1);
+});
+
+test("a package's recorded mod folders link it even when its catalogue name differs", () => {
+  const mod = { name: "tacz", folder: "tacz", version: "1.2.0-beta.1" };
+  const pkg = {
+    id: "github.com/MRUIAW/TACZ-Bedrock",
+    identifier: "github.com/MRUIAW/TACZ-Bedrock",
+    name: "TACZ Bedrock",
+    versions: ["1.2.0-beta.1"],
+    files: [file("1.2.0-beta.1", [LL_26_60])],
+  };
+  const installedPackageFolders = buildInstalledPackageFolders([
+    {
+      installed: true,
+      explicitInstalled: true,
+      installedVersion: "1.2.0-beta.1",
+      error: "",
+      identifier: "github.com/MRUIAW/TACZ-Bedrock",
+      folders: ["tacz"],
+    },
+  ]);
+  const states = buildModPackageStateByFolder({
+    modsInfo: [mod],
+    pkgSourceLoaded: true,
+    selfVariantCandidates: [],
+    pkgPackagesByName: { "tacz bedrock": [pkg] },
+    pkgPackageByIdentifier: { "github.com/mruiaw/tacz-bedrock": pkg },
+    installedPackageFolders,
+  });
+
+  const state = plain(states.get("tacz"));
+  assert.equal(state.sourceType, "unique");
+  assert.equal(state.identifier, "github.com/MRUIAW/TACZ-Bedrock");
+  assert.equal(state.packageName, "TACZ Bedrock");
+  assert.equal(state.mappingKind, "install");
+
+  // The mod is grouped under its package, not listed as a normal mod.
+  const { pkgGroupItems, normalItems } = buildListItems({
+    modsInfo: [mod],
+    modPackageStateByFolder: states,
+    pkgInstallStateByIdentifier: new Map([
+      [
+        "github.com/mruiaw/tacz-bedrock",
+        {
+          installed: true,
+          explicitInstalled: true,
+          installedVersion: "1.2.0-beta.1",
+          error: "",
+        },
+      ],
+    ]),
+    enabledByFolder: new Map([["tacz", true]]),
+  });
+  assert.equal(normalItems.length, 0);
+  assert.equal(pkgGroupItems.length, 1);
+  assert.equal(pkgGroupItems[0].identifier, "github.com/MRUIAW/TACZ-Bedrock");
+  assert.deepEqual(plain(pkgGroupItems[0].folders), ["tacz"]);
 });
 
 test("a package group compares against the package's installed version", () => {

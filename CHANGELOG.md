@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.2.0-beta.3] - 2026-12-04
+
 ### Added
 
 - Added **Change version** under **Instance Settings → Manage** for UWP instances: an instance can be upgraded or downgraded in place to another build of its channel, keeping its worlds, packs, mods and settings instead of setting up a new instance; the whole instance can be backed up first, and a failed upgrade restores the previous build. GDK instances do not offer it, since their builds are always downloaded whole and a new instance can import the old one's data
@@ -501,10 +503,11 @@ All notable changes to this project will be documented in this file.
 - Removed hover haze on option rows.
 - Unified content management page control styles.
 
-[Unreleased]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.2...HEAD
+[Unreleased]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.3...HEAD
+[1.2.0-beta.3]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.2...v1.2.0-beta.3
 [1.2.0-beta.2]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.1...v1.2.0-beta.2
 [1.2.0-beta.1]: https://github.com/LiteLDev/LeviLauncher/compare/v1.1.0...v1.2.0-beta.1
-[1.1.0]: https://github.com/LiteLDev/LeviLauncher/compare/v1.0.7...v1.1.0
+[1.1.0]: https://github.com/LiteLDev/LeviLauncher/compare/v1.1.0-beta.7...v1.1.0
 [1.1.0-beta.7]: https://github.com/LiteLDev/LeviLauncher/compare/v1.1.0-beta.6...v1.1.0-beta.7
 [1.1.0-beta.6]: https://github.com/LiteLDev/LeviLauncher/compare/v1.1.0-beta.5...v1.1.0-beta.6
 [1.1.0-beta.5]: https://github.com/LiteLDev/LeviLauncher/compare/v1.1.0-beta.4...v1.1.0-beta.5

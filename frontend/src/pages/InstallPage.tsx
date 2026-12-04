@@ -159,9 +159,30 @@ export default function InstallPage() {
   const isolationSupported = (isUWP && !!customInstallerPath && !mirrorVersion.trim()) ||
     supportsVersionIsolation(packageType, mirrorVersion);
   const isLeviLaminaSupported = !isUWP && Boolean(location?.state?.isLeviLaminaSupported);
-  // Checked by default; only takes effect while the package supports LeviLamina.
+  // A mod to install once the instance is created: the mod catalogue opens
+  // this page for a mod version that needs another game, with the game and
+  // LeviLamina version it runs on, as the package manager sets up a pack.
+  const pendingPackage = useMemo<{
+    identifier: string;
+    name: string;
+    version: string;
+  } | null>(() => {
+    const raw = location?.state?.pendingPackage;
+    const identifier = String(raw?.identifier || "").trim();
+    const version = String(raw?.version || "").trim();
+    if (!identifier || !version) return null;
+    return { identifier, version, name: String(raw?.name || identifier) };
+  }, [location?.state?.pendingPackage]);
+  // Checked by default, and always while a mod that needs it is pending.
   const [llSwitchOn, setInstallLeviLamina] = useState<boolean>(true);
-  const installLeviLamina = isLeviLaminaSupported && llSwitchOn;
+  const installLeviLamina =
+    isLeviLaminaSupported && (llSwitchOn || Boolean(pendingPackage));
+  const [installingPendingPackage, setInstallingPendingPackage] =
+    useState<boolean>(false);
+  const [pendingPackageInstalled, setPendingPackageInstalled] =
+    useState<boolean>(false);
+  const [pendingPackageWarning, setPendingPackageWarning] =
+    useState<string>("");
   const showWineBridgeOption = isMac && isLeviLaminaSupported && installLeviLamina;
   const [wineBridgeSwitchOn, setInstallWineBridge] = useState<boolean>(true);
   const [wineBridgeCatalogStatus, setWineBridgeCatalogStatus] =
@@ -180,7 +201,9 @@ export default function InstallPage() {
   } = useOverlayState();
   const [rcVersion, setRcVersion] = useState("");
   const [llSupportedVersions, setLLSupportedVersions] = useState<string[]>([]);
-  const [selectedLLVersion, setSelectedLLVersion] = useState<string>("");
+  const [selectedLLVersion, setSelectedLLVersion] = useState<string>(() =>
+    String(location?.state?.llVersion || "").trim(),
+  );
   const [extractInfo, setExtractInfo] = useState<{
     files: number;
     bytes: number;
@@ -713,6 +736,44 @@ export default function InstallPage() {
           }
         }
 
+        if (pendingPackage) {
+          try {
+            setInstallingPendingPackage(true);
+            await runWithPackageTask(
+              {
+                action: "install",
+                target: name,
+                methods: ["Install", "Update"],
+                feedbackMode: "inline",
+                errorConsole: false,
+              },
+              async ({ addLog }) => {
+                addLog(
+                  "info",
+                  `Install ${pendingPackage.identifier}@${pendingPackage.version}`,
+                );
+                const pkgErr: string = await minecraft.InstallPackage(
+                  name,
+                  pendingPackage.identifier,
+                  pendingPackage.version,
+                );
+                if (String(pkgErr || "").trim()) {
+                  throw new Error(String(pkgErr));
+                }
+              },
+            );
+            setPendingPackageInstalled(true);
+          } catch (e: any) {
+            // The instance stays: the mod can be installed again from the
+            // catalogue.
+            setPendingPackageWarning(
+              String(e?.message || e || "ERR_PKG_INSTALL_FAILED"),
+            );
+          } finally {
+            setInstallingPendingPackage(false);
+          }
+        }
+
         invalidateInstance(name, "install-complete");
       }
 
@@ -913,8 +974,15 @@ export default function InstallPage() {
                         </div>
                       )}
 
-                      {installingLL || installingWineBridge ? (
+                      {installingLL || installingWineBridge || installingPendingPackage ? (
                         <div className="mt-1 flex flex-col gap-2 px-1">
+                          {installingPendingPackage && pendingPackage && (
+                            <div className="text-xs font-medium text-muted dark:text-zinc-400">
+                              {t("downloadpage.install.pending_mod_installing", {
+                                name: pendingPackage.name,
+                              })}
+                            </div>
+                          )}
                           {installingWineBridge && (
                             <div className="text-xs font-medium text-muted dark:text-zinc-400">
                               {t("downloadpage.install.wine_bridge_installing")}
@@ -1014,6 +1082,13 @@ export default function InstallPage() {
                             </Chip.Label>
                           </Chip>
                         )}
+                        {pendingPackage && pendingPackageInstalled && (
+                          <Chip size="sm" variant="soft" color={"success"}>
+                            <Chip.Label className={"font-semibold"}>
+                              {pendingPackage.name} v{pendingPackage.version}
+                            </Chip.Label>
+                          </Chip>
+                        )}
                         {wineBridgeInstalledVersion && (
                           <Chip size="sm" variant="soft" color={"success"}>
                             <Chip.Label className={"font-semibold"}>
@@ -1036,6 +1111,28 @@ export default function InstallPage() {
                           <span className="font-mono text-xs text-foreground dark:text-zinc-400 truncate w-full text-center">
                             {installingTargetName}
                           </span>
+                        </div>
+                      )}
+                      {pendingPackage && pendingPackageWarning && (
+                        <div
+                          role="alert"
+                          className="rounded-2xl border border-amber-200/60 bg-amber-50/70 dark:border-amber-900/40 dark:bg-amber-900/15 p-4 flex items-start gap-3 text-left"
+                        >
+                          <FiAlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                          <div className="min-w-0 flex-1 space-y-2">
+                            <p className="text-sm font-semibold text-amber-800 dark:text-amber-200">
+                              {t("downloadpage.install.pending_mod_failed_title", {
+                                name: pendingPackage.name,
+                              })}
+                            </p>
+                            <p className="text-xs font-mono break-all text-amber-700/80 dark:text-amber-300/80">
+                              {resolveInstallError(
+                                pendingPackageWarning,
+                                t,
+                                typeLabel,
+                              )}
+                            </p>
+                          </div>
                         </div>
                       )}
                       {wineBridgeWarning && (
@@ -1252,6 +1349,7 @@ export default function InstallPage() {
                       <Switch
                         aria-label={t("downloadpage.install.levilamina_label")}
                         isSelected={installLeviLamina}
+                        isDisabled={Boolean(pendingPackage)}
                         onChange={setInstallLeviLamina}
                         className={"group"}
                       >
@@ -1262,6 +1360,14 @@ export default function InstallPage() {
                           <span></span>
                         </Switch.Content>
                       </Switch>
+                    </div>
+                  )}
+                  {pendingPackage && (
+                    <div className="p-3 rounded-2xl bg-surface/50 dark:bg-surface-secondary/10 border border-border dark:border-white/5 text-xs text-muted dark:text-zinc-400">
+                      {t("downloadpage.install.pending_mod_hint", {
+                        name: pendingPackage.name,
+                        version: pendingPackage.version,
+                      })}
                     </div>
                   )}
                   {isLeviLaminaSupported && installLeviLamina && (

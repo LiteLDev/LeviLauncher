@@ -310,7 +310,10 @@
       "wine_bridge_failed_toast": "O jogo e o LeviLamina foram instalados, mas a instalação do LeviWineBridge falhou.",
       "wine_bridge_failed_title": "O LeviWineBridge não foi instalado",
       "wine_bridge_failed_body": "O Minecraft e o LeviLamina estão prontos a jogar. Pode instalar o LeviWineBridge mais tarde a partir do catálogo de mods.",
-      "wine_bridge_open_catalog": "Instalar LeviWineBridge"
+      "wine_bridge_open_catalog": "Instalar LeviWineBridge",
+      "pending_mod_hint": "{{name}} {{version}} será instalado depois de a instância ser criada.",
+      "pending_mod_installing": "A instalar {{name}}…",
+      "pending_mod_failed_title": "A instância foi criada, mas não foi possível instalar {{name}}"
     },
     "customappx": {
       "modal": {
@@ -1324,7 +1327,9 @@
       "checking_current_installed_version": "A verificar versão atualmente instalada…",
       "prerelease": "Pré-lançamento",
       "released_on": "Publicado em {{date}}",
-      "no_client_variant": "Este mod não tem nenhuma variante para o cliente em {{platform}}, por isso o LeviLauncher não o pode instalar."
+      "no_client_variant": "Este mod não tem nenhuma variante para o cliente em {{platform}}, por isso o LeviLauncher não o pode instalar.",
+      "new_instance_hint": "A versão {{version}} funciona no Minecraft {{gameVersion}} com o LeviLamina {{llVersion}}. Uma nova instância desse jogo pode executá-la.",
+      "new_instance_button": "Nova instância para Minecraft {{gameVersion}}"
     },
     "guide": {
       "open_button": "Guia do programador",

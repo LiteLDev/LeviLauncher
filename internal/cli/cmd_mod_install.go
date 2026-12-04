@@ -166,6 +166,13 @@ func runModInstall(c *Ctx) error {
 			continue
 		}
 		if e := modPlanError(step, inst); e != nil {
+			// A version for another game runs on a new instance of that game,
+			// as the package manager sets up the game of a pack.
+			if step.plan.Blocker == modindex.BlockGameUnsupported {
+				if h := modSetupHint(c, step.plan.File.LLRanges, db, shortPackageID(pkg.Identifier), step.plan.Version); h != "" {
+					e = e.WithHint("%s", h)
+				}
+			}
 			b.fail(item, e)
 			continue
 		}
@@ -360,10 +367,12 @@ func runModUpdate(c *Ctx) error {
 				add(t.group.PackageName, t.group.Identifier, t.group.InstalledVersion)
 			case t.group != nil:
 				modNoUpdateNotice(c, inst, t.label(), t.group.TargetVersion)
+				modNewerOnOtherGame(c, t.label(), t.group.Identifier, t.group.InstalledVersion, modIndexPackage(v.index, t.group.Identifier), v.db)
 			case t.item != nil && t.item.State.Source == modindex.SourceUnique && t.item.State.CanUpdate:
 				add(t.label(), t.item.State.Identifier, t.item.Mod.Version)
 			case t.item != nil && t.item.State.Source == modindex.SourceUnique:
 				modNoUpdateNotice(c, inst, t.label(), t.item.State.TargetVersion)
+				modNewerOnOtherGame(c, t.label(), t.item.State.Identifier, t.item.Mod.Version, modIndexPackage(v.index, t.item.State.Identifier), v.db)
 			case t.item != nil && t.item.State.Source == modindex.SourceAmbiguous:
 				c.Notice("%s matches several catalogue mods, so it cannot be updated automatically", t.label())
 			default:
@@ -392,7 +401,11 @@ func runModUpdate(c *Ctx) error {
 			}
 		}
 		to := modindex.UpdateTarget(pkg, game, v.db)
-		if to == "" || modindex.NormalizeSemverInput(strings.ToLower(to)) == modindex.NormalizeSemverInput(strings.ToLower(cd.from)) {
+		if to == "" {
+			modNewerOnOtherGame(c, cd.label, cd.id, cd.from, pkg, v.db)
+			continue
+		}
+		if modindex.NormalizeSemverInput(strings.ToLower(to)) == modindex.NormalizeSemverInput(strings.ToLower(cd.from)) {
 			continue
 		}
 		if modUpdateWouldDowngrade(cd.from, to) {
@@ -465,4 +478,53 @@ func runModUpdate(c *Ctx) error {
 			fmt.Sprintf("updated %s %s -> %s", p.Mod, Dash(p.From), p.To))
 	}
 	return b.done()
+}
+
+// modNewerOnOtherGame tells how to run the newest version of an installed
+// mod when no version newer than from runs on the instance's game but one
+// runs on another game: on a new instance of that game, as the package
+// manager updates a pack across game versions.
+func modNewerOnOtherGame(c *Ctx, label, id, from string, pkg *modindex.Package, db modindex.LoaderDB) {
+	if pkg == nil || len(db) == 0 {
+		return
+	}
+	v, ok := pkg.DefaultVariant()
+	if !ok {
+		return
+	}
+	for _, f := range modindex.SortedFiles(v) {
+		if !modindex.IsStable(f.Version) || len(f.LLRanges) == 0 {
+			continue
+		}
+		if comparePlanVersionsCLI(f.Version, from) <= 0 {
+			return
+		}
+		if h := modSetupHint(c, f.LLRanges, db, shortPackageID(id), f.Version); h != "" {
+			c.Notice("%s %s needs another Minecraft version; %s", label, f.Version, h)
+		}
+		return
+	}
+}
+
+// comparePlanVersionsCLI orders two mod versions as semantic versions when
+// both parse, and by the dotted compare otherwise.
+func comparePlanVersionsCLI(a, b string) int {
+	if _, ok := modindex.ParseSemver(a); ok {
+		if _, ok := modindex.ParseSemver(b); ok {
+			return modindex.CompareSemverLike(a, b)
+		}
+	}
+	return modindex.CompareVersions(a, b)
+}
+
+// modIndexPackage is the catalogue package id, or nil when the index does
+// not have it.
+func modIndexPackage(index *modindex.Index, id string) *modindex.Package {
+	if index == nil {
+		return nil
+	}
+	if p, ok := index.Find(id); ok {
+		return p
+	}
+	return nil
 }

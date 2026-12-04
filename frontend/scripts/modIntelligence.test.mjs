@@ -46,6 +46,7 @@ const {
   buildModPackageStateByFolder,
   compareModVersions,
   isNewerVersion,
+  pickSetupTarget,
   pickTargetVersion,
   resolveCompatibleLLVersions,
 } = resolver;
@@ -232,4 +233,26 @@ test("a package group compares against the package's installed version", () => {
   assert.equal(outdated.pkgState.canUpdate, true);
   assert.equal(build("1.5.0").pkgState.canUpdate, false);
   assert.equal(build("2.0.0").pkgState.canUpdate, false);
+});
+
+test("pickSetupTarget picks the first LeviLamina version and its newest available game", () => {
+  const db = {
+    "1.21.130.3": ["1.7.0", "1.7.1-rc.1"],
+    "1.21.124.2": ["1.6.2", "1.6.1"],
+    "1.21.120.4": ["1.6.1"],
+  };
+  assert.deepEqual(plain(pickSetupTarget({ llRanges: [">=1.6.0"], gameToLLVersions: db })), {
+    gameVersion: "1.21.130.3",
+    llVersion: "1.7.0",
+  });
+  assert.deepEqual(plain(pickSetupTarget({ llRanges: ["1.6.1"], gameToLLVersions: db })), {
+    gameVersion: "1.21.124.2",
+    llVersion: "1.6.1",
+  });
+  assert.deepEqual(
+    plain(pickSetupTarget({ llRanges: ["1.6.1"], gameToLLVersions: db, availableGames: ["1.21.120.4"] })),
+    { gameVersion: "1.21.120.4", llVersion: "1.6.1" },
+  );
+  assert.equal(pickSetupTarget({ llRanges: [">=100.0.0"], gameToLLVersions: db }), null);
+  assert.equal(pickSetupTarget({ llRanges: [], gameToLLVersions: db }), null);
 });

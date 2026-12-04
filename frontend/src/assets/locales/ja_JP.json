@@ -310,7 +310,10 @@
       "wine_bridge_failed_toast": "ゲームと LeviLamina はインストールされましたが、LeviWineBridge のインストールに失敗しました。",
       "wine_bridge_failed_title": "LeviWineBridge をインストールできませんでした",
       "wine_bridge_failed_body": "Minecraft と LeviLamina はすぐにプレイできます。LeviWineBridge は後で MOD カタログからインストールできます。",
-      "wine_bridge_open_catalog": "LeviWineBridge をインストール"
+      "wine_bridge_open_catalog": "LeviWineBridge をインストール",
+      "pending_mod_hint": "インスタンスの作成後に {{name}} {{version}} をインストールします。",
+      "pending_mod_installing": "{{name}} をインストール中…",
+      "pending_mod_failed_title": "インスタンスは作成されましたが、{{name}} をインストールできませんでした"
     },
     "customappx": {
       "modal": {
@@ -1324,7 +1327,9 @@
       "checking_current_installed_version": "現在インストール済みのバージョンを確認しています…",
       "prerelease": "プレリリース",
       "released_on": "公開日 {{date}}",
-      "no_client_variant": "この Mod には {{platform}} のクライアント向けバリアントがないため、LeviLauncher ではインストールできません。"
+      "no_client_variant": "この Mod には {{platform}} のクライアント向けバリアントがないため、LeviLauncher ではインストールできません。",
+      "new_instance_hint": "バージョン {{version}} は Minecraft {{gameVersion}} と LeviLamina {{llVersion}} で動作します。そのゲームの新しいインスタンスで実行できます。",
+      "new_instance_button": "Minecraft {{gameVersion}} の新しいインスタンス"
     },
     "guide": {
       "open_button": "開発者ガイド",

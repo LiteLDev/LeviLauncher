@@ -914,12 +914,41 @@ const ModPackagePage: React.FC = () => {
     dialogInstanceLLState?.installedVersion || "",
   ).trim();
 
+  const installDialogGameVersionCompatible = useMemo<boolean>(() => {
+    if (!installDialogFileState) return false;
+    if (!installDialogFileState.hasLLRequirement) return true;
+    if (!mappingAvailable) return false;
+    if (!installDialogInstanceGameVersion) return false;
+
+    const supported = new Set(installDialogFileState.supportedGameVersions);
+    return supported.has(installDialogInstanceGameVersion);
+  }, [
+    installDialogFileState,
+    installDialogInstanceGameVersion,
+    mappingAvailable,
+  ]);
+
+  // A version the instance's game cannot run needs another game, not
+  // LeviLamina: the loader hints and the loader page do not apply then.
+  const dialogGameIncompatible =
+    dialogRequiresLL &&
+    mappingReady &&
+    mappingAvailable &&
+    Boolean(installDialogInstanceGameVersion) &&
+    !installDialogGameVersionCompatible;
+
   const installDialogPrimaryActionLabelKey = useMemo<string>(() => {
-    if (dialogRequiresLL && !dialogLLStateLoading && !dialogLLInstalled) {
+    if (
+      dialogRequiresLL &&
+      !dialogGameIncompatible &&
+      !dialogLLStateLoading &&
+      !dialogLLInstalled
+    ) {
       return "catalog.files.redirect";
     }
     return installDialogActionLabelKey;
   }, [
+    dialogGameIncompatible,
     dialogLLInstalled,
     dialogLLStateLoading,
     dialogRequiresLL,
@@ -1017,20 +1046,6 @@ const ModPackagePage: React.FC = () => {
     installDialogOpen,
     installDialogSelectedInstance,
     queryInstancePackageState,
-  ]);
-
-  const installDialogGameVersionCompatible = useMemo<boolean>(() => {
-    if (!installDialogFileState) return false;
-    if (!installDialogFileState.hasLLRequirement) return true;
-    if (!mappingAvailable) return false;
-    if (!installDialogInstanceGameVersion) return false;
-
-    const supported = new Set(installDialogFileState.supportedGameVersions);
-    return supported.has(installDialogInstanceGameVersion);
-  }, [
-    installDialogFileState,
-    installDialogInstanceGameVersion,
-    mappingAvailable,
   ]);
 
   const dialogNeedsOtherGame =
@@ -2039,12 +2054,15 @@ const ModPackagePage: React.FC = () => {
               {t("catalog.files.mapping_unavailable_blocked_hint")}
             </div>
           ) : null}
-          {dialogRequiresLL && !dialogLLStateLoading && !dialogLLInstalled ? (
+          {dialogRequiresLL &&
+          !dialogGameIncompatible &&
+          !dialogLLStateLoading && !dialogLLInstalled ? (
             <div className="text-xs text-amber-600 dark:text-amber-400">
               {t("catalog.files.ll_missing_redirect_hint")}
             </div>
           ) : null}
           {dialogRequiresLL &&
+          !dialogGameIncompatible &&
           !dialogLLStateLoading &&
           dialogLLInstalled &&
           !dialogInstalledLLCompatible ? (

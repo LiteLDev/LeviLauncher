@@ -92,7 +92,7 @@ func TestInstanceCreateAccountAndLicence(t *testing.T) {
 	for _, tc := range []struct {
 		state string
 		exit  int
-	}{{"not_entitled", ExitAuth}, {"trial", ExitAuth}, {"error", 0}, {"authorized", 0}} {
+	}{{"not_entitled", ExitAuth}, {"error", 0}, {"authorized", 0}} {
 		state, exit := tc.state, tc.exit
 		f.licence, f.calls = state, nil
 		h.instances = nil

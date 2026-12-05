@@ -29,7 +29,7 @@
   },
   "launcherpage": {
     "launch_button": "启动",
-    "content_manage": "内容管理",
+    "content_manage": "资源管理",
     "go_version_settings": "实例设置",
     "manage_versions": "实例列表",
     "search_versions": "搜索实例名称或游戏版本",
@@ -165,7 +165,8 @@
     "content": {
       "none": "尚未安装模组"
     },
-    "manage": "管理模组"
+    "manage": "管理模组",
+    "by_author": "作者 {{author}}"
   },
   "download_manager": {
     "install_prompt": {
@@ -1026,7 +1027,7 @@
     "sort_new_old": "从新到旧",
     "previous_screenshot": "上一张截图",
     "next_screenshot": "下一张截图",
-    "packages": "包"
+    "packages": "所有包"
   },
   "versions": {
     "info": {
@@ -1549,7 +1550,7 @@
     "decline": "不同意，退出"
   },
   "contentdownload": {
-    "title": "内容下载"
+    "title": "资源市场"
   },
   "curseforge": {
     "title": "CurseForge",

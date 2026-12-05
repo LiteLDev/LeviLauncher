@@ -85,6 +85,8 @@ import {
   sortGameVersions,
 } from "@/utils/formatting";
 
+import { AdaptiveSelectPopover } from "@/components/AdaptivePopover";
+import { BalancedTabList } from "@/components/BalancedTabList";
 // InstallFileInfo is a downloaded file to import.
 type InstallFileInfo = { name: string; path: string; type: string };
 
@@ -989,7 +991,7 @@ const CurseForgeModPage: React.FC = () => {
                 variant="secondary"
               >
                 <Tabs.ListContainer>
-                  <Tabs.List
+                  <BalancedTabList
                     aria-label={t("curseforge.mod_details_aria_label")}
                     className={
                       "gap-6 w-full relative rounded-none p-0 border-b border-border mb-6"
@@ -1023,7 +1025,7 @@ const CurseForgeModPage: React.FC = () => {
                         }
                       />
                     </Tabs.Tab>
-                  </Tabs.List>
+                  </BalancedTabList>
                 </Tabs.ListContainer>
 
                 <Tabs.Panel id="description">
@@ -1088,7 +1090,7 @@ const CurseForgeModPage: React.FC = () => {
                             <Select.Value />
                             <Select.Indicator />
                           </Select.Trigger>
-                          <Select.Popover
+                          <AdaptiveSelectPopover
                             className={COMPONENT_STYLES.select.popoverContent}
                           >
                             <ListBox
@@ -1115,7 +1117,7 @@ const CurseForgeModPage: React.FC = () => {
                                 </ListBox.Item>
                               )}
                             </ListBox>
-                          </Select.Popover>
+                          </AdaptiveSelectPopover>
                         </Select>
                       </div>
                     </div>
@@ -1477,7 +1479,7 @@ const CurseForgeModPage: React.FC = () => {
                 <Select.Value />
                 <Select.Indicator />
               </Select.Trigger>
-              <Select.Popover
+              <AdaptiveSelectPopover
                 className={COMPONENT_STYLES.select.popoverContent}
               >
                 <ListBox
@@ -1529,7 +1531,7 @@ const CurseForgeModPage: React.FC = () => {
                     </ListBox.Item>
                   )}
                 </ListBox>
-              </Select.Popover>
+              </AdaptiveSelectPopover>
             </Select>
           </div>
         )}
@@ -1551,7 +1553,7 @@ const CurseForgeModPage: React.FC = () => {
                 <Select.Value />
                 <Select.Indicator />
               </Select.Trigger>
-              <Select.Popover
+              <AdaptiveSelectPopover
                 className={COMPONENT_STYLES.select.popoverContent}
               >
                 <ListBox className={COMPONENT_STYLES.select.listbox}>
@@ -1571,7 +1573,7 @@ const CurseForgeModPage: React.FC = () => {
                     </ListBox.Item>
                   ))}
                 </ListBox>
-              </Select.Popover>
+              </AdaptiveSelectPopover>
             </Select>
           </div>
         )}

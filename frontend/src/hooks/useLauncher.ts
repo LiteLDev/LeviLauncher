@@ -16,6 +16,7 @@ import {
   ListDir,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
 import * as contentService from "bindings/github.com/liteldev/LeviLauncher/internal/app/contentservice";
+import { PackType } from "bindings/github.com/liteldev/LeviLauncher/internal/packages/models";
 import * as modsService from "bindings/github.com/liteldev/LeviLauncher/internal/app/modsservice";
 import * as versionService from "bindings/github.com/liteldev/LeviLauncher/internal/app/versionservice";
 import * as userService from "bindings/github.com/liteldev/LeviLauncher/internal/app/userservice";
@@ -65,6 +66,28 @@ const getNextRandomTipIndex = (currentIndex: number, totalTips: number) => {
   return nextIndex;
 };
 
+// ContentCounts are the counts of the content of the current instance
+// shown on the home page.
+export type ContentCounts = {
+  worlds: number;
+  behaviorPacks: number;
+  resourcePacks: number;
+  skinPacks: number;
+  servers: number;
+  screenshots: number;
+};
+
+const EMPTY_CONTENT_COUNTS: ContentCounts = {
+  worlds: 0,
+  behaviorPacks: 0,
+  resourcePacks: 0,
+  skinPacks: 0,
+  servers: 0,
+  screenshots: 0,
+};
+
+type PlayerCounts = Pick<ContentCounts, "worlds" | "skinPacks" | "servers" | "screenshots">;
+
 export const useLauncher = (args: any) => {
   const [isAnimating, setIsAnimating] = React.useState(true);
   let [currentVersion, setCurrentVersion] = React.useState<string>("");
@@ -96,11 +119,7 @@ export const useLauncher = (args: any) => {
   const navigate = useNavigate();
   const [launchErrorCode, setLaunchErrorCode] = React.useState<string>("");
   const [launchPrepareStage, setLaunchPrepareStage] = React.useState<"vcruntime" | "gameinput" | "runtime" | null>(null);
-  const [contentCounts, setContentCounts] = React.useState<{
-    worlds: number;
-    resourcePacks: number;
-    behaviorPacks: number;
-  }>({ worlds: 0, resourcePacks: 0, behaviorPacks: 0 });
+  const [contentCounts, setContentCounts] = React.useState<ContentCounts>(EMPTY_CONTENT_COUNTS);
   const [giTotal, setGiTotal] = React.useState<number>(0);
   const [giDownloaded, setGiDownloaded] = React.useState<number>(0);
   const [vcTotal, setVcTotal] = React.useState<number>(0);
@@ -885,6 +904,7 @@ export const useLauncher = (args: any) => {
 
   const refreshContentCounts = React.useCallback(async () => {
     const countDir = async (path: string): Promise<number> => {
+      if (!path) return 0;
       try {
         const entries = await ListDir(path);
         return (entries || []).filter((e: any) => e.isDir).length;
@@ -892,87 +912,71 @@ export const useLauncher = (args: any) => {
         return 0;
       }
     };
+    // The counts of a player's content: worlds, skin packs, servers and
+    // screenshots ("" for a UWP instance, whose content has no player).
+    const countForPlayer = async (
+      name: string,
+      roots: any,
+      player: string,
+    ): Promise<PlayerCounts> => {
+      const worldsPath =
+        roots?.packageType === "uwp"
+          ? roots.worlds || ""
+          : player
+            ? resolveContentPath(roots, "minecraftWorlds", player)
+            : "";
+      const [worlds, packs, servers, screenshots] = await Promise.all([
+        countDir(worldsPath),
+        contentService.ListPacksForVersion(name, player).catch(() => []),
+        (minecraft as any).ListServers(name, player).catch(() => []),
+        contentService.ListScreenshots(name, player).catch(() => []),
+      ]);
+      return {
+        worlds,
+        skinPacks: (packs || []).filter(
+          (p: any) => Number(p?.manifest?.pack_type || 0) === PackType.PackTypeSkins,
+        ).length,
+        servers: (servers || []).length,
+        screenshots: (screenshots || []).length,
+      };
+    };
     try {
       const name = readCurrentVersionName();
       if (!name) {
-        setContentCounts({ worlds: 0, resourcePacks: 0, behaviorPacks: 0 });
+        setContentCounts(EMPTY_CONTENT_COUNTS);
         return;
       }
       const roots = await contentService.GetContentRoots(name);
-      const safe = roots || {
-        base: "",
-        usersRoot: "",
-        resourcePacks: "",
-        behaviorPacks: "",
-        isIsolation: false,
-        isPreview: false,
-      };
-      let worlds = 0;
+      const safe: any = roots || {};
+      const [resourcePacks, behaviorPacks] = await Promise.all([
+        countDir(safe.resourcePacks),
+        countDir(safe.behaviorPacks),
+      ]);
+      const shared = { resourcePacks, behaviorPacks };
 
-      let res = 0;
-      let bp = 0;
-      try {
-        const resEntries = await ListDir(safe.resourcePacks);
-        const resDirs = (resEntries || []).filter((e: any) => e.isDir);
-        res = resDirs.length;
-
-        bp = await countDir(safe.behaviorPacks);
-      } catch {}
-
-      if (roots?.packageType === "uwp") {
-        worlds = roots.worlds ? await countDir(roots.worlds) : 0;
-        setContentCounts({ worlds, resourcePacks: res, behaviorPacks: bp });
+      if (safe.packageType === "uwp" || !safe.usersRoot) {
+        setContentCounts({ ...shared, ...(await countForPlayer(name, safe, "")) });
         return;
       }
-      if (safe.usersRoot) {
+      const players = await listPlayers(safe.usersRoot).catch(() => [] as string[]);
+      const firstPlayer = players[0] || "";
+      setContentCounts({ ...shared, ...(await countForPlayer(name, safe, firstPlayer)) });
+
+      // The content page shows the signed-in player's content first.
+      (async () => {
         try {
-          const players = await listPlayers(safe.usersRoot);
-          let nextPlayer = players[0] || "";
-
-          if (nextPlayer) {
-            const wp = resolveContentPath(safe, "minecraftWorlds", nextPlayer);
-            const defaultWorlds = await countDir(wp);
-            setContentCounts({
-              worlds: defaultWorlds,
-              resourcePacks: res,
-              behaviorPacks: bp,
-            });
-          } else {
-            setContentCounts({
-              worlds: 0,
-              resourcePacks: res,
-              behaviorPacks: bp,
-            });
+          const tag = await (userService as any)?.GetLocalUserGamertag?.();
+          if (!tag) return;
+          const map = await getPlayerGamertagMap(safe.usersRoot);
+          const matched = players.find((p) => map[p] === tag) || "";
+          if (matched && matched !== firstPlayer) {
+            const counts = await countForPlayer(name, safe, matched);
+            setContentCounts((prev) => ({ ...prev, ...counts }));
           }
-
-          (async () => {
-            try {
-              const tag = await (userService as any)?.GetLocalUserGamertag?.();
-              if (tag) {
-                const map = await getPlayerGamertagMap(safe.usersRoot);
-
-                let matchedPlayer = "";
-                for (const p of players) {
-                  if (map[p] === tag) {
-                    matchedPlayer = p;
-                    break;
-                  }
-                }
-
-                if (matchedPlayer && matchedPlayer !== nextPlayer) {
-                  const wp = resolveContentPath(safe, "minecraftWorlds", matchedPlayer);
-                  const newWorlds = await countDir(wp);
-                  setContentCounts((prev) => ({ ...prev, worlds: newWorlds }));
-                }
-              }
-            } catch {}
-          })();
-          return;
         } catch {}
-      }
-      setContentCounts({ worlds: 0, resourcePacks: res, behaviorPacks: bp });
+      })();
     } catch {
-      setContentCounts({ worlds: 0, resourcePacks: 0, behaviorPacks: 0 });
+      setContentCounts(EMPTY_CONTENT_COUNTS);
     }
   }, []);
 

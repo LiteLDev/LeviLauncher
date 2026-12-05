@@ -100,6 +100,8 @@ import {
   ownerUrl,
 } from "@/utils/modCatalog";
 
+import { AdaptiveSelectPopover } from "@/components/AdaptivePopover";
+import { BalancedTabList } from "@/components/BalancedTabList";
 type GithubRepoRef = {
   owner: string;
   repo: string;
@@ -1758,7 +1760,7 @@ const ModPackagePage: React.FC = () => {
                   variant="secondary"
                 >
                   <Tabs.ListContainer>
-                    <Tabs.List
+                    <BalancedTabList
                       aria-label={t("catalog.package_details_aria_label")}
                       className={
                         "gap-6 w-full relative rounded-none p-0 border-b border-border mb-6"
@@ -1792,7 +1794,7 @@ const ModPackagePage: React.FC = () => {
                           }
                         />
                       </Tabs.Tab>
-                    </Tabs.List>
+                    </BalancedTabList>
                   </Tabs.ListContainer>
 
                   <Tabs.Panel id="description">
@@ -1857,7 +1859,7 @@ const ModPackagePage: React.FC = () => {
                               <Select.Value />
                               <Select.Indicator />
                             </Select.Trigger>
-                            <Select.Popover
+                            <AdaptiveSelectPopover
                               className={COMPONENT_STYLES.select.popoverContent}
                             >
                               <ListBox
@@ -1893,7 +1895,7 @@ const ModPackagePage: React.FC = () => {
                                   );
                                 })}
                               </ListBox>
-                            </Select.Popover>
+                            </AdaptiveSelectPopover>
                           </Select>
                         </div>
                       ) : null}
@@ -1996,7 +1998,7 @@ const ModPackagePage: React.FC = () => {
               <Select.Value />
               <Select.Indicator />
             </Select.Trigger>
-            <Select.Popover className={COMPONENT_STYLES.select.popoverContent}>
+            <AdaptiveSelectPopover className={COMPONENT_STYLES.select.popoverContent}>
               <ListBox className={COMPONENT_STYLES.select.listbox}>
                 {dialogInstanceOptions.map((instanceName) => (
                   <ListBox.Item
@@ -2033,7 +2035,7 @@ const ModPackagePage: React.FC = () => {
                   </ListBox.Item>
                 ))}
               </ListBox>
-            </Select.Popover>
+            </AdaptiveSelectPopover>
           </Select>
           <ModalDetails items={[
             ...(linkDialog

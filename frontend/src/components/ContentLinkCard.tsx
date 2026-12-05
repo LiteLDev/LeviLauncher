@@ -12,7 +12,19 @@ export const ContentLinkCard: React.FC<{
   label: React.ReactNode;
   count: number | null;
   onPress: () => void;
-}> = ({ icon, iconClassName, label, count, onPress }) => (
+  // sortableProps make the card one the user can drag to reorder
+  // (useSortable); isDragging dims it while it is dragged.
+  sortableProps?: React.HTMLAttributes<HTMLDivElement>;
+  isDragging?: boolean;
+}> = ({ icon, iconClassName, label, count, onPress, sortableProps, isDragging }) => (
+  <div
+    {...sortableProps}
+    className={cn(
+      "h-full rounded-[inherit] transition-opacity",
+      sortableProps && "cursor-grab active:cursor-grabbing",
+      isDragging && "opacity-40",
+    )}
+  >
   <Card className={cn("h-full", LAYOUT.GLASS_CARD.BASE)}>
     <button
       type="button"
@@ -53,4 +65,5 @@ export const ContentLinkCard: React.FC<{
       </Card.Content>
     </button>
   </Card>
+  </div>
 );

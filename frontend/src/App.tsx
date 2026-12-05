@@ -38,6 +38,7 @@ import { useAppNavigation } from "@/hooks/useAppNavigation";
 import { useAppModals } from "@/hooks/useAppModals";
 import { useDeepLinks } from "@/hooks/useDeepLinks";
 import { ROUTES } from "@/constants/routes";
+import { OverlayBoundary } from "@/components/OverlayBoundary";
 import { markStartupVisualReady } from "@/utils/startupState";
 
 // Lazy load pages
@@ -326,6 +327,7 @@ function App() {
                             />
                           </>
                         )}
+                        <OverlayBoundary />
 
                         <main
                           id="main-content"

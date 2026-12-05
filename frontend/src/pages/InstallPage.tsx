@@ -70,6 +70,7 @@ import { COMPONENT_STYLES } from "@/constants/componentStyles";
 import { cn } from "@/utils/cn";
 import { isAppxInstaller, normalizePackageType, normalizeVersionChannel, supportsVersionIsolation, UWP_ISOLATION_MIN_VERSION, type VersionChannel } from "@/utils/packageType";
 
+import { AdaptiveDropdownPopover, AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 type ItemType = VersionChannel;
 
 const INSTALL_ISOLATION_PREFERENCE_KEY = "ll.install.enableIsolation";
@@ -1403,7 +1404,7 @@ export default function InstallPage() {
                           <Select.Value />
                           <Select.Indicator />
                         </Select.Trigger>
-                        <Select.Popover
+                        <AdaptiveSelectPopover
                           className={COMPONENT_STYLES.select.popoverContent}
                         >
                           <ListBox className={COMPONENT_STYLES.select.listbox}>
@@ -1418,7 +1419,7 @@ export default function InstallPage() {
                               </ListBox.Item>
                             ))}
                           </ListBox>
-                        </Select.Popover>
+                        </AdaptiveSelectPopover>
                       </Select>
                     </div>
                   )}
@@ -1546,7 +1547,7 @@ export default function InstallPage() {
                             {inheritLabel}
                             {<FaChevronDown size={12} />}
                           </Button>
-                          <Dropdown.Popover
+                          <AdaptiveDropdownPopover
                             className={COMPONENT_STYLES.dropdown.content}
                           >
                             <Dropdown.Menu
@@ -1576,7 +1577,7 @@ export default function InstallPage() {
                                 </Dropdown.Item>
                               )}
                             </Dropdown.Menu>
-                          </Dropdown.Popover>
+                          </AdaptiveDropdownPopover>
                         </Dropdown>
                       </div>
                     </div>

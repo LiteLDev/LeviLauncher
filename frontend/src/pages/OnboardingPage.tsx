@@ -36,6 +36,7 @@ import { normalizeLanguage } from "@/utils/i18nUtils";
 import { Dialogs } from "@wailsio/runtime";
 import { LuHardDrive, LuLanguages } from "react-icons/lu";
 
+import { AdaptiveDropdownPopover } from "@/components/AdaptivePopover";
 type OnboardingErrorKey = "common.load_failed" | "common.save_failed" | null;
 
 export default function OnboardingPage() {
@@ -352,7 +353,7 @@ export default function OnboardingPage() {
                     >
                       {t("settings.body.language.button")}
                     </Button>
-                    <Dropdown.Popover
+                    <AdaptiveDropdownPopover
                       className={COMPONENT_STYLES.dropdown.content}
                     >
                       <Dropdown.Menu
@@ -398,7 +399,7 @@ export default function OnboardingPage() {
                           </Dropdown.Item>
                         ))}
                       </Dropdown.Menu>
-                    </Dropdown.Popover>
+                    </AdaptiveDropdownPopover>
                   </Dropdown>
                 }
               />

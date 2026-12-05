@@ -49,6 +49,7 @@ import { LAYOUT } from "@/constants/layout";
 import { cn } from "@/utils/cn";
 import { COMPONENT_STYLES } from "@/constants/componentStyles";
 
+import { AdaptiveDropdownPopover } from "@/components/AdaptivePopover";
 interface Server {
   index: string;
   name: string;
@@ -355,7 +356,7 @@ export default function ServersPage() {
                         )
                       : t("contentpage.select_player")}
                   </Button>
-                  <Dropdown.Popover
+                  <AdaptiveDropdownPopover
                     className={COMPONENT_STYLES.dropdown.content}
                   >
                     <Dropdown.Menu
@@ -395,7 +396,7 @@ export default function ServersPage() {
                         </Dropdown.Item>
                       )}
                     </Dropdown.Menu>
-                  </Dropdown.Popover>
+                  </AdaptiveDropdownPopover>
                 </Dropdown>}
 
                 <Button
@@ -488,7 +489,7 @@ export default function ServersPage() {
                     ? t("contentpage.sort_asc")
                     : t("contentpage.sort_desc")}
                 </Button>
-                <Dropdown.Popover className={COMPONENT_STYLES.dropdown.content}>
+                <AdaptiveDropdownPopover className={COMPONENT_STYLES.dropdown.content}>
                   <Dropdown.Menu
                     selectionMode="single"
                     selectedKeys={
@@ -539,7 +540,7 @@ export default function ServersPage() {
                       <Dropdown.ItemIndicator />
                     </Dropdown.Item>
                   </Dropdown.Menu>
-                </Dropdown.Popover>
+                </AdaptiveDropdownPopover>
               </Dropdown>
             </div>
           </div>

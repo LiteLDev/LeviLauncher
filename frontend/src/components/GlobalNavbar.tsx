@@ -24,6 +24,7 @@ import { COMPONENT_STYLES } from "@/constants/componentStyles";
 import { ROUTES, isRouteActive } from "@/constants/routes";
 import { useMacTrafficLightInset } from "@/hooks/useMacTrafficLightInset";
 
+import { AdaptiveDropdownPopover } from "@/components/AdaptivePopover";
 interface GlobalNavbarProps {
   isBeta: boolean;
   navLocked: boolean;
@@ -190,7 +191,7 @@ export const GlobalNavbar: React.FC<GlobalNavbarProps> = ({
                 {<FaEllipsisH size={18} />}
                 <span className="hidden md:inline">{t("nav.more")}</span>
               </Button>
-              <Dropdown.Popover className={COMPONENT_STYLES.dropdown.content}>
+              <AdaptiveDropdownPopover className={COMPONENT_STYLES.dropdown.content}>
                 <Dropdown.Menu
                   aria-label={t("nav.more")}
                   onAction={(key) => {
@@ -213,7 +214,7 @@ export const GlobalNavbar: React.FC<GlobalNavbarProps> = ({
                     </Dropdown.Item>
                   ))}
                 </Dropdown.Menu>
-              </Dropdown.Popover>
+              </AdaptiveDropdownPopover>
             </Dropdown>
           </div>
         </div>

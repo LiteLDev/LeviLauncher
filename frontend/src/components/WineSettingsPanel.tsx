@@ -20,6 +20,7 @@ import { WineSettings } from "@/components/WineSettings";
 import { GITHUB_PROXY_PRESETS, githubProxyLabel } from "@/constants/githubProxy";
 import { installWine, useWineInstall, wineInstallStages } from "@/utils/wineInstallStore";
 
+import { AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 const appleRosettaURL = "https://support.apple.com/102527";
 
 function normalizeVersion(raw?: string): string {
@@ -339,7 +340,7 @@ export function WineSettingsPanel() {
                       <Select.Trigger className={COMPONENT_STYLES.select.trigger}>
                         <Select.Value /><Select.Indicator />
                       </Select.Trigger>
-                      <Select.Popover className={COMPONENT_STYLES.select.popoverContent}>
+                      <AdaptiveSelectPopover className={COMPONENT_STYLES.select.popoverContent}>
                         <ListBox className={COMPONENT_STYLES.select.listbox}>
                           {releases.map((rel) => {
                             const badges: string[] = [];
@@ -361,7 +362,7 @@ export function WineSettingsPanel() {
                             );
                           })}
                         </ListBox>
-                      </Select.Popover>
+                      </AdaptiveSelectPopover>
                     </Select>
                     {selectedRelease && !isSelectedVersionActive && (
                       <Button
@@ -531,7 +532,7 @@ export function WineSettingsPanel() {
             }}>
             <Label>{t("settings.wine.proxy_preset")}</Label>
             <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
-            <Select.Popover>
+            <AdaptiveSelectPopover>
               <ListBox>
                 {GITHUB_PROXY_PRESETS.map((url) => (
                   <ListBox.Item key={url} id={url} textValue={githubProxyLabel(url)}>
@@ -544,7 +545,7 @@ export function WineSettingsPanel() {
                   <ListBox.ItemIndicator />
                 </ListBox.Item>
               </ListBox>
-            </Select.Popover>
+            </AdaptiveSelectPopover>
           </Select>
           <TextField className="min-w-0" value={proxy} onChange={setProxy} isDisabled={saving || locked}>
             <Label>{t("settings.packages.github_proxy.title")}</Label>

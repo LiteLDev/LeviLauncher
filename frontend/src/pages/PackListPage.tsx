@@ -66,6 +66,7 @@ import { ImportResultModal } from "@/components/ImportResultModal";
 import { SelectionBar } from "@/components/SelectionBar";
 import { getPathBaseName } from "@/utils/fs";
 
+import { AdaptiveDropdownPopover, AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 const getNameFn = (p: ListedPack) => p.name || getPathBaseName(p.path);
 const getTimeFn = (p: ListedPack) => p.modTime;
 type TransferTargetVersion = {
@@ -477,7 +478,7 @@ export default function PackListPage({ kind }: { kind: "resource" | "behavior" }
                     ? t("contentpage.sort_asc")
                     : t("contentpage.sort_desc")}
                 </Button>
-                <Dropdown.Popover className={COMPONENT_STYLES.dropdown.content}>
+                <AdaptiveDropdownPopover className={COMPONENT_STYLES.dropdown.content}>
                   <Dropdown.Menu
                     selectionMode="single"
                     selectedKeys={
@@ -529,7 +530,7 @@ export default function PackListPage({ kind }: { kind: "resource" | "behavior" }
                       <Dropdown.ItemIndicator />
                     </Dropdown.Item>
                   </Dropdown.Menu>
-                </Dropdown.Popover>
+                </AdaptiveDropdownPopover>
               </Dropdown>
             </div>
           </div>
@@ -831,7 +832,7 @@ export default function PackListPage({ kind }: { kind: "resource" | "behavior" }
                 <Select.Value />
                 <Select.Indicator />
               </Select.Trigger>
-              <Select.Popover
+              <AdaptiveSelectPopover
                 className={COMPONENT_STYLES.select.popoverContent}
               >
                 <ListBox
@@ -871,7 +872,7 @@ export default function PackListPage({ kind }: { kind: "resource" | "behavior" }
                     </ListBox.Item>
                   )}
                 </ListBox>
-              </Select.Popover>
+              </AdaptiveSelectPopover>
             </Select>
           ) : (
             <div className="flex flex-col items-center justify-center py-8 text-muted dark:text-zinc-500">

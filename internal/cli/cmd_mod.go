@@ -86,7 +86,9 @@ func defaultModBackend() modBackend {
 		readme:  pkgmgr.FetchPackageReadme,
 		enable:  func(inst Instance, folder string) string { return mods.EnableMod(inst.Name, folder) },
 		disable: func(inst Instance, folder string) string { return mods.DisableMod(inst.Name, folder) },
-		remove:  func(inst Instance, folder string) string { return mods.DeleteMod(inst.Name, folder) },
+		remove: func(inst Instance, folder string) string {
+			return mcservice.DeleteMod(context.Background(), inst.Name, folder)
+		},
 		setManifest: func(inst Instance, folder, name, version, typ, entry, author string) string {
 			return mods.UpdateModManifest(inst.Name, folder, name, version, typ, entry, author)
 		},

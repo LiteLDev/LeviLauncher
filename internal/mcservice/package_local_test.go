@@ -8,9 +8,11 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/engine"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 )
 
 func writeZip(t *testing.T, path string, files map[string]string) {
@@ -113,5 +115,79 @@ func TestInstallLocalPackageInstallsThenUpdatesAnExplicitOne(t *testing.T) {
 	pkgInstallPackages = func(context.Context, string, []string) error { return errors.New("boom") }
 	if got := InstallLocalPackage(context.Background(), "Demo", src); got == "" || got[:len("ERR_PKG_INSTALL_FAILED")] != "ERR_PKG_INSTALL_FAILED" {
 		t.Fatalf("code %q", got)
+	}
+}
+
+func TestDeleteModUsesRecordedPackageOwnership(t *testing.T) {
+	id := "github.com/WZY/RocksSimpleStorage"
+	ws := &fakePackageWorkspace{states: map[string]pkgmgr.PackageInstallState{
+		pkgmgr.PackageKey(id): {ID: id, Identity: id, Installed: true, ExplicitInstalled: true, Folders: []string{"RocksStorage"}},
+	}, postStates: map[string]pkgmgr.PackageInstallState{}}
+	useFakePackageWorkspace(t, ws)
+	if got := DeleteMod(context.Background(), "Demo", "rocksstorage"); got != "" {
+		t.Fatalf("delete: %s", got)
+	}
+	if !reflect.DeepEqual(ws.calls, []string{"uninstall"}) || !reflect.DeepEqual(ws.args, [][]string{{id}}) {
+		t.Fatalf("calls %v args %v", ws.calls, ws.args)
+	}
+}
+
+func TestDeleteModDoesNotDeleteRequiredPackage(t *testing.T) {
+	id := "github.com/WZY/RocksSimpleStorage"
+	ws := &fakePackageWorkspace{states: map[string]pkgmgr.PackageInstallState{
+		pkgmgr.PackageKey(id): {ID: id, Identity: id, Installed: true, Folders: []string{"RocksStorage"}},
+	}}
+	useFakePackageWorkspace(t, ws)
+	if got := DeleteMod(context.Background(), "Demo", "RocksStorage"); got != "ERR_PKG_REQUIRED_BY_DEPENDENTS" {
+		t.Fatalf("delete: %s", got)
+	}
+	if len(ws.calls) != 0 {
+		t.Fatalf("unexpected calls %v", ws.calls)
+	}
+}
+
+func TestLocalPackageDeleteAndReinstall(t *testing.T) {
+	restoreLeviLaminaTestDeps(t)
+	versions := setupLeviLaminaTestVersionsDir(t)
+	if err := os.MkdirAll(filepath.Join(versions, "Demo"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	pkgResolveTargetDir = func(string) (string, string) { return filepath.Join(versions, "Demo"), "" }
+	archive := filepath.Join(t.TempDir(), "mod.zip")
+	writeZip(t, archive, map[string]string{
+		"tooth.json":             `{"format_version":3,"format_uuid":"289f771f-2c9a-4d73-9f3f-8492495a924d","tooth":"github.com/example/localmod","version":"1.0.0","info":{"name":"LocalMod"},"variants":[{"label":"","platform":"win-x64","assets":[{"type":"self","placements":[{"type":"dir","src":"LocalMod/","dest":"mods/LocalMod/"}]}]}]}`,
+		"LocalMod/manifest.json": `{"name":"LocalMod","entry":"mod.dll","version":"1.0.0","type":"native"}`,
+		"LocalMod/mod.dll":       "test",
+	})
+	ctx := context.Background()
+	modfile := filepath.Join(versions, "Demo", "mods", "LocalMod", "mod.dll")
+	if code := InstallLocalPackage(ctx, "Demo", archive); code != "" {
+		t.Fatalf("install: %s", code)
+	}
+	if _, err := os.Stat(modfile); err != nil {
+		t.Fatalf("first install: %v", err)
+	}
+	if code := DeleteMod(ctx, "Demo", "LocalMod"); code != "" {
+		t.Fatalf("delete: %s", code)
+	}
+	if _, err := os.Stat(modfile); !os.IsNotExist(err) {
+		t.Fatalf("file after delete: %v", err)
+	}
+	if code := InstallLocalPackage(ctx, "Demo", archive); code != "" {
+		t.Fatalf("reinstall: %s", code)
+	}
+	if _, err := os.Stat(modfile); err != nil {
+		t.Fatalf("reinstall: %v", err)
+	}
+}
+
+func TestDeleteModStopsWhenPackageStateUnavailable(t *testing.T) {
+	restorePackageQueryDeps(t)
+	pkgResolveTargetDir = func(string) (string, string) { return t.TempDir(), "" }
+	pkgListPackageStates = func(context.Context, string) (map[string]pkgmgr.PackageInstallState, error) {
+		return nil, errors.New("unavailable")
+	}
+	if got := DeleteMod(context.Background(), "Demo", "LocalMod"); !strings.HasPrefix(got, "ERR_PKG_QUERY_FAILED") {
+		t.Fatalf("delete: %s", got)
 	}
 }

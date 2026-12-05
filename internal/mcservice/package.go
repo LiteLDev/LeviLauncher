@@ -12,6 +12,7 @@ import (
 
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/modindex"
+	"github.com/liteldev/LeviLauncher/internal/mods"
 	pkgref "github.com/liteldev/LeviLauncher/internal/pkgcore/ref"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/types"
@@ -604,6 +605,36 @@ func UninstallPackage(ctx context.Context, targetName string, identifier string)
 	}
 
 	return uninstallPackageByID(ctx, "UninstallPackage", targetName, targetDir, req.packageID, req.requestRef)
+}
+
+// DeleteMod respects package ownership even when a local package is absent
+// from the online catalogue and consequently appears as an ordinary mod.
+func DeleteMod(ctx context.Context, targetName, folder string) string {
+	targetDir, code := pkgResolveTargetDir(targetName)
+	if code != "" {
+		return code
+	}
+	states, err := queryPackageStates(ctx, targetDir)
+	if err != nil {
+		return pkgmgr.ErrorResult("ERR_PKG_QUERY_FAILED", err)
+	}
+	var owner *pkgmgr.PackageInstallState
+	for _, state := range states {
+		for _, f := range state.Folders {
+			if strings.EqualFold(f, strings.TrimSpace(folder)) {
+				if owner != nil {
+					return "ERR_PKG_UNINSTALL_FAILED"
+				}
+				copy := state
+				owner = &copy
+				break
+			}
+		}
+	}
+	if owner != nil {
+		return uninstallPackageByID(ctx, "DeleteMod", targetName, targetDir, owner.ID, owner.Identity)
+	}
+	return mods.DeleteMod(targetName, folder)
 }
 
 func GetPackageInstallStates(ctx context.Context, targetName string, identifiers []string) []types.PackageInstallStateEntry {

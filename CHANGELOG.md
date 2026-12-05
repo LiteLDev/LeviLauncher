@@ -14,6 +14,12 @@ All notable changes to this project will be documented in this file.
 
 - A `tooth.json`, or a `.zip` or folder with only a `tooth.json`, is no longer imported as a LeviMC package; packages with `lip.toml` are
 
+## [1.2.0-beta.4] - 2026-12-04
+
+### Changed
+
+- Allowed trial keys [#332] [#333]
+
 ## [1.2.0-beta.3] - 2026-12-04
 
 ### Added
@@ -513,7 +519,11 @@ All notable changes to this project will be documented in this file.
 - Removed hover haze on option rows.
 - Unified content management page control styles.
 
-[Unreleased]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.3...HEAD
+[#332]: https://github.com/LiteLDev/LeviLauncher/issues/332
+[#333]: https://github.com/LiteLDev/LeviLauncher/issues/333
+
+[Unreleased]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.4...HEAD
+[1.2.0-beta.4]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.3...v1.2.0-beta.4
 [1.2.0-beta.3]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.2...v1.2.0-beta.3
 [1.2.0-beta.2]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.1...v1.2.0-beta.2
 [1.2.0-beta.1]: https://github.com/LiteLDev/LeviLauncher/compare/v1.1.0...v1.2.0-beta.1

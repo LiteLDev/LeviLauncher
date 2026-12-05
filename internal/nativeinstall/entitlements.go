@@ -156,11 +156,11 @@ func checkChannelLicense(ctx context.Context, device, productID, family string) 
 	state = contentLicenseState(parsed)
 	checkCanceled()
 	switch state {
-	case "authorized":
+	case "authorized", "trial":
 		keys := parseContentLicense(parsed, false)
 		defer clearLicensedKeys(keys)
 		cacheLicenseKeys(id, productID, keys)
-	case "trial", "not_entitled":
+	case "not_entitled":
 		invalidateChannelKeys(productID)
 	}
 	return state

@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.2.0-beta.5] - 2026-12-05
+
 ### Added
 
 - One **Import** button on the Content and Mods pages, dropping files on either page, and opening files with the launcher all take any resource: `.mcworld`, `.mcpack`, `.mcaddon`, `.mcmod`, `.zip`, `.toml`, `.dll` or a folder (from the button's **Choose folders…**). A `.zip` or folder is read as, in this order, a LeviMC package (`lip.toml` at its root), a mod (a mod `manifest.json`), a world (`level.dat`), or packs
@@ -532,7 +534,8 @@ All notable changes to this project will be documented in this file.
 [#332]: https://github.com/LiteLDev/LeviLauncher/issues/332
 [#333]: https://github.com/LiteLDev/LeviLauncher/issues/333
 
-[Unreleased]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.4...HEAD
+[Unreleased]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.5...HEAD
+[1.2.0-beta.5]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.4...v1.2.0-beta.5
 [1.2.0-beta.4]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.3...v1.2.0-beta.4
 [1.2.0-beta.3]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.2...v1.2.0-beta.3
 [1.2.0-beta.2]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.1...v1.2.0-beta.2

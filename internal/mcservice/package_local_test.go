@@ -156,7 +156,23 @@ func TestLocalPackageDeleteAndReinstall(t *testing.T) {
 	pkgResolveTargetDir = func(string) (string, string) { return filepath.Join(versions, "Demo"), "" }
 	archive := filepath.Join(t.TempDir(), "mod.zip")
 	writeZip(t, archive, map[string]string{
-		"tooth.json":             `{"format_version":3,"format_uuid":"289f771f-2c9a-4d73-9f3f-8492495a924d","tooth":"github.com/example/localmod","version":"1.0.0","info":{"name":"LocalMod"},"variants":[{"label":"","platform":"win-x64","assets":[{"type":"self","placements":[{"type":"dir","src":"LocalMod/","dest":"mods/LocalMod/"}]}]}]}`,
+		"lip.toml": `format = 4
+					 id = "github.com/example/localmod"
+					 version = "1.0.0"
+					 [info]
+					 name = "LocalMod"
+					 [[variants.""]]
+					 side = "server"
+					 platform = "win-x64"
+					 [[variants."".assets]]
+					 type = "self"
+					 place = [{ src = "LocalMod/", dest = "mods/LocalMod/" }]
+					 [[variants.""]]
+					 side = "client"
+					 platform = "win-x64"
+					 [[variants."".assets]]
+					 type = "self"
+					 place = [{ src = "LocalMod/", dest = "mods/LocalMod/" }]`,
 		"LocalMod/manifest.json": `{"name":"LocalMod","entry":"mod.dll","version":"1.0.0","type":"native"}`,
 		"LocalMod/mod.dll":       "test",
 	})

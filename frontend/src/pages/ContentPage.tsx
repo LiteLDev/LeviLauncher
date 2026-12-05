@@ -39,6 +39,9 @@ import { ImportResourceButton } from "@/components/ImportResourceButton";
 import { ResourceImportModals } from "@/components/ResourceImportModals";
 import { LAYOUT } from "@/constants/layout";
 import { ROUTES } from "@/constants/routes";
+import { ContentLinkCard } from "@/components/ContentLinkCard";
+import { usePackagesCount } from "@/hooks/usePackagesCount";
+import { LuPackage } from "react-icons/lu";
 import { cn } from "@/utils/cn";
 import { COMPONENT_STYLES } from "@/constants/componentStyles";
 
@@ -47,6 +50,7 @@ export default function ContentPage() {
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const isDragActive = useFileDrag(scrollRef as React.RefObject<HTMLElement>);
   const cp = useContentPage(t as any);
+  const packagesCount = usePackagesCount(cp.currentVersionName);
 
   return (
     <PageContainer
@@ -242,6 +246,14 @@ export default function ContentPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.1 }}
       >
+        <ContentLinkCard
+          icon={<LuPackage className="w-6 h-6" />}
+          iconClassName="bg-cyan-50 dark:bg-cyan-900/20 text-cyan-500"
+          label={t("contentpage.packages")}
+          count={packagesCount}
+          onPress={() => cp.navigate(ROUTES.contentPackages)}
+        />
+
         <Card className={cn("h-full", LAYOUT.GLASS_CARD.BASE)}>
           <button
             type="button"

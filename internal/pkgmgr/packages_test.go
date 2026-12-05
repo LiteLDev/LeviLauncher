@@ -15,6 +15,7 @@ import (
 
 	"github.com/liteldev/LeviLauncher/internal/httpx"
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/engine"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/report"
 )
 
@@ -967,5 +968,29 @@ func TestOperationsCloseEngine(t *testing.T) {
 	defer state.mu.Unlock()
 	if state.closes != 2 {
 		t.Fatalf("engine closed %d times, want 2", state.closes)
+	}
+}
+
+func TestBuildPackageInstallStateIndexReportsBedrockContent(t *testing.T) {
+	shared := "Minecraft Bedrock/Users/Shared/games/com.mojang"
+	layout := &install.BedrockLayout{BehaviorPacks: shared + "/behavior_packs",
+		ResourcePacks: shared + "/resource_packs", SkinPacks: shared + "/skin_packs"}
+	pkg := installedPackage("curseforge.com/100@5000.0.0", true)
+	pkg.Name = "Furniture"
+	pkg.Files = []string{
+		shared + "/behavior_packs/bp/manifest.json", shared + "/behavior_packs/bp/blocks/a.json",
+		shared + "/resource_packs/rp/manifest.json", "mods/m/m.dll", shared + "/behavior_packs/loose.json",
+	}
+	pkg.Worlds = []string{"Minecraft Bedrock/Users/1/games/com.mojang/minecraftWorlds/Castle"}
+	root := filepath.Join(t.TempDir(), "New")
+	s := buildPackageInstallStateIndexIn(root, layout, []engine.InstalledPackage{pkg})["curseforge.com/100"]
+	abs := func(rel string) string { return filepath.Join(root, filepath.FromSlash(rel)) }
+	want := []ContentDir{
+		{Kind: "behavior", Path: abs(shared + "/behavior_packs/bp")},
+		{Kind: "resource", Path: abs(shared + "/resource_packs/rp")},
+		{Kind: "world", Path: abs("Minecraft Bedrock/Users/1/games/com.mojang/minecraftWorlds/Castle")},
+	}
+	if s.Name != "Furniture" || !reflect.DeepEqual(s.Content, want) || !reflect.DeepEqual(s.Folders, []string{"m"}) {
+		t.Fatalf("state %+v, want content %v", s, want)
 	}
 }

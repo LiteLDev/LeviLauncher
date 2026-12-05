@@ -1009,7 +1009,8 @@
     "sort_old_new": "เก่าสุดก่อน",
     "sort_new_old": "ใหม่สุดก่อน",
     "previous_screenshot": "ภาพหน้าจอก่อนหน้า",
-    "next_screenshot": "ภาพหน้าจอถัดไป"
+    "next_screenshot": "ภาพหน้าจอถัดไป",
+    "packages": "แพ็กเกจ"
   },
   "versions": {
     "info": {
@@ -1541,7 +1542,12 @@
       "success_desc": "นำเข้าเนื้อหาไปยังชุดติดตั้งเกมที่เลือกเรียบร้อยแล้ว",
       "failed_msg": "นำเข้าไม่สำเร็จ",
       "next": "ถัดไป",
-      "close": "ปิด"
+      "close": "ปิด",
+      "installing_title": "กำลังติดตั้งแพ็กเกจ",
+      "installing_body": "กำลังติดตั้งไฟล์ผ่านตัวจัดการแพ็กเกจ…",
+      "package_success_msg": "ติดตั้งแล้ว",
+      "package_success_desc": "ติดตั้งเนื้อหาเป็นแพ็กเกจแล้ว ตัวจัดการแพ็กเกจจะติดตามและสามารถอัปเดตหรือถอนการติดตั้งได้",
+      "also_installs": "ติดตั้งอีกส่วนที่เผยแพร่มาพร้อมกันด้วย: {{files}}"
     },
     "mod_details_aria_label": "รายละเอียดม็อด",
     "loading_description": "กำลังโหลดคำอธิบาย…",
@@ -2689,5 +2695,31 @@
       "type_preload_native": "โหลดโดยตัวเปิดเกมก่อนเกมเริ่ม",
       "type_native": "โหลดโดย LeviLamina"
     }
+  },
+  "packagespage": {
+    "kind": {
+      "mods": "ม็อด",
+      "resource": "แพ็กทรัพยากร",
+      "behavior": "แพ็กพฤติกรรม",
+      "skin": "แพ็กสกิน",
+      "world": "โลก"
+    },
+    "count": {
+      "mods": "ม็อด {{count}}",
+      "resource": "แพ็กทรัพยากร {{count}}",
+      "behavior": "แพ็กพฤติกรรม {{count}}",
+      "skin": "แพ็กสกิน {{count}}",
+      "world": "โลก {{count}}"
+    },
+    "dependency": "การพึ่งพา",
+    "file_label": "ไฟล์ {{id}}",
+    "uninstall_title": "ถอนการติดตั้งแพ็กเกจ",
+    "uninstall_package": "ถอนการติดตั้งแพ็กเกจ",
+    "uninstall_body": "ถอนการติดตั้งแพ็กเกจ {{name}} หรือไม่? ม็อดและแพ็กที่ติดตั้งจะถูกลบไปด้วย",
+    "uninstall_world_note": "โลกที่ติดตั้งจะยังอยู่ ลบได้จากรายการโลกหากไม่ต้องการแล้ว",
+    "uninstall_success": "ถอนการติดตั้ง {{name}} แล้ว",
+    "expand": "ขยาย",
+    "collapse": "ยุบ",
+    "empty": "อินสแตนซ์นี้ไม่มีเนื้อหาที่ติดตั้งผ่านตัวจัดการแพ็กเกจ"
   }
 }

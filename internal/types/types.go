@@ -331,6 +331,19 @@ type PackageInstallState struct {
 	// Folders are the mod folders the workspace records as the package's
 	// files ("mods/<folder>/..."); empty when it records none.
 	Folders []string `json:"folders,omitempty"`
+	// Name is the name the package file gives the package; "" for none.
+	Name string `json:"name,omitempty"`
+	// Content is the Bedrock content the package installed (the folders
+	// of its packs, the worlds of its .mcworld files) as absolute paths.
+	Content []PackageContentDir `json:"content,omitempty"`
+}
+
+// PackageContentDir is a folder of Bedrock content of a package.
+type PackageContentDir struct {
+	// Kind is "behavior", "resource" or "skin" for a pack, "world" for a
+	// world.
+	Kind string `json:"kind"`
+	Path string `json:"path"`
 }
 
 type PackageInstallStateEntry struct {

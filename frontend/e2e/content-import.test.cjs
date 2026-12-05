@@ -78,7 +78,10 @@ async function suite(viewport) {
     await dialog.getByRole('button', { name: 'Second player', exact: true }).click();
     await result(page, viewport);
     assert.deepEqual(await importCalls(page), [{ name: 'ImportResource', args: ['UI test instance', 'player-two', 'C:\\Fixture\\example.mcworld', false] }]);
-    const callsAfterSelection = await page.evaluate(offset => window.__audit.calls.slice(offset), callCount);
+    // The mod index hydrates the instance in the background at any time; it is not part of the import.
+    const backgroundCalls = new Set(['GetMods', 'IsModEnabled']);
+    const callsAfterSelection = (await page.evaluate(offset => window.__audit.calls.slice(offset), callCount))
+      .filter(call => !backgroundCalls.has(call.name));
     assert.equal(callsAfterSelection[0].name, 'ImportResource', 'start importing without reloading player counts first');
     await page.getByRole('button', { name: 'Second player', exact: true }).waitFor();
   });

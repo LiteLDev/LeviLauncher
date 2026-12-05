@@ -755,7 +755,8 @@
     "sort_old_new": "古い順",
     "sort_new_old": "新しい順",
     "previous_screenshot": "前のスクリーンショット",
-    "next_screenshot": "次のスクリーンショット"
+    "next_screenshot": "次のスクリーンショット",
+    "packages": "パッケージ"
   },
   "versions": {
     "info": {
@@ -1252,7 +1253,12 @@
       "success_desc": "コンテンツは選択したインスタンスに正常にインポートされました。",
       "failed_msg": "インポート失敗",
       "next": "次へ",
-      "close": "閉じる"
+      "close": "閉じる",
+      "installing_title": "パッケージをインストール中",
+      "installing_body": "パッケージマネージャーでファイルをインストールしています…",
+      "package_success_msg": "インストールしました",
+      "package_success_desc": "コンテンツはパッケージとしてインストールされました。パッケージマネージャーで追跡され、更新やアンインストールができます。",
+      "also_installs": "一緒に公開されたもう一方のファイルもインストールします：{{files}}"
     },
     "mod_details_aria_label": "Mod 詳細",
     "loading_description": "説明を読み込み中…",
@@ -1679,5 +1685,31 @@
       "type_preload_native": "ゲーム起動前にランチャーが読み込みます",
       "type_native": "LeviLamina が読み込みます"
     }
+  },
+  "packagespage": {
+    "kind": {
+      "mods": "Mod",
+      "resource": "リソースパック",
+      "behavior": "ビヘイビアーパック",
+      "skin": "スキンパック",
+      "world": "ワールド"
+    },
+    "count": {
+      "mods": "Mod {{count}}",
+      "resource": "リソースパック {{count}}",
+      "behavior": "ビヘイビアーパック {{count}}",
+      "skin": "スキンパック {{count}}",
+      "world": "ワールド {{count}}"
+    },
+    "dependency": "依存関係",
+    "file_label": "ファイル {{id}}",
+    "uninstall_title": "パッケージをアンインストール",
+    "uninstall_package": "パッケージをアンインストール",
+    "uninstall_body": "パッケージ {{name}} をアンインストールしますか？インストールされた Mod とパックも削除されます。",
+    "uninstall_world_note": "インストールされたワールドは残ります。不要ならワールド一覧から削除してください。",
+    "uninstall_success": "{{name}} をアンインストールしました",
+    "expand": "展開",
+    "collapse": "折りたたむ",
+    "empty": "このインスタンスにパッケージマネージャーでインストールされたコンテンツはありません。"
   }
 }

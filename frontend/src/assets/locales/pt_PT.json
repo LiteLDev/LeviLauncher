@@ -755,7 +755,8 @@
     "sort_old_new": "Mais antigos primeiro",
     "sort_new_old": "Mais recentes primeiro",
     "previous_screenshot": "Captura anterior",
-    "next_screenshot": "Captura seguinte"
+    "next_screenshot": "Captura seguinte",
+    "packages": "Pacotes"
   },
   "versions": {
     "info": {
@@ -1252,7 +1253,12 @@
       "success_desc": "O conteúdo foi importado com sucesso para a instância selecionada.",
       "failed_msg": "Falha na importação",
       "next": "Seguinte",
-      "close": "Fechar"
+      "close": "Fechar",
+      "installing_title": "A instalar pacote",
+      "installing_body": "A instalar o ficheiro através do gestor de pacotes…",
+      "package_success_msg": "Instalado",
+      "package_success_desc": "O conteúdo foi instalado como pacote, pelo que o gestor de pacotes o acompanha e pode atualizá-lo ou desinstalá-lo.",
+      "also_installs": "Instala também a outra metade publicada com ele: {{files}}"
     },
     "mod_details_aria_label": "Detalhes do mod",
     "loading_description": "A carregar descrição…",
@@ -1679,5 +1685,31 @@
       "type_preload_native": "Carregado pelo launcher antes de o jogo iniciar",
       "type_native": "Carregado pelo LeviLamina"
     }
+  },
+  "packagespage": {
+    "kind": {
+      "mods": "Mods",
+      "resource": "Pacotes de recursos",
+      "behavior": "Pacotes de comportamento",
+      "skin": "Pacotes de skins",
+      "world": "Mundos"
+    },
+    "count": {
+      "mods": "{{count}} mods",
+      "resource": "{{count}} pacotes de recursos",
+      "behavior": "{{count}} pacotes de comportamento",
+      "skin": "{{count}} pacotes de skins",
+      "world": "{{count}} mundos"
+    },
+    "dependency": "Dependência",
+    "file_label": "Ficheiro {{id}}",
+    "uninstall_title": "Desinstalar pacote",
+    "uninstall_package": "Desinstalar pacote",
+    "uninstall_body": "Desinstalar o pacote {{name}}? Os mods e pacotes que instalou serão removidos com ele.",
+    "uninstall_world_note": "Os mundos que instalou são mantidos; elimine-os na lista de mundos se já não os quiser.",
+    "uninstall_success": "{{name}} desinstalado",
+    "expand": "Expandir",
+    "collapse": "Recolher",
+    "empty": "Esta instância não tem conteúdo instalado pelo gestor de pacotes."
   }
 }

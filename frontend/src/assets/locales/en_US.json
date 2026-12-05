@@ -1024,7 +1024,8 @@
     "sort_old_new": "Oldest first",
     "sort_new_old": "Newest first",
     "previous_screenshot": "Previous screenshot",
-    "next_screenshot": "Next screenshot"
+    "next_screenshot": "Next screenshot",
+    "packages": "Packages"
   },
   "versions": {
     "info": {
@@ -1605,7 +1606,12 @@
       "success_desc": "The content has been successfully imported to the selected instance.",
       "failed_msg": "Import Failed",
       "next": "Next",
-      "close": "Close"
+      "close": "Close",
+      "installing_title": "Installing Package",
+      "installing_body": "Installing the file through the package manager…",
+      "package_success_msg": "Installed",
+      "package_success_desc": "The content was installed as a package, so the package manager tracks it and can update or uninstall it.",
+      "also_installs": "Also installs the other half released with it: {{files}}"
     },
     "mod_details_aria_label": "Mod Details",
     "loading_description": "Loading description…",
@@ -2753,5 +2759,31 @@
       "type_preload_native": "Loaded by the launcher before the game starts",
       "type_native": "Loaded by LeviLamina"
     }
+  },
+  "packagespage": {
+    "kind": {
+      "mods": "Mods",
+      "resource": "Resource Packs",
+      "behavior": "Behavior Packs",
+      "skin": "Skin Packs",
+      "world": "Worlds"
+    },
+    "count": {
+      "mods": "{{count}} mods",
+      "resource": "{{count}} resource packs",
+      "behavior": "{{count}} behavior packs",
+      "skin": "{{count}} skin packs",
+      "world": "{{count}} worlds"
+    },
+    "dependency": "Dependency",
+    "file_label": "File {{id}}",
+    "uninstall_title": "Uninstall package",
+    "uninstall_package": "Uninstall package",
+    "uninstall_body": "Uninstall the package {{name}}? The mods and packs it installed are removed with it.",
+    "uninstall_world_note": "The worlds it installed are kept; delete them from the world list if you no longer want them.",
+    "uninstall_success": "Uninstalled {{name}}",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "empty": "No content of this instance was installed through the package manager."
   }
 }

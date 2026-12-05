@@ -755,7 +755,8 @@
     "sort_old_new": "Más antiguos primero",
     "sort_new_old": "Más recientes primero",
     "previous_screenshot": "Captura anterior",
-    "next_screenshot": "Captura siguiente"
+    "next_screenshot": "Captura siguiente",
+    "packages": "Paquetes"
   },
   "versions": {
     "info": {
@@ -1252,7 +1253,12 @@
       "success_desc": "El contenido ha sido importado exitosamente a la instancia seleccionada.",
       "failed_msg": "Importación fallida",
       "next": "Siguiente",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "installing_title": "Instalando paquete",
+      "installing_body": "Instalando el archivo con el gestor de paquetes…",
+      "package_success_msg": "Instalado",
+      "package_success_desc": "El contenido se instaló como paquete, así que el gestor de paquetes lo sigue y puede actualizarlo o desinstalarlo.",
+      "also_installs": "También instala la otra mitad publicada con él: {{files}}"
     },
     "mod_details_aria_label": "Detalles del mod",
     "loading_description": "Cargando descripción…",
@@ -1679,5 +1685,31 @@
       "type_preload_native": "Lo carga el launcher antes de iniciar el juego",
       "type_native": "Lo carga LeviLamina"
     }
+  },
+  "packagespage": {
+    "kind": {
+      "mods": "Mods",
+      "resource": "Paquetes de recursos",
+      "behavior": "Paquetes de comportamiento",
+      "skin": "Paquetes de skins",
+      "world": "Mundos"
+    },
+    "count": {
+      "mods": "{{count}} mods",
+      "resource": "{{count}} paquetes de recursos",
+      "behavior": "{{count}} paquetes de comportamiento",
+      "skin": "{{count}} paquetes de skins",
+      "world": "{{count}} mundos"
+    },
+    "dependency": "Dependencia",
+    "file_label": "Archivo {{id}}",
+    "uninstall_title": "Desinstalar paquete",
+    "uninstall_package": "Desinstalar paquete",
+    "uninstall_body": "¿Desinstalar el paquete {{name}}? Los mods y paquetes que instaló se eliminarán con él.",
+    "uninstall_world_note": "Los mundos que instaló se conservan; bórralos desde la lista de mundos si ya no los quieres.",
+    "uninstall_success": "{{name}} desinstalado",
+    "expand": "Expandir",
+    "collapse": "Contraer",
+    "empty": "Esta instancia no tiene contenido instalado con el gestor de paquetes."
   }
 }

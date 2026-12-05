@@ -36,26 +36,49 @@ const useAdaptivePlacement = (
   const adaptive = SIDES.has(preferredSide);
   const [side, setSide] = React.useState<Side | null>(null);
 
+  // Stops following the open popover (see ref).
+  const stopRef = React.useRef<(() => void) | null>(null);
+
   const ref = React.useCallback(
     (node: HTMLElement | null) => {
       if (typeof forwardedRef === "function") forwardedRef(node);
       else if (forwardedRef) (forwardedRef as React.MutableRefObject<HTMLElement | null>).current = node;
+      stopRef.current?.();
+      stopRef.current = null;
       if (!node) {
         setSide(null);
         return;
       }
-      const trigger = context?.triggerRef?.current;
-      if (!adaptive || !trigger) return;
-      const area = overlayBoundary()?.getBoundingClientRect() ?? {
-        top: 0,
-        left: 0,
-        right: window.innerWidth,
-        bottom: window.innerHeight,
+      if (!adaptive) return;
+      const update = () => {
+        const trigger = context?.triggerRef?.current;
+        if (!trigger || !node.isConnected) return;
+        const area = overlayBoundary()?.getBoundingClientRect() ?? {
+          top: 0,
+          left: 0,
+          right: window.innerWidth,
+          bottom: window.innerHeight,
+        };
+        const size = naturalSize(node);
+        setSide(
+          chooseSide(trigger.getBoundingClientRect(), area, size.width, size.height, preferredSide as Side),
+        );
       };
-      const size = naturalSize(node);
-      setSide(
-        chooseSide(trigger.getBoundingClientRect(), area, size.width, size.height, preferredSide as Side),
-      );
+      update();
+      // The content can still be laying out when the popover attaches (and
+      // grows as it loads): measure again over the next frames and on resize.
+      let frames = 0;
+      let raf = requestAnimationFrame(function tick() {
+        update();
+        if (++frames < 10) raf = requestAnimationFrame(tick);
+      });
+      const resize = new ResizeObserver(update);
+      resize.observe(node);
+      for (const child of Array.from(node.children)) resize.observe(child);
+      stopRef.current = () => {
+        cancelAnimationFrame(raf);
+        resize.disconnect();
+      };
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [adaptive, preferredSide, context?.triggerRef, forwardedRef],

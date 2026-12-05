@@ -77,6 +77,8 @@ import { BackgroundAppearanceSettings } from "@/components/BackgroundAppearanceS
 import { useSettings, ThemeMode } from "@/hooks/useSettings";
 import { PackageTaskProgress } from "@/utils/PackageTaskConsoleContext";
 
+import { AdaptiveDropdownPopover, AdaptiveSelectPopover } from "@/components/AdaptivePopover";
+import { BalancedTabList } from "@/components/BalancedTabList";
 const normalizeHexColor = (
   value: string | undefined,
   fallback: string = "#10b981",
@@ -510,7 +512,7 @@ export const SettingsPage: React.FC = () => {
                 className={"mt-4"}
               >
                 <Tabs.ListContainer>
-                  <Tabs.List
+                  <BalancedTabList
                     aria-label={t("settings.header.title")}
                     className={COMPONENT_STYLES.tabs.tabList}
                   >
@@ -546,7 +548,7 @@ export const SettingsPage: React.FC = () => {
                       {t("settings.tabs.about")}
                       <Tabs.Indicator />
                     </Tabs.Tab>
-                  </Tabs.List>
+                  </BalancedTabList>
                 </Tabs.ListContainer>
               </Tabs>
             </Card.Content>
@@ -753,7 +755,7 @@ export const SettingsPage: React.FC = () => {
                       <Button variant={"outline"} className={"rounded-full"}>
                         {t("settings.body.language.button")}
                       </Button>
-                      <Dropdown.Popover
+                      <AdaptiveDropdownPopover
                         className={COMPONENT_STYLES.dropdown.content}
                       >
                         <Dropdown.Menu
@@ -791,7 +793,7 @@ export const SettingsPage: React.FC = () => {
                             </Dropdown.Item>
                           ))}
                         </Dropdown.Menu>
-                      </Dropdown.Popover>
+                      </AdaptiveDropdownPopover>
                     </Dropdown>
                   </div>
 
@@ -859,7 +861,7 @@ export const SettingsPage: React.FC = () => {
                         <Select.Value />
                         <Select.Indicator />
                       </Select.Trigger>
-                      <Select.Popover
+                      <AdaptiveSelectPopover
                         className={COMPONENT_STYLES.select.popoverContent}
                       >
                         <ListBox className={COMPONENT_STYLES.select.listbox}>
@@ -904,7 +906,7 @@ export const SettingsPage: React.FC = () => {
                             <ListBox.ItemIndicator />
                           </ListBox.Item>
                         </ListBox>
-                      </Select.Popover>
+                      </AdaptiveSelectPopover>
                     </Select>
                   </div>
 
@@ -940,7 +942,7 @@ export const SettingsPage: React.FC = () => {
                         <Select.Value />
                         <Select.Indicator />
                       </Select.Trigger>
-                      <Select.Popover
+                      <AdaptiveSelectPopover
                         className={COMPONENT_STYLES.select.popoverContent}
                       >
                         <ListBox className={COMPONENT_STYLES.select.listbox}>
@@ -972,7 +974,7 @@ export const SettingsPage: React.FC = () => {
                             <ListBox.ItemIndicator />
                           </ListBox.Item>
                         </ListBox>
-                      </Select.Popover>
+                      </AdaptiveSelectPopover>
                     </Select>
                   </div>
 
@@ -1040,7 +1042,7 @@ export const SettingsPage: React.FC = () => {
                             variant="primary"
                           >
                             <Tabs.ListContainer>
-                              <Tabs.List
+                              <BalancedTabList
                                 className={COMPONENT_STYLES.tabs.tabList}
                               >
                                 <Tabs.Tab key="light" id={"light"}>
@@ -1102,7 +1104,7 @@ export const SettingsPage: React.FC = () => {
                                   }
                                   <Tabs.Indicator />
                                 </Tabs.Tab>
-                              </Tabs.List>
+                              </BalancedTabList>
                             </Tabs.ListContainer>
                           </Tabs>
                         </div>
@@ -1351,7 +1353,7 @@ export const SettingsPage: React.FC = () => {
                                 variant="primary"
                               >
                                 <Tabs.ListContainer>
-                                  <Tabs.List
+                                  <BalancedTabList
                                     className={COMPONENT_STYLES.tabs.tabList}
                                   >
                                     <Tabs.Tab
@@ -1374,7 +1376,7 @@ export const SettingsPage: React.FC = () => {
                                         className={COMPONENT_STYLES.tabs.cursor}
                                       />
                                     </Tabs.Tab>
-                                  </Tabs.List>
+                                  </BalancedTabList>
                                 </Tabs.ListContainer>
                               </Tabs>
                             </div>
@@ -1639,7 +1641,7 @@ export const SettingsPage: React.FC = () => {
                                             variant="primary"
                                           >
                                             <Tabs.ListContainer>
-                                              <Tabs.List
+                                              <BalancedTabList
                                                 className={
                                                   COMPONENT_STYLES.tabs.tabList
                                                 }
@@ -1692,7 +1694,7 @@ export const SettingsPage: React.FC = () => {
                                                     }
                                                   />
                                                 </Tabs.Tab>
-                                              </Tabs.List>
+                                              </BalancedTabList>
                                             </Tabs.ListContainer>
                                           </Tabs>
 
@@ -2150,7 +2152,7 @@ export const SettingsPage: React.FC = () => {
                                     <Select.Value />
                                     <Select.Indicator />
                                   </Select.Trigger>
-                                  <Select.Popover
+                                  <AdaptiveSelectPopover
                                     className={
                                       COMPONENT_STYLES.select.popoverContent
                                     }
@@ -2259,7 +2261,7 @@ export const SettingsPage: React.FC = () => {
                                         <ListBox.ItemIndicator />
                                       </ListBox.Item>
                                     </ListBox>
-                                  </Select.Popover>
+                                  </AdaptiveSelectPopover>
                                 </Select>
                               </div>
 
@@ -2304,7 +2306,7 @@ export const SettingsPage: React.FC = () => {
                                     <Select.Value />
                                     <Select.Indicator />
                                   </Select.Trigger>
-                                  <Select.Popover
+                                  <AdaptiveSelectPopover
                                     className={
                                       COMPONENT_STYLES.select.popoverContent
                                     }
@@ -2343,7 +2345,7 @@ export const SettingsPage: React.FC = () => {
                                         <ListBox.ItemIndicator />
                                       </ListBox.Item>
                                     </ListBox>
-                                  </Select.Popover>
+                                  </AdaptiveSelectPopover>
                                 </Select>
                               </div>
                             </div>
@@ -2659,7 +2661,7 @@ export const SettingsPage: React.FC = () => {
                               <Select.Value />
                               <Select.Indicator />
                             </Select.Trigger>
-                            <Select.Popover
+                            <AdaptiveSelectPopover
                               className={COMPONENT_STYLES.select.popoverContent}
                             >
                               <ListBox
@@ -2689,7 +2691,7 @@ export const SettingsPage: React.FC = () => {
                                   <ListBox.ItemIndicator />
                                 </ListBox.Item>
                               </ListBox>
-                            </Select.Popover>
+                            </AdaptiveSelectPopover>
                           </Select>
                           <TextField
                             className={cn(

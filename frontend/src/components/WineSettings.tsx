@@ -13,6 +13,7 @@ import type {
 import { COMPONENT_STYLES } from "@/constants/componentStyles";
 import { formatBytes } from "@/utils/formatting";
 
+import { AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 export function WineSettings({ locked, onLoaded }: { locked: boolean; onLoaded: (settings: Settings) => void }) {
   const { t } = useTranslation();
   const [settings, setSettings] = React.useState<Settings | null>(null);
@@ -305,7 +306,7 @@ export function WineSettings({ locked, onLoaded }: { locked: boolean; onLoaded: 
       <Select.Trigger className={COMPONENT_STYLES.select.trigger}>
         <Select.Value /><Select.Indicator />
       </Select.Trigger>
-      <Select.Popover className={COMPONENT_STYLES.select.popoverContent}>
+      <AdaptiveSelectPopover className={COMPONENT_STYLES.select.popoverContent}>
         <ListBox className={COMPONENT_STYLES.select.listbox}>
           {choices.map(({ id, label }) => (
             <ListBox.Item key={id} id={id} textValue={label}>
@@ -313,7 +314,7 @@ export function WineSettings({ locked, onLoaded }: { locked: boolean; onLoaded: 
             </ListBox.Item>
           ))}
         </ListBox>
-      </Select.Popover>
+      </AdaptiveSelectPopover>
     </Select>
   );
 

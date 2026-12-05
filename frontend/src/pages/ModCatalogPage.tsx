@@ -78,6 +78,7 @@ import {
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/versionservice";
 import { routeTo } from "@/constants/routes";
 
+import { AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 const PAGE_SIZE = 20;
 const ALL_GAME_VERSION = "__all_game__";
 const ALL_LL_VERSION = "__all_ll__";
@@ -639,7 +640,7 @@ const ModCatalogPage: React.FC = () => {
                   <Select.Value />
                   <Select.Indicator />
                 </Select.Trigger>
-                <Select.Popover
+                <AdaptiveSelectPopover
                   className={COMPONENT_STYLES.select.popoverContent}
                 >
                   <ListBox
@@ -666,7 +667,7 @@ const ModCatalogPage: React.FC = () => {
                       </ListBox.Item>
                     )}
                   </ListBox>
-                </Select.Popover>
+                </AdaptiveSelectPopover>
               </Select>
 
               <Select
@@ -689,7 +690,7 @@ const ModCatalogPage: React.FC = () => {
                   <Select.Value />
                   <Select.Indicator />
                 </Select.Trigger>
-                <Select.Popover
+                <AdaptiveSelectPopover
                   className={COMPONENT_STYLES.select.popoverContent}
                 >
                   <ListBox
@@ -713,7 +714,7 @@ const ModCatalogPage: React.FC = () => {
                       </ListBox.Item>
                     )}
                   </ListBox>
-                </Select.Popover>
+                </AdaptiveSelectPopover>
               </Select>
 
               <Select
@@ -735,7 +736,7 @@ const ModCatalogPage: React.FC = () => {
                   <Select.Value />
                   <Select.Indicator />
                 </Select.Trigger>
-                <Select.Popover
+                <AdaptiveSelectPopover
                   className={COMPONENT_STYLES.select.popoverContent}
                 >
                   <ListBox className={COMPONENT_STYLES.select.listbox}>
@@ -750,7 +751,7 @@ const ModCatalogPage: React.FC = () => {
                       </ListBox.Item>
                     ))}
                   </ListBox>
-                </Select.Popover>
+                </AdaptiveSelectPopover>
               </Select>
 
               <div className="flex min-w-0 flex-col justify-end gap-1">
@@ -819,12 +820,12 @@ const ModCatalogPage: React.FC = () => {
 
       <motion.div
         data-material-motion
-        className="flex-1 min-h-0 flex flex-col"
+        className="flex-1 min-h-0 flex flex-col [@media(max-height:560px)]:flex-none"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.1 }}
       >
-        <Card className={cn("flex-1 min-h-0 overflow-hidden", LAYOUT.GLASS_CARD.BASE)}>
+        <Card className={cn(LAYOUT.CATALOG.RESULTS_CARD, LAYOUT.GLASS_CARD.BASE)}>
           <Card.Content className={LAYOUT.CATALOG.RESULTS_BODY}>
             <div
               ref={scrollContainerRef}

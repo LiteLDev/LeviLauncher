@@ -21,20 +21,19 @@ import {
   FaRocket,
   FaChevronDown,
   FaCog,
-  FaGlobe,
-  FaImage,
   FaCogs,
   FaList,
   FaWindows,
   FaFolderOpen,
   FaDesktop,
-  FaCube,
   FaArrowRight,
   FaDownload,
   FaExclamationTriangle,
   FaRegLightbulb,
 } from "react-icons/fa";
 import { ModCard } from "@/components/ModdedCard";
+import { ResourceManagementCard } from "@/components/ResourceManagementCard";
+import { usePackagesCount } from "@/hooks/usePackagesCount";
 import { ContentDownloadCard } from "@/components/ContentDownloadCard";
 import { Browser, System } from "@wailsio/runtime";
 import { QuitLauncher } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
@@ -56,6 +55,7 @@ import { explainErrorDetail, splitErrorResult } from "@/utils/errorDetail";
 import { ErrorDetail, TroubleshootGuide } from "@/components/ErrorDetail";
 import { GUIDES, guideFor, guideIdForCode } from "@/utils/troubleshoot";
 
+import { AdaptiveDropdownPopover } from "@/components/AdaptivePopover";
 const LAUNCH_TIP_KEYS = [
   "version_selector",
   "version_search",
@@ -152,6 +152,7 @@ export const LauncherPage = (args: any) => {
     handleLaunchFailedForceRun,
   } = useLauncher(args);
   const currentVersionName = String(currentVersion || "").trim();
+  const packagesCount = usePackagesCount(currentVersionName);
   const currentVersionInfo = currentVersionName
     ? localVersionMap.get(currentVersionName)
     : undefined;
@@ -184,9 +185,6 @@ export const LauncherPage = (args: any) => {
     ensureInstanceHydrated,
   ]);
 
-  const worldsLabel = t("content.count.worlds") as string;
-  const resourceLabel = t("content.count.resource_packs") as string;
-  const behaviorLabel = t("content.count.behavior_packs") as string;
   // The backend result is "ERR_X" or "ERR_X: <technical detail>": the code
   // picks the message, the detail goes to the ErrorDetail block.
   const { code: launchCode, detail: launchDetail } = useMemo(
@@ -254,13 +252,16 @@ export const LauncherPage = (args: any) => {
 
   return (
     <>
+      {/* With the cards side by side (home-row) the page does not scroll:
+          the cards take the room left and scroll their own lists. */}
       <PageContainer
-        className={cn("relative", isAnimating ? "overflow-hidden" : "")}
+        className={cn("relative home-row:!overflow-y-hidden", isAnimating ? "overflow-hidden" : "")}
         animate={false}
       >
         {/* Hero Launch Card */}
         <motion.div
           data-material-motion
+          className="shrink-0"
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: "easeOut" }}
@@ -422,7 +423,7 @@ export const LauncherPage = (args: any) => {
                       </Button>
                       <Tooltip.Content>{displayName || t("launcherpage.currentVersion_none")}</Tooltip.Content>
                       </Tooltip>
-                      <Dropdown.Popover
+                      <AdaptiveDropdownPopover
                         placement="bottom end"
                         containerPadding={12}
                         className={cn(
@@ -571,7 +572,7 @@ export const LauncherPage = (args: any) => {
                             <span>{t("common.loading")}</span>
                           </div>
                         ) : null}
-                      </Dropdown.Popover>
+                      </AdaptiveDropdownPopover>
                     </Dropdown>
 
                     <Dropdown>
@@ -587,7 +588,7 @@ export const LauncherPage = (args: any) => {
                       >
                         <FaCogs size={18} />
                       </Button>
-                      <Dropdown.Popover
+                      <AdaptiveDropdownPopover
                         className={COMPONENT_STYLES.dropdown.content}
                       >
                         {!currentVersion && <p className="px-3 py-2 text-xs text-muted">{t("audit.primary.select_instance_first")}</p>}
@@ -664,7 +665,7 @@ export const LauncherPage = (args: any) => {
                             </Dropdown.Item>
                           )}
                         </Dropdown.Menu>
-                      </Dropdown.Popover>
+                      </AdaptiveDropdownPopover>
                     </Dropdown>
                   </div>
                   {/* Launch Button */}
@@ -753,14 +754,18 @@ export const LauncherPage = (args: any) => {
           </Card>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-4 items-stretch">
+        {/* Side by side, the cards fill the page below the launch card and
+            scroll their lists when short of room. Stacked (narrow windows),
+            the cards keep their own height and the page scrolls, with its
+            padding below the last one. */}
+        <div className="home-cards shrink-0 home-row:shrink home-row:flex-1 home-row:min-h-0 grid grid-cols-1 home-row:grid-cols-3 home-row:grid-rows-[minmax(0,1fr)] gap-4 items-stretch">
           {/* Mod Card */}
           <motion.div
             data-material-motion
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="md:col-span-1"
+            className="flex flex-col h-[14.5rem] home-row:h-auto home-row:min-h-0"
           >
             <ModCard
               localVersionMap={localVersionMap}
@@ -774,89 +779,19 @@ export const LauncherPage = (args: any) => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="md:col-span-1"
+            className="flex flex-col h-[14.5rem] home-row:h-auto home-row:min-h-0"
           >
-            <Card
-              className={cn(
-                "h-full transition-all group",
-                LAYOUT.GLASS_CARD.BASE,
-                "rounded-3xl",
-              )}
-            >
-              <Card.Header className="px-5 py-3 border-b border-border dark:border-white/5 flex justify-between items-center">
-                <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400">
-                    <FaCube size={16} />
-                  </div>
-                  <h3 className="text-base font-bold text-foreground dark:text-zinc-100">
-                    {t("launcherpage.content_manage")}
-                  </h3>
-                </div>
-                <Button
-                  size="sm"
-                  onPress={() => navigate(ROUTES.content)}
-                  variant={"ghost"}
-                  className={
-                    "text-xs text-foreground dark:text-zinc-300 data-[hovered]:text-foreground dark:data-[hovered]:text-zinc-200"
-                  }
-                >
-                  {t("common.view_all")}
-                  {<FaArrowRight size={10} />}
-                </Button>
-              </Card.Header>
-              <Card.Content className="p-3 gap-2 relative">
-                {[
-                  {
-                    label: worldsLabel,
-                    count: contentCounts.worlds,
-                    icon: FaGlobe,
-                    path: ROUTES.contentWorlds,
-                    color: "text-blue-500",
-                  },
-                  {
-                    label: resourceLabel,
-                    count: contentCounts.resourcePacks,
-                    icon: FaImage,
-                    path: ROUTES.contentResourcePacks,
-                    color: "text-purple-500",
-                  },
-                  {
-                    label: behaviorLabel,
-                    count: contentCounts.behaviorPacks,
-                    icon: FaCogs,
-                    path: ROUTES.contentBehaviorPacks,
-                    color: "text-orange-500",
-                  },
-                ].map((item) => (
-                  <button
-                    key={item.path}
-                    type="button"
-                    className="group/item flex w-full items-center justify-between p-2 text-left rounded-xl hover:bg-surface-tertiary/50 cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                    onClick={() => navigate(item.path)}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`p-1.5 rounded-lg bg-surface-secondary dark:bg-surface/20 ${item.color} bg-opacity-20`}
-                      >
-                        <item.icon size={16} />
-                      </div>
-                      <span className="font-medium text-sm truncate max-w-[100px] lg:max-w-none">
-                        {item.label}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-base font-bold">
-                        {item.count}
-                      </span>
-                      <FaChevronDown
-                        className="-rotate-90"
-                        size={10}
-                      />
-                    </div>
-                  </button>
-                ))}
-              </Card.Content>
-            </Card>
+            <ResourceManagementCard
+              counts={{
+                worlds: contentCounts.worlds,
+                behaviorPacks: contentCounts.behaviorPacks,
+                resourcePacks: contentCounts.resourcePacks,
+                skinPacks: contentCounts.skinPacks,
+                packages: packagesCount ?? "-",
+                servers: contentCounts.servers,
+                screenshots: contentCounts.screenshots,
+              }}
+            />
           </motion.div>
 
           {/* Content Download */}
@@ -865,7 +800,7 @@ export const LauncherPage = (args: any) => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
-            className="md:col-span-1"
+            className="flex flex-col h-[14.5rem] home-row:h-auto home-row:min-h-0"
             onAnimationComplete={() => setIsAnimating(false)}
           >
             <ContentDownloadCard />

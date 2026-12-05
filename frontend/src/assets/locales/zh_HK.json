@@ -29,7 +29,7 @@
   },
   "launcherpage": {
     "launch_button": "啟動",
-    "content_manage": "內容管理",
+    "content_manage": "資源管理",
     "go_version_settings": "實例設定",
     "manage_versions": "實例列表",
     "search_versions": "搜尋實例名稱或遊戲版本",
@@ -165,7 +165,8 @@
     "content": {
       "none": "尚未安裝模組"
     },
-    "manage": "管理模組"
+    "manage": "管理模組",
+    "by_author": "作者 {{author}}"
   },
   "download_manager": {
     "install_prompt": {
@@ -1025,7 +1026,7 @@
     "sort_new_old": "由新到舊",
     "previous_screenshot": "上一張螢幕擷圖",
     "next_screenshot": "下一張螢幕擷圖",
-    "packages": "套件"
+    "packages": "所有套件"
   },
   "versions": {
     "info": {
@@ -1532,7 +1533,7 @@
     "decline": "不同意，退出"
   },
   "contentdownload": {
-    "title": "內容下載"
+    "title": "資源市場"
   },
   "curseforge": {
     "title": "CurseForge",

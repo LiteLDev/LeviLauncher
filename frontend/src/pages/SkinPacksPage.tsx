@@ -88,6 +88,7 @@ type TransferTargetVersion = {
 
 import { SelectionBar } from "@/components/SelectionBar";
 
+import { AdaptiveDropdownPopover, AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 export default function SkinPacksPage() {
   const { t } = useTranslation();
   const location = useLocation();
@@ -552,7 +553,7 @@ export default function SkinPacksPage() {
                             )
                           : t("contentpage.select_player")}
                       </Button>
-                      <Dropdown.Popover
+                      <AdaptiveDropdownPopover
                         className={COMPONENT_STYLES.dropdown.content}
                       >
                         <Dropdown.Menu
@@ -600,7 +601,7 @@ export default function SkinPacksPage() {
                             </Dropdown.Item>
                           )}
                         </Dropdown.Menu>
-                      </Dropdown.Popover>
+                      </AdaptiveDropdownPopover>
                     </Dropdown>
                   )}
                   {skinPackDirectories.length > 1 ? (
@@ -613,7 +614,7 @@ export default function SkinPacksPage() {
                         <FaFolderOpen />
                         {t("common.open")}
                       </Button>
-                      <Dropdown.Popover className={COMPONENT_STYLES.dropdown.content}>
+                      <AdaptiveDropdownPopover className={COMPONENT_STYLES.dropdown.content}>
                         <Dropdown.Menu
                           aria-label={t("common.open_folder")}
                           onAction={(path) => void openDirectory(String(path))}
@@ -629,7 +630,7 @@ export default function SkinPacksPage() {
                             );
                           })}
                         </Dropdown.Menu>
-                      </Dropdown.Popover>
+                      </AdaptiveDropdownPopover>
                     </Dropdown>
                   ) : (
                     <Button
@@ -735,7 +736,7 @@ export default function SkinPacksPage() {
                       ? t("contentpage.sort_asc")
                       : t("contentpage.sort_desc")}
                   </Button>
-                  <Dropdown.Popover>
+                  <AdaptiveDropdownPopover>
                     <Dropdown.Menu
                       selectionMode="single"
                       selectedKeys={
@@ -787,7 +788,7 @@ export default function SkinPacksPage() {
                         <Dropdown.ItemIndicator />
                       </Dropdown.Item>
                     </Dropdown.Menu>
-                  </Dropdown.Popover>
+                  </AdaptiveDropdownPopover>
                 </Dropdown>
               </div>
             </div>
@@ -1128,7 +1129,7 @@ export default function SkinPacksPage() {
                 <Select.Value />
                 <Select.Indicator />
               </Select.Trigger>
-              <Select.Popover
+              <AdaptiveSelectPopover
                 className={COMPONENT_STYLES.select.popoverContent}
               >
                 <ListBox
@@ -1168,7 +1169,7 @@ export default function SkinPacksPage() {
                     </ListBox.Item>
                   )}
                 </ListBox>
-              </Select.Popover>
+              </AdaptiveSelectPopover>
             </Select>
           ) : (
             <div className="flex flex-col items-center justify-center py-8 text-muted dark:text-zinc-500">

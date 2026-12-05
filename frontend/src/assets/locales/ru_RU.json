@@ -23,7 +23,7 @@
   },
   "launcherpage": {
     "launch_button": "Запуск",
-    "content_manage": "Управление контентом",
+    "content_manage": "Управление ресурсами",
     "go_version_settings": "Настройки инстанса",
     "manage_versions": "Инстансы",
     "search_versions": "Поиск по названию инстанса или версии игры",
@@ -152,7 +152,8 @@
     "content": {
       "none": "Моды не установлены"
     },
-    "manage": "Управление модами"
+    "manage": "Управление модами",
+    "by_author": "автор: {{author}}"
   },
   "download_manager": {
     "install_prompt": {
@@ -756,7 +757,7 @@
     "sort_new_old": "Сначала новые",
     "previous_screenshot": "Предыдущий скриншот",
     "next_screenshot": "Следующий скриншот",
-    "packages": "Пакеты"
+    "packages": "Все пакеты"
   },
   "versions": {
     "info": {
@@ -1189,7 +1190,7 @@
     "decline": "Отказываюсь и выхожу"
   },
   "contentdownload": {
-    "title": "Загрузка контента"
+    "title": "Рынок ресурсов"
   },
   "curseforge": {
     "title": "CurseForge",

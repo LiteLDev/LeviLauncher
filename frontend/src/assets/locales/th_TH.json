@@ -29,7 +29,7 @@
   },
   "launcherpage": {
     "launch_button": "เปิดเกม",
-    "content_manage": "จัดการเนื้อหา",
+    "content_manage": "จัดการทรัพยากร",
     "go_version_settings": "การตั้งค่าชุดติดตั้งเกม",
     "manage_versions": "ชุดติดตั้งเกม",
     "search_versions": "ค้นหาด้วยชื่อชุดติดตั้งเกมหรือเวอร์ชันเกม",
@@ -165,7 +165,8 @@
     "content": {
       "none": "ไม่ได้ติดตั้งม็อด"
     },
-    "manage": "จัดการม็อด"
+    "manage": "จัดการม็อด",
+    "by_author": "โดย {{author}}"
   },
   "download_manager": {
     "install_prompt": {
@@ -1010,7 +1011,7 @@
     "sort_new_old": "ใหม่สุดก่อน",
     "previous_screenshot": "ภาพหน้าจอก่อนหน้า",
     "next_screenshot": "ภาพหน้าจอถัดไป",
-    "packages": "แพ็กเกจ"
+    "packages": "แพ็กเกจทั้งหมด"
   },
   "versions": {
     "info": {
@@ -1478,7 +1479,7 @@
     "decline": "ปฏิเสธและออก"
   },
   "contentdownload": {
-    "title": "ดาวน์โหลดเนื้อหา"
+    "title": "ตลาดทรัพยากร"
   },
   "curseforge": {
     "title": "CurseForge",

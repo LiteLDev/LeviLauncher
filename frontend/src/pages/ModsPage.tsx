@@ -52,6 +52,8 @@ import { LAYOUT } from "@/constants/layout";
 import { cn } from "@/utils/cn";
 import { COMPONENT_STYLES } from "@/constants/componentStyles";
 
+import { AdaptiveDropdownPopover } from "@/components/AdaptivePopover";
+import { BalancedTabList } from "@/components/BalancedTabList";
 const resolvePackageChildrenSummary = (
   t: (key: string, opts?: Record<string, unknown>) => string,
   item: PackageGroupItem,
@@ -216,7 +218,7 @@ export const ModsPage: React.FC = () => {
           variant="primary"
         >
           <Tabs.ListContainer>
-            <Tabs.List
+            <BalancedTabList
               aria-label={"Mods Tabs"}
               className={COMPONENT_STYLES.tabs.tabList}
             >
@@ -244,7 +246,7 @@ export const ModsPage: React.FC = () => {
                 {t("mods.tab_packages") as string}
                 <Tabs.Indicator className={COMPONENT_STYLES.tabs.cursor} />
               </Tabs.Tab>
-            </Tabs.List>
+            </BalancedTabList>
           </Tabs.ListContainer>
         </Tabs>
 
@@ -565,7 +567,7 @@ export const ModsPage: React.FC = () => {
                             {t("audit.mods.more_actions", { name: mod.name })}
                           </Tooltip.Content>
                         </Tooltip>
-                        <Dropdown.Popover
+                        <AdaptiveDropdownPopover
                           className={COMPONENT_STYLES.dropdown.content}
                         >
                           <Dropdown.Menu aria-label="mod actions">
@@ -625,7 +627,7 @@ export const ModsPage: React.FC = () => {
                               <Dropdown.ItemIndicator />
                             </Dropdown.Item>
                           </Dropdown.Menu>
-                        </Dropdown.Popover>
+                        </AdaptiveDropdownPopover>
                       </Dropdown>
                     </div>
                   </div>
@@ -762,7 +764,7 @@ export const ModsPage: React.FC = () => {
                           })}
                         </Tooltip.Content>
                       </Tooltip>
-                      <Dropdown.Popover
+                      <AdaptiveDropdownPopover
                         className={COMPONENT_STYLES.dropdown.content}
                       >
                         <Dropdown.Menu aria-label="package actions">
@@ -821,7 +823,7 @@ export const ModsPage: React.FC = () => {
                             <Dropdown.ItemIndicator />
                           </Dropdown.Item>
                         </Dropdown.Menu>
-                      </Dropdown.Popover>
+                      </AdaptiveDropdownPopover>
                     </Dropdown>
                   </div>
                 </div>

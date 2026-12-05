@@ -29,7 +29,7 @@
   },
   "launcherpage": {
     "launch_button": "Launch",
-    "content_manage": "Content Management",
+    "content_manage": "Resource Management",
     "go_version_settings": "Instance Settings",
     "manage_versions": "Instances",
     "search_versions": "Search by instance name or game version",
@@ -165,7 +165,8 @@
     "content": {
       "none": "No mods installed"
     },
-    "manage": "Manage Mods"
+    "manage": "Manage Mods",
+    "by_author": "by {{author}}"
   },
   "download_manager": {
     "install_prompt": {
@@ -1025,7 +1026,7 @@
     "sort_new_old": "Newest first",
     "previous_screenshot": "Previous screenshot",
     "next_screenshot": "Next screenshot",
-    "packages": "Packages"
+    "packages": "All Packages"
   },
   "versions": {
     "info": {
@@ -1542,7 +1543,7 @@
     "decline": "Decline and Exit"
   },
   "contentdownload": {
-    "title": "Content Download"
+    "title": "Resource Market"
   },
   "curseforge": {
     "title": "CurseForge",

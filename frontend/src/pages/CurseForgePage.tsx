@@ -44,6 +44,7 @@ import {
 } from "react-icons/lu";
 import { motion } from "framer-motion";
 
+import { AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 const CURSEFORGE_GAME_ID = "78022";
 
 const getLatestSupportedVersion = (mod: ModData) => {
@@ -480,7 +481,7 @@ export const CurseForgePage: React.FC = () => {
                   <Select.Value />
                   <Select.Indicator />
                 </Select.Trigger>
-                <Select.Popover
+                <AdaptiveSelectPopover
                   className={COMPONENT_STYLES.select.popoverContent}
                 >
                   <ListBox
@@ -504,7 +505,7 @@ export const CurseForgePage: React.FC = () => {
                       </ListBox.Item>
                     )}
                   </ListBox>
-                </Select.Popover>
+                </AdaptiveSelectPopover>
               </Select>
 
               <Select
@@ -531,7 +532,7 @@ export const CurseForgePage: React.FC = () => {
                   <Select.Value />
                   <Select.Indicator />
                 </Select.Trigger>
-                <Select.Popover
+                <AdaptiveSelectPopover
                   className={COMPONENT_STYLES.select.popoverContent}
                 >
                   <ListBox
@@ -552,7 +553,7 @@ export const CurseForgePage: React.FC = () => {
                       </ListBox.Item>
                     )}
                   </ListBox>
-                </Select.Popover>
+                </AdaptiveSelectPopover>
               </Select>
 
               <Select
@@ -578,7 +579,7 @@ export const CurseForgePage: React.FC = () => {
                   <Select.Value />
                   <Select.Indicator />
                 </Select.Trigger>
-                <Select.Popover
+                <AdaptiveSelectPopover
                   className={COMPONENT_STYLES.select.popoverContent}
                 >
                   <ListBox className={COMPONENT_STYLES.select.listbox}>
@@ -593,7 +594,7 @@ export const CurseForgePage: React.FC = () => {
                       </ListBox.Item>
                     ))}
                   </ListBox>
-                </Select.Popover>
+                </AdaptiveSelectPopover>
               </Select>
 
               <Select
@@ -618,7 +619,7 @@ export const CurseForgePage: React.FC = () => {
                   <Select.Value />
                   <Select.Indicator />
                 </Select.Trigger>
-                <Select.Popover
+                <AdaptiveSelectPopover
                   className={COMPONENT_STYLES.select.popoverContent}
                 >
                   <ListBox
@@ -636,7 +637,7 @@ export const CurseForgePage: React.FC = () => {
                       </ListBox.Item>
                     )}
                   </ListBox>
-                </Select.Popover>
+                </AdaptiveSelectPopover>
               </Select>
             </div>
           </Card.Content>
@@ -645,12 +646,12 @@ export const CurseForgePage: React.FC = () => {
 
       <motion.div
         data-material-motion
-        className="flex-1 min-h-0 flex flex-col"
+        className="flex-1 min-h-0 flex flex-col [@media(max-height:560px)]:flex-none"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.1 }}
       >
-        <Card className={cn("flex-1 min-h-0 overflow-hidden", LAYOUT.GLASS_CARD.BASE)}>
+        <Card className={cn(LAYOUT.CATALOG.RESULTS_CARD, LAYOUT.GLASS_CARD.BASE)}>
           <Card.Content className={LAYOUT.CATALOG.RESULTS_BODY}>
             <div
               ref={scrollContainerRef}

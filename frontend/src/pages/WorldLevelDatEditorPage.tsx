@@ -45,6 +45,7 @@ import {
   TAG_OPTIONS,
 } from "@/hooks/useLevelDatEditor";
 
+import { AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 export default function WorldLevelDatEditorPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -431,7 +432,7 @@ export default function WorldLevelDatEditorPage() {
                                 <Select.Value />
                                 <Select.Indicator />
                               </Select.Trigger>
-                              <Select.Popover
+                              <AdaptiveSelectPopover
                                 className={
                                   COMPONENT_STYLES.select.popoverContent
                                 }
@@ -446,7 +447,7 @@ export default function WorldLevelDatEditorPage() {
                                     </ListBox.Item>
                                   ))}
                                 </ListBox>
-                              </Select.Popover>
+                              </AdaptiveSelectPopover>
                             </Select>
                             <TextField
                               className={cn(
@@ -500,7 +501,7 @@ export default function WorldLevelDatEditorPage() {
                                 <Select.Value />
                                 <Select.Indicator />
                               </Select.Trigger>
-                              <Select.Popover
+                              <AdaptiveSelectPopover
                                 className={
                                   COMPONENT_STYLES.select.popoverContent
                                 }
@@ -515,7 +516,7 @@ export default function WorldLevelDatEditorPage() {
                                     </ListBox.Item>
                                   ))}
                                 </ListBox>
-                              </Select.Popover>
+                              </AdaptiveSelectPopover>
                             </Select>
                             <TextField
                               className={cn(
@@ -695,7 +696,7 @@ export default function WorldLevelDatEditorPage() {
                                   <Select.Value />
                                   <Select.Indicator />
                                 </Select.Trigger>
-                                <Select.Popover>
+                                <AdaptiveSelectPopover>
                                   <ListBox>
                                     {opts.map((o) => (
                                       <ListBox.Item
@@ -708,7 +709,7 @@ export default function WorldLevelDatEditorPage() {
                                       </ListBox.Item>
                                     ))}
                                   </ListBox>
-                                </Select.Popover>
+                                </AdaptiveSelectPopover>
                               </Select>
                             </FieldBox>,
                           );
@@ -857,7 +858,7 @@ export default function WorldLevelDatEditorPage() {
                                           <Select.Value />
                                           <Select.Indicator />
                                         </Select.Trigger>
-                                        <Select.Popover
+                                        <AdaptiveSelectPopover
                                           className={
                                             "bg-surface-secondary/80 border border-border/50 dark:border-white/10"
                                           }
@@ -874,7 +875,7 @@ export default function WorldLevelDatEditorPage() {
                                               </ListBox.Item>
                                             ))}
                                           </ListBox>
-                                        </Select.Popover>
+                                        </AdaptiveSelectPopover>
                                       </Select>
                                     </FieldBox>
                                   );

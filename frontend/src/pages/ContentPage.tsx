@@ -7,7 +7,6 @@ import {
   Dropdown,
   Label,
   ListBox, Select,
-  Spinner,
   Tooltip,
 } from "@heroui/react";
 
@@ -16,16 +15,10 @@ import { useTranslation } from "react-i18next";
 
 import { UnifiedModal } from "@/components/UnifiedModal";
 import { ImportResultModal } from "@/components/ImportResultModal";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
-  FaCogs,
   FaFolderOpen,
-  FaGlobe,
-  FaImage,
   FaSync,
-  FaUserTag,
-  FaServer,
-  FaCamera,
   FaExchangeAlt,
 } from "react-icons/fa";
 import { resolvePlayerDisplayName } from "@/utils/content";
@@ -38,19 +31,39 @@ import { useContentPage } from "@/hooks/useContentPage";
 import { ImportResourceButton } from "@/components/ImportResourceButton";
 import { ResourceImportModals } from "@/components/ResourceImportModals";
 import { LAYOUT } from "@/constants/layout";
-import { ROUTES } from "@/constants/routes";
 import { ContentLinkCard } from "@/components/ContentLinkCard";
 import { usePackagesCount } from "@/hooks/usePackagesCount";
-import { LuPackage } from "react-icons/lu";
+import {
+  RESOURCE_ENTRIES,
+  RESOURCE_ENTRY_IDS,
+  RESOURCE_ORDER_KEY,
+  type ResourceEntryId,
+} from "@/constants/resourceEntries";
+import { useSortable, useStoredOrder } from "@/utils/sortableOrder";
 import { cn } from "@/utils/cn";
 import { COMPONENT_STYLES } from "@/constants/componentStyles";
 
+import { AdaptiveDropdownPopover, AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 export default function ContentPage() {
   const { t } = useTranslation();
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const isDragActive = useFileDrag(scrollRef as React.RefObject<HTMLElement>);
   const cp = useContentPage(t as any);
   const packagesCount = usePackagesCount(cp.currentVersionName);
+  const [resourceOrder, setResourceOrder] = useStoredOrder(
+    RESOURCE_ORDER_KEY,
+    RESOURCE_ENTRY_IDS,
+  );
+  const sortable = useSortable(resourceOrder, setResourceOrder);
+  const counts: Record<ResourceEntryId, number | null> = {
+    worlds: cp.loading ? null : cp.worldsCount,
+    behaviorPacks: cp.loading ? null : cp.bpCount,
+    resourcePacks: cp.loading ? null : cp.resCount,
+    skinPacks: cp.loading ? null : cp.skinCount,
+    packages: packagesCount,
+    servers: cp.loading ? null : cp.serversCount,
+    screenshots: cp.loading ? null : cp.screenshotsCount,
+  };
 
   return (
     <PageContainer
@@ -113,7 +126,7 @@ export default function ContentPage() {
                             )
                           : t("contentpage.no_players")}
                       </Button>
-                      <Dropdown.Popover
+                      <AdaptiveDropdownPopover
                         className={COMPONENT_STYLES.dropdown.content}
                       >
                         <Dropdown.Menu
@@ -160,7 +173,7 @@ export default function ContentPage() {
                             </Dropdown.Item>
                           )}
                         </Dropdown.Menu>
-                      </Dropdown.Popover>
+                      </AdaptiveDropdownPopover>
                     </Dropdown>
                     {!cp.selectedPlayer && (
                       <span className="text-rose-500 text-xs">
@@ -238,7 +251,8 @@ export default function ContentPage() {
         </Card>
       </motion.div>
 
-      {/* Content Grid */}
+      {/* Content Grid: the entries in the order the user dragged them into,
+          which the home page's resource management card follows. */}
       <motion.div
         data-material-motion
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
@@ -246,299 +260,27 @@ export default function ContentPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.1 }}
       >
-        <ContentLinkCard
-          icon={<LuPackage className="w-6 h-6" />}
-          iconClassName="bg-cyan-50 dark:bg-cyan-900/20 text-cyan-500"
-          label={t("contentpage.packages")}
-          count={packagesCount}
-          onPress={() => cp.navigate(ROUTES.contentPackages)}
-        />
-
-        <Card className={cn("h-full", LAYOUT.GLASS_CARD.BASE)}>
-          <button
-            type="button"
-            className="w-full cursor-pointer text-left rounded-[inherit] focus-visible:outline-2 focus-visible:outline-focus"
-            onClick={() =>
-              cp.navigate(ROUTES.contentWorlds, {
-                state: { player: cp.selectedPlayer },
-              })
-            }
-          >
-            <Card.Content className="p-6">
-              <div className="flex items-center justify-between w-full">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-900/20 text-blue-500">
-                    <FaGlobe className="w-6 h-6" />
-                  </div>
-                  <span className="text-lg font-medium">
-                    {t("contentpage.worlds")}
-                  </span>
-                </div>
-                <AnimatePresence mode="wait">
-                  {cp.loading ? (
-                    <motion.div
-                      key="spinner"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <Spinner size="sm" />
-                    </motion.div>
-                  ) : (
-                    <motion.span
-                      key="count"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="text-2xl font-bold"
-                    >
-                      {cp.worldsCount}
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </div>
-            </Card.Content>
-          </button>
-        </Card>
-
-        <Card className={cn("h-full", LAYOUT.GLASS_CARD.BASE)}>
-          <button
-            type="button"
-            className="w-full cursor-pointer text-left rounded-[inherit] focus-visible:outline-2 focus-visible:outline-focus"
-            onClick={() => cp.navigate(ROUTES.contentResourcePacks)}
-          >
-            <Card.Content className="p-6">
-              <div className="flex items-center justify-between w-full">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-900/20 text-purple-500">
-                    <FaImage className="w-6 h-6" />
-                  </div>
-                  <span className="text-lg font-medium">
-                    {t("contentpage.resource_packs")}
-                  </span>
-                </div>
-                <AnimatePresence mode="wait">
-                  {cp.loading ? (
-                    <motion.div
-                      key="spinner"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <Spinner size="sm" />
-                    </motion.div>
-                  ) : (
-                    <motion.span
-                      key="count"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="text-2xl font-bold"
-                    >
-                      {cp.resCount}
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </div>
-            </Card.Content>
-          </button>
-        </Card>
-
-        <Card className={cn("h-full", LAYOUT.GLASS_CARD.BASE)}>
-          <button
-            type="button"
-            className="w-full cursor-pointer text-left rounded-[inherit] focus-visible:outline-2 focus-visible:outline-focus"
-            onClick={() => cp.navigate(ROUTES.contentBehaviorPacks)}
-          >
-            <Card.Content className="p-6">
-              <div className="flex items-center justify-between w-full">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-xl bg-orange-50 dark:bg-orange-900/20 text-orange-500">
-                    <FaCogs className="w-6 h-6" />
-                  </div>
-                  <span className="text-lg font-medium">
-                    {t("contentpage.behavior_packs")}
-                  </span>
-                </div>
-                <AnimatePresence mode="wait">
-                  {cp.loading ? (
-                    <motion.div
-                      key="spinner"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <Spinner size="sm" />
-                    </motion.div>
-                  ) : (
-                    <motion.span
-                      key="count"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="text-2xl font-bold"
-                    >
-                      {cp.bpCount}
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </div>
-            </Card.Content>
-          </button>
-        </Card>
-
-        <Card className={cn("h-full", LAYOUT.GLASS_CARD.BASE)}>
-          <button
-            type="button"
-            className="w-full cursor-pointer text-left rounded-[inherit] focus-visible:outline-2 focus-visible:outline-focus"
-            onClick={() =>
-              cp.navigate(ROUTES.contentSkinPacks, {
-                state: { player: cp.selectedPlayer },
-              })
-            }
-          >
-            <Card.Content className="p-6">
-              <div className="flex items-center justify-between w-full">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-xl bg-pink-50 dark:bg-pink-900/20 text-pink-500">
-                    <FaUserTag className="w-6 h-6" />
-                  </div>
-                  <span className="text-lg font-medium">
-                    {t("contentpage.skin_packs")}
-                  </span>
-                </div>
-                <AnimatePresence mode="wait">
-                  {cp.loading ? (
-                    <motion.div
-                      key="spinner"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <Spinner size="sm" />
-                    </motion.div>
-                  ) : (
-                    <motion.span
-                      key="count"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="text-2xl font-bold"
-                    >
-                      {cp.skinCount}
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </div>
-            </Card.Content>
-          </button>
-        </Card>
-
-        <Card className={cn("h-full", LAYOUT.GLASS_CARD.BASE)}>
-          <button
-            type="button"
-            className="w-full cursor-pointer text-left rounded-[inherit] focus-visible:outline-2 focus-visible:outline-focus"
-            onClick={() =>
-              cp.navigate(ROUTES.contentServers, {
-                state: { player: cp.selectedPlayer },
-              })
-            }
-          >
-            <Card.Content className="p-6">
-              <div className="flex items-center justify-between w-full">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 text-indigo-500">
-                    <FaServer className="w-6 h-6" />
-                  </div>
-                  <span className="text-lg font-medium">
-                    {t("contentpage.servers")}
-                  </span>
-                </div>
-                <AnimatePresence mode="wait">
-                  {cp.loading ? (
-                    <motion.div
-                      key="spinner"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <Spinner size="sm" />
-                    </motion.div>
-                  ) : (
-                    <motion.span
-                      key="count"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="text-2xl font-bold"
-                    >
-                      {cp.serversCount}
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </div>
-            </Card.Content>
-          </button>
-        </Card>
-
-        <Card className={cn("h-full", LAYOUT.GLASS_CARD.BASE)}>
-          <button
-            type="button"
-            className="w-full cursor-pointer text-left rounded-[inherit] focus-visible:outline-2 focus-visible:outline-focus"
-            onClick={() =>
-              cp.navigate(ROUTES.contentScreenshots, {
-                state: { player: cp.selectedPlayer },
-              })
-            }
-          >
-            <Card.Content className="p-6">
-              <div className="flex items-center justify-between w-full">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-xl bg-teal-50 dark:bg-teal-900/20 text-teal-500">
-                    <FaCamera className="w-6 h-6" />
-                  </div>
-                  <span className="text-lg font-medium">
-                    {t("contentpage.screenshots")}
-                  </span>
-                </div>
-                <AnimatePresence mode="wait">
-                  {cp.loading ? (
-                    <motion.div
-                      key="spinner"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <Spinner size="sm" />
-                    </motion.div>
-                  ) : (
-                    <motion.span
-                      key="count"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="text-2xl font-bold"
-                    >
-                      {cp.screenshotsCount}
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </div>
-            </Card.Content>
-          </button>
-        </Card>
+        {sortable.order.map((id) => {
+          const entry = RESOURCE_ENTRIES[id as ResourceEntryId];
+          const Icon = entry.icon;
+          return (
+            <ContentLinkCard
+              key={id}
+              icon={<Icon className="w-6 h-6" />}
+              iconClassName={cn(entry.tint, entry.color)}
+              label={t(entry.labelKey)}
+              count={counts[entry.id]}
+              onPress={() =>
+                cp.navigate(
+                  entry.route,
+                  entry.forPlayer ? { state: { player: cp.selectedPlayer } } : undefined,
+                )
+              }
+              sortableProps={sortable.itemProps(id)}
+              isDragging={sortable.dragging === id}
+            />
+          );
+        })}
       </motion.div>
 
       {/* Sibling modal focus traps must not remain active behind import prompts. */}
@@ -601,7 +343,7 @@ export default function ContentPage() {
                 <Select.Value />
                 <Select.Indicator />
               </Select.Trigger>
-              <Select.Popover
+              <AdaptiveSelectPopover
                 className={COMPONENT_STYLES.select.popoverContent}
               >
                 <ListBox
@@ -641,7 +383,7 @@ export default function ContentPage() {
                     </ListBox.Item>
                   )}
                 </ListBox>
-              </Select.Popover>
+              </AdaptiveSelectPopover>
             </Select>
           ) : (
             <div className="flex flex-col items-center justify-center py-8 text-muted dark:text-zinc-500">

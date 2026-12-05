@@ -67,8 +67,8 @@ const (
 	SW_RESTORE            = 9
 	MB_OK                 = 0x00000000
 	MB_ICONERROR          = 0x00000010
-	minWindowWidth        = 960
-	minWindowHeight       = 600
+	minWindowWidth        = minLauncherWindowWidth
+	minWindowHeight       = minLauncherWindowHeight
 	defaultWindowWidth    = 1024
 	defaultWindowHeight   = 640
 )
@@ -793,6 +793,10 @@ func main() {
 			h = c.WindowHeight
 		}
 	}
+	// A size that does not fit the screen (saved on a bigger one, or the
+	// default on a small one) is shrunk to its work area.
+	areaW, areaH := primaryWorkArea(wailsApp)
+	w, h = fitSize(w, h, areaW, areaH)
 	if c.WindowWidth == 0 || c.WindowHeight == 0 {
 		_ = config.Update(func(c *config.AppConfig) {
 			c.WindowWidth = w
@@ -877,6 +881,7 @@ func main() {
 		diagnostics.MarkStartupComplete()
 		syncWindowResizeHandles()
 		deferredStartupOnce.Do(func() {
+			fitWindowToScreen(windows)
 			startup.Mark("webview navigation completed")
 			go func() {
 				startup.Mark("deferred startup started")

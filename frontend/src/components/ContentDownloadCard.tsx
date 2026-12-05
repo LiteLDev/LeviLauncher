@@ -1,63 +1,67 @@
-import { Card } from "@heroui/react";
+import { Card, ScrollShadow } from "@heroui/react";
 
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { SiCurseforge } from "react-icons/si";
-import { FaCloudDownloadAlt, FaCube } from "react-icons/fa";
+import { FaCloudDownloadAlt } from "react-icons/fa";
+import { HomeSortableRow } from "@/components/HomeSortableRow";
 import { LAYOUT } from "@/constants/layout";
-import { ROUTES } from "@/constants/routes";
+import {
+  MARKET_ENTRIES,
+  MARKET_ENTRY_IDS,
+  MARKET_ORDER_KEY,
+  type MarketEntryId,
+} from "@/constants/resourceEntries";
 import { cn } from "@/utils/cn";
+import { useSortable, useStoredOrder } from "@/utils/sortableOrder";
 
+// ContentDownloadCard is the resource market of the home page: its entries
+// in the order the user dragged them into, as rows like those of the
+// resource management card next to it.
 export const ContentDownloadCard = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [order, setOrder] = useStoredOrder(MARKET_ORDER_KEY, MARKET_ENTRY_IDS);
+  const sortable = useSortable(order, setOrder);
 
   return (
     <Card
       className={cn(
-        "h-full transition-all group",
+        "flex-1 min-h-0 flex flex-col transition-all group",
         LAYOUT.GLASS_CARD.BASE,
         "rounded-3xl",
       )}
     >
-      <Card.Header className="px-5 py-3 border-b border-border dark:border-white/5 flex justify-between items-center">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400">
+      <Card.Header className={LAYOUT.HOME_CARD_HEADER}>
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="shrink-0 p-1.5 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400">
             <FaCloudDownloadAlt size={16} />
           </div>
-          <h3 className="text-base font-bold text-foreground dark:text-zinc-100">
+          <h3
+            className="truncate whitespace-nowrap text-base font-bold text-foreground dark:text-zinc-100"
+            title={t("contentdownload.title")}
+          >
             {t("contentdownload.title")}
           </h3>
         </div>
       </Card.Header>
-      <Card.Content className="p-4 flex flex-col gap-3">
-        <button
-          type="button"
-          className="flex w-full items-center justify-between p-3 text-left rounded-xl hover:bg-surface-tertiary/50 cursor-pointer transition-all border border-transparent hover:border-border/50 dark:hover:border-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-          onClick={() => navigate(ROUTES.curseForge)}
-        >
-          <div className="flex items-center gap-3">
-            <SiCurseforge
-              aria-hidden="true"
-              className="text-[#f16436] text-xl"
-            />
-            <span className="font-medium">
-              {t("curseforge.title")}
-            </span>
-          </div>
-        </button>
-        <button
-          type="button"
-          className="flex w-full items-center justify-between p-3 text-left rounded-xl hover:bg-surface-tertiary/50 cursor-pointer transition-all border border-transparent hover:border-border/50 dark:hover:border-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-          onClick={() => navigate(ROUTES.modCatalog)}
-        >
-          <div className="flex items-center gap-3">
-            <FaCube className="text-green-500 text-xl" />
-            <span className="font-medium">
-              {t("catalog.title")}
-            </span>
-          </div>
-        </button>
+      <Card.Content className="p-0 flex-1 min-h-0 relative">
+        <ScrollShadow className={LAYOUT.HOME_CARD_LIST}>
+          {sortable.order.map((id) => {
+            const entry = MARKET_ENTRIES[id as MarketEntryId];
+            const Icon = entry.icon;
+            return (
+              <HomeSortableRow
+                key={id}
+                icon={<Icon size={16} aria-hidden="true" />}
+                color={entry.color}
+                label={entry.labelKey ? t(entry.labelKey) : entry.label}
+                onPress={() => navigate(entry.route)}
+                sortableProps={sortable.itemProps(id)}
+                isDragging={sortable.dragging === id}
+              />
+            );
+          })}
+        </ScrollShadow>
       </Card.Content>
     </Card>
   );

@@ -23,7 +23,7 @@
   },
   "launcherpage": {
     "launch_button": "실행",
-    "content_manage": "콘텐츠 관리",
+    "content_manage": "리소스 관리",
     "go_version_settings": "인스턴스 설정",
     "manage_versions": "인스턴스 목록",
     "search_versions": "인스턴스 이름 또는 게임 버전으로 검색",
@@ -152,7 +152,8 @@
     "content": {
       "none": "설치된 모드 없음"
     },
-    "manage": "모드 관리"
+    "manage": "모드 관리",
+    "by_author": "제작: {{author}}"
   },
   "download_manager": {
     "install_prompt": {
@@ -756,7 +757,7 @@
     "sort_new_old": "최신 순",
     "previous_screenshot": "이전 스크린샷",
     "next_screenshot": "다음 스크린샷",
-    "packages": "패키지"
+    "packages": "모든 패키지"
   },
   "versions": {
     "info": {
@@ -1189,7 +1190,7 @@
     "decline": "거부하고 종료"
   },
   "contentdownload": {
-    "title": "콘텐츠 다운로드"
+    "title": "리소스 마켓"
   },
   "curseforge": {
     "title": "CurseForge",

@@ -23,7 +23,7 @@
   },
   "launcherpage": {
     "launch_button": "Iniciar",
-    "content_manage": "Gestión de contenido",
+    "content_manage": "Gestión de recursos",
     "go_version_settings": "Configuración de instancia",
     "manage_versions": "Instancias",
     "search_versions": "Buscar por nombre de instancia o versión del juego",
@@ -152,7 +152,8 @@
     "content": {
       "none": "No hay mods instalados"
     },
-    "manage": "Gestionar Mods"
+    "manage": "Gestionar Mods",
+    "by_author": "por {{author}}"
   },
   "download_manager": {
     "install_prompt": {
@@ -756,7 +757,7 @@
     "sort_new_old": "Más recientes primero",
     "previous_screenshot": "Captura anterior",
     "next_screenshot": "Captura siguiente",
-    "packages": "Paquetes"
+    "packages": "Todos los paquetes"
   },
   "versions": {
     "info": {
@@ -1189,7 +1190,7 @@
     "decline": "Rechazar y salir"
   },
   "contentdownload": {
-    "title": "Descarga de contenido"
+    "title": "Mercado de recursos"
   },
   "curseforge": {
     "title": "CurseForge",

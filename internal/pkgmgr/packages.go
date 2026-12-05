@@ -370,6 +370,21 @@ type PackageInstallState struct {
 	// files ("mods/<folder>/..."), sorted case-insensitively; nil when it
 	// records none.
 	Folders []string
+	// Name is the name the package file gives the package; "" for none.
+	Name string
+	// Content is the Bedrock content the package installed: the folders of
+	// its packs and the worlds of its "mcworld" assets, as absolute paths;
+	// nil when it installed none (or the layout of the workspace is
+	// unknown).
+	Content []ContentDir
+}
+
+// ContentDir is a folder of Bedrock content of a package.
+type ContentDir struct {
+	// Kind is "behavior", "resource" or "skin" for a pack, "world" for a
+	// world.
+	Kind string
+	Path string
 }
 
 // PackageSpec is a package argument "<id>[#<variant>][@<version>]" or an
@@ -430,10 +445,18 @@ func PackageKey(id string) string {
 // (PackageKey). When several variants of one id are installed, the
 // explicitly installed one is kept, otherwise the first.
 func buildPackageInstallStateIndex(packages []engine.InstalledPackage) map[string]PackageInstallState {
+	return buildPackageInstallStateIndexIn("", nil, packages)
+}
+
+// buildPackageInstallStateIndexIn is buildPackageInstallStateIndex with the
+// Bedrock content of the packages of the workspace workDir with layout.
+func buildPackageInstallStateIndexIn(workDir string, layout *install.BedrockLayout,
+	packages []engine.InstalledPackage) map[string]PackageInstallState {
 	states := make(map[string]PackageInstallState)
 	// Every variant of a package id keeps its folders: the retained state
 	// stands for all of them.
 	filesByKey := make(map[string][]string)
+	worldsByKey := make(map[string][]string)
 	merge := func(explicit bool) {
 		for _, p := range packages {
 			if p.Explicit != explicit {
@@ -441,6 +464,7 @@ func buildPackageInstallStateIndex(packages []engine.InstalledPackage) map[strin
 			}
 			key := PackageKey(p.ID)
 			filesByKey[key] = append(filesByKey[key], p.Files...)
+			worldsByKey[key] = append(worldsByKey[key], p.Worlds...)
 			if _, exists := states[key]; exists {
 				// Explicit packages are merged first, so the first one wins.
 				continue
@@ -452,6 +476,7 @@ func buildPackageInstallStateIndex(packages []engine.InstalledPackage) map[strin
 				Installed:         true,
 				ExplicitInstalled: p.Explicit,
 				InstalledVersion:  p.Version,
+				Name:              p.Name,
 			}
 		}
 	}
@@ -459,6 +484,9 @@ func buildPackageInstallStateIndex(packages []engine.InstalledPackage) map[strin
 	merge(false)
 	for key, state := range states {
 		state.Folders = modFolders(filesByKey[key])
+		if workDir != "" && layout != nil {
+			state.Content = contentDirs(workDir, layout, filesByKey[key], worldsByKey[key])
+		}
 		states[key] = state
 	}
 	return states
@@ -487,6 +515,43 @@ func modFolders(files []string) []string {
 	return out
 }
 
+// contentDirs are the folders of the packs among files (workspace-relative
+// paths "<pack folder of layout>/<pack>/...") and the worlds, as absolute
+// paths under workDir, without duplicates and in order.
+func contentDirs(workDir string, layout *install.BedrockLayout, files, worlds []string) []ContentDir {
+	roots := []struct{ kind, dir string }{
+		{"behavior", layout.BehaviorPacks}, {"resource", layout.ResourcePacks}, {"skin", layout.SkinPacks},
+	}
+	seen := make(map[string]bool)
+	var out []ContentDir
+	add := func(kind, rel string) {
+		key := kind + "\x00" + strings.ToLower(rel)
+		if seen[key] {
+			return
+		}
+		seen[key] = true
+		out = append(out, ContentDir{Kind: kind, Path: filepath.Join(workDir, filepath.FromSlash(rel))})
+	}
+	for _, file := range files {
+		f := strings.ReplaceAll(strings.TrimSpace(file), `\`, "/")
+		for _, root := range roots {
+			prefix := strings.TrimSuffix(root.dir, "/") + "/"
+			if root.dir == "" || len(f) <= len(prefix) || !strings.EqualFold(f[:len(prefix)], prefix) {
+				continue
+			}
+			if pack, _, ok := strings.Cut(f[len(prefix):], "/"); ok && pack != "" {
+				add(root.kind, f[:len(prefix)]+pack)
+			}
+		}
+	}
+	for _, world := range worlds {
+		if w := strings.TrimSuffix(strings.ReplaceAll(strings.TrimSpace(world), `\`, "/"), "/"); w != "" {
+			add("world", w)
+		}
+	}
+	return out
+}
+
 // modFolderOf returns <folder> of a workspace path "mods/<folder>/...".
 func modFolderOf(file string) (string, bool) {
 	f := strings.ReplaceAll(strings.TrimSpace(file), `\`, "/")
@@ -509,7 +574,11 @@ func ListPackageStates(ctx context.Context, workDir string) (map[string]PackageI
 	if err != nil {
 		return nil, err
 	}
-	return buildPackageInstallStateIndex(packages), nil
+	var layout *install.BedrockLayout
+	if BedrockLayoutFor != nil {
+		layout = BedrockLayoutFor(workDir)
+	}
+	return buildPackageInstallStateIndexIn(workDir, layout, packages), nil
 }
 
 // GetPackageInstallState returns the state of the package with the id of

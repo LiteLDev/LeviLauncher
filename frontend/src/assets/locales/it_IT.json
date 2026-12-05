@@ -756,7 +756,8 @@
     "sort_old_new": "Dal più vecchio",
     "sort_new_old": "Dal più recente",
     "previous_screenshot": "Screenshot precedente",
-    "next_screenshot": "Screenshot successivo"
+    "next_screenshot": "Screenshot successivo",
+    "packages": "Pacchetti"
   },
   "versions": {
     "info": {
@@ -1259,7 +1260,12 @@
       "success_desc": "Il contenuto è stato importato con successo nell'istanza selezionata.",
       "failed_msg": "Importazione fallita",
       "next": "Avanti",
-      "close": "Chiudi"
+      "close": "Chiudi",
+      "installing_title": "Installazione pacchetto",
+      "installing_body": "Installazione del file tramite il gestore pacchetti…",
+      "package_success_msg": "Installato",
+      "package_success_desc": "Il contenuto è stato installato come pacchetto, quindi il gestore pacchetti lo traccia e può aggiornarlo o disinstallarlo.",
+      "also_installs": "Installa anche l’altra metà pubblicata insieme: {{files}}"
     },
     "mod_details_aria_label": "Dettagli mod",
     "loading_description": "Caricamento descrizione…",
@@ -1662,5 +1668,31 @@
     "variant_unavailable": "Il link chiede la variante {{variant}} di {{name}}, che non ha una build per {{platform}}. Non è stato installato nulla.",
     "no_installable_version": "{{name}} non ha versioni installabili su {{platform}}. Non è stato installato nulla.",
     "no_instances": "Il link chiede di installare una mod, ma non c'è ancora nessuna istanza. Creane una, poi riapri il link."
+  },
+  "packagespage": {
+    "kind": {
+      "mods": "Mod",
+      "resource": "Pacchetti risorse",
+      "behavior": "Pacchetti comportamento",
+      "skin": "Pacchetti skin",
+      "world": "Mondi"
+    },
+    "count": {
+      "mods": "{{count}} mod",
+      "resource": "{{count}} pacchetti risorse",
+      "behavior": "{{count}} pacchetti comportamento",
+      "skin": "{{count}} pacchetti skin",
+      "world": "{{count}} mondi"
+    },
+    "dependency": "Dipendenza",
+    "file_label": "File {{id}}",
+    "uninstall_title": "Disinstalla pacchetto",
+    "uninstall_package": "Disinstalla pacchetto",
+    "uninstall_body": "Disinstallare il pacchetto {{name}}? Le mod e i pacchetti installati verranno rimossi con esso.",
+    "uninstall_world_note": "I mondi installati vengono mantenuti; eliminali dall’elenco dei mondi se non ti servono più.",
+    "uninstall_success": "{{name}} disinstallato",
+    "expand": "Espandi",
+    "collapse": "Comprimi",
+    "empty": "Questa istanza non ha contenuti installati con il gestore pacchetti."
   }
 }

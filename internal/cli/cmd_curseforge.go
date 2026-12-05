@@ -46,7 +46,11 @@ var (
 	newCurseClient = func() client.CurseClient { return client.NewCurseClient(curseforge.APIKey()) }
 	cfDownload     = downloader.Download
 	cfDownloadsDir = apppath.DownloadsDir
-	newCFImporter  = func() cfImporter {
+	// cfInstallsAsPackage and cfInstallPackage install a file as the
+	// package curseforge.com/<project> where the package engine can.
+	cfInstallsAsPackage = mcservice.CurseForgeInstallsAsPackage
+	cfInstallPackage    = mcservice.InstallCurseForgeFile
+	newCFImporter       = func() cfImporter {
 		return contentmgr.New(contentmgr.Deps{
 			PackLoader:      packages.PackManager{},
 			GetContentRoots: mcservice.GetContentRoots,
@@ -107,16 +111,22 @@ the full description as plain text.`,
 		Path:    "curseforge install",
 		Summary: "download a CurseForge file and import it into an instance",
 		Args:    "<id>",
-		Description: `Downloads a file of a CurseForge project and imports it into an instance as
-a world, add-on or pack. Without --file, the newest release for the
-instance's game version is used (then the newest release, then the newest
-file). Worlds, and skin packs for games up to 1.26.0, go to a player
-profile (-p).
+		Description: `Installs a file of a CurseForge project into an instance as a world, add-on
+or pack. Without --file, the newest release for the instance's game
+version is used (then the newest release, then the newest file).
 
-When the content already exists, --overwrite replaces it and
---skip-existing keeps it; otherwise you are asked on a console, and without
-one the command fails with exit 4. The downloaded file stays in the
-launcher's download cache.`,
+Where the package manager can hold the content (an isolated GDK instance),
+the file is installed as the package curseforge.com/<id>, with the files it
+requires, and the package manager tracks it; installing another file of
+the project replaces it. A world goes to the
+only player profile or the signed-in one; name a player (-p) to import it
+for that player instead.
+
+Otherwise the file is downloaded and imported, untracked. Worlds, and skin
+packs for games up to 1.26.0, go to a player profile (-p). When the content
+already exists, --overwrite replaces it and --skip-existing keeps it;
+otherwise you are asked on a console, and without one the command fails
+with exit 4. The downloaded file stays in the launcher's download cache.`,
 		Examples: []string{"curseforge install 123456", "cf install 123456 --file 4567890 -i Survival", "curseforge install 123456 -p Steve --overwrite"},
 		Flags: []*Flag{
 			IntFlag("file", "", "<file-id>", "file to install (see curseforge show <id> --files)"),
@@ -800,7 +810,65 @@ type cfInstallResult struct {
 	Type      string `json:"type"`
 	Instance  string `json:"instance"`
 	Player    string `json:"player,omitempty"`
-	Status    string `json:"status"`
+	// Package is the package the file was installed as, when the package
+	// manager installed it (Path is then "").
+	Package string `json:"package,omitempty"`
+	// AlsoInstalled are the other files of the project the package
+	// installed with the file (the other half of an add-on released as two
+	// files).
+	AlsoInstalled []cfInstalledFile `json:"alsoInstalled,omitempty"`
+	Status        string            `json:"status"`
+}
+
+// cfInstalledFile is a file of a project that a package installed.
+type cfInstalledFile struct {
+	FileID int    `json:"fileId"`
+	File   string `json:"file"`
+}
+
+// runCFInstallPackage installs a file as the package curseforge.com/<id>,
+// which the package manager tracks.
+func runCFInstallPackage(c *Ctx, inst Instance, id int64, file cftypes.File, files []cftypes.File, typ, label string) error {
+	if c.Bool("overwrite") || c.Bool("skip-existing") {
+		c.Notice("--overwrite and --skip-existing only apply to imported files; the package manager replaces an installed file of the project")
+	}
+	pkg := fmt.Sprintf("curseforge.com/%d", id)
+	prog := c.Progress()
+	prog.Phase("Installing %s as the package %s", label, pkg)
+	r := cfInstallPackage(c.Context(), inst.Name, id, int64(file.ID), int64(file.ReleaseType))
+	prog.Done()
+	if r != "" {
+		e := Backend(r)
+		if e.Code == "ERR_PKG_INSTALL_FAILED" {
+			// The package manager's reason goes to the detail (-v).
+			if e.Detail == "" && e.Message != "" && !strings.HasPrefix(e.Message, "the operation failed") {
+				e.Detail = e.Message
+			}
+			e.Message = "the package manager could not install " + label
+			e.Hint = "run the command again with -v to see the package manager's log"
+		}
+		return e
+	}
+	res := cfInstallResult{ProjectID: id, FileID: file.ID, File: file.FileName, Type: typ, Instance: inst.Name,
+		Package: pkg, Status: "installed"}
+	var also []string
+	for _, sibling := range mcservice.CurseForgeFileGroups(files)[int64(file.ID)] {
+		for _, f := range files {
+			if int64(f.ID) == sibling && f.ID != file.ID {
+				res.AlsoInstalled = append(res.AlsoInstalled, cfInstalledFile{FileID: f.ID, File: f.FileName})
+				also = append(also, fmt.Sprintf("%q", modFirstNonEmpty(f.DisplayName, f.FileName)))
+			}
+		}
+	}
+	return c.Render(res, nil, func(w io.Writer) error {
+		with := ""
+		if len(also) > 0 {
+			with = " with " + strings.Join(also, ", ")
+		}
+		_, err := fmt.Fprintf(w, "Installed %q (%s)%s into %s as the package %s\n", label, cfTypeLabels[typ], with,
+			inst.Name, pkg)
+		return err
+	})
 }
 
 func runCFInstall(c *Ctx) error {
@@ -844,6 +912,13 @@ func runCFInstall(c *Ctx) error {
 		file = f
 	}
 	typ := cfContentType(file.FileName)
+	label := modFirstNonEmpty(file.DisplayName, file.FileName)
+	// A world for a player named on the command line is imported: the
+	// package engine picks the player of a world itself.
+	namedPlayer := strings.TrimSpace(c.G.Player) != "" || strings.TrimSpace(c.Getenv(EnvPlayer)) != ""
+	if !(typ == "world" && namedPlayer) && cfInstallsAsPackage(inst.Name, file.FileName) {
+		return runCFInstallPackage(c, inst, id, file, files, typ, label)
+	}
 	// Worlds always go to a player on GDK instances; find it before
 	// downloading.
 	var player Player
@@ -900,7 +975,6 @@ func runCFInstall(c *Ctx) error {
 		}
 		return imp.ImportMcpackPath(inst.Name, dest, overwrite)
 	}
-	label := modFirstNonEmpty(file.DisplayName, file.FileName)
 	res := cfInstallResult{ProjectID: id, FileID: file.ID, File: file.FileName, Path: dest, Type: typ, Instance: inst.Name,
 		Player: player.ID, Status: "installed"}
 	prog.Phase("Importing %s", label)

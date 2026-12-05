@@ -11,6 +11,7 @@ export const ROUTES = {
   modCatalog: "/mods-catalog",
   modPackage: "/mods-catalog/package/:id",
   content: "/content",
+  contentPackages: "/content/packages",
   contentWorlds: "/content/worlds",
   contentWorldEditor: "/content/worlds/worldEdit",
   contentResourcePacks: "/content/resourcePacks",

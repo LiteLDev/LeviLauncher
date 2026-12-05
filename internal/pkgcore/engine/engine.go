@@ -74,6 +74,8 @@ type InstalledPackage struct {
 	ID       string
 	Variant  string
 	Version  string
+	// Name is the name its package file gives it (info.name); "" for none.
+	Name string
 	// Explicit is whether a request named it (as opposed to a dependency).
 	Explicit bool
 	// Ref is the source it was installed from: the source of the request or
@@ -83,6 +85,9 @@ type InstalledPackage struct {
 	// package's, e.g. "mods/foo/foo.dll". Empty when it records none (a
 	// workspace derived from tooth_lock.json without files).
 	Files []string
+	// Worlds are the world directories its "mcworld" assets went to
+	// (workspace-relative); the package does not own them.
+	Worlds []string
 }
 
 // Engine is the package service for one workspace: install, update, uninstall
@@ -605,9 +610,11 @@ func (e *Engine) Packages(ctx context.Context) ([]InstalledPackage, error) {
 			ID:       stringMember(p.Manifest, "id"),
 			Variant:  p.Variant,
 			Version:  install.LockedVersion(p),
+			Name:     stringMember(objectMember(p.Manifest, "info"), "name"),
 			Explicit: p.Explicit,
 			Ref:      p.Ref,
 			Files:    slices.Clone(p.Files),
+			Worlds:   slices.Clone(p.Worlds),
 		})
 	}
 	return out, nil
@@ -1503,7 +1510,9 @@ func (e *Engine) execute(ctx context.Context, ws *workspace, op operation, cs ch
 			plans = append(plans, plannedChange{message: "Installing" + what,
 				pkg: cand.Identity() + "@" + cand.version.String(), plan: pl})
 			installs[pl] = true
-			remaining = append(remaining, remainingPackage{pkg: locked(cand, c.explicit, pl.OwnedFiles), origin: -1})
+			pkg := locked(cand, c.explicit, pl.OwnedFiles)
+			pkg.Worlds = slices.Clone(pl.Worlds)
+			remaining = append(remaining, remainingPackage{pkg: pkg, origin: -1})
 		case markExplicitChange:
 			pkg := ws.lock.Packages[c.origin]
 			if !pkg.Explicit {
@@ -1915,6 +1924,17 @@ func stringMember(manifest any, name string) string {
 		}
 	}
 	return ""
+}
+
+// objectMember is the member name of a manifest object, or nil.
+func objectMember(manifest any, name string) any {
+	type getter interface{ Get(string) (any, bool) }
+	if o, ok := manifest.(getter); ok {
+		if v, ok := o.Get(name); ok {
+			return v
+		}
+	}
+	return nil
 }
 
 func foldSet(names []string) map[string]bool {

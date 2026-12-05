@@ -756,7 +756,8 @@
     "sort_old_new": "오래된 순",
     "sort_new_old": "최신 순",
     "previous_screenshot": "이전 스크린샷",
-    "next_screenshot": "다음 스크린샷"
+    "next_screenshot": "다음 스크린샷",
+    "packages": "패키지"
   },
   "versions": {
     "info": {
@@ -1259,7 +1260,12 @@
       "success_desc": "콘텐츠가 선택한 인스턴스로 성공적으로 가져와졌습니다.",
       "failed_msg": "가져오기 실패",
       "next": "다음",
-      "close": "닫기"
+      "close": "닫기",
+      "installing_title": "패키지 설치 중",
+      "installing_body": "패키지 관리자로 파일을 설치하는 중…",
+      "package_success_msg": "설치 완료",
+      "package_success_desc": "콘텐츠가 패키지로 설치되어 패키지 관리자가 추적하며 업데이트하거나 제거할 수 있습니다.",
+      "also_installs": "함께 배포된 나머지 파일도 설치합니다: {{files}}"
     },
     "mod_details_aria_label": "모드 세부 정보",
     "loading_description": "설명 로딩 중…",
@@ -1662,5 +1668,31 @@
     "variant_unavailable": "링크가 요청한 {{name}}의 {{variant}} 변형에는 {{platform}}용 빌드가 없습니다. 아무것도 설치되지 않았습니다.",
     "no_installable_version": "{{name}}에는 {{platform}}에 설치할 수 있는 버전이 없습니다. 아무것도 설치되지 않았습니다.",
     "no_instances": "링크가 모드 설치를 요청했지만 아직 인스턴스가 없습니다. 인스턴스를 만든 뒤 링크를 다시 여세요."
+  },
+  "packagespage": {
+    "kind": {
+      "mods": "모드",
+      "resource": "리소스 팩",
+      "behavior": "행동 팩",
+      "skin": "스킨 팩",
+      "world": "월드"
+    },
+    "count": {
+      "mods": "모드 {{count}}",
+      "resource": "리소스 팩 {{count}}",
+      "behavior": "행동 팩 {{count}}",
+      "skin": "스킨 팩 {{count}}",
+      "world": "월드 {{count}}"
+    },
+    "dependency": "의존성",
+    "file_label": "파일 {{id}}",
+    "uninstall_title": "패키지 제거",
+    "uninstall_package": "패키지 제거",
+    "uninstall_body": "패키지 {{name}}을(를) 제거할까요? 설치된 모드와 팩도 함께 삭제됩니다.",
+    "uninstall_world_note": "설치된 월드는 유지됩니다. 필요 없으면 월드 목록에서 삭제하세요.",
+    "uninstall_success": "{{name}} 제거됨",
+    "expand": "펼치기",
+    "collapse": "접기",
+    "empty": "이 인스턴스에는 패키지 관리자로 설치한 콘텐츠가 없습니다."
   }
 }

@@ -368,7 +368,7 @@ func TestWorldExportImportRoundTrip(t *testing.T) {
 	}
 
 	code, _, errs = h.run("world", "import", filepath.Join(outDir, "pack.mcpack"))
-	if code != ExitUsage || !strings.Contains(errs, "pack import") {
+	if code != ExitUsage || !strings.Contains(errs, ProgramName+" import ") {
 		t.Fatalf("wrong extension: %d %s", code, errs)
 	}
 	code, _, errs = h.run("world", "import", filepath.Join(outDir, "missing.mcworld"))
@@ -715,7 +715,7 @@ func TestPackImportListRemove(t *testing.T) {
 		t.Fatalf("both policies: %d %s", code, errs)
 	}
 	code, _, errs = h.run("pack", "import", filepath.Join(files, "w.mcworld"))
-	if code != ExitUsage || !strings.Contains(errs, "world import") {
+	if code != ExitUsage || !strings.Contains(errs, ProgramName+" import ") {
 		t.Fatalf("mcworld: %d %s", code, errs)
 	}
 

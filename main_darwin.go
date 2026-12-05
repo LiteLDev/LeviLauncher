@@ -362,6 +362,7 @@ func main() {
 			application.NewService(mc),
 			application.NewService(app.NewContentService(mc)),
 			application.NewService(app.NewModsService(mc)),
+			application.NewService(app.NewImportService(mc)),
 			application.NewService(user),
 			application.NewService(versions),
 			application.NewService(app.NewDiagnosticsService()),

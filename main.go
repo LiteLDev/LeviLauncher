@@ -749,6 +749,7 @@ func main() {
 			application.NewService(mc),
 			application.NewService(contentService),
 			application.NewService(modsService),
+			application.NewService(app.NewImportService(mc)),
 			application.NewService(userService),
 			application.NewService(versionService),
 			application.NewService(app.NewDiagnosticsService()),

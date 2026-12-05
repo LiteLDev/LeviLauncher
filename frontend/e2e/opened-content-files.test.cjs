@@ -49,12 +49,12 @@ async function assertImport(page, name, args) {
       await page.waitForFunction(() => window.__audit.calls?.some(call => call.name === 'TakeFiles'));
       await page.evaluate(() => { window.__audit.uwpMetas[1].enableIsolation = true; });
       await openFile(page, world);
-      const modal = dialog(page, t.contentpage.import_button);
+      const modal = dialog(page, t.common.import_resources);
       await modal.getByRole('button', { name: /UWP release instance/ }).waitFor();
       await chooseTarget(page, modal, 'UWP beta instance');
       await modal.getByText(t.file_open.isolated, { exact: true }).waitFor();
       await confirm(modal);
-      await assertImport(page, 'ImportMcworldPath', ['UWP beta instance', '', world, false]);
+      await assertImport(page, 'ImportResource', ['UWP beta instance', '', world, false]);
       assert.equal(await page.evaluate(() => localStorage.getItem('ll.currentVersionName')), 'UWP release instance');
     });
 
@@ -74,13 +74,13 @@ async function assertImport(page, name, args) {
         };
       });
       await openFile(page, world);
-      const modal = dialog(page, t.contentpage.import_button);
+      const modal = dialog(page, t.common.import_resources);
       await chooseTarget(page, modal, 'Isolated GDK instance');
       await confirm(modal);
       const players = dialog(page, t.contentpage.select_player_title);
       await players.getByRole('button', { name: 'alternate-player', exact: true }).click();
       assert.equal(await players.getByRole('button', { name: 'Preview player', exact: true }).count(), 0);
-      await assertImport(page, 'ImportMcworldPath', ['Isolated GDK instance', 'alternate-player', world, false]);
+      await assertImport(page, 'ImportResource', ['Isolated GDK instance', 'alternate-player', world, false]);
     });
 
     await check('mods-import', '/about', async page => {
@@ -93,11 +93,12 @@ async function assertImport(page, name, args) {
           : original(name, ...args);
       });
       await openFile(page, mod);
-      const modal = dialog(page, t.mods.import_button);
+      const modal = dialog(page, t.common.import_resources);
       await modal.getByRole('button', { name: /UI test instance/ }).waitFor();
       await chooseTarget(page, modal, 'Other Mod Instance');
       await confirm(modal);
-      await assertImport(page, 'ImportModZipPath', ['Other Mod Instance', mod, false]);
+      await assertImport(page, 'ImportResource', ['Other Mod Instance', '', mod, false]);
+      assert.ok(page.url().endsWith('#/mods'), 'a mod-only batch opens the mods page');
     });
 
     await check('content-import', '/settings', async page => {
@@ -105,7 +106,7 @@ async function assertImport(page, name, args) {
       await page.waitForFunction(() => [...document.querySelectorAll('input')].some(e => e.value === 'C:\\Fixture'));
       await input.fill('C:\\Unsaved');
       await openFile(page, world);
-      assert.equal(await dialog(page, t.contentpage.import_button).count(), 0);
+      assert.equal(await dialog(page, t.common.import_resources).count(), 0);
       await page.evaluate(() => {
         window.dispatchEvent(new CustomEvent('ll-try-nav', { detail: { path: '/about' } }));
       });
@@ -116,7 +117,7 @@ async function assertImport(page, name, args) {
         window.dispatchEvent(new CustomEvent('ll-try-nav', { detail: { path: '/about' } }));
       });
       await unsaved.getByRole('button', { name: t.audit.usability.discard_leave, exact: true }).click();
-      await dialog(page, t.contentpage.import_button).waitFor();
+      await dialog(page, t.common.import_resources).waitFor();
     });
     console.log('PASS external file import target, UWP world, and settings guard');
   } finally {

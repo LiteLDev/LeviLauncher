@@ -1,5 +1,6 @@
 import { useOpenedContentImport } from "@/hooks/useOpenedContentFiles";
 import { setNavLockReason } from "@/hooks/useAppNavigation";
+import { useResourceImport } from "@/hooks/useResourceImport";
 import { EMPTY_CONTENT_ROOTS, isContentTransferTarget } from "@/utils/content";
 import { useOverlayState } from "@heroui/react";
 import React from "react";
@@ -80,10 +81,6 @@ export const useContentPage = (t: TFunc) => {
   const [screenshotsCount, setScreenshotsCount] = React.useState<number>(0);
   const [importing, setImporting] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState("");
-  const [importPlayerOptions, setImportPlayerOptions] = React.useState<{
-    names: string[];
-    gamertags: Record<string, string>;
-  } | null>(null);
   const [currentFile, setCurrentFile] = React.useState("");
   const [resultSuccess, setResultSuccess] = React.useState<string[]>([]);
   const [resultFailed, setResultFailed] = React.useState<
@@ -102,10 +99,6 @@ export const useContentPage = (t: TFunc) => {
     null,
   );
   const dupNameRef = React.useRef<string>("");
-  const playerSelectResolveRef = React.useRef<
-    ((player: string) => void) | null
-  >(null);
-  const importInProgressRef = React.useRef(false);
 
   // --- Disclosures ---
   const {
@@ -119,12 +112,6 @@ export const useContentPage = (t: TFunc) => {
     open: dupOnOpen,
     close: dupOnClose,
     setOpen: dupOnOpenChange,
-  } = useOverlayState();
-  const {
-    isOpen: playerSelectOpen,
-    open: playerSelectOnOpen,
-    close: playerSelectOnClose,
-    setOpen: playerSelectOnOpenChange,
   } = useOverlayState();
   const {
     isOpen: transferTargetOpen,
@@ -317,295 +304,6 @@ export const useContentPage = (t: TFunc) => {
     }
   };
 
-  const doImportFromPaths = async (paths: string[], targetInstance?: string) => {
-    // File-drop events can arrive again while a player/overwrite prompt is open.
-    // Keep the active batch and its pending prompt resolver intact.
-    if (importInProgressRef.current || importing) return;
-    importInProgressRef.current = true;
-    try {
-      const normalizedPaths = normalizeDroppedFiles(paths);
-      if (!normalizedPaths.length) return;
-      const current = currentVersionName || readCurrentVersionName();
-      const name = targetInstance ?? current;
-      if (!name) {
-        setErrorMsg(t("launcherpage.currentVersion_none") as string);
-        return;
-      }
-      let targetRoots = roots;
-      let targetShared = isSharedMode;
-      if (targetInstance) {
-        const [meta, resolved] = await Promise.all([
-          GetVersionMeta(name),
-          GetContentRoots(name),
-        ]);
-        if (!meta.name) {
-          setErrorMsg(t("file_open.target_missing"));
-          return;
-        }
-        targetRoots = resolved;
-        targetShared = resolved.packageType === "uwp"
-          || Boolean(meta.gameVersion && compareVersions(meta.gameVersion, "1.26.0") > 0);
-      }
-      const hasWorld = normalizedPaths.some((p) =>
-        p.toLowerCase().endsWith(".mcworld"),
-      );
-      let hasSkin = false;
-      if (normalizedPaths.length > 0) {
-        setImporting(true);
-        setCurrentFile(getPathBaseName(normalizedPaths[0]));
-      }
-      for (const p of normalizedPaths) {
-        if (p.toLowerCase().endsWith(".mcpack")) {
-          const isSkin = await (contentService as any)?.IsMcpackSkinPackPath?.(
-            p,
-          );
-          if (isSkin) {
-            hasSkin = true;
-            break;
-          }
-        }
-      }
-      let chosenPlayer = "";
-
-      const needsPlayer = targetRoots.packageType !== "uwp" && (hasWorld || (hasSkin && !targetShared));
-
-      if (needsPlayer) {
-        if (targetInstance) {
-          const [names, gamertags] = await Promise.all([
-            listPlayers(targetRoots.usersRoot),
-            getPlayerGamertagMap(targetRoots.usersRoot),
-          ]);
-          setImportPlayerOptions({ names, gamertags });
-        }
-        playerSelectOnOpen();
-        chosenPlayer = await new Promise<string>((resolve) => {
-          playerSelectResolveRef.current = resolve;
-        });
-        if (!chosenPlayer) {
-          return;
-        }
-        if (name === current) setSelectedPlayer(chosenPlayer);
-      }
-      let started = false;
-      const succFiles: string[] = [];
-      const errPairs: Array<{ name: string; err: string }> = [];
-      const playerToUse = targetRoots.packageType === "uwp"
-        ? ""
-        : chosenPlayer || (name === current ? selectedPlayer : "");
-      for (const p of normalizedPaths) {
-        const lower = p.toLowerCase();
-        if (lower.endsWith(".mcpack")) {
-          if (!started) {
-            setImporting(true);
-            started = true;
-          }
-          const base = getPathBaseName(p);
-          setCurrentFile(base);
-
-          let err = "";
-          const isSkin = await (contentService as any)?.IsMcpackSkinPackPath?.(
-            p,
-          );
-          const effectivePlayer = isSkin && targetShared ? "" : playerToUse;
-
-          if (
-            effectivePlayer &&
-            typeof (contentService as any)?.ImportMcpackPathWithPlayer ===
-              "function"
-          ) {
-            err = await (contentService as any)?.ImportMcpackPathWithPlayer?.(
-              name,
-              effectivePlayer,
-              p,
-              false,
-            );
-          } else {
-            err = await (contentService as any)?.ImportMcpackPath?.(
-              name,
-              p,
-              false,
-            );
-          }
-          if (err) {
-            if (
-              String(err) === "ERR_DUPLICATE_FOLDER" ||
-              String(err) === "ERR_DUPLICATE_UUID"
-            ) {
-              dupNameRef.current = base;
-              await new Promise<void>((r) => setTimeout(r, 0));
-              dupOnOpen();
-              const ok = await new Promise<boolean>((resolve) => {
-                dupResolveRef.current = resolve;
-              });
-              if (ok) {
-                if (
-                  effectivePlayer &&
-                  typeof (contentService as any)?.ImportMcpackPathWithPlayer ===
-                    "function"
-                ) {
-                  err = await (
-                    contentService as any
-                  )?.ImportMcpackPathWithPlayer?.(
-                    name,
-                    effectivePlayer,
-                    p,
-                    true,
-                  );
-                } else {
-                  err = await (contentService as any)?.ImportMcpackPath?.(
-                    name,
-                    p,
-                    true,
-                  );
-                }
-                if (!err) {
-                  succFiles.push(base);
-                  continue;
-                }
-              } else {
-                continue;
-              }
-            }
-            errPairs.push({ name: base, err });
-            continue;
-          }
-          succFiles.push(base);
-        } else if (lower.endsWith(".mcaddon")) {
-          if (!started) {
-            setImporting(true);
-            started = true;
-          }
-          const base = getPathBaseName(p);
-          setCurrentFile(base);
-          let err = "";
-          if (
-            playerToUse &&
-            typeof (contentService as any)?.ImportMcaddonPathWithPlayer ===
-              "function"
-          ) {
-            err = await (contentService as any)?.ImportMcaddonPathWithPlayer?.(
-              name,
-              playerToUse,
-              p,
-              false,
-            );
-          } else {
-            err = await (contentService as any)?.ImportMcaddonPath?.(
-              name,
-              p,
-              false,
-            );
-          }
-          if (err) {
-            if (
-              String(err) === "ERR_DUPLICATE_FOLDER" ||
-              String(err) === "ERR_DUPLICATE_UUID"
-            ) {
-              dupNameRef.current = base;
-              await new Promise<void>((r) => setTimeout(r, 0));
-              dupOnOpen();
-              const ok = await new Promise<boolean>((resolve) => {
-                dupResolveRef.current = resolve;
-              });
-              if (ok) {
-                if (
-                  playerToUse &&
-                  typeof (contentService as any)
-                    ?.ImportMcaddonPathWithPlayer === "function"
-                ) {
-                  err = await (
-                    contentService as any
-                  )?.ImportMcaddonPathWithPlayer?.(name, playerToUse, p, true);
-                } else {
-                  err = await (contentService as any)?.ImportMcaddonPath?.(
-                    name,
-                    p,
-                    true,
-                  );
-                }
-                if (!err) {
-                  succFiles.push(base);
-                  continue;
-                }
-              } else {
-                continue;
-              }
-            }
-            errPairs.push({ name: base, err });
-            continue;
-          }
-          succFiles.push(base);
-        } else if (lower.endsWith(".mcworld")) {
-          const base = getPathBaseName(p);
-          if (!playerToUse && targetRoots.packageType !== "uwp") {
-            errPairs.push({ name: base, err: "ERR_NO_PLAYER" });
-            continue;
-          }
-          if (!started) {
-            setImporting(true);
-            started = true;
-          }
-          setCurrentFile(base);
-          let err = await (contentService as any)?.ImportMcworldPath?.(
-            name,
-            playerToUse,
-            p,
-            false,
-          );
-          if (err) {
-            if (
-              String(err) === "ERR_DUPLICATE_FOLDER" ||
-              String(err) === "ERR_DUPLICATE_UUID"
-            ) {
-              dupNameRef.current = base;
-              await new Promise<void>((r) => setTimeout(r, 0));
-              dupOnOpen();
-              const ok = await new Promise<boolean>((resolve) => {
-                dupResolveRef.current = resolve;
-              });
-              if (ok) {
-                err = await (contentService as any)?.ImportMcworldPath?.(
-                  name,
-                  playerToUse,
-                  p,
-                  true,
-                );
-                if (!err) {
-                  succFiles.push(base);
-                  continue;
-                }
-              } else {
-                continue;
-              }
-            }
-            errPairs.push({ name: base, err });
-            continue;
-          }
-          succFiles.push(base);
-        }
-      }
-      // Refresh once after importing, including a player change where every
-      // duplicate was skipped, so the displayed counts match the selected player.
-      if (succFiles.length > 0 || errPairs.length > 0 || chosenPlayer) {
-        await refreshAll(name === current ? playerToUse : undefined);
-      }
-      if (succFiles.length > 0 || errPairs.length > 0) {
-        setResultSuccess(succFiles);
-        setResultFailed(errPairs);
-        errOnOpen();
-      }
-    } catch (e: any) {
-      setErrorMsg(String(e?.message || e || "IMPORT_ERROR"));
-    } finally {
-      importInProgressRef.current = false;
-      playerSelectResolveRef.current = null;
-      setImportPlayerOptions(null);
-      dupResolveRef.current = null;
-      setImporting(false);
-      setCurrentFile("");
-    }
-  };
-
   const openResourceTransferModal = async () => {
     if (importing) return;
     const name = currentVersionName || readCurrentVersionName();
@@ -782,11 +480,19 @@ export const useContentPage = (t: TFunc) => {
     }
   };
 
-  // --- Effects ---
-  const doImportRef = React.useRef(doImportFromPaths);
-  doImportRef.current = doImportFromPaths;
-  useOpenedContentImport(doImportFromPaths);
+  // --- Import ---
+  const importer = useResourceImport(t, {
+    currentInstance: () => currentVersionName || readCurrentVersionName(),
+    onImported: async ({ instance, player }) => {
+      const current = currentVersionName || readCurrentVersionName();
+      if (instance === current) await refreshAll(player || undefined);
+    },
+  });
+  const doImportRef = React.useRef(importer.importFromPaths);
+  doImportRef.current = importer.importFromPaths;
+  useOpenedContentImport(importer.importFromPaths);
 
+  // --- Effects ---
   React.useEffect(() => {
     if (!importing) return;
     setNavLockReason("content-import", true);
@@ -862,8 +568,6 @@ export const useContentPage = (t: TFunc) => {
     // refs (for modal JSX)
     dupResolveRef,
     dupNameRef,
-    importPlayerOptions,
-    playerSelectResolveRef,
 
     // disclosures
     errOpen,
@@ -874,10 +578,6 @@ export const useContentPage = (t: TFunc) => {
     dupOnOpen,
     dupOnClose,
     dupOnOpenChange,
-    playerSelectOpen,
-    playerSelectOnOpen,
-    playerSelectOnClose,
-    playerSelectOnOpenChange,
     transferTargetOpen,
     transferTargetOnOpen,
     transferTargetOnClose,
@@ -886,7 +586,7 @@ export const useContentPage = (t: TFunc) => {
     // handlers
     refreshAll,
     onChangePlayer,
-    doImportFromPaths,
+    importer,
     openResourceTransferModal,
     transferResourcesToTargets,
 

@@ -9,6 +9,8 @@ import (
 
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
 	"github.com/liteldev/LeviLauncher/internal/modindex"
+	"github.com/liteldev/LeviLauncher/internal/resimport"
+	"github.com/liteldev/LeviLauncher/internal/types"
 )
 
 func init() {
@@ -18,7 +20,7 @@ func init() {
 		Args:    "<file>...",
 		Description: `Adds mods to an instance from files: a mod package (.mcmod or .zip with a
 manifest.json), a single .dll, or a LeviMC package installed with what it
-needs: a .zip with lip.toml (or tooth.json) at its root, a folder with one,
+needs: a .zip with lip.toml at its root, a folder with one,
 or a .toml package file alone, whose assets are all downloaded. For a .dll, --name, --type and --mod-version
 fill in its manifest (defaults: the file name, preload-native and 0.0.0);
 they need exactly one .dll.
@@ -110,7 +112,14 @@ named. --open also opens it in Explorer.`,
 // archive with a package file at its root, a package file, or a folder with
 // one) is "levimc".
 func modImportKind(path string) (string, error) {
-	if info, err := os.Stat(path); err == nil && info.IsDir() || mcservice.IsPackageFileName(filepath.Base(path)) {
+	if info, err := os.Stat(path); err == nil && info.IsDir() {
+		if resimport.Classify(path).Kind == types.ImportKindLeviMC {
+			return "levimc", nil
+		}
+		return "", UsageError("%s is not a LeviMC package folder (no lip.toml)", filepath.Base(path)).
+			WithHint("%s import %s", ProgramName, quoteArg(path)).withCode("ERR_UNSUPPORTED_MOD_FILE")
+	}
+	if mcservice.IsPackageFileName(filepath.Base(path)) {
 		return "levimc", nil
 	}
 	switch strings.ToLower(filepath.Ext(path)) {
@@ -125,10 +134,10 @@ func modImportKind(path string) (string, error) {
 		return "dll", nil
 	case ".mcpack", ".mcaddon":
 		return "", UsageError("%s is a resource or behavior pack, not a mod", filepath.Base(path)).
-			WithHint("%s pack import %s", ProgramName, quoteArg(path)).withCode("ERR_UNSUPPORTED_MOD_FILE")
+			WithHint("%s import %s", ProgramName, quoteArg(path)).withCode("ERR_UNSUPPORTED_MOD_FILE")
 	case ".mcworld":
 		return "", UsageError("%s is a world, not a mod", filepath.Base(path)).
-			WithHint("%s world import %s", ProgramName, quoteArg(path)).withCode("ERR_UNSUPPORTED_MOD_FILE")
+			WithHint("%s import %s", ProgramName, quoteArg(path)).withCode("ERR_UNSUPPORTED_MOD_FILE")
 	}
 	return "", UsageError("%s is not a mod file (expected .mcmod, .zip or .dll)", filepath.Base(path)).withCode("ERR_UNSUPPORTED_MOD_FILE")
 }

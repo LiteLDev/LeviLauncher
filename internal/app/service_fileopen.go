@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	"github.com/liteldev/LeviLauncher/internal/launch"
+	"github.com/liteldev/LeviLauncher/internal/resimport"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -19,22 +20,29 @@ type FileOpenService struct {
 	pending []string
 }
 
-// ContentFileArgs recognises shell file activations before CLI dispatch.
+// ContentFileArgs recognises shell file activations before CLI dispatch: a
+// file with an importable extension, or a directory given by an absolute
+// path (a relative one may be meant as a CLI word, such as a command whose
+// name is also a folder in the working directory).
 func ContentFileArgs(args []string) []string {
 	var files []string
 	for _, arg := range args {
-		switch strings.ToLower(filepath.Ext(arg)) {
-		case ".mcpack", ".mcaddon", ".mcworld", ".mcmod":
-			if strings.HasPrefix(arg, "-") {
-				continue
-			}
-			path, err := filepath.Abs(arg)
-			if err != nil {
-				continue
-			}
-			if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() {
-				files = append(files, path)
-			}
+		if strings.HasPrefix(arg, "-") || strings.TrimSpace(arg) == "" {
+			continue
+		}
+		path, err := filepath.Abs(arg)
+		if err != nil {
+			continue
+		}
+		info, err := os.Stat(path)
+		if err != nil {
+			continue
+		}
+		switch {
+		case info.Mode().IsRegular() && resimport.IsImportExtension(arg):
+			files = append(files, path)
+		case info.IsDir() && filepath.IsAbs(arg):
+			files = append(files, filepath.Clean(path))
 		}
 	}
 	return files
@@ -54,18 +62,14 @@ func QueueContentFiles(args []string) {
 	}
 }
 
+// TakeFiles hands out every file waiting to be imported.
 func (s *FileOpenService) TakeFiles() []string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if len(s.pending) == 0 {
 		return nil
 	}
-	isMod := strings.EqualFold(filepath.Ext(s.pending[0]), ".mcmod")
-	end := 1
-	for end < len(s.pending) && strings.EqualFold(filepath.Ext(s.pending[end]), ".mcmod") == isMod {
-		end++
-	}
-	files := s.pending[:end:end]
-	s.pending = s.pending[end:]
+	files := s.pending
+	s.pending = nil
 	return files
 }

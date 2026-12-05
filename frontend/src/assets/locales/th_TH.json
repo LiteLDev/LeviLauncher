@@ -908,7 +908,8 @@
     "remove": "นำออก",
     "tip": "เคล็ดลับ",
     "feature_unavailable": "ฟีเจอร์นี้ไม่พร้อมใช้งานชั่วคราว",
-    "unknown": "ไม่ทราบ"
+    "unknown": "ไม่ทราบ",
+    "import_resources": "นำเข้าทรัพยากร"
   },
   "useravatar": {
     "xbox_live": "Xbox Live",
@@ -959,8 +960,6 @@
     "sort_time": "เวลา",
     "sort_asc": "น้อยไปมาก",
     "sort_desc": "มากไปน้อย",
-    "drop_hint": "ลากไฟล์ .mcworld/.mcpack/.mcaddon มาวางเพื่อนำเข้า",
-    "import_button": "นำเข้า",
     "transfer_resources_button": "โอนย้ายเนื้อหา",
     "transfer_resources_title": "โอนย้ายเนื้อหาไปยังชุดติดตั้งเกมอื่น",
     "transfer_resources_body_overview": "รีซอร์ซแพ็ก บีเฮฟวิเออร์แพ็ก แพ็กสกิน และโลกทั้งหมดจากชุดติดตั้งเกมปัจจุบันจะถูกคัดลอกไปยังชุดติดตั้งเกมปลายทาง โปรดเลือกชุดติดตั้งเกมปลายทาง",
@@ -1379,7 +1378,9 @@
     "ERR_UWP_INTEGRITY": "ตัวติดตั้งไม่ผ่านการตรวจสอบความสมบูรณ์ โปรดดาวน์โหลดใหม่",
     "ERR_UWP_NOT_REGISTERED": "ชุดติดตั้งเกมนี้ยังไม่ได้ลงทะเบียนกับ Windows โปรดเลือกลงทะเบียนก่อน แล้วเปิดเกมหลังลงทะเบียนสำเร็จ",
     "ERR_UWP_PREPARE": "ไม่สามารถเตรียมชุดติดตั้งเกมนี้สำหรับลงทะเบียนกับ Windows ได้ ตรวจสอบสิทธิ์โฟลเดอร์ชุดติดตั้งเกมแล้วลองอีกครั้ง",
-    "ERR_PKG_INVALID_GITHUB_PROXY": "ป้อน URL HTTP(S) ที่ถูกต้อง"
+    "ERR_PKG_INVALID_GITHUB_PROXY": "ป้อน URL HTTP(S) ที่ถูกต้อง",
+    "ERR_UNSUPPORTED_FILE": "ไม่รองรับไฟล์หรือโฟลเดอร์นี้ นำเข้า .mcworld, .mcpack, .mcaddon, .mcmod, .zip, .toml, .dll หรือโฟลเดอร์",
+    "ERR_FILE_NOT_FOUND": "ไม่พบไฟล์หรือโฟลเดอร์"
   },
   "filemanager": {
     "sort": {
@@ -1402,9 +1403,6 @@
     }
   },
   "mods": {
-    "import_button": "นำเข้า .mcmod",
-    "file_filter_mcmod": "ม็อด LeviLauncher (*.mcmod)",
-    "file_filter_package": "แพ็กเกจ LeviMC (*.zip, *.toml)",
     "file_filter_all": "ไฟล์ทั้งหมด (*.*)",
     "importing_title": "กำลังนำเข้า…",
     "importing_body": "โปรดรอขณะประมวลผลไฟล์ที่เลือก",
@@ -1420,10 +1418,6 @@
     "field_entry": "จุดเริ่มต้น",
     "field_author": "ผู้สร้าง",
     "confirm_delete_body": "คุณแน่ใจหรือไม่ว่าต้องการลบ {{type}} นี้? การดำเนินการนี้ไม่สามารถย้อนกลับได้",
-    "dll_modal_title": "นำเข้าม็อด DLL",
-    "dll_name": "ชื่อม็อด",
-    "dll_type": "ประเภท",
-    "dll_version": "เวอร์ชัน",
     "err_invalid_name": "ชื่อชุดติดตั้งเกมหรือม็อดไม่ถูกต้อง",
     "err_access_versions_dir": "ไม่สามารถเข้าถึงโฟลเดอร์ชุดติดตั้งเกมได้",
     "err_create_target_dir": "สร้างโฟลเดอร์ปลายทางไม่สำเร็จ",
@@ -1446,7 +1440,6 @@
     "toggle_desc_on": "ม็อดเปิดใช้งานอยู่และจะถูกโหลดเมื่อเริ่มเกม",
     "toggle_desc_off": "ม็อดปิดใช้งานอยู่และจะไม่ถูกโหลดเมื่อเริ่มเกม",
     "only_enabled": "แสดงเฉพาะม็อดที่เปิดใช้งาน",
-    "drop_hint": "วางไฟล์ .mcmod ที่นี่เพื่อนำเข้าม็อด",
     "err_pkg_install_failed_suggestion": "ติดตั้งไม่สำเร็จ ตรวจสอบว่าติดตั้งชุดติดตั้งเกมและ LeviLamina อย่างถูกต้อง แล้วลองอีกครั้ง",
     "rc_warning": {
       "title": "คำเตือนเวอร์ชันทดลอง",
@@ -2679,6 +2672,30 @@
     "variant_unavailable": "ลิงก์ขอ {{name}} รูปแบบย่อย {{variant}} ซึ่งไม่มีบิลด์สำหรับ {{platform}} ไม่มีการติดตั้งใด ๆ",
     "no_installable_version": "{{name}} ไม่มีเวอร์ชันที่ติดตั้งบน {{platform}} ได้ ไม่มีการติดตั้งใด ๆ",
     "no_instances": "ลิงก์ขอติดตั้งม็อด แต่ยังไม่มีชุดติดตั้งเกม โปรดสร้างชุดติดตั้งเกมแล้วเปิดลิงก์อีกครั้ง"
+  },
+  "import": {
+    "file_filter": "ไฟล์ที่นำเข้าได้",
+    "choose_files": "เลือกไฟล์…",
+    "choose_folders": "เลือกโฟลเดอร์…",
+    "more_options": "ตัวเลือกการนำเข้าเพิ่มเติม",
+    "drop_hint": "ลากโลก แพ็ก แอดออน ม็อด (.mcworld .mcpack .mcaddon .mcmod .zip .toml .dll) หรือโฟลเดอร์มาวางเพื่อนำเข้า",
+    "overwrite_body": "มีรายการที่ใช้ชื่อหรือ UUID เดียวกันติดตั้งอยู่แล้ว ต้องการเขียนทับหรือไม่?",
+    "dll": {
+      "title": "กรอกแมนิเฟสต์ของม็อด DLL",
+      "description": "ไฟล์ .dll ต้องมี manifest.json จึงจะโหลดเป็นม็อดได้ กรอกข้อมูลด้านล่าง ตัวอย่างจะแสดงไฟล์ที่จะถูกเขียน",
+      "name": "ชื่อ",
+      "version": "เวอร์ชัน",
+      "type": "ประเภท",
+      "author": "ผู้สร้าง",
+      "author_placeholder": "ไม่บังคับ",
+      "entry": "จุดเริ่มต้น (ไฟล์ .dll)",
+      "preview": "ตัวอย่าง manifest.json",
+      "name_required": "กรอกชื่อ",
+      "name_invalid": "ชื่อต้องไม่มี / \\ : < > \" | ? * และต้องไม่ใช่ . หรือ ..",
+      "version_invalid": "ใช้เวอร์ชันรูปแบบ 1.0.0",
+      "type_preload_native": "โหลดโดยตัวเปิดเกมก่อนเกมเริ่ม",
+      "type_native": "โหลดโดย LeviLamina"
+    }
   },
   "packagespage": {
     "kind": {

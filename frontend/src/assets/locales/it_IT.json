@@ -656,7 +656,8 @@
     "remove": "Rimuovi",
     "tip": "Suggerimento",
     "feature_unavailable": "Questa funzionalità è temporaneamente non disponibile",
-    "unknown": "Sconosciuto"
+    "unknown": "Sconosciuto",
+    "import_resources": "Importa risorse"
   },
   "useravatar": {
     "xbox_live": "Xbox Live",
@@ -705,8 +706,6 @@
     "sort_time": "Tempo",
     "sort_asc": "Crescente",
     "sort_desc": "Decrescente",
-    "drop_hint": "Trascina qui .mcworld/.mcpack/.mcaddon per importare",
-    "import_button": "Importa",
     "transfer_resources_button": "Trasferisci contenuti",
     "transfer_resources_title": "Trasferisci i contenuti in un'altra istanza",
     "transfer_resources_body_overview": "Tutti i pacchetti risorse, pacchetti comportamento, pacchetti skin e mondi dell'istanza attuale verranno copiati nell'istanza di destinazione. Scegli un'istanza di destinazione.",
@@ -1090,7 +1089,9 @@
     "ERR_UWP_INTEGRITY": "Il programma di installazione non ha superato il controllo di integrità. Scaricalo di nuovo.",
     "ERR_UWP_NOT_REGISTERED": "Questa istanza non è registrata in Windows. Seleziona prima «Registra» e avviala quando la registrazione è riuscita.",
     "ERR_UWP_PREPARE": "Impossibile preparare questa istanza per la registrazione in Windows. Controlla i permessi della cartella dell'istanza e riprova.",
-    "ERR_PKG_INVALID_GITHUB_PROXY": "Inserisci un URL HTTP(S) valido"
+    "ERR_PKG_INVALID_GITHUB_PROXY": "Inserisci un URL HTTP(S) valido",
+    "ERR_UNSUPPORTED_FILE": "File o cartella non supportati. Importa .mcworld, .mcpack, .mcaddon, .mcmod, .zip, .toml, .dll o una cartella.",
+    "ERR_FILE_NOT_FOUND": "File o cartella non trovati."
   },
   "filemanager": {
     "sort": {
@@ -1113,9 +1114,6 @@
     }
   },
   "mods": {
-    "import_button": "Importa .mcmod",
-    "file_filter_mcmod": "Mod LeviLauncher (*.mcmod)",
-    "file_filter_package": "Pacchetto LeviMC (*.zip, *.toml)",
     "file_filter_all": "Tutti i file (*.*)",
     "importing_title": "Importazione in corso…",
     "importing_body": "Attendi mentre i file selezionati vengono elaborati.",
@@ -1131,10 +1129,6 @@
     "field_entry": "Voce",
     "field_author": "Autore",
     "confirm_delete_body": "Sei sicuro di voler eliminare questo {{type}}? Questa azione è irreversibile.",
-    "dll_modal_title": "Importa mod DLL",
-    "dll_name": "Nome della mod",
-    "dll_type": "Tipo",
-    "dll_version": "Versione",
     "err_invalid_name": "Nome dell'istanza o della mod non valido",
     "err_access_versions_dir": "Impossibile accedere alla cartella delle istanze",
     "err_create_target_dir": "Creazione directory di destinazione fallita",
@@ -1157,7 +1151,6 @@
     "toggle_desc_on": "La mod è abilitata e verrà caricata all'avvio del gioco.",
     "toggle_desc_off": "La mod è disabilitata e non verrà caricata all'avvio del gioco.",
     "only_enabled": "Mostra solo mod abilitate",
-    "drop_hint": "Trascina qui file .mcmod per importare le mod",
     "err_pkg_install_failed_suggestion": "Installazione non riuscita. Verifica che l'istanza e LeviLamina siano installati correttamente e riprova.",
     "rc_warning": {
       "title": "Avviso versione sperimentale",
@@ -1669,6 +1662,30 @@
     "variant_unavailable": "Il link chiede la variante {{variant}} di {{name}}, che non ha una build per {{platform}}. Non è stato installato nulla.",
     "no_installable_version": "{{name}} non ha versioni installabili su {{platform}}. Non è stato installato nulla.",
     "no_instances": "Il link chiede di installare una mod, ma non c'è ancora nessuna istanza. Creane una, poi riapri il link."
+  },
+  "import": {
+    "file_filter": "File importabili",
+    "choose_files": "Scegli file…",
+    "choose_folders": "Scegli cartelle…",
+    "more_options": "Altre opzioni di importazione",
+    "drop_hint": "Trascina qui mondi, pacchetti, add-on, mod (.mcworld .mcpack .mcaddon .mcmod .zip .toml .dll) o cartelle per importarli",
+    "overwrite_body": "È già installato qualcosa con lo stesso nome o UUID. Sovrascriverlo?",
+    "dll": {
+      "title": "Compila il manifest della mod DLL",
+      "description": "Un .dll ha bisogno di un manifest.json per essere caricato come mod. Compila i campi; l'anteprima mostra il file che verrà scritto.",
+      "name": "Nome",
+      "version": "Versione",
+      "type": "Tipo",
+      "author": "Autore",
+      "author_placeholder": "Facoltativo",
+      "entry": "Entry (il file .dll)",
+      "preview": "Anteprima di manifest.json",
+      "name_required": "Inserisci un nome",
+      "name_invalid": "Il nome non può contenere / \\ : < > \" | ? * né essere . o ..",
+      "version_invalid": "Usa una versione come 1.0.0",
+      "type_preload_native": "Caricata dal launcher prima dell'avvio del gioco",
+      "type_native": "Caricata da LeviLamina"
+    }
   },
   "packagespage": {
     "kind": {

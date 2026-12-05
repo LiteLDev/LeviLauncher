@@ -1,11 +1,10 @@
-import { ModalDescription, ModalPanel, ModalAction, ModalProgress, ModalNotice, ModalDetails } from "@/components/ModalPrimitives";
+import { ModalDescription, ModalAction, ModalNotice, ModalDetails } from "@/components/ModalPrimitives";
 import {
   Button,
   Card,
   Checkbox,
   Chip,
   Dropdown,
-  FieldError,
   Input,
   InputGroup,
   Label, Spinner,
@@ -21,7 +20,6 @@ import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { ImportResultModal } from "@/components/ImportResultModal";
 import { UnifiedModal } from "@/components/UnifiedModal";
 import { useTranslation } from "react-i18next";
-import { Dialogs } from "@wailsio/runtime";
 import {
   FaPuzzlePiece,
   FaTrash,
@@ -41,10 +39,12 @@ import {
   FaBoxOpen,
 } from "react-icons/fa";
 import { LuDownload } from "react-icons/lu";
-import { FiUploadCloud, FiAlertTriangle } from "react-icons/fi";
+import { FiAlertTriangle } from "react-icons/fi";
 import { FileDropOverlay } from "@/components/FileDropOverlay";
 import { useFileDrag } from "@/hooks/useFileDrag";
 import { useModsPage } from "@/hooks/useModsPage";
+import { ImportResourceButton } from "@/components/ImportResourceButton";
+import { ResourceImportModals } from "@/components/ResourceImportModals";
 import type { PackageGroupItem, ModListItem } from "@/utils/modIntelligenceResolver";
 import { PageHeader } from "@/components/PageHeader";
 import { PageContainer } from "@/components/PageContainer";
@@ -96,49 +96,9 @@ export const ModsPage: React.FC = () => {
       {...({ "data-file-drop-target": true } as any)}
       className="relative"
     >
-      <FileDropOverlay isDragActive={isDragActive} text={t("mods.drop_hint")} />
+      <FileDropOverlay isDragActive={isDragActive} text={t("import.drop_hint")} />
 
-      <UnifiedModal
-        size="wide"
-        isOpen={mp.importing && !mp.dllOpen}
-        title={t("mods.importing_title")}
-        type="primary"
-        icon={<FiUploadCloud className="w-6 h-6" />}
-        isDismissable={false}
-        showConfirmButton={false}
-      >
-        <ModalProgress
-          label={t("mods.importing_title")}
-          description={<> {t("mods.importing_body")} </>}
-          value={
-            mp.importProgress.total > 0
-              ? (mp.importProgress.done / mp.importProgress.total) * 100
-              : undefined
-          }
-          detail={
-            mp.importProgress.total > 0
-              ? t("mods.importing_count", {
-                  done: mp.importProgress.done,
-                  total: mp.importProgress.total,
-                })
-              : undefined
-          }
-          currentItem={mp.currentFile}
-        />
-      </UnifiedModal>
-
-      <ImportResultModal
-        isOpen={mp.errOpen}
-        onOpenChange={mp.errOnOpenChange}
-        results={{ success: mp.resultSuccess, failed: mp.resultFailed }}
-        onConfirm={() => {
-          mp.setErrorMsg("");
-          mp.setErrorFile("");
-          mp.setResultSuccess([]);
-          mp.setResultFailed([]);
-          mp.errOnClose();
-        }}
-      />
+      <ResourceImportModals importer={mp.importer} />
 
       <ImportResultModal
         isOpen={mp.delOpen}
@@ -155,125 +115,6 @@ export const ModsPage: React.FC = () => {
           mp.delOnClose();
         }}
       />
-
-      <UnifiedModal
-        size="wide"
-        isOpen={mp.dllOpen}
-        onOpenChange={mp.dllOnOpenChange}
-        title={t("mods.dll_modal_title")}
-        type="primary"
-        icon={<FaPuzzlePiece className="w-6 h-6" />}
-        onConfirm={() => {
-          const nm = mp.dllName.trim();
-          if (!nm) return;
-          const tp = (mp.dllType || "").trim() || "preload-native";
-          const ver = (mp.dllVersion || "").trim() || "0.0.0";
-          mp.dllConfirmRef.current = {
-            name: nm,
-            type: tp,
-            version: ver,
-          };
-          try {
-            mp.dllResolveRef.current && mp.dllResolveRef.current(true);
-          } finally {
-            mp.dllOnClose();
-          }
-        }}
-        onCancel={() => {
-          try {
-            mp.dllConfirmRef.current = null;
-            mp.dllResolveRef.current && mp.dllResolveRef.current(false);
-          } finally {
-            mp.dllOnClose();
-          }
-        }}
-        showCancelButton
-        confirmText={t("common.confirm")}
-        cancelText={t("common.cancel")}
-        confirmButtonProps={{ isDisabled: !mp.dllName.trim() }}
-      >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <TextField
-            isRequired
-            isInvalid={!mp.dllName.trim()}
-            className={cn("group sm:col-span-2", COMPONENT_STYLES.input.mainWrapper)}
-            value={mp.dllName}
-            onChange={mp.setDllName}
-          >
-            <Label className={COMPONENT_STYLES.input.label}>
-              {t("mods.dll_name") as string}
-            </Label>
-            <Input
-              autoFocus
-              className={cn(
-                COMPONENT_STYLES.input.inputWrapper,
-                COMPONENT_STYLES.input.input,
-                "min-h-8 text-sm",
-              )}
-            />
-            <FieldError>{t("audit.mods.name_required")}</FieldError>
-          </TextField>
-          <TextField
-            className={cn("group", COMPONENT_STYLES.input.mainWrapper)}
-            value={mp.dllType}
-            onChange={mp.setDllType}
-          >
-            <Label className={COMPONENT_STYLES.input.label}>
-              {t("mods.dll_type") as string}
-            </Label>
-            <Input
-              className={cn(
-                COMPONENT_STYLES.input.inputWrapper,
-                COMPONENT_STYLES.input.input,
-                "min-h-8 text-sm",
-              )}
-            />
-          </TextField>
-          <TextField
-            className={cn("group", COMPONENT_STYLES.input.mainWrapper)}
-            value={mp.dllVersion}
-            onChange={mp.setDllVersion}
-          >
-            <Label className={COMPONENT_STYLES.input.label}>
-              {t("mods.dll_version") as string}
-            </Label>
-            <Input
-              className={cn(
-                COMPONENT_STYLES.input.inputWrapper,
-                COMPONENT_STYLES.input.input,
-                "min-h-8 text-sm",
-              )}
-            />
-          </TextField>
-        </div>
-      </UnifiedModal>
-
-      <UnifiedModal
-        isOpen={mp.dupOpen}
-        onOpenChange={mp.dupOnOpenChange}
-        title={t("mods.overwrite_modal_title")}
-        type="warning"
-        onConfirm={() => {
-          try {
-            mp.dupResolveRef.current && mp.dupResolveRef.current(true);
-          } finally {
-            mp.dupOnClose();
-          }
-        }}
-        onCancel={() => {
-          try {
-            mp.dupResolveRef.current && mp.dupResolveRef.current(false);
-          } finally {
-            mp.dupOnClose();
-          }
-        }}
-        showCancelButton
-        confirmText={t("common.confirm")}
-        cancelText={t("common.cancel")}
-      >
-        <ModalDescription>{t("mods.overwrite_modal_body")}</ModalDescription>
-        {mp.dupNameRef.current ? <ModalPanel className="font-mono">{mp.dupNameRef.current}</ModalPanel> : null}
-      </UnifiedModal>
 
       <Card className={cn("shrink-0", LAYOUT.GLASS_CARD.BASE)}>
         <Card.Content className="p-6 flex flex-col gap-6">
@@ -297,44 +138,10 @@ export const ModsPage: React.FC = () => {
             }
             endContent={
               <>
-                <Button
-                  onPress={async () => {
-                    try {
-                      const result = await Dialogs.OpenFile({
-                        Filters: [
-                          {
-                            DisplayName: t("mods.file_filter_mcmod"),
-                            Pattern: "*.mcmod",
-                          },
-                          {
-                            DisplayName: t("mods.file_filter_package"),
-                            Pattern: "*.zip;*.toml;tooth.json",
-                          },
-                          {
-                            DisplayName: t("mods.file_filter_all"),
-                            Pattern: "*.*",
-                          },
-                        ],
-                        AllowsMultipleSelection: true,
-                        Title: t("mods.import_button"),
-                      });
-                      if (result && result.length > 0) {
-                        void mp.doImportFromPaths(result);
-                      }
-                    } catch (e) {
-                      console.error(e);
-                    }
-                  }}
+                <ImportResourceButton
+                  onImport={(paths) => mp.importer.importFromPaths(paths)}
                   isDisabled={mp.importing}
-                  variant={"primary"}
-                  className={cn(
-                    "shadow-md",
-                    "bg-brand-500 hover:bg-brand-500 brand-primary-foreground shadow-lg shadow-brand-900/20",
-                  )}
-                >
-                  {<FiUploadCloud />}
-                  {t("mods.import_button")}
-                </Button>
+                />
                 <Button
                   onPress={mp.openFolder}
                   variant={"secondary"}

@@ -168,6 +168,9 @@ func newModWorld(t *testing.T) *fakeModWorld {
 		importDll: func(inst Instance, file string, data []byte, name, typ, version string, overwrite bool) string {
 			return result(fmt.Sprintf("dll %s %s name=%s type=%s version=%s overwrite=%v", inst.Name, file, name, typ, version, overwrite))
 		},
+		importDllWith: func(inst Instance, file string, data []byte, m types.ModManifestJson, overwrite bool) string {
+			return result(fmt.Sprintf("dllwith %s %s name=%s type=%s version=%s author=%s overwrite=%v", inst.Name, file, m.Name, m.Type, m.Version, m.Author, overwrite))
+		},
 		openFolder: func(string) error { result("open"); return nil },
 	}
 	return w
@@ -357,7 +360,7 @@ func TestModImport(t *testing.T) {
 	if code, _, errs = w.h.run("mod", "import", dll, "--name", " "); code != 0 || !strings.Contains(w.calls[len(w.calls)-1], "name=Tool ") {
 		t.Fatalf("--name empty = %d %q %v", code, errs, w.calls[n:])
 	}
-	if code, _, errs = w.h.run("mod", "import", file("a.mcpack", "")); code != ExitUsage || !strings.Contains(errs, "pack import") {
+	if code, _, errs = w.h.run("mod", "import", file("a.mcpack", "")); code != ExitUsage || !strings.Contains(errs, ProgramName+" import ") {
 		t.Fatalf("mcpack = %d %q", code, errs)
 	}
 	w.results["zip "] = "ERR_DUPLICATE_FOLDER"

@@ -350,3 +350,27 @@ type PackageInstallStateEntry struct {
 	IdentifierKey string              `json:"identifierKey"`
 	State         PackageInstallState `json:"state"`
 }
+
+// ImportKind is what a file or directory picked for import is.
+type ImportKind string
+
+const (
+	ImportKindLeviMC      ImportKind = "levimc"
+	ImportKindMod         ImportKind = "mod"
+	ImportKindDll         ImportKind = "dll"
+	ImportKindWorld       ImportKind = "world"
+	ImportKindPack        ImportKind = "pack"
+	ImportKindAddon       ImportKind = "addon"
+	ImportKindUnsupported ImportKind = "unsupported"
+)
+
+// ImportItem is a file or directory picked for import and what it was
+// recognised as. Skin is set when it holds a skin pack, which may need a
+// player; Err is the error code of an item known not to import.
+type ImportItem struct {
+	Path string     `json:"path"`
+	Name string     `json:"name"`
+	Kind ImportKind `json:"kind"`
+	Skin bool       `json:"skin"`
+	Err  string     `json:"err,omitempty"`
+}

@@ -923,7 +923,8 @@
     "remove": "移除",
     "tip": "提示",
     "feature_unavailable": "該功能暫時不可用",
-    "unknown": "未知"
+    "unknown": "未知",
+    "import_resources": "匯入資源"
   },
   "useravatar": {
     "xbox_live": "Xbox Live",
@@ -974,8 +975,6 @@
     "sort_time": "時間",
     "sort_asc": "由上至下",
     "sort_desc": "由下至上",
-    "drop_hint": "拖入 .mcworld/.mcpack/.mcaddon 以匯入",
-    "import_button": "匯入",
     "transfer_resources_button": "轉移內容",
     "transfer_resources_title": "轉移內容到其他實例",
     "transfer_resources_body_overview": "目前實例中的全部資源包、行為包、面板包與世界都會複製到目標實例。請選擇目標實例。",
@@ -1433,7 +1432,9 @@
     "ERR_UPGRADE_INSTALLER_NOT_FOUND": "找不到已下載的安裝包，請重新下載。",
     "ERR_UPGRADE_INSTALLER_NOT_SPECIFIED": "未選擇安裝包。",
     "ERR_UWP_DELTA_UNAVAILABLE": "這個版本無法只下載變動部分來升級（伺服器或安裝包不支援），請改為下載完整安裝包。",
-    "ERR_UWP_DELTA_DOWNLOAD": "下載變動區塊失敗。請檢查網路後重試，實例沒有任何改動。"
+    "ERR_UWP_DELTA_DOWNLOAD": "下載變動區塊失敗。請檢查網路後重試，實例沒有任何改動。",
+    "ERR_UNSUPPORTED_FILE": "不支援的檔案或資料夾。請匯入 .mcworld、.mcpack、.mcaddon、.mcmod、.zip、.toml、.dll 或資料夾。",
+    "ERR_FILE_NOT_FOUND": "找不到檔案或資料夾。"
   },
   "filemanager": {
     "sort": {
@@ -1456,9 +1457,6 @@
     }
   },
   "mods": {
-    "import_button": "匯入 .mcmod",
-    "file_filter_mcmod": "LeviLauncher 模組 (*.mcmod)",
-    "file_filter_package": "LeviMC 套件（*.zip、*.toml）",
     "file_filter_all": "所有檔案 (*.*)",
     "importing_title": "正在匯入…",
     "importing_body": "請稍候，正在處理所選檔案。",
@@ -1474,10 +1472,6 @@
     "field_entry": "入口",
     "field_author": "作者",
     "confirm_delete_body": "確定要刪除此{{type}}嗎？此操作不可復原。",
-    "dll_modal_title": "匯入 DLL 模組",
-    "dll_name": "模組名稱",
-    "dll_type": "類型",
-    "dll_version": "版本",
     "err_invalid_name": "實例名稱或模組名稱無效",
     "err_access_versions_dir": "無法存取實例目錄",
     "err_create_target_dir": "建立目標目錄失敗",
@@ -1500,7 +1494,6 @@
     "toggle_desc_on": "模組已啟用，啟動遊戲時會載入。",
     "toggle_desc_off": "模組已關閉，啟動遊戲時不會載入。",
     "only_enabled": "僅顯示已啟用的模組",
-    "drop_hint": "拖入 .mcmod 檔案以匯入模組",
     "err_pkg_install_failed_suggestion": "安裝失敗。請確認實例與 LeviLamina 安裝正常後重試。",
     "rc_warning": {
       "title": "實驗性版本警告",
@@ -2740,6 +2733,30 @@
     "variant_unavailable": "連結要求 {{name}} 的 {{variant}} 變體，但該變體沒有適用於 {{platform}} 的建置。未安裝任何內容。",
     "no_installable_version": "{{name}} 沒有可在 {{platform}} 上安裝的版本。未安裝任何內容。",
     "no_instances": "連結要求安裝模組，但還沒有任何實例。請先建立實例，然後重新開啟連結。"
+  },
+  "import": {
+    "file_filter": "可匯入的檔案",
+    "choose_files": "選擇檔案…",
+    "choose_folders": "選擇資料夾…",
+    "more_options": "更多匯入方式",
+    "drop_hint": "拖入地圖、資源包、附加包、模組（.mcworld .mcpack .mcaddon .mcmod .zip .toml .dll）或資料夾以匯入",
+    "overwrite_body": "已安裝同名或同 UUID 的內容，是否覆蓋？",
+    "dll": {
+      "title": "填寫 DLL 模組清單",
+      "description": ".dll 需要 manifest.json 才能作為模組載入。請填寫以下欄位，右側會預覽將寫入的檔案。",
+      "name": "名稱",
+      "version": "版本",
+      "type": "類型",
+      "author": "作者",
+      "author_placeholder": "選填",
+      "entry": "入口（.dll 檔案）",
+      "preview": "manifest.json 預覽",
+      "name_required": "請輸入名稱",
+      "name_invalid": "名稱不能包含 / \\ : < > \" | ? *，也不能是 . 或 ..",
+      "version_invalid": "請使用 1.0.0 這樣的版本號",
+      "type_preload_native": "由啟動器在遊戲啟動前載入",
+      "type_native": "由 LeviLamina 載入"
+    }
   },
   "packagespage": {
     "kind": {

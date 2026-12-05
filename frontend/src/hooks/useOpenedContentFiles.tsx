@@ -5,11 +5,13 @@ import { useTranslation } from "react-i18next";
 import { Events } from "@wailsio/runtime";
 import { ListVersionMetas } from "bindings/github.com/liteldev/LeviLauncher/internal/app/versionservice";
 import { TakeFiles } from "bindings/github.com/liteldev/LeviLauncher/internal/app/fileopenservice";
+import { ClassifyImportPaths } from "bindings/github.com/liteldev/LeviLauncher/internal/app/importservice";
 import { UnifiedModal } from "@/components/UnifiedModal";
 import { setNavLockReason } from "@/hooks/useAppNavigation";
 import { ROUTES } from "@/constants/routes";
 import { COMPONENT_STYLES } from "@/constants/componentStyles";
 import { readCurrentVersionName } from "@/utils/currentVersion";
+import { isModImportKind } from "@/hooks/useResourceImport";
 
 import { AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 const guardedRoutes: string[] = [
@@ -27,6 +29,8 @@ export function OpenedContentFiles({ blocked }: { blocked: boolean }) {
   const [instance, setInstance] = useState("");
   const [instanceStatus, setInstanceStatus] = useState<"loading" | "loaded" | "error">("loading");
   const [revision, setRevision] = useState(0);
+  // Mod-only batches open on the mods page, any other on the content page.
+  const [modsOnly, setModsOnly] = useState(false);
   const taking = useRef(false);
   const events = useRef(0);
   const importing = Boolean(location.state?.openedContentFiles);
@@ -35,6 +39,7 @@ export function OpenedContentFiles({ blocked }: { blocked: boolean }) {
 
   const close = useCallback(() => {
     setFiles([]);
+    setModsOnly(false);
     setInstances([]);
     setInstance("");
     setInstanceStatus("loading");
@@ -80,13 +85,27 @@ export function OpenedContentFiles({ blocked }: { blocked: boolean }) {
     return () => { active = false; };
   }, [files]);
 
-  const isMod = files[0]?.toLowerCase().endsWith(".mcmod");
+  useEffect(() => {
+    if (!files.length) return;
+    let active = true;
+    void ClassifyImportPaths(files)
+      .then((items) => {
+        if (!active) return;
+        const list = Array.isArray(items) ? items : [];
+        setModsOnly(list.length > 0 && list.every((item) => isModImportKind(item.kind)));
+      })
+      .catch(() => {
+        if (active) setModsOnly(false);
+      });
+    return () => { active = false; };
+  }, [files]);
+
   const target = instances.find((meta) => meta.name === instance);
   return (
     <UnifiedModal
       isOpen={!deferred && files.length > 0}
       onOpenChange={(open) => { if (!open) close(); }}
-      title={t(isMod ? "mods.import_button" : "contentpage.import_button")}
+      title={t("common.import_resources")}
       showCancelButton
       cancelText={t("common.cancel")}
       confirmText={t("common.confirm")}
@@ -94,7 +113,7 @@ export function OpenedContentFiles({ blocked }: { blocked: boolean }) {
       onCancel={close}
       onConfirm={() => {
         if (!target || !files.length || deferred) return;
-        navigate(isMod ? ROUTES.mods : ROUTES.content, {
+        navigate(modsOnly ? ROUTES.mods : ROUTES.content, {
           state: { openedContentFiles: files, openedContentInstance: target.name },
         });
         close();
@@ -129,7 +148,7 @@ export function OpenedContentFiles({ blocked }: { blocked: boolean }) {
             : "launcherpage.currentVersion_none")}
         </p>
       )}
-      {!isMod && target && (
+      {!modsOnly && target && (
         <p className="text-sm text-muted">
           {t(target.enableIsolation ? "file_open.isolated" : "file_open.shared")}
         </p>

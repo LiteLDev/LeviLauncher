@@ -656,7 +656,8 @@
     "remove": "Supprimer",
     "tip": "Astuce",
     "feature_unavailable": "Cette fonctionnalité est temporairement indisponible",
-    "unknown": "Inconnu"
+    "unknown": "Inconnu",
+    "import_resources": "Importer des ressources"
   },
   "useravatar": {
     "xbox_live": "Xbox Live",
@@ -705,8 +706,6 @@
     "sort_time": "Temps",
     "sort_asc": "Croissant",
     "sort_desc": "Décroissant",
-    "drop_hint": "Glissez-déposez .mcworld/.mcpack/.mcaddon ici pour importer",
-    "import_button": "Importer",
     "transfer_resources_button": "Transférer le contenu",
     "transfer_resources_title": "Transférer le contenu vers une autre instance",
     "transfer_resources_body_overview": "Tous les packs de ressources, packs de comportements, packs d'apparences et mondes de l'instance actuelle seront copiés vers l'instance cible. Choisis une instance cible.",
@@ -1090,7 +1089,9 @@
     "ERR_UWP_INTEGRITY": "L'installateur n'a pas passé le contrôle d'intégrité. Télécharge-le à nouveau.",
     "ERR_UWP_NOT_REGISTERED": "Cette instance n'est pas enregistrée auprès de Windows. Sélectionne d'abord « Enregistrer », puis lance-la une fois l'enregistrement réussi.",
     "ERR_UWP_PREPARE": "Impossible de préparer cette instance pour l'enregistrement auprès de Windows. Vérifie les autorisations du dossier de l'instance, puis réessaie.",
-    "ERR_PKG_INVALID_GITHUB_PROXY": "Saisissez une URL HTTP(S) valide"
+    "ERR_PKG_INVALID_GITHUB_PROXY": "Saisissez une URL HTTP(S) valide",
+    "ERR_UNSUPPORTED_FILE": "Fichier ou dossier non pris en charge. Importe un .mcworld, .mcpack, .mcaddon, .mcmod, .zip, .toml, .dll ou un dossier.",
+    "ERR_FILE_NOT_FOUND": "Fichier ou dossier introuvable."
   },
   "filemanager": {
     "sort": {
@@ -1113,9 +1114,6 @@
     }
   },
   "mods": {
-    "import_button": "Importer .mcmod",
-    "file_filter_mcmod": "Mod LeviLauncher (*.mcmod)",
-    "file_filter_package": "Paquet LeviMC (*.zip, *.toml)",
     "file_filter_all": "Tous les fichiers (*.*)",
     "importing_title": "Importation en cours…",
     "importing_body": "Veuillez patienter pendant le traitement des fichiers sélectionnés.",
@@ -1131,10 +1129,6 @@
     "field_entry": "Entrée",
     "field_author": "Auteur",
     "confirm_delete_body": "Voulez-vous vraiment supprimer ce {{type}} ? Cette action est irréversible.",
-    "dll_modal_title": "Importer un mod DLL",
-    "dll_name": "Nom du mod",
-    "dll_type": "Type",
-    "dll_version": "Version",
     "err_invalid_name": "Nom d'instance ou de mod non valide",
     "err_access_versions_dir": "Impossible d'accéder au dossier des instances",
     "err_create_target_dir": "Échec de la création du répertoire cible",
@@ -1157,7 +1151,6 @@
     "toggle_desc_on": "Le mod est activé et sera chargé au démarrage du jeu.",
     "toggle_desc_off": "Le mod est désactivé et ne sera pas chargé au démarrage du jeu.",
     "only_enabled": "Afficher uniquement les mods activés",
-    "drop_hint": "Dépose ici des fichiers .mcmod pour importer des mods",
     "err_pkg_install_failed_suggestion": "Échec de l'installation. Vérifie que l'instance et LeviLamina sont correctement installés, puis réessaie.",
     "rc_warning": {
       "title": "Avertissement de version expérimentale",
@@ -1669,6 +1662,30 @@
     "variant_unavailable": "Le lien demande la variante {{variant}} de {{name}}, qui n'a pas de build pour {{platform}}. Rien n'a été installé.",
     "no_installable_version": "{{name}} n'a aucune version installable sur {{platform}}. Rien n'a été installé.",
     "no_instances": "Le lien demande d'installer un mod, mais il n'y a encore aucune instance. Créez-en une, puis rouvrez le lien."
+  },
+  "import": {
+    "file_filter": "Fichiers importables",
+    "choose_files": "Choisir des fichiers…",
+    "choose_folders": "Choisir des dossiers…",
+    "more_options": "Autres options d'importation",
+    "drop_hint": "Glisse des mondes, packs, add-ons, mods (.mcworld .mcpack .mcaddon .mcmod .zip .toml .dll) ou dossiers pour les importer",
+    "overwrite_body": "Un élément portant le même nom ou UUID est déjà installé. L'écraser ?",
+    "dll": {
+      "title": "Remplir le manifeste du mod DLL",
+      "description": "Un .dll a besoin d'un manifest.json pour être chargé comme mod. Remplis les champs ; l'aperçu montre le fichier qui sera écrit.",
+      "name": "Nom",
+      "version": "Version",
+      "type": "Type",
+      "author": "Auteur",
+      "author_placeholder": "Facultatif",
+      "entry": "Point d'entrée (le fichier .dll)",
+      "preview": "Aperçu de manifest.json",
+      "name_required": "Saisis un nom",
+      "name_invalid": "Le nom ne peut pas contenir / \\ : < > \" | ? * ni être . ou ..",
+      "version_invalid": "Utilise une version comme 1.0.0",
+      "type_preload_native": "Chargé par le launcher avant le démarrage du jeu",
+      "type_native": "Chargé par LeviLamina"
+    }
   },
   "packagespage": {
     "kind": {

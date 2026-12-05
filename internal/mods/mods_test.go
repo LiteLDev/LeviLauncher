@@ -592,3 +592,26 @@ func TestImportDllToModsRejectsNamesOutsideMods(t *testing.T) {
 		t.Fatalf("a mod was written outside mods: %v", err)
 	}
 }
+
+func TestImportDllToModsWithManifestWritesTheFilledManifest(t *testing.T) {
+	versionsDir := setupModsTestVersionsDir(t)
+	manifest := types.ModManifestJson{Name: " Tweaks ", Entry: "ignored.dll", Version: "1.2.0", Type: "native", Author: " Steve "}
+	if got := ImportDllToModsWithManifest("T1", "Tweaks.dll", []byte("dll"), manifest, false); got != "" {
+		t.Fatalf("import = %q", got)
+	}
+	b, err := os.ReadFile(filepath.Join(versionsDir, "T1", "mods", "Tweaks", "manifest.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var written types.ModManifestJson
+	if err := json.Unmarshal(b, &written); err != nil {
+		t.Fatal(err)
+	}
+	want := types.ModManifestJson{Name: "Tweaks", Entry: "Tweaks.dll", Version: "1.2.0", Type: "native", Author: "Steve"}
+	if written != want {
+		t.Fatalf("manifest = %+v, want %+v", written, want)
+	}
+	if got := ImportDllToModsWithManifest("T1", "Tweaks.dll", []byte("dll"), manifest, false); got != "ERR_DUPLICATE_FOLDER" {
+		t.Fatalf("second import = %q, want ERR_DUPLICATE_FOLDER", got)
+	}
+}

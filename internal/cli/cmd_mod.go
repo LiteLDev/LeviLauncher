@@ -44,6 +44,7 @@ type modBackend struct {
 	setManifest      func(inst Instance, folder, name, version, typ, entry, author string) string
 	importZip        func(inst Instance, data []byte, overwrite bool) string
 	importDll        func(inst Instance, fileName string, data []byte, name, typ, version string, overwrite bool) string
+	importDllWith    func(inst Instance, fileName string, data []byte, manifest types.ModManifestJson, overwrite bool) string
 	openFolder       func(dir string) error
 }
 
@@ -95,6 +96,9 @@ func defaultModBackend() modBackend {
 		},
 		importDll: func(inst Instance, fileName string, data []byte, name, typ, version string, overwrite bool) string {
 			return mods.ImportDllToMods(inst.Name, fileName, data, name, typ, version, overwrite)
+		},
+		importDllWith: func(inst Instance, fileName string, data []byte, manifest types.ModManifestJson, overwrite bool) string {
+			return mods.ImportDllToModsWithManifest(inst.Name, fileName, data, manifest, overwrite)
 		},
 		openFolder: explorer.OpenPath,
 	}

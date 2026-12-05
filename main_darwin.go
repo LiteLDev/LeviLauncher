@@ -39,8 +39,8 @@ import (
 var assets embed.FS
 
 const (
-	darwinMinWindowWidth      = 960
-	darwinMinWindowHeight     = 600
+	darwinMinWindowWidth      = minLauncherWindowWidth
+	darwinMinWindowHeight     = minLauncherWindowHeight
 	darwinDefaultWindowWidth  = 1180
 	darwinDefaultWindowHeight = 780
 	darwinStartupLogsKept     = 5
@@ -425,6 +425,9 @@ func main() {
 	mc.RecordLauncherStart()
 
 	winW, winH, persistInitial := resolveDarwinWindowSize(c)
+	// A size that does not fit the screen is shrunk to its work area.
+	areaW, areaH := primaryWorkArea(a)
+	winW, winH = fitSize(winW, winH, areaW, areaH)
 	if persistInitial {
 		_ = config.Update(func(c *config.AppConfig) {
 			c.WindowWidth = winW
@@ -465,6 +468,7 @@ func main() {
 	w.OnWindowEvent(events.Mac.WebViewDidFinishNavigation, func(_ *application.WindowEvent) {
 		diagnostics.MarkStartupComplete()
 		deferredStartupOnce.Do(func() {
+			fitWindowToScreen(w)
 			go func() {
 				var wg sync.WaitGroup
 

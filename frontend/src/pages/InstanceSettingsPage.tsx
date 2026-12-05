@@ -51,6 +51,8 @@ import {
 import { OpenModsExplorer } from "bindings/github.com/liteldev/LeviLauncher/internal/app/modsservice";
 import { WineBridgeLoaderRow } from "@/components/WineBridgeLoaderRow";
 
+import { AdaptiveSelectPopover } from "@/components/AdaptivePopover";
+import { BalancedTabList } from "@/components/BalancedTabList";
 type RestoreConflictDiffField = {
   key: string;
   label: string;
@@ -384,7 +386,7 @@ export default function InstanceSettingsPage() {
                 className={"mt-4"}
               >
                 <Tabs.ListContainer>
-                  <Tabs.List
+                  <BalancedTabList
                     aria-label={"Version Settings Tabs"}
                     className={COMPONENT_STYLES.tabs.tabList}
                   >
@@ -408,7 +410,7 @@ export default function InstanceSettingsPage() {
                       {t("versions.edit.tabs.manage")}
                       <Tabs.Indicator />
                     </Tabs.Tab>
-                  </Tabs.List>
+                  </BalancedTabList>
                 </Tabs.ListContainer>
               </Tabs>
             </Card.Content>
@@ -1119,7 +1121,7 @@ export default function InstanceSettingsPage() {
                             <Select.Value />
                             <Select.Indicator />
                           </Select.Trigger>
-                          <Select.Popover>
+                          <AdaptiveSelectPopover>
                             <ListBox>
                               {scope.modes.map((mode) => (
                                 <ListBox.Item
@@ -1140,7 +1142,7 @@ export default function InstanceSettingsPage() {
                                 </ListBox.Item>
                               ))}
                             </ListBox>
-                          </Select.Popover>
+                          </AdaptiveSelectPopover>
                         </Select>
                       ) : null}
                       {isSelected && selectedMode?.warning ? (
@@ -1603,7 +1605,7 @@ export default function InstanceSettingsPage() {
                                               <Select.Value />
                                               <Select.Indicator />
                                             </Select.Trigger>
-                                            <Select.Popover>
+                                            <AdaptiveSelectPopover>
                                               <ListBox>
                                                 <ListBox.Item
                                                   key="backup"
@@ -1638,7 +1640,7 @@ export default function InstanceSettingsPage() {
                                                   <ListBox.ItemIndicator />
                                                 </ListBox.Item>
                                               </ListBox>
-                                            </Select.Popover>
+                                            </AdaptiveSelectPopover>
                                           </Select>
                                         </div>
                                       </div>
@@ -2192,7 +2194,7 @@ export default function InstanceSettingsPage() {
               <Select.Value />
               <Select.Indicator />
             </Select.Trigger>
-            <Select.Popover className={COMPONENT_STYLES.select.popoverContent}>
+            <AdaptiveSelectPopover className={COMPONENT_STYLES.select.popoverContent}>
               <ListBox className={COMPONENT_STYLES.select.listbox}>
                 {vs.llSupportedVersions.map((version: string) => (
                   <ListBox.Item
@@ -2206,7 +2208,7 @@ export default function InstanceSettingsPage() {
                   </ListBox.Item>
                 ))}
               </ListBox>
-            </Select.Popover>
+            </AdaptiveSelectPopover>
           </Select>
         </div>
       </UnifiedModal>

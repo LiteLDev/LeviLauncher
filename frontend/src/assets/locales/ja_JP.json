@@ -23,7 +23,7 @@
   },
   "launcherpage": {
     "launch_button": "起動",
-    "content_manage": "コンテンツ管理",
+    "content_manage": "リソース管理",
     "go_version_settings": "インスタンス設定",
     "manage_versions": "インスタンス一覧",
     "search_versions": "インスタンス名またはゲームバージョンで検索",
@@ -152,7 +152,8 @@
     "content": {
       "none": "Modがインストールされていません"
     },
-    "manage": "Mod管理"
+    "manage": "Mod管理",
+    "by_author": "作者: {{author}}"
   },
   "download_manager": {
     "install_prompt": {
@@ -757,7 +758,7 @@
     "sort_new_old": "新しい順",
     "previous_screenshot": "前のスクリーンショット",
     "next_screenshot": "次のスクリーンショット",
-    "packages": "パッケージ"
+    "packages": "すべてのパッケージ"
   },
   "versions": {
     "info": {
@@ -1196,7 +1197,7 @@
     "decline": "拒否して終了"
   },
   "contentdownload": {
-    "title": "コンテンツダウンロード"
+    "title": "リソースマーケット"
   },
   "curseforge": {
     "title": "CurseForge",

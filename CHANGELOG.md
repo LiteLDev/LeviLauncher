@@ -6,10 +6,13 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
-- A **Packages** page, first under **Content Management**, lists the packages installed in an instance (LeviMC mods and CurseForge add-ons, packs and worlds) with the mods, packs and worlds each installed, and uninstalls them
+- A **Packages** page, first under **Resource Management**, lists the packages installed in an instance (LeviMC mods and CurseForge add-ons, packs and worlds) with the mods, packs and worlds each installed, and uninstalls them
 
 ### Changed
 
+- Menus and selects open on the side of their button with room for them (below, above, right or left, measured each time they open) and never cover the title bar; tab bars keep each label on one line and, when the tabs do not fit, lay them out on several rows in aligned columns; scroll bars are hidden everywhere while scrolling still works
+- The launcher window can be as small as 600x400, so it fits as a window on a 640x480 screen; a saved or default size larger than the screen is shrunk to fit it. On short windows the sidebar tightens, and pages whose list scrolls under a fixed header (the mod catalogue, CurseForge, downloads, instances and content lists) scroll as a whole
+- The home page's **Content Management** card is now **Resource Management** and **Content Download** is now **Resource Market**; the mod, resource management and resource market cards sit side by side and fill the page below the launch card without the page scrolling, or, on windows narrower than 768px or not taller than 560px, stack with three rows each while the page scrolls; they line up with the launch card, and the mod card shows each mod's logo (from the mod catalogue), version and author, with **Manage mods** in its title bar. The entries of **Resource Management** (worlds, behavior packs, resource packs, skin packs, all packages, servers and screenshots by default) and of **Resource Market** (LeviMC before CurseForge) can be dragged into another order (or moved with Alt and the arrow keys), which the content page and the home page share
 - Installing a file from a CurseForge page or with `curseforge install` installs it as the package `curseforge.com/<project id>` on isolated GDK instances, with the files it requires, so the package manager tracks it and can update or uninstall it; installing another file of the project replaces it. UWP and non-isolated instances, skin packs for games up to 1.26.0, worlds when no player profile can be chosen automatically, and worlds for a player named with `-p` are still downloaded and imported
 - A behavior pack and a resource pack that a CurseForge project releases together as two files install together as one package, whichever of the two is chosen
 - The package state records the worlds a package's `.mcworld` files went to (kept when the package is uninstalled)

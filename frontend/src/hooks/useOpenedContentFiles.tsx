@@ -11,6 +11,7 @@ import { ROUTES } from "@/constants/routes";
 import { COMPONENT_STYLES } from "@/constants/componentStyles";
 import { readCurrentVersionName } from "@/utils/currentVersion";
 
+import { AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 const guardedRoutes: string[] = [
   ROUTES.settings,
   ROUTES.instanceSettings,
@@ -110,7 +111,7 @@ export function OpenedContentFiles({ blocked }: { blocked: boolean }) {
             <Select.Value />
             <Select.Indicator />
           </Select.Trigger>
-          <Select.Popover className={COMPONENT_STYLES.select.popoverContent}>
+          <AdaptiveSelectPopover className={COMPONENT_STYLES.select.popoverContent}>
             <ListBox className={COMPONENT_STYLES.select.listbox}>
               {instances.map((meta) => (
                 <ListBox.Item id={meta.name} key={meta.name} textValue={meta.name}>
@@ -119,7 +120,7 @@ export function OpenedContentFiles({ blocked }: { blocked: boolean }) {
                 </ListBox.Item>
               ))}
             </ListBox>
-          </Select.Popover>
+          </AdaptiveSelectPopover>
         </Select>
       ) : (
         <p>

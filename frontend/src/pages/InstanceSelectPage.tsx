@@ -36,6 +36,8 @@ import {
   ListVersionMetas,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/versionservice";
 
+import { AdaptiveDropdownPopover } from "@/components/AdaptivePopover";
+import { BalancedTabList } from "@/components/BalancedTabList";
 export const InstanceSelectPage: React.FC<{ refresh?: () => void }> = (
   props,
 ) => {
@@ -193,8 +195,9 @@ export const InstanceSelectPage: React.FC<{ refresh?: () => void }> = (
 
   return (
     <>
+      {/* On short windows the page scrolls as a whole, not only the list. */}
       <PageContainer
-        className="relative min-h-0 overflow-hidden"
+        className="relative min-h-0 overflow-hidden [@media(max-height:560px)]:overflow-y-auto [@media(max-height:560px)]:[&>*]:shrink-0"
         animate={false}
       >
         <motion.div
@@ -214,7 +217,7 @@ export const InstanceSelectPage: React.FC<{ refresh?: () => void }> = (
                   variant="primary"
                   className="w-auto shrink-0"
                 >
-                    <Tabs.List
+                    <BalancedTabList
                       aria-label={"Filter versions"}
                       className={cn(COMPONENT_STYLES.tabs.tabList, "w-max flex-nowrap")}
                     >
@@ -251,7 +254,7 @@ export const InstanceSelectPage: React.FC<{ refresh?: () => void }> = (
                           className={COMPONENT_STYLES.tabs.cursor}
                         />
                       </Tabs.Tab>
-                    </Tabs.List>
+                    </BalancedTabList>
                 </Tabs>
                 <div className="min-w-0 flex-[1_1_12rem]">
                   <TextField
@@ -306,7 +309,7 @@ export const InstanceSelectPage: React.FC<{ refresh?: () => void }> = (
                             ? t("versions.sort.version_old_new")
                             : t("versions.sort.version")}
                       </Button>
-                      <Dropdown.Popover
+                      <AdaptiveDropdownPopover
                         className={COMPONENT_STYLES.dropdown.content}
                       >
                         <Dropdown.Menu
@@ -358,7 +361,7 @@ export const InstanceSelectPage: React.FC<{ refresh?: () => void }> = (
                             <Dropdown.ItemIndicator />
                           </Dropdown.Item>
                         </Dropdown.Menu>
-                      </Dropdown.Popover>
+                      </AdaptiveDropdownPopover>
                     </Dropdown>
                 </div>
               </div>
@@ -369,7 +372,7 @@ export const InstanceSelectPage: React.FC<{ refresh?: () => void }> = (
         {/* Keep the scroll viewport stable while cards move inside it. */}
         <motion.div
           layoutScroll
-          className="-m-1 min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain no-scrollbar"
+          className="-m-1 min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain no-scrollbar [@media(max-height:560px)]:flex-none [@media(max-height:560px)]:overflow-visible"
         >
           {/* Clip outgoing positions to the new grid bounds during filtering. */}
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-3 overflow-hidden p-1">

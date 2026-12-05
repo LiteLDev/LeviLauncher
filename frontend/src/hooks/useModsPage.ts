@@ -6,7 +6,6 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useBlocker } from "react-router-dom";
 import { Events } from "@wailsio/runtime";
 import {
-  InstallLocalPackage,
   InstallPackage,
   ListDir,
   UninstallPackage,
@@ -19,8 +18,6 @@ import {
   DeleteMod,
   EnableMod,
   DisableMod,
-  ImportModZipPath,
-  ImportModDllPath,
   UpdateModManifest,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/modsservice";
 import * as types from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
@@ -38,9 +35,9 @@ import { readCurrentVersionName } from "@/utils/currentVersion";
 import { useCurrentVersion } from "@/utils/CurrentVersionContext";
 import { useModIntelligence } from "@/utils/ModIntelligenceContext";
 import { usePackageTaskConsole } from "@/utils/PackageTaskConsoleContext";
-import { setNavLockReason } from "@/hooks/useAppNavigation";
+import { useResourceImport } from "@/hooks/useResourceImport";
 import { ROUTES, routeTo } from "@/constants/routes";
-import { getPathBaseName, normalizeDroppedFiles } from "@/utils/fs";
+import { normalizeDroppedFiles } from "@/utils/fs";
 import { explainErrorDetail, splitErrorResult } from "@/utils/errorDetail";
 
 const ERR_LL_MANAGED_IN_VERSION_SETTINGS = "ERR_LL_MANAGED_IN_VERSION_SETTINGS";
@@ -50,25 +47,6 @@ const ERR_PKG_REQUIRED_BY_DEPENDENTS =
   "ERR_PKG_REQUIRED_BY_DEPENDENTS";
 const ERR_PKG_DEMOTED_TO_DEPENDENCY =
   "ERR_PKG_DEMOTED_TO_DEPENDENCY";
-const ERR_UNSUPPORTED_MOD_FILE = "ERR_UNSUPPORTED_MOD_FILE";
-const ERR_OPEN_MOD_PACKAGE = "ERR_OPEN_MOD_PACKAGE";
-
-// .mcmod is the mod package format; .zip (same layout) and .dll stay
-// importable for files picked through "All files". A .zip with lip.toml at
-// its root is a LeviMC package, which the backend installs as one; a .toml
-// file is the package file of a package whose assets are all downloaded,
-// and a tooth.json names the package of its folder.
-const resolveModImportKind = (
-  path: string,
-): "package" | "dll" | "localPackage" | "unsupported" => {
-  const lower = path.toLowerCase();
-  const base = lower.split(/[\\/]/).pop() || lower;
-  if (base.endsWith(".toml") || base === "tooth.json") return "localPackage";
-  if (lower.endsWith(".mcmod") || lower.endsWith(".zip")) return "package";
-  if (lower.endsWith(".dll")) return "dll";
-  return "unsupported";
-};
-
 type TFunc = (key: string, opts?: Record<string, unknown>) => string;
 export type TabKey = "all" | "normal" | "packages";
 export type VisibleItem = ModListItem | PackageGroupItem;
@@ -124,16 +102,12 @@ export const useModsPage = (
   const [modsInfo, setModsInfo] = useState<Array<types.ModInfo>>([]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
-  const [importing, setImporting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [errorFile, setErrorFile] = useState("");
   const [resultSuccess, setResultSuccess] = useState<string[]>([]);
   const [resultFailed, setResultFailed] = useState<
     Array<{ name: string; err: string }>
   >([]);
-  const [currentFile, setCurrentFile] = useState("");
-  const [importProgress, setImportProgress] = useState({ done: 0, total: 0 });
-  const importInProgressRef = useRef(false);
   const [activeMod, setActiveMod] = useState<types.ModInfo | null>(null);
   const [editMod, setEditMod] = useState<types.ModInfo | null>(null);
   const [editName, setEditName] = useState("");
@@ -154,9 +128,6 @@ export const useModsPage = (
     new Map(),
   );
   const [onlyEnabled, setOnlyEnabled] = useState<boolean>(false);
-  const [dllName, setDllName] = useState("");
-  const [dllType, setDllType] = useState("preload-native");
-  const [dllVersion, setDllVersion] = useState("0.0.0");
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
   const [sortConfig, setSortConfig] = useState<{
     key: string;
@@ -167,66 +138,16 @@ export const useModsPage = (
   const [pkgInstallStateByIdentifier, setPackageInstallStateByIdentifier] =
     useState<Map<string, PackageInstallState>>(new Map());
 
-  const dllResolveRef = useRef<((ok: boolean) => void) | null>(null);
-  const dllConfirmRef = useRef<{
-    name: string;
-    type: string;
-    version: string;
-  } | null>(null);
-  const dupResolveRef = useRef<((overwrite: boolean) => void) | null>(null);
-  const dupNameRef = useRef<string>("");
   const actionConfirmRunnerRef = useRef<(() => Promise<void>) | null>(null);
   const lastScrollTopRef = useRef<number>(0);
   const restorePendingRef = useRef<boolean>(false);
 
-  const {
-    isOpen: errOpen,
-    open: errOnOpen,
-    setOpen: errOnOpenChange,
-    close: errOnClose,
-  } = useOverlayState();
   const {
     isOpen: delOpen,
     open: delOnOpen,
     setOpen: delOnOpenChange,
     close: delOnClose,
   } = useOverlayState();
-  const {
-    isOpen: dllOpen,
-    open: dllOnOpen,
-    setOpen: setDllOpen,
-    close: dllOnClose,
-  } = useOverlayState();
-  const {
-    isOpen: dupOpen,
-    open: dupOnOpen,
-    setOpen: setDupOpen,
-    close: dupOnClose,
-  } = useOverlayState();
-  // Escape or a backdrop click closes these prompts through onOpenChange
-  // without calling onCancel. Settle the pending import prompt as a cancel so
-  // doImportFromPaths can move on (and release importInProgressRef). After a
-  // confirm/cancel the promise is already settled, so this is a no-op.
-  const dllOnOpenChange = React.useCallback(
-    (open: boolean) => {
-      setDllOpen(open);
-      if (open) return;
-      const resolve = dllResolveRef.current;
-      dllResolveRef.current = null;
-      resolve?.(false);
-    },
-    [setDllOpen],
-  );
-  const dupOnOpenChange = React.useCallback(
-    (open: boolean) => {
-      setDupOpen(open);
-      if (open) return;
-      const resolve = dupResolveRef.current;
-      dupResolveRef.current = null;
-      resolve?.(false);
-    },
-    [setDupOpen],
-  );
   const {
     isOpen: delCfmOpen,
     open: delCfmOnOpen,
@@ -267,16 +188,6 @@ export const useModsPage = (
     close: actionConfirmOnClose,
   } = useOverlayState();
 
-  useBlocker(() => importing);
-
-  useEffect(() => {
-    setNavLockReason("mods-import", importing);
-    return () => {
-      if (importing) {
-        setNavLockReason("mods-import", false);
-      }
-    };
-  }, [importing]);
 
   // Updates and promotions name the package without a variant ("<id>", not
   // "<id>#" or "<id>#<variant>"): the backend changes the installed package
@@ -881,150 +792,13 @@ ${t(`errors.explain.${cause}`)}` : message,
     closeDemotedWarning();
   };
 
-  const doImportFromPaths = async (paths: string[], targetInstance?: string) => {
-    if (importInProgressRef.current) return;
-    importInProgressRef.current = true;
-    try {
-      const normalizedPaths = normalizeDroppedFiles(paths);
-      if (!normalizedPaths.length) return;
-      const name = targetInstance ?? activeVersionName;
-      if (!name) {
-        setErrorMsg(t("launcherpage.currentVersion_none") as string);
-        return;
-      }
-      let started = false;
-      const startImporting = () => {
-        if (started) return;
-        setImporting(true);
-        started = true;
-      };
-      const succFiles: string[] = [];
-      const errPairs: Array<{ name: string; err: string }> = [];
-      const total = normalizedPaths.length;
-      let done = 0;
-      setImportProgress({ done, total });
-
-      const askOverwrite = async (label: string) => {
-        dupNameRef.current = label;
-        await new Promise<void>((r) => setTimeout(r, 0));
-        dupOnOpen();
-        return new Promise<boolean>((resolve) => {
-          dupResolveRef.current = resolve;
-        });
-      };
-
-      const importPackage = async (p: string, base: string) => {
-        startImporting();
-        setCurrentFile(base);
-        let err = await ImportModZipPath(name, p, false);
-        if (err && String(err) === "ERR_DUPLICATE_FOLDER") {
-          if (!(await askOverwrite(base))) return;
-          err = await ImportModZipPath(name, p, true);
-        }
-        if (err) {
-          // ERR_OPEN_ZIP is shared with content imports; name the mod package.
-          errPairs.push({
-            name: base,
-            err: String(err) === "ERR_OPEN_ZIP" ? ERR_OPEN_MOD_PACKAGE : err,
-          });
-          return;
-        }
-        succFiles.push(base);
-      };
-
-      const importLocalPackage = async (p: string, base: string) => {
-        startImporting();
-        setCurrentFile(base);
-        const err = await InstallLocalPackage(name, p);
-        if (err) {
-          errPairs.push({ name: base, err });
-          return;
-        }
-        succFiles.push(base);
-      };
-
-      const importDll = async (p: string, base: string) => {
-        const baseNoExt = base.replace(/\.[^/.]+$/, "");
-        setDllName(baseNoExt);
-        setDllType("preload-native");
-        setDllVersion("0.0.0");
-        await new Promise<void>((resolve) => setTimeout(resolve, 0));
-        dllOnOpen();
-        const ok = await new Promise<boolean>((resolve) => {
-          dllResolveRef.current = resolve;
-        });
-        if (!ok) return;
-        startImporting();
-        setCurrentFile(base);
-        const vals = dllConfirmRef.current || {
-          name: dllName,
-          type: dllType,
-          version: dllVersion,
-        };
-        dllConfirmRef.current = null;
-        const importWith = (overwrite: boolean) =>
-          ImportModDllPath(
-            name,
-            p,
-            vals.name,
-            vals.type || "preload-native",
-            vals.version || "0.0.0",
-            overwrite,
-          );
-        let err = await importWith(false);
-        if (err && String(err) === "ERR_DUPLICATE_FOLDER") {
-          if (!(await askOverwrite(base))) return;
-          err = await importWith(true);
-        }
-        if (err) {
-          errPairs.push({ name: base, err });
-          return;
-        }
-        succFiles.push(base);
-      };
-
-      for (const p of normalizedPaths) {
-        const base = getPathBaseName(p) || p;
-        const kind = resolveModImportKind(p);
-        try {
-          if (kind === "package") {
-            await importPackage(p, base);
-          } else if (kind === "localPackage") {
-            await importLocalPackage(p, base);
-          } else if (kind === "dll") {
-            await importDll(p, base);
-          } else {
-            errPairs.push({ name: base, err: ERR_UNSUPPORTED_MOD_FILE });
-          }
-        } catch (e) {
-          errPairs.push({ name: base, err: parseErrorCode(e) || "IMPORT_ERROR" });
-        }
-        done += 1;
-        setImportProgress({ done, total });
-      }
-      if (started) {
-        await refreshInstance(name, "mods-import-complete");
-      }
-      setResultSuccess(succFiles);
-      setResultFailed(errPairs);
-      if (succFiles.length > 0 || errPairs.length > 0) {
-        errOnOpen();
-      }
-    } catch (e: any) {
-      setErrorMsg(String(e?.message || e || "IMPORT_ERROR"));
-    } finally {
-      importInProgressRef.current = false;
-      dllResolveRef.current = null;
-      dupResolveRef.current = null;
-      setImporting(false);
-      setCurrentFile("");
-      setImportProgress({ done: 0, total: 0 });
-    }
-  };
-
-  const doImportRef = useRef(doImportFromPaths);
-  doImportRef.current = doImportFromPaths;
-  const hasOpenedImport = useOpenedContentImport(doImportFromPaths);
+  const importer = useResourceImport(t, {
+    currentInstance: () => activeVersionName,
+  });
+  const doImportRef = useRef(importer.importFromPaths);
+  doImportRef.current = importer.importFromPaths;
+  const hasOpenedImport = useOpenedContentImport(importer.importFromPaths);
+  useBlocker(() => importer.importing);
 
   useEffect(() => {
     if (!activeVersionName && !hasOpenedImport) {
@@ -2131,7 +1905,8 @@ ${t(`errors.explain.${cause}`)}` : message,
     query,
     setQuery,
     loading,
-    importing,
+    importer,
+    importing: importer.importing,
     errorMsg,
     setErrorMsg,
     errorFile,
@@ -2140,8 +1915,6 @@ ${t(`errors.explain.${cause}`)}` : message,
     setResultSuccess,
     resultFailed,
     setResultFailed,
-    currentFile,
-    importProgress,
     activeMod,
     setActiveMod,
     editMod,
@@ -2174,12 +1947,6 @@ ${t(`errors.explain.${cause}`)}` : message,
     enabledByFolder,
     onlyEnabled,
     setOnlyEnabled,
-    dllName,
-    setDllName,
-    dllType,
-    setDllType,
-    dllVersion,
-    setDllVersion,
     selectedKeys,
     sortConfig,
     tabKey,
@@ -2195,29 +1962,13 @@ ${t(`errors.explain.${cause}`)}` : message,
     selectedItems,
     selectedUpdatableCount,
 
-    dllResolveRef,
-    dllConfirmRef,
-    dupResolveRef,
-    dupNameRef,
     lastScrollTopRef,
     restorePendingRef,
 
-    errOpen,
-    errOnOpen,
-    errOnClose,
-    errOnOpenChange,
     delOpen,
     delOnOpen,
     delOnClose,
     delOnOpenChange,
-    dllOpen,
-    dllOnOpen,
-    dllOnClose,
-    dllOnOpenChange,
-    dupOpen,
-    dupOnOpen,
-    dupOnClose,
-    dupOnOpenChange,
     delCfmOpen,
     delCfmOnOpen,
     delCfmOnClose,
@@ -2260,7 +2011,6 @@ ${t(`errors.explain.${cause}`)}` : message,
     refreshAll,
     refreshEnabledStates,
     refreshModsAndStates,
-    doImportFromPaths,
     handleSort,
     onSelectionChange,
     onSelectAll,

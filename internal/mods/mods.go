@@ -412,6 +412,45 @@ func ImportZipToMods(mcname string, data []byte, overwrite bool) string {
 	return replaceImportedMod(stagingRoot, targetRoot, overwrite)
 }
 
+// ValidateModArchive checks that an archive is a mod package: it has a
+// complete mod manifest whose entry file it holds. It returns the manifest's
+// directory in the archive and the manifest, or an error code.
+func ValidateModArchive(zr *zip.Reader) (string, types.ModManifestJson, string) {
+	return validateModArchive(zr)
+}
+
+// ArchiveLooksLikeMod reports whether any manifest.json in an archive is a
+// mod manifest, complete or not: it sets entry or type at its top level,
+// which a resource or behavior pack manifest never does.
+func ArchiveLooksLikeMod(zr *zip.Reader) bool {
+	for _, file := range zr.File {
+		normalized, valid := normalizeModArchivePath(file.Name)
+		if !valid || normalized == "" || file.FileInfo().IsDir() {
+			continue
+		}
+		if !strings.EqualFold(path.Base(normalized), "manifest.json") {
+			continue
+		}
+		rc, err := file.Open()
+		if err != nil {
+			continue
+		}
+		content, readErr := io.ReadAll(io.LimitReader(rc, maxModManifestSize+1))
+		_ = rc.Close()
+		if readErr != nil || len(content) > maxModManifestSize {
+			continue
+		}
+		var candidate types.ModManifestJson
+		if err := json.Unmarshal(utils.JsonCompatBytes(content), &candidate); err != nil {
+			continue
+		}
+		if strings.TrimSpace(candidate.Entry) != "" || strings.TrimSpace(candidate.Type) != "" {
+			return true
+		}
+	}
+	return false
+}
+
 // maxModManifestSize caps how much of each manifest.json is read while
 // looking for the mod manifest.
 const maxModManifestSize = 1 << 20
@@ -613,6 +652,13 @@ func replaceImportedMod(stagingRoot string, targetRoot string, overwrite bool) s
 }
 
 func ImportDllToMods(mcname string, dllFileName string, data []byte, modName string, modType string, version string, overwrite bool) string {
+	return ImportDllToModsWithManifest(mcname, dllFileName, data, types.ModManifestJson{Name: modName, Type: modType, Version: version}, overwrite)
+}
+
+// ImportDllToModsWithManifest adds a single .dll as a mod whose manifest the
+// user filled in. The entry is always the .dll file name; a blank name, type
+// or version takes the file name, preload-native and 0.0.0.
+func ImportDllToModsWithManifest(mcname string, dllFileName string, data []byte, manifest types.ModManifestJson, overwrite bool) string {
 	name := strings.TrimSpace(mcname)
 	if name == "" {
 		return "ERR_INVALID_NAME"
@@ -629,18 +675,20 @@ func ImportDllToMods(mcname string, dllFileName string, data []byte, modName str
 		}
 	}
 	base := strings.TrimSuffix(filepath.Base(strings.TrimSpace(dllFileName)), filepath.Ext(dllFileName))
-	finalName := strings.TrimSpace(modName)
+	finalName := strings.TrimSpace(manifest.Name)
 	if finalName == "" {
 		finalName = base
 	}
 	// The name is one folder under mods: never a path that leaves it.
-	if finalName == "" || finalName == "." || finalName == ".." || strings.ContainsAny(finalName, `/\:`) {
+	if !isSafeModFolderName(finalName) {
 		return "ERR_INVALID_NAME"
 	}
-	if strings.TrimSpace(modType) == "" {
+	modType := strings.TrimSpace(manifest.Type)
+	if modType == "" {
 		modType = "preload-native"
 	}
-	if strings.TrimSpace(version) == "" {
+	version := strings.TrimSpace(manifest.Version)
+	if version == "" {
 		version = "0.0.0"
 	}
 	targetRoot := filepath.Join(modsDir, finalName)
@@ -657,8 +705,14 @@ func ImportDllToMods(mcname string, dllFileName string, data []byte, modName str
 		return "ERR_WRITE_FILE"
 	}
 
-	manifest := types.ModManifestJson{Name: finalName, Entry: filepath.Base(dllFileName), Version: version, Type: modType}
-	mbytes, _ := json.MarshalIndent(manifest, "", "  ")
+	written := types.ModManifestJson{
+		Name:    finalName,
+		Entry:   filepath.Base(dllFileName),
+		Version: version,
+		Type:    modType,
+		Author:  strings.TrimSpace(manifest.Author),
+	}
+	mbytes, _ := json.MarshalIndent(written, "", "  ")
 	mpath := filepath.Join(targetRoot, "manifest.json")
 	if me := fsx.WriteFileAtomic(mpath, mbytes, 0o644); me != nil {
 		return "ERR_WRITE_FILE"

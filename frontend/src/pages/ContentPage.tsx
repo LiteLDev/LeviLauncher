@@ -9,13 +9,11 @@ import {
   ListBox, Select,
   Spinner,
   Tooltip,
-  toast,
 } from "@heroui/react";
 
 import React from "react";
 import { useTranslation } from "react-i18next";
 
-import { Dialogs } from "@wailsio/runtime";
 import { UnifiedModal } from "@/components/UnifiedModal";
 import { ImportResultModal } from "@/components/ImportResultModal";
 import { AnimatePresence, motion } from "framer-motion";
@@ -37,6 +35,8 @@ import { PageContainer } from "@/components/PageContainer";
 import { FileDropOverlay } from "@/components/FileDropOverlay";
 import { useFileDrag } from "@/hooks/useFileDrag";
 import { useContentPage } from "@/hooks/useContentPage";
+import { ImportResourceButton } from "@/components/ImportResourceButton";
+import { ResourceImportModals } from "@/components/ResourceImportModals";
 import { LAYOUT } from "@/constants/layout";
 import { ROUTES } from "@/constants/routes";
 import { cn } from "@/utils/cn";
@@ -47,25 +47,6 @@ export default function ContentPage() {
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const isDragActive = useFileDrag(scrollRef as React.RefObject<HTMLElement>);
   const cp = useContentPage(t as any);
-
-  const importPlayers = cp.importPlayerOptions?.names ?? cp.players;
-  const importPlayerGamertags = cp.importPlayerOptions?.gamertags ?? cp.playerGamertagMap;
-
-  const importContent = async () => {
-    try {
-      const paths = await Dialogs.OpenFile({
-        Title: t("contentpage.import_button"),
-        Filters: [{ DisplayName: "Content Files", Pattern: "*.mcworld;*.mcpack;*.mcaddon" }],
-        AllowsMultipleSelection: true,
-      });
-      if (Array.isArray(paths) && paths.length > 0) {
-        await cp.doImportFromPaths(paths);
-      }
-    } catch (error) {
-      console.error(error);
-      toast.danger(t("common.load_failed"));
-    }
-  };
 
   return (
     <PageContainer
@@ -78,7 +59,7 @@ export default function ContentPage() {
       {/* Drag Overlay */}
       <FileDropOverlay
         isDragActive={isDragActive}
-        text={t("contentpage.drop_hint")}
+        text={t("import.drop_hint")}
       />
 
       {/* Header Card */}
@@ -187,21 +168,13 @@ export default function ContentPage() {
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Button
-                    onPress={importContent}
-                    isDisabled={cp.importing}
-                    variant={"secondary"}
-                    className={cn(
-                      "rounded-full",
-                      "bg-brand-500 brand-primary-foreground font-medium shadow-sm",
-                    )}
-                  >
-                    {<FiUploadCloud />}
-                    {t("contentpage.import_button")}
-                  </Button>
+                  <ImportResourceButton
+                    onImport={(paths) => cp.importer.importFromPaths(paths)}
+                    isDisabled={cp.importing || cp.importer.importing}
+                  />
                   <Button
                     onPress={() => cp.openResourceTransferModal()}
-                    isDisabled={cp.importing}
+                    isDisabled={cp.importing || cp.importer.importing}
                     variant={"secondary"}
                     className={cn(
                       "rounded-full",
@@ -558,7 +531,7 @@ export default function ContentPage() {
 
       {/* Sibling modal focus traps must not remain active behind import prompts. */}
       <UnifiedModal
-        isOpen={cp.importing && !cp.playerSelectOpen && !cp.dupOpen}
+        isOpen={cp.importing && !cp.dupOpen}
         type="primary"
         title={
           cp.transferring
@@ -701,56 +674,7 @@ export default function ContentPage() {
         <ModalDescription>{t("mods.overwrite_modal_body")}</ModalDescription>
         {cp.dupNameRef.current ? <ModalPanel className="font-mono">{cp.dupNameRef.current}</ModalPanel> : null}
       </UnifiedModal>
-      <UnifiedModal
-        size="wide"
-        isOpen={cp.playerSelectOpen}
-        onOpenChange={(open) => {
-          if (!open) {
-            cp.playerSelectOnClose();
-            cp.playerSelectResolveRef.current?.("");
-          }
-        }}
-        type="primary"
-        title={t("contentpage.select_player_title")}
-        cancelText={t("common.cancel")}
-        showCancelButton
-        showConfirmButton={false}
-        onCancel={() => {
-          cp.playerSelectResolveRef.current?.("");
-          cp.playerSelectOnClose();
-        }}
-      >
-        <div className="flex flex-col gap-4">
-          <ModalDescription>
-            {t("contentpage.select_player_for_import")}
-          </ModalDescription>
-          {/* Viewport-bounded so at 960x600 only this list scrolls, not the
-              modal body as well (modal chrome + description ≈ 20rem). */}
-          <div className="flex flex-col gap-2 max-h-[min(300px,calc(100dvh-20rem))] overflow-y-auto custom-scrollbar p-1">
-            {importPlayers.length ? (
-              importPlayers.map((p) => (
-                <Button
-                  key={p}
-                  onPress={() => {
-                    cp.playerSelectResolveRef.current?.(p);
-                    cp.playerSelectOnClose();
-                  }}
-                  variant={"secondary"}
-                  className={
-                    "w-full justify-start bg-surface-secondary text-foreground dark:text-zinc-200"
-                  }
-                >
-                  {resolvePlayerDisplayName(p, importPlayerGamertags)}
-                </Button>
-              ))
-            ) : (
-              <div className="text-sm text-muted dark:text-zinc-400">
-                {t("contentpage.no_players")}
-              </div>
-            )}
-          </div>
-        </div>
-      </UnifiedModal>
+      <ResourceImportModals importer={cp.importer} />
     </PageContainer>
   );
 }

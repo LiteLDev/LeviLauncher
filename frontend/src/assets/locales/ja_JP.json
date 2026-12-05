@@ -655,7 +655,8 @@
     "remove": "削除",
     "tip": "ヒント",
     "feature_unavailable": "この機能は一時的に利用できません",
-    "unknown": "不明"
+    "unknown": "不明",
+    "import_resources": "リソースをインポート"
   },
   "useravatar": {
     "xbox_live": "Xbox Live",
@@ -704,8 +705,6 @@
     "sort_time": "時間",
     "sort_asc": "昇順",
     "sort_desc": "降順",
-    "drop_hint": ".mcworld/.mcpack/.mcaddon をドラッグしてインポート",
-    "import_button": "インポート",
     "transfer_resources_button": "コンテンツを移行",
     "transfer_resources_title": "コンテンツを別のインスタンスへ移行",
     "transfer_resources_body_overview": "現在のインスタンスにあるリソースパック、ビヘイビアーパック、スキンパック、ワールドをすべて対象のインスタンスにコピーします。対象のインスタンスを選んでください。",
@@ -1088,7 +1087,9 @@
     "ERR_UWP_INTEGRITY": "インストーラーの整合性チェックに失敗しました。もう一度ダウンロードしてください。",
     "ERR_UWP_NOT_REGISTERED": "このインスタンスはWindowsに登録されていません。先に「登録」を選び、登録が完了してから起動してください。",
     "ERR_UWP_PREPARE": "このインスタンスのWindowsへの登録準備ができませんでした。インスタンスフォルダーのアクセス許可を確認してから、もう一度お試しください。",
-    "ERR_PKG_INVALID_GITHUB_PROXY": "有効な HTTP(S) URL を入力してください"
+    "ERR_PKG_INVALID_GITHUB_PROXY": "有効な HTTP(S) URL を入力してください",
+    "ERR_UNSUPPORTED_FILE": "対応していないファイルまたはフォルダーです。.mcworld、.mcpack、.mcaddon、.mcmod、.zip、.toml、.dll またはフォルダーをインポートしてください。",
+    "ERR_FILE_NOT_FOUND": "ファイルまたはフォルダーが見つかりません。"
   },
   "filemanager": {
     "sort": {
@@ -1111,9 +1112,6 @@
     }
   },
   "mods": {
-    "import_button": ".mcmodをインポート",
-    "file_filter_mcmod": "LeviLauncher Mod (*.mcmod)",
-    "file_filter_package": "LeviMC パッケージ (*.zip、*.toml)",
     "file_filter_all": "すべてのファイル (*.*)",
     "importing_title": "インポート中…",
     "importing_body": "選択したファイルを処理しています。お待ちください。",
@@ -1129,10 +1127,6 @@
     "field_entry": "エントリ",
     "field_author": "作者",
     "confirm_delete_body": "本当にこの {{type}} を削除しますか？この操作は取り消せません。",
-    "dll_modal_title": "DLL Modをインポート",
-    "dll_name": "Mod名",
-    "dll_type": "タイプ",
-    "dll_version": "バージョン",
     "err_invalid_name": "インスタンス名またはMod名が無効です",
     "err_access_versions_dir": "インスタンスフォルダーにアクセスできません",
     "err_create_target_dir": "ターゲットディレクトリの作成に失敗しました",
@@ -1155,7 +1149,6 @@
     "toggle_desc_on": "Modは有効になっており、ゲーム開始時に読み込まれます。",
     "toggle_desc_off": "Modは無効になっており、ゲーム開始時に読み込まれません。",
     "only_enabled": "有効なModのみ表示",
-    "drop_hint": ".mcmodファイルをドロップしてModをインポート",
     "err_pkg_install_failed_suggestion": "インストールに失敗しました。インスタンスとLeviLaminaが正しくインストールされているか確認してから、もう一度お試しください。",
     "rc_warning": {
       "title": "実験的バージョン警告",
@@ -1662,5 +1655,29 @@
     "variant_unavailable": "リンクが指定した {{name}} の {{variant}} バリアントには {{platform}} 向けのビルドがありません。何もインストールされていません。",
     "no_installable_version": "{{name}} には {{platform}} にインストールできるバージョンがありません。何もインストールされていません。",
     "no_instances": "リンクが Mod のインストールを求めていますが、インスタンスがまだありません。インスタンスを作成してから、もう一度リンクを開いてください。"
+  },
+  "import": {
+    "file_filter": "インポート可能なファイル",
+    "choose_files": "ファイルを選択…",
+    "choose_folders": "フォルダーを選択…",
+    "more_options": "その他のインポート方法",
+    "drop_hint": "ワールド、パック、アドオン、Mod（.mcworld .mcpack .mcaddon .mcmod .zip .toml .dll）またはフォルダーをドロップしてインポート",
+    "overwrite_body": "同じ名前または UUID のものが既にインストールされています。上書きしますか？",
+    "dll": {
+      "title": "DLL Mod のマニフェストを入力",
+      "description": ".dll を Mod として読み込むには manifest.json が必要です。各項目を入力してください。書き込まれるファイルがプレビューに表示されます。",
+      "name": "名前",
+      "version": "バージョン",
+      "type": "種類",
+      "author": "作者",
+      "author_placeholder": "任意",
+      "entry": "エントリー（.dll ファイル）",
+      "preview": "manifest.json のプレビュー",
+      "name_required": "名前を入力してください",
+      "name_invalid": "名前に / \\ : < > \" | ? * は使えず、. や .. にもできません",
+      "version_invalid": "1.0.0 のような形式で入力してください",
+      "type_preload_native": "ゲーム起動前にランチャーが読み込みます",
+      "type_native": "LeviLamina が読み込みます"
+    }
   }
 }

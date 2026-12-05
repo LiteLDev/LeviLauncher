@@ -655,7 +655,8 @@
     "remove": "Удалить",
     "tip": "Подсказка",
     "feature_unavailable": "Эта функция временно недоступна",
-    "unknown": "Неизвестно"
+    "unknown": "Неизвестно",
+    "import_resources": "Импорт ресурсов"
   },
   "useravatar": {
     "xbox_live": "Xbox Live",
@@ -704,8 +705,6 @@
     "sort_time": "Время",
     "sort_asc": "По возрастанию",
     "sort_desc": "По убыванию",
-    "drop_hint": "Перетащите .mcworld/.mcpack/.mcaddon для импорта",
-    "import_button": "Импорт",
     "transfer_resources_button": "Перенести контент",
     "transfer_resources_title": "Перенос контента в другой инстанс",
     "transfer_resources_body_overview": "Все ресурспаки, бихевиор-паки, паки скинов и миры текущего инстанса будут скопированы в выбранный инстанс. Выберите инстанс назначения.",
@@ -1088,7 +1087,9 @@
     "ERR_UWP_INTEGRITY": "Установщик не прошёл проверку целостности. Скачайте его заново.",
     "ERR_UWP_NOT_REGISTERED": "Этот инстанс не зарегистрирован в Windows. Сначала выберите «Зарегистрировать», затем запустите его после успешной регистрации.",
     "ERR_UWP_PREPARE": "Не удалось подготовить этот инстанс к регистрации в Windows. Проверьте права доступа к папке инстанса и повторите попытку.",
-    "ERR_PKG_INVALID_GITHUB_PROXY": "Введите допустимый URL HTTP(S)"
+    "ERR_PKG_INVALID_GITHUB_PROXY": "Введите допустимый URL HTTP(S)",
+    "ERR_UNSUPPORTED_FILE": "Неподдерживаемый файл или папка. Импортируйте .mcworld, .mcpack, .mcaddon, .mcmod, .zip, .toml, .dll или папку.",
+    "ERR_FILE_NOT_FOUND": "Файл или папка не найдены."
   },
   "filemanager": {
     "sort": {
@@ -1111,9 +1112,6 @@
     }
   },
   "mods": {
-    "import_button": "Импорт .mcmod",
-    "file_filter_mcmod": "Мод LeviLauncher (*.mcmod)",
-    "file_filter_package": "Пакет LeviMC (*.zip, *.toml)",
     "file_filter_all": "Все файлы (*.*)",
     "importing_title": "Импорт…",
     "importing_body": "Пожалуйста, подождите, идёт обработка выбранных файлов.",
@@ -1129,10 +1127,6 @@
     "field_entry": "Точка входа",
     "field_author": "Автор",
     "confirm_delete_body": "Вы действительно хотите удалить этот {{type}}? Действие нельзя отменить.",
-    "dll_modal_title": "Импорт DLL-мода",
-    "dll_name": "Название мода",
-    "dll_type": "Тип",
-    "dll_version": "Версия",
     "err_invalid_name": "Недопустимое имя инстанса или мода",
     "err_access_versions_dir": "Нет доступа к папке инстансов",
     "err_create_target_dir": "Не удалось создать целевую папку",
@@ -1155,7 +1149,6 @@
     "toggle_desc_on": "Мод включён и будет загружаться при запуске игры.",
     "toggle_desc_off": "Мод выключен и не будет загружаться при запуске игры.",
     "only_enabled": "Показывать только включённые моды",
-    "drop_hint": "Перетащите сюда файлы .mcmod, чтобы импортировать моды",
     "err_pkg_install_failed_suggestion": "Установка не удалась. Проверьте, что инстанс и LeviLamina установлены правильно, и повторите попытку.",
     "rc_warning": {
       "title": "Предупреждение об экспериментальной версии",
@@ -1662,5 +1655,29 @@
     "variant_unavailable": "Ссылка запрашивает вариант {{variant}} мода {{name}}, для которого нет сборки для {{platform}}. Ничего не установлено.",
     "no_installable_version": "У {{name}} нет версий, которые можно установить на {{platform}}. Ничего не установлено.",
     "no_instances": "Ссылка запрашивает установку мода, но экземпляров пока нет. Создайте экземпляр и откройте ссылку снова."
+  },
+  "import": {
+    "file_filter": "Импортируемые файлы",
+    "choose_files": "Выбрать файлы…",
+    "choose_folders": "Выбрать папки…",
+    "more_options": "Другие способы импорта",
+    "drop_hint": "Перетащите миры, наборы, аддоны, моды (.mcworld .mcpack .mcaddon .mcmod .zip .toml .dll) или папки для импорта",
+    "overwrite_body": "Элемент с тем же именем или UUID уже установлен. Перезаписать?",
+    "dll": {
+      "title": "Заполните манифест DLL-мода",
+      "description": "Чтобы .dll загрузился как мод, нужен manifest.json. Заполните поля; в предпросмотре показан файл, который будет записан.",
+      "name": "Название",
+      "version": "Версия",
+      "type": "Тип",
+      "author": "Автор",
+      "author_placeholder": "Необязательно",
+      "entry": "Точка входа (файл .dll)",
+      "preview": "Предпросмотр manifest.json",
+      "name_required": "Введите название",
+      "name_invalid": "Название не может содержать / \\ : < > \" | ? * и быть . или ..",
+      "version_invalid": "Укажите версию в формате 1.0.0",
+      "type_preload_native": "Загружается лаунчером до запуска игры",
+      "type_native": "Загружается LeviLamina"
+    }
   }
 }

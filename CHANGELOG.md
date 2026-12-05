@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- One **Import** button on the Content and Mods pages, dropping files on either page, and opening files with the launcher all take any resource: `.mcworld`, `.mcpack`, `.mcaddon`, `.mcmod`, `.zip`, `.toml`, `.dll` or a folder (from the button's **Choose folders…**). A `.zip` or folder is read as, in this order, a LeviMC package (`lip.toml` at its root), a mod (a mod `manifest.json`), a world (`level.dat`), or packs
+- Importing a `.dll` asks for its mod manifest in a form (name, version, type, author) with a live preview of the `manifest.json` it writes
+- The `import` command imports any of these into an instance, choosing what each file or folder is the same way
+
+### Removed
+
+- A `tooth.json`, or a `.zip` or folder with only a `tooth.json`, is no longer imported as a LeviMC package; packages with `lip.toml` are
+
 ## [1.2.0-beta.3] - 2026-12-04
 
 ### Added

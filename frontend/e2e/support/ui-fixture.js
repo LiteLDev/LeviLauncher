@@ -130,6 +130,14 @@
     if (scenario.startsWith('pkg-progress') && name === 'GetPackageInstallStates') return (args[1] || []).map(identifierKey => { const installed = !!state.llInstalled && /levilamina/i.test(identifierKey); return { identifierKey, state: { installed, explicitInstalled: installed, installedVersion: installed ? '0.2.0' : '', error: '' } }; });
     if (scenario.startsWith('pkg-progress') && ['InstallLeviLamina', 'UninstallLeviLamina', 'InstallPackage', 'UninstallPackage', 'CacheClean'].includes(name)) return state.runPackageTask(name, args);
     if (name === 'TakeFiles') return state.openedFiles?.shift() ?? [];
+    // Imports are recognised by extension; a path without one is a folder of packs.
+    if (name === 'ClassifyImportPaths') return (args[0] || []).map(path => {
+      const fileName = String(path).split(/[\\/]/).pop();
+      const ext = (fileName.match(/\.([^.]+)$/) || [])[1]?.toLowerCase() || '';
+      const kinds = { mcworld: 'world', mcpack: 'pack', mcaddon: 'addon', mcmod: 'mod', zip: 'mod', toml: 'levimc', dll: 'dll' };
+      const kind = kinds[ext] || (ext ? 'unsupported' : 'pack');
+      return { path, name: fileName, kind, skin: fileName.endsWith('skin.mcpack'), err: kind === 'unsupported' ? 'ERR_UNSUPPORTED_FILE' : '' };
+    });
     if (name === 'TakeSponsorPrompt') {
       const count = Number(sponsorParams.get('count') || '100');
       const milestone = scenario.startsWith('sponsor') && count > 0 && count % 100 === 0 && !state.sponsorTaken;
@@ -139,8 +147,8 @@
     if (scenario === 'sponsor-update' && name === 'CheckUpdate') return { isUpdate: true, version: '99.0.0', body: 'Fixture update notes' };
     if (scenario === 'sponsor-check-error' && name === 'CheckUpdate') throw new Error('Fixture: update service unavailable');
     if (scenario === 'mods-import') {
-      if (name === 'OpenModFiles') return state.modFiles || ['C:\\Fixture\\example.mcmod'];
-      if (name === 'ImportModZipPath' || name === 'ImportModDllPath') {
+      if (name === 'OpenImportFiles') return state.modFiles || ['C:\\Fixture\\example.mcmod'];
+      if (name === 'ImportResource' || name === 'ImportDllMod') {
         if (state.holdImport) await new Promise(resolve => { state.releaseImport = resolve; });
         if (state.importDuplicate && !args.at(-1)) return 'ERR_DUPLICATE_FOLDER';
         return state.importError || '';
@@ -159,12 +167,11 @@
       }
     }
     if (scenario.includes('content-import')) {
-      if (name === 'OpenContentFiles') return state.importFiles || ['C:\\Fixture\\example.mcworld'];
+      if (name === 'OpenImportFiles') return state.importFiles || ['C:\\Fixture\\example.mcworld'];
       if (name === 'ListDir' && String(args[0]).endsWith('users')) {
         return ['player-one', 'player-two', 'Shared'].map(player => ({ name: player, path: args[0] + '\\' + player, isDir: true }));
       }
       if (name === 'GetUserGamertagMap') return { 'player-one': 'Preview player', 'player-two': 'Second player' };
-      if (name === 'IsMcpackSkinPackPath') return String(args[0]).endsWith('skin.mcpack');
       if (name.startsWith('Import')) {
         if (state.importError) return state.importError;
         if (state.importDuplicate && !args.at(-1)) return 'ERR_DUPLICATE_FOLDER';

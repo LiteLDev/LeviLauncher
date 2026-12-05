@@ -15,7 +15,7 @@ const baseURL = process.env.UI_REVIEW_URL || 'http://127.0.0.1:5174/';
 const outputDir = process.env.UI_REVIEW_OUTPUT;
 let browser;
 
-const importButton = page => page.getByRole('button', { name: translations.contentpage.import_button, exact: true });
+const importButton = page => page.getByRole('button', { name: translations.common.import_resources, exact: true });
 const playerDialog = page => page.getByRole('dialog', { name: translations.contentpage.select_player_title, exact: true });
 const overwriteDialog = page => page.getByRole('dialog', { name: translations.mods.overwrite_modal_title, exact: true });
 const importCalls = page => page.evaluate(() => window.__audit.calls.filter(call => call.name.startsWith('Import')));
@@ -77,9 +77,9 @@ async function suite(viewport) {
     const callCount = await page.evaluate(() => window.__audit.calls.length);
     await dialog.getByRole('button', { name: 'Second player', exact: true }).click();
     await result(page, viewport);
-    assert.deepEqual(await importCalls(page), [{ name: 'ImportMcworldPath', args: ['UI test instance', 'player-two', 'C:\\Fixture\\example.mcworld', false] }]);
+    assert.deepEqual(await importCalls(page), [{ name: 'ImportResource', args: ['UI test instance', 'player-two', 'C:\\Fixture\\example.mcworld', false] }]);
     const callsAfterSelection = await page.evaluate(offset => window.__audit.calls.slice(offset), callCount);
-    assert.equal(callsAfterSelection[0].name, 'ImportMcworldPath', 'start importing without reloading player counts first');
+    assert.equal(callsAfterSelection[0].name, 'ImportResource', 'start importing without reloading player counts first');
     await page.getByRole('button', { name: 'Second player', exact: true }).waitFor();
   });
 
@@ -104,9 +104,9 @@ async function suite(viewport) {
     dialog = playerDialog(page);
     await onlyActiveDialog(page, dialog, viewport);
     await drop(page, [[ignored]]);
-    await dialog.getByRole('button', { name: 'Shared', exact: true }).press('Enter');
+    await dialog.getByRole('button', { name: 'Second player', exact: true }).press('Enter');
     await result(page, viewport);
-    assert.deepEqual(await importCalls(page), [{ name: 'ImportMcworldPath', args: ['UI test instance', 'Shared', first, false] }]);
+    assert.deepEqual(await importCalls(page), [{ name: 'ImportResource', args: ['UI test instance', 'player-two', first, false] }]);
   });
 
   await run(viewport, 'batch-overwrite', async page => {
@@ -127,9 +127,10 @@ async function suite(viewport) {
       await dialog.getByRole('button', { name: translations.mods.overwrite_and_import, exact: true }).click();
     }
     await result(page, viewport);
-    const names = ['ImportMcworldPath', 'ImportMcpackPathWithPlayer', 'ImportMcaddonPathWithPlayer'];
+    // Only worlds (and skin packs) go to the chosen player.
+    const players = ['player-one', '', ''];
     assert.deepEqual(await importCalls(page), files.flatMap((file, index) => [false, true].map(overwrite => ({
-      name: names[index], args: ['UI test instance', 'player-one', file, overwrite],
+      name: 'ImportResource', args: ['UI test instance', players[index], file, overwrite],
     }))));
   });
 
@@ -160,7 +161,7 @@ async function suite(viewport) {
     await onlyActiveDialog(page, playerDialog(page), viewport);
     await playerDialog(page).getByRole('button', { name: 'Second player', exact: true }).click();
     await result(page, viewport);
-    assert.deepEqual(await importCalls(page), [{ name: 'ImportMcpackPathWithPlayer', args: ['UI test instance', 'player-two', 'C:\\Fixture\\skin.mcpack', false] }]);
+    assert.deepEqual(await importCalls(page), [{ name: 'ImportResource', args: ['UI test instance', 'player-two', 'C:\\Fixture\\skin.mcpack', false] }]);
   });
 
   await run(viewport, 'failed-import-retry', async page => {
@@ -178,7 +179,7 @@ async function suite(viewport) {
   await run(viewport, 'uwp-no-player', async page => {
     await importButton(page).click();
     await result(page, viewport);
-    assert.deepEqual(await importCalls(page), [{ name: 'ImportMcworldPath', args: ['UWP release instance', '', 'C:\\Fixture\\example.mcworld', false] }]);
+    assert.deepEqual(await importCalls(page), [{ name: 'ImportResource', args: ['UWP release instance', '', 'C:\\Fixture\\example.mcworld', false] }]);
   }, 'uwp-content-import');
 }
 

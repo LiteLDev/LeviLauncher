@@ -922,7 +922,8 @@
     "remove": "Remove",
     "tip": "Tip",
     "feature_unavailable": "This feature is temporarily unavailable",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "import_resources": "Import"
   },
   "useravatar": {
     "xbox_live": "Xbox Live",
@@ -973,8 +974,6 @@
     "sort_time": "Time",
     "sort_asc": "Ascending",
     "sort_desc": "Descending",
-    "drop_hint": "Drag .mcworld/.mcpack/.mcaddon to import",
-    "import_button": "Import",
     "transfer_resources_button": "Transfer Content",
     "transfer_resources_title": "Transfer Content to Another Instance",
     "transfer_resources_body_overview": "All resource packs, behavior packs, skin packs, and worlds from the current instance will be copied to the target instance. Choose a target instance.",
@@ -1441,7 +1440,9 @@
     "ERR_UPGRADE_INSTALLER_NOT_FOUND": "The downloaded installer could not be found. Download it again.",
     "ERR_UPGRADE_INSTALLER_NOT_SPECIFIED": "No installer was selected.",
     "ERR_UWP_DELTA_UNAVAILABLE": "This version can't be upgraded by downloading only changes (the server or package does not support it). Download the full package instead.",
-    "ERR_UWP_DELTA_DOWNLOAD": "Downloading the changed blocks failed. Check your connection and try again; the instance was not changed."
+    "ERR_UWP_DELTA_DOWNLOAD": "Downloading the changed blocks failed. Check your connection and try again; the instance was not changed.",
+    "ERR_UNSUPPORTED_FILE": "Unsupported file or folder. Import .mcworld, .mcpack, .mcaddon, .mcmod, .zip, .toml, .dll or a folder.",
+    "ERR_FILE_NOT_FOUND": "File or folder not found."
   },
   "filemanager": {
     "sort": {
@@ -1464,9 +1465,6 @@
     }
   },
   "mods": {
-    "import_button": "Import .mcmod",
-    "file_filter_mcmod": "LeviLauncher mod (*.mcmod)",
-    "file_filter_package": "LeviMC package (*.zip, *.toml)",
     "file_filter_all": "All files (*.*)",
     "importing_title": "Importing…",
     "importing_body": "Please wait while processing selected files.",
@@ -1482,10 +1480,6 @@
     "field_entry": "Entry",
     "field_author": "Author",
     "confirm_delete_body": "Are you sure you want to delete this {{type}}? This action cannot be undone.",
-    "dll_modal_title": "Import DLL Mod",
-    "dll_name": "Mod Name",
-    "dll_type": "Type",
-    "dll_version": "Version",
     "err_invalid_name": "Invalid instance or mod name",
     "err_access_versions_dir": "Cannot access the instances folder",
     "err_create_target_dir": "Failed to create target directory",
@@ -1508,7 +1502,6 @@
     "toggle_desc_on": "Mod is enabled and will load when the game starts.",
     "toggle_desc_off": "Mod is disabled and will not load when the game starts.",
     "only_enabled": "Only show enabled mods",
-    "drop_hint": "Drop .mcmod files here to import mods",
     "err_pkg_install_failed_suggestion": "Installation failed. Check that the instance and LeviLamina are installed correctly, then try again.",
     "rc_warning": {
       "title": "Experimental Version Warning",
@@ -2736,5 +2729,29 @@
     "variant_unavailable": "The link asks for the {{variant}} variant of {{name}}, which has no build for {{platform}}. Nothing was installed.",
     "no_installable_version": "{{name}} has no version that can be installed on {{platform}}. Nothing was installed.",
     "no_instances": "The link asks to install a mod, but there is no instance yet. Create one, then open the link again."
+  },
+  "import": {
+    "file_filter": "Importable files",
+    "choose_files": "Choose files…",
+    "choose_folders": "Choose folders…",
+    "more_options": "More import options",
+    "drop_hint": "Drop worlds, packs, add-ons, mods (.mcworld .mcpack .mcaddon .mcmod .zip .toml .dll) or folders to import",
+    "overwrite_body": "Something with the same name or UUID is already installed. Overwrite it?",
+    "dll": {
+      "title": "Fill in the DLL mod manifest",
+      "description": "A .dll needs a manifest.json to load as a mod. Fill in the fields; the preview shows the file that will be written.",
+      "name": "Name",
+      "version": "Version",
+      "type": "Type",
+      "author": "Author",
+      "author_placeholder": "Optional",
+      "entry": "Entry (the .dll file)",
+      "preview": "manifest.json preview",
+      "name_required": "Enter a name",
+      "name_invalid": "The name cannot contain / \\ : < > \" | ? * and cannot be . or ..",
+      "version_invalid": "Use a version like 1.0.0",
+      "type_preload_native": "Loaded by the launcher before the game starts",
+      "type_native": "Loaded by LeviLamina"
+    }
   }
 }

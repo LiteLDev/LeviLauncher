@@ -1,11 +1,8 @@
 package contentmgr
 
 import (
-	"archive/zip"
-	"bytes"
 	"encoding/json"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -180,65 +177,6 @@ func gdkPlayerRoot(usersRoot, player string) string {
 	return filepath.Join(usersRoot, player)
 }
 
-func zipDirToBytes(srcDir string) ([]byte, error) {
-	src := filepath.Clean(strings.TrimSpace(srcDir))
-	if src == "" {
-		return nil, os.ErrInvalid
-	}
-	fi, err := os.Stat(src)
-	if err != nil {
-		return nil, err
-	}
-	if !fi.IsDir() {
-		return nil, os.ErrInvalid
-	}
-
-	var buf bytes.Buffer
-	zw := zip.NewWriter(&buf)
-	err = filepath.Walk(src, func(path string, info os.FileInfo, walkErr error) error {
-		if walkErr != nil {
-			return walkErr
-		}
-		rel, err := filepath.Rel(src, path)
-		if err != nil {
-			return err
-		}
-		if rel == "." {
-			return nil
-		}
-		if info.IsDir() || !info.Mode().IsRegular() {
-			return nil
-		}
-
-		header, err := zip.FileInfoHeader(info)
-		if err != nil {
-			return err
-		}
-		header.Name = filepath.ToSlash(rel)
-		header.Method = zip.Deflate
-
-		writer, err := zw.CreateHeader(header)
-		if err != nil {
-			return err
-		}
-		in, err := os.Open(path)
-		if err != nil {
-			return err
-		}
-		_, err = io.Copy(writer, in)
-		_ = in.Close()
-		return err
-	})
-	if err != nil {
-		_ = zw.Close()
-		return nil, err
-	}
-	if err := zw.Close(); err != nil {
-		return nil, err
-	}
-	return buf.Bytes(), nil
-}
-
 func (m *Manager) TransferPackToVersion(sourceVersionName string, sourcePackPath string, targetVersionName string, overwrite bool) string {
 	srcVer := strings.TrimSpace(sourceVersionName)
 	dstVer := strings.TrimSpace(targetVersionName)
@@ -277,7 +215,7 @@ func (m *Manager) TransferPackToVersion(sourceVersionName string, sourcePackPath
 		return "ERR_INVALID_PACKAGE"
 	}
 
-	data, err := zipDirToBytes(srcPackPath)
+	data, err := content.ZipDir(srcPackPath)
 	if err != nil || len(data) == 0 {
 		return "ERR_OPEN_ZIP"
 	}

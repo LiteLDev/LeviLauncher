@@ -54,9 +54,10 @@ func TestLocalPackageArgument(t *testing.T) {
 
 	for _, tc := range []struct{ in, want, code string }{
 		{pkgZip, pkgZip, ""},
-		{legacyZip, legacyZip, ""},
+		{legacyZip, "", "ERR_PKG_LOCAL_NOT_A_PACKAGE"},
 		{filepath.Join(pkgDir, "lip.toml"), filepath.Join(pkgDir, "lip.toml"), ""},
-		{filepath.Join(legacyDir, "tooth.json"), legacyDir, ""},
+		{filepath.Join(legacyDir, "tooth.json"), "", "ERR_PKG_LOCAL_NOT_A_PACKAGE"},
+		{legacyDir, "", "ERR_PKG_LOCAL_NOT_A_PACKAGE"},
 		{pkgDir, pkgDir, ""},
 		{modZip, "", "ERR_PKG_LOCAL_NOT_A_PACKAGE"},
 		{nestedZip, "", "ERR_PKG_LOCAL_NOT_A_PACKAGE"},

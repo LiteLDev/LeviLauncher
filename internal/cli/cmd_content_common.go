@@ -15,6 +15,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/contentmgr"
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
 	"github.com/liteldev/LeviLauncher/internal/packages"
+	"github.com/liteldev/LeviLauncher/internal/resimport"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/versions"
 )
@@ -213,13 +214,8 @@ func contentCheckFile(path string) error {
 // import, with a hint naming the command that does.
 func contentWrongFileError(path, expected string) *Error {
 	e := UsageError("%s is not %s", filepath.Base(path), expected).withCode("ERR_UNSUPPORTED_FILE")
-	switch contentFileExt(path) {
-	case ".mcworld":
-		return e.WithHint("%s world import %s", ProgramName, quoteArg(path))
-	case ".mcpack", ".mcaddon":
-		return e.WithHint("%s pack import %s", ProgramName, quoteArg(path))
-	case ".mcmod", ".zip", ".dll":
-		return e.WithHint("%s mod import %s", ProgramName, quoteArg(path))
+	if resimport.IsImportExtension(path) {
+		return e.WithHint("%s import %s", ProgramName, quoteArg(path))
 	}
 	return e
 }

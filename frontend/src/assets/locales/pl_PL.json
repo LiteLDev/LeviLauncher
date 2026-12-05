@@ -756,7 +756,8 @@
     "sort_old_new": "Od najstarszych",
     "sort_new_old": "Od najnowszych",
     "previous_screenshot": "Poprzedni zrzut ekranu",
-    "next_screenshot": "Następny zrzut ekranu"
+    "next_screenshot": "Następny zrzut ekranu",
+    "packages": "Pakiety"
   },
   "versions": {
     "info": {
@@ -1259,7 +1260,12 @@
       "success_desc": "Zawartość została pomyślnie zaimportowana do wybranej instancji.",
       "failed_msg": "Import nie powiódł się",
       "next": "Dalej",
-      "close": "Zamknij"
+      "close": "Zamknij",
+      "installing_title": "Instalowanie pakietu",
+      "installing_body": "Instalowanie pliku przez menedżer pakietów…",
+      "package_success_msg": "Zainstalowano",
+      "package_success_desc": "Zawartość została zainstalowana jako pakiet, więc menedżer pakietów ją śledzi i może ją zaktualizować lub odinstalować.",
+      "also_installs": "Instaluje też drugą część wydaną razem z nim: {{files}}"
     },
     "mod_details_aria_label": "Szczegóły moda",
     "loading_description": "Wczytywanie opisu…",
@@ -1662,5 +1668,31 @@
     "variant_unavailable": "Link prosi o wariant {{variant}} moda {{name}}, który nie ma kompilacji dla {{platform}}. Nic nie zostało zainstalowane.",
     "no_installable_version": "{{name}} nie ma wersji, którą można zainstalować na {{platform}}. Nic nie zostało zainstalowane.",
     "no_instances": "Link prosi o zainstalowanie moda, ale nie ma jeszcze żadnej instancji. Utwórz ją, a potem otwórz link ponownie."
+  },
+  "packagespage": {
+    "kind": {
+      "mods": "Mody",
+      "resource": "Paczki zasobów",
+      "behavior": "Paczki zachowań",
+      "skin": "Paczki skórek",
+      "world": "Światy"
+    },
+    "count": {
+      "mods": "Mody: {{count}}",
+      "resource": "Paczki zasobów: {{count}}",
+      "behavior": "Paczki zachowań: {{count}}",
+      "skin": "Paczki skórek: {{count}}",
+      "world": "Światy: {{count}}"
+    },
+    "dependency": "Zależność",
+    "file_label": "Plik {{id}}",
+    "uninstall_title": "Odinstaluj pakiet",
+    "uninstall_package": "Odinstaluj pakiet",
+    "uninstall_body": "Odinstalować pakiet {{name}}? Zainstalowane przez niego mody i paczki zostaną usunięte.",
+    "uninstall_world_note": "Zainstalowane przez niego światy zostaną zachowane; usuń je z listy światów, jeśli ich nie potrzebujesz.",
+    "uninstall_success": "Odinstalowano {{name}}",
+    "expand": "Rozwiń",
+    "collapse": "Zwiń",
+    "empty": "Ta instancja nie ma zawartości zainstalowanej przez menedżer pakietów."
   }
 }

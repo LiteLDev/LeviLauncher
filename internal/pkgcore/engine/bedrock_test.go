@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"reflect"
@@ -202,6 +203,13 @@ func TestBedrockUninstallKeepsWorldAndDeactivatesPacks(t *testing.T) {
 		bedrockAsset{"mcpack", "https://example.com/rp.mcpack", packZip("", rpID, "resources")})
 	h.must(h.install("pkg.zip"))
 	assertIDs(t, h.packIDs("worlds/Bedrock level/world_behavior_packs.json"), "other", bpID)
+	// The state file says which world came from the package; a new process
+	// reads it back.
+	h.restart()
+	installed, err := h.e.Packages(context.Background())
+	if err != nil || len(installed) != 1 || !reflect.DeepEqual(installed[0].Worlds, []string{"worlds/Castle"}) {
+		t.Fatalf("installed %+v, %v; want the world worlds/Castle", installed, err)
+	}
 
 	h.must(h.uninstall(bedrockPkg))
 	assertIDs(t, h.packIDs("worlds/Bedrock level/world_behavior_packs.json"), "other")

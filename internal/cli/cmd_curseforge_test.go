@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -103,13 +104,20 @@ func cfFixture(t *testing.T) (*harness, *fakeCurse, *fakeImporter, *[]string) {
 	fc := &fakeCurse{}
 	imp := &fakeImporter{}
 	var downloads []string
-	saved := []any{newCurseClient, cfDownload, cfDownloadsDir, newCFImporter}
+	saved := []any{newCurseClient, cfDownload, cfDownloadsDir, newCFImporter, cfInstallsAsPackage, cfInstallPackage}
 	t.Cleanup(func() {
 		newCurseClient = saved[0].(func() client.CurseClient)
 		cfDownload = saved[1].(func(context.Context, string, string, downloader.SyncOptions) error)
 		cfDownloadsDir = saved[2].(func() string)
 		newCFImporter = saved[3].(func() cfImporter)
+		cfInstallsAsPackage = saved[4].(func(string, string) bool)
+		cfInstallPackage = saved[5].(func(context.Context, string, int64, int64, int64) string)
 	})
+	cfInstallsAsPackage = func(string, string) bool { return false }
+	cfInstallPackage = func(context.Context, string, int64, int64, int64) string {
+		t.Fatal("the file is not installed as a package")
+		return ""
+	}
 	dir := t.TempDir()
 	newCurseClient = func() client.CurseClient { return fc }
 	cfDownloadsDir = func() string { return dir }
@@ -242,5 +250,53 @@ func TestCurseForgeInstall(t *testing.T) {
 	}
 	if code, _, _ = h.run("cf", "install", "43"); code != ExitNotFound {
 		t.Fatalf("unknown project = %d", code)
+	}
+}
+
+func TestCurseForgeInstallAsPackage(t *testing.T) {
+	h, fc, imp, downloads := cfFixture(t)
+	inst := h.add("Survival", "1.21.50.07", "release", versions.PackageTypeGDK)
+	usersRootOf = func(Instance) string { return filepath.Join(inst.Dir, "Users") }
+	if err := os.MkdirAll(filepath.Join(inst.Dir, "Users", "111"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	fc.files = []cftypes.File{
+		{ID: 7, DisplayName: "Castle", FileName: "castle.mcworld", ReleaseType: 1, GameVersions: []string{"1.21.50"},
+			FileDate: cfDay(2), DownloadURL: "https://x/castle.mcworld"},
+		{ID: 8, DisplayName: "Trees", FileName: "trees_BP.mcpack", ReleaseType: 2, GameVersions: []string{"1.21.50"},
+			FileDate: cfDay(1), DownloadURL: "https://x/trees_BP.mcpack", IsAvailable: true},
+		{ID: 9, DisplayName: "Trees RP", FileName: "trees_RP.mcpack", ReleaseType: 2, GameVersions: []string{"1.21.50"},
+			FileDate: cfDay(1), DownloadURL: "https://x/trees_RP.mcpack", IsAvailable: true},
+	}
+	cfInstallsAsPackage = func(name, fileName string) bool { return name == "Survival" }
+	var installs []string
+	result := ""
+	cfInstallPackage = func(_ context.Context, name string, project, file, releaseType int64) string {
+		installs = append(installs, fmt.Sprintf("%s %d %d %d", name, project, file, releaseType))
+		return result
+	}
+	code, out, errs := h.run("cf", "install", "42", "--file", "8", "--json")
+	var res cfInstallResult
+	if code != 0 || json.Unmarshal([]byte(out), &res) != nil || res.Package != "curseforge.com/42" || res.Path != "" ||
+		!reflect.DeepEqual(res.AlsoInstalled, []cfInstalledFile{{FileID: 9, File: "trees_RP.mcpack"}}) {
+		t.Fatalf("install = %d %q %q", code, out, errs)
+	}
+	if !reflect.DeepEqual(installs, []string{"Survival 42 8 2"}) || len(imp.calls) != 0 || len(*downloads) != 0 {
+		t.Fatalf("installs = %v, imports = %v, downloads = %v", installs, imp.calls, *downloads)
+	}
+	// A world for a named player is imported for that player.
+	if code, _, errs = h.run("cf", "install", "42", "--file", "7", "-p", "111"); code != 0 ||
+		len(imp.calls) != 1 || imp.calls[0] != "world Survival 111 castle.mcworld false" {
+		t.Fatalf("named player = %d %q %v", code, errs, imp.calls)
+	}
+	// Without a player the package engine installs the world.
+	if code, out, _ = h.run("cf", "install", "42", "--file", "7"); code != 0 ||
+		!strings.Contains(out, "as the package curseforge.com/42") || len(installs) != 2 {
+		t.Fatalf("world = %d %q %v", code, out, installs)
+	}
+	result = "ERR_PKG_INSTALL_FAILED: the project has no version 8.0.0-beta"
+	if code, _, errs = h.run("cf", "install", "42", "--file", "8", "-v"); code != ExitFailure ||
+		!strings.Contains(errs, "could not install Trees") || !strings.Contains(errs, "8.0.0-beta") {
+		t.Fatalf("failure = %d %q", code, errs)
 	}
 }

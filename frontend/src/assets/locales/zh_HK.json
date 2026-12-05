@@ -1025,7 +1025,8 @@
     "sort_old_new": "由舊到新",
     "sort_new_old": "由新到舊",
     "previous_screenshot": "上一張螢幕擷圖",
-    "next_screenshot": "下一張螢幕擷圖"
+    "next_screenshot": "下一張螢幕擷圖",
+    "packages": "套件"
   },
   "versions": {
     "info": {
@@ -1602,7 +1603,12 @@
       "success_desc": "內容已成功匯入至所選實例。",
       "failed_msg": "匯入失敗",
       "next": "下一步",
-      "close": "關閉"
+      "close": "關閉",
+      "installing_title": "正在安裝",
+      "installing_body": "正在透過套件管理安裝檔案…",
+      "package_success_msg": "安裝成功",
+      "package_success_desc": "內容已作為套件安裝，套件管理會追蹤它，可用於更新或解除安裝。",
+      "also_installs": "同時安裝與其一起發佈的另一部分：{{files}}"
     },
     "mod_details_aria_label": "模組詳情",
     "loading_description": "正在載入描述…",
@@ -2733,5 +2739,31 @@
     "variant_unavailable": "連結要求 {{name}} 的 {{variant}} 變體，但該變體沒有適用於 {{platform}} 的建置。未安裝任何內容。",
     "no_installable_version": "{{name}} 沒有可在 {{platform}} 上安裝的版本。未安裝任何內容。",
     "no_instances": "連結要求安裝模組，但還沒有任何實例。請先建立實例，然後重新開啟連結。"
+  },
+  "packagespage": {
+    "kind": {
+      "mods": "模組",
+      "resource": "資源包",
+      "behavior": "行為包",
+      "skin": "皮膚包",
+      "world": "世界"
+    },
+    "count": {
+      "mods": "模組 {{count}}",
+      "resource": "資源包 {{count}}",
+      "behavior": "行為包 {{count}}",
+      "skin": "皮膚包 {{count}}",
+      "world": "世界 {{count}}"
+    },
+    "dependency": "依賴",
+    "file_label": "檔案 {{id}}",
+    "uninstall_title": "解除安裝套件",
+    "uninstall_package": "解除安裝套件",
+    "uninstall_body": "確定解除安裝套件 {{name}}？它安裝的模組和資源包會一併移除。",
+    "uninstall_world_note": "它安裝的世界會保留；如不再需要，可在世界列表中刪除。",
+    "uninstall_success": "已解除安裝 {{name}}",
+    "expand": "展開",
+    "collapse": "收起",
+    "empty": "此實例沒有透過套件管理安裝的內容。"
   }
 }

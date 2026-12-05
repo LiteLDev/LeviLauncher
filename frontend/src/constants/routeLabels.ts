@@ -13,6 +13,7 @@ export const ROUTE_LABEL_KEYS: Record<string, string> = {
   [ROUTES.modCatalog]: "catalog.title",
   [ROUTES.modPackage]: "nav.package_details",
   [ROUTES.content]: "launcherpage.content_manage",
+  [ROUTES.contentPackages]: "contentpage.packages",
   [ROUTES.contentWorlds]: "contentpage.worlds",
   [ROUTES.contentWorldEditor]: "contentpage.world_leveldat_editor",
   [ROUTES.contentResourcePacks]: "contentpage.resource_packs",

@@ -247,6 +247,11 @@ type LockedPackage struct {
 	// Overrides are the files of other installed packages that this package
 	// overrode, backed up under .lip/overrides/; nil when it overrode none.
 	Overrides []FileOverride
+	// Worlds are the world directories (workspace-relative, '/'-separated)
+	// that its "mcworld" assets went to (the state file's "worlds", left out
+	// when empty). A world is not owned: uninstalling the package keeps it;
+	// they only say which worlds came from it.
+	Worlds []string
 }
 
 // FileOverride is one file of another installed package that a package

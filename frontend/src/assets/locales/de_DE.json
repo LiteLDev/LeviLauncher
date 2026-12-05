@@ -756,7 +756,8 @@
     "sort_old_new": "Älteste zuerst",
     "sort_new_old": "Neueste zuerst",
     "previous_screenshot": "Vorheriger Screenshot",
-    "next_screenshot": "Nächster Screenshot"
+    "next_screenshot": "Nächster Screenshot",
+    "packages": "Pakete"
   },
   "versions": {
     "info": {
@@ -1259,7 +1260,12 @@
       "success_desc": "Der Inhalt wurde erfolgreich in die ausgewählte Instanz importiert.",
       "failed_msg": "Import fehlgeschlagen",
       "next": "Weiter",
-      "close": "Schließen"
+      "close": "Schließen",
+      "installing_title": "Paket wird installiert",
+      "installing_body": "Die Datei wird über die Paketverwaltung installiert…",
+      "package_success_msg": "Installiert",
+      "package_success_desc": "Der Inhalt wurde als Paket installiert; die Paketverwaltung verfolgt ihn und kann ihn aktualisieren oder deinstallieren.",
+      "also_installs": "Installiert auch die zusammen veröffentlichte andere Hälfte: {{files}}"
     },
     "mod_details_aria_label": "Mod-Details",
     "loading_description": "Beschreibung wird geladen…",
@@ -1662,5 +1668,31 @@
     "variant_unavailable": "Der Link verlangt die Variante {{variant}} von {{name}}, für die es keinen Build für {{platform}} gibt. Es wurde nichts installiert.",
     "no_installable_version": "{{name}} hat keine Version, die auf {{platform}} installiert werden kann. Es wurde nichts installiert.",
     "no_instances": "Der Link möchte eine Mod installieren, aber es gibt noch keine Instanz. Erstelle eine und öffne den Link dann erneut."
+  },
+  "packagespage": {
+    "kind": {
+      "mods": "Mods",
+      "resource": "Ressourcenpakete",
+      "behavior": "Verhaltenspakete",
+      "skin": "Skinpakete",
+      "world": "Welten"
+    },
+    "count": {
+      "mods": "{{count}} Mods",
+      "resource": "{{count}} Ressourcenpakete",
+      "behavior": "{{count}} Verhaltenspakete",
+      "skin": "{{count}} Skinpakete",
+      "world": "{{count}} Welten"
+    },
+    "dependency": "Abhängigkeit",
+    "file_label": "Datei {{id}}",
+    "uninstall_title": "Paket deinstallieren",
+    "uninstall_package": "Paket deinstallieren",
+    "uninstall_body": "Das Paket {{name}} deinstallieren? Die installierten Mods und Pakete werden mit entfernt.",
+    "uninstall_world_note": "Die installierten Welten bleiben erhalten; lösche sie in der Weltenliste, wenn du sie nicht mehr brauchst.",
+    "uninstall_success": "{{name}} deinstalliert",
+    "expand": "Ausklappen",
+    "collapse": "Einklappen",
+    "empty": "Diese Instanz hat keine über die Paketverwaltung installierten Inhalte."
   }
 }

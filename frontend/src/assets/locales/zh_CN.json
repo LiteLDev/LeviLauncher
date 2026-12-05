@@ -1025,7 +1025,8 @@
     "sort_old_new": "从旧到新",
     "sort_new_old": "从新到旧",
     "previous_screenshot": "上一张截图",
-    "next_screenshot": "下一张截图"
+    "next_screenshot": "下一张截图",
+    "packages": "包"
   },
   "versions": {
     "info": {
@@ -1612,7 +1613,12 @@
       "success_desc": "内容已成功导入到选定的实例。",
       "failed_msg": "导入失败",
       "next": "下一步",
-      "close": "关闭"
+      "close": "关闭",
+      "installing_title": "正在安装",
+      "installing_body": "正在通过包管理安装文件…",
+      "package_success_msg": "安装成功",
+      "package_success_desc": "内容已作为包安装，包管理会跟踪它，可用于更新或卸载。",
+      "also_installs": "同时安装与其一起发布的另一部分：{{files}}"
     },
     "mod_details_aria_label": "模组详情",
     "loading_description": "正在加载描述…",
@@ -2734,5 +2740,31 @@
     "variant_unavailable": "链接请求 {{name}} 的 {{variant}} 变体，但该变体没有适用于 {{platform}} 的构建。未安装任何内容。",
     "no_installable_version": "{{name}} 没有可在 {{platform}} 上安装的版本。未安装任何内容。",
     "no_instances": "链接请求安装模组，但还没有任何实例。请先创建实例，然后重新打开链接。"
+  },
+  "packagespage": {
+    "kind": {
+      "mods": "模组",
+      "resource": "资源包",
+      "behavior": "行为包",
+      "skin": "皮肤包",
+      "world": "世界"
+    },
+    "count": {
+      "mods": "模组 {{count}}",
+      "resource": "资源包 {{count}}",
+      "behavior": "行为包 {{count}}",
+      "skin": "皮肤包 {{count}}",
+      "world": "世界 {{count}}"
+    },
+    "dependency": "依赖",
+    "file_label": "文件 {{id}}",
+    "uninstall_title": "卸载包",
+    "uninstall_package": "卸载包",
+    "uninstall_body": "确定卸载包 {{name}}？它安装的模组和资源包会一并移除。",
+    "uninstall_world_note": "它安装的世界会保留；如不再需要，可在世界列表中删除。",
+    "uninstall_success": "已卸载 {{name}}",
+    "expand": "展开",
+    "collapse": "收起",
+    "empty": "此实例没有通过包管理安装的内容。"
   }
 }

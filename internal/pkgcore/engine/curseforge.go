@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/archive"
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/doc"
@@ -25,8 +26,11 @@ import (
 //     .mcworld with an https:// download URL), of the version <file id>.0.0,
 //     -beta or -alpha by its release type;
 //   - its entry is for the side "client" and the platform of the workspace,
-//     has the file as its one asset, and depends on curseforge.com/<modId>
+//     has the file as its asset, and depends on curseforge.com/<modId>
 //     ("*") for each required dependency of the file;
+//   - a behavior pack and a resource pack released together as two files
+//     (CurseForgeFileGroups) are one package: the package of either file
+//     has both files as assets and the dependencies of both;
 //   - the protocol makes the package depend on github.com/LiteLDev/bds with
 //     the game lines of the file. A client workspace has no server package,
 //     so instead a file whose game lines all miss the game of the workspace
@@ -100,6 +104,7 @@ type cfFile struct {
 	DownloadURL  *string      `json:"downloadUrl"`
 	FileName     *string      `json:"fileName"`
 	ReleaseType  *json.Number `json:"releaseType"`
+	FileDate     *string      `json:"fileDate"`
 	GameVersions []any        `json:"gameVersions"`
 	Dependencies []struct {
 		RelationType *json.Number `json:"relationType"`
@@ -151,7 +156,7 @@ func loadCurseForge(ctx context.Context, spec string, read CurseForgeReader, pla
 	}
 	game, hasGame := parseClientGame(gameVersion)
 
-	out := &curseForgeProject{}
+	var all []cfFile
 	for index := 0; ; index += curseForgePageSize {
 		data, err := get(fmt.Sprintf("%s/mods/%s/files?index=%d&pageSize=%d", CurseForgeAPI, project, index,
 			curseForgePageSize))
@@ -174,12 +179,31 @@ func loadCurseForge(ctx context.Context, spec string, read CurseForgeReader, pla
 					continue
 				}
 			}
-			if pkg, ok := curseForgePackageOf(id, info.Name, f, platform); ok {
-				out.packages = append(out.packages, pkg)
+			if curseForgeInstallable(f) {
+				all = append(all, f)
 			}
 		}
 		if len(files) < curseForgePageSize {
 			break
+		}
+	}
+	infos := make([]CurseForgeFileInfo, len(all))
+	byID := map[int64]cfFile{}
+	for i, f := range all {
+		infos[i] = f.info()
+		byID[infos[i].ID] = f
+	}
+	groups := CurseForgeFileGroups(infos)
+	out := &curseForgeProject{}
+	for i, f := range all {
+		files := []cfFile{f}
+		for _, sibling := range groups[infos[i].ID] {
+			if sibling != infos[i].ID {
+				files = append(files, byID[sibling])
+			}
+		}
+		if pkg, ok := curseForgePackageOf(id, info.Name, files, platform); ok {
+			out.packages = append(out.packages, pkg)
 		}
 	}
 	slices.SortStableFunc(out.packages, func(a, b curseForgePackage) int {
@@ -188,40 +212,66 @@ func loadCurseForge(ctx context.Context, spec string, read CurseForgeReader, pla
 	return out, nil
 }
 
-// curseForgePackageOf is the package of a file, or false when the file is
-// not installable.
-func curseForgePackageOf(id string, name *string, f cfFile, platform string) (curseForgePackage, bool) {
+// curseForgeInstallable reports whether a file is installable: available,
+// with an https:// download URL and a file of an installable type.
+func curseForgeInstallable(f cfFile) bool {
 	if f.ID == nil || f.IsAvailable == nil || !*f.IsAvailable || f.DownloadURL == nil ||
 		!strings.HasPrefix(*f.DownloadURL, "https://") || f.FileName == nil {
-		return curseForgePackage{}, false
+		return false
 	}
-	number, ok := new(big.Int).SetString(f.ID.String(), 10)
-	if !ok || number.Sign() < 0 {
-		return curseForgePackage{}, false
+	if number, ok := new(big.Int).SetString(f.ID.String(), 10); !ok || number.Sign() < 0 {
+		return false
 	}
-	typ := ""
+	return curseForgeType(*f.FileName) != ""
+}
+
+// curseForgeType is the asset type of a file name, or "".
+func curseForgeType(name string) string {
 	for _, t := range curseForgeTypes {
-		if n := *f.FileName; len(n) > len(t) && strings.EqualFold(n[len(n)-len(t)-1:], "."+t) {
-			typ = t
-			break
+		if len(name) > len(t) && strings.EqualFold(name[len(name)-len(t)-1:], "."+t) {
+			return t
 		}
 	}
-	if typ == "" {
+	return ""
+}
+
+// info is the file as CurseForgeFileGroups reads it.
+func (f cfFile) info() CurseForgeFileInfo {
+	out := CurseForgeFileInfo{}
+	if f.ID != nil {
+		out.ID, _ = f.ID.Int64()
+	}
+	if f.FileName != nil {
+		out.FileName = *f.FileName
+	}
+	if f.ReleaseType != nil {
+		out.ReleaseType, _ = f.ReleaseType.Int64()
+	}
+	if f.FileDate != nil {
+		out.FileDate, _ = time.Parse(time.RFC3339Nano, *f.FileDate)
+	}
+	for _, v := range f.GameVersions {
+		if s, ok := v.(string); ok {
+			out.GameVersions = append(out.GameVersions, s)
+		}
+	}
+	return out
+}
+
+// curseForgePackageOf is the package of the installable file files[0],
+// whose assets are files (the file and the files released with it), or
+// false when it cannot be written.
+func curseForgePackageOf(id string, name *string, files []cfFile, platform string) (curseForgePackage, bool) {
+	f := files[0]
+	number, ok := new(big.Int).SetString(f.ID.String(), 10)
+	if !ok {
 		return curseForgePackage{}, false
 	}
-	version := number.String() + ".0.0"
 	releaseType := int64(0)
 	if f.ReleaseType != nil {
 		releaseType, _ = f.ReleaseType.Int64()
 	}
-	switch releaseType {
-	case 1:
-	case 2:
-		version += "-beta"
-	default:
-		version += "-alpha"
-	}
-	v, err := semver.ParseStrict(version)
+	v, err := semver.ParseStrict(curseForgeVersion(number.String(), releaseType))
 	if err != nil {
 		return curseForgePackage{}, false
 	}
@@ -230,23 +280,28 @@ func curseForgePackageOf(id string, name *string, f cfFile, platform string) (cu
 	entry.Set("side", pkgmodel.SideClient)
 	entry.Set("platform", platform)
 	deps := doc.NewObject()
-	for _, d := range f.Dependencies {
-		if d.RelationType == nil || d.ModID == nil {
-			continue
+	var assets []any
+	for _, file := range files {
+		for _, d := range file.Dependencies {
+			if d.RelationType == nil || d.ModID == nil {
+				continue
+			}
+			relation, err1 := d.RelationType.Int64()
+			mod, err2 := d.ModID.Int64()
+			if dep := curseForgeHost + "/" + strconv.FormatInt(mod, 10); err1 == nil && err2 == nil &&
+				relation == 3 && mod > 0 && dep != id {
+				deps.Set(dep, "*")
+			}
 		}
-		relation, err1 := d.RelationType.Int64()
-		mod, err2 := d.ModID.Int64()
-		if err1 == nil && err2 == nil && relation == 3 && mod > 0 {
-			deps.Set(curseForgeHost+"/"+strconv.FormatInt(mod, 10), "*")
-		}
+		asset := doc.NewObject()
+		asset.Set("type", curseForgeType(*file.FileName))
+		asset.Set("urls", []any{*file.DownloadURL})
+		assets = append(assets, asset)
 	}
 	if len(deps.Keys()) > 0 {
 		entry.Set("deps", deps)
 	}
-	asset := doc.NewObject()
-	asset.Set("type", typ)
-	asset.Set("urls", []any{*f.DownloadURL})
-	entry.Set("assets", []any{asset})
+	entry.Set("assets", assets)
 
 	meta := doc.NewObject()
 	if name != nil {
@@ -266,6 +321,26 @@ func curseForgePackageOf(id string, name *string, f cfFile, platform string) (cu
 		return curseForgePackage{}, false
 	}
 	return curseForgePackage{version: v, file: b}, true
+}
+
+// CurseForgeFileVersion is the version of the package of the file fileID
+// of a CurseForge project, whose release type (1 release, 2 beta, 3 alpha)
+// is releaseType.
+func CurseForgeFileVersion(fileID, releaseType int64) string {
+	return curseForgeVersion(strconv.FormatInt(fileID, 10), releaseType)
+}
+
+// curseForgeVersion is <file id>.0.0, -beta or -alpha by the release type.
+func curseForgeVersion(fileID string, releaseType int64) string {
+	version := fileID + ".0.0"
+	switch releaseType {
+	case 1:
+	case 2:
+		version += "-beta"
+	default:
+		version += "-alpha"
+	}
+	return version
 }
 
 // gameLine is a game version 1.<minor>.<from> and its hotfixes, up to

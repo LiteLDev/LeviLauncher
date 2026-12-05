@@ -756,7 +756,8 @@
     "sort_old_new": "Du plus ancien au plus récent",
     "sort_new_old": "Du plus récent au plus ancien",
     "previous_screenshot": "Capture précédente",
-    "next_screenshot": "Capture suivante"
+    "next_screenshot": "Capture suivante",
+    "packages": "Paquets"
   },
   "versions": {
     "info": {
@@ -1259,7 +1260,12 @@
       "success_desc": "Le contenu a été importé avec succès dans l'instance sélectionnée.",
       "failed_msg": "Échec de l'importation",
       "next": "Suivant",
-      "close": "Fermer"
+      "close": "Fermer",
+      "installing_title": "Installation du paquet",
+      "installing_body": "Installation du fichier via le gestionnaire de paquets…",
+      "package_success_msg": "Installé",
+      "package_success_desc": "Le contenu a été installé en tant que paquet : le gestionnaire de paquets le suit et peut le mettre à jour ou le désinstaller.",
+      "also_installs": "Installe aussi l’autre moitié publiée avec lui : {{files}}"
     },
     "mod_details_aria_label": "Détails du mod",
     "loading_description": "Chargement de la description…",
@@ -1662,5 +1668,31 @@
     "variant_unavailable": "Le lien demande la variante {{variant}} de {{name}}, qui n'a pas de build pour {{platform}}. Rien n'a été installé.",
     "no_installable_version": "{{name}} n'a aucune version installable sur {{platform}}. Rien n'a été installé.",
     "no_instances": "Le lien demande d'installer un mod, mais il n'y a encore aucune instance. Créez-en une, puis rouvrez le lien."
+  },
+  "packagespage": {
+    "kind": {
+      "mods": "Mods",
+      "resource": "Packs de ressources",
+      "behavior": "Packs de comportement",
+      "skin": "Packs de skins",
+      "world": "Mondes"
+    },
+    "count": {
+      "mods": "{{count}} mods",
+      "resource": "{{count}} packs de ressources",
+      "behavior": "{{count}} packs de comportement",
+      "skin": "{{count}} packs de skins",
+      "world": "{{count}} mondes"
+    },
+    "dependency": "Dépendance",
+    "file_label": "Fichier {{id}}",
+    "uninstall_title": "Désinstaller le paquet",
+    "uninstall_package": "Désinstaller le paquet",
+    "uninstall_body": "Désinstaller le paquet {{name}} ? Les mods et packs qu’il a installés seront supprimés avec lui.",
+    "uninstall_world_note": "Les mondes qu’il a installés sont conservés ; supprimez-les depuis la liste des mondes si vous n’en voulez plus.",
+    "uninstall_success": "{{name}} désinstallé",
+    "expand": "Déplier",
+    "collapse": "Replier",
+    "empty": "Cette instance n’a aucun contenu installé par le gestionnaire de paquets."
   }
 }

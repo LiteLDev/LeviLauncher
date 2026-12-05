@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- A **Packages** page, first under **Content Management**, lists the packages installed in an instance (LeviMC mods and CurseForge add-ons, packs and worlds) with the mods, packs and worlds each installed, and uninstalls them
+
+### Changed
+
+- Installing a file from a CurseForge page or with `curseforge install` installs it as the package `curseforge.com/<project id>` on isolated GDK instances, with the files it requires, so the package manager tracks it and can update or uninstall it; installing another file of the project replaces it. UWP and non-isolated instances, skin packs for games up to 1.26.0, worlds when no player profile can be chosen automatically, and worlds for a player named with `-p` are still downloaded and imported
+- A behavior pack and a resource pack that a CurseForge project releases together as two files install together as one package, whichever of the two is chosen
+- The package state records the worlds a package's `.mcworld` files went to (kept when the package is uninstalled)
+
 ## [1.2.0-beta.4] - 2026-12-04
 
 ### Changed

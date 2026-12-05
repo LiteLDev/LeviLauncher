@@ -1025,7 +1025,8 @@
     "sort_old_new": "Oldest first",
     "sort_new_old": "Newest first",
     "previous_screenshot": "Previous screenshot",
-    "next_screenshot": "Next screenshot"
+    "next_screenshot": "Next screenshot",
+    "packages": "Packages"
   },
   "versions": {
     "info": {
@@ -1612,7 +1613,12 @@
       "success_desc": "The content has been successfully imported to the selected instance.",
       "failed_msg": "Import Failed",
       "next": "Next",
-      "close": "Close"
+      "close": "Close",
+      "installing_title": "Installing Package",
+      "installing_body": "Installing the file through the package manager…",
+      "package_success_msg": "Installed",
+      "package_success_desc": "The content was installed as a package, so the package manager tracks it and can update or uninstall it.",
+      "also_installs": "Also installs the other half released with it: {{files}}"
     },
     "mod_details_aria_label": "Mod Details",
     "loading_description": "Loading description…",
@@ -2736,5 +2742,31 @@
     "variant_unavailable": "The link asks for the {{variant}} variant of {{name}}, which has no build for {{platform}}. Nothing was installed.",
     "no_installable_version": "{{name}} has no version that can be installed on {{platform}}. Nothing was installed.",
     "no_instances": "The link asks to install a mod, but there is no instance yet. Create one, then open the link again."
+  },
+  "packagespage": {
+    "kind": {
+      "mods": "Mods",
+      "resource": "Resource Packs",
+      "behavior": "Behavior Packs",
+      "skin": "Skin Packs",
+      "world": "Worlds"
+    },
+    "count": {
+      "mods": "{{count}} mods",
+      "resource": "{{count}} resource packs",
+      "behavior": "{{count}} behavior packs",
+      "skin": "{{count}} skin packs",
+      "world": "{{count}} worlds"
+    },
+    "dependency": "Dependency",
+    "file_label": "File {{id}}",
+    "uninstall_title": "Uninstall package",
+    "uninstall_package": "Uninstall package",
+    "uninstall_body": "Uninstall the package {{name}}? The mods and packs it installed are removed with it.",
+    "uninstall_world_note": "The worlds it installed are kept; delete them from the world list if you no longer want them.",
+    "uninstall_success": "Uninstalled {{name}}",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "empty": "No content of this instance was installed through the package manager."
   }
 }

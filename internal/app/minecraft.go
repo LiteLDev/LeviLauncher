@@ -134,6 +134,25 @@ func (a *Minecraft) InstallPackage(targetName string, identifier string, version
 	return mcservice.InstallPackage(a.ctx, targetName, identifier, version)
 }
 
+// CurseForgeInstallsAsPackage reports whether a CurseForge file named
+// fileName installs into the instance as a package (InstallCurseForgeFile);
+// otherwise it is downloaded and imported.
+func (a *Minecraft) CurseForgeInstallsAsPackage(targetName string, fileName string) bool {
+	return mcservice.CurseForgeInstallsAsPackage(targetName, fileName)
+}
+
+// GetCurseForgeFileGroups maps each file of files that installs together
+// with other files of its project to the ids of all of them.
+func (a *Minecraft) GetCurseForgeFileGroups(files []cursetypes.File) map[int64][]int64 {
+	return mcservice.CurseForgeFileGroups(files)
+}
+
+// InstallCurseForgeFile installs a file of a CurseForge project into an
+// instance as the package curseforge.com/<projectID>.
+func (a *Minecraft) InstallCurseForgeFile(targetName string, projectID int64, fileID int64, releaseType int64) string {
+	return mcservice.InstallCurseForgeFile(a.ctx, targetName, projectID, fileID, releaseType)
+}
+
 // InstallLocalPackage installs a package from a local ZIP archive, directory
 // or lip.toml into an instance.
 func (a *Minecraft) InstallLocalPackage(targetName string, path string) string {

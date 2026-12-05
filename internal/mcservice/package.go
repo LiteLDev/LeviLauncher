@@ -413,6 +413,8 @@ func queryPackageInstallStates(
 				state.ExplicitInstalled = matched.ExplicitInstalled
 				state.InstalledVersion = matched.InstalledVersion
 				state.Folders = append([]string(nil), matched.Folders...)
+				state.Name = matched.Name
+				state.Content = packageContentDirs(matched.Content)
 			}
 		}
 
@@ -664,8 +666,22 @@ func GetInstalledPackageStates(ctx context.Context, targetName string) []types.P
 				ExplicitInstalled: state.ExplicitInstalled,
 				InstalledVersion:  state.InstalledVersion,
 				Folders:           append([]string(nil), state.Folders...),
+				Name:              state.Name,
+				Content:           packageContentDirs(state.Content),
 			},
 		})
 	}
 	return entries
+}
+
+// packageContentDirs converts the Bedrock content of a package.
+func packageContentDirs(dirs []pkgmgr.ContentDir) []types.PackageContentDir {
+	if len(dirs) == 0 {
+		return nil
+	}
+	out := make([]types.PackageContentDir, len(dirs))
+	for i, d := range dirs {
+		out[i] = types.PackageContentDir{Kind: d.Kind, Path: d.Path}
+	}
+	return out
 }

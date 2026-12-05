@@ -58,7 +58,7 @@ func (s *ModsService) ImportModDllPath(name string, path string, modName string,
 }
 
 func (s *ModsService) DeleteMod(name string, modName string) string {
-	return mods.DeleteMod(name, modName)
+	return mcservice.DeleteMod(context.Background(), name, modName)
 }
 
 func (s *ModsService) DisableMod(name string, modName string) string {

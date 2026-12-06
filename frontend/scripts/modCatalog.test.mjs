@@ -289,3 +289,39 @@ test("a pre-release is a version with a \"-\"", () => {
     { version: "1.0.0-rc.1", prerelease: false }, { version: "0.9.0", prerelease: true }] });
   assert.deepEqual(plain(d.versions.map((v) => v.prerelease)), [true, false]);
 });
+
+test("the Category filter: mods and modpacks (the index's modpack flag)", () => {
+  assert.deepEqual(plain(pkg.MOD_CATEGORIES), ["mod", "modpack"]);
+  // The shared fixture has no modpack: every mod is a mod.
+  assert.ok(entries.every((e) => e.modpack === false && pkg.categoryOf(e) === "mod"));
+  assert.deepEqual(plain(run().counts.category), { mod: 111, modpack: 0 });
+  assert.deepEqual(plain(pkg.facetOptions(entries).category), ["mod", "modpack"]);
+
+  const list = pkg.parseModCatalog({ mods: [
+    { id: "github.com/a/pack", modpack: true, deps: { "github.com/a/b": "^1.0.0" } },
+    { id: "github.com/a/mod", deps: { "github.com/a/b": "^1.0.0" } },
+    { id: "github.com/a/other", modpack: "true" },
+  ] });
+  assert.deepEqual(plain(list.map((e) => e.modpack)), [true, false, false], "only modpack: true marks one");
+  assert.deepEqual(ids(run({ category: ["modpack"] }, "", list).matched), ["github.com/a/pack"]);
+  assert.deepEqual(ids(run({ category: ["mod"] }, "", list).matched), ["github.com/a/mod", "github.com/a/other"]);
+  assert.equal(run({ category: ["mod", "modpack"] }, "", list).matched.length, 3, "category values are OR");
+  // Each option counted as if it were the group's only value, within the other filters.
+  assert.deepEqual(plain(run({ category: ["modpack"] }, "", list).counts.category), { mod: 2, modpack: 1 });
+  assert.deepEqual(plain(run({ dep: ["github.com/a/b"] }, "", list).counts.category), { mod: 1, modpack: 1 });
+  assert.equal(pkg.filterCount({ ...pkg.DEFAULT_QUERY_STATE, category: ["modpack"], dep: ["x"] }), 2);
+  assert.deepEqual(plain(pkg.clearFilters({ ...pkg.DEFAULT_QUERY_STATE, category: ["mod"], q: "x" })), { ...plain(pkg.DEFAULT_QUERY_STATE), q: "x" });
+  // category= in any case, each once, in the group's order; unknown values go.
+  assert.deepEqual(plain(pkg.categoryValues(["MODPACK", " mod ", "modpack", "plugin"])), ["mod", "modpack"]);
+});
+
+test("a detail's category is its latest version's", () => {
+  const entry = (deps) => ({ "": [{ side: "client", platform: "win-x64", deps }] });
+  const of = (latest, versions) => pkg.detailIsModpack(pkg.parseCatalogModDetail({ id: "github.com/a/b", latest, versions }));
+  assert.equal(of(undefined, [{ version: "2.0.0", variants: entry({ "@modpack": "*" }) }, { version: "1.0.0", variants: entry({}) }]), true);
+  assert.equal(of(undefined, [{ version: "2.0.0", variants: entry({}) }, { version: "1.0.0", variants: entry({ "@modpack": "*" }) }]), false);
+  assert.equal(of({ version: "1.0.0" }, [{ version: "2.0.0-rc.1", variants: entry({}) }, { version: "1.0.0", variants: entry({ "@modpack": "*" }) }]), true);
+  // Any entry of any variant, side or platform.
+  assert.equal(of(undefined, [{ version: "1.0.0", variants: { "": [{ side: "server", platform: "linux-x64", deps: { "@modpack": "*" } }] } }]), true);
+  assert.equal(of(undefined, []), false);
+});

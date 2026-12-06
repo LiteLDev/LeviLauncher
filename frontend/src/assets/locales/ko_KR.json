@@ -1347,6 +1347,7 @@
       "title_count": "필터 ({{count}})",
       "clear": "모든 필터 지우기",
       "active": "적용된 필터",
+      "category": "분류",
       "tags": "태그",
       "other_tags": "기타 태그",
       "license": "라이선스",
@@ -1361,6 +1362,10 @@
       "depends_on": "{{name}}에 의존",
       "more_by_owner": "{{owner}}의 다른 모드",
       "more_tags": "{{count}}개 더"
+    },
+    "category": {
+      "mod": "모드",
+      "modpack": "모드팩"
     },
     "tags": {
       "adventure": "모험",

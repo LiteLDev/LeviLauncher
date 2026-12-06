@@ -7,6 +7,7 @@ import {
   LAUNCHER_PLATFORM,
   LAUNCHER_SIDE,
   launcherEntries,
+  detailIsModpack,
   parseModCatalog,
   parseCatalogModDetail,
   preferredVariant,
@@ -510,6 +511,7 @@ const entryFromDetail = (detail: CatalogModDetail): ModCatalogEntry => {
     json: "",
     requiredBy: detail.requiredBy.length,
     order: Number.MAX_SAFE_INTEGER,
+    modpack: detailIsModpack(detail),
   };
 };
 

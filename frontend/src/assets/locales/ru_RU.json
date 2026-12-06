@@ -1347,6 +1347,7 @@
       "title_count": "Фильтры ({{count}})",
       "clear": "Сбросить все фильтры",
       "active": "Активные фильтры",
+      "category": "Категория",
       "tags": "Теги",
       "other_tags": "Другие теги",
       "license": "Лицензия",
@@ -1361,6 +1362,10 @@
       "depends_on": "Зависит от {{name}}",
       "more_by_owner": "Ещё от {{owner}}",
       "more_tags": "ещё {{count}}"
+    },
+    "category": {
+      "mod": "Моды",
+      "modpack": "Сборки"
     },
     "tags": {
       "adventure": "Приключения",

@@ -87,6 +87,10 @@ type Package struct {
 	// Order is the package's position in the catalogue's index (its default
 	// order, "relevance" without a search).
 	Order int `json:"-"`
+	// Modpack is whether the latest version is a modpack: an entry of it
+	// has the virtual dependency "@modpack" (the catalogue index's
+	// mods[].modpack). Its category is CategoryModpack, else CategoryMod.
+	Modpack bool `json:"modpack,omitempty"`
 }
 
 // Variant is a variant of a package that has an entry for TargetSide and
@@ -588,6 +592,7 @@ func ParsePackageFor(d *Detail, side, platform string) (*Package, bool) {
 		PreferredVariant: preferred.Key,
 		Variants:         variants,
 		Files:            preferred.Files,
+		Modpack:          latestIsModpack(d),
 	}
 	p.SetStats(d.CatalogStats)
 	return p, true

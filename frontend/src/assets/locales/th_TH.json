@@ -1636,6 +1636,7 @@
       "title_count": "ตัวกรอง ({{count}})",
       "clear": "ล้างตัวกรองทั้งหมด",
       "active": "ตัวกรองที่ใช้งาน",
+      "category": "หมวดหมู่",
       "tags": "แท็ก",
       "other_tags": "แท็กอื่น ๆ",
       "license": "สัญญาอนุญาต",
@@ -1650,6 +1651,10 @@
       "depends_on": "ขึ้นอยู่กับ {{name}}",
       "more_by_owner": "เพิ่มเติมจาก {{owner}}",
       "more_tags": "อีก {{count}} รายการ"
+    },
+    "category": {
+      "mod": "ม็อด",
+      "modpack": "ม็อดแพ็ก"
     },
     "tags": {
       "adventure": "เนื้อหาและการผจญภัย",

@@ -291,6 +291,36 @@
       return { data: matches.slice(index, index + pageSize).map(pkg => ({ id: Number(pkg.identifier.split('-').pop()), name: pkg.name, summary: pkg.description, authors: [{ name: pkg.author }], logo: { thumbnailUrl: '/src/assets/images/LeviLamina.png', url: '/src/assets/images/LeviLamina.png' }, downloadCount: pkg.stars, dateModified: pkg.updated, dateCreated: pkg.updated, categories: [], latestFiles: [], latestFilesIndexes: [] })), pagination: { index, pageSize, totalCount: matches.length } };
     }
     if (name === 'ListVersionMetas') return scenario === 'no-instances' ? [] : [{ name: 'UI test instance', gameVersion: '1.21.0', type: 'Release', enableIsolation: true }];
+    // managed-content: packages the package manager installed (one the
+    // catalogue describes, one CurseForge describes, one no market has)
+    // next to content imported by hand.
+    if (scenario === 'managed-content') {
+      const packs = 'C:/Fixture/resource_packs';
+      const logo = '/src/assets/images/LeviLamina.png';
+      if (name === 'GetInstalledPackageStates') return [
+        { identifierKey: 'github.com/Fixture/ManagedMod', state: { identifier: 'github.com/Fixture/ManagedMod', installed: true, explicitInstalled: true, installedVersion: '1.2.0', name: 'Managed mod (file)', folders: ['ManagedMod'], content: [{ kind: 'resource', path: packs + '/managed-pack' }] } },
+        { identifierKey: 'curseforge.com/4242', state: { identifier: 'curseforge.com/4242', installed: true, explicitInstalled: true, installedVersion: '7000.0.0', name: 'Fixture addon', content: [{ kind: 'resource', path: packs + '/cf-pack' }] } },
+        { identifierKey: 'example.com/me/local', state: { identifier: 'example.com/me/local', installed: true, explicitInstalled: false, installedVersion: '0.1.0', name: 'Local package', description: 'Installed from a local package file.', tags: ['local'], content: [{ kind: 'resource', path: packs + '/local-pack' }] } },
+      ];
+      if (name === 'GetResourceMetas') {
+        state.resourceMetaCalls = (state.resourceMetaCalls || []).concat([args]);
+        return [
+          { id: 'github.com/Fixture/ManagedMod', source: 'catalog', name: 'Managed Mod', summary: 'A mod the catalogue describes.', author: 'Fixture', authorUrl: 'https://github.com/Fixture', logo, tags: ['utility'], stars: 42, downloads: 0, updated: '2026-01-02', created: '', license: 'MIT', projectUrl: 'https://github.com/Fixture/ManagedMod', sourceUrl: 'https://github.com/Fixture/ManagedMod', issuesUrl: '', websiteUrl: '' },
+          { id: 'curseforge.com/4242', source: 'curseforge', name: 'Fixture CF Addon', summary: 'An addon CurseForge describes.', author: 'CF maker', authorUrl: '', logo, tags: ['Magic'], stars: 0, downloads: 12345, updated: '2026-02-03T00:00:00Z', created: '', license: '', projectUrl: 'https://www.curseforge.com/minecraft-bedrock/addons/fixture', sourceUrl: '', issuesUrl: '', websiteUrl: '' },
+        ].filter(m => (args[0] || []).includes(m.id));
+      }
+      if (name === 'GetMods') return [
+        { name: 'ManagedModDll', entry: 'ManagedMod.dll', version: '1.2.0', type: 'native', author: 'Fixture', folder: 'ManagedMod' },
+        { name: 'Hand mod', entry: 'hand.dll', version: '0.1.0', type: 'native', author: 'Someone', folder: 'HandMod' },
+      ];
+      if (name === 'ListPackDetailsForVersion' && args[2] === 6) return [
+        { name: 'Managed pack', path: packs + '/managed-pack', description: 'Its own description.', version: '1.2.0', modTime: 1700000000 },
+        { name: 'CF pack', path: packs + '/cf-pack', description: '', version: '1.0.0', modTime: 1700000000 },
+        { name: 'Local pack', path: packs + '/local-pack', description: '', version: '0.1.0', modTime: 1700000000 },
+        { name: 'Hand pack', path: packs + '/hand-pack', description: 'Imported by hand.', version: '2.0.0', modTime: 1700000000 },
+      ];
+      if (name === 'GetPackInfo') return { name: 'Hand pack', description: 'Imported by hand.', version: '2.0.0', minEngineVersion: '1.20.0', iconDataUrl: '', uuid: 'hand-pack-uuid', path: args[0] };
+    }
     if (name === 'ListPacksForVersion' && scenario === 'resource-packs') return Array.from({ length: 24 }, (_, index) => ({ name: 'Resource pack ' + String(index + 1).padStart(2, '0'), path: 'C:/Fixture/resource_packs/pack-' + (index + 1), manifest: { pack_type: 6, name: 'Resource pack ' + String(index + 1).padStart(2, '0'), description: 'A sample resource pack.', identity: { version: { major: 1, minor: 0, patch: 0 } } } }));
     if (name === 'ListPackDetailsForVersion' && scenario === 'resource-packs' && args[2] === 6) return Array.from({ length: 24 }, (_, index) => ({
       name: 'Resource pack ' + String(index + 1).padStart(2, '0'), path: 'C:/Fixture/resource_packs/pack-' + (index + 1),

@@ -12,6 +12,7 @@ import {
   GetResourceMetas,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
 import { routeTo } from "@/constants/routes";
+import { useCurrentVersion } from "@/utils/CurrentVersionContext";
 import {
   type ResourceContentKind,
   type ResourceMeta,
@@ -227,3 +228,26 @@ export const ResourcePackagesProvider: React.FC<{
 };
 
 export const useResourcePackages = () => useContext(ResourcePackagesContext);
+
+// CurrentResourcePackagesProvider gives the packages of the current
+// instance to every page.
+export const CurrentResourcePackagesProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const { currentVersionName } = useCurrentVersion();
+  return (
+    <ResourcePackagesProvider instanceName={currentVersionName}>{children}</ResourcePackagesProvider>
+  );
+};
+
+// useFreshResourcePackages is useResourcePackages for a page that shows
+// them: it reads them again when the page opens (another page may have
+// installed or removed packages since).
+export const useFreshResourcePackages = () => {
+  const value = useResourcePackages();
+  const { refresh } = value;
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+  return value;
+};

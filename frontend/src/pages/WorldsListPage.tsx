@@ -66,6 +66,8 @@ import { UnifiedModal } from "@/components/UnifiedModal";
 import { ImportResultModal } from "@/components/ImportResultModal";
 import { useTranslation } from "react-i18next";
 import { getIntlLocale } from "@/utils/intlLocale";
+import { useFreshResourcePackages } from "@/utils/resourcePackages";
+import { ContentResourceCard } from "@/components/resource/ContentResourceCard";
 import { motion } from "framer-motion";
 import DefaultWorldPreview from "@/assets/images/world-preview-default.jpg";
 import {
@@ -104,6 +106,7 @@ import { SelectionBar } from "@/components/SelectionBar";
 
 import { AdaptiveDropdownPopover, AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 export default function WorldsListPage() {
+  const { refresh: refreshPackages } = useFreshResourcePackages();
   const { t } = useTranslation();
   const isMac = System.IsMac();
   const navigate = useNavigate();
@@ -678,7 +681,10 @@ export default function WorldsListPage() {
                   <Button
                     isIconOnly
                     aria-label={t("common.refresh")}
-                    onPress={() => refreshAll()}
+                    onPress={() => {
+                      void refreshPackages({ markets: true });
+                      refreshAll();
+                    }}
                     isDisabled={loading}
                     variant={"secondary"}
                     className={cn(
@@ -873,101 +879,34 @@ export default function WorldsListPage() {
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-3">
             {sort.paginatedItems.map((w, idx) => (
-              <motion.div
+              <ContentResourceCard
                 key={`${w.Path}-${idx}`}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.2 }}
-              >
-                <div
-                  className={cn(
-                    COMPONENT_STYLES.contentListItem,
-                    "w-full p-5 flex gap-5 group relative overflow-hidden",
-                    selection.isSelectMode ? "cursor-pointer" : "cursor-default",
-                    selection.isSelectMode && selection.selected[w.Path]
-                      ? "ring-2 ring-accent bg-accent/5"
-                      : "",
-                  )}
-                  onClick={() => {
-                    if (selection.isSelectMode) selection.toggleSelect(w.Path);
-                  }}
-                >
-                  <div className={cn("relative shrink-0", isMac && "w-40 sm:w-50")}>
-                    <div className={cn(
-                      "aspect-video rounded-2xl bg-surface-secondary/50 flex items-center justify-center overflow-hidden shadow-sm group-hover:shadow-md transition-shadow",
-                      isMac ? "w-full" : "h-24 sm:h-28",
-                    )}>
-                      <img
-                        src={w.IconBase64 || DefaultWorldPreview}
-                        alt={w.FolderName}
-                        className={cn(
-                          "rounded-none",
-                          "w-full h-full",
-                          "w-full h-full object-cover object-center",
-                        )}
-                        onError={(event) => {
-                          if (event.currentTarget.dataset.fallbackApplied)
-                            return;
-                          event.currentTarget.dataset.fallbackApplied = "true";
-                          event.currentTarget.src = DefaultWorldPreview;
-                        }}
-                      />
-                    </div>
-                    {selection.isSelectMode && (
-                      <div className="absolute -top-2 -left-2 z-20">
-                        <Checkbox
-                          aria-label={t("contentpage.select_item", { name: w.FolderName })}
-                          onClick={(event) => event.stopPropagation()}
-                          isSelected={!!selection.selected[w.Path]}
-                          onChange={() => selection.toggleSelect(w.Path)}
-                          className={"group"}
-                        >
-                          <Checkbox.Content>
-                            <Checkbox.Control
-                              className={
-                                "bg-surface shadow-lg scale-110"
-                              }
-                            >
-                              <Checkbox.Indicator />
-                            </Checkbox.Control>
-                            <span></span>
-                          </Checkbox.Content>
-                        </Checkbox>
-                      </div>
+                testId="world-card"
+                content={{
+                  kind: "world",
+                  path: w.Path,
+                  name: w.FolderName,
+                  icon: w.IconBase64 || DefaultWorldPreview,
+                }}
+                selectMode={selection.isSelectMode}
+                selected={!!selection.selected[w.Path]}
+                onToggleSelect={() => selection.toggleSelect(w.Path)}
+                extraStats={[
+                  { key: "size", icon: <FaHdd className="text-muted" />, value: formatBytes(w.Size), title: t("resource.size") },
+                  {
+                    key: "time",
+                    icon: <FaClock className="text-muted" />,
+                    value: new Date(w.LastModified * 1000).toLocaleString(getIntlLocale()),
+                    title: t("resource.modified"),
+                  },
+                ]}
+                actions={
+                  <div
+                    className={cn(
+                      "flex gap-2",
+                      !isMac && "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity",
                     )}
-                  </div>
-
-                  <div className={cn("flex flex-col flex-1 min-w-0", isMac && "justify-center gap-2")}>
-                    <div className="flex justify-between items-start gap-2 mb-1">
-                      <h3
-                        className="text-lg font-bold text-foreground dark:text-white truncate"
-                        title={w.FolderName}
-                      >
-                        {w.FolderName}
-                      </h3>
-                    </div>
-
-                    <div className={cn(
-                      "flex justify-between",
-                      isMac ? "flex-wrap items-center gap-x-4 gap-y-2" : "items-end mt-auto",
-                    )}>
-                      <div className="flex flex-wrap items-center gap-4 text-xs text-muted dark:text-zinc-500">
-                        <div className="flex items-center gap-1.5 bg-surface-secondary/50 px-2 py-1 rounded-lg">
-                          <FaHdd className="text-muted" />
-                          <span>{formatBytes(w.Size)}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5 bg-surface-secondary/50 px-2 py-1 rounded-lg">
-                          <FaClock className="text-muted" />
-                          <span className={isMac ? "whitespace-nowrap" : undefined}>
-                            {new Date(w.LastModified * 1000).toLocaleString(getIntlLocale())}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className={cn(
-                        "flex gap-2",
-                        isMac ? "shrink-0" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity ml-4",
-                      )}>
+                  >
                         <Tooltip>
                           <Button
                             isIconOnly
@@ -1059,11 +998,9 @@ export default function WorldsListPage() {
                             {t("common.delete")}
                           </Tooltip.Content>
                         </Tooltip>
-                      </div>
-                    </div>
                   </div>
-                </div>
-              </motion.div>
+                }
+              />
             ))}
           </div>
         </div>

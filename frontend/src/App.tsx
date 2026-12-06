@@ -25,6 +25,7 @@ import { DownloadsProvider } from "@/utils/DownloadsContext";
 import { PackageTaskConsoleProvider } from "@/utils/PackageTaskConsoleContext";
 import { DiagnosticsProvider } from "@/utils/DiagnosticsContext";
 import { CurrentVersionProvider } from "@/utils/CurrentVersionContext";
+import { CurrentResourcePackagesProvider } from "@/utils/resourcePackages";
 import { ModIntelligenceProvider } from "@/utils/ModIntelligenceContext";
 import { useLayoutMode } from "@/hooks/useLayoutMode";
 import { useAnimations } from "@/hooks/useAnimations";
@@ -277,6 +278,7 @@ function App() {
     <KeybindingProvider>
       <CurrentVersionProvider>
         <ModIntelligenceProvider>
+        <CurrentResourcePackagesProvider>
           <GlobalShortcuts tryNavigate={tryNavigate} />
           <OpenedContentFiles blocked={effectiveNavLocked || termsOpen || analyticsPromptOpen} />
           <VersionStatusProvider>
@@ -536,6 +538,7 @@ function App() {
               </LeviLaminaProvider>
             </DownloadsProvider>
           </VersionStatusProvider>
+        </CurrentResourcePackagesProvider>
         </ModIntelligenceProvider>
       </CurrentVersionProvider>
     </KeybindingProvider>

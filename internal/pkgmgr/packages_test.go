@@ -437,6 +437,15 @@ func TestBuildPackageInstallStateIndexKeysByPackageID(t *testing.T) {
 	}
 }
 
+func TestBuildPackageInstallStateIndexGivesPackageInfo(t *testing.T) {
+	p := installedPackage("example.com/a/b@1.0.0", true)
+	p.Name, p.Logo, p.Description, p.Tags = "A", "https://example.com/a.png", "The A.", []string{"x", "y"}
+	s := buildPackageInstallStateIndex([]engine.InstalledPackage{p})["example.com/a/b"]
+	if s.Name != "A" || s.Logo != p.Logo || s.Description != "The A." || !reflect.DeepEqual(s.Tags, p.Tags) {
+		t.Fatalf("unexpected state: %+v", s)
+	}
+}
+
 func TestBuildPackageInstallStateIndexPrefersLaterExplicitVariant(t *testing.T) {
 	states := buildPackageInstallStateIndex([]engine.InstalledPackage{
 		installedPackage("example.com/a/b@2.0.0", true),

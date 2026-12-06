@@ -333,6 +333,11 @@ type PackageInstallState struct {
 	Folders []string `json:"folders,omitempty"`
 	// Name is the name the package file gives the package; "" for none.
 	Name string `json:"name,omitempty"`
+	// Logo, Description and Tags are the info.logo (an https URL),
+	// info.description and info.tags of the package file; empty for none.
+	Logo        string   `json:"logo,omitempty"`
+	Description string   `json:"description,omitempty"`
+	Tags        []string `json:"tags,omitempty"`
 	// Content is the Bedrock content the package installed (the folders
 	// of its packs, the worlds of its .mcworld files) as absolute paths.
 	Content []PackageContentDir `json:"content,omitempty"`

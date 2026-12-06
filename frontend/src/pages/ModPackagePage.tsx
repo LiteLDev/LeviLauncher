@@ -1,4 +1,6 @@
 import DefaultAppIcon from "@/assets/images/appicon.png";
+import { InstalledPackagePanel } from "@/components/resource/InstalledPackagePanel";
+import { useFreshResourcePackages } from "@/utils/resourcePackages";
 import {
   ModalDescription,
   ModalDetails,
@@ -100,6 +102,7 @@ import {
 
 import { AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 import { ResourceIcon } from "@/components/resource/ResourceIcon";
+import { pickReadme } from "@/utils/resourceItem";
 import {
   ResourceDetailHero,
   ResourceDetailTabs,
@@ -212,7 +215,8 @@ const ModPackagePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { refresh: refreshPackages } = useFreshResourcePackages();
+  const { t, i18n } = useTranslation();
   const { runWithPackageTask } = usePackageTaskConsole();
   const pkgProgress = usePackageTaskProgress();
   const { currentVersionName } = useCurrentVersion();
@@ -441,6 +445,12 @@ const ModPackagePage: React.FC = () => {
     setReadmeLoading(true);
 
     const fetchReadme = async () => {
+      // The catalogue gives the READMEs of a mod, in its languages.
+      const fromCatalog = pickReadme(pkg.detail?.readmes, i18n.language);
+      if (fromCatalog) {
+        setReadmeContent(fromCatalog);
+        return;
+      }
       try {
         const text = await GetPackageReadme(pkg.projectUrl);
         if (cancelled) return;
@@ -464,7 +474,7 @@ const ModPackagePage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [pkg?.projectUrl]);
+  }, [pkg?.projectUrl, pkg?.detail, i18n.language]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1291,6 +1301,7 @@ const ModPackagePage: React.FC = () => {
         ...prev,
         [installDialogSelectedInstance]: toInstanceState(packageState),
       }));
+      void refreshPackages();
       setInstallDialogOpen(false);
       setInstallDialogTriggerVersion("");
     } catch (actionError) {
@@ -1574,6 +1585,7 @@ const ModPackagePage: React.FC = () => {
                   <ProjectShareButton url={siteUrl} />
                 </div>
 
+                <InstalledPackagePanel identifier={identifier} />
               </>
             }
           />

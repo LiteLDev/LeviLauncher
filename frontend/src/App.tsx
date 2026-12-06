@@ -67,6 +67,7 @@ const ModsPage = lazy(() => import("@/pages/ModsPage"));
 const UpdatingPage = lazy(() => import("@/pages/UpdatingPage"));
 const ContentPage = lazy(() => import("@/pages/ContentPage"));
 const PackagesPage = lazy(() => import("@/pages/PackagesPage"));
+const ResourceItemPage = lazy(() => import("@/pages/ResourceItemPage"));
 const WorldsListPage = lazy(() => import("@/pages/WorldsListPage"));
 const WorldLevelDatEditorPage = lazy(
   () => import("@/pages/WorldLevelDatEditorPage"),
@@ -421,6 +422,10 @@ function App() {
                               <Route
                                 path={ROUTES.contentWorldEditor}
                                 element={<WorldLevelDatEditorPage />}
+                              />
+                              <Route
+                                path={ROUTES.contentItem}
+                                element={<ResourceItemPage />}
                               />
                               <Route
                                 path={ROUTES.contentResourcePacks}

@@ -1,4 +1,11 @@
 import DefaultAppIcon from "@/assets/images/appicon.png";
+import {
+  MarkdownReadme,
+  README_PROSE_CLASS,
+  githubRepoRefOf,
+} from "@/components/resource/MarkdownReadme";
+import { InstalledPackagePanel } from "@/components/resource/InstalledPackagePanel";
+import { useFreshResourcePackages } from "@/utils/resourcePackages";
 import { ResourceIcon } from "@/components/resource/ResourceIcon";
 import {
   ResourceDetailHero,
@@ -39,6 +46,7 @@ import {
   CurseForgeInstallsAsPackage,
   GetCurseForgeFileGroups,
   InstallCurseForgeFile,
+  GetPackageReadme,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
 import {
   GetContentRoots,
@@ -100,6 +108,7 @@ type InstallFileInfo = { name: string; path: string; type: string };
 const CurseForgeModPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { refresh: refreshPackages } = useFreshResourcePackages();
   const { t } = useTranslation();
 
   const [mod, setMod] = useState<any | null>(null);
@@ -119,6 +128,23 @@ const CurseForgeModPage: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState<string>("description");
   const [isEntering, setIsEntering] = useState(true);
   const tabsRef = useRef<HTMLDivElement>(null);
+  // readme is the README of the project's GitHub source, when it has one.
+  const [readme, setReadme] = useState("");
+  const sourceRepo = githubRepoRefOf(mod?.links?.sourceUrl);
+  const sourceUrl = sourceRepo ? String(mod?.links?.sourceUrl || "") : "";
+  useEffect(() => {
+    setReadme("");
+    if (!sourceUrl) return;
+    let cancelled = false;
+    GetPackageReadme(sourceUrl)
+      .then((text) => {
+        if (!cancelled) setReadme(String(text || ""));
+      })
+      .catch((e) => console.warn("Failed to fetch README", e));
+    return () => {
+      cancelled = true;
+    };
+  }, [sourceUrl]);
 
   const [installModalOpen, setInstallModalOpen] = useState(false);
   const [installStep, setInstallStep] = useState<
@@ -321,6 +347,7 @@ const CurseForgeModPage: React.FC = () => {
       );
       setInstalledAsPackage(true);
       setInstallStep("success");
+      void refreshPackages();
     } catch (e: any) {
       setInstallError(e?.message || String(e) || "Install failed");
       setInstallStep("error");
@@ -914,6 +941,7 @@ const CurseForgeModPage: React.FC = () => {
                 <ProjectShareButton url={mod.links?.websiteUrl} />
               </div>
 
+              <InstalledPackagePanel identifier={`curseforge.com/${mod.id}`} />
             </>
           }
         />
@@ -972,6 +1000,23 @@ const CurseForgeModPage: React.FC = () => {
 
               ),
             },
+            ...(readme
+              ? [
+                  {
+                    id: "readme",
+                    label: t("resource.readme"),
+                    content: (
+                      <div className={README_PROSE_CLASS}>
+                        <MarkdownReadme
+                          content={readme}
+                          repoRef={sourceRepo}
+                          scrollContainerRef={tabsRef}
+                        />
+                      </div>
+                    ),
+                  },
+                ]
+              : []),
             {
               id: "files",
               label: t("curseforge.mod_tabs.files"),

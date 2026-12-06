@@ -319,6 +319,11 @@
         { name: 'Local pack', path: packs + '/local-pack', description: '', version: '0.1.0', modTime: 1700000000 },
         { name: 'Hand pack', path: packs + '/hand-pack', description: 'Imported by hand.', version: '2.0.0', modTime: 1700000000 },
       ];
+      if (name === 'GetCurseForgeModsByIDs') return { data: [{ id: 4242, name: 'Fixture CF Addon', summary: 'An addon CurseForge describes.', authors: [{ id: 1, name: 'CF maker', url: 'https://www.curseforge.com/members/cf-maker' }], logo: { thumbnailUrl: logo, url: logo }, downloadCount: 12345, dateModified: '2026-02-03T00:00:00Z', dateCreated: '2025-01-01T00:00:00Z', categories: [], links: { websiteUrl: 'https://www.curseforge.com/minecraft-bedrock/addons/fixture', sourceUrl: 'https://github.com/Fixture/CFAddon', issuesUrl: '' }, latestFiles: [], latestFilesIndexes: [] }] };
+      if (name === 'GetCurseForgeModDescription') return { data: '<p id="cf-description">Described on CurseForge.<scr' + 'ipt>window.__audit.descriptionScriptRan = true</scr' + 'ipt><img src="x" onerror="window.__audit.descriptionScriptRan = true"></p>' };
+      if (name === 'GetCurseForgeModFiles') return { data: [] };
+      if (name === 'GetCurseForgeFileGroups') return {};
+      if (name === 'GetPackageReadme') return '# Fixture README\n\nRead from the GitHub repository.';
       if (name === 'GetPackInfo') return { name: 'Hand pack', description: 'Imported by hand.', version: '2.0.0', minEngineVersion: '1.20.0', iconDataUrl: '', uuid: 'hand-pack-uuid', path: args[0] };
     }
     if (name === 'ListPacksForVersion' && scenario === 'resource-packs') return Array.from({ length: 24 }, (_, index) => ({ name: 'Resource pack ' + String(index + 1).padStart(2, '0'), path: 'C:/Fixture/resource_packs/pack-' + (index + 1), manifest: { pack_type: 6, name: 'Resource pack ' + String(index + 1).padStart(2, '0'), description: 'A sample resource pack.', identity: { version: { major: 1, minor: 0, patch: 0 } } } }));

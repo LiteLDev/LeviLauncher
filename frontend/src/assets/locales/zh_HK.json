@@ -2783,5 +2783,37 @@
     "expand": "展開",
     "collapse": "收起",
     "empty": "此實例沒有透過套件管理安裝的內容。"
+  },
+  "resource": {
+    "details_title": "資源詳情",
+    "details_aria_label": "資源詳情",
+    "readme": "README",
+    "size": "大小",
+    "modified": "修改時間",
+    "installed_in": "已安裝到 {{instance}}",
+    "manage_packages": "管理包",
+    "members": "安裝的內容",
+    "local_info": "本地資訊",
+    "own_name": "自身名稱",
+    "min_engine_version": "最低引擎版本",
+    "entry": "入口",
+    "mod_type": "類型",
+    "path": "位置",
+    "not_found": "該資源已不在安裝列表中",
+    "package_items": "包內 {{count}} 項",
+    "source": {
+      "catalog": "LeviMC",
+      "curseforge": "CurseForge",
+      "lip-local": "本地包",
+      "unmanaged": "手動匯入"
+    },
+    "kind": {
+      "mod": "模組",
+      "behavior": "行為包",
+      "resource": "資源包",
+      "skin": "皮膚包",
+      "world": "世界",
+      "mixed": "附加包"
+    }
   }
 }

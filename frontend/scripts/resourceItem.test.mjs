@@ -25,6 +25,7 @@ const {
   metaKey,
   packageKindOf,
   parseResourceMetas,
+  pickReadme,
   resourceFromContent,
   resourceFromMod,
   resourceFromPackage,
@@ -168,4 +169,20 @@ test("a mod is described by its package's market, else its manifest", () => {
   assert.equal(own.summary, "mod.dll");
   assert.deepEqual(own.icons, ["https://example.com/mod.png"]);
   assert.deepEqual(own.author, { name: "Someone" });
+});
+
+test("pickReadme prefers the language, then its family, then the default", () => {
+  const readmes = [
+    { lang: null, text: "default" },
+    { lang: "zh-CN", text: "chinese" },
+    { lang: "ja", text: "japanese" },
+    { lang: "de", text: "" },
+  ];
+  assert.equal(pickReadme(readmes, "zh_CN"), "chinese");
+  assert.equal(pickReadme(readmes, "zh_HK"), "chinese");
+  assert.equal(pickReadme(readmes, "ja_JP"), "japanese");
+  assert.equal(pickReadme(readmes, "de_DE"), "default");
+  assert.equal(pickReadme([{ lang: "fr", text: "french" }], "en_US"), "french");
+  assert.equal(pickReadme([], "en_US"), "");
+  assert.equal(pickReadme(undefined, "en_US"), "");
 });

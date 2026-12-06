@@ -342,3 +342,26 @@ export const indexMetas = (metas: ResourceMeta[]): Map<string, ResourceMeta> => 
   for (const m of metas) map.set(metaKey(m.id), m);
   return map;
 };
+
+/**
+ * pickReadme is the README of a catalogue mod to show in language (an
+ * i18n code such as "zh_CN"): the one in that language, else in its
+ * language family, else the default one (no language), else the first; ""
+ * for none.
+ */
+export const pickReadme = (
+  readmes: readonly { lang: string | null; text: string }[] | null | undefined,
+  language: string,
+): string => {
+  const list = (readmes || []).filter((r) => str(r?.text));
+  if (list.length === 0) return "";
+  const norm = (v: string | null) => str(v).replace(/_/g, "-").toLowerCase();
+  const want = norm(language);
+  const family = want.split("-")[0];
+  const pick =
+    list.find((r) => norm(r.lang) === want) ||
+    list.find((r) => norm(r.lang).split("-")[0] === family && family) ||
+    list.find((r) => !norm(r.lang)) ||
+    list[0];
+  return pick.text;
+};

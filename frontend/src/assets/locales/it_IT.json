@@ -14,8 +14,6 @@
     "home": "Home",
     "local_install": "Installazione locale",
     "mods": "Mod",
-    "mod_details": "Dettagli mod",
-    "package_details": "Dettagli pacchetto",
     "updating": "Aggiornamento del launcher"
   },
   "theme": {
@@ -138,7 +136,7 @@
       "launch_dependencies": "Se mancano GameInput, il runtime Visual C++ o Gaming Services, LeviLauncher ti guida nell'installazione prima dell'avvio.",
       "mods_card": "La scheda Mod mostra le mod attivate per l'istanza corrente e apre la pagina completa delle mod con un clic.",
       "content_counts_card": "La scheda Contenuti mostra il conteggio di mondi, pacchetti risorse e pacchetti comportamento, e ogni riga apre la pagina corrispondente.",
-      "content_download_sources": "Usa la scheda download per esplorare le fonti di contenuti CurseForge o LeviMC Mods senza uscire dal launcher.",
+      "content_download_sources": "Usa la scheda download per esplorare il Mercato risorse (LeviMC e CurseForge) senza uscire dal launcher.",
       "settings_personalize": "Le Impostazioni ti permettono di regolare tema, colore, sfondo e altre opzioni estetiche per adattarle alla tua configurazione.",
       "settings_storage_path": "Puoi cambiare i percorsi di archiviazione nelle Impostazioni. Assicurati che la directory di destinazione abbia permessi di scrittura prima di spostare contenuti.",
       "download_mirror": "Se i download sono lenti, prova a cambiare mirror o le opzioni di rete associate nelle Impostazioni.",
@@ -1208,9 +1206,7 @@
     "select_category": "Seleziona categoria",
     "sort_by": "Ordina per",
     "select_sort": "Seleziona ordinamento",
-    "no_results": "Nessun risultato trovato",
     "by_author": "Di {{author}}",
-    "no_description": "Nessuna descrizione disponibile.",
     "downloads": "Download",
     "updated": "Aggiornato",
     "created": "Creato",
@@ -1219,8 +1215,6 @@
     "mod_not_found": "Mod non trovata",
     "go_back": "Indietro",
     "by": "Di",
-    "updated_date": "Aggiornato il {{date}}",
-    "download_count": "{{count}} Download",
     "install_action": "Installa",
     "website": "Sito web",
     "source": "Sorgente",
@@ -1261,7 +1255,6 @@
       "package_success_desc": "Il contenuto è stato installato come pacchetto, quindi il gestore pacchetti lo traccia e può aggiornarlo o disinstallarlo.",
       "also_installs": "Installa anche l’altra metà pubblicata insieme: {{files}}"
     },
-    "mod_details_aria_label": "Dettagli mod",
     "loading_description": "Caricamento descrizione…",
     "mod_tabs": {
       "description": "Descrizione",
@@ -1281,10 +1274,11 @@
     }
   },
   "catalog": {
-    "search_placeholder": "Cerca mod…",
+    "search_placeholder": "Cerca risorse…",
     "sort_by": "Ordina per",
     "select_sort": "Seleziona ordinamento",
-    "no_description": "Nessuna descrizione disponibile",
+    "no_description": "Nessuna descrizione disponibile.",
+    "no_results": "Nessuna risorsa corrisponde.",
     "ll_version_label": "Versione LeviLamina",
     "ll_version_placeholder": "Seleziona versione LeviLamina",
     "ll_all_versions": "Tutte le versioni LeviLamina",
@@ -1333,18 +1327,17 @@
     },
     "guide": {
       "open_button": "Guida sviluppatore",
-      "title": "Guida sviluppatore LeviMC Mods",
-      "description": "Se vuoi che la tua mod appaia sulla pagina LeviMC Mods di LeviLauncher, pubblicala con un lip.toml come descritto nella documentazione.",
+      "title": "Guida sviluppatore del Mercato risorse",
+      "description": "Se vuoi che la tua mod appaia nel Mercato risorse di LeviLauncher, pubblicala con un lip.toml come descritto nella documentazione.",
       "manifest_hint": "LeviLauncher elenca una mod quando il lip.toml della sua ultima versione ha una voce con side = \"client\" e platform = \"win-x64\", e installa la variante scelta per essi: prima \"client\", poi la variante predefinita \"\", poi le altre per nome.",
       "variant_hint": "Aggiungi una voce per ogni lato e piattaforma supportati, ad es. una voce [[variants.\"\"]] con side = \"client\" e platform = \"win-x64\" accanto alla voce del server. Con tag consigliati come \"library\" o \"economy\" in [info] tags, la mod compare sotto quei filtri.",
       "docs_button": "Vedi specifiche complete",
       "close_button": "Chiudi"
     },
-    "title": "LeviMC Mods",
+    "title": "Mercato risorse",
     "sort_options": {
       "relevance": "Pertinenza",
       "popularity": "Popolarità",
-      "stars": "Stelle",
       "updated": "Aggiornato",
       "newest": "Più recenti"
     },
@@ -1397,9 +1390,11 @@
       "none": "Nessuna licenza"
     },
     "variant_default": "Predefinita",
-    "mod_id": "ID mod",
+    "mod_id": "ID risorsa",
     "by_author_inline": "Di {{author}}",
-    "package_details_aria_label": "Dettagli pacchetto",
+    "downloads_count_one": "{{value}} download",
+    "downloads_count": "{{value}} download",
+    "updated_date": "Aggiornato il {{date}}",
     "task_console": {
       "title_install": "Installazione in corso",
       "title_upgrade": "Aggiornamento in corso",
@@ -1656,7 +1651,7 @@
     "mod_label": "Mod",
     "compatible_only": "Sono elencate solo le istanze con una versione del gioco supportata da questa mod.",
     "no_compatible_instance": "Nessuna delle tue istanze usa una versione del gioco supportata da questa mod, quindi sono elencate tutte.",
-    "not_in_catalog": "Il link chiede {{id}}, che non è nel catalogo delle mod di LeviMC o non è stato possibile consultare. Non è stato installato nulla.",
+    "not_in_catalog": "Il link chiede {{id}}, che non è nel Mercato risorse o non è stato possibile consultare. Non è stato installato nulla.",
     "load_failed": "Il link chiedeva {{id}}. Non è stato installato nulla.",
     "version_unavailable": "Il link chiede la versione {{version}} di {{name}}, che non ha una build per {{platform}}. Non è stato installato nulla; scegli un'altra versione qui sotto.",
     "variant_unavailable": "Il link chiede la variante {{variant}} di {{name}}, che non ha una build per {{platform}}. Non è stato installato nulla.",

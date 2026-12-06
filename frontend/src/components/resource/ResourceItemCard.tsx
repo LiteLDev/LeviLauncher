@@ -3,7 +3,8 @@ import { Chip } from "@heroui/react";
 import { Browser } from "@wailsio/runtime";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { LuClock, LuDownload, LuStar } from "react-icons/lu";
+import type { TFunction } from "i18next";
+import { LuClock, LuDownload, LuFlame } from "react-icons/lu";
 import { ModTagChips } from "@/components/ModTagChips";
 import { ResourceIcon } from "@/components/resource/ResourceIcon";
 import {
@@ -13,39 +14,60 @@ import {
 } from "@/components/resource/ResourceListCard";
 import { routeTo } from "@/constants/routes";
 import { cn } from "@/utils/cn";
-import { formatDateStr, formatNumber } from "@/utils/formatting";
+import {
+  formatDateStr,
+  formatFullNumber,
+  formatNumber,
+  formatRelativeDate,
+} from "@/utils/formatting";
 import type { ResourceItem } from "@/utils/resourceItem";
 import { renderMcText } from "@/utils/mcformat";
 
-/** The statistics a market gives a resource: stars or downloads, update date. */
-export const useResourceStats = (item: ResourceItem): ResourceStat[] => {
-  const { t } = useTranslation();
+/**
+ * The statistics a list row of the Marketplace shows, in this order:
+ * downloads, heat (the LeviMC catalogue's popularity), how long ago it was
+ * updated. A count that is missing or 0 is left out; counts are compact and
+ * the date relative, with the full count and the date as tooltips.
+ */
+export const marketStats = (
+  t: TFunction,
+  s: { downloads?: number; heat?: number; updated?: string },
+): ResourceStat[] => {
   const stats: ResourceStat[] = [];
-  if (item.stars !== undefined) {
-    stats.push({
-      key: "stars",
-      icon: <LuStar className="text-amber-500" aria-hidden="true" />,
-      value: item.stars,
-      title: t("catalog.sort_options.stars"),
-    });
-  }
-  if (item.downloads !== undefined) {
+  if (s.downloads) {
     stats.push({
       key: "downloads",
       icon: <LuDownload aria-hidden="true" />,
-      value: formatNumber(item.downloads),
-      title: t("curseforge.downloads"),
+      value: formatNumber(s.downloads),
+      title: t("catalog.downloads_count", {
+        count: s.downloads,
+        value: formatFullNumber(s.downloads),
+      }),
     });
   }
-  if (item.updated) {
+  if (s.heat) {
+    stats.push({
+      key: "heat",
+      icon: <LuFlame className="text-orange-500" aria-hidden="true" />,
+      value: formatNumber(s.heat),
+      title: t("catalog.sort_options.popularity"),
+    });
+  }
+  if (s.updated) {
     stats.push({
       key: "updated",
       icon: <LuClock aria-hidden="true" />,
-      value: formatDateStr(item.updated),
-      title: t("catalog.sort_options.updated"),
+      value: formatRelativeDate(s.updated),
+      title: t("catalog.updated_date", { date: formatDateStr(s.updated) }),
     });
   }
   return stats;
+};
+
+/** The statistics a market gives a resource (marketStats). */
+export const useResourceStats = (item: ResourceItem): ResourceStat[] => {
+  const { t } = useTranslation();
+  return marketStats(t, item);
 };
 
 /** A resource's tags, as its market shows them. */

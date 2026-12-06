@@ -26,6 +26,10 @@ func TestParsePackage(t *testing.T) {
 	if p.Stars != 30 || p.AvatarURL != "https://example.com/icon.png" || p.License != "GPL-3.0" || p.LicenseFamily != LicenseCopyleft {
 		t.Fatalf("info = %+v", p)
 	}
+	// A detail read without the index has no counts and ranks last.
+	if p.Downloads != 0 || p.Heat != 0 || p.Percentile != 1 {
+		t.Fatalf("stats = %v %v %v", p.Downloads, p.Heat, p.Percentile)
+	}
 	if !p.Files[0].Prerelease || p.Files[1].Prerelease {
 		t.Fatalf("pre-releases = %+v", p.Files)
 	}
@@ -139,7 +143,7 @@ func TestSharedDetails(t *testing.T) {
 
 	// PLand's latest versions run on the server only, but its versions up to
 	// 0.10.0 have client entries: some version is enough, as in
-	// frontend/scripts/pkgCatalog.test.mjs.
+	// frontend/scripts/modCatalog.test.mjs.
 	pland := sharedDetail(t, "github.com/IceBlcokMC/PLand")
 	if pp, ok := ParsePackage(pland); !ok || pp.Versions[0] != "0.10.0" {
 		t.Fatalf("PLand = %+v %v, want its client versions up to 0.10.0", pp, ok)

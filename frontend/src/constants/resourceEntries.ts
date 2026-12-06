@@ -112,18 +112,17 @@ export type MarketEntryId = (typeof MARKET_ENTRY_IDS)[number];
 
 export const MARKET_ENTRIES: Record<
   MarketEntryId,
-  { id: MarketEntryId; label: string; labelKey?: string; icon: IconType; color: string; route: string }
+  { id: MarketEntryId; labelKey: string; icon: IconType; color: string; route: string }
 > = {
   levimc: {
     id: "levimc",
-    label: "LeviMC",
+    labelKey: "resource.source.catalog",
     icon: FaCube,
     color: "text-green-500",
     route: ROUTES.modCatalog,
   },
   curseforge: {
     id: "curseforge",
-    label: "CurseForge",
     labelKey: "curseforge.title",
     icon: SiCurseforge,
     color: "text-[#f16436]",

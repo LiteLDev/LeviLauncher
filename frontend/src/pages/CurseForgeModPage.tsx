@@ -98,6 +98,7 @@ import {
   formatNumber,
   formatDateStr,
   formatFileSize,
+  formatFullNumber,
   sortGameVersions,
 } from "@/utils/formatting";
 
@@ -851,15 +852,16 @@ const CurseForgeModPage: React.FC = () => {
               ))}
             </span>,
             <span className="flex items-center gap-1">
-              <LuCalendar size={14} />
-              {t("curseforge.updated_date", {
-                date: formatDateStr(mod.dateModified),
+              <LuDownload size={14} />
+              {t("catalog.downloads_count", {
+                count: mod.downloadCount,
+                value: formatFullNumber(mod.downloadCount),
               })}
             </span>,
             <span className="flex items-center gap-1">
-              <LuDownload size={14} />
-              {t("curseforge.download_count", {
-                count: mod.downloadCount,
+              <LuCalendar size={14} />
+              {t("catalog.updated_date", {
+                date: formatDateStr(mod.dateModified),
               })}
             </span>,
           ]}
@@ -955,7 +957,7 @@ const CurseForgeModPage: React.FC = () => {
         transition={{ duration: 0.4, delay: 0.1 }}
       >
         <ResourceDetailTabs
-          ariaLabel={t("curseforge.mod_details_aria_label")}
+          ariaLabel={t("resource.details_title")}
           selectedKey={selectedTab}
           onSelectionChange={setSelectedTab}
           containerRef={tabsRef}
@@ -993,7 +995,7 @@ const CurseForgeModPage: React.FC = () => {
                       role="status"
                       className="flex flex-col items-center justify-center py-12 text-muted gap-3"
                     >
-                      <p>{t("curseforge.no_description")}</p>
+                      <p>{t("catalog.no_description")}</p>
                     </div>
                   )}
                 </div>

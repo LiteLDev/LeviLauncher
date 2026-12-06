@@ -20,8 +20,6 @@
     "home": "首頁",
     "local_install": "本機安裝",
     "mods": "模組",
-    "mod_details": "模組詳情",
-    "package_details": "套件詳情",
     "updating": "啟動器更新"
   },
   "theme": {
@@ -151,7 +149,7 @@
       "launch_dependencies": "若缺少 GameInput、Visual C++ 執行庫或 Gaming Services，LeviLauncher 會在啟動前引導你完成安裝。",
       "mods_card": "Mods 卡片會顯示目前實例已啟用的模組，並可一鍵進入完整 Mods 頁面。",
       "content_counts_card": "內容管理卡片會顯示世界、資源包和行為包數量，點擊對應列可直接進入頁面。",
-      "content_download_sources": "下載卡片可直接進入 CurseForge 和 LeviMC 模組，方便在啟動器內取得內容。",
+      "content_download_sources": "下載卡片可直接進入資源市場（LeviMC 和 CurseForge），方便在啟動器內取得內容。",
       "settings_personalize": "可在設定中調整主題、配色、背景等外觀選項，讓啟動器更符合你的使用習慣。",
       "settings_storage_path": "你可以在設定中修改儲存路徑；遷移或保存內容前，請先確認目標目錄可寫。",
       "download_mirror": "如果下載速度較慢，可在設定中切換鏡像源或檢查相關網路選項。",
@@ -1026,7 +1024,7 @@
     "sort_new_old": "由新到舊",
     "previous_screenshot": "上一張螢幕擷圖",
     "next_screenshot": "下一張螢幕擷圖",
-    "packages": "所有套件"
+    "packages": "全部套件"
   },
   "versions": {
     "info": {
@@ -1328,8 +1326,8 @@
     "ERR_PKG_UNINSTALL_FAILED": "解除安裝套件失敗",
     "ERR_PKG_QUERY_FAILED": "查詢套件狀態失敗",
     "ERR_PKG_CACHE_CLEAN_FAILED": "清理快取失敗",
-    "ERR_PKG_REQUIRED_BY_DEPENDENTS": "此套件被其他已安裝 mod 依賴，暫時無法卸載",
-    "ERR_PKG_DEMOTED_TO_DEPENDENCY": "此套件仍被其他已安裝的模組依賴，無法完全解除安裝；目前僅作為依賴保留，待不再被需要時會自動清理。",
+    "ERR_PKG_REQUIRED_BY_DEPENDENTS": "此套件為其他已安裝模組的相依項目，暫時無法解除安裝",
+    "ERR_PKG_DEMOTED_TO_DEPENDENCY": "此套件仍是其他已安裝模組的相依項目，無法完全解除安裝；目前僅作為相依項目保留，待不再被需要時會自動清理。",
     "ERR_LL_MANAGED_IN_VERSION_SETTINGS": "LeviLamina 只能在實例設定中管理",
     "ERR_INSTANCE_BACKUP_INSTANCE_NOT_FOUND": "未找到要備份的實例",
     "ERR_INSTANCE_BACKUP_NO_SCOPE": "請至少選擇一個備份範圍",
@@ -1376,7 +1374,7 @@
     "ERR_UWP_INVALID_VERSION": "UWP 版本資訊無效，請重新整理版本列表後重試。",
     "ERR_UWP_DOWNLOAD_URL": "無法從 Windows Update 取得 UWP 下載位址，請檢查網絡後重試。",
     "ERR_UWP_QUERY": "無法讀取 Windows 應用程式註冊資訊，請查看詳細錯誤後重試。",
-    "ERR_UWP_DEPENDENCY": "缺少此安裝包所需的 Windows 框架套件。請安裝與系統相符的 Microsoft.VCLibs 等依賴後重試；桌面版 Visual C++ 執行庫是另一個元件，無法替代它。",
+    "ERR_UWP_DEPENDENCY": "缺少此安裝包所需的 Windows 框架套件。請安裝與系統相符的 Microsoft.VCLibs 等相依元件後重試；桌面版 Visual C++ 執行庫是另一個元件，無法替代它。",
     "ERR_UWP_SYSTEM_VERSION": "此 UWP 套件需要較新的 Windows 版本。請更新 Windows 或改選相容的遊戲版本。",
     "ERR_UWP_DEVELOPER_MODE": "Windows 封鎖了開發套件註冊。請在 Windows 設定中啟用開發人員模式後重試。",
     "ERR_UWP_PACKAGE_CONFLICT": "系統中已有衝突的 Minecraft 應用程式註冊。啟動器會保留商店或外部安裝的註冊；請先備份遊戲內容，再透過 Windows 設定處理衝突後重試。",
@@ -1417,9 +1415,9 @@
       "http_404": "伺服器上找不到該檔案（HTTP 404）。它可能已被移除或改名，請重新整理列表後重試。",
       "http_429": "伺服器正在限制請求頻率（HTTP 429）。請等待幾分鐘後重試。",
       "http_5xx": "伺服器報告了內部錯誤，問題在伺服器一側，請稍後重試。",
-      "pkg_no_package": "沒有與該版本、該平台匹配的包。該模組可能尚未支援當前遊戲版本。",
-      "pkg_already_installed": "該包已經安裝。請使用「更新」而不是「安裝」。",
-      "pkg_conflict": "這些包的版本要求相互衝突，無法同時安裝。請移除或更新衝突的模組後重試。",
+      "pkg_no_package": "沒有與該版本、該平台相符的套件。該模組可能尚未支援目前的遊戲版本。",
+      "pkg_already_installed": "該套件已經安裝。請使用「更新」而不是「安裝」。",
+      "pkg_conflict": "這些套件的版本要求相互衝突，無法同時安裝。請移除或更新衝突的模組後重試。",
       "corrupt_download": "下載的檔案已損壞或不完整。請在設定中清理下載快取後重試。"
     },
     "ERR_UPGRADE_IN_USE": "實例檔案正在使用中。請關閉 Minecraft 以及開著實例資料夾的視窗或程式後重試。實例沒有任何改動。",
@@ -1502,14 +1500,14 @@
       "body_3": "是否繼續安裝？"
     },
     "action_update": "更新",
-    "action_uninstall": "卸載",
+    "action_uninstall": "解除安裝",
     "action_promote_install": "標記為手動安裝",
     "action_promote_install_success": "{{name}} 已標記為手動安裝，不會被自動清理",
     "action_promote_install_failed_no_version": "找不到此套件的已安裝版本",
     "batch_update_title": "批次更新模組",
     "batch_update_body": "已選擇 {{selected}} 個模組，其中 {{updatable}} 個可以更新，是否繼續？",
-    "batch_uninstall_title": "批次卸載模組",
-    "batch_uninstall_body": "你將要卸載 {{count}} 個模組，是否繼續？",
+    "batch_uninstall_title": "批次解除安裝模組",
+    "batch_uninstall_body": "你將要解除安裝 {{count}} 個模組，是否繼續？",
     "update_available": "更新到 {{version}}",
     "update_latest": "已是最新",
     "no_update_source": "沒有可用的更新來源",
@@ -1551,9 +1549,7 @@
     "select_category": "選擇分類",
     "sort_by": "排序",
     "select_sort": "選擇排序",
-    "no_results": "未找到結果",
     "by_author": "作者：{{author}}",
-    "no_description": "暫無簡介。",
     "downloads": "下載量",
     "updated": "更新時間",
     "created": "建立時間",
@@ -1562,8 +1558,6 @@
     "mod_not_found": "未找到遊戲資源",
     "go_back": "返回",
     "by": "作者",
-    "updated_date": "更新於 {{date}}",
-    "download_count": "{{count}} 次下載",
     "install_action": "安裝",
     "website": "官網",
     "source": "源碼",
@@ -1602,9 +1596,8 @@
       "installing_body": "正在透過套件管理安裝檔案…",
       "package_success_msg": "安裝成功",
       "package_success_desc": "內容已作為套件安裝，套件管理會追蹤它，可用於更新或解除安裝。",
-      "also_installs": "同時安裝與其一起發佈的另一部分：{{files}}"
+      "also_installs": "同時安裝與其一起發布的另一部分：{{files}}"
     },
-    "mod_details_aria_label": "模組詳情",
     "loading_description": "正在載入描述…",
     "mod_tabs": {
       "description": "描述",
@@ -1624,16 +1617,17 @@
     }
   },
   "catalog": {
-    "search_placeholder": "搜尋模組…",
+    "search_placeholder": "搜尋資源…",
     "sort_by": "排序",
     "select_sort": "選擇排序",
-    "no_description": "暫無簡介",
+    "no_description": "暫無簡介。",
+    "no_results": "沒有符合的資源。",
     "ll_version_label": "LeviLamina 版本",
     "ll_version_placeholder": "選擇 LeviLamina 版本",
-    "ll_all_versions": "所有 LeviLamina 版本",
+    "ll_all_versions": "全部 LeviLamina 版本",
     "game_version_label": "遊戲版本",
     "game_version_placeholder": "選擇遊戲版本",
-    "game_all_versions": "所有遊戲版本",
+    "game_all_versions": "全部遊戲版本",
     "mapping_unavailable_hint": "暫時無法取得 LeviLamina 版本資訊，已關閉 LeviLamina 版本篩選以免比對錯誤。",
     "files": {
       "game_versions_unknown": "找不到相符的遊戲版本",
@@ -1641,7 +1635,7 @@
       "game_versions_label": "遊戲版本",
       "game_versions_unrestricted": "無遊戲版本限制",
       "game_versions_unavailable": "相容性未知",
-      "dependencies_count": "{{count}} 個依賴",
+      "dependencies_count": "{{count}} 個相依項目",
       "install": "安裝",
       "upgrade": "升級",
       "downgrade": "降級",
@@ -1668,38 +1662,37 @@
       "reinstall_success": "重裝成功",
       "current_installed_version_label": "目前已安裝版本",
       "checking_current_installed_version": "正在檢查目前已安裝版本…",
-      "prerelease": "預發佈",
-      "released_on": "發佈於 {{date}}",
+      "prerelease": "預發行",
+      "released_on": "發布於 {{date}}",
       "no_client_variant": "此模組沒有可在 {{platform}} 用戶端上安裝的變體，LeviLauncher 無法安裝。",
       "new_instance_hint": "版本 {{version}} 可在 Minecraft {{gameVersion}} + LeviLamina {{llVersion}} 上執行，可以為它新建一個該遊戲版本的實例。",
       "new_instance_button": "新建 Minecraft {{gameVersion}} 實例"
     },
     "guide": {
       "open_button": "開發者指南",
-      "title": "LeviMC 模組開發者指南",
-      "description": "如果你希望自己的模組出現在 LeviLauncher 的 LeviMC 模組頁面中，請按照文件在倉庫中提供 lip.toml 並發佈。",
+      "title": "資源市場開發者指南",
+      "description": "如果你希望自己的模組出現在 LeviLauncher 的資源市場中，請按照文件在倉庫中提供 lip.toml 並發布。",
       "manifest_hint": "當模組最新版本的 lip.toml 中有 side = \"client\" 且 platform = \"win-x64\" 的條目時，LeviLauncher 才會收錄它，並安裝與之相符的變體：優先 \"client\"，其次預設變體 \"\"，其餘按名稱排序。",
       "variant_hint": "請為每個支援的執行端和平台各新增一個條目，例如在伺服器端條目旁新增 side = \"client\"、platform = \"win-x64\" 的 [[variants.\"\"]] 條目。在 [info] tags 中使用 \"library\"、\"economy\" 等推薦標籤，模組就會出現在對應的篩選中。",
       "docs_button": "查看完整規範",
       "close_button": "關閉"
     },
-    "title": "LeviMC 模組",
+    "title": "資源市場",
     "sort_options": {
       "relevance": "相關性",
       "popularity": "熱度",
-      "stars": "星標",
       "updated": "最近更新",
-      "newest": "最新發佈"
+      "newest": "最新發布"
     },
     "filters": {
       "title": "篩選",
       "title_count": "篩選（{{count}}）",
-      "clear": "清除所有篩選",
+      "clear": "清除全部篩選",
       "active": "已選篩選條件",
       "tags": "標籤",
       "other_tags": "其他標籤",
       "license": "授權條款",
-      "dependencies": "依賴",
+      "dependencies": "相依",
       "exclude": "排除 {{label}}",
       "not_label": "排除 {{label}}",
       "remove": "移除篩選：{{label}}",
@@ -1707,7 +1700,7 @@
       "show_fewer": "收起",
       "search_tags": "搜尋標籤…",
       "license_ids": "{{family}}授權條款",
-      "depends_on": "依賴 {{name}}",
+      "depends_on": "相依於 {{name}}",
       "more_by_owner": "{{owner}} 的更多專案",
       "more_tags": "另外 {{count}} 項"
     },
@@ -1740,16 +1733,17 @@
       "none": "無授權條款"
     },
     "variant_default": "預設",
-    "mod_id": "模組 ID",
-    "by_author_inline": "作者 {{author}}",
-    "package_details_aria_label": "套件詳情",
+    "mod_id": "資源 ID",
+    "by_author_inline": "作者：{{author}}",
+    "downloads_count": "{{value}} 次下載",
+    "updated_date": "更新於 {{date}}",
     "task_console": {
       "title_install": "安裝中",
       "title_upgrade": "升級中",
       "title_downgrade": "降級中",
       "title_reinstall": "重裝中",
       "title_update": "更新中",
-      "title_uninstall": "卸載中",
+      "title_uninstall": "解除安裝中",
       "title_generic": "套件管理任務",
       "status_running": "執行中",
       "status_success": "成功",
@@ -2269,7 +2263,7 @@
       "pkg_package": {
         "cause": {
           "unsupported": "該模組不支援此遊戲版本或平台。",
-          "conflict": "它的依賴與已安裝的模組衝突。",
+          "conflict": "它的相依項目與已安裝的模組衝突。",
           "network": "下載失敗。"
         },
         "step": {
@@ -2327,7 +2321,7 @@
         "cause": {
           "developer_mode": "開發者模式未開啟。",
           "conflict": "另一個 Minecraft 註冊與此實例衝突。",
-          "dependency": "缺少遊戲需要的框架包（例如 Microsoft.VCLibs）。",
+          "dependency": "缺少遊戲需要的框架套件（例如 Microsoft.VCLibs）。",
           "folder": "實例資料夾不可寫，或路徑中有中文等非英文字元。",
           "deployment": "Windows 應用部署服務出錯，重啟電腦通常可以解決。"
         },
@@ -2341,7 +2335,7 @@
       },
       "uwp_dependency": {
         "cause": {
-          "framework": "缺少此遊戲版本需要的 Windows 框架包（例如 Microsoft.VCLibs 或 Microsoft.NET.Native）。",
+          "framework": "缺少此遊戲版本需要的 Windows 框架套件（例如 Microsoft.VCLibs 或 Microsoft.NET.Native）。",
           "old_windows": "Windows 版本過舊，無法安裝該框架版本。"
         },
         "step": {
@@ -2648,7 +2642,7 @@
         "title": "GitHub（LeviLamina 與模組）"
       },
       "ep_levimc": {
-        "title": "levimc.org（模組目錄）"
+        "title": "levimc.org（資源市場）"
       },
       "ep_github_proxy": {
         "title": "GitHub 代理（{{proxy}}）",
@@ -2727,7 +2721,7 @@
     "mod_label": "模組",
     "compatible_only": "僅列出遊戲版本受此模組支援的實例。",
     "no_compatible_instance": "你的實例都不是此模組支援的遊戲版本，因此列出全部實例。",
-    "not_in_catalog": "連結要求的 {{id}} 不在 LeviMC 模組目錄中，或無法查詢。未安裝任何內容。",
+    "not_in_catalog": "連結要求的 {{id}} 不在資源市場中，或無法查詢。未安裝任何內容。",
     "load_failed": "連結要求的是 {{id}}。未安裝任何內容。",
     "version_unavailable": "連結要求 {{name}} 的 {{version}} 版本，但該版本沒有適用於 {{platform}} 的建置。未安裝任何內容，請在下方選擇其他版本。",
     "variant_unavailable": "連結要求 {{name}} 的 {{variant}} 變體，但該變體沒有適用於 {{platform}} 的建置。未安裝任何內容。",
@@ -2773,7 +2767,7 @@
       "skin": "皮膚包 {{count}}",
       "world": "世界 {{count}}"
     },
-    "dependency": "依賴",
+    "dependency": "相依",
     "file_label": "檔案 {{id}}",
     "uninstall_title": "解除安裝套件",
     "uninstall_package": "解除安裝套件",
@@ -2791,7 +2785,7 @@
     "size": "大小",
     "modified": "修改時間",
     "installed_in": "已安裝到 {{instance}}",
-    "manage_packages": "管理包",
+    "manage_packages": "管理套件",
     "members": "安裝的內容",
     "local_info": "本地資訊",
     "own_name": "自身名稱",
@@ -2800,11 +2794,11 @@
     "mod_type": "類型",
     "path": "位置",
     "not_found": "該資源已不在安裝列表中",
-    "package_items": "包內 {{count}} 項",
+    "package_items": "套件內 {{count}} 項",
     "source": {
       "catalog": "LeviMC",
       "curseforge": "CurseForge",
-      "lip-local": "本地包",
+      "lip-local": "本機套件",
       "unmanaged": "手動匯入"
     },
     "kind": {
@@ -2815,7 +2809,7 @@
       "world": "世界",
       "mixed": "附加包"
     },
-    "delete_managed": "它由包 {{name}} 安裝，請改為解除安裝該包",
-    "delete_dependency": "{{name}} 是其他包的依賴，請解除安裝依賴它的包"
+    "delete_managed": "它由套件 {{name}} 安裝，請改為解除安裝該套件",
+    "delete_dependency": "{{name}} 是其他套件的相依項目，請解除安裝相依於它的套件"
   }
 }

@@ -445,6 +445,23 @@ const projectUrlOf = (identifier: string): string => {
 };
 
 /**
+ * The downloads and popularity of every mod of the last index read, by
+ * lower-case id: those the launcher does not list too (another side or
+ * platform), since they are ranked among the whole index.
+ */
+const indexStats = new Map<string, Pick<ModCatalogEntry, "downloads" | "percentile" | "heat">>();
+
+const rememberIndexStats = (entries: readonly ModCatalogEntry[]) => {
+  indexStats.clear();
+  for (const e of entries) {
+    const key = e.id.toLowerCase();
+    if (!indexStats.has(key)) {
+      indexStats.set(key, { downloads: e.downloads, percentile: e.percentile, heat: e.heat });
+    }
+  }
+};
+
+/**
  * The index entry of a mod known only from its detail (a package page opened
  * directly, a dependency outside the launcher's list): `deps` is the union
  * over the latest version's entries keyed by bare id, the mod itself left
@@ -479,7 +496,11 @@ const entryFromDetail = (detail: CatalogModDetail): ModCatalogEntry => {
         .map(([id, list]) => [id, list.join(" || ")]),
     ),
     stars: detail.stars,
-    popularity: 0,
+    // The index's downloads and rank when it was read; else ranked last,
+    // with no count to show.
+    percentile: 1,
+    heat: 0,
+    ...indexStats.get(detail.id.toLowerCase()),
     license: detail.license,
     updated: detail.updated,
     created: detail.created,
@@ -717,9 +738,9 @@ const fetchPackageIndexResult = async (options?: {
       try {
         // Only mods whose latest version runs on the launcher's side and
         // platform are listed, and only theirs are fetched.
-        const entries = launcherEntries(
-          parseModCatalog(await fetchPackageJson(PKG_INDEX_URL, controller.signal)),
-        );
+        const all = parseModCatalog(await fetchPackageJson(PKG_INDEX_URL, controller.signal));
+        rememberIndexStats(all);
+        const entries = launcherEntries(all);
         const details = await fetchCatalogModDetails(
           entries.map((entry) => entry.id),
           controller.signal,

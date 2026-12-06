@@ -4,7 +4,7 @@ import "strings"
 
 // Tags as the catalogue shows and filters them (the shared contract's A4,
 // ported from levimc.org mods/src/data/featured-tags.ts and mirrored by
-// frontend/src/utils/pkgCatalog.ts). The catalogue carries a mod's tags as
+// frontend/src/utils/modCatalog.ts). The catalogue carries a mod's tags as
 // its manifest has them; only listings normalise them, hide the loader and
 // kind tags, and group a few common ones under the featured tags.
 

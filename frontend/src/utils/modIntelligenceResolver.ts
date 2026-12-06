@@ -441,7 +441,8 @@ export const pickTargetVersion = (
   const compatible = files
     .map((file) => ({
       version: String(file?.version || "").trim(),
-      prerelease: Boolean(file?.prerelease),
+      // A pre-release is a version with a "-" (the catalogue's rule).
+      prerelease: !isStableVersion(String(file?.version || "")),
       llDependencyRanges: file?.llDependencyRanges || [],
     }))
     .filter(

@@ -28,9 +28,14 @@ type modSearchItem struct {
 	Latest        string            `json:"latest"`
 	Versions      []string          `json:"versions"`
 	LoaderRanges  []string          `json:"loaderRanges"`
-	Stars         float64           `json:"stars"`
-	Updated       string            `json:"updated"`
-	ProjectURL    string            `json:"projectUrl"`
+	// Stars is kept for scripts; the launcher shows downloads and heat.
+	Stars float64 `json:"stars"`
+	// Downloads is the catalogue's download count (0 when unknown).
+	Downloads float64 `json:"downloads"`
+	// Heat is the mod's popularity among the mods of the catalogue.
+	Heat       int64  `json:"heat"`
+	Updated    string `json:"updated"`
+	ProjectURL string `json:"projectUrl"`
 }
 
 func init() {
@@ -59,7 +64,7 @@ it again.`,
 			StringsFlag("license", "", "<license>", "only mods under any of these licenses: a family (permissive, weak-copyleft, copyleft, other, none) or an SPDX id"),
 			StringsFlag("dep", "", "<package>", "only mods whose latest version depends on every one of these packages"),
 			StringsFlag("author", "", "<owner>", "only mods of any of these authors (GitHub owners)"),
-			EnumFlag("sort", "", append(slices.Clone(modindex.Sorts), modindex.SortStars), "sort order (default relevance: the best matches, else the catalogue's order)"),
+			EnumFlag("sort", "", append(slices.Clone(modindex.Sorts), modindex.SortStars), "sort order (default relevance: the best matches, else the catalogue's order; stars is popularity)"),
 			IntFlag("limit", "", "<n>", "results per page").WithDefault("20"),
 			IntFlag("page", "", "<n>", "page of results").WithDefault("1"),
 			BoolFlag("refresh", "", "fetch the mod catalogue again instead of using the cached copy"),
@@ -180,7 +185,7 @@ func runModSearch(c *Ctx) error {
 		items[i] = modSearchItem{ID: shortPackageID(p.Identifier), Name: p.Name, Description: p.Description, Author: p.Owner,
 			Owner: p.Owner, Tags: p.Tags, License: p.License, LicenseFamily: p.LicenseFamily, Deps: p.Deps,
 			GameVersions: p.GameVersions, Latest: p.LatestVersion(), Versions: p.Versions, LoaderRanges: p.LLRanges,
-			Stars: p.Stars, Updated: p.Updated, ProjectURL: p.ProjectURL}
+			Stars: p.Stars, Downloads: p.Downloads, Heat: p.Heat, Updated: p.Updated, ProjectURL: p.ProjectURL}
 		ids[i] = items[i].ID
 	}
 	return c.Render(items, ids, func(w io.Writer) error {
@@ -194,9 +199,9 @@ func runModSearch(c *Ctx) error {
 		}
 		rows := make([][]string, len(items))
 		for i, it := range items {
-			rows[i] = []string{it.ID, it.Name, Dash(it.Latest), fmt.Sprintf("%.0f", it.Stars), modDate(it.Updated), modTruncate(it.Description, 60)}
+			rows[i] = []string{it.ID, it.Name, Dash(it.Latest), modCount(it.Downloads), modCount(float64(it.Heat)), modDate(it.Updated), modTruncate(it.Description, 60)}
 		}
-		if err := Table(w, []string{"PACKAGE", "NAME", "LATEST", "STARS", "UPDATED", "DESCRIPTION"}, rows); err != nil {
+		if err := Table(w, []string{"PACKAGE", "NAME", "LATEST", "DOWNLOADS", "HEAT", "UPDATED", "DESCRIPTION"}, rows); err != nil {
 			return err
 		}
 		pages := (total + limit - 1) / limit
@@ -206,6 +211,14 @@ func runModSearch(c *Ctx) error {
 		c.Notice("Install with: %s mod install <PACKAGE>", ProgramName)
 		return nil
 	})
+}
+
+// modCount shows a download count or a heat value, "-" when there is none.
+func modCount(n float64) string {
+	if n <= 0 {
+		return "-"
+	}
+	return fmt.Sprintf("%.0f", n)
 }
 
 // modDate shows the date of an RFC 3339 time.
@@ -236,15 +249,18 @@ type modShowResult struct {
 	License     string `json:"license"`
 	// LicenseFamily is the license's family (permissive, weak-copyleft,
 	// copyleft, other, none).
-	LicenseFamily string           `json:"licenseFamily"`
-	Tags          []string         `json:"tags"`
-	Stars         float64          `json:"stars"`
-	Updated       string           `json:"updated"`
-	Variant       string           `json:"variant"`
-	Variants      []string         `json:"variants"`
-	Latest        string           `json:"latest"`
-	Versions      []modVersionInfo `json:"versions"`
-	Instance      *modShowInstance `json:"instance"`
+	LicenseFamily string   `json:"licenseFamily"`
+	Tags          []string `json:"tags"`
+	// Stars is kept for scripts; the launcher shows downloads and heat.
+	Stars     float64          `json:"stars"`
+	Downloads float64          `json:"downloads"`
+	Heat      int64            `json:"heat"`
+	Updated   string           `json:"updated"`
+	Variant   string           `json:"variant"`
+	Variants  []string         `json:"variants"`
+	Latest    string           `json:"latest"`
+	Versions  []modVersionInfo `json:"versions"`
+	Instance  *modShowInstance `json:"instance"`
 }
 
 type modVersionInfo struct {
@@ -305,6 +321,17 @@ func runModShow(c *Ctx) error {
 	if c.Bool("readme") {
 		return modShowReadme(c, pkg, docs)
 	}
+	// A detail alone has no downloads and no rank: the index has them.
+	if modOps.indexStats != nil {
+		if all, serr := modOps.indexStats(c.Context()); serr == nil {
+			for id, s := range all {
+				if strings.EqualFold(id, pkg.Identifier) {
+					pkg.SetStats(&s)
+					break
+				}
+			}
+		}
+	}
 	variant, err := modPickVariant(pkg, ref.Variant, ref.HasVariant)
 	if err != nil {
 		return err
@@ -317,7 +344,7 @@ func runModShow(c *Ctx) error {
 	}
 	res := modShowResult{ID: shortPackageID(pkg.Identifier), Name: pkg.Name, Description: modFirstNonEmpty(pkg.FullDescription, pkg.Description), Author: pkg.Owner,
 		Owner: pkg.Owner, OwnerURL: modindex.OwnerURL(pkg.Owner), ProjectURL: pkg.ProjectURL, License: pkg.License,
-		LicenseFamily: pkg.LicenseFamily, Tags: pkg.Tags, Stars: pkg.Stars, Updated: pkg.Updated,
+		LicenseFamily: pkg.LicenseFamily, Tags: pkg.Tags, Stars: pkg.Stars, Downloads: pkg.Downloads, Heat: pkg.Heat, Updated: pkg.Updated,
 		Variant: variant.Key, Variants: []string{}, Latest: modindex.PickTargetVersion(variant.Versions), Versions: []modVersionInfo{}}
 	for _, v := range pkg.Variants {
 		res.Variants = append(res.Variants, v.Key)
@@ -364,7 +391,8 @@ func runModShow(c *Ctx) error {
 			"Project", Dash(res.ProjectURL),
 			"License", license,
 			"Tags", Dash(strings.Join(modShownTags(res.Tags), ", ")),
-			"Stars", fmt.Sprintf("%.0f", res.Stars),
+			"Downloads", modCount(res.Downloads),
+			"Heat", modCount(float64(res.Heat)),
 			"Updated", modDate(res.Updated),
 			"Variants", strings.Join(variants, ", "),
 			"Latest", Dash(res.Latest),

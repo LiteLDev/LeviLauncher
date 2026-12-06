@@ -28,8 +28,11 @@ import (
 
 // modBackend is every backend call the mod commands make; tests replace it.
 type modBackend struct {
-	catalog          func(ctx context.Context, refresh bool) (*modindex.Index, time.Time, bool, error)
-	fetchDetail      func(ctx context.Context, identifier string) (*modindex.Detail, error)
+	catalog     func(ctx context.Context, refresh bool) (*modindex.Index, time.Time, bool, error)
+	fetchDetail func(ctx context.Context, identifier string) (*modindex.Detail, error)
+	// indexStats gives the catalogue index's downloads and heat by id (nil:
+	// none, as in tests).
+	indexStats       func(ctx context.Context) (map[string]modindex.IndexStats, error)
 	loaderDB         func() (map[string][]string, error)
 	installStates    func(ctx context.Context, inst Instance, ids []string) []types.PackageInstallStateEntry
 	listPackages     func(ctx context.Context, inst Instance) (map[string]pkgmgr.PackageInstallState, error)
@@ -59,10 +62,11 @@ func defaultModBackend() modBackend {
 	return modBackend{
 		catalog: func(ctx context.Context, refresh bool) (*modindex.Index, time.Time, bool, error) {
 			src := &modindex.Source{Client: client, MaxAge: catalogMaxAge,
-				Cache: &modindex.Cache{Path: filepath.Join(apppath.CacheDir(), "mod-catalog.v5.json")}}
+				Cache: &modindex.Cache{Path: filepath.Join(apppath.CacheDir(), "mod-catalog.v6.json")}}
 			return src.Load(ctx, refresh)
 		},
 		fetchDetail: client.FetchDetail,
+		indexStats:  client.FetchIndexStats,
 		loaderDB:    mcservice.FetchLeviLaminaVersionDB,
 		installStates: func(ctx context.Context, inst Instance, ids []string) []types.PackageInstallStateEntry {
 			return mcservice.GetPackageInstallStates(ctx, inst.Name, ids)

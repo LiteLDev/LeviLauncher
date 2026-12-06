@@ -1712,5 +1712,39 @@
     "expand": "Déplier",
     "collapse": "Replier",
     "empty": "Cette instance n’a aucun contenu installé par le gestionnaire de paquets."
+  },
+  "resource": {
+    "details_title": "Détails de la ressource",
+    "details_aria_label": "Détails de la ressource",
+    "readme": "README",
+    "size": "Taille",
+    "modified": "Modifié",
+    "installed_in": "Installé dans {{instance}}",
+    "manage_packages": "Gérer les paquets",
+    "members": "Contenu installé",
+    "local_info": "Informations locales",
+    "own_name": "Nom propre",
+    "min_engine_version": "Version minimale du moteur",
+    "entry": "Point d'entrée",
+    "mod_type": "Type",
+    "path": "Emplacement",
+    "not_found": "Cette ressource n'est plus installée",
+    "package_items": "{{count}} éléments dans le paquet",
+    "source": {
+      "catalog": "LeviMC",
+      "curseforge": "CurseForge",
+      "lip-local": "Paquet local",
+      "unmanaged": "Importé manuellement"
+    },
+    "kind": {
+      "mod": "Mod",
+      "behavior": "Pack de comportement",
+      "resource": "Pack de ressources",
+      "skin": "Pack de skins",
+      "world": "Monde",
+      "mixed": "Add-on"
+    },
+    "delete_managed": "Installé par le paquet {{name}} : désinstallez plutôt le paquet",
+    "delete_dependency": "{{name}} est une dépendance d'un autre paquet : désinstallez plutôt ce paquet"
   }
 }

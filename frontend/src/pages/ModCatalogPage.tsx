@@ -86,9 +86,9 @@ import { AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 const PAGE_SIZE = 20;
 const ALL_GAME_VERSION = "__all_game__";
 const ALL_LL_VERSION = "__all_ll__";
-/** The LeviMC guide to writing lip.toml. */
+/** LeviMC's tutorial on publishing a mod (writing lip.toml, releasing it). */
 const PKG_DEVELOPER_GUIDE_URL =
-  "https://levimc.org/lip/guides/creating_packages.html";
+  "https://levimc.org/tutorials/develop/publish-a-package/";
 const HIDDEN_CATALOG_PACKAGES = new Set([
   "levilamina",
   "levilamina-loc",

@@ -327,6 +327,9 @@ func newResourceMetaService(curseClient client.CurseClient) *resourcemeta.Servic
 			Catalog: func(ctx context.Context, id string) (*modindex.Detail, error) {
 				return modindex.NewClient().FetchDetail(ctx, id)
 			},
+			CatalogStats: func(ctx context.Context) (map[string]modindex.IndexStats, error) {
+				return modindex.NewClient().FetchIndexStats(ctx)
+			},
 			CurseForge: func(ctx context.Context, ids []int64) ([]cursetypes.ModData, error) {
 				res, err := curseClient.GetModsByIDs(ctx, &client.GetModsByIdsListRequest{ModIds: ids})
 				if err != nil {

@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- The LeviMC Mods page and the **Resource Market** card are now the **Marketplace** (资源市场 / 資源市場), as on levimc.org, in lip and in LeviLauncher-Android; its developer guide, the deep-link errors and the breadcrumbs of its detail pages (**Resource details**) follow, and what it lists are resources (**Search resources…**, **Resource ID**, **No resources match.**)
+- Marketplace rows (LeviMC, CurseForge and the managed resources the catalogue describes) show downloads · heat · how long ago it was updated ("3 days ago", the date as a tooltip), and detail pages the full download count and "Updated <date>"; stars are no longer shown. Counts are compact in the UI language (55.9K, 5.6万, 5.6萬), and Traditional Chinese formats numbers and dates in Taiwan usage
+- Popularity ranks a mod by the larger of how many mods have more stars and how many have more downloads, over the whole catalogue, as every client of the catalogue does; heat is the value shown for that rank. **Popularity** sorts by it then by update, **Updated** and **Newest** fall back to it, and `mod search` shows DOWNLOADS and HEAT (`--sort stars` sorts by popularity)
+- A version is a pre-release when it has a `-`, whatever the catalogue's flag says, for the default version, updates and deep links
+- The CurseForge sort options are translated
+- Traditional Chinese uses 解除安裝, 發布, 預發行, 相依 and 套件 throughout
+
 ## [1.2.0-beta.5] - 2026-12-05
 
 ### Added

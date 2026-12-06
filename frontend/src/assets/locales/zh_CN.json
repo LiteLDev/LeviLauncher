@@ -20,8 +20,6 @@
     "home": "首页",
     "local_install": "本地安装",
     "mods": "模组",
-    "mod_details": "模组详情",
-    "package_details": "包详情",
     "updating": "启动器更新"
   },
   "theme": {
@@ -151,7 +149,7 @@
       "launch_dependencies": "若缺少 GameInput、Visual C++ 运行库或 Gaming Services，LeviLauncher 会在启动前引导你完成安装。",
       "mods_card": "模组卡片会显示当前实例已启用的模组，点击即可进入完整的模组页面。",
       "content_counts_card": "内容管理卡片会显示世界、资源包和行为包数量，点击对应行可直接进入页面。",
-      "content_download_sources": "下载卡片可直接进入 CurseForge 和 LeviMC 模组，方便在启动器内获取内容。",
+      "content_download_sources": "下载卡片可直接进入资源市场（LeviMC 和 CurseForge），方便在启动器内获取内容。",
       "settings_personalize": "可在设置中调整主题、配色、背景等外观选项，让启动器更符合你的使用习惯。",
       "settings_storage_path": "你可以在设置中修改存储路径；迁移或保存内容前，请先确认目标目录可写。",
       "download_mirror": "如果下载速度较慢，可在设置中切换镜像源或检查相关网络选项。",
@@ -1026,7 +1024,7 @@
     "sort_new_old": "从新到旧",
     "previous_screenshot": "上一张截图",
     "next_screenshot": "下一张截图",
-    "packages": "所有包"
+    "packages": "全部包"
   },
   "versions": {
     "info": {
@@ -1561,9 +1559,7 @@
     "select_category": "选择分类",
     "sort_by": "排序",
     "select_sort": "选择排序",
-    "no_results": "未找到结果",
     "by_author": "作者：{{author}}",
-    "no_description": "暂无简介。",
     "downloads": "下载量",
     "updated": "更新时间",
     "created": "创建时间",
@@ -1572,8 +1568,6 @@
     "mod_not_found": "未找到该内容",
     "go_back": "返回",
     "by": "作者",
-    "updated_date": "更新于 {{date}}",
-    "download_count": "{{count}} 次下载",
     "install_action": "安装",
     "website": "官网",
     "source": "源码",
@@ -1614,7 +1608,6 @@
       "package_success_desc": "内容已作为包安装，包管理会跟踪它，可用于更新或卸载。",
       "also_installs": "同时安装与其一起发布的另一部分：{{files}}"
     },
-    "mod_details_aria_label": "模组详情",
     "loading_description": "正在加载描述…",
     "mod_tabs": {
       "description": "描述",
@@ -1634,16 +1627,17 @@
     }
   },
   "catalog": {
-    "search_placeholder": "搜索模组…",
+    "search_placeholder": "搜索资源…",
     "sort_by": "排序",
     "select_sort": "选择排序",
-    "no_description": "暂无简介",
+    "no_description": "暂无简介。",
+    "no_results": "没有匹配的资源。",
     "ll_version_label": "LeviLamina 版本",
     "ll_version_placeholder": "选择 LeviLamina 版本",
-    "ll_all_versions": "所有 LeviLamina 版本",
+    "ll_all_versions": "全部 LeviLamina 版本",
     "game_version_label": "游戏版本",
     "game_version_placeholder": "选择游戏版本",
-    "game_all_versions": "所有游戏版本",
+    "game_all_versions": "全部游戏版本",
     "mapping_unavailable_hint": "暂时无法获取 LeviLamina 版本信息，已关闭 LeviLamina 版本筛选以免匹配错误。",
     "files": {
       "game_versions_unknown": "未找到匹配的游戏版本",
@@ -1686,25 +1680,24 @@
     },
     "guide": {
       "open_button": "开发者指南",
-      "title": "LeviMC 模组开发者指南",
-      "description": "如果你希望自己的模组出现在 LeviLauncher 的 LeviMC 模组页面中，请按照文档在仓库中提供 lip.toml 并发布。",
+      "title": "资源市场开发者指南",
+      "description": "如果你希望自己的模组出现在 LeviLauncher 的资源市场中，请按照文档在仓库中提供 lip.toml 并发布。",
       "manifest_hint": "当模组最新版本的 lip.toml 中有 side = \"client\" 且 platform = \"win-x64\" 的条目时，LeviLauncher 才会收录它，并安装与之匹配的变体：优先 \"client\"，其次默认变体 \"\"，其余按名称排序。",
       "variant_hint": "请为每个支持的运行端和平台各添加一个条目，例如在服务端条目旁添加 side = \"client\"、platform = \"win-x64\" 的 [[variants.\"\"]] 条目。在 [info] tags 中使用 \"library\"、\"economy\" 等推荐标签，模组就会出现在对应的筛选中。",
       "docs_button": "查看完整规范",
       "close_button": "关闭"
     },
-    "title": "LeviMC 模组",
+    "title": "资源市场",
     "sort_options": {
       "relevance": "相关性",
       "popularity": "热度",
-      "stars": "星标",
       "updated": "最近更新",
       "newest": "最新发布"
     },
     "filters": {
       "title": "筛选",
       "title_count": "筛选（{{count}}）",
-      "clear": "清除所有筛选",
+      "clear": "清除全部筛选",
       "active": "已选筛选条件",
       "tags": "标签",
       "other_tags": "其他标签",
@@ -1750,9 +1743,10 @@
       "none": "无许可证"
     },
     "variant_default": "默认",
-    "mod_id": "模组 ID",
-    "by_author_inline": "作者 {{author}}",
-    "package_details_aria_label": "包详情",
+    "mod_id": "资源 ID",
+    "by_author_inline": "作者：{{author}}",
+    "downloads_count": "{{value}} 次下载",
+    "updated_date": "更新于 {{date}}",
     "task_console": {
       "title_install": "安装中",
       "title_upgrade": "升级中",
@@ -2658,7 +2652,7 @@
         "title": "GitHub（LeviLamina 与模组）"
       },
       "ep_levimc": {
-        "title": "levimc.org（模组目录）"
+        "title": "levimc.org（资源市场）"
       },
       "ep_github_proxy": {
         "title": "GitHub 代理（{{proxy}}）",
@@ -2728,7 +2722,7 @@
     "mod_label": "模组",
     "compatible_only": "仅列出游戏版本受此模组支持的实例。",
     "no_compatible_instance": "你的实例都不是此模组支持的游戏版本，因此列出全部实例。",
-    "not_in_catalog": "链接请求的 {{id}} 不在 LeviMC 模组目录中，或无法查询。未安装任何内容。",
+    "not_in_catalog": "链接请求的 {{id}} 不在资源市场中，或无法查询。未安装任何内容。",
     "load_failed": "链接请求的是 {{id}}。未安装任何内容。",
     "version_unavailable": "链接请求 {{name}} 的 {{version}} 版本，但该版本没有适用于 {{platform}} 的构建。未安装任何内容，请在下方选择其他版本。",
     "variant_unavailable": "链接请求 {{name}} 的 {{variant}} 变体，但该变体没有适用于 {{platform}} 的构建。未安装任何内容。",

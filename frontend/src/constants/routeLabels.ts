@@ -9,9 +9,10 @@ export const ROUTE_LABEL_KEYS: Record<string, string> = {
   [ROUTES.instanceSettings]: "versions.edit.title",
   [ROUTES.mods]: "nav.mods",
   [ROUTES.curseForge]: "CurseForge",
-  [ROUTES.curseForgeMod]: "nav.mod_details",
+  // The detail pages of the Marketplace (LeviMC and CurseForge) alike.
+  [ROUTES.curseForgeMod]: "resource.details_title",
   [ROUTES.modCatalog]: "catalog.title",
-  [ROUTES.modPackage]: "nav.package_details",
+  [ROUTES.modPackage]: "resource.details_title",
   [ROUTES.content]: "launcherpage.content_manage",
   [ROUTES.contentPackages]: "contentpage.packages",
   [ROUTES.contentWorlds]: "contentpage.worlds",

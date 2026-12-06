@@ -1,6 +1,9 @@
 package modindex
 
 import (
+	"encoding/json"
+	"os"
+	"path/filepath"
 	"reflect"
 	"testing"
 
@@ -23,9 +26,12 @@ func TestSearch(t *testing.T) {
 	if !reflect.DeepEqual(got, []string{"LegacyMoney", "LHolo", "LegacyScriptEngine"}) {
 		t.Fatalf("all = %v", got)
 	}
-	got = ids(Search(idx.Packages, Query{Sort: SortStars}))
+	for _, p := range idx.Packages {
+		p.Percentile = map[string]float64{"LegacyScriptEngine": 0, "LegacyMoney": 0.25, "LHolo": 0.5}[p.Name]
+	}
+	got = ids(Search(idx.Packages, Query{Sort: SortPopularity}))
 	if !reflect.DeepEqual(got, []string{"LegacyScriptEngine", "LegacyMoney", "LHolo"}) {
-		t.Fatalf("stars = %v", got)
+		t.Fatalf("popularity = %v", got)
 	}
 	// Game version: the catalogue's game versions, any of them.
 	got = ids(Search(idx.Packages, Query{GameVersions: []string{"1.26.51"}}))
@@ -262,43 +268,95 @@ func TestDecidePrerelease(t *testing.T) {
 	}
 }
 
-func TestPopularityScoresAsTheSiteComputesThem(t *testing.T) {
-	f := func(v float64) *float64 { return &v }
-	got := PopularityScores([]float64{0, 10, 100}, []*float64{f(1000), nil, f(10)})
-	// stars: ln(1+x) = 0, 2.398, 4.615; downloads fitted on 1000 and 10 only.
-	if len(got) != 3 || !(got[0] < got[1] && got[1] < got[2]+1) {
-		t.Fatalf("scores %v", got)
+func TestRanksMatchTheSharedHeatFixture(t *testing.T) {
+	// testdata/heat.json is the fixture every client of the catalogue
+	// checks (frontend/scripts/modCatalog.test.mjs reads the same bytes).
+	var doc struct {
+		Mods []struct {
+			ID         string   `json:"id"`
+			Stars      float64  `json:"stars"`
+			Downloads  *float64 `json:"downloads"`
+			Percentile float64  `json:"percentile"`
+			Heat       int64    `json:"heat"`
+		} `json:"mods"`
 	}
-	if got[1] != PopularityScores([]float64{0, 10, 100}, []*float64{nil, nil, nil})[1] {
-		t.Fatalf("a mod without downloads takes z of its stars for both: %v", got)
+	b, err := os.ReadFile(filepath.Join("testdata", "heat.json"))
+	if err != nil {
+		t.Fatal(err)
 	}
-	for _, s := range got {
-		if s*1000 != float64(int64(s*1000)) {
-			t.Fatalf("not rounded to three decimals: %v", got)
+	if err := json.Unmarshal(b, &doc); err != nil {
+		t.Fatal(err)
+	}
+	stars := make([]float64, len(doc.Mods))
+	downloads := make([]float64, len(doc.Mods))
+	for i, m := range doc.Mods {
+		stars[i] = m.Stars
+		if m.Downloads != nil {
+			downloads[i] = *m.Downloads
 		}
 	}
-	if same := PopularityScores([]float64{5, 5}, []*float64{nil, nil}); same[0] != 0 || same[1] != 0 {
-		t.Fatalf("equal values: %v", same)
+	got := Ranks(stars, downloads)
+	for i, m := range doc.Mods {
+		if want := (Rank{Percentile: m.Percentile, Heat: m.Heat}); got[i] != want {
+			t.Errorf("%s: got %+v, want %+v", m.ID, got[i], want)
+		}
+	}
+	if len(Ranks(nil, nil)) != 0 {
+		t.Fatal("no mods, no ranks")
+	}
+}
+
+func TestIndexStatsRankTheWholeIndex(t *testing.T) {
+	f := func(v float64) *float64 { return &v }
+	doc := indexDoc{}
+	add := func(id string, stars float64, downloads *float64) {
+		doc.Mods = append(doc.Mods, struct {
+			ID          string   `json:"id"`
+			Description string   `json:"description"`
+			Side        []string `json:"side"`
+			Platform    []string `json:"platform"`
+			Stars       float64  `json:"stars"`
+			Downloads   *float64 `json:"downloads"`
+		}{ID: id, Stars: stars, Downloads: downloads})
+	}
+	add("a", 10, f(100))
+	add("b", 1, nil)
+	add("", 99, f(999)) // no id: not a mod
+	add("c", 5, f(50))
+	got := doc.stats()
+	if len(got) != 3 || got["a"].Percentile != 0 || got["b"].Downloads != 0 || got["c"].Downloads != 50 {
+		t.Fatalf("stats %+v", got)
+	}
+	if got["b"].Percentile != 2.0/3 || got["c"].Percentile != 1.0/3 {
+		t.Fatalf("percentiles %+v", got)
 	}
 }
 
 func TestSortPopularity(t *testing.T) {
 	list := []*Package{
-		{Identifier: "a", Popularity: 0.5, Stars: 1},
-		{Identifier: "b", Popularity: 1.5, Stars: 1},
-		{Identifier: "c", Popularity: 0.5, Stars: 9},
+		{Identifier: "a", Percentile: 0.5, Updated: "2024-01-01T00:00:00Z"},
+		{Identifier: "b", Percentile: 0.1, Updated: "2023-01-01T00:00:00Z"},
+		{Identifier: "c", Percentile: 0.5, Updated: "2025-01-01T00:00:00Z"},
+		{Identifier: "D", Percentile: 0.5, Updated: "2025-01-01T00:00:00Z"},
+	}
+	order := func() []string {
+		out := []string{}
+		for _, p := range list {
+			out = append(out, p.Identifier)
+		}
+		return out
 	}
 	sortPackages(list, SortPopularity, nil)
-	if got := []string{list[0].Identifier, list[1].Identifier, list[2].Identifier}; !reflect.DeepEqual(got, []string{"b", "c", "a"}) {
-		t.Fatalf("order %v", got)
+	if got := order(); !reflect.DeepEqual(got, []string{"b", "c", "D", "a"}) {
+		t.Fatalf("popularity %v", got)
 	}
-}
-
-func TestPopularityScoresMatchTheFrontend(t *testing.T) {
-	f := func(v float64) *float64 { return &v }
-	// frontend/scripts/modCatalog.test.mjs checks the same values.
-	got := PopularityScores([]float64{0, 10, 100, 3}, []*float64{f(1000), nil, f(10), f(50)})
-	if !reflect.DeepEqual(got, []float64{0.043, 0.177, 0.209, -0.34}) {
-		t.Fatalf("scores %v", got)
+	sortPackages(list, SortStars, nil)
+	if got := order(); !reflect.DeepEqual(got, []string{"b", "c", "D", "a"}) {
+		t.Fatalf("stars (an alias of popularity) %v", got)
+	}
+	list[0].Percentile = 0.9 // b
+	sortPackages(list, SortUpdated, nil)
+	if got := order(); !reflect.DeepEqual(got, []string{"c", "D", "a", "b"}) {
+		t.Fatalf("updated %v", got)
 	}
 }

@@ -4,7 +4,7 @@ import { runInNewContext } from "node:vm";
 import test from "node:test";
 import ts from "typescript";
 
-function loadUtility(path) {
+function loadUtility(path, modules = {}) {
   const source = readFileSync(new URL(path, import.meta.url), "utf8");
   const output = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -13,6 +13,7 @@ function loadUtility(path) {
   runInNewContext(output, {
     exports,
     require(name) {
+      if (name in modules) return modules[name];
       throw new Error(`unexpected dependency: ${name}`);
     },
   });
@@ -56,7 +57,8 @@ const catalogMeta = {
   logo: "https://example.com/mod.png",
   tags: ["utility"],
   stars: 12,
-  downloads: 0,
+  downloads: 3456,
+  heat: 789,
   updated: "2026-01-02",
   created: "",
   license: "MIT",
@@ -99,18 +101,20 @@ test("a package the catalogue has is described by the catalogue", () => {
   assert.equal(item.title, "Mod");
   assert.deepEqual(item.icons, ["https://example.com/mod.png", "https://example.com/own.png"]);
   assert.deepEqual(item.author, { name: "Owner", url: "https://github.com/Owner" });
-  assert.equal(item.stars, 12);
+  assert.equal(item.downloads, 3456);
+  assert.equal(item.heat, 789);
+  assert.equal(item.stars, undefined);
   assert.equal(item.tagStyle, "catalog");
   assert.deepEqual(item.detail, { type: "catalog", id: "github.com/Owner/Mod" });
   assert.equal(item.packageSize, 1);
 });
 
 test("a CurseForge package opens its CurseForge page and counts downloads", () => {
-  const meta = { ...catalogMeta, id: "curseforge.com/42", source: "curseforge", downloads: 500, stars: 0 };
+  const meta = { ...catalogMeta, id: "curseforge.com/42", source: "curseforge", downloads: 500, stars: 0, heat: 0 };
   const item = plain(resourceFromPackage(pkg({ identifier: "curseforge.com/42" }), meta));
   assert.equal(item.source, "curseforge");
   assert.equal(item.downloads, 500);
-  assert.equal(item.stars, undefined);
+  assert.equal(item.heat, undefined);
   assert.equal(item.tagStyle, "plain");
   assert.deepEqual(item.detail, { type: "curseforge", id: "42" });
   // Without a description it is still CurseForge's page.
@@ -185,4 +189,37 @@ test("pickReadme prefers the language, then its family, then the default", () =>
   assert.equal(pickReadme([{ lang: "fr", text: "french" }], "en_US"), "french");
   assert.equal(pickReadme([], "en_US"), "");
   assert.equal(pickReadme(undefined, "en_US"), "");
+});
+
+// The counts and dates of the Marketplace's stats (utils/formatting.ts).
+const { compactNumber, relativeTime } = loadUtility("../src/utils/formatting.ts", {
+  "@/utils/intlLocale": { getIntlLocale: () => "en-US" },
+});
+
+test("counts are compact in the UI language, at most one decimal", () => {
+  assert.equal(compactNumber(999, "en-US"), "999");
+  assert.equal(compactNumber(55912, "en-US"), "55.9K");
+  assert.equal(compactNumber(999950, "en-US"), "1M");
+  assert.equal(compactNumber(9999, "zh-CN"), "9999");
+  assert.equal(compactNumber(55912, "zh-CN"), "5.6万");
+  assert.equal(compactNumber(999950, "zh-CN"), "100万");
+  // zh_HK is formatted as zh-TW (getIntlLocale).
+  assert.equal(compactNumber(55912, "zh-TW"), "5.6萬");
+});
+
+test("list dates are relative: the largest whole unit, a month being 30 days", () => {
+  const now = Date.parse("2026-12-06T12:00:00Z");
+  const ago = (seconds) => new Date(now - seconds * 1000).toISOString();
+  const day = 86400;
+  assert.equal(relativeTime(ago(30), "en-US", now), "now");
+  assert.equal(relativeTime(ago(90), "en-US", now), "1 minute ago");
+  assert.equal(relativeTime(ago(3 * 3600 + 59 * 60), "en-US", now), "3 hours ago");
+  assert.equal(relativeTime(ago(day), "en-US", now), "yesterday");
+  assert.equal(relativeTime(ago(3 * day), "zh-CN", now), "3天前");
+  assert.equal(relativeTime(ago(13 * day), "en-US", now), "last week");
+  assert.equal(relativeTime(ago(45 * day), "zh-CN", now), "上个月");
+  assert.equal(relativeTime(ago(364 * day), "en-US", now), "12 months ago");
+  assert.equal(relativeTime(ago(800 * day), "en-US", now), "2 years ago");
+  assert.equal(relativeTime("", "en-US", now), "");
+  assert.equal(relativeTime("not a date", "en-US", now), "");
 });

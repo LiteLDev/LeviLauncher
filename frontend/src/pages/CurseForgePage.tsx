@@ -26,52 +26,19 @@ import { LAYOUT } from "@/constants/layout";
 import { COMPONENT_STYLES } from "@/constants/componentStyles";
 import { routeTo } from "@/constants/routes";
 import { cn } from "@/utils/cn";
-import {
-  formatNumber,
-  formatDateStr,
-  formatFileSize,
-  sortGameVersions,
-} from "@/utils/formatting";
+import { marketStats } from "@/components/resource/ResourceItemCard";
 import {
   GetCurseForgeGameVersions,
   SearchCurseForgeMods,
   GetCurseForgeCategories,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
-import { ModData } from "bindings/github.com/liteldev/LeviLauncher/internal/curseforge/client/types";
 import { useCurseForge } from "@/utils/CurseForgeContext";
-import {
-  LuSearch,
-  LuDownload,
-  LuClock,
-  LuCalendar,
-  LuFileDigit,
-  LuGamepad2,
-} from "react-icons/lu";
+import { LuSearch } from "react-icons/lu";
 import { motion } from "framer-motion";
 
 import { AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 const CURSEFORGE_GAME_ID = "78022";
 
-const getLatestSupportedVersion = (mod: ModData) => {
-  const versions = new Set<string>();
-
-  mod.latestFilesIndexes?.forEach((idx) => {
-    if (idx.gameVersion) versions.add(idx.gameVersion);
-  });
-
-  mod.latestFiles?.forEach((file) => {
-    file.gameVersions?.forEach((v) => {
-      if (v && /^\d/.test(v)) {
-        versions.add(v);
-      }
-    });
-  });
-
-  if (versions.size === 0) return "-";
-
-  const sorted = sortGameVersions(Array.from(versions));
-  return sorted[0];
-};
 
 export const CurseForgePage: React.FC = () => {
   const { t } = useTranslation();
@@ -127,12 +94,13 @@ export const CurseForgePage: React.FC = () => {
   }, [allCategories, selectedClass]);
   const pageSize = 20;
 
+  // CurseForge's sort fields, labelled in the UI language.
   const sortOptions = [
-    { value: 1, label: "Featured" },
-    { value: 2, label: "Popularity" },
-    { value: 3, label: "Last Updated" },
-    { value: 10, label: "Creation Date" },
-    { value: 6, label: "Total Downloads" },
+    { value: 1, label: t("curseforge.sort.featured") },
+    { value: 2, label: t("curseforge.sort.popularity") },
+    { value: 3, label: t("curseforge.sort.last_updated") },
+    { value: 10, label: t("curseforge.sort.creation_date") },
+    { value: 6, label: t("curseforge.sort.total_downloads") },
   ];
 
 
@@ -671,7 +639,7 @@ export const CurseForgePage: React.FC = () => {
                 <div className="flex flex-col gap-3"><ResourceListSkeleton /></div>
               ) : mods.length === 0 ? (
                 <div className="flex items-center justify-center h-full text-muted dark:text-zinc-400">
-                  <p>{t("curseforge.no_results")}</p>
+                  <p>{t("catalog.no_results")}</p>
                 </div>
               ) : (
                 <div className="flex flex-col gap-3">
@@ -700,39 +668,11 @@ export const CurseForgePage: React.FC = () => {
                             ? () => void Browser.OpenURL(author.url)
                             : undefined,
                         }}
-                        description={mod.summary || t("curseforge.no_description")}
-                        stats={[
-                          {
-                            key: "downloads",
-                            icon: <LuDownload />,
-                            value: formatNumber(mod.downloadCount),
-                            title: t("curseforge.downloads"),
-                          },
-                          {
-                            key: "updated",
-                            icon: <LuClock />,
-                            value: formatDateStr(mod.dateModified),
-                            title: t("curseforge.updated"),
-                          },
-                          {
-                            key: "created",
-                            icon: <LuCalendar />,
-                            value: formatDateStr(mod.dateCreated),
-                            title: t("curseforge.created"),
-                          },
-                          {
-                            key: "size",
-                            icon: <LuFileDigit />,
-                            value: formatFileSize(mod.latestFiles?.[0]?.fileLength),
-                            title: t("curseforge.size"),
-                          },
-                          {
-                            key: "game",
-                            icon: <LuGamepad2 />,
-                            value: selectedMinecraftVersion || getLatestSupportedVersion(mod),
-                            title: t("curseforge.game_version"),
-                          },
-                        ]}
+                        description={mod.summary || t("catalog.no_description")}
+                        stats={marketStats(t, {
+                          downloads: mod.downloadCount,
+                          updated: mod.dateModified,
+                        })}
                         tags={
                           <div className="flex flex-wrap gap-1 mt-2">
                             {classCat ? (

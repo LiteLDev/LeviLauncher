@@ -101,6 +101,11 @@ func newModWorld(t *testing.T) *fakeModWorld {
 			}
 			return nil, modindex.ErrPackageNotFound
 		},
+		indexStats: func(ctx context.Context) (map[string]modindex.IndexStats, error) {
+			return map[string]modindex.IndexStats{
+				"github.com/LiteLDev/LegacyMoney": {Downloads: 55912, Rank: modindex.Rank{Percentile: 0, Heat: 2600}},
+			}, nil
+		},
 		loaderDB: func() (map[string][]string, error) {
 			if w.dbErr != nil {
 				return nil, w.dbErr
@@ -647,6 +652,12 @@ func TestModSearchAndShow(t *testing.T) {
 	code, out, errs = w.h.run("mod", "show", "LiteLDev/LegacyMoney", "--versions", "-i", "Survival")
 	if code != 0 || !strings.Contains(out, "0.9.1") || !strings.Contains(out, "1.26.51.01") || !strings.Contains(out, "Installed in Survival") {
 		t.Fatalf("show = %d %q %q", code, out, errs)
+	}
+	// The index gives the downloads and the heat a detail alone lacks.
+	code, out, _ = w.h.run("mod", "show", "LiteLDev/LegacyMoney", "--json")
+	var shown modShowResult
+	if code != 0 || json.Unmarshal([]byte(out), &shown) != nil || shown.Downloads != 55912 || shown.Heat != 2600 {
+		t.Fatalf("show stats = %d %q", code, out)
 	}
 	code, out, _ = w.h.run("mod", "show", "LiteLDev/LegacyMoney", "--readme")
 	if code != 0 || out != "# fetched readme\n" {

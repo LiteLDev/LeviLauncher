@@ -54,7 +54,7 @@ export const ContentDownloadCard = () => {
                 key={id}
                 icon={<Icon size={16} aria-hidden="true" />}
                 color={entry.color}
-                label={entry.labelKey ? t(entry.labelKey) : entry.label}
+                label={t(entry.labelKey)}
                 onPress={() => navigate(entry.route)}
                 sortableProps={sortable.itemProps(id)}
                 isDragging={sortable.dragging === id}

@@ -44,6 +44,10 @@ type Fetchers struct {
 	// ("github.com/<owner>/<repo>"); a package the catalogue does not have
 	// is modindex.ErrPackageNotFound.
 	Catalog func(ctx context.Context, id string) (*modindex.Detail, error)
+	// CatalogStats fetches the catalogue index's downloads and heat of
+	// every mod, by id; without it (or when it fails) catalogue
+	// descriptions have none.
+	CatalogStats func(ctx context.Context) (map[string]modindex.IndexStats, error)
 	// CurseForge fetches the CurseForge projects of ids; a project it does
 	// not return does not exist.
 	CurseForge func(ctx context.Context, ids []int64) ([]cftypes.ModData, error)
@@ -74,7 +78,7 @@ type cacheDoc struct {
 	Entries map[string]*entry `json:"entries"`
 }
 
-const cacheVersion = 1
+const cacheVersion = 2
 
 // key is a market and the id of a package there.
 type key struct {
@@ -180,7 +184,7 @@ func (s *Service) Get(ctx context.Context, ids []string, refresh bool) []types.R
 	}
 
 	if len(stale) > 0 {
-		fetched := s.fetch(ctx, stale, now)
+		fetched := s.fetch(ctx, stale, entries, now)
 		if len(fetched) > 0 {
 			for k, e := range fetched {
 				entries[k] = e
@@ -207,8 +211,9 @@ func (s *Service) Get(ctx context.Context, ids []string, refresh bool) []types.R
 }
 
 // fetch fetches the descriptions of keys (by cache key); a key whose
-// fetch failed is left out.
-func (s *Service) fetch(ctx context.Context, keys map[string]key, now time.Time) map[string]*entry {
+// fetch failed is left out. When the catalogue index cannot be read, the
+// catalogue's downloads and heat are kept from previous.
+func (s *Service) fetch(ctx context.Context, keys map[string]key, previous map[string]*entry, now time.Time) map[string]*entry {
 	out := map[string]*entry{}
 	var mu sync.Mutex
 	var catalog []key
@@ -228,7 +233,43 @@ func (s *Service) fetch(ctx context.Context, keys map[string]key, now time.Time)
 	}
 
 	var wg sync.WaitGroup
+	// finishCatalog describes the catalogue details once every fetch is done.
+	finishCatalog := func() {}
 	if len(catalog) > 0 && s.Fetch.Catalog != nil {
+		// The index's statistics by lower-case id, as cache keys are, read
+		// alongside the details; nil when the index cannot be read.
+		var stats map[string]modindex.IndexStats
+		statsDone := make(chan struct{})
+		go func() {
+			defer close(statsDone)
+			if s.Fetch.CatalogStats == nil {
+				return
+			}
+			all, err := s.Fetch.CatalogStats(ctx)
+			if err != nil {
+				return
+			}
+			stats = map[string]modindex.IndexStats{}
+			for id, st := range all {
+				if _, seen := stats[strings.ToLower(id)]; !seen {
+					stats[strings.ToLower(id)] = st
+				}
+			}
+		}()
+		details := map[string]*modindex.Detail{}
+		finishCatalog = func() {
+			<-statsDone
+			for cacheKey, d := range details {
+				st, ok := stats[cacheKey]
+				meta := fromCatalog(d, st, now)
+				if !ok && stats == nil {
+					if old := previous[cacheKey]; old != nil && old.Meta != nil {
+						meta.Downloads, meta.Heat = old.Meta.Downloads, old.Meta.Heat
+					}
+				}
+				out[cacheKey] = &entry{Meta: &meta, FetchedAt: now}
+			}
+		}
 		jobs := make(chan key)
 		workers := min(catalogWorkers, len(catalog))
 		for range workers {
@@ -237,17 +278,14 @@ func (s *Service) fetch(ctx context.Context, keys map[string]key, now time.Time)
 				defer wg.Done()
 				for k := range jobs {
 					d, err := s.Fetch.Catalog(ctx, k.id)
-					var e *entry
 					switch {
 					case err == nil && d != nil:
-						meta := fromCatalog(d, now)
-						e = &entry{Meta: &meta, FetchedAt: now}
-					case errors.Is(err, modindex.ErrPackageNotFound):
-						e = &entry{Missing: true, FetchedAt: now}
-					}
-					if e != nil {
 						mu.Lock()
-						out[k.cacheKey] = e
+						details[k.cacheKey] = d
+						mu.Unlock()
+					case errors.Is(err, modindex.ErrPackageNotFound):
+						mu.Lock()
+						out[k.cacheKey] = &entry{Missing: true, FetchedAt: now}
 						mu.Unlock()
 					}
 				}
@@ -288,6 +326,7 @@ func (s *Service) fetch(ctx context.Context, keys map[string]key, now time.Time)
 		}()
 	}
 	wg.Wait()
+	finishCatalog()
 	return out
 }
 
@@ -301,7 +340,9 @@ func httpURL(raw string) string {
 	return raw
 }
 
-func fromCatalog(d *modindex.Detail, now time.Time) types.ResourceMeta {
+// fromCatalog is the description of a catalogue detail, with the
+// downloads and heat the catalogue index gives it (stats).
+func fromCatalog(d *modindex.Detail, stats modindex.IndexStats, now time.Time) types.ResourceMeta {
 	id := strings.TrimSpace(d.ID)
 	owner := strings.TrimSpace(d.Owner)
 	if owner == "" {
@@ -317,6 +358,8 @@ func fromCatalog(d *modindex.Detail, now time.Time) types.ResourceMeta {
 		Logo:       httpURL(d.Logo),
 		Tags:       append([]string{}, d.Tags...),
 		Stars:      d.Stars,
+		Downloads:  int64(stats.Downloads),
+		Heat:       stats.Heat,
 		Updated:    strings.TrimSpace(d.Updated),
 		Created:    strings.TrimSpace(d.Created),
 		License:    modindex.LicenseOf(id, strings.TrimSpace(d.License)),

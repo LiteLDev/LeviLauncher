@@ -14,8 +14,6 @@
     "home": "홈",
     "local_install": "로컬 설치",
     "mods": "모드",
-    "mod_details": "모드 세부 정보",
-    "package_details": "패키지 세부 정보",
     "updating": "런처 업데이트"
   },
   "theme": {
@@ -138,7 +136,7 @@
       "launch_dependencies": "GameInput, Visual C++ 런타임 또는 Gaming Services가 없으면 LeviLauncher가 실행 전에 설치를 안내합니다.",
       "mods_card": "모드 카드는 현재 인스턴스에 활성화된 모드를 표시하며, 클릭 한 번으로 전체 모드 페이지를 엽니다.",
       "content_counts_card": "콘텐츠 카드는 월드, 리소스 팩, 행동 팩의 수를 표시하며, 각 행은 해당 페이지를 엽니다.",
-      "content_download_sources": "다운로드 카드를 사용하여 런처를 벗어나지 않고 CurseForge 또는 LeviMC Mods 콘텐츠 소스를 탐색하세요.",
+      "content_download_sources": "다운로드 카드를 사용하여 런처를 벗어나지 않고 리소스 마켓(LeviMC 및 CurseForge)을 탐색하세요.",
       "settings_personalize": "설정에서 테마, 색상, 배경 및 기타 모양 옵션을 조정하여 설정에 맞게 맞춤화할 수 있습니다.",
       "settings_storage_path": "설정에서 저장 경로를 변경할 수 있습니다. 콘텐츠를 이동하기 전에 대상 디렉토리에 쓰기 권한이 있는지 확인하세요.",
       "download_mirror": "다운로드가 느린 경우, 설정에서 미러 서버 또는 관련 네트워크 옵션을 변경해 보세요.",
@@ -1208,9 +1206,7 @@
     "select_category": "카테고리 선택",
     "sort_by": "정렬 기준",
     "select_sort": "정렬 선택",
-    "no_results": "결과를 찾을 수 없음",
     "by_author": "{{author}} 제작",
-    "no_description": "사용 가능한 설명이 없습니다.",
     "downloads": "다운로드",
     "updated": "업데이트됨",
     "created": "생성됨",
@@ -1219,8 +1215,6 @@
     "mod_not_found": "모드를 찾을 수 없음",
     "go_back": "뒤로 가기",
     "by": "제작",
-    "updated_date": "{{date}} 업데이트됨",
-    "download_count": "{{count}} 회 다운로드",
     "install_action": "설치",
     "website": "웹사이트",
     "source": "소스",
@@ -1261,7 +1255,6 @@
       "package_success_desc": "콘텐츠가 패키지로 설치되어 패키지 관리자가 추적하며 업데이트하거나 제거할 수 있습니다.",
       "also_installs": "함께 배포된 나머지 파일도 설치합니다: {{files}}"
     },
-    "mod_details_aria_label": "모드 세부 정보",
     "loading_description": "설명 로딩 중…",
     "mod_tabs": {
       "description": "설명",
@@ -1281,10 +1274,11 @@
     }
   },
   "catalog": {
-    "search_placeholder": "모드 검색…",
+    "search_placeholder": "리소스 검색…",
     "sort_by": "정렬 기준",
     "select_sort": "정렬 선택",
-    "no_description": "사용 가능한 설명이 없습니다",
+    "no_description": "사용 가능한 설명이 없습니다.",
+    "no_results": "일치하는 리소스가 없습니다.",
     "ll_version_label": "LeviLamina 버전",
     "ll_version_placeholder": "LeviLamina 버전 선택",
     "ll_all_versions": "모든 LeviLamina 버전",
@@ -1333,18 +1327,17 @@
     },
     "guide": {
       "open_button": "개발자 가이드",
-      "title": "LeviMC Mods 개발자 가이드",
-      "description": "모드가 LeviLauncher의 LeviMC Mods 페이지에 나타나도록 하려면 문서에 설명된 대로 lip.toml과 함께 게시하세요.",
+      "title": "리소스 마켓 개발자 가이드",
+      "description": "모드가 LeviLauncher의 리소스 마켓에 나타나도록 하려면 문서에 설명된 대로 lip.toml과 함께 게시하세요.",
       "manifest_hint": "LeviLauncher는 최신 버전의 lip.toml에 side = \"client\", platform = \"win-x64\"인 엔트리가 있는 모드를 표시하고, 이에 맞는 변형을 설치합니다. \"client\"가 먼저, 그다음 기본 변형 \"\", 나머지는 이름순입니다.",
       "variant_hint": "지원하는 사이드와 플랫폼마다 엔트리를 하나씩 추가하세요. 예: 서버용 엔트리 옆에 side = \"client\", platform = \"win-x64\"인 [[variants.\"\"]] 엔트리를 추가합니다. [info] tags에 \"library\"나 \"economy\" 같은 권장 태그를 넣으면 해당 필터에 모드가 표시됩니다.",
       "docs_button": "전체 사양 보기",
       "close_button": "닫기"
     },
-    "title": "LeviMC Mods",
+    "title": "리소스 마켓",
     "sort_options": {
       "relevance": "관련도",
       "popularity": "인기",
-      "stars": "스타",
       "updated": "업데이트됨",
       "newest": "최신순"
     },
@@ -1397,9 +1390,10 @@
       "none": "라이선스 없음"
     },
     "variant_default": "기본값",
-    "mod_id": "모드 ID",
+    "mod_id": "리소스 ID",
     "by_author_inline": "{{author}} 제작",
-    "package_details_aria_label": "패키지 세부 정보",
+    "downloads_count": "{{value}}회 다운로드",
+    "updated_date": "{{date}} 업데이트됨",
     "task_console": {
       "title_install": "설치 중",
       "title_upgrade": "업그레이드 중",
@@ -1656,7 +1650,7 @@
     "mod_label": "모드",
     "compatible_only": "이 모드가 지원하는 게임 버전의 인스턴스만 표시됩니다.",
     "no_compatible_instance": "이 모드가 지원하는 게임 버전의 인스턴스가 없어 모든 인스턴스를 표시합니다.",
-    "not_in_catalog": "링크가 요청한 {{id}}은(는) LeviMC 모드 카탈로그에 없거나 조회할 수 없습니다. 아무것도 설치되지 않았습니다.",
+    "not_in_catalog": "링크가 요청한 {{id}}은(는) 리소스 마켓에 없거나 조회할 수 없습니다. 아무것도 설치되지 않았습니다.",
     "load_failed": "링크가 요청한 것은 {{id}}입니다. 아무것도 설치되지 않았습니다.",
     "version_unavailable": "링크가 요청한 {{name}} {{version}} 버전에는 {{platform}}용 빌드가 없습니다. 아무것도 설치되지 않았습니다. 아래에서 다른 버전을 선택하세요.",
     "variant_unavailable": "링크가 요청한 {{name}}의 {{variant}} 변형에는 {{platform}}용 빌드가 없습니다. 아무것도 설치되지 않았습니다.",

@@ -46,8 +46,13 @@ export interface ModCatalogEntry {
   stars: number;
   /** How many times it was downloaded; undefined when the index does not say. */
   downloads?: number;
-  /** How popular it is among the mods of the index, as levimc.org/mods computes it. */
-  popularity: number;
+  /**
+   * Its rank among all the mods of the index (popularityRanks): 0 is the
+   * most popular; the popularity sort puts the lowest first.
+   */
+  percentile: number;
+  /** The displayed popularity (popularityRanks); 0 when unknown. */
+  heat: number;
   /** SPDX id, as GitHub reports it. */
   license?: string;
   updated: string;
@@ -172,7 +177,8 @@ export function parseModCatalog(json: unknown): ModCatalogEntry[] {
       deps: rangeMap(mod.deps),
       stars: num(mod.stars),
       downloads: typeof mod.downloads === "number" && Number.isFinite(mod.downloads) ? mod.downloads : undefined,
-      popularity: 0,
+      percentile: 1,
+      heat: 0,
       license: optStr(mod.license),
       updated: str(mod.updated),
       created: optStr(mod.created),
@@ -182,33 +188,50 @@ export function parseModCatalog(json: unknown): ModCatalogEntry[] {
       order: out.length,
     });
   }
-  const scores = popularityScores(out.map((m) => m.stars), out.map((m) => m.downloads));
-  out.forEach((m, i) => (m.popularity = scores[i]));
+  // Ranked among the whole index, before the launcher's side and platform.
+  const ranks = popularityRanks(out.map((m) => m.stars), out.map((m) => m.downloads ?? 0));
+  out.forEach((m, i) => {
+    m.percentile = ranks[i].percentile;
+    m.heat = ranks[i].heat;
+  });
   return out;
 }
 
+/** How popular a mod is among the mods of the index (popularityRanks). */
+export interface PopularityRank {
+  /** k / N: 0 is the most popular. */
+  percentile: number;
+  /** The displayed popularity value. */
+  heat: number;
+}
+
 /**
- * How popular each mod is, as levimc.org/mods computes it: with
- * z(x) = (ln(1 + x) - mean) / sd over the mods (0 when sd is 0), the mean of
- * z of the stars (fitted on every mod) and z of the downloads (fitted on the
- * mods that have a count; a mod without one takes z of its stars for both),
- * rounded half up to three decimals.
+ * Ranks each mod by its stars and downloads (a missing count is 0) among
+ * all the mods of the index, as every client of the catalogue does (the
+ * site, lip, the launchers; internal/modindex.Ranks): k is how many mods
+ * have more stars or more downloads than it, whichever is more, the
+ * percentile is k / N and the heat is round(sqrt((S[k]+1) * (D[k]+1))) - 1
+ * with S and D the stars and downloads sorted most first.
  */
-export function popularityScores(stars: number[], downloads: (number | undefined)[]): number[] {
-  const fit = (values: number[]) => {
-    if (!values.length) return (_: number) => 0;
-    const logs = values.map((v) => Math.log(1 + v));
-    const mean = logs.reduce((a, b) => a + b, 0) / logs.length;
-    const sd = Math.sqrt(logs.reduce((a, b) => a + (b - mean) ** 2, 0) / logs.length);
-    return (v: number) => (sd > 0 ? (Math.log(1 + v) - mean) / sd : 0);
+export function popularityRanks(stars: readonly number[], downloads: readonly number[]): PopularityRank[] {
+  const n = stars.length;
+  const desc = (values: readonly number[]) => [...values].sort((a, b) => b - a);
+  const s = desc(stars);
+  const d = desc(stars.map((_, i) => downloads[i] ?? 0));
+  // How many values of a list sorted most first exceed v.
+  const above = (list: number[], v: number) => {
+    let lo = 0;
+    let hi = list.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (list[mid] > v) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
   };
-  const zStars = fit(stars);
-  const zDownloads = fit(downloads.filter((d): d is number => d !== undefined));
-  return stars.map((s, i) => {
-    const ofStars = zStars(s);
-    const d = downloads[i];
-    const ofDownloads = d === undefined ? ofStars : zDownloads(d);
-    return Math.floor(((ofStars + ofDownloads) / 2) * 1000 + 0.5) / 1000;
+  return stars.map((mine, i) => {
+    const k = Math.max(above(s, mine), above(d, downloads[i] ?? 0));
+    return { percentile: k / n, heat: Math.round(Math.sqrt((s[k] + 1) * (d[k] + 1))) - 1 };
   });
 }
 
@@ -253,7 +276,9 @@ export function parseCatalogModDetail(json: unknown): CatalogModDetail | null {
     const info = isRecord(v.info) ? v.info : {};
     versions.push({
       version,
-      prerelease: v.prerelease === true,
+      // A pre-release is a version with a semver pre-release part ("-"),
+      // as everywhere in the catalogue's clients.
+      prerelease: version.includes("-"),
       released: optStr(v.released),
       releaseUrl: str(v.releaseUrl),
       manifestUrl: str(v.manifestUrl),
@@ -1011,15 +1036,14 @@ const time = (iso: string | undefined) => {
  * search ties.
  */
 export function compareEntries(sort: ModSortKey, scores: Map<string, number> | null) {
-  const byStars = (a: ModCatalogEntry, b: ModCatalogEntry) => b.stars - a.stars || time(b.updated) - time(a.updated);
   const byName = (a: ModCatalogEntry, b: ModCatalogEntry) =>
     a.id.toLowerCase() < b.id.toLowerCase() ? -1 : a.id.toLowerCase() > b.id.toLowerCase() ? 1 : 0;
   return (a: ModCatalogEntry, b: ModCatalogEntry): number => {
     let d: number;
     if (sort === "relevance") d = (scores ? (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0) : 0) || a.order - b.order;
-    else if (sort === "popularity") d = b.popularity - a.popularity || byStars(a, b);
-    else if (sort === "updated") d = time(b.updated) - time(a.updated) || b.popularity - a.popularity;
-    else d = time(b.created) - time(a.created) || b.popularity - a.popularity;
+    else if (sort === "popularity") d = a.percentile - b.percentile || time(b.updated) - time(a.updated);
+    else if (sort === "updated") d = time(b.updated) - time(a.updated) || a.percentile - b.percentile;
+    else d = time(b.created) - time(a.created) || a.percentile - b.percentile;
     return d || byName(a, b);
   };
 }

@@ -98,21 +98,48 @@ type indexDoc struct {
 	} `json:"mods"`
 }
 
-// popularity maps each id of the index to its popularity among all the mods
-// of the index (PopularityScores).
-func (doc *indexDoc) popularity() map[string]float64 {
-	stars := make([]float64, len(doc.Mods))
-	downloads := make([]*float64, len(doc.Mods))
-	for i, m := range doc.Mods {
-		stars[i], downloads[i] = m.Stars, m.Downloads
+// IndexStats is what the catalogue index says of a mod's popularity: its
+// download count (0 when the index gives none) and its Rank among all the
+// mods of the index.
+type IndexStats struct {
+	Downloads float64 `json:"downloads"`
+	Rank
+}
+
+// indexStats maps the ids of the index to their IndexStats.
+type indexStats map[string]IndexStats
+
+// of is the IndexStats of id, or nil when the index does not have it.
+func (m indexStats) of(id string) *IndexStats {
+	if s, ok := m[id]; ok {
+		return &s
 	}
-	scores := PopularityScores(stars, downloads)
-	out := map[string]float64{}
-	for i, m := range doc.Mods {
-		if id := strings.TrimSpace(m.ID); id != "" {
-			if _, seen := out[id]; !seen {
-				out[id] = scores[i]
-			}
+	return nil
+}
+
+// stats maps each id of the index to its IndexStats, ranked among every
+// mod of the index that has an id (Ranks).
+func (doc *indexDoc) stats() indexStats {
+	var ids []string
+	var stars, downloads []float64
+	for _, m := range doc.Mods {
+		id := strings.TrimSpace(m.ID)
+		if id == "" {
+			continue
+		}
+		var d float64
+		if m.Downloads != nil {
+			d = *m.Downloads
+		}
+		ids = append(ids, id)
+		stars = append(stars, m.Stars)
+		downloads = append(downloads, d)
+	}
+	ranks := Ranks(stars, downloads)
+	out := indexStats{}
+	for i, id := range ids {
+		if _, seen := out[id]; !seen {
+			out[id] = IndexStats{Downloads: downloads[i], Rank: ranks[i]}
 		}
 	}
 	return out
@@ -186,7 +213,7 @@ func (c *Client) FetchDetails(ctx context.Context, previous map[string]*Detail) 
 	}
 	ids := installableIdentifiers(&doc, TargetSide, TargetPlatform)
 	descriptions := doc.descriptions()
-	popularity := doc.popularity()
+	stats := doc.stats()
 	workers := c.Workers
 	if workers <= 0 {
 		workers = defaultWorkers
@@ -217,13 +244,13 @@ func (c *Client) FetchDetails(ctx context.Context, previous map[string]*Detail) 
 				switch {
 				case err == nil:
 					d.CatalogDescription = descriptions[id]
-					d.CatalogPopularity = popularity[id]
+					d.CatalogStats = stats.of(id)
 					slots[i] = d
 					fetched++
 				case previous[id] != nil:
 					cp := *previous[id]
 					cp.CatalogDescription = descriptions[id]
-					cp.CatalogPopularity = popularity[id]
+					cp.CatalogStats = stats.of(id)
 					slots[i] = &cp
 				}
 				mu.Unlock()
@@ -278,6 +305,21 @@ func (c *Client) FetchDetail(ctx context.Context, identifier string) (*Detail, e
 		return nil, ctx.Err()
 	}
 	return nil, fmt.Errorf("%w: %v", ErrIndexUnavailable, err)
+}
+
+// FetchIndexStats fetches the catalogue index and gives each mod's
+// downloads and rank among all its mods (IndexStats), by id.
+func (c *Client) FetchIndexStats(ctx context.Context) (map[string]IndexStats, error) {
+	ctx2, cancel := context.WithTimeout(ctx, requestTimeout)
+	defer cancel()
+	var doc indexDoc
+	if err := c.getJSON(ctx2, strings.TrimRight(c.base(), "/")+"/index.json", &doc); err != nil {
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		return nil, fmt.Errorf("%w: %v", ErrIndexUnavailable, err)
+	}
+	return doc.stats(), nil
 }
 
 // Cache keeps the fetched catalogue on disk so that commands do not fetch

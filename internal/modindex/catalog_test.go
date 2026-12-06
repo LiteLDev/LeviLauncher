@@ -7,7 +7,7 @@ import (
 
 // The catalogue logic against the shared fixture's index (111 mods). The
 // expected values are the site's (levimc.org mods/src/lib/{catalog-query,
-// search}.ts) on these bytes, and the frontend's pkgCatalog.test.mjs
+// search}.ts) on these bytes, and the frontend's modCatalog.test.mjs
 // checks the same ones.
 
 func packageIDs(list []*Package) []string {
@@ -153,9 +153,9 @@ func TestSharedCatalogSorts(t *testing.T) {
 	pkgs := sharedCatalog(t)
 	first := func(sort string) []string { return packageIDs(Run(pkgs, Query{Sort: sort}).Matched[:3]) }
 	for sort, want := range map[string][]string{
-		SortStars:   {"github.com/LiteLDev/LegacyScriptEngine", "github.com/GroupMountain/GMLIB-Release", "github.com/LiteLDev/LeviOptimize"},
-		SortUpdated: {"github.com/Ieckseyr/HologramLib", "github.com/neverforward/Insight", "github.com/MRUIAW/UtilityRenderDistanceExpansion"},
-		SortNewest:  {"github.com/LiteLDev/Arke", "github.com/ch1-k-mc/BetterF3-Bedrock", "github.com/MRUIAW/UtilityRenderDistanceExpansion"},
+		SortPopularity: {"github.com/LiteLDev/LegacyScriptEngine", "github.com/GroupMountain/GMLIB-Release", "github.com/LiteLDev/LeviOptimize"},
+		SortUpdated:    {"github.com/Ieckseyr/HologramLib", "github.com/neverforward/Insight", "github.com/MRUIAW/UtilityRenderDistanceExpansion"},
+		SortNewest:     {"github.com/LiteLDev/Arke", "github.com/ch1-k-mc/BetterF3-Bedrock", "github.com/MRUIAW/UtilityRenderDistanceExpansion"},
 	} {
 		if got := first(sort); !reflect.DeepEqual(got, want) {
 			t.Errorf("%s = %q, want %q", sort, got, want)

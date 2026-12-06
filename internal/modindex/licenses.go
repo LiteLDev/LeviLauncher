@@ -6,7 +6,7 @@ import (
 )
 
 // License families (the shared contract's A5, ported from levimc.org
-// mods/src/data/licenses.ts and mirrored by frontend/src/utils/pkgCatalog.ts).
+// mods/src/data/licenses.ts and mirrored by frontend/src/utils/modCatalog.ts).
 // The catalogue carries the SPDX id GitHub reports; only listings sort it
 // into a family, after the overrides below.
 const (

@@ -86,7 +86,7 @@ func fixtureDB() LoaderDB {
 
 // The shared fixture (testdata/): /mods/index.json and four details of a
 // local build of levimc.org/mods. The site's tests, the launcher's frontend
-// (scripts/pkgCatalog.test.mjs) and LeviLauncher-Android read the same bytes.
+// (scripts/modCatalog.test.mjs) and LeviLauncher-Android read the same bytes.
 
 func readTestdata(t *testing.T, path string, out any) {
 	t.Helper()
@@ -119,6 +119,7 @@ type catalogEntry struct {
 	GameVersions []string          `json:"gameVersions"`
 	Deps         map[string]string `json:"deps"`
 	Stars        float64           `json:"stars"`
+	Downloads    float64           `json:"downloads"`
 	License      string            `json:"license"`
 	Updated      string            `json:"updated"`
 	Created      string            `json:"created"`
@@ -133,11 +134,18 @@ func sharedCatalog(t *testing.T) []*Package {
 		Mods []catalogEntry `json:"mods"`
 	}
 	readTestdata(t, "index.json", &doc)
+	stars := make([]float64, len(doc.Mods))
+	downloads := make([]float64, len(doc.Mods))
+	for i, m := range doc.Mods {
+		stars[i], downloads[i] = m.Stars, m.Downloads
+	}
+	ranks := Ranks(stars, downloads)
 	out := make([]*Package, 0, len(doc.Mods))
 	for i, m := range doc.Mods {
 		license := LicenseOf(m.ID, m.License)
 		out = append(out, &Package{Identifier: m.ID, Name: m.Name, Description: m.Description, Author: m.Owner, Owner: m.Owner,
-			Tags: m.Tags, License: license, LicenseFamily: LicenseFamily(license), Stars: m.Stars, Updated: m.Updated,
+			Tags: m.Tags, License: license, LicenseFamily: LicenseFamily(license), Stars: m.Stars, Downloads: m.Downloads,
+			Percentile: ranks[i].Percentile, Heat: ranks[i].Heat, Updated: m.Updated,
 			Created: m.Created, Side: m.Side, Platform: m.Platform, GameVersions: m.GameVersions, Deps: m.Deps, Order: i})
 	}
 	return out

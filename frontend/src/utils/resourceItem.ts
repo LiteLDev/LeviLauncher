@@ -33,6 +33,8 @@ export type ResourceMeta = {
   tags: string[];
   stars: number;
   downloads: number;
+  /** The catalogue's popularity value (0 for CurseForge). */
+  heat: number;
   updated: string;
   created: string;
   license: string;
@@ -79,8 +81,10 @@ export type ResourceItem = {
   summary: string;
   tags: string[];
   tagStyle: ResourceTagStyle;
-  stars?: number;
+  /** How many times it was downloaded, when the market counts it. */
   downloads?: number;
+  /** The catalogue's popularity value, when it has one. */
+  heat?: number;
   updated?: string;
   created?: string;
   license?: string;
@@ -129,6 +133,7 @@ export const parseResourceMetas = (raw: unknown): ResourceMeta[] => {
       tags: strings(m.tags),
       stars: num(m.stars),
       downloads: num(m.downloads),
+      heat: num(m.heat),
       updated: str(m.updated),
       created: str(m.created),
       license: str(m.license),
@@ -185,8 +190,8 @@ const describedBy = (pkg: ResourcePackage, meta?: ResourceMeta) => {
       summary: meta.summary || pkg.description,
       tags: meta.tags.length > 0 ? meta.tags : pkg.tags,
       tagStyle: (meta.source === "catalog" ? "catalog" : "plain") as ResourceTagStyle,
-      stars: meta.source === "catalog" ? meta.stars : undefined,
-      downloads: meta.source === "curseforge" ? meta.downloads : undefined,
+      downloads: meta.downloads || undefined,
+      heat: meta.source === "catalog" ? meta.heat || undefined : undefined,
       updated: meta.updated || undefined,
       created: meta.created || undefined,
       license: meta.license || undefined,
@@ -208,8 +213,8 @@ const describedBy = (pkg: ResourcePackage, meta?: ResourceMeta) => {
     summary: pkg.description,
     tags: pkg.tags,
     tagStyle: "plain" as ResourceTagStyle,
-    stars: undefined,
     downloads: undefined,
+    heat: undefined,
     updated: undefined,
     created: undefined,
     license: undefined,

@@ -14,10 +14,12 @@ import (
 )
 
 type fakeMarkets struct {
-	mu        sync.Mutex
-	catalog   map[string]*modindex.Detail
-	curse     map[int64]cftypes.ModData
-	offline   bool
+	mu      sync.Mutex
+	catalog map[string]*modindex.Detail
+	curse   map[int64]cftypes.ModData
+	offline bool
+	// noIndex fails the catalogue index only.
+	noIndex   bool
 	catalogN  int
 	curseN    int
 	curseAsks [][]int64
@@ -36,6 +38,14 @@ func (f *fakeMarkets) fetchers() Fetchers {
 				return d, nil
 			}
 			return nil, modindex.ErrPackageNotFound
+		},
+		CatalogStats: func(ctx context.Context) (map[string]modindex.IndexStats, error) {
+			if f.offline || f.noIndex {
+				return nil, modindex.ErrIndexUnavailable
+			}
+			return map[string]modindex.IndexStats{
+				"github.com/Owner/Mod": {Downloads: 3456, Rank: modindex.Rank{Percentile: 0.25, Heat: 789}},
+			}, nil
 		},
 		CurseForge: func(ctx context.Context, ids []int64) ([]cftypes.ModData, error) {
 			f.mu.Lock()
@@ -93,7 +103,7 @@ func TestGetDescribesCatalogueAndCurseForgePackages(t *testing.T) {
 		t.Fatalf("curseforge: %+v", cf)
 	}
 	if mod.ID != "github.com/Owner/Mod#client" || mod.Source != SourceCatalog || mod.Summary != "A mod." ||
-		mod.AuthorURL != "https://github.com/Owner" || mod.Stars != 12 ||
+		mod.AuthorURL != "https://github.com/Owner" || mod.Stars != 12 || mod.Downloads != 3456 || mod.Heat != 789 ||
 		mod.IssuesURL != "https://github.com/Owner/Mod/issues" {
 		t.Fatalf("catalog: %+v", mod)
 	}
@@ -178,5 +188,22 @@ func TestKeyOf(t *testing.T) {
 		if got != want {
 			t.Errorf("keyOf(%q) = %q, want %q", in, got, want)
 		}
+	}
+}
+
+func TestGetKeepsTheCatalogueCountsWhenTheIndexFails(t *testing.T) {
+	f := newMarkets()
+	path := filepath.Join(t.TempDir(), "meta.json")
+	s := &Service{Path: path, Fetch: f.fetchers()}
+	ids := []string{"github.com/Owner/Mod"}
+	if got := s.Get(context.Background(), ids, false); len(got) != 1 || got[0].Downloads != 3456 || got[0].Heat != 789 {
+		t.Fatalf("got %+v", got)
+	}
+	// The details load but the index does not: the counts are kept.
+	f.noIndex = true
+	f.catalog["github.com/Owner/Mod"] = &modindex.Detail{ID: "github.com/Owner/Mod", Name: "Mod 2"}
+	got := s.Get(context.Background(), ids, true)
+	if len(got) != 1 || got[0].Name != "Mod 2" || got[0].Downloads != 3456 || got[0].Heat != 789 {
+		t.Fatalf("got %+v", got)
 	}
 }

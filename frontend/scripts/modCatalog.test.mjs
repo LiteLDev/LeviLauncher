@@ -238,8 +238,30 @@ test("game versions", () => {
   assert.ok(pkg.compareGameVersions("1.0.0-beta", "1.0.0") < 0);
 });
 
-test("popularity is the site's, and the Go client's", () => {
-  // The same values as internal/modindex.PopularityScores gives.
-  assert.deepEqual(plain(pkg.popularityScores([0, 10, 100, 3], [1000, undefined, 10, 50])), [0.043, 0.177, 0.209, -0.34]);
-  assert.deepEqual(plain(pkg.popularityScores([5, 5], [undefined, undefined])), [0, 0]);
+test("popularity ranks match the shared heat fixture (and internal/modindex.Ranks)", () => {
+  const { mods } = readJSON("heat.json");
+  const ranks = plain(pkg.popularityRanks(mods.map((m) => m.stars), mods.map((m) => m.downloads ?? 0)));
+  assert.deepEqual(ranks, mods.map((m) => ({ percentile: m.percentile, heat: m.heat })));
+  // parseModCatalog ranks the whole index, a missing download count being 0.
+  const parsed = pkg.parseModCatalog({ mods });
+  assert.deepEqual(plain(parsed.map((e) => [e.percentile, e.heat])), mods.map((m) => [m.percentile, m.heat]));
+  assert.deepEqual(plain(pkg.popularityRanks([], [])), []);
+});
+
+test("popularity sorts by percentile, then the last updated", () => {
+  const mods = [
+    { id: "a", stars: 5, updated: "2024-01-01T00:00:00Z" },
+    { id: "b", stars: 50, updated: "2023-01-01T00:00:00Z" },
+    { id: "c", stars: 5, updated: "2025-01-01T00:00:00Z" },
+    { id: "D", stars: 5, updated: "2025-01-01T00:00:00Z" },
+  ];
+  const list = pkg.parseModCatalog({ mods });
+  assert.deepEqual(ids([...list].sort(pkg.compareEntries("popularity", null))), ["b", "c", "D", "a"]);
+  assert.deepEqual(ids([...list].sort(pkg.compareEntries("updated", null))), ["c", "D", "a", "b"]);
+});
+
+test("a pre-release is a version with a \"-\"", () => {
+  const d = pkg.parseCatalogModDetail({ id: "github.com/a/b", versions: [
+    { version: "1.0.0-rc.1", prerelease: false }, { version: "0.9.0", prerelease: true }] });
+  assert.deepEqual(plain(d.versions.map((v) => v.prerelease)), [true, false]);
 });

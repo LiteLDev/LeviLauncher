@@ -14,7 +14,6 @@ import {
   Select,
   Skeleton,
   Spinner,
-  Tabs,
   Tooltip,
   toast,
 } from "@heroui/react";
@@ -33,11 +32,10 @@ import { ProjectShareButton } from "@/components/ProjectShareButton";
 
 import { Browser } from "@wailsio/runtime";
 import { motion } from "framer-motion";
-import ReactMarkdown, { type Components } from "react-markdown";
-import remarkGfm from "remark-gfm";
-import rehypeRaw from "rehype-raw";
-import rehypeSanitize from "rehype-sanitize";
-import rehypeSlug from "rehype-slug";
+import {
+  MarkdownReadme,
+  githubRepoRefOf,
+} from "@/components/resource/MarkdownReadme";
 import {
   ModVersionList,
   type FileGameVersionState,
@@ -101,12 +99,11 @@ import {
 } from "@/utils/modCatalog";
 
 import { AdaptiveSelectPopover } from "@/components/AdaptivePopover";
-import { BalancedTabList } from "@/components/BalancedTabList";
-type GithubRepoRef = {
-  owner: string;
-  repo: string;
-};
-
+import { ResourceIcon } from "@/components/resource/ResourceIcon";
+import {
+  ResourceDetailHero,
+  ResourceDetailTabs,
+} from "@/components/resource/ResourceDetail";
 const LEVIMC_MODS_PAGE_BASE = "https://levimc.org/mods/";
 
 /**
@@ -196,69 +193,6 @@ const getVariantDisplayLabel = (
 ): string => {
   const variantKey = String(variant?.key || "").trim();
   return variantKey || defaultLabel;
-};
-
-const hasUrlScheme = (value: string): boolean =>
-  /^[a-zA-Z][a-zA-Z\d+.-]*:/.test(value);
-
-const resolveMarkdownUrl = (
-  rawUrl: string | undefined,
-  repoRef: GithubRepoRef | null,
-  target: "link" | "image",
-): string => {
-  const raw = String(rawUrl || "").trim();
-  if (!raw) return "";
-  if (raw.startsWith("#")) return raw;
-  if (raw.startsWith("//")) return `https:${raw}`;
-  if (hasUrlScheme(raw)) return raw;
-  if (!repoRef) return raw;
-
-  const root = target === "image" ? "raw.githubusercontent.com" : "github.com";
-  const type = target === "image" ? "HEAD" : "blob/HEAD";
-  const base = `https://${root}/${repoRef.owner}/${repoRef.repo}/${type}/`;
-  const normalized = raw.startsWith("/") ? raw.slice(1) : raw;
-
-  try {
-    return new URL(normalized, base).toString();
-  } catch {
-    return raw;
-  }
-};
-
-const isBadgeImage = (src: string): boolean =>
-  /(?:^|\/\/)img\.shields\.io\//i.test(src);
-
-const slugifyHeading = (value: string): string => {
-  const slug = value
-    .trim()
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s-]/gu, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-  return slug || "section";
-};
-
-const decodeHash = (href: string): string => {
-  const raw = href.startsWith("#") ? href.slice(1) : href;
-  try {
-    return decodeURIComponent(raw).trim();
-  } catch {
-    return raw.trim();
-  }
-};
-
-const isOpenableExternalUrl = (href: string): boolean => {
-  try {
-    const parsed = new URL(href);
-    return (
-      parsed.protocol === "http:" ||
-      parsed.protocol === "https:" ||
-      parsed.protocol === "mailto:"
-    );
-  } catch {
-    return false;
-  }
 };
 
 const getErrorCode = (value: unknown): string => {
@@ -354,89 +288,13 @@ const ModPackagePage: React.FC = () => {
       : undefined,
   );
 
-  const githubRepoRef = useMemo<GithubRepoRef | null>(() => {
-    if (!pkg?.projectUrl) return null;
-    try {
-      const url = new URL(pkg.projectUrl);
-      if (url.hostname !== "github.com") return null;
-      const [owner, repo] = url.pathname.split("/").filter(Boolean);
-      if (!owner || !repo) return null;
-      return { owner, repo };
-    } catch {
-      return null;
-    }
-  }, [pkg?.projectUrl]);
+  const githubRepoRef = useMemo(
+    () => githubRepoRefOf(pkg?.projectUrl),
+    [pkg?.projectUrl],
+  );
 
   const siteUrl = useMemo(() => (pkg ? modSiteUrlOf(pkg) : ""), [pkg]);
 
-  const markdownComponents = useMemo<Components>(() => {
-    return {
-      img: ({ src, alt, className, node: _node, ...props }) => {
-        const resolvedSrc = resolveMarkdownUrl(src, githubRepoRef, "image");
-        const badge = isBadgeImage(resolvedSrc);
-        return (
-          <img
-            {...props}
-            src={resolvedSrc}
-            alt={alt || ""}
-            loading="lazy"
-            className={cn(
-              className,
-              "max-w-full h-auto",
-              badge
-                ? "!inline-block !align-middle !my-0 !mx-0 !rounded-none"
-                : "inline-block align-middle rounded-lg",
-            )}
-          />
-        );
-      },
-      a: ({ href, children, className, node: _node, ...props }) => {
-        const resolvedHref = resolveMarkdownUrl(href, githubRepoRef, "link");
-        const isHashAnchor = resolvedHref.startsWith("#");
-        return (
-          <a
-            {...props}
-            href={resolvedHref || href}
-            target={isHashAnchor ? undefined : "_blank"}
-            rel={isHashAnchor ? undefined : "noreferrer"}
-            className={cn(className, "text-brand-600 dark:text-brand-500")}
-            onClick={(event) => {
-              if (!resolvedHref) return;
-              if (isHashAnchor) {
-                event.preventDefault();
-                const anchor = decodeHash(resolvedHref);
-                if (!anchor) return;
-
-                const candidates = [
-                  anchor,
-                  anchor.toLowerCase(),
-                  slugifyHeading(anchor),
-                ];
-                for (const candidate of candidates) {
-                  const target = tabsRef.current?.querySelector(
-                    `[id="${CSS.escape(candidate)}"], [id="${CSS.escape(`user-content-${candidate}`)}"]`,
-                  );
-                  if (!(target instanceof HTMLElement)) continue;
-                  target.scrollIntoView({
-                    behavior: shouldDisableAnimations() ? "auto" : "smooth",
-                    block: "start",
-                  });
-                  break;
-                }
-                return;
-              }
-
-              if (!isOpenableExternalUrl(resolvedHref)) return;
-              event.preventDefault();
-              Browser.OpenURL(resolvedHref);
-            }}
-          >
-            {children}
-          </a>
-        );
-      },
-    };
-  }, [githubRepoRef]);
 
   const resolveErrorText = useCallback(
     (value: unknown) => {
@@ -1590,159 +1448,135 @@ const ModPackagePage: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
         >
-          <Card className={cn(LAYOUT.GLASS_CARD.BASE, "mb-6")}>
-            <Card.Content className="p-6">
-              <div className="flex flex-col md:flex-row gap-6">
-                <div className="shrink-0">
-                  {pkg.avatarUrl ? (
-                    <img
-                      src={pkg.avatarUrl}
-                      alt={pkg.name}
-                      className={
-                        "w-32 h-32 object-cover rounded-2xl shadow-lg bg-surface-secondary"
-                      }
-                    />
-                  ) : (
-                    <div className="w-32 h-32 rounded-2xl bg-surface-secondary shadow-lg flex items-center justify-center text-muted">
-                      <LuDownload size={36} />
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex min-w-0 flex-col grow gap-3">
-                  <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-foreground dark:text-zinc-100 pb-1 break-words">
-                    {pkg.name}
-                  </h1>
-
-                  <div className="flex items-center gap-3 text-muted dark:text-zinc-400 text-sm flex-wrap">
-                    <div className="flex items-center gap-1">
-                      <LuUser size={14} aria-hidden="true" />
-                      {pkg.owner ? (
-                        <button
-                          type="button"
-                          className="font-medium text-foreground dark:text-zinc-200 hover:text-brand-600 dark:hover:text-brand-500 hover:underline rounded focus-visible:outline-2 focus-visible:outline-focus"
-                          title={ownerUrl(pkg.owner)}
-                          onClick={() => Browser.OpenURL(ownerUrl(pkg.owner))}
-                        >
-                          {t("catalog.by_author_inline", { author: pkg.owner })}
-                        </button>
-                      ) : (
-                        <span className="font-medium text-foreground dark:text-zinc-200">
-                          {t("common.unknown")}
-                        </span>
-                      )}
-                      {pkg.owner ? (
-                        <button
-                          type="button"
-                          className="ml-1 text-xs text-brand-600 dark:text-brand-500 hover:underline rounded focus-visible:outline-2 focus-visible:outline-focus"
-                          onClick={() =>
-                            navigate(
-                              `${ROUTES.modCatalog}?author=${encodeURIComponent(pkg.owner)}`,
-                            )
-                          }
-                        >
-                          {t("catalog.filters.more_by_owner", { owner: pkg.owner })}
-                        </button>
-                      ) : null}
-                    </div>
-                    <span className="w-1 h-1 rounded-full bg-surface-quaternary"></span>
-                    <div className="flex items-center gap-1">
-                      <LuClock size={14} aria-hidden="true" />
-                      <span>{formatDateStr(pkg.updated)}</span>
-                    </div>
-                    <span className="w-1 h-1 rounded-full bg-surface-quaternary"></span>
-                    <div
-                      className="flex items-center gap-1"
-                      title={t("catalog.sort_options.stars")}
-                    >
-                      <LuStar size={14} className="text-amber-500" aria-hidden="true" />
-                      <span>{pkg.stars}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 mt-1">
-                    <ModTagChips tags={pkg.tags} className="gap-2" />
-                    <Chip size="sm" variant="secondary">
-                      {<LuScale size={12} aria-hidden="true" />}
-                      <Chip.Label>
-                        {t("catalog.filters.license")}:{" "}
-                        {t(`catalog.license.${licenseFamily(licenseOf(pkg))}`)}
-                        {licenseOf(pkg) ? (
-                          <span className="ml-1 font-mono text-[0.85em] text-muted dark:text-zinc-500">
-                            {licenseOf(pkg)}
-                          </span>
-                        ) : null}
-                      </Chip.Label>
-                    </Chip>
-                    <Chip size="sm" variant="secondary">
-                      {<LuGamepad2 size={12} aria-hidden="true" />}
-                      <Chip.Label className="select-text">
-                        {t("catalog.mod_id")}:{" "}
-                        {pkg.projectUrl ? (
-                          <button
-                            type="button"
-                            className="select-text text-brand-600 dark:text-brand-500 hover:underline cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-focus"
-                            title={pkg.projectUrl}
-                            onClick={() => Browser.OpenURL(pkg.projectUrl)}
-                          >
-                            {pkg.identifier}
-                          </button>
-                        ) : (
-                          pkg.identifier
-                        )}
-                      </Chip.Label>
-                    </Chip>
-                  </div>
-
-                  <p className="text-muted dark:text-zinc-400 mt-4 text-sm leading-relaxed max-w-4xl">
-                    {pkg.description || t("catalog.no_description")}
-                  </p>
-                </div>
-
-                <div className="flex flex-col gap-3 min-w-[240px] md:border-l md:border-border md:pl-8 justify-center">
-                  <Button
-                    size="lg"
-                    onPress={() => {
-                      setSelectedTab("files");
-                      setTimeout(() => {
-                        tabsRef.current?.scrollIntoView({
-                          behavior: shouldDisableAnimations()
-                            ? "auto"
-                            : "smooth",
-                          block: "start",
-                        });
-                      }, 100);
-                    }}
-                    variant={"secondary"}
-                    className={
-                      "w-full font-semibold shadow-md shadow-brand-900/20 brand-primary-foreground bg-brand-500 hover:bg-brand-500"
+          <ResourceDetailHero
+            className="mb-6"
+            icon={<ResourceIcon srcs={[pkg.avatarUrl]} alt={pkg.name} size="lg" />}
+            title={pkg.name}
+            meta={[
+              <div className="flex items-center gap-1">
+                <LuUser size={14} aria-hidden="true" />
+                {pkg.owner ? (
+                  <button
+                    type="button"
+                    className="font-medium text-foreground dark:text-zinc-200 hover:text-brand-600 dark:hover:text-brand-500 hover:underline rounded focus-visible:outline-2 focus-visible:outline-focus"
+                    title={ownerUrl(pkg.owner)}
+                    onClick={() => Browser.OpenURL(ownerUrl(pkg.owner))}
+                  >
+                    {t("catalog.by_author_inline", { author: pkg.owner })}
+                  </button>
+                ) : (
+                  <span className="font-medium text-foreground dark:text-zinc-200">
+                    {t("common.unknown")}
+                  </span>
+                )}
+                {pkg.owner ? (
+                  <button
+                    type="button"
+                    className="ml-1 text-xs text-brand-600 dark:text-brand-500 hover:underline rounded focus-visible:outline-2 focus-visible:outline-focus"
+                    onClick={() =>
+                      navigate(
+                        `${ROUTES.modCatalog}?author=${encodeURIComponent(pkg.owner)}`,
+                      )
                     }
                   >
-                    {<LuDownload size={20} />}
-                    {t("catalog.files.install")}
-                  </Button>
-                  <div className="flex gap-2 justify-center">
-                    {siteUrl && (
-                      <Tooltip>
-                        <Button
-                          onPress={() => Browser.OpenURL(siteUrl)}
-                          isIconOnly
-                          aria-label={t("audit.mods.project_page")}
-                          variant={"secondary"}
-                        >
-                          <LuGlobe size={20} />
-                        </Button>
-                        <Tooltip.Content>
-                          {t("audit.mods.project_page")}
-                        </Tooltip.Content>
-                      </Tooltip>
+                    {t("catalog.filters.more_by_owner", { owner: pkg.owner })}
+                  </button>
+                ) : null}
+              </div>,
+              <div className="flex items-center gap-1">
+                <LuClock size={14} aria-hidden="true" />
+                <span>{formatDateStr(pkg.updated)}</span>
+              </div>,
+              <div
+                className="flex items-center gap-1"
+                title={t("catalog.sort_options.stars")}
+              >
+                <LuStar size={14} className="text-amber-500" aria-hidden="true" />
+                <span>{pkg.stars}</span>
+              </div>,
+            ]}
+            chips={
+              <>
+                <ModTagChips tags={pkg.tags} className="gap-2" />
+                <Chip size="sm" variant="secondary">
+                  {<LuScale size={12} aria-hidden="true" />}
+                  <Chip.Label>
+                    {t("catalog.filters.license")}:{" "}
+                    {t(`catalog.license.${licenseFamily(licenseOf(pkg))}`)}
+                    {licenseOf(pkg) ? (
+                      <span className="ml-1 font-mono text-[0.85em] text-muted dark:text-zinc-500">
+                        {licenseOf(pkg)}
+                      </span>
+                    ) : null}
+                  </Chip.Label>
+                </Chip>
+                <Chip size="sm" variant="secondary">
+                  {<LuGamepad2 size={12} aria-hidden="true" />}
+                  <Chip.Label className="select-text">
+                    {t("catalog.mod_id")}:{" "}
+                    {pkg.projectUrl ? (
+                      <button
+                        type="button"
+                        className="select-text text-brand-600 dark:text-brand-500 hover:underline cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-focus"
+                        title={pkg.projectUrl}
+                        onClick={() => Browser.OpenURL(pkg.projectUrl)}
+                      >
+                        {pkg.identifier}
+                      </button>
+                    ) : (
+                      pkg.identifier
                     )}
-                    <ProjectShareButton url={siteUrl} />
-                  </div>
+                  </Chip.Label>
+                </Chip>
+
+              </>
+            }
+            description={pkg.description || t("catalog.no_description")}
+            aside={
+              <>
+                <Button
+                  size="lg"
+                  onPress={() => {
+                    setSelectedTab("files");
+                    setTimeout(() => {
+                      tabsRef.current?.scrollIntoView({
+                        behavior: shouldDisableAnimations()
+                          ? "auto"
+                          : "smooth",
+                        block: "start",
+                      });
+                    }, 100);
+                  }}
+                  variant={"secondary"}
+                  className={
+                    "w-full font-semibold shadow-md shadow-brand-900/20 brand-primary-foreground bg-brand-500 hover:bg-brand-500"
+                  }
+                >
+                  {<LuDownload size={20} />}
+                  {t("catalog.files.install")}
+                </Button>
+                <div className="flex gap-2 justify-center">
+                  {siteUrl && (
+                    <Tooltip>
+                      <Button
+                        onPress={() => Browser.OpenURL(siteUrl)}
+                        isIconOnly
+                        aria-label={t("audit.mods.project_page")}
+                        variant={"secondary"}
+                      >
+                        <LuGlobe size={20} />
+                      </Button>
+                      <Tooltip.Content>
+                        {t("audit.mods.project_page")}
+                      </Tooltip.Content>
+                    </Tooltip>
+                  )}
+                  <ProjectShareButton url={siteUrl} />
                 </div>
-              </div>
-            </Card.Content>
-          </Card>
+
+              </>
+            }
+          />
         </motion.div>
 
         <motion.div
@@ -1751,177 +1585,143 @@ const ModPackagePage: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.1 }}
         >
-          <Card className={LAYOUT.GLASS_CARD.BASE}>
-            <Card.Content className="p-6 overflow-hidden">
-              <div ref={tabsRef} className="flex w-full flex-col scroll-mt-24">
-                <Tabs
-                  selectedKey={selectedTab}
-                  onSelectionChange={(key) => setSelectedTab(key as string)}
-                  variant="secondary"
-                >
-                  <Tabs.ListContainer>
-                    <BalancedTabList
-                      aria-label={t("catalog.package_details_aria_label")}
-                      className={
-                        "gap-6 w-full relative rounded-none p-0 border-b border-border mb-6"
-                      }
-                    >
-                      <Tabs.Tab
-                        key="description"
-                        id={"description"}
-                        className={
-                          "group-data-[selected]:text-brand-600 dark:group-data-[selected]:text-brand-500 font-bold"
-                        }
-                      >
-                        {t("common.details")}
-                        <Tabs.Indicator
-                          className={
-                            "w-full bg-accent h-[3px]"
-                          }
-                        />
-                      </Tabs.Tab>
-                      <Tabs.Tab
-                        key="files"
-                        id={"files"}
-                        className={
-                          "group-data-[selected]:text-brand-600 dark:group-data-[selected]:text-brand-500 font-bold"
-                        }
-                      >
-                        {t("catalog.files.tab_label")}
-                        <Tabs.Indicator
-                          className={
-                            "w-full bg-accent h-[3px]"
-                          }
-                        />
-                      </Tabs.Tab>
-                    </BalancedTabList>
-                  </Tabs.ListContainer>
-
-                  <Tabs.Panel id="description">
-                    <div className="prose dark:prose-invert max-w-none min-w-0 break-words prose-pre:max-w-full prose-pre:overflow-x-auto [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto">
-                      {readmeLoading ? (
-                        <div className="flex flex-col items-center justify-center py-12 gap-3 text-muted dark:text-zinc-500">
-                          <Spinner size="lg" color={"accent"} />
-                          <p>{t("common.loading")}</p>
-                        </div>
-                      ) : readmeContent || pkg.description ? (
-                        <ReactMarkdown
-                          remarkPlugins={[remarkGfm]}
-                          rehypePlugins={[rehypeRaw, rehypeSlug, rehypeSanitize]}
-                          components={markdownComponents}
-                        >
-                          {readmeContent || pkg.description}
-                        </ReactMarkdown>
-                      ) : (
-                        <div className="flex flex-col items-center justify-center py-12 text-muted gap-3">
-                          <p>{t("catalog.no_description")}</p>
-                        </div>
-                      )}
-                    </div>
-                  </Tabs.Panel>
-
-                  <Tabs.Panel id="files">
-                    <div className="flex flex-col gap-4">
-                      {visiblePackageVariants.length > 1 ? (
-                        <div className="max-w-sm">
-                          <Select
-                            placeholder={t("catalog.files.variant_placeholder")}
-                            isDisabled={actionRunning}
-                            value={
-                              Array.from(
-                                activePackageIdentifier
-                                  ? [activePackageIdentifier]
-                                  : [],
-                              )[0] ?? null
-                            }
-                            onChange={(e) =>
-                              setSelectedVariantIdentifier(
-                                String(e || "").trim(),
-                              )
-                            }
-                          >
-                            <Label>
-                              {
-                                <div className="flex items-center gap-2">
-                                  <span>{t("catalog.files.variant_label")}</span>
-                                  <span className="text-xs font-normal text-muted dark:text-zinc-500">
-                                    {t("catalog.files.variant_hint_keep_default")}
-                                  </span>
-                                </div>
-                              }
-                            </Label>
-                            <Select.Trigger
-                              className={cn(
-                                COMPONENT_STYLES.select.trigger,
-                                "min-h-8 text-sm",
-                              )}
-                            >
-                              <Select.Value />
-                              <Select.Indicator />
-                            </Select.Trigger>
-                            <AdaptiveSelectPopover
-                              className={COMPONENT_STYLES.select.popoverContent}
-                            >
-                              <ListBox
-                                className={COMPONENT_STYLES.select.listbox}
-                              >
-                                {visiblePackageVariants.map((variant) => {
-                                  const label = getVariantDisplayLabel(
-                                    variant,
-                                    t("catalog.variant_default"),
-                                  );
-                                  return (
-                                    <ListBox.Item
-                                      key={variant.packageIdentifier}
-                                      id={variant.packageIdentifier}
-                                      textValue={label}
-                                    >
-                                      <Label>
-                                        <div className="flex flex-col">
-                                          <span className="text-sm">
-                                            {label}
-                                          </span>
-                                          <span className="text-xs text-muted font-mono">
-                                            {variant.key
-                                              ? variant.packageIdentifier
-                                              : String(
-                                                  pkg?.identifier || "",
-                                                ).trim()}
-                                          </span>
-                                        </div>
-                                      </Label>
-                                      <ListBox.ItemIndicator />
-                                    </ListBox.Item>
-                                  );
-                                })}
-                              </ListBox>
-                            </AdaptiveSelectPopover>
-                          </Select>
-                        </div>
-                      ) : null}
-                      {visiblePackageVariants.length === 0 ? (
-                        <div className="text-sm text-amber-600 dark:text-amber-400" role="status">
-                          {t("catalog.files.no_client_variant", {
-                            platform: LAUNCHER_PLATFORM,
-                          })}
-                        </div>
-                      ) : null}
-                      <ModVersionList
-                        key={activePackageIdentifier}
-                        files={filesWithGameVersionState}
-                        packageName={pkg.name}
-                        mappingReady={mappingReady}
-                        mappingAvailable={mappingAvailable}
-                        installDisabled={instanceOptions.length === 0 || actionRunning}
-                        onInstall={openInstallDialog}
-                        dependencyName={dependencyName}
+          <ResourceDetailTabs
+            ariaLabel={t("catalog.package_details_aria_label")}
+            selectedKey={selectedTab}
+            onSelectionChange={setSelectedTab}
+            containerRef={tabsRef}
+            contentClassName="overflow-hidden"
+            tabs={[
+              {
+                id: "description",
+                label: t("common.details"),
+                content: (
+                  <div className="prose dark:prose-invert max-w-none min-w-0 break-words prose-pre:max-w-full prose-pre:overflow-x-auto [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto">
+                    {readmeLoading ? (
+                      <div className="flex flex-col items-center justify-center py-12 gap-3 text-muted dark:text-zinc-500">
+                        <Spinner size="lg" color={"accent"} />
+                        <p>{t("common.loading")}</p>
+                      </div>
+                    ) : readmeContent || pkg.description ? (
+                      <MarkdownReadme
+                        content={readmeContent || pkg.description}
+                        repoRef={githubRepoRef}
+                        scrollContainerRef={tabsRef}
                       />
-                    </div>
-                  </Tabs.Panel>
-                </Tabs>
-              </div>
-            </Card.Content>
-          </Card>
+                    ) : (
+                      <div className="flex flex-col items-center justify-center py-12 text-muted gap-3">
+                        <p>{t("catalog.no_description")}</p>
+                      </div>
+                    )}
+                  </div>
+
+                ),
+              },
+              {
+                id: "files",
+                label: t("catalog.files.tab_label"),
+                content: (
+                  <div className="flex flex-col gap-4">
+                    {visiblePackageVariants.length > 1 ? (
+                      <div className="max-w-sm">
+                        <Select
+                          placeholder={t("catalog.files.variant_placeholder")}
+                          isDisabled={actionRunning}
+                          value={
+                            Array.from(
+                              activePackageIdentifier
+                                ? [activePackageIdentifier]
+                                : [],
+                            )[0] ?? null
+                          }
+                          onChange={(e) =>
+                            setSelectedVariantIdentifier(
+                              String(e || "").trim(),
+                            )
+                          }
+                        >
+                          <Label>
+                            {
+                              <div className="flex items-center gap-2">
+                                <span>{t("catalog.files.variant_label")}</span>
+                                <span className="text-xs font-normal text-muted dark:text-zinc-500">
+                                  {t("catalog.files.variant_hint_keep_default")}
+                                </span>
+                              </div>
+                            }
+                          </Label>
+                          <Select.Trigger
+                            className={cn(
+                              COMPONENT_STYLES.select.trigger,
+                              "min-h-8 text-sm",
+                            )}
+                          >
+                            <Select.Value />
+                            <Select.Indicator />
+                          </Select.Trigger>
+                          <AdaptiveSelectPopover
+                            className={COMPONENT_STYLES.select.popoverContent}
+                          >
+                            <ListBox
+                              className={COMPONENT_STYLES.select.listbox}
+                            >
+                              {visiblePackageVariants.map((variant) => {
+                                const label = getVariantDisplayLabel(
+                                  variant,
+                                  t("catalog.variant_default"),
+                                );
+                                return (
+                                  <ListBox.Item
+                                    key={variant.packageIdentifier}
+                                    id={variant.packageIdentifier}
+                                    textValue={label}
+                                  >
+                                    <Label>
+                                      <div className="flex flex-col">
+                                        <span className="text-sm">
+                                          {label}
+                                        </span>
+                                        <span className="text-xs text-muted font-mono">
+                                          {variant.key
+                                            ? variant.packageIdentifier
+                                            : String(
+                                                pkg?.identifier || "",
+                                              ).trim()}
+                                        </span>
+                                      </div>
+                                    </Label>
+                                    <ListBox.ItemIndicator />
+                                  </ListBox.Item>
+                                );
+                              })}
+                            </ListBox>
+                          </AdaptiveSelectPopover>
+                        </Select>
+                      </div>
+                    ) : null}
+                    {visiblePackageVariants.length === 0 ? (
+                      <div className="text-sm text-amber-600 dark:text-amber-400" role="status">
+                        {t("catalog.files.no_client_variant", {
+                          platform: LAUNCHER_PLATFORM,
+                        })}
+                      </div>
+                    ) : null}
+                    <ModVersionList
+                      key={activePackageIdentifier}
+                      files={filesWithGameVersionState}
+                      packageName={pkg.name}
+                      mappingReady={mappingReady}
+                      mappingAvailable={mappingAvailable}
+                      installDisabled={instanceOptions.length === 0 || actionRunning}
+                      onInstall={openInstallDialog}
+                      dependencyName={dependencyName}
+                    />
+                  </div>
+
+                ),
+              },
+            ]}
+          />
         </motion.div>
       </div>
 

@@ -20,7 +20,7 @@ On Windows, LeviLauncher supports both GDK and UWP builds. On macOS, it runs the
 
 LeviLauncher helps you install, manage, isolate, mod, and launch Release or Preview builds while keeping content and tooling easier to organize.
 
-The **Android version** is developed in [LiteLDev/LeviLauncher-Android](https://github.com/LiteLDev/LeviLauncher-Android). The [LeviLauncher guide](https://levimc.org/LeviLauncher/) covers Windows and Android. Developer docs for Android native mods are in the [LeviLamina docs](https://levimc.org/LeviLamina/developer_guides/android/). There is no iOS version, and none is planned.
+The **Android version** is developed in [LiteLDev/LeviLauncher-Android](https://github.com/LiteLDev/LeviLauncher-Android). The [LeviLauncher guide](https://levimc.org/LeviLauncher/) covers Windows and Android. Developer docs for Android native mods are in the [LeviLamina docs](https://levimc.org/tutorials/develop/first-android-mod/). There is no iOS version, and none is planned.
 
 ## Install
 

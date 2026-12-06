@@ -20,7 +20,7 @@ Windows 版同时支持 GDK 和 UWP 版游戏，macOS 版通过 Wine 运行 GDK 
 
 LeviLauncher 用于帮助你安装、管理、隔离、扩展并启动正式版或预览版环境，同时让内容与工具链更容易整理。
 
-**Android 版**在 [LiteLDev/LeviLauncher-Android](https://github.com/LiteLDev/LeviLauncher-Android) 开发。[LeviLauncher 使用文档](https://levimc.org/zh-Hans/LeviLauncher/)涵盖 Windows 和 Android。Android 原生模组的开发文档在 [LeviLamina 文档](https://levimc.org/zh-Hans/LeviLamina/developer_guides/android/)。我们没有开发 iOS 版的计划。
+**Android 版**在 [LiteLDev/LeviLauncher-Android](https://github.com/LiteLDev/LeviLauncher-Android) 开发。[LeviLauncher 使用文档](https://levimc.org/zh-Hans/LeviLauncher/)涵盖 Windows 和 Android。Android 原生模组的开发文档在 [LeviLamina 文档](https://levimc.org/zh-Hans/tutorials/develop/first-android-mod/)。我们没有开发 iOS 版的计划。
 
 ## 安装
 

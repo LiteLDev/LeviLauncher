@@ -2817,6 +2817,8 @@
       "skin": "Skin pack",
       "world": "World",
       "mixed": "Add-on"
-    }
+    },
+    "delete_managed": "Installed by the package {{name}}: uninstall the package instead",
+    "delete_dependency": "{{name}} is a dependency of another package: uninstall that package instead"
   }
 }

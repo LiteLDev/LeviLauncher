@@ -36,7 +36,6 @@ import {
   FaTimes,
   FaFolderOpen,
   FaInfoCircle,
-  FaBoxOpen,
 } from "react-icons/fa";
 import { LuDownload } from "react-icons/lu";
 import { FiAlertTriangle } from "react-icons/fi";

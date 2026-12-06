@@ -131,6 +131,9 @@ export const ResourcePackagesProvider: React.FC<{
   const [loading, setLoading] = useState(false);
   // seq drops the results of a load a later one replaced.
   const seq = useRef(0);
+  // metaRequest is the last request for descriptions, by the instance and
+  // package ids it asked for: reading the same packages again shares it.
+  const metaRequest = useRef<{ key: string; promise: Promise<ResourceMeta[]> } | null>(null);
 
   const refresh = useCallback(
     async (options?: { markets?: boolean }) => {
@@ -151,17 +154,26 @@ export const ResourcePackagesProvider: React.FC<{
       if (mine !== seq.current) return;
       setPackages(next);
       setLoading(false);
-      if (next.length === 0) {
+      const ids = next.map((p) => p.identifier);
+      const key = `${name}\n${ids.join("\n")}`;
+      if (ids.length === 0) {
+        metaRequest.current = null;
         setMetas([]);
         return;
       }
+      let request = metaRequest.current;
+      if (options?.markets || request?.key !== key) {
+        request = {
+          key,
+          promise: GetResourceMetas(ids, Boolean(options?.markets)).then(parseResourceMetas),
+        };
+        metaRequest.current = request;
+      }
       try {
-        const raw = await GetResourceMetas(
-          next.map((p) => p.identifier),
-          Boolean(options?.markets),
-        );
-        if (mine === seq.current) setMetas(parseResourceMetas(raw));
+        const result = await request.promise;
+        if (metaRequest.current === request) setMetas(result);
       } catch (e) {
+        if (metaRequest.current === request) metaRequest.current = null;
         console.warn("Failed to read the market descriptions of the packages", e);
       }
     },
@@ -171,6 +183,7 @@ export const ResourcePackagesProvider: React.FC<{
   useEffect(() => {
     setPackages([]);
     setMetas([]);
+    metaRequest.current = null;
     void refresh();
   }, [refresh]);
 

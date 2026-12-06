@@ -24,6 +24,7 @@ import { deleteContentItems } from "@/utils/contentDeletion";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { UnifiedModal } from "@/components/UnifiedModal";
 import { useFreshResourcePackages } from "@/utils/resourcePackages";
+import { useManagedContent } from "@/hooks/useManagedContent";
 import { ContentResourceCard } from "@/components/resource/ContentResourceCard";
 import {
   FaSync,
@@ -77,6 +78,7 @@ type TransferTargetVersion = {
 
 export default function PackListPage({ kind }: { kind: "resource" | "behavior" }) {
   const { refresh: refreshPackages } = useFreshResourcePackages();
+  const { uninstallInstead, guard, uninstallModal } = useManagedContent(() => void refreshAll());
   const { t } = useTranslation();
   const isResource = kind === "resource";
   const packType = isResource ? PackType.PackTypeResources : PackType.PackTypeBehavior;
@@ -181,7 +183,7 @@ export default function PackListPage({ kind }: { kind: "resource" | "behavior" }
     try {
       return await deleteContentItems(
         targets,
-        (path) => DeletePack(currentVersionName, path),
+        guard((path) => DeletePack(currentVersionName, path)),
         selection.retainSelection,
         () => refreshAll(),
         t,
@@ -627,6 +629,7 @@ export default function PackListPage({ kind }: { kind: "resource" | "behavior" }
                                 variant={"danger-soft"}
                                 onClick={(event) => event.stopPropagation()}
                                 onPress={() => {
+                                  if (uninstallInstead(p.path)) return;
                                   setActivePack(p);
                                   delOnOpen();
                                 }}
@@ -844,6 +847,7 @@ export default function PackListPage({ kind }: { kind: "resource" | "behavior" }
         <ModalDescription>{t("mods.overwrite_modal_body")}</ModalDescription>
         {dupNameRef.current ? <ModalPanel className="font-mono">{dupNameRef.current}</ModalPanel> : null}
       </UnifiedModal>
+      {uninstallModal}
     </PageContainer>
   );
 }

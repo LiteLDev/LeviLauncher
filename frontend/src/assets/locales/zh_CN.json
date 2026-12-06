@@ -2815,6 +2815,8 @@
       "skin": "皮肤包",
       "world": "世界",
       "mixed": "附加包"
-    }
+    },
+    "delete_managed": "它由包 {{name}} 安装，请改为卸载该包",
+    "delete_dependency": "{{name}} 是其他包的依赖，请卸载依赖它的包"
   }
 }

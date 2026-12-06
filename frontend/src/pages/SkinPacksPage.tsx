@@ -6,7 +6,6 @@ import { PagePagination } from "@/components/PagePagination";
 import {
   Button,
   Card,
-  Checkbox,
   Dropdown,
   InputGroup,
   Label,
@@ -41,8 +40,8 @@ import { deleteContentItems } from "@/utils/contentDeletion";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { UnifiedModal } from "@/components/UnifiedModal";
 import { useFreshResourcePackages } from "@/utils/resourcePackages";
+import { useManagedContent } from "@/hooks/useManagedContent";
 import { ContentResourceCard } from "@/components/resource/ContentResourceCard";
-import { motion } from "framer-motion";
 import { useLocation } from "react-router-dom";
 import {
   GetVersionMeta,
@@ -67,7 +66,6 @@ import {
   resolvePlayerDisplayName,
 } from "@/utils/content";
 import * as minecraft from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
-import { renderMcText } from "@/utils/mcformat";
 import { PageContainer } from "@/components/PageContainer";
 import { LAYOUT } from "@/constants/layout";
 import { cn } from "@/utils/cn";
@@ -93,6 +91,7 @@ import { SelectionBar } from "@/components/SelectionBar";
 import { AdaptiveDropdownPopover, AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 export default function SkinPacksPage() {
   const { refresh: refreshPackages } = useFreshResourcePackages();
+  const { uninstallInstead, guard, uninstallModal } = useManagedContent(() => void refreshAll());
   const { t } = useTranslation();
   const location = useLocation();
   const [loading, setLoading] = React.useState<boolean>(true);
@@ -891,6 +890,7 @@ export default function SkinPacksPage() {
                                     variant={"danger-soft"}
                                     onClick={(event) => event.stopPropagation()}
                                     onPress={() => {
+                                      if (uninstallInstead(p.path)) return;
                                       setActivePack(p);
                                       delCfmOnOpen();
                                     }}
@@ -994,7 +994,7 @@ export default function SkinPacksPage() {
     if (!targets.length) return false;
     setDeletingMany(true);
     try {
-      return await deleteContentItems(targets, (path) => DeletePack(currentVersionName, path), selection.retainSelection, () => refreshAll(), t, () => contentScopeRef.current === contentScope);
+      return await deleteContentItems(targets, guard((path) => DeletePack(currentVersionName, path)), selection.retainSelection, () => refreshAll(), t, () => contentScopeRef.current === contentScope);
     } finally {
       setDeletingMany(false);
     }
@@ -1142,6 +1142,7 @@ export default function SkinPacksPage() {
         <ModalDescription>{t("mods.overwrite_modal_body")}</ModalDescription>
         {dupNameRef.current ? <ModalPanel className="font-mono">{dupNameRef.current}</ModalPanel> : null}
       </UnifiedModal>
+      {uninstallModal}
     </PageContainer>
   );
 }

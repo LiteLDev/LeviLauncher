@@ -6,7 +6,6 @@ import { PagePagination } from "@/components/PagePagination";
 import {
   Button,
   Card,
-  Checkbox,
   Dropdown,
   InputGroup,
   Label,
@@ -67,8 +66,8 @@ import { ImportResultModal } from "@/components/ImportResultModal";
 import { useTranslation } from "react-i18next";
 import { getIntlLocale } from "@/utils/intlLocale";
 import { useFreshResourcePackages } from "@/utils/resourcePackages";
+import { useManagedContent } from "@/hooks/useManagedContent";
 import { ContentResourceCard } from "@/components/resource/ContentResourceCard";
-import { motion } from "framer-motion";
 import DefaultWorldPreview from "@/assets/images/world-preview-default.jpg";
 import {
   getPlayerGamertagMap,
@@ -107,6 +106,7 @@ import { SelectionBar } from "@/components/SelectionBar";
 import { AdaptiveDropdownPopover, AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 export default function WorldsListPage() {
   const { refresh: refreshPackages } = useFreshResourcePackages();
+  const { uninstallInstead, guard, uninstallModal } = useManagedContent(() => void refreshAll());
   const { t } = useTranslation();
   const isMac = System.IsMac();
   const navigate = useNavigate();
@@ -365,7 +365,7 @@ export default function WorldsListPage() {
     if (!targets.length) return false;
     setDeletingMany(true);
     try {
-      return await deleteContentItems(targets, (path) => DeleteWorld(currentVersionName || "", path), selection.retainSelection, () => refreshAll(), t, () => contentScopeRef.current === contentScope);
+      return await deleteContentItems(targets, guard((path) => DeleteWorld(currentVersionName || "", path)), selection.retainSelection, () => refreshAll(), t, () => contentScopeRef.current === contentScope);
     } finally {
       setDeletingMany(false);
     }
@@ -984,6 +984,7 @@ export default function WorldsListPage() {
                             variant={"danger-soft"}
                             onClick={(event) => event.stopPropagation()}
                             onPress={() => {
+                              if (uninstallInstead(w.Path)) return;
                               setActiveWorld(w);
                               delOnOpen();
                             }}
@@ -1165,6 +1166,7 @@ export default function WorldsListPage() {
         isPending={deletingMany}
         onConfirm={handleBatchDelete}
       />
+      {uninstallModal}
     </PageContainer>
   );
 }

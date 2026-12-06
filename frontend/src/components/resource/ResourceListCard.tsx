@@ -30,7 +30,7 @@ type Props = {
   /** The page it links to (the market lists): the card is a link. */
   to?: string;
   onLinkClick?: (e: React.MouseEvent) => void;
-  /** Opens its details (the management lists): the card is clickable. */
+  /** Opens its details (the management lists): the card is clickable, its title a button. */
   onOpen?: () => void;
   ariaLabel?: string;
   icon: React.ReactNode;
@@ -90,7 +90,24 @@ export const ResourceListCard: React.FC<Props> = ({
       <div className="shrink-0">{icon}</div>
       <div className="flex flex-col flex-1 min-w-0 gap-1">
         <div className="flex items-baseline gap-2 min-w-0">
-          <h3 className="text-base sm:text-lg font-bold text-foreground truncate">{title}</h3>
+          <h3 className="text-base sm:text-lg font-bold text-foreground truncate">
+            {onOpen && !to ? (
+              // The card opens on a click anywhere; its title is the
+              // control keyboards and assistive technology reach.
+              <button
+                type="button"
+                className="max-w-full truncate text-left hover:underline rounded focus-visible:outline-2 focus-visible:outline-focus"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpen();
+                }}
+              >
+                {title}
+              </button>
+            ) : (
+              title
+            )}
+          </h3>
           {author ? (
             <span className="text-xs sm:text-sm text-muted dark:text-zinc-400 truncate">
               <span aria-hidden="true">|</span>{" "}
@@ -165,24 +182,7 @@ export const ResourceListCard: React.FC<Props> = ({
           {body}
         </Link>
       ) : (
-        <div
-          className={classes}
-          role={onOpen ? "button" : undefined}
-          tabIndex={onOpen ? 0 : undefined}
-          aria-label={onOpen ? ariaLabel : undefined}
-          onClick={onOpen}
-          onKeyDown={
-            onOpen
-              ? (e) => {
-                  if (e.target !== e.currentTarget) return;
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onOpen();
-                  }
-                }
-              : undefined
-          }
-        >
+        <div className={classes} onClick={onOpen}>
           {body}
         </div>
       )}

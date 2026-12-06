@@ -27,6 +27,7 @@ import {
 } from "@/components/ModCatalogFilters";
 import { ModTagChips } from "@/components/ModTagChips";
 import { ResourceIcon } from "@/components/resource/ResourceIcon";
+import { marketStats } from "@/components/resource/ResourceItemCard";
 import {
   RESOURCE_TAG_CHIP_CLASS,
   ResourceListCard,
@@ -34,7 +35,6 @@ import {
 } from "@/components/resource/ResourceListCard";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { getIntlLocale } from "@/utils/intlLocale";
 import { PageContainer } from "@/components/PageContainer";
 import { LAYOUT } from "@/constants/layout";
 import { COMPONENT_STYLES } from "@/constants/componentStyles";
@@ -65,8 +65,6 @@ import {
 } from "@/utils/modCatalog";
 import {
   LuSearch,
-  LuClock,
-  LuStar,
   LuBookOpen,
   LuExternalLink,
   LuFilter,
@@ -522,11 +520,6 @@ const ModCatalogPage: React.FC = () => {
     setPage(1);
   };
 
-  const formatDate = (dateStr: string) => {
-    if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString(getIntlLocale());
-  };
-
   return (
     <PageContainer
       ref={pageRootRef}
@@ -830,7 +823,7 @@ const ModCatalogPage: React.FC = () => {
                 </div>
               ) : currentPageItems.length === 0 ? (
                 <div className="flex items-center justify-center h-full text-muted dark:text-zinc-400">
-                  <p>{t("common.no_results")}</p>
+                  <p>{t("catalog.no_results")}</p>
                 </div>
               ) : (
                 <div className="flex flex-col gap-3">
@@ -856,20 +849,7 @@ const ModCatalogPage: React.FC = () => {
                             }
                       }
                       description={pkg.description || t("catalog.no_description")}
-                      stats={[
-                        {
-                          key: "stars",
-                          icon: <LuStar className="text-amber-500" aria-hidden="true" />,
-                          value: pkg.stars,
-                          title: t("catalog.sort_options.stars"),
-                        },
-                        {
-                          key: "updated",
-                          icon: <LuClock aria-hidden="true" />,
-                          value: formatDate(pkg.updated),
-                          title: t("catalog.sort_options.updated"),
-                        },
-                      ]}
+                      stats={marketStats(t, pkg)}
                       tags={
                         <ModTagChips
                           tags={pkg.tags}

@@ -9,7 +9,7 @@ import (
 
 // Searching and filtering the catalogue as levimc.org/mods does (the shared
 // contract's A3, ported from mods/src/lib/catalog-query.ts and mirrored by
-// frontend/src/utils/pkgCatalog.ts). The launcher forces the side and the
+// frontend/src/utils/modCatalog.ts). The launcher forces the side and the
 // platform (TargetSide, TargetPlatform), so it has no Side or Platform
 // filter; its one extra is the LeviLamina version.
 //
@@ -41,21 +41,23 @@ func Hidden(p *Package) bool {
 const (
 	// SortRelevance is the search score with a search, else the index's order.
 	SortRelevance = "relevance"
-	// SortPopularity orders the most popular first (Package.Popularity),
-	// then the most stars, then the last updated.
+	// SortPopularity orders the most popular first (Package.Percentile,
+	// lowest first), then the last updated.
 	SortPopularity = "popularity"
-	// SortStars orders the most stars first; kept for scripts, the site no
-	// longer offers it.
-	SortStars   = "stars"
+	// SortStars is an old name of SortPopularity, kept for scripts.
+	SortStars = "stars"
+	// SortUpdated orders the last updated first, then the most popular.
 	SortUpdated = "updated"
-	// SortNewest orders by repository creation, newest first.
+	// SortNewest orders by the index's created date (the first release),
+	// newest first, then the most popular.
 	SortNewest = "newest"
 )
 
 // Sorts lists the sort keys the site offers.
 var Sorts = []string{SortRelevance, SortPopularity, SortUpdated, SortNewest}
 
-// IsSort reports whether key is a sort key: one of Sorts, or SortStars.
+// IsSort reports whether key is a sort key: one of Sorts, or SortStars
+// (which sorts as SortPopularity).
 func IsSort(key string) bool {
 	return key == SortStars || contains(Sorts, key)
 }
@@ -241,38 +243,27 @@ func updatedTime(s string) int64 {
 }
 
 // sortPackages orders the results: relevance is the search score (with a
-// search) then the index order; stars, updated and newest put the most or
-// latest first. Ties go by identifier.
+// search) then the index order; popularity is the percentile (lowest
+// first) then the last updated; updated and newest put the latest first,
+// then the most popular. Ties go by lower-case identifier.
 func sortPackages(list []*Package, key string, scores map[string]int) {
 	cmp := func(a, b *Package) int {
-		byStars := func() int {
-			switch {
-			case a.Stars != b.Stars:
-				if b.Stars > a.Stars {
-					return 1
-				}
-				return -1
-			}
-			return sign64(updatedTime(b.Updated) - updatedTime(a.Updated))
-		}
 		var d int
 		switch key {
-		case SortPopularity:
-			d = signF(b.Popularity - a.Popularity)
+		case SortPopularity, SortStars:
+			d = signF(a.Percentile - b.Percentile)
 			if d == 0 {
-				d = byStars()
+				d = sign64(updatedTime(b.Updated) - updatedTime(a.Updated))
 			}
-		case SortStars:
-			d = byStars()
 		case SortUpdated:
 			d = sign64(updatedTime(b.Updated) - updatedTime(a.Updated))
 			if d == 0 {
-				d = signF(b.Popularity - a.Popularity)
+				d = signF(a.Percentile - b.Percentile)
 			}
 		case SortNewest:
 			d = sign64(updatedTime(b.Created) - updatedTime(a.Created))
 			if d == 0 {
-				d = signF(b.Popularity - a.Popularity)
+				d = signF(a.Percentile - b.Percentile)
 			}
 		default:
 			if scores != nil {

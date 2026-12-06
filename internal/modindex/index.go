@@ -54,9 +54,13 @@ type Package struct {
 	LicenseFamily string `json:"licenseFamily"`
 	// Stars is the GitHub star count.
 	Stars float64 `json:"stars"`
-	// Popularity is how popular the mod is among the mods of the catalogue,
-	// as levimc.org/mods orders them (PopularityScores).
-	Popularity float64 `json:"popularity"`
+	// Downloads is the catalogue index's download count (0 when it gives
+	// none).
+	Downloads float64 `json:"downloads"`
+	// Percentile and Heat rank the mod among all the mods of the catalogue
+	// index (Ranks): the popularity sort is Percentile, lowest first.
+	Percentile float64 `json:"percentile"`
+	Heat       int64   `json:"heat"`
 	Updated    string  `json:"updated"`
 	Created    string  `json:"created,omitempty"`
 	// Side and Platform are what entries of the latest version run on.
@@ -194,9 +198,10 @@ type Detail struct {
 	// catalogue index lists (mods[].description, cut to 200 characters),
 	// which FetchDetails sets and the Cache keeps. The search reads it.
 	CatalogDescription string `json:"catalogDescription,omitempty"`
-	// CatalogPopularity is not in the document either: the popularity of the
-	// mod among the mods of the catalogue index (PopularityScores).
-	CatalogPopularity float64 `json:"catalogPopularity,omitempty"`
+	// CatalogStats is not in the document either: the mod's downloads and
+	// rank among the mods of the catalogue index (IndexStats); nil when the
+	// index was not read with the detail (FetchDetail).
+	CatalogStats *IndexStats `json:"catalogStats,omitempty"`
 	// CatalogDeps is not in the document either: the catalogue's deps as
 	// UnmarshalJSON works them out from the document's order (see
 	// catalogDeps), kept by the Cache.
@@ -368,7 +373,8 @@ func variantsOf(d *Detail, identifier, side, platform string) []Variant {
 				continue
 			}
 			matched := false
-			f := File{Version: version, Prerelease: ver.Prerelease, Dependencies: map[string]string{}, LLRanges: []string{},
+			// A pre-release is a version with a "-", whatever the flag says.
+			f := File{Version: version, Prerelease: !IsStable(version), Dependencies: map[string]string{}, LLRanges: []string{},
 				OtherDependencies: map[string]string{}}
 			for _, e := range ver.Variants[key] {
 				if e.Side != side || !strings.EqualFold(e.Platform, platform) {
@@ -542,7 +548,6 @@ func ParsePackageFor(d *Detail, side, platform string) (*Package, bool) {
 		License:          license,
 		LicenseFamily:    LicenseFamily(license),
 		Stars:            d.Stars,
-		Popularity:       d.CatalogPopularity,
 		Updated:          strings.TrimSpace(d.Updated),
 		Created:          strings.TrimSpace(d.Created),
 		Side:             nonNil(d.Side),
@@ -555,7 +560,18 @@ func ParsePackageFor(d *Detail, side, platform string) (*Package, bool) {
 		Variants:         variants,
 		Files:            preferred.Files,
 	}
+	p.SetStats(d.CatalogStats)
 	return p, true
+}
+
+// SetStats sets the package's downloads and rank from the catalogue index;
+// without them (nil) it has none and ranks last.
+func (p *Package) SetStats(s *IndexStats) {
+	if s == nil {
+		p.Downloads, p.Percentile, p.Heat = 0, 1, 0
+		return
+	}
+	p.Downloads, p.Percentile, p.Heat = s.Downloads, s.Percentile, s.Heat
 }
 
 // selfVariantAliases lists the "#alias" suffixes of the dependencies of a

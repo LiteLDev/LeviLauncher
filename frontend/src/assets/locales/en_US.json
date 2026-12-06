@@ -20,8 +20,6 @@
     "home": "Home",
     "local_install": "Local Install",
     "mods": "Mods",
-    "mod_details": "Mod Details",
-    "package_details": "Package Details",
     "updating": "Launcher Update"
   },
   "theme": {
@@ -151,7 +149,7 @@
       "launch_dependencies": "If GameInput, the Visual C++ Runtime, or Gaming Services are missing, LeviLauncher guides you through installing them before launch.",
       "mods_card": "The Mods card shows enabled mods for the current instance and opens the full Mods page in one click.",
       "content_counts_card": "The Content card shows world, resource pack, and behavior pack counts, and each row opens the matching page.",
-      "content_download_sources": "Use the download card to browse CurseForge or LeviMC Mods content sources without leaving the launcher.",
+      "content_download_sources": "Use the download card to browse the Marketplace (LeviMC and CurseForge) without leaving the launcher.",
       "settings_personalize": "Settings lets you adjust theme, color, background, and other appearance options to match your setup.",
       "settings_storage_path": "You can change storage paths in Settings. Make sure the target directory is writable before moving content.",
       "download_mirror": "If downloads are slow, try switching mirrors or related network options in Settings.",
@@ -1543,7 +1541,7 @@
     "decline": "Decline and Exit"
   },
   "contentdownload": {
-    "title": "Resource Market"
+    "title": "Marketplace"
   },
   "curseforge": {
     "title": "CurseForge",
@@ -1561,9 +1559,7 @@
     "select_category": "Select category",
     "sort_by": "Sort by",
     "select_sort": "Select sort",
-    "no_results": "No results found",
     "by_author": "By {{author}}",
-    "no_description": "No description available.",
     "downloads": "Downloads",
     "updated": "Updated",
     "created": "Created",
@@ -1572,8 +1568,6 @@
     "mod_not_found": "Mod not found",
     "go_back": "Go Back",
     "by": "By",
-    "updated_date": "Updated {{date}}",
-    "download_count": "{{count}} Downloads",
     "install_action": "Install",
     "website": "Website",
     "source": "Source",
@@ -1614,7 +1608,6 @@
       "package_success_desc": "The content was installed as a package, so the package manager tracks it and can update or uninstall it.",
       "also_installs": "Also installs the other half released with it: {{files}}"
     },
-    "mod_details_aria_label": "Mod Details",
     "loading_description": "Loading description…",
     "mod_tabs": {
       "description": "Description",
@@ -1634,10 +1627,11 @@
     }
   },
   "catalog": {
-    "search_placeholder": "Search mods…",
+    "search_placeholder": "Search resources…",
     "sort_by": "Sort by",
     "select_sort": "Select sort",
-    "no_description": "No description available",
+    "no_description": "No description available.",
+    "no_results": "No resources match.",
     "ll_version_label": "LeviLamina version",
     "ll_version_placeholder": "Select LeviLamina version",
     "ll_all_versions": "All LeviLamina versions",
@@ -1686,18 +1680,17 @@
     },
     "guide": {
       "open_button": "Developer Guide",
-      "title": "LeviMC Mods Developer Guide",
-      "description": "If you want your mod to appear on LeviLauncher's LeviMC Mods page, publish it with a lip.toml as described in the documentation.",
+      "title": "Marketplace Developer Guide",
+      "description": "If you want your mod to appear in LeviLauncher's Marketplace, publish it with a lip.toml as described in the documentation.",
       "manifest_hint": "LeviLauncher lists a mod when the lip.toml of its latest version has an entry with side = \"client\" and platform = \"win-x64\", and installs the variant chosen for them: \"client\" first, then the default variant \"\", then the others by name.",
       "variant_hint": "Add one entry for each side and platform the mod supports, e.g. a [[variants.\"\"]] entry with side = \"client\" and platform = \"win-x64\" next to the server's entry. With recommended tags such as \"library\" or \"economy\" in [info] tags, the mod shows up under those filters.",
       "docs_button": "View Full Spec",
       "close_button": "Close"
     },
-    "title": "LeviMC Mods",
+    "title": "Marketplace",
     "sort_options": {
       "relevance": "Relevance",
       "popularity": "Popularity",
-      "stars": "Stars",
       "updated": "Updated",
       "newest": "Newest"
     },
@@ -1750,9 +1743,11 @@
       "none": "No license"
     },
     "variant_default": "Default",
-    "mod_id": "Mod ID",
-    "by_author_inline": "by {{author}}",
-    "package_details_aria_label": "Package Details",
+    "mod_id": "Resource ID",
+    "by_author_inline": "By {{author}}",
+    "downloads_count_one": "{{value}} download",
+    "downloads_count": "{{value}} downloads",
+    "updated_date": "Updated {{date}}",
     "task_console": {
       "title_install": "Installing",
       "title_upgrade": "Upgrading",
@@ -2660,7 +2655,7 @@
         "title": "GitHub (LeviLamina and mods)"
       },
       "ep_levimc": {
-        "title": "levimc.org (mod catalogue)"
+        "title": "levimc.org (Marketplace)"
       },
       "ep_github_proxy": {
         "title": "GitHub proxy ({{proxy}})",
@@ -2730,7 +2725,7 @@
     "mod_label": "Mod",
     "compatible_only": "Only instances whose game version this mod supports are listed.",
     "no_compatible_instance": "None of your instances runs a game version this mod supports, so all of them are listed.",
-    "not_in_catalog": "The link asks for {{id}}, which is not in the LeviMC mod catalogue or could not be looked up. Nothing was installed.",
+    "not_in_catalog": "The link asks for {{id}}, which is not in the Marketplace or could not be looked up. Nothing was installed.",
     "load_failed": "The link asked for {{id}}. Nothing was installed.",
     "version_unavailable": "The link asks for version {{version}} of {{name}}, which has no build for {{platform}}. Nothing was installed; pick a version below instead.",
     "variant_unavailable": "The link asks for the {{variant}} variant of {{name}}, which has no build for {{platform}}. Nothing was installed.",

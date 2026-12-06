@@ -14,8 +14,6 @@
     "home": "ホーム",
     "local_install": "ローカルインストール",
     "mods": "Mod",
-    "mod_details": "Mod詳細",
-    "package_details": "パッケージ詳細",
     "updating": "ランチャーの更新"
   },
   "theme": {
@@ -138,7 +136,7 @@
       "launch_dependencies": "GameInput、Visual C++ランタイム、Gaming Servicesが不足している場合は、起動前にLeviLauncherがインストールを案内します。",
       "mods_card": "Mods カードには現在のインスタンスで有効な Mod が表示され、ワンクリックで Mods ページを開けます。",
       "content_counts_card": "コンテンツ管理カードにはワールド、リソースパック、ビヘイビアパックの数が表示され、各行から対応ページを直接開けます。",
-      "content_download_sources": "ダウンロードカードから CurseForge と LeviMC Mods に直接移動でき、ランチャー内でコンテンツを探せます。",
+      "content_download_sources": "ダウンロードカードからリソースマーケット（LeviMC と CurseForge）に直接移動でき、ランチャー内でコンテンツを探せます。",
       "settings_personalize": "設定ではテーマ、配色、背景などの外観オプションを調整でき、使い方に合わせてランチャーを整えられます。",
       "settings_storage_path": "保存先パスは設定から変更できます。移動や保存の前に、対象フォルダーが書き込み可能か確認してください。",
       "download_mirror": "ダウンロードが遅い場合は、設定でミラーや関連するネットワーク項目を見直してみてください。",
@@ -1208,9 +1206,7 @@
     "select_category": "カテゴリーを選択",
     "sort_by": "並び替え",
     "select_sort": "並び替えを選択",
-    "no_results": "結果が見つかりません",
-    "by_author": "作者: {{author}}",
-    "no_description": "説明はありません。",
+    "by_author": "作者：{{author}}",
     "downloads": "ダウンロード数",
     "updated": "更新日",
     "created": "作成日",
@@ -1219,8 +1215,6 @@
     "mod_not_found": "MODが見つかりません",
     "go_back": "戻る",
     "by": "作者",
-    "updated_date": "更新日 {{date}}",
-    "download_count": "{{count}} ダウンロード",
     "install_action": "インストール",
     "website": "ウェブサイト",
     "source": "ソース",
@@ -1261,7 +1255,6 @@
       "package_success_desc": "コンテンツはパッケージとしてインストールされました。パッケージマネージャーで追跡され、更新やアンインストールができます。",
       "also_installs": "一緒に公開されたもう一方のファイルもインストールします：{{files}}"
     },
-    "mod_details_aria_label": "Mod 詳細",
     "loading_description": "説明を読み込み中…",
     "mod_tabs": {
       "description": "説明",
@@ -1281,10 +1274,11 @@
     }
   },
   "catalog": {
-    "search_placeholder": "Mod を検索…",
+    "search_placeholder": "リソースを検索…",
     "sort_by": "並び替え",
     "select_sort": "並び替えを選択",
-    "no_description": "説明なし",
+    "no_description": "説明はありません。",
+    "no_results": "一致するリソースはありません。",
     "ll_version_label": "LeviLamina バージョン",
     "ll_version_placeholder": "LeviLamina バージョンを選択",
     "ll_all_versions": "すべての LeviLamina バージョン",
@@ -1333,18 +1327,17 @@
     },
     "guide": {
       "open_button": "開発者ガイド",
-      "title": "LeviMC Mods 開発者ガイド",
-      "description": "自分の Mod を LeviLauncher の LeviMC Mods ページに掲載したい場合は、ドキュメントに従って lip.toml を用意して公開してください。",
+      "title": "リソースマーケット開発者ガイド",
+      "description": "自分の Mod を LeviLauncher のリソースマーケットに掲載したい場合は、ドキュメントに従って lip.toml を用意して公開してください。",
       "manifest_hint": "LeviLauncher は、最新バージョンの lip.toml に side = \"client\" かつ platform = \"win-x64\" のエントリがある Mod を掲載し、それに合うバリアントをインストールします（\"client\"、次に既定のバリアント \"\"、その他は名前順）。",
       "variant_hint": "対応するサイドとプラットフォームごとにエントリを追加してください。例：サーバー用エントリの隣に side = \"client\"、platform = \"win-x64\" の [[variants.\"\"]] エントリを追加します。[info] tags に \"library\" や \"economy\" などの推奨タグを付けると、そのフィルターに表示されます。",
       "docs_button": "完全な仕様を見る",
       "close_button": "閉じる"
     },
-    "title": "LeviMC Mods",
+    "title": "リソースマーケット",
     "sort_options": {
       "relevance": "関連度",
       "popularity": "人気",
-      "stars": "スター",
       "updated": "更新順",
       "newest": "新着順"
     },
@@ -1397,9 +1390,10 @@
       "none": "ライセンスなし"
     },
     "variant_default": "既定",
-    "mod_id": "Mod ID",
+    "mod_id": "リソース ID",
     "by_author_inline": "作者：{{author}}",
-    "package_details_aria_label": "パッケージ詳細",
+    "downloads_count": "{{value}} ダウンロード",
+    "updated_date": "更新日 {{date}}",
     "task_console": {
       "title_install": "インストール中",
       "title_upgrade": "アップグレード中",
@@ -1656,7 +1650,7 @@
     "mod_label": "Mod",
     "compatible_only": "この Mod が対応するゲームバージョンのインスタンスのみを表示しています。",
     "no_compatible_instance": "この Mod が対応するゲームバージョンのインスタンスがないため、すべてのインスタンスを表示しています。",
-    "not_in_catalog": "リンクが指定した {{id}} は LeviMC Mod カタログにないか、確認できませんでした。何もインストールされていません。",
+    "not_in_catalog": "リンクが指定した {{id}} はリソースマーケットにないか、確認できませんでした。何もインストールされていません。",
     "load_failed": "リンクが指定したのは {{id}} です。何もインストールされていません。",
     "version_unavailable": "リンクが指定した {{name}} のバージョン {{version}} には {{platform}} 向けのビルドがありません。何もインストールされていません。下から別のバージョンを選んでください。",
     "variant_unavailable": "リンクが指定した {{name}} の {{variant}} バリアントには {{platform}} 向けのビルドがありません。何もインストールされていません。",

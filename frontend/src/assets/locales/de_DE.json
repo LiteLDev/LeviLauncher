@@ -14,8 +14,6 @@
     "home": "Startseite",
     "local_install": "Lokale Installation",
     "mods": "Mods",
-    "mod_details": "Mod-Details",
-    "package_details": "Paketdetails",
     "updating": "Launcher-Update"
   },
   "theme": {
@@ -138,7 +136,7 @@
       "launch_dependencies": "Fehlen GameInput, die Visual C++ Runtime oder Gaming Services, führt dich LeviLauncher vor dem Start durch die Installation.",
       "mods_card": "Die Mods-Karte zeigt aktivierte Mods für die aktuelle Instanz an und öffnet mit einem Klick die vollständige Mods-Seite.",
       "content_counts_card": "Die Inhaltskarte zeigt die Anzahl der Welten, Ressourcenpakete und Verhaltenspakete an. Jede Zeile öffnet die entsprechende Seite.",
-      "content_download_sources": "Verwenden Sie die Download-Karte, um Inhaltsquellen von CurseForge oder LeviMC Mods zu durchsuchen, ohne den Launcher zu verlassen.",
+      "content_download_sources": "Verwenden Sie die Download-Karte, um den Ressourcenmarkt (LeviMC und CurseForge) zu durchsuchen, ohne den Launcher zu verlassen.",
       "settings_personalize": "In den Einstellungen können Sie Design, Farbe, Hintergrund und andere Erscheinungsoptionen anpassen, um sie an Ihr Setup anzupassen.",
       "settings_storage_path": "Sie können Speicherpfade in den Einstellungen ändern. Stellen Sie sicher, dass das Zielverzeichnis beschreibbar ist, bevor Sie Inhalte verschieben.",
       "download_mirror": "Wenn Downloads langsam sind, versuchen Sie, Spiegelserver oder verwandte Netzwerkoptionen in den Einstellungen zu wechseln.",
@@ -1208,9 +1206,7 @@
     "select_category": "Kategorie auswählen",
     "sort_by": "Sortieren nach",
     "select_sort": "Sortierung auswählen",
-    "no_results": "Keine Ergebnisse gefunden",
     "by_author": "Von {{author}}",
-    "no_description": "Keine Beschreibung verfügbar.",
     "downloads": "Downloads",
     "updated": "Aktualisiert",
     "created": "Erstellt",
@@ -1219,8 +1215,6 @@
     "mod_not_found": "Mod nicht gefunden",
     "go_back": "Zurückgehen",
     "by": "Von",
-    "updated_date": "Aktualisiert {{date}}",
-    "download_count": "{{count}} Downloads",
     "install_action": "Installieren",
     "website": "Website",
     "source": "Quelle",
@@ -1261,7 +1255,6 @@
       "package_success_desc": "Der Inhalt wurde als Paket installiert; die Paketverwaltung verfolgt ihn und kann ihn aktualisieren oder deinstallieren.",
       "also_installs": "Installiert auch die zusammen veröffentlichte andere Hälfte: {{files}}"
     },
-    "mod_details_aria_label": "Mod-Details",
     "loading_description": "Beschreibung wird geladen…",
     "mod_tabs": {
       "description": "Beschreibung",
@@ -1281,10 +1274,11 @@
     }
   },
   "catalog": {
-    "search_placeholder": "Mods suchen…",
+    "search_placeholder": "Ressourcen suchen…",
     "sort_by": "Sortieren nach",
     "select_sort": "Sortierung auswählen",
-    "no_description": "Keine Beschreibung verfügbar",
+    "no_description": "Keine Beschreibung verfügbar.",
+    "no_results": "Keine passenden Ressourcen.",
     "ll_version_label": "LeviLamina-Version",
     "ll_version_placeholder": "LeviLamina-Version auswählen",
     "ll_all_versions": "Alle LeviLamina-Versionen",
@@ -1333,18 +1327,17 @@
     },
     "guide": {
       "open_button": "Entwickler-Leitfaden",
-      "title": "LeviMC-Mods-Entwickler-Leitfaden",
-      "description": "Damit Ihre Mod auf der LeviMC-Mods-Seite von LeviLauncher erscheint, veröffentlichen Sie sie mit einer lip.toml, wie in der Dokumentation beschrieben.",
+      "title": "Entwickler-Leitfaden für den Ressourcenmarkt",
+      "description": "Damit Ihre Mod im Ressourcenmarkt von LeviLauncher erscheint, veröffentlichen Sie sie mit einer lip.toml, wie in der Dokumentation beschrieben.",
       "manifest_hint": "LeviLauncher listet eine Mod, wenn die lip.toml ihrer neuesten Version einen Eintrag mit side = \"client\" und platform = \"win-x64\" hat, und installiert die dafür gewählte Variante: zuerst \"client\", dann die Standardvariante \"\", dann die übrigen nach Name.",
       "variant_hint": "Fügen Sie für jede unterstützte Seite und Plattform einen Eintrag hinzu, z. B. einen [[variants.\"\"]]-Eintrag mit side = \"client\" und platform = \"win-x64\" neben dem Eintrag für den Server. Mit empfohlenen Tags wie \"library\" oder \"economy\" in [info] tags erscheint die Mod unter diesen Filtern.",
       "docs_button": "Vollständige Spezifikation anzeigen",
       "close_button": "Schließen"
     },
-    "title": "LeviMC Mods",
+    "title": "Ressourcenmarkt",
     "sort_options": {
       "relevance": "Relevanz",
       "popularity": "Beliebtheit",
-      "stars": "Sterne",
       "updated": "Aktualisiert",
       "newest": "Neueste"
     },
@@ -1397,9 +1390,11 @@
       "none": "Keine Lizenz"
     },
     "variant_default": "Standard",
-    "mod_id": "Mod-ID",
+    "mod_id": "Ressourcen-ID",
     "by_author_inline": "Von {{author}}",
-    "package_details_aria_label": "Paket-Details",
+    "downloads_count_one": "{{value}} Download",
+    "downloads_count": "{{value}} Downloads",
+    "updated_date": "Aktualisiert {{date}}",
     "task_console": {
       "title_install": "Wird installiert",
       "title_upgrade": "Wird aktualisiert",
@@ -1656,7 +1651,7 @@
     "mod_label": "Mod",
     "compatible_only": "Es werden nur Instanzen mit einer Spielversion angezeigt, die diese Mod unterstützt.",
     "no_compatible_instance": "Keine deiner Instanzen hat eine Spielversion, die diese Mod unterstützt, daher werden alle angezeigt.",
-    "not_in_catalog": "Der Link verlangt {{id}}, das nicht im LeviMC-Modkatalog ist oder nicht abgerufen werden konnte. Es wurde nichts installiert.",
+    "not_in_catalog": "Der Link verlangt {{id}}, das nicht im Ressourcenmarkt ist oder nicht abgerufen werden konnte. Es wurde nichts installiert.",
     "load_failed": "Der Link verlangte {{id}}. Es wurde nichts installiert.",
     "version_unavailable": "Der Link verlangt Version {{version}} von {{name}}, für die es keinen Build für {{platform}} gibt. Es wurde nichts installiert; wähle unten eine andere Version.",
     "variant_unavailable": "Der Link verlangt die Variante {{variant}} von {{name}}, für die es keinen Build für {{platform}} gibt. Es wurde nichts installiert.",

@@ -46,10 +46,10 @@ import { shouldDisableAnimations } from "@/hooks/useAnimations";
 import {
   LuClock,
   LuDownload,
+  LuFlame,
   LuGamepad2,
   LuGlobe,
   LuScale,
-  LuStar,
   LuUser,
 } from "react-icons/lu";
 import { ModTagChips } from "@/components/ModTagChips";
@@ -73,7 +73,7 @@ import { readCurrentVersionName } from "@/utils/currentVersion";
 import { useCurrentVersion } from "@/utils/CurrentVersionContext";
 import { useLeviLamina } from "@/utils/LeviLaminaContext";
 import { useModIntelligence } from "@/utils/ModIntelligenceContext";
-import { formatDateStr } from "@/utils/formatting";
+import { formatDateStr, formatFullNumber, formatNumber } from "@/utils/formatting";
 import {
   PackageTaskProgress,
   usePackageTaskProgress,
@@ -1129,7 +1129,7 @@ const ModPackagePage: React.FC = () => {
           .map((file) => file.version)
           .sort((a, b) => compareVersions(b, a))[0] || "";
       version =
-        newest(activeVariantFiles.filter((file) => !file.prerelease)) ||
+        newest(activeVariantFiles.filter((file) => !file.version.includes("-"))) ||
         newest(activeVariantFiles);
       if (!version) {
         setLinkProblem(
@@ -1494,17 +1494,39 @@ const ModPackagePage: React.FC = () => {
                   </button>
                 ) : null}
               </div>,
-              <div className="flex items-center gap-1">
-                <LuClock size={14} aria-hidden="true" />
-                <span>{formatDateStr(pkg.updated)}</span>
-              </div>,
-              <div
-                className="flex items-center gap-1"
-                title={t("catalog.sort_options.stars")}
-              >
-                <LuStar size={14} className="text-amber-500" aria-hidden="true" />
-                <span>{pkg.stars}</span>
-              </div>,
+              // downloads · heat · updated, as the list rows; a missing count is left out.
+              ...(pkg.downloads
+                ? [
+                    <div className="flex items-center gap-1">
+                      <LuDownload size={14} aria-hidden="true" />
+                      <span>
+                        {t("catalog.downloads_count", {
+                          count: pkg.downloads,
+                          value: formatFullNumber(pkg.downloads),
+                        })}
+                      </span>
+                    </div>,
+                  ]
+                : []),
+              ...(pkg.heat
+                ? [
+                    <div
+                      className="flex items-center gap-1"
+                      title={t("catalog.sort_options.popularity")}
+                    >
+                      <LuFlame size={14} className="text-orange-500" aria-hidden="true" />
+                      <span>{formatNumber(pkg.heat)}</span>
+                    </div>,
+                  ]
+                : []),
+              ...(pkg.updated
+                ? [
+                    <div className="flex items-center gap-1">
+                      <LuClock size={14} aria-hidden="true" />
+                      <span>{t("catalog.updated_date", { date: formatDateStr(pkg.updated) })}</span>
+                    </div>,
+                  ]
+                : []),
             ]}
             chips={
               <>
@@ -1598,7 +1620,7 @@ const ModPackagePage: React.FC = () => {
           transition={{ duration: 0.4, delay: 0.1 }}
         >
           <ResourceDetailTabs
-            ariaLabel={t("catalog.package_details_aria_label")}
+            ariaLabel={t("resource.details_title")}
             selectedKey={selectedTab}
             onSelectionChange={setSelectedTab}
             containerRef={tabsRef}

@@ -235,6 +235,24 @@ func catalogDeps(d *Detail, pairs []depPair) map[string]string {
 	return out
 }
 
+// latestIsModpack is the catalogue index's modpack of a detail
+// (mods[].modpack): whether an entry of the latest version, of any variant,
+// side or platform, has the virtual dependency "@modpack".
+func latestIsModpack(d *Detail) bool {
+	i := latestVersionIndex(d)
+	if i < 0 {
+		return false
+	}
+	for _, entries := range d.Versions[i].Variants {
+		for _, e := range entries {
+			if e.Modpack {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // latestDeps is the catalogue index's deps of a detail (mods[].deps): what
 // the latest version depends on, by bare id as the site names it.
 func latestDeps(d *Detail) map[string]string {

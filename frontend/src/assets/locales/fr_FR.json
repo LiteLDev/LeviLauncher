@@ -1354,6 +1354,7 @@
       "title_count": "Filtres ({{count}})",
       "clear": "Effacer tous les filtres",
       "active": "Filtres actifs",
+      "category": "Catégorie",
       "tags": "Étiquettes",
       "other_tags": "Autres étiquettes",
       "license": "Licence",
@@ -1368,6 +1369,10 @@
       "depends_on": "Dépend de {{name}}",
       "more_by_owner": "Plus de {{owner}}",
       "more_tags": "{{count}} de plus"
+    },
+    "category": {
+      "mod": "Mods",
+      "modpack": "Modpacks"
     },
     "tags": {
       "adventure": "Aventure",

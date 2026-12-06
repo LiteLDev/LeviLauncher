@@ -1354,6 +1354,7 @@
       "title_count": "フィルター（{{count}}）",
       "clear": "すべてのフィルターをクリア",
       "active": "適用中のフィルター",
+      "category": "カテゴリー",
       "tags": "タグ",
       "other_tags": "その他のタグ",
       "license": "ライセンス",
@@ -1368,6 +1369,10 @@
       "depends_on": "{{name}} に依存",
       "more_by_owner": "{{owner}} の他の Mod",
       "more_tags": "他 {{count}} 件"
+    },
+    "category": {
+      "mod": "Mod",
+      "modpack": "Modパック"
     },
     "tags": {
       "adventure": "冒険",

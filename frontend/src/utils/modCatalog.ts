@@ -62,6 +62,11 @@ export interface ModCatalogEntry {
   requiredBy: number;
   /** Position in the index (its default order: "relevance" without a search). */
   order: number;
+  /**
+   * Whether the latest version is a modpack (an entry of it has `@modpack`):
+   * the index's `modpack: true`, absent otherwise. See {@link categoryOf}.
+   */
+  modpack: boolean;
 }
 
 /** An entry of a variant of a version. */
@@ -196,6 +201,7 @@ export function parseModCatalog(json: unknown): ModCatalogEntry[] {
       json: str(mod.json),
       requiredBy: num(mod.requiredBy),
       order: out.length,
+      modpack: mod.modpack === true,
     });
   }
   // Ranked among the whole index, before the launcher's side and platform.
@@ -333,6 +339,17 @@ export function parseCatalogModDetail(json: unknown): CatalogModDetail | null {
     dependencies,
     requiredBy: Array.isArray(json.requiredBy) ? json.requiredBy.map(parseRef).filter((r): r is CatalogModRef => r !== null) : [],
   };
+}
+
+/**
+ * Whether a detail's latest version (the one `latest` names, else the
+ * newest) is a modpack: an entry of it has `@modpack`. The index says so
+ * itself (`modpack: true`); a detail has no such flag.
+ */
+export function detailIsModpack(detail: Pick<CatalogModDetail, "latest" | "versions">): boolean {
+  const want = detail.latest.version;
+  const latest = (want && detail.versions.find((v) => v.version === want)) || detail.versions[0];
+  return !!latest && Object.values(latest.variants).some((entries) => entries.some((e) => e.modpack));
 }
 
 /** The owner segment of an id (`github.com/<owner>/<repo>`). */
@@ -912,8 +929,27 @@ export interface ModFacet {
 
 export const EMPTY_FACET: ModFacet = { inc: [], exc: [] };
 
+/** What a mod is: a modpack when its latest version is one, else a mod (the site's Category filter). */
+export type ModCategory = "mod" | "modpack";
+
+/** The categories, in the order the Category filter lists them. */
+export const MOD_CATEGORIES: readonly ModCategory[] = ["mod", "modpack"];
+
+export const isModCategory = (value: string): value is ModCategory => (MOD_CATEGORIES as readonly string[]).includes(value);
+
+/** A mod's category: `modpack` when the index marks it one, else `mod`. */
+export const categoryOf = (entry: Pick<ModCatalogEntry, "modpack">): ModCategory => (entry.modpack ? "modpack" : "mod");
+
+/** Category filter values as the site's `category=` reads them: known ones in any case, each once, in {@link MOD_CATEGORIES}' order. */
+export function categoryValues(values: readonly string[]): ModCategory[] {
+  const lower = values.map((v) => v.trim().toLowerCase());
+  return MOD_CATEGORIES.filter((c) => lower.includes(c));
+}
+
 export interface PackageQueryState {
   q: string;
+  /** Categories: any of them (OR); none is every mod. */
+  category: ModCategory[];
   /** Game versions: any of them (OR). */
   gv: string[];
   /** Sides: any of them (OR); the launcher forces its side instead. */
@@ -933,6 +969,7 @@ export interface PackageQueryState {
 
 export const DEFAULT_QUERY_STATE: PackageQueryState = {
   q: "",
+  category: [],
   gv: [],
   side: [],
   platform: [],
@@ -978,6 +1015,7 @@ export function toggleValue(values: readonly string[], value: string): string[] 
 /** How many filters are on: search and sort do not count. */
 export function filterCount(state: PackageQueryState): number {
   return (
+    state.category.length +
     state.gv.length +
     state.side.length +
     state.platform.length +
@@ -1022,12 +1060,13 @@ function factsOf(e: ModCatalogEntry): Facts {
   return facts;
 }
 
-type Filters = Pick<PackageQueryState, "gv" | "side" | "platform" | "tags" | "license" | "dep" | "author">;
+type Filters = Pick<PackageQueryState, "category" | "gv" | "side" | "platform" | "tags" | "license" | "dep" | "author">;
 
 /** Whether a mod passes the filters (the search is applied apart, see {@link searchCatalog}). */
 export function matchesFilters(e: ModCatalogEntry, f: Filters): boolean {
   const facts = factsOf(e);
   return (
+    (!f.category.length || f.category.includes(categoryOf(e))) &&
     (!f.gv.length || f.gv.some((v) => e.gameVersions.includes(v))) &&
     (!f.side.length || f.side.some((s) => e.side.includes(s))) &&
     (!f.platform.length || f.platform.some((p) => facts.platform.has(p.toLowerCase()))) &&
@@ -1070,6 +1109,8 @@ export interface LicenseOption {
 }
 
 export interface ModFacetOptions {
+  /** Always both, in {@link MOD_CATEGORIES}' order. */
+  category: ModCategory[];
   /** Newest first. */
   gv: string[];
   side: ModSide[];
@@ -1107,6 +1148,7 @@ export function facetOptions(entries: readonly ModCatalogEntry[]): ModFacetOptio
       ids: byFrequency(licenses.filter((l): l is string => !!l && licenseFamily(l) === family)),
     }));
   const options: ModFacetOptions = {
+    category: [...MOD_CATEGORIES],
     gv,
     side: MOD_SIDES.filter((id) => entries.some((e) => e.side.includes(id))),
     platform,
@@ -1120,6 +1162,7 @@ export function facetOptions(entries: readonly ModCatalogEntry[]): ModFacetOptio
 }
 
 export interface ModFacetCounts {
+  category: Record<string, number>;
   gv: Record<string, number>;
   side: Record<string, number>;
   platform: Record<string, number>;
@@ -1134,7 +1177,7 @@ export interface PackageQueryResult<T extends ModCatalogEntry = ModCatalogEntry>
   matched: T[];
   /**
    * How many results each filter option would give: an OR group's option
-   * (game version, side, platform, license, author) as if it were the
+   * (category, game version, side, platform, license, author) as if it were the
    * group's only value; an AND group's (tags, dependencies) as if added to
    * the group (an excluded tag as if included instead).
    */
@@ -1161,6 +1204,7 @@ export function runQuery<T extends ModCatalogEntry>(
   const searched = scores ? entries.filter((e) => scores.has(e.id)) : entries;
   const base = extra ? searched.filter(extra) : searched;
   const filters: Filters = {
+    category: state.category,
     gv: state.gv,
     side: state.side,
     platform: state.platform,
@@ -1177,7 +1221,8 @@ export function runQuery<T extends ModCatalogEntry>(
   };
   const has = (values: readonly string[], v: string) => values.some((x) => x.toLowerCase() === v.toLowerCase());
   const options = facetOptions(entries);
-  const counts: ModFacetCounts = { gv: {}, side: {}, platform: {}, tags: {}, license: {}, dep: {}, author: {} };
+  const counts: ModFacetCounts = { category: {}, gv: {}, side: {}, platform: {}, tags: {}, license: {}, dep: {}, author: {} };
+  for (const c of MOD_CATEGORIES) counts.category[c] = count({ category: [c] });
   for (const v of withExtra(options.gv, state.gv)) counts.gv[v] = count({ gv: [v] });
   for (const s of MOD_SIDES) counts.side[s] = count({ side: [s] });
   for (const p of withExtra(options.platform, state.platform)) counts.platform[p] = count({ platform: [p] });

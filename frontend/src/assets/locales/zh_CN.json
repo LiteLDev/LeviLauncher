@@ -1707,6 +1707,7 @@
       "title_count": "筛选（{{count}}）",
       "clear": "清除全部筛选",
       "active": "已选筛选条件",
+      "category": "类别",
       "tags": "标签",
       "other_tags": "其他标签",
       "license": "许可证",
@@ -1721,6 +1722,10 @@
       "depends_on": "依赖 {{name}}",
       "more_by_owner": "{{owner}} 的更多项目",
       "more_tags": "另外 {{count}} 项"
+    },
+    "category": {
+      "mod": "模组",
+      "modpack": "整合包"
     },
     "tags": {
       "adventure": "冒险",

@@ -1697,6 +1697,7 @@
       "title_count": "篩選（{{count}}）",
       "clear": "清除全部篩選",
       "active": "已選篩選條件",
+      "category": "類別",
       "tags": "標籤",
       "other_tags": "其他標籤",
       "license": "授權條款",
@@ -1711,6 +1712,10 @@
       "depends_on": "相依於 {{name}}",
       "more_by_owner": "{{owner}} 的更多專案",
       "more_tags": "另外 {{count}} 項"
+    },
+    "category": {
+      "mod": "模組",
+      "modpack": "整合包"
     },
     "tags": {
       "adventure": "冒險",

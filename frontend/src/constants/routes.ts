@@ -19,6 +19,7 @@ export const ROUTES = {
   contentSkinPacks: "/content/skinPacks",
   contentScreenshots: "/content/screenshots",
   contentServers: "/content/servers",
+  contentItem: "/content/item",
   settings: "/settings",
   about: "/about",
   updating: "/updating",
@@ -49,6 +50,29 @@ export const routeTo = {
   },
   contentWorldEditor: (path: string): string =>
     `${ROUTES.contentWorldEditor}?path=${encodeURIComponent(path)}`,
+  /** The page of a pack, world or mod of the current instance (its path, or mod folder). */
+  contentItem: (kind: string, path: string): string =>
+    `${ROUTES.contentItem}?${new URLSearchParams({ kind, path })}`,
+  /** The page of an installed package no market has. */
+  contentPackage: (identifier: string): string =>
+    `${ROUTES.contentItem}?${new URLSearchParams({ package: identifier })}`,
+  /** The details page of a resource (ResourceItem.detail). */
+  resourceDetail: (
+    detail:
+      | { type: "catalog" | "curseforge" | "package"; id: string }
+      | { type: "local"; kind: string; path: string },
+  ): string => {
+    switch (detail.type) {
+      case "catalog":
+        return routeTo.modPackage(detail.id);
+      case "curseforge":
+        return routeTo.curseForgeMod(detail.id);
+      case "package":
+        return routeTo.contentPackage(detail.id);
+      default:
+        return routeTo.contentItem(detail.kind, detail.path);
+    }
+  },
 } as const;
 
 export const isRouteActive = (pathname: string, route: string): boolean => {

@@ -24,9 +24,11 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/launch"
 	"github.com/liteldev/LeviLauncher/internal/leviloader"
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
+	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/packages"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/registry"
+	"github.com/liteldev/LeviLauncher/internal/resourcemeta"
 	"github.com/liteldev/LeviLauncher/internal/storage"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/update"
@@ -241,6 +243,7 @@ type Minecraft struct {
 	contentManager contentService
 	localImages    *localImageRegistry
 	launcherStarts launcherStartState
+	resourceMeta   *resourcemeta.Service
 }
 
 type launchService interface {
@@ -311,7 +314,45 @@ func NewMinecraftWithDeps(deps MinecraftDeps) *Minecraft {
 		launcher:       launcher,
 		contentManager: contentManager,
 		localImages:    newLocalImageRegistry(),
+		resourceMeta:   newResourceMetaService(curseClient),
 	}
+}
+
+// newResourceMetaService describes packages from the mod catalogue and
+// CurseForge (with curseClient), cached in the launcher's cache folder.
+func newResourceMetaService(curseClient client.CurseClient) *resourcemeta.Service {
+	return &resourcemeta.Service{
+		Path: filepath.Join(apppath.CacheDir(), "resource-meta.v1.json"),
+		Fetch: resourcemeta.Fetchers{
+			Catalog: func(ctx context.Context, id string) (*modindex.Detail, error) {
+				return modindex.NewClient().FetchDetail(ctx, id)
+			},
+			CurseForge: func(ctx context.Context, ids []int64) ([]cursetypes.ModData, error) {
+				res, err := curseClient.GetModsByIDs(ctx, &client.GetModsByIdsListRequest{ModIds: ids})
+				if err != nil {
+					return nil, err
+				}
+				if res == nil {
+					return nil, nil
+				}
+				return res.Data, nil
+			},
+		},
+	}
+}
+
+// GetResourceMetas gives how the resource markets (the mod catalogue and
+// CurseForge) describe the package ids they have, from the cache while it
+// is fresh; refresh fetches them again. Offline, the cached ones are given.
+func (a *Minecraft) GetResourceMetas(ids []string, refresh bool) []types.ResourceMeta {
+	if a == nil || a.resourceMeta == nil {
+		return []types.ResourceMeta{}
+	}
+	ctx := a.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	return a.resourceMeta.Get(ctx, ids, refresh)
 }
 
 func (a *Minecraft) GetPackageReadme(projectURL string) (string, error) {

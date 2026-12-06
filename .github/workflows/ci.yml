@@ -99,6 +99,10 @@ jobs:
         working-directory: frontend
         run: npm run test:troubleshoot
 
+      - name: Test how resources are described
+        working-directory: frontend
+        run: npm run test:resource-item
+
       - name: Generate Wails bindings
         shell: bash
         run: |

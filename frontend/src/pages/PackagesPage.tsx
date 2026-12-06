@@ -8,30 +8,15 @@ import { PackagesSection } from "@/components/PackagesSection";
 import { COMPONENT_STYLES } from "@/constants/componentStyles";
 import { LAYOUT } from "@/constants/layout";
 import { cn } from "@/utils/cn";
-import { readCurrentVersionName } from "@/utils/currentVersion";
-import {
-  ResourcePackagesProvider,
-  useResourcePackages,
-} from "@/utils/resourcePackages";
+import { useFreshResourcePackages } from "@/utils/resourcePackages";
 
 // PackagesPage lists the packages installed in the current instance (mods,
-// add-ons, packs and worlds of LeviMC and CurseForge), with what each
-// installed, and uninstalls them.
+// add-ons, packs and worlds of LeviMC and CurseForge) as their markets
+// describe them, with what each installed, and uninstalls them.
 const PackagesPage: React.FC = () => {
-  const instanceName = readCurrentVersionName();
-  return (
-    <ResourcePackagesProvider instanceName={instanceName}>
-      <PackagesPageContent instanceName={instanceName} />
-    </ResourcePackagesProvider>
-  );
-};
-
-const PackagesPageContent: React.FC<{ instanceName: string }> = ({
-  instanceName,
-}) => {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
-  const { refresh, loading } = useResourcePackages();
+  const { refresh, loading, instanceName } = useFreshResourcePackages();
 
   return (
     <PageContainer className={LAYOUT.LIST_PAGE.PAGE}>
@@ -45,7 +30,7 @@ const PackagesPageContent: React.FC<{ instanceName: string }> = ({
                 <Button
                   isIconOnly
                   aria-label={t("common.refresh")}
-                  onPress={() => void refresh()}
+                  onPress={() => void refresh({ markets: true })}
                   isDisabled={loading}
                   variant={"secondary"}
                   className={cn(
@@ -102,7 +87,7 @@ const PackagesPageContent: React.FC<{ instanceName: string }> = ({
       <PackagesSection
         instanceName={instanceName}
         query={query}
-        onChanged={refresh}
+        onChanged={() => refresh()}
       />
     </PageContainer>
   );

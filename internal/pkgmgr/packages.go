@@ -372,6 +372,11 @@ type PackageInstallState struct {
 	Folders []string
 	// Name is the name the package file gives the package; "" for none.
 	Name string
+	// Logo, Description and Tags are the info.logo, info.description and
+	// info.tags of the package file; empty for none.
+	Logo        string
+	Description string
+	Tags        []string
 	// Content is the Bedrock content the package installed: the folders of
 	// its packs and the worlds of its "mcworld" assets, as absolute paths;
 	// nil when it installed none (or the layout of the workspace is
@@ -477,6 +482,9 @@ func buildPackageInstallStateIndexIn(workDir string, layout *install.BedrockLayo
 				ExplicitInstalled: p.Explicit,
 				InstalledVersion:  p.Version,
 				Name:              p.Name,
+				Logo:              p.Logo,
+				Description:       p.Description,
+				Tags:              append([]string(nil), p.Tags...),
 			}
 		}
 	}

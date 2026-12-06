@@ -2784,5 +2784,39 @@
     "expand": "展开",
     "collapse": "收起",
     "empty": "此实例没有通过包管理安装的内容。"
+  },
+  "resource": {
+    "details_title": "资源详情",
+    "details_aria_label": "资源详情",
+    "readme": "README",
+    "size": "大小",
+    "modified": "修改时间",
+    "installed_in": "已安装到 {{instance}}",
+    "manage_packages": "管理包",
+    "members": "安装的内容",
+    "local_info": "本地信息",
+    "own_name": "自身名称",
+    "min_engine_version": "最低引擎版本",
+    "entry": "入口",
+    "mod_type": "类型",
+    "path": "位置",
+    "not_found": "该资源已不在安装列表中",
+    "package_items": "包内 {{count}} 项",
+    "source": {
+      "catalog": "LeviMC",
+      "curseforge": "CurseForge",
+      "lip-local": "本地包",
+      "unmanaged": "手动导入"
+    },
+    "kind": {
+      "mod": "模组",
+      "behavior": "行为包",
+      "resource": "资源包",
+      "skin": "皮肤包",
+      "world": "世界",
+      "mixed": "附加包"
+    },
+    "delete_managed": "它由包 {{name}} 安装，请改为卸载该包",
+    "delete_dependency": "{{name}} 是其他包的依赖，请卸载依赖它的包"
   }
 }

@@ -25,6 +25,7 @@ import { DownloadsProvider } from "@/utils/DownloadsContext";
 import { PackageTaskConsoleProvider } from "@/utils/PackageTaskConsoleContext";
 import { DiagnosticsProvider } from "@/utils/DiagnosticsContext";
 import { CurrentVersionProvider } from "@/utils/CurrentVersionContext";
+import { CurrentResourcePackagesProvider } from "@/utils/resourcePackages";
 import { ModIntelligenceProvider } from "@/utils/ModIntelligenceContext";
 import { useLayoutMode } from "@/hooks/useLayoutMode";
 import { useAnimations } from "@/hooks/useAnimations";
@@ -66,6 +67,7 @@ const ModsPage = lazy(() => import("@/pages/ModsPage"));
 const UpdatingPage = lazy(() => import("@/pages/UpdatingPage"));
 const ContentPage = lazy(() => import("@/pages/ContentPage"));
 const PackagesPage = lazy(() => import("@/pages/PackagesPage"));
+const ResourceItemPage = lazy(() => import("@/pages/ResourceItemPage"));
 const WorldsListPage = lazy(() => import("@/pages/WorldsListPage"));
 const WorldLevelDatEditorPage = lazy(
   () => import("@/pages/WorldLevelDatEditorPage"),
@@ -277,6 +279,7 @@ function App() {
     <KeybindingProvider>
       <CurrentVersionProvider>
         <ModIntelligenceProvider>
+        <CurrentResourcePackagesProvider>
           <GlobalShortcuts tryNavigate={tryNavigate} />
           <OpenedContentFiles blocked={effectiveNavLocked || termsOpen || analyticsPromptOpen} />
           <VersionStatusProvider>
@@ -421,6 +424,10 @@ function App() {
                                 element={<WorldLevelDatEditorPage />}
                               />
                               <Route
+                                path={ROUTES.contentItem}
+                                element={<ResourceItemPage />}
+                              />
+                              <Route
                                 path={ROUTES.contentResourcePacks}
                                 element={<ResourcePacksPage />}
                               />
@@ -536,6 +543,7 @@ function App() {
               </LeviLaminaProvider>
             </DownloadsProvider>
           </VersionStatusProvider>
+        </CurrentResourcePackagesProvider>
         </ModIntelligenceProvider>
       </CurrentVersionProvider>
     </KeybindingProvider>

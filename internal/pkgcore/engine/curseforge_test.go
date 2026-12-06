@@ -40,6 +40,14 @@ func (f *fakeCurseForge) addProject(id, game int, name string, files ...string) 
 		`{ "data": [ ` + strings.Join(files, ", ") + ` ] }`
 }
 
+// describeProject gives a project added by addProject a summary and a logo.
+func (f *fakeCurseForge) describeProject(id, game int, name, summary, logo string) {
+	f.pages[fmt.Sprintf("%s/mods/%d", CurseForgeAPI, id)] = fmt.Sprintf(
+		`{ "data": { "id": %d, "gameId": %d, "name": %q, "summary": %q,`+
+			` "logo": { "thumbnailUrl": %q, "url": "https://media.forgecdn.net/full.png" } } }`,
+		id, game, name, summary, logo)
+}
+
 // cfFileJSON is a file of the API; deps are "<relationType>:<modId>".
 func cfFileJSON(id int, name string, releaseType int, games []string, deps ...string) string {
 	var list []string
@@ -74,7 +82,9 @@ func TestCurseForgeInstallsTheNewestFileForTheGameAndItsDependencies(t *testing.
 		cfFileJSON(3000, "addon.mcpack", 1, []string{"1.21.130", "Bedrock"}, "3:200", "2:300"),
 		cfFileJSON(2500, "addon.zip", 1, nil),
 		cfFileJSON(2000, "addon-old.mcpack", 2, []string{"1.21.120"}))
+	cf.describeProject(100, curseForgeBedrock, "Addon", "  An addon.  ", "https://media.forgecdn.net/thumb.png")
 	cf.addProject(200, curseForgeBedrock, "Library", cfFileJSON(7000, "lib.mcaddon", 1, nil))
+	cf.describeProject(200, curseForgeBedrock, "Library", "", "http://insecure.example/logo.png")
 	h.addDownload("https://edge.forgecdn.net/files/3000/addon.mcpack", packZip("", bpID, "data"))
 	h.addDownload("https://edge.forgecdn.net/files/7000/lib.mcaddon", zipOf("lib/"+"manifest.json",
 		packManifest(rpID, "resources")))
@@ -87,6 +97,21 @@ func TestCurseForgeInstallsTheNewestFileForTheGameAndItsDependencies(t *testing.
 	for _, p := range h.lock().Packages {
 		if p.Commit != "" || len(p.Files) == 0 {
 			t.Fatalf("%s: commit %q, files %v", p.Ref, p.Commit, p.Files)
+		}
+	}
+	// The package file describes the project: its summary and its https logo
+	// (the thumbnail first); a project without either keeps the placeholder.
+	for _, p := range h.packages() {
+		switch p.ID {
+		case "curseforge.com/100":
+			if p.Name != "Addon" || p.Description != "An addon." || p.Logo != "https://media.forgecdn.net/thumb.png" {
+				t.Fatalf("project 100: %+v", p)
+			}
+		case "curseforge.com/200":
+			if p.Name != "Library" || p.Logo != "https://media.forgecdn.net/full.png" ||
+				p.Description != "The file 7000 of curseforge.com/200 on CurseForge." {
+				t.Fatalf("project 200: %+v", p)
+			}
 		}
 	}
 

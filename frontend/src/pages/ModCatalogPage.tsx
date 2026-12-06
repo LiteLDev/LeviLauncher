@@ -7,7 +7,6 @@ import {
   Label,
   ListBox,
   Select,
-  Skeleton,
   TextField,
 } from "@heroui/react";
 
@@ -27,7 +26,13 @@ import {
   type ModCatalogFilterState,
 } from "@/components/ModCatalogFilters";
 import { ModTagChips } from "@/components/ModTagChips";
-import { Link, useSearchParams } from "react-router-dom";
+import { ResourceIcon } from "@/components/resource/ResourceIcon";
+import {
+  RESOURCE_TAG_CHIP_CLASS,
+  ResourceListCard,
+  ResourceListSkeleton,
+} from "@/components/resource/ResourceListCard";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getIntlLocale } from "@/utils/intlLocale";
 import { PageContainer } from "@/components/PageContainer";
@@ -60,7 +65,6 @@ import {
 } from "@/utils/modCatalog";
 import {
   LuSearch,
-  LuDownload,
   LuClock,
   LuStar,
   LuBookOpen,
@@ -518,26 +522,6 @@ const ModCatalogPage: React.FC = () => {
     setPage(1);
   };
 
-  const renderSkeletons = () => {
-    return Array(5)
-      .fill(0)
-      .map((_, index) => (
-        <div key={index} className="w-full flex items-center gap-3 p-3">
-          <div>
-            <Skeleton className="flex rounded-lg w-20 h-20 sm:w-24 sm:h-24" />
-          </div>
-          <div className="w-full flex flex-col gap-2">
-            <Skeleton className="h-3 w-3/5 rounded-lg" />
-            <Skeleton className="h-3 w-4/5 rounded-lg" />
-            <div className="flex gap-2 pt-2">
-              <Skeleton className="h-2 w-1/4 rounded-lg" />
-              <Skeleton className="h-2 w-1/4 rounded-lg" />
-            </div>
-          </div>
-        </div>
-      ));
-  };
-
   const formatDate = (dateStr: string) => {
     if (!dateStr) return "-";
     return new Date(dateStr).toLocaleDateString(getIntlLocale());
@@ -833,7 +817,7 @@ const ModCatalogPage: React.FC = () => {
               className={LAYOUT.CATALOG.RESULTS_SCROLL}
             >
               {loading ? (
-                <div className="flex flex-col gap-3">{renderSkeletons()}</div>
+                <div className="flex flex-col gap-3"><ResourceListSkeleton /></div>
               ) : error && currentPageItems.length === 0 ? (
                 <div className="flex flex-col gap-3 items-center justify-center h-full text-muted">
                   <p>{t("audit.mods.catalog_load_failed")}</p>
@@ -851,94 +835,50 @@ const ModCatalogPage: React.FC = () => {
               ) : (
                 <div className="flex flex-col gap-3">
                   {currentPageItems.map((pkg) => (
-                    <motion.div
+                    <ResourceListCard
                       key={pkg.identifier}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <Link
-                        className="w-full p-4 bg-surface/50 dark:bg-surface/5 hover:bg-surface-secondary/50 dark:hover:bg-surface/10 transition-all cursor-pointer rounded-2xl flex gap-4 group shadow-sm hover:shadow-md border border-border dark:border-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                        to={routeTo.modPackage(pkg.identifier)}
-                        aria-label={t("audit.mods.view_details", { name: pkg.name })}
-                      >
-                        <div className="shrink-0">
-                          {pkg.avatarUrl ? (
-                            <img
-                              src={pkg.avatarUrl}
-                              alt={pkg.name}
-                              className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover bg-surface-tertiary shadow-sm"
-                              loading="lazy"
-                            />
-                          ) : (
-                            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-surface-tertiary shadow-sm flex items-center justify-center text-muted">
-                              <LuDownload size={24} />
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="flex flex-col flex-1 min-w-0 gap-1">
-                          <div className="flex items-baseline gap-2 truncate">
-                            <h3 className="text-base sm:text-lg font-bold text-foreground truncate">
-                              {pkg.name}
-                            </h3>
-                            <span className="text-xs sm:text-sm text-muted dark:text-zinc-400 truncate">
-                              <span aria-hidden="true">|</span>{" "}
-                              {pkg.owner ? (
-                                // The author links to its GitHub profile (A1);
-                                // a span, as the row is a link already.
-                                <span
-                                  role="link"
-                                  className="hover:text-brand-600 dark:hover:text-brand-500 hover:underline"
-                                  title={ownerUrl(pkg.owner)}
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    void Browser.OpenURL(ownerUrl(pkg.owner));
-                                  }}
-                                >
-                                  {t("catalog.by_author_inline", {
-                                    author: pkg.owner,
-                                  })}
-                                </span>
-                              ) : (
-                                t("catalog.by_author_inline", {
-                                  author: t("common.unknown"),
-                                })
-                              )}
-                            </span>
-                          </div>
-
-                          <p className="text-xs sm:text-sm text-muted dark:text-zinc-400 line-clamp-2 w-full">
-                            {pkg.description || t("catalog.no_description")}
-                          </p>
-
-                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted mt-1">
-                            <div
-                              className="flex items-center gap-1"
-                              title={t("catalog.sort_options.stars")}
-                            >
-                              <LuStar className="text-amber-500" aria-hidden="true" />
-                              <span>{pkg.stars}</span>
-                            </div>
-                            <div
-                              className="flex items-center gap-1"
-                              title={t("catalog.sort_options.updated")}
-                            >
-                              <LuClock aria-hidden="true" />
-                              <span>{formatDate(pkg.updated)}</span>
-                            </div>
-                          </div>
-
-                          <ModTagChips
-                            tags={pkg.tags}
-                            max={5}
-                            className="mt-2"
-                            chipClassName="h-5 text-[10px] bg-surface-secondary text-muted dark:text-zinc-400 group-hover:bg-surface-tertiary dark:group-hover:bg-surface-tertiary transition-colors"
-                          />
-                        </div>
-                      </Link>
-                    </motion.div>
+                      to={routeTo.modPackage(pkg.identifier)}
+                      ariaLabel={t("audit.mods.view_details", { name: pkg.name })}
+                      icon={<ResourceIcon srcs={[pkg.avatarUrl]} alt={pkg.name} />}
+                      title={pkg.name}
+                      author={
+                        pkg.owner
+                          ? {
+                              // The author links to its GitHub profile (A1).
+                              label: t("catalog.by_author_inline", { author: pkg.owner }),
+                              title: ownerUrl(pkg.owner),
+                              onOpen: () => void Browser.OpenURL(ownerUrl(pkg.owner)),
+                            }
+                          : {
+                              label: t("catalog.by_author_inline", {
+                                author: t("common.unknown"),
+                              }),
+                            }
+                      }
+                      description={pkg.description || t("catalog.no_description")}
+                      stats={[
+                        {
+                          key: "stars",
+                          icon: <LuStar className="text-amber-500" aria-hidden="true" />,
+                          value: pkg.stars,
+                          title: t("catalog.sort_options.stars"),
+                        },
+                        {
+                          key: "updated",
+                          icon: <LuClock aria-hidden="true" />,
+                          value: formatDate(pkg.updated),
+                          title: t("catalog.sort_options.updated"),
+                        },
+                      ]}
+                      tags={
+                        <ModTagChips
+                          tags={pkg.tags}
+                          max={5}
+                          className="mt-2"
+                          chipClassName={RESOURCE_TAG_CHIP_CLASS}
+                        />
+                      }
+                    />
                   ))}
                 </div>
               )}

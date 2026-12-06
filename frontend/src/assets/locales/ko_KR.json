@@ -1712,5 +1712,39 @@
     "expand": "펼치기",
     "collapse": "접기",
     "empty": "이 인스턴스에는 패키지 관리자로 설치한 콘텐츠가 없습니다."
+  },
+  "resource": {
+    "details_title": "리소스 세부 정보",
+    "details_aria_label": "리소스 세부 정보",
+    "readme": "README",
+    "size": "크기",
+    "modified": "수정됨",
+    "installed_in": "{{instance}}에 설치됨",
+    "manage_packages": "패키지 관리",
+    "members": "설치된 콘텐츠",
+    "local_info": "로컬 정보",
+    "own_name": "원래 이름",
+    "min_engine_version": "최소 엔진 버전",
+    "entry": "진입점",
+    "mod_type": "유형",
+    "path": "위치",
+    "not_found": "이 리소스는 더 이상 설치되어 있지 않습니다",
+    "package_items": "패키지의 항목 {{count}}개",
+    "source": {
+      "catalog": "LeviMC",
+      "curseforge": "CurseForge",
+      "lip-local": "로컬 패키지",
+      "unmanaged": "수동으로 가져옴"
+    },
+    "kind": {
+      "mod": "모드",
+      "behavior": "행동 팩",
+      "resource": "리소스 팩",
+      "skin": "스킨 팩",
+      "world": "월드",
+      "mixed": "애드온"
+    },
+    "delete_managed": "패키지 {{name}}에서 설치됨: 대신 패키지를 제거하세요",
+    "delete_dependency": "{{name}}은(는) 다른 패키지의 종속성입니다: 대신 해당 패키지를 제거하세요"
   }
 }

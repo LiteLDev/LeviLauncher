@@ -7,14 +7,19 @@ import {
   Label,
   ListBox,
   Select,
-  Skeleton,
   TextField,
 } from "@heroui/react";
 
 import React, { useEffect, useState, useMemo } from "react";
 
 import { PageHeader } from "@/components/PageHeader";
-import { Link } from "react-router-dom";
+import { Browser } from "@wailsio/runtime";
+import { ResourceIcon } from "@/components/resource/ResourceIcon";
+import {
+  RESOURCE_TAG_CHIP_CLASS,
+  ResourceListCard,
+  ResourceListSkeleton,
+} from "@/components/resource/ResourceListCard";
 import { useTranslation } from "react-i18next";
 import { PageContainer } from "@/components/PageContainer";
 import { LAYOUT } from "@/constants/layout";
@@ -130,25 +135,7 @@ export const CurseForgePage: React.FC = () => {
     { value: 6, label: "Total Downloads" },
   ];
 
-  const renderSkeletons = () => {
-    return Array(5)
-      .fill(0)
-      .map((_, index) => (
-        <div key={index} className="w-full flex items-center gap-3 p-3">
-          <div>
-            <Skeleton className="flex rounded-lg w-20 h-20 sm:w-24 sm:h-24" />
-          </div>
-          <div className="w-full flex flex-col gap-2">
-            <Skeleton className="h-3 w-3/5 rounded-lg" />
-            <Skeleton className="h-3 w-4/5 rounded-lg" />
-            <div className="flex gap-2 pt-2">
-              <Skeleton className="h-2 w-1/4 rounded-lg" />
-              <Skeleton className="h-2 w-1/4 rounded-lg" />
-            </div>
-          </div>
-        </div>
-      ));
-  };
+
 
   useEffect(() => {
     if (!initialLoaded) {
@@ -681,120 +668,86 @@ export const CurseForgePage: React.FC = () => {
                   </Button>
                 </div>
               ) : loading || !hasSearched ? (
-                <div className="flex flex-col gap-3">{renderSkeletons()}</div>
+                <div className="flex flex-col gap-3"><ResourceListSkeleton /></div>
               ) : mods.length === 0 ? (
                 <div className="flex items-center justify-center h-full text-muted dark:text-zinc-400">
                   <p>{t("curseforge.no_results")}</p>
                 </div>
               ) : (
                 <div className="flex flex-col gap-3">
-                  {mods.map((mod) => (
-                    <motion.div
-                      key={mod.id}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <Link
-                        className="w-full p-4 bg-surface/50 dark:bg-surface/5 hover:bg-surface-secondary/50 dark:hover:bg-surface/10 transition-all cursor-pointer rounded-2xl flex gap-4 group shadow-sm hover:shadow-md border border-border dark:border-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  {mods.map((mod) => {
+                    const classCat = allCategories.find((c) => c.id === mod.classId);
+                    const author = mod.authors?.[0];
+                    return (
+                      <ResourceListCard
+                        key={mod.id}
                         to={routeTo.curseForgeMod(mod.id)}
-                        aria-label={t("audit.mods.view_details", { name: mod.name })}
-                        onClick={saveScrollPosition}
-                      >
-                        <div className="shrink-0">
-                          <img
-                            src={mod.logo?.thumbnailUrl || mod.logo?.url || ""}
+                        onLinkClick={saveScrollPosition}
+                        ariaLabel={t("audit.mods.view_details", { name: mod.name })}
+                        icon={
+                          <ResourceIcon
+                            srcs={[mod.logo?.thumbnailUrl, mod.logo?.url]}
                             alt={mod.name}
-                            className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover bg-surface-tertiary shadow-sm"
-                            loading="lazy"
                           />
-                        </div>
-
-                        <div className="flex flex-col flex-1 min-w-0 gap-1">
-                          <div className="flex items-baseline gap-2 truncate">
-                            <h3 className="text-base sm:text-lg font-bold text-foreground truncate">
-                              {mod.name}
-                            </h3>
-                            <span className="text-xs sm:text-sm text-muted dark:text-zinc-400 truncate">
-                              |{" "}
-                              {t("curseforge.by_author", {
-                                author: mod.authors?.[0]?.name || "Unknown",
-                              })}
-                            </span>
-                          </div>
-
-                          <p className="text-xs sm:text-sm text-muted dark:text-zinc-400 line-clamp-2 w-full">
-                            {mod.summary || t("curseforge.no_description")}
-                          </p>
-
-                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted mt-1">
-                            <div
-                              className="flex items-center gap-1"
-                              title={t("curseforge.downloads")}
-                            >
-                              <LuDownload />
-                              <span>{formatNumber(mod.downloadCount)}</span>
-                            </div>
-                            <div
-                              className="flex items-center gap-1"
-                              title={t("curseforge.updated")}
-                            >
-                              <LuClock />
-                              <span>{formatDateStr(mod.dateModified)}</span>
-                            </div>
-                            <div
-                              className="flex items-center gap-1"
-                              title={t("curseforge.created")}
-                            >
-                              <LuCalendar />
-                              <span>{formatDateStr(mod.dateCreated)}</span>
-                            </div>
-                            <div
-                              className="flex items-center gap-1"
-                              title={t("curseforge.size")}
-                            >
-                              <LuFileDigit />
-                              <span>
-                                {formatFileSize(
-                                  mod.latestFiles?.[0]?.fileLength,
-                                )}
-                              </span>
-                            </div>
-                            <div
-                              className="flex items-center gap-1"
-                              title={t("curseforge.game_version")}
-                            >
-                              <LuGamepad2 />
-                              <span>
-                                {selectedMinecraftVersion ||
-                                  getLatestSupportedVersion(mod)}
-                              </span>
-                            </div>
-                          </div>
-
+                        }
+                        title={mod.name}
+                        author={{
+                          label: t("curseforge.by_author", {
+                            author: author?.name || t("common.unknown"),
+                          }),
+                          title: author?.url || undefined,
+                          onOpen: author?.url
+                            ? () => void Browser.OpenURL(author.url)
+                            : undefined,
+                        }}
+                        description={mod.summary || t("curseforge.no_description")}
+                        stats={[
+                          {
+                            key: "downloads",
+                            icon: <LuDownload />,
+                            value: formatNumber(mod.downloadCount),
+                            title: t("curseforge.downloads"),
+                          },
+                          {
+                            key: "updated",
+                            icon: <LuClock />,
+                            value: formatDateStr(mod.dateModified),
+                            title: t("curseforge.updated"),
+                          },
+                          {
+                            key: "created",
+                            icon: <LuCalendar />,
+                            value: formatDateStr(mod.dateCreated),
+                            title: t("curseforge.created"),
+                          },
+                          {
+                            key: "size",
+                            icon: <LuFileDigit />,
+                            value: formatFileSize(mod.latestFiles?.[0]?.fileLength),
+                            title: t("curseforge.size"),
+                          },
+                          {
+                            key: "game",
+                            icon: <LuGamepad2 />,
+                            value: selectedMinecraftVersion || getLatestSupportedVersion(mod),
+                            title: t("curseforge.game_version"),
+                          },
+                        ]}
+                        tags={
                           <div className="flex flex-wrap gap-1 mt-2">
-                            {(() => {
-                              const classCat = allCategories.find(
-                                (c) => c.id === mod.classId,
-                              );
-                              if (classCat) {
-                                return (
-                                  <Chip
-                                    key={`class-${classCat.id}`}
-                                    size="sm"
-                                    variant="soft"
-                                    className={cn(
-                                      "rounded-sm",
-                                      "h-5 text-[10px] bg-accent/10 text-accent font-medium",
-                                    )}
-                                  >
-                                    <Chip.Label>{classCat.name}</Chip.Label>
-                                  </Chip>
-                                );
-                              }
-                              return null;
-                            })()}
-
+                            {classCat ? (
+                              <Chip
+                                key={`class-${classCat.id}`}
+                                size="sm"
+                                variant="soft"
+                                className={cn(
+                                  "rounded-sm",
+                                  "h-5 text-[10px] bg-accent/10 text-accent font-medium",
+                                )}
+                              >
+                                <Chip.Label>{classCat.name}</Chip.Label>
+                              </Chip>
+                            ) : null}
                             {mod.categories
                               ?.filter((cat) => cat.id !== mod.classId)
                               .map((cat) => (
@@ -802,19 +755,16 @@ export const CurseForgePage: React.FC = () => {
                                   key={cat.id}
                                   size="sm"
                                   variant="soft"
-                                  className={cn(
-                                    "rounded-sm",
-                                    "h-5 text-[10px] bg-surface-secondary text-muted dark:text-zinc-400 group-hover:bg-surface-tertiary dark:group-hover:bg-surface-tertiary transition-colors",
-                                  )}
+                                  className={cn("rounded-sm", RESOURCE_TAG_CHIP_CLASS)}
                                 >
                                   <Chip.Label>{cat.name}</Chip.Label>
                                 </Chip>
                               ))}
                           </div>
-                        </div>
-                      </Link>
-                    </motion.div>
-                  ))}
+                        }
+                      />
+                    );
+                  })}
                 </div>
               )}
             </div>

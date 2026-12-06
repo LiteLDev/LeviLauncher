@@ -415,6 +415,9 @@ func queryPackageInstallStates(
 				state.InstalledVersion = matched.InstalledVersion
 				state.Folders = append([]string(nil), matched.Folders...)
 				state.Name = matched.Name
+				state.Logo = matched.Logo
+				state.Description = matched.Description
+				state.Tags = append([]string(nil), matched.Tags...)
 				state.Content = packageContentDirs(matched.Content)
 			}
 		}
@@ -698,6 +701,9 @@ func GetInstalledPackageStates(ctx context.Context, targetName string) []types.P
 				InstalledVersion:  state.InstalledVersion,
 				Folders:           append([]string(nil), state.Folders...),
 				Name:              state.Name,
+				Logo:              state.Logo,
+				Description:       state.Description,
+				Tags:              append([]string(nil), state.Tags...),
 				Content:           packageContentDirs(state.Content),
 			},
 		})

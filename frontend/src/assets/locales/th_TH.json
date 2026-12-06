@@ -2722,5 +2722,39 @@
     "expand": "ขยาย",
     "collapse": "ยุบ",
     "empty": "อินสแตนซ์นี้ไม่มีเนื้อหาที่ติดตั้งผ่านตัวจัดการแพ็กเกจ"
+  },
+  "resource": {
+    "details_title": "รายละเอียดทรัพยากร",
+    "details_aria_label": "รายละเอียดทรัพยากร",
+    "readme": "README",
+    "size": "ขนาด",
+    "modified": "แก้ไขเมื่อ",
+    "installed_in": "ติดตั้งใน {{instance}}",
+    "manage_packages": "จัดการแพ็กเกจ",
+    "members": "เนื้อหาที่ติดตั้ง",
+    "local_info": "ข้อมูลในเครื่อง",
+    "own_name": "ชื่อเดิม",
+    "min_engine_version": "เวอร์ชันเอนจินขั้นต่ำ",
+    "entry": "จุดเริ่มต้น",
+    "mod_type": "ประเภท",
+    "path": "ตำแหน่ง",
+    "not_found": "ทรัพยากรนี้ไม่ได้ติดตั้งอยู่แล้ว",
+    "package_items": "{{count}} รายการในแพ็กเกจ",
+    "source": {
+      "catalog": "LeviMC",
+      "curseforge": "CurseForge",
+      "lip-local": "แพ็กเกจในเครื่อง",
+      "unmanaged": "นำเข้าด้วยตนเอง"
+    },
+    "kind": {
+      "mod": "ม็อด",
+      "behavior": "แพ็กพฤติกรรม",
+      "resource": "แพ็กทรัพยากร",
+      "skin": "แพ็กสกิน",
+      "world": "โลก",
+      "mixed": "แอดออน"
+    },
+    "delete_managed": "ติดตั้งโดยแพ็กเกจ {{name}}: ให้ถอนการติดตั้งแพ็กเกจแทน",
+    "delete_dependency": "{{name}} เป็นส่วนที่แพ็กเกจอื่นต้องใช้: ให้ถอนการติดตั้งแพ็กเกจนั้นแทน"
   }
 }

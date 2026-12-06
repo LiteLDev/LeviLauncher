@@ -76,6 +76,11 @@ type InstalledPackage struct {
 	Version  string
 	// Name is the name its package file gives it (info.name); "" for none.
 	Name string
+	// Logo, Description and Tags are the info.logo (an https URL),
+	// info.description and info.tags of its package file; empty for none.
+	Logo        string
+	Description string
+	Tags        []string
 	// Explicit is whether a request named it (as opposed to a dependency).
 	Explicit bool
 	// Ref is the source it was installed from: the source of the request or
@@ -606,15 +611,18 @@ func (e *Engine) Packages(ctx context.Context) ([]InstalledPackage, error) {
 	for i := range lf.Packages {
 		p := &lf.Packages[i]
 		out = append(out, InstalledPackage{
-			Identity: install.LockedIdentity(p),
-			ID:       stringMember(p.Manifest, "id"),
-			Variant:  p.Variant,
-			Version:  install.LockedVersion(p),
-			Name:     stringMember(objectMember(p.Manifest, "info"), "name"),
-			Explicit: p.Explicit,
-			Ref:      p.Ref,
-			Files:    slices.Clone(p.Files),
-			Worlds:   slices.Clone(p.Worlds),
+			Identity:    install.LockedIdentity(p),
+			ID:          stringMember(p.Manifest, "id"),
+			Variant:     p.Variant,
+			Version:     install.LockedVersion(p),
+			Name:        stringMember(objectMember(p.Manifest, "info"), "name"),
+			Logo:        stringMember(objectMember(p.Manifest, "info"), "logo"),
+			Description: stringMember(objectMember(p.Manifest, "info"), "description"),
+			Tags:        stringsMember(objectMember(p.Manifest, "info"), "tags"),
+			Explicit:    p.Explicit,
+			Ref:         p.Ref,
+			Files:       slices.Clone(p.Files),
+			Worlds:      slices.Clone(p.Worlds),
 		})
 	}
 	return out, nil
@@ -1924,6 +1932,19 @@ func stringMember(manifest any, name string) string {
 		}
 	}
 	return ""
+}
+
+// stringsMember is the strings of the array member name of a manifest
+// object (other items left out), or nil.
+func stringsMember(manifest any, name string) []string {
+	items, _ := objectMember(manifest, name).([]any)
+	var out []string
+	for _, item := range items {
+		if s, ok := item.(string); ok {
+			out = append(out, s)
+		}
+	}
+	return out
 }
 
 // objectMember is the member name of a manifest object, or nil.

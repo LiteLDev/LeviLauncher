@@ -19,7 +19,12 @@ export const usePackageUninstall = (
 ) => {
   const { t } = useTranslation();
   const { runWithPackageTask } = usePackageTaskConsole();
-  const { refresh } = useResourcePackages();
+  const { refresh, metaFor } = useResourcePackages();
+  // nameOf is the name to show: its market's, else its package file's.
+  const nameOf = useCallback(
+    (pkg: InstalledPackageInfo) => metaFor(pkg.identifier)?.name || packageDisplayName(pkg),
+    [metaFor],
+  );
   const [pending, setPending] = useState<InstalledPackageInfo | null>(null);
   const [running, setRunning] = useState(false);
 
@@ -43,7 +48,7 @@ export const usePackageUninstall = (
       toast(t("common.success"), {
         variant: "success",
         description: t("packagespage.uninstall_success", {
-          name: packageDisplayName(pkg),
+          name: nameOf(pkg),
         }),
         timeout: 2000,
       });
@@ -59,7 +64,7 @@ export const usePackageUninstall = (
     } finally {
       setRunning(false);
     }
-  }, [pending, instanceName, runWithPackageTask, t, refresh, onDone]);
+  }, [pending, instanceName, runWithPackageTask, t, refresh, onDone, nameOf]);
 
   const hasWorlds = Boolean(pending?.content.some((c) => c.kind === "world"));
   const modal = (
@@ -79,7 +84,7 @@ export const usePackageUninstall = (
     >
       <ModalDescription>
         {t("packagespage.uninstall_body", {
-          name: pending ? packageDisplayName(pending) : "",
+          name: pending ? nameOf(pending) : "",
         })}
       </ModalDescription>
       {pending ? (

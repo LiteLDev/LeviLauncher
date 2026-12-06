@@ -4,7 +4,10 @@
 // parsing or validation.
 package pkgmodel
 
-import "strings"
+import (
+	"fmt"
+	"strings"
+)
 
 const (
 	// PackageFileName is the package file at the root of an archive
@@ -102,9 +105,13 @@ type Entry struct {
 	Side string
 	// Platform is a .NET runtime identifier.
 	Platform string
-	// Deps are the "deps", in document order.
-	Deps   []Dep
-	Assets []Asset
+	// Deps are the "deps", in document order, without the virtual
+	// dependencies.
+	Deps []Dep
+	// Modpack is whether "deps" has the virtual dependency "@modpack"
+	// (lip.toml(5), "Keys").
+	Modpack bool
+	Assets  []Asset
 	// Preserve and Purge are the "preserve" and "purge" globs.
 	Preserve []string
 	Purge    []string
@@ -129,6 +136,29 @@ func (e *Entry) McmodAsset() int {
 type Dep struct {
 	Key   string
 	Range string
+}
+
+// ModpackKey is the virtual dependency that marks the entry of a modpack, and
+// ModpackRange its only value (lip.toml(5), "Keys").
+const (
+	ModpackKey   = "@modpack"
+	ModpackRange = "*"
+)
+
+// IsVirtualDependency reports whether a key of "deps" is a virtual
+// dependency: it starts with "@" and names no package.
+func IsVirtualDependency(key string) bool { return strings.HasPrefix(key, "@") }
+
+// VirtualDependencyProblem is why a member of "deps" with a virtual key is not
+// valid, or "" when it is valid.
+func VirtualDependencyProblem(key, value string) string {
+	if key != ModpackKey {
+		return fmt.Sprintf("'%s' is not a virtual dependency: the only one is '%s'", key, ModpackKey)
+	}
+	if value != ModpackRange {
+		return fmt.Sprintf("the value of '%s' must be \"%s\", not '%s'", ModpackKey, ModpackRange, value)
+	}
+	return ""
 }
 
 // AssetType is the "type" of an asset.

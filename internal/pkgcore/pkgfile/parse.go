@@ -230,9 +230,11 @@ func parseEntryAt(element any, path string) (pkgmodel.Entry, error) {
 	if e.Platform, err = readRequired(obj, "platform", path, readPlatform); err != nil {
 		return e, err
 	}
-	if e.Deps, err = readOptional(obj, "deps", path, readDependencies); err != nil {
+	deps, err := readOptional(obj, "deps", path, readDependencies)
+	if err != nil {
 		return e, err
 	}
+	e.Deps, e.Modpack = deps.deps, deps.modpack
 	if e.Preserve, err = readOptional(obj, "preserve", path, arrayOf(readGlob)); err != nil {
 		return e, err
 	}
@@ -312,32 +314,50 @@ func readPlatform(element any, path string) (string, error) {
 	return platform, nil
 }
 
-func readDependencies(element any, path string) ([]pkgmodel.Dep, error) {
+// dependencies are the dependencies of "deps", and whether it has the virtual
+// dependency "@modpack".
+type dependencies struct {
+	deps    []pkgmodel.Dep
+	modpack bool
+}
+
+func readDependencies(element any, path string) (dependencies, error) {
 	obj, err := requireObject(element, path)
 	if err != nil {
-		return nil, err
+		return dependencies{}, err
 	}
-	deps := []pkgmodel.Dep{}
+	deps := dependencies{deps: []pkgmodel.Dep{}}
 	for _, name := range obj.Keys() {
 		value, _ := obj.Get(name)
 		memberPath := fmt.Sprintf("%s[\"%s\"]", path, name)
+		if pkgmodel.IsVirtualDependency(name) {
+			text, err := readString(value, memberPath)
+			if err != nil {
+				return dependencies{}, err
+			}
+			if problem := pkgmodel.VirtualDependencyProblem(name, text); problem != "" {
+				return dependencies{}, invalid(memberPath, problem, nil)
+			}
+			deps.modpack = true
+			continue
+		}
 		source, reason, ok := ref.TryParse(name, false)
 		if !ok || source.Kind != ref.KindSpec || source.GitRef != nil {
 			suffix := ""
 			if !ok {
 				suffix = " (" + reason + ")"
 			}
-			return nil, invalid(memberPath,
+			return dependencies{}, invalid(memberPath,
 				fmt.Sprintf("'%s' is not <package id> or <package id>#<variant>%s", name, suffix), nil)
 		}
 		text, err := readString(value, memberPath)
 		if err != nil {
-			return nil, err
+			return dependencies{}, err
 		}
 		if _, err := semver.ParseVersionRange(text); err != nil {
-			return nil, invalid(memberPath, fmt.Sprintf("'%s' is not a version range", text), err)
+			return dependencies{}, invalid(memberPath, fmt.Sprintf("'%s' is not a version range", text), err)
 		}
-		deps = append(deps, pkgmodel.Dep{Key: name, Range: text})
+		deps.deps = append(deps.deps, pkgmodel.Dep{Key: name, Range: text})
 	}
 	return deps, nil
 }

@@ -153,6 +153,14 @@ func parseEntry(e *doc.Object) (*pkgmodel.Entry, error) {
 	if v, ok := e.Get("deps"); ok {
 		deps := v.(*doc.Object)
 		for _, key := range deps.Keys() {
+			if pkgmodel.IsVirtualDependency(key) {
+				text, _ := stringMember(deps, key)
+				if problem := pkgmodel.VirtualDependencyProblem(key, text); problem != "" {
+					return nil, fmt.Errorf("Invalid package file at $.deps[\"%s\"]: %s.", key, problem)
+				}
+				entry.Modpack = true
+				continue
+			}
 			r, reason, ok := ref.TryParse(key, false)
 			if !ok || r.Kind != ref.KindSpec || r.GitRef != nil {
 				detail := ""

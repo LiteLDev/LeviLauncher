@@ -6,7 +6,6 @@ import { PagePagination } from "@/components/PagePagination";
 import {
   Button,
   Card,
-  Checkbox,
   Dropdown,
   InputGroup,
   Label,
@@ -40,7 +39,9 @@ import {
 import { deleteContentItems } from "@/utils/contentDeletion";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { UnifiedModal } from "@/components/UnifiedModal";
-import { motion } from "framer-motion";
+import { useFreshResourcePackages } from "@/utils/resourcePackages";
+import { useManagedContent } from "@/hooks/useManagedContent";
+import { ContentResourceCard } from "@/components/resource/ContentResourceCard";
 import { useLocation } from "react-router-dom";
 import {
   GetVersionMeta,
@@ -65,7 +66,6 @@ import {
   resolvePlayerDisplayName,
 } from "@/utils/content";
 import * as minecraft from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
-import { renderMcText } from "@/utils/mcformat";
 import { PageContainer } from "@/components/PageContainer";
 import { LAYOUT } from "@/constants/layout";
 import { cn } from "@/utils/cn";
@@ -90,6 +90,8 @@ import { SelectionBar } from "@/components/SelectionBar";
 
 import { AdaptiveDropdownPopover, AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 export default function SkinPacksPage() {
+  const { refresh: refreshPackages } = useFreshResourcePackages();
+  const { uninstallInstead, guard, uninstallModal } = useManagedContent(() => void refreshAll());
   const { t } = useTranslation();
   const location = useLocation();
   const [loading, setLoading] = React.useState<boolean>(true);
@@ -663,7 +665,10 @@ export default function SkinPacksPage() {
                     <Button
                       isIconOnly
                     aria-label={t("common.refresh")}
-                      onPress={() => refreshAll()}
+                      onPress={() => {
+                      void refreshPackages({ markets: true });
+                      refreshAll();
+                    }}
                       isDisabled={loading}
                       variant={"secondary"}
                       className={cn(
@@ -834,154 +839,76 @@ export default function SkinPacksPage() {
             {sort.filtered.length ? (
               <div className="flex flex-col gap-3 pb-4">
                 {sort.paginatedItems.map((p: any, idx: number) => (
-                  <motion.div
+                  <ContentResourceCard
                     key={`${p.path}-${idx}`}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <div
-                      className={cn(
-                        COMPONENT_STYLES.contentListItem,
-                        "w-full p-5 flex gap-5 group relative overflow-hidden",
-                    selection.isSelectMode ? "cursor-pointer" : "cursor-default",
-                        selection.isSelectMode && selection.selected[p.path]
-                          ? "ring-2 ring-accent bg-accent/5"
-                          : "",
-                      )}
-                      onClick={() => {
-                        if (selection.isSelectMode)
-                          selection.toggleSelect(p.path);
-                      }}
-                    >
-                      <div className="relative shrink-0">
-                        <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-surface-secondary/50 flex items-center justify-center overflow-hidden shadow-sm group-hover:shadow-md transition-shadow">
-                          {p.iconDataUrl ? (
-                            <img
-                              src={p.iconDataUrl}
-                              alt={p.name || p.path}
-                              className={cn(
-                                "rounded-none",
-                                "w-full h-full object-cover",
-                              )}
-                            />
-                          ) : (
-                            <div className="flex flex-col items-center gap-2">
-                              <FaFolderOpen className="text-4xl text-muted" />
-                              <span className="text-[10px] text-muted font-medium uppercase tracking-wider">
-                                No Icon
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                        {selection.isSelectMode && (
-                          <div className="absolute -top-2 -left-2 z-20">
-                            <Checkbox
-                              aria-label={t("contentpage.select_item", { name: p.name })}
-                          onClick={(event) => event.stopPropagation()}
-                              isSelected={!!selection.selected[p.path]}
-                              onChange={() => selection.toggleSelect(p.path)}
-                              className={"group"}
-                            >
-                              <Checkbox.Content>
-                                <Checkbox.Control
-                                  className={
-                                    "bg-surface shadow-lg scale-110"
-                                  }
-                                >
-                                  <Checkbox.Indicator />
-                                </Checkbox.Control>
-                                <span></span>
-                              </Checkbox.Content>
-                            </Checkbox>
-                          </div>
-                        )}
+                    testId="skin-pack-card"
+                    content={{
+                      kind: "skin",
+                      path: p.path,
+                      name: p.name || getPathBaseName(p.path),
+                      description: p.description,
+                      icon: p.iconDataUrl,
+                    }}
+                    selectMode={selection.isSelectMode}
+                    selected={!!selection.selected[p.path]}
+                    onToggleSelect={() => selection.toggleSelect(p.path)}
+                    extraStats={[
+                      { key: "size", icon: <FaHdd className="text-muted" />, value: formatBytes(p.size), title: t("resource.size") },
+                      { key: "time", icon: <FaClock className="text-muted" />, value: formatDate(p.modTime), title: t("resource.modified") },
+                      ...(p.version
+                        ? [{ key: "version", icon: <FaTag className="text-muted" />, value: `v${p.version}`, title: t("contentpage.version") }]
+                        : []),
+                    ]}
+                    actions={
+                      <div className="flex gap-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
+                                <Tooltip>
+                                  <Button
+                                    isIconOnly
+                        aria-label={t("common.open")}
+                                    size="sm"
+                                    variant={"secondary"}
+                                    onClick={(event) => event.stopPropagation()}
+                                    onPress={() => {
+                                      openDirectory(p.path);
+                                    }}
+                                    className={cn(
+                                      "rounded-full",
+                                      "bg-surface-secondary hover:bg-surface-tertiary text-foreground dark:text-zinc-200",
+                                    )}
+                                  >
+                                    <FaFolderOpen size={14} />
+                                  </Button>
+                                  <Tooltip.Content>
+                                    {t("common.open")}
+                                  </Tooltip.Content>
+                                </Tooltip>
+                                <Tooltip>
+                                  <Button
+                                    isIconOnly
+                        aria-label={t("common.delete")}
+                                    size="sm"
+                                    variant={"danger-soft"}
+                                    onClick={(event) => event.stopPropagation()}
+                                    onPress={() => {
+                                      if (uninstallInstead(p.path)) return;
+                                      setActivePack(p);
+                                      delCfmOnOpen();
+                                    }}
+                                    className={cn(
+                                      "rounded-full",
+                                      "bg-rose-50 hover:bg-rose-100 text-rose-500 dark:bg-rose-900/20 dark:hover:bg-rose-900/30",
+                                    )}
+                                  >
+                                    <FaTrash size={14} />
+                                  </Button>
+                                  <Tooltip.Content>
+                                    {t("common.delete")}
+                                  </Tooltip.Content>
+                                </Tooltip>
+
                       </div>
-
-                      <div className="flex flex-col flex-1 min-w-0">
-                        <div className="flex justify-between items-start gap-2 mb-1">
-                          <h3
-                            className="text-lg font-bold text-foreground dark:text-white truncate"
-                            title={p.name}
-                          >
-                            {renderMcText(p.name || getPathBaseName(p.path))}
-                          </h3>
-                        </div>
-
-                        <p
-                          className="text-sm text-muted dark:text-zinc-400 line-clamp-2 w-full mb-3"
-                          title={p.description}
-                        >
-                          {renderMcText(p.description || "")}
-                        </p>
-
-                        <div className="flex items-end justify-between mt-auto">
-                          <div className="flex flex-wrap items-center gap-4 text-xs text-muted dark:text-zinc-500">
-                            <div className="flex items-center gap-1.5 bg-surface-secondary/50 px-2 py-1 rounded-lg">
-                              <FaHdd className="text-muted" />
-                              <span>{formatBytes(p.size)}</span>
-                            </div>
-                            <div className="flex items-center gap-1.5 bg-surface-secondary/50 px-2 py-1 rounded-lg">
-                              <FaClock className="text-muted" />
-                              <span>{formatDate(p.modTime)}</span>
-                            </div>
-                            {p.version && (
-                              <div className="flex items-center gap-1.5 bg-surface-secondary/50 px-2 py-1 rounded-lg">
-                                <FaTag className="text-muted" />
-                                <span>v{p.version}</span>
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="flex gap-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity ml-4">
-                            <Tooltip>
-                              <Button
-                                isIconOnly
-                    aria-label={t("common.open")}
-                                size="sm"
-                                variant={"secondary"}
-                                onClick={(event) => event.stopPropagation()}
-                                onPress={() => {
-                                  openDirectory(p.path);
-                                }}
-                                className={cn(
-                                  "rounded-full",
-                                  "bg-surface-secondary hover:bg-surface-tertiary text-foreground dark:text-zinc-200",
-                                )}
-                              >
-                                <FaFolderOpen size={14} />
-                              </Button>
-                              <Tooltip.Content>
-                                {t("common.open")}
-                              </Tooltip.Content>
-                            </Tooltip>
-                            <Tooltip>
-                              <Button
-                                isIconOnly
-                    aria-label={t("common.delete")}
-                                size="sm"
-                                variant={"danger-soft"}
-                                onClick={(event) => event.stopPropagation()}
-                                onPress={() => {
-                                  setActivePack(p);
-                                  delCfmOnOpen();
-                                }}
-                                className={cn(
-                                  "rounded-full",
-                                  "bg-rose-50 hover:bg-rose-100 text-rose-500 dark:bg-rose-900/20 dark:hover:bg-rose-900/30",
-                                )}
-                              >
-                                <FaTrash size={14} />
-                              </Button>
-                              <Tooltip.Content>
-                                {t("common.delete")}
-                              </Tooltip.Content>
-                            </Tooltip>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
+                    }
+                  />
                 ))}
               </div>
             ) : (
@@ -1067,7 +994,7 @@ export default function SkinPacksPage() {
     if (!targets.length) return false;
     setDeletingMany(true);
     try {
-      return await deleteContentItems(targets, (path) => DeletePack(currentVersionName, path), selection.retainSelection, () => refreshAll(), t, () => contentScopeRef.current === contentScope);
+      return await deleteContentItems(targets, guard((path) => DeletePack(currentVersionName, path)), selection.retainSelection, () => refreshAll(), t, () => contentScopeRef.current === contentScope);
     } finally {
       setDeletingMany(false);
     }
@@ -1215,6 +1142,7 @@ export default function SkinPacksPage() {
         <ModalDescription>{t("mods.overwrite_modal_body")}</ModalDescription>
         {dupNameRef.current ? <ModalPanel className="font-mono">{dupNameRef.current}</ModalPanel> : null}
       </UnifiedModal>
+      {uninstallModal}
     </PageContainer>
   );
 }

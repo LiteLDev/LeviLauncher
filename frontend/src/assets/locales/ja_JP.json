@@ -1712,5 +1712,39 @@
     "expand": "展開",
     "collapse": "折りたたむ",
     "empty": "このインスタンスにパッケージマネージャーでインストールされたコンテンツはありません。"
+  },
+  "resource": {
+    "details_title": "リソースの詳細",
+    "details_aria_label": "リソースの詳細",
+    "readme": "README",
+    "size": "サイズ",
+    "modified": "更新日時",
+    "installed_in": "{{instance}} にインストール済み",
+    "manage_packages": "パッケージを管理",
+    "members": "インストール済みのコンテンツ",
+    "local_info": "ローカル情報",
+    "own_name": "元の名前",
+    "min_engine_version": "最小エンジンバージョン",
+    "entry": "エントリ",
+    "mod_type": "種類",
+    "path": "場所",
+    "not_found": "このリソースはインストールされていません",
+    "package_items": "パッケージ内の {{count}} 項目",
+    "source": {
+      "catalog": "LeviMC",
+      "curseforge": "CurseForge",
+      "lip-local": "ローカルパッケージ",
+      "unmanaged": "手動インポート"
+    },
+    "kind": {
+      "mod": "Mod",
+      "behavior": "ビヘイビアーパック",
+      "resource": "リソースパック",
+      "skin": "スキンパック",
+      "world": "ワールド",
+      "mixed": "アドオン"
+    },
+    "delete_managed": "パッケージ {{name}} によってインストールされました。代わりにパッケージをアンインストールしてください",
+    "delete_dependency": "{{name}} は別のパッケージの依存関係です。代わりにそのパッケージをアンインストールしてください"
   }
 }

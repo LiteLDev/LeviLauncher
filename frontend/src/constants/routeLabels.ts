@@ -16,6 +16,7 @@ export const ROUTE_LABEL_KEYS: Record<string, string> = {
   [ROUTES.contentPackages]: "contentpage.packages",
   [ROUTES.contentWorlds]: "contentpage.worlds",
   [ROUTES.contentWorldEditor]: "contentpage.world_leveldat_editor",
+  [ROUTES.contentItem]: "resource.details_title",
   [ROUTES.contentResourcePacks]: "contentpage.resource_packs",
   [ROUTES.contentBehaviorPacks]: "contentpage.behavior_packs",
   [ROUTES.contentSkinPacks]: "contentpage.skin_packs",

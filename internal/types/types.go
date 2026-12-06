@@ -333,6 +333,11 @@ type PackageInstallState struct {
 	Folders []string `json:"folders,omitempty"`
 	// Name is the name the package file gives the package; "" for none.
 	Name string `json:"name,omitempty"`
+	// Logo, Description and Tags are the info.logo (an https URL),
+	// info.description and info.tags of the package file; empty for none.
+	Logo        string   `json:"logo,omitempty"`
+	Description string   `json:"description,omitempty"`
+	Tags        []string `json:"tags,omitempty"`
 	// Content is the Bedrock content the package installed (the folders
 	// of its packs, the worlds of its .mcworld files) as absolute paths.
 	Content []PackageContentDir `json:"content,omitempty"`
@@ -344,6 +349,30 @@ type PackageContentDir struct {
 	// world.
 	Kind string `json:"kind"`
 	Path string `json:"path"`
+}
+
+// ResourceMeta is how a resource market (the mod catalogue or CurseForge)
+// describes a package. ID is the package id it was asked for; Source is
+// "catalog" or "curseforge".
+type ResourceMeta struct {
+	ID         string   `json:"id"`
+	Source     string   `json:"source"`
+	Name       string   `json:"name"`
+	Summary    string   `json:"summary"`
+	Author     string   `json:"author"`
+	AuthorURL  string   `json:"authorUrl"`
+	Logo       string   `json:"logo"`
+	Tags       []string `json:"tags"`
+	Stars      float64  `json:"stars"`
+	Downloads  int64    `json:"downloads"`
+	Updated    string   `json:"updated"`
+	Created    string   `json:"created"`
+	License    string   `json:"license"`
+	ProjectURL string   `json:"projectUrl"`
+	SourceURL  string   `json:"sourceUrl"`
+	IssuesURL  string   `json:"issuesUrl"`
+	WebsiteURL string   `json:"websiteUrl"`
+	FetchedAt  string   `json:"fetchedAt"`
 }
 
 type PackageInstallStateEntry struct {

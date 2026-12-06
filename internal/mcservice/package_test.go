@@ -78,6 +78,10 @@ func TestGetInstalledPackageStatesListsPackagesWithFolders(t *testing.T) {
 				Installed:        true,
 				InstalledVersion: "1.0.0",
 				Folders:          []string{"alpha"},
+				Name:             "Alpha",
+				Logo:             "https://example.com/alpha.png",
+				Description:      "The alpha.",
+				Tags:             []string{"utility"},
 			},
 			"github.com/example/beta": {
 				ID:        "github.com/Example/Beta",
@@ -96,6 +100,10 @@ func TestGetInstalledPackageStatesListsPackagesWithFolders(t *testing.T) {
 	state := entries[0].State
 	if !state.Installed || state.InstalledVersion != "1.0.0" || !reflect.DeepEqual(state.Folders, []string{"alpha"}) {
 		t.Fatalf("unexpected state: %+v", state)
+	}
+	if state.Name != "Alpha" || state.Logo != "https://example.com/alpha.png" || state.Description != "The alpha." ||
+		!reflect.DeepEqual(state.Tags, []string{"utility"}) {
+		t.Fatalf("unexpected package info: %+v", state)
 	}
 }
 

@@ -4,40 +4,55 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
-import { GetInstalledPackageStates } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
+import {
+  GetInstalledPackageStates,
+  GetResourceMetas,
+} from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
 import { routeTo } from "@/constants/routes";
+import { useCurrentVersion } from "@/utils/CurrentVersionContext";
+import {
+  type ResourceContentKind,
+  type ResourceMeta,
+  type ResourcePackage,
+  curseForgeProjectOf,
+  indexMetas,
+  metaKey,
+  parseResourceMetas,
+} from "@/utils/resourceItem";
 
-// ResourceContentKind is a kind of Bedrock content a package installs.
-export type ResourceContentKind = "behavior" | "resource" | "skin" | "world";
+export type { ResourceContentKind } from "@/utils/resourceItem";
+export { curseForgeProjectOf } from "@/utils/resourceItem";
 
 // InstalledPackageInfo is an installed package of an instance, with the
-// content it installed.
-export type InstalledPackageInfo = {
-  identifier: string;
-  name: string;
-  version: string;
-  explicit: boolean;
-  // folders are its mod folders (under the instance's mods folder).
-  folders: string[];
-  // content are its packs and worlds (absolute folders).
-  content: { kind: ResourceContentKind; path: string }[];
-};
+// content it installed and what its package file says of it.
+export type InstalledPackageInfo = ResourcePackage;
 
 type ResourcePackagesValue = {
+  instanceName: string;
   packages: InstalledPackageInfo[];
   loading: boolean;
-  refresh: () => Promise<void>;
+  // refresh reads the installed packages again; with markets, it also
+  // fetches their market descriptions again instead of using the cache.
+  refresh: (options?: { markets?: boolean }) => Promise<void>;
+  // metaFor is how a market describes a package, when one does.
+  metaFor: (identifier: string) => ResourceMeta | undefined;
+  // packageFor is the installed package with an id (any variant).
+  packageFor: (identifier: string) => InstalledPackageInfo | undefined;
   // packageForPath is the package a pack or world folder (or a folder in
   // it) belongs to.
   packageForPath: (path: string) => InstalledPackageInfo | undefined;
 };
 
 const ResourcePackagesContext = createContext<ResourcePackagesValue>({
+  instanceName: "",
   packages: [],
   loading: false,
   refresh: async () => {},
+  metaFor: () => undefined,
+  packageFor: () => undefined,
   packageForPath: () => undefined,
 });
 
@@ -75,6 +90,9 @@ export const parseInstalledPackages = (raw: unknown): InstalledPackageInfo[] => 
       explicit: Boolean(state?.explicitInstalled),
       folders: Array.isArray(state?.folders) ? state.folders.map(String) : [],
       content,
+      logo: String(state?.logo || "").trim(),
+      description: String(state?.description || "").trim(),
+      tags: Array.isArray(state?.tags) ? state.tags.map(String).filter(Boolean) : [],
     });
   }
   return out;
@@ -83,12 +101,6 @@ export const parseInstalledPackages = (raw: unknown): InstalledPackageInfo[] => 
 // packageDisplayName is the name to show for a package.
 export const packageDisplayName = (pkg: InstalledPackageInfo) =>
   pkg.name || pkg.identifier;
-
-// curseForgeProjectOf is the project id of a curseforge.com/<id> package.
-export const curseForgeProjectOf = (identifier: string): string | null => {
-  const m = /^curseforge\.com\/([1-9][0-9]*)$/i.exec(String(identifier || "").trim());
-  return m ? m[1] : null;
-};
 
 // packageVersionLabel is the version to show: the CurseForge file of a
 // CurseForge package ("file 1234567"), else the version.
@@ -115,28 +127,80 @@ export const ResourcePackagesProvider: React.FC<{
   children: React.ReactNode;
 }> = ({ instanceName, children }) => {
   const [packages, setPackages] = useState<InstalledPackageInfo[]>([]);
+  const [metas, setMetas] = useState<ResourceMeta[]>([]);
   const [loading, setLoading] = useState(false);
+  // seq drops the results of a load a later one replaced.
+  const seq = useRef(0);
+  // metaRequest is the last request for descriptions, by the instance and
+  // package ids it asked for: reading the same packages again shares it.
+  const metaRequest = useRef<{ key: string; promise: Promise<ResourceMeta[]> } | null>(null);
 
-  const refresh = useCallback(async () => {
-    const name = String(instanceName || "").trim();
-    if (!name) {
-      setPackages([]);
-      return;
-    }
-    setLoading(true);
-    try {
-      setPackages(parseInstalledPackages(await GetInstalledPackageStates(name)));
-    } catch (e) {
-      console.warn("Failed to read the installed packages", e);
-      setPackages([]);
-    } finally {
+  const refresh = useCallback(
+    async (options?: { markets?: boolean }) => {
+      const name = String(instanceName || "").trim();
+      const mine = ++seq.current;
+      if (!name) {
+        setPackages([]);
+        setMetas([]);
+        return;
+      }
+      setLoading(true);
+      let next: InstalledPackageInfo[] = [];
+      try {
+        next = parseInstalledPackages(await GetInstalledPackageStates(name));
+      } catch (e) {
+        console.warn("Failed to read the installed packages", e);
+      }
+      if (mine !== seq.current) return;
+      setPackages(next);
       setLoading(false);
-    }
-  }, [instanceName]);
+      const ids = next.map((p) => p.identifier);
+      const key = `${name}\n${ids.join("\n")}`;
+      if (ids.length === 0) {
+        metaRequest.current = null;
+        setMetas([]);
+        return;
+      }
+      let request = metaRequest.current;
+      if (options?.markets || request?.key !== key) {
+        request = {
+          key,
+          promise: GetResourceMetas(ids, Boolean(options?.markets)).then(parseResourceMetas),
+        };
+        metaRequest.current = request;
+      }
+      try {
+        const result = await request.promise;
+        if (metaRequest.current === request) setMetas(result);
+      } catch (e) {
+        if (metaRequest.current === request) metaRequest.current = null;
+        console.warn("Failed to read the market descriptions of the packages", e);
+      }
+    },
+    [instanceName],
+  );
 
   useEffect(() => {
+    setPackages([]);
+    setMetas([]);
+    metaRequest.current = null;
     void refresh();
   }, [refresh]);
+
+  const metaIndex = useMemo(() => indexMetas(metas), [metas]);
+  const metaFor = useCallback(
+    (identifier: string) => metaIndex.get(metaKey(identifier)),
+    [metaIndex],
+  );
+  const packageIndex = useMemo(() => {
+    const map = new Map<string, InstalledPackageInfo>();
+    for (const p of packages) map.set(metaKey(p.identifier), p);
+    return map;
+  }, [packages]);
+  const packageFor = useCallback(
+    (identifier: string) => packageIndex.get(metaKey(identifier)),
+    [packageIndex],
+  );
 
   const index = useMemo(() => {
     const dirs: { dir: string; pkg: InstalledPackageInfo }[] = [];
@@ -158,8 +222,16 @@ export const ResourcePackagesProvider: React.FC<{
   );
 
   const value = useMemo(
-    () => ({ packages, loading, refresh, packageForPath }),
-    [packages, loading, refresh, packageForPath],
+    () => ({
+      instanceName: String(instanceName || "").trim(),
+      packages,
+      loading,
+      refresh,
+      metaFor,
+      packageFor,
+      packageForPath,
+    }),
+    [instanceName, packages, loading, refresh, metaFor, packageFor, packageForPath],
   );
   return (
     <ResourcePackagesContext.Provider value={value}>
@@ -169,3 +241,26 @@ export const ResourcePackagesProvider: React.FC<{
 };
 
 export const useResourcePackages = () => useContext(ResourcePackagesContext);
+
+// CurrentResourcePackagesProvider gives the packages of the current
+// instance to every page.
+export const CurrentResourcePackagesProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const { currentVersionName } = useCurrentVersion();
+  return (
+    <ResourcePackagesProvider instanceName={currentVersionName}>{children}</ResourcePackagesProvider>
+  );
+};
+
+// useFreshResourcePackages is useResourcePackages for a page that shows
+// them: it reads them again when the page opens (another page may have
+// installed or removed packages since).
+export const useFreshResourcePackages = () => {
+  const value = useResourcePackages();
+  const { refresh } = value;
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+  return value;
+};

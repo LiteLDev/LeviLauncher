@@ -1,4 +1,20 @@
 import DefaultAppIcon from "@/assets/images/appicon.png";
+import {
+  MarkdownReadme,
+  README_PROSE_CLASS,
+  githubRepoRefOf,
+} from "@/components/resource/MarkdownReadme";
+import { InstalledPackagePanel } from "@/components/resource/InstalledPackagePanel";
+import { useFreshResourcePackages } from "@/utils/resourcePackages";
+import { ResourceIcon } from "@/components/resource/ResourceIcon";
+import {
+  ResourceDetailHero,
+  ResourceDetailTabs,
+} from "@/components/resource/ResourceDetail";
+import {
+  HTML_DESCRIPTION_CLASS,
+  HtmlDescription,
+} from "@/components/resource/HtmlDescription";
 import { ModalAction, ModalDescription, ModalPanel, ModalNotice, ModalProgress } from "@/components/ModalPrimitives";
 import {
   Button,
@@ -11,7 +27,6 @@ import {
   Skeleton,
   Spinner,
   Table,
-  Tabs,
   Tooltip,
 } from "@heroui/react";
 
@@ -31,6 +46,7 @@ import {
   CurseForgeInstallsAsPackage,
   GetCurseForgeFileGroups,
   InstallCurseForgeFile,
+  GetPackageReadme,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
 import {
   GetContentRoots,
@@ -86,13 +102,13 @@ import {
 } from "@/utils/formatting";
 
 import { AdaptiveSelectPopover } from "@/components/AdaptivePopover";
-import { BalancedTabList } from "@/components/BalancedTabList";
 // InstallFileInfo is a downloaded file to import.
 type InstallFileInfo = { name: string; path: string; type: string };
 
 const CurseForgeModPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { refresh: refreshPackages } = useFreshResourcePackages();
   const { t } = useTranslation();
 
   const [mod, setMod] = useState<any | null>(null);
@@ -112,6 +128,23 @@ const CurseForgeModPage: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState<string>("description");
   const [isEntering, setIsEntering] = useState(true);
   const tabsRef = useRef<HTMLDivElement>(null);
+  // readme is the README of the project's GitHub source, when it has one.
+  const [readme, setReadme] = useState("");
+  const sourceRepo = githubRepoRefOf(mod?.links?.sourceUrl);
+  const sourceUrl = sourceRepo ? String(mod?.links?.sourceUrl || "") : "";
+  useEffect(() => {
+    setReadme("");
+    if (!sourceUrl) return;
+    let cancelled = false;
+    GetPackageReadme(sourceUrl)
+      .then((text) => {
+        if (!cancelled) setReadme(String(text || ""));
+      })
+      .catch((e) => console.warn("Failed to fetch README", e));
+    return () => {
+      cancelled = true;
+    };
+  }, [sourceUrl]);
 
   const [installModalOpen, setInstallModalOpen] = useState(false);
   const [installStep, setInstallStep] = useState<
@@ -314,6 +347,7 @@ const CurseForgeModPage: React.FC = () => {
       );
       setInstalledAsPackage(true);
       setInstallStep("success");
+      void refreshPackages();
     } catch (e: any) {
       setInstallError(e?.message || String(e) || "Install failed");
       setInstallStep("error");
@@ -693,55 +727,6 @@ const CurseForgeModPage: React.FC = () => {
     };
   }, [id, filesRetry]);
 
-  const handleDescriptionClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    const target = (e.target as HTMLElement).closest("a");
-    const href = target?.getAttribute("href");
-
-    if (!target || !href) return;
-
-    e.preventDefault();
-
-    let url = href;
-
-    if (url.includes("linkout?remoteUrl=")) {
-      const match = url.match(/remoteUrl=(.+)$/);
-      if (match?.[1]) {
-        try {
-          url = decodeURIComponent(match[1]);
-        } catch (err) {
-          console.warn("Failed to decode remoteUrl", err);
-        }
-      }
-    } else if (url.startsWith("/")) {
-      url = "https://www.curseforge.com" + url;
-    }
-
-    if (/^https?%3a/i.test(url)) {
-      try {
-        url = decodeURIComponent(url);
-      } catch (e) {
-        console.warn("Failed to decode encoded URL", e);
-      }
-    }
-
-    if (!url || url.startsWith("#")) return;
-
-    if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url)) {
-      url = "https://" + url;
-    }
-
-    try {
-      const parsedUrl = new URL(url);
-      if (["http:", "https:"].includes(parsedUrl.protocol)) {
-        Browser.OpenURL(parsedUrl.toString());
-      } else {
-        console.warn("Blocked opening non-http/https URL:", url);
-      }
-    } catch (e) {
-      console.warn("Invalid URL:", url, e);
-    }
-  };
-
   if (loading) {
     return (
       <PageContainer animate={false}>
@@ -838,141 +823,128 @@ const CurseForgeModPage: React.FC = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
       >
-        <Card className={LAYOUT.GLASS_CARD.BASE}>
-          <Card.Content className="p-6">
-            <div className="flex flex-col md:flex-row gap-6">
-              <div className="shrink-0">
-                <img
-                  src={mod.logo?.url}
-                  alt={mod.name}
-                  className={
-                    "w-32 h-32 object-cover rounded-2xl shadow-lg bg-surface-secondary"
-                  }
-                />
-              </div>
-
-              <div className="flex flex-col grow gap-3">
-                <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-foreground dark:text-zinc-100 pb-1">
-                  {mod.name}
-                </h1>
-
-                <div className="flex items-center gap-3 text-muted dark:text-zinc-400 text-sm flex-wrap">
-                  <span className="flex items-center gap-1">
-                    {t("curseforge.by")}
-                    {mod.authors?.map((author: any, idx: number) => (
-                      <React.Fragment key={author.id}>
-                        <Link
-                          onPress={() => Browser.OpenURL(author.url)}
-                          className={cn(
-                            "text-sm",
-                            "text-accent hover:underline cursor-pointer",
-                          )}
-                        >
-                          {author.name}
-                        </Link>
-                        {idx < (mod.authors?.length || 0) - 1 && ", "}
-                      </React.Fragment>
-                    ))}
-                  </span>
-                  <span className="w-1 h-1 rounded-full bg-surface-quaternary"></span>
-                  <span className="flex items-center gap-1">
-                    <LuCalendar size={14} />
-                    {t("curseforge.updated_date", {
-                      date: formatDateStr(mod.dateModified),
-                    })}
-                  </span>
-                  <span className="w-1 h-1 rounded-full bg-surface-quaternary"></span>
-                  <span className="flex items-center gap-1">
-                    <LuDownload size={14} />
-                    {t("curseforge.download_count", {
-                      count: mod.downloadCount,
-                    })}
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap gap-2 mt-1">
-                  {mod.categories?.map((cat: any) => (
-                    <Chip
-                      key={cat.id}
-                      size="sm"
-                      variant="soft"
-                      className={"pl-1"}
-                    >
-                      {cat.iconUrl ? (
-                        <img src={cat.iconUrl} alt="" className={"w-4 h-4"} />
-                      ) : undefined}
-                      <Chip.Label>{cat.name}</Chip.Label>
-                    </Chip>
-                  ))}
-                  <Chip size="sm" variant="secondary">
-                    {<LuGamepad2 size={12} />}
-                    <Chip.Label>ID: {mod.id}</Chip.Label>
-                  </Chip>
-                </div>
-
-                <p className="text-foreground dark:text-zinc-300 mt-2 text-sm leading-relaxed max-w-4xl">
-                  {mod.summary}
-                </p>
-              </div>
-
-              {/* Actions */}
-              <div className="flex flex-col gap-3 min-w-[240px] md:border-l md:border-border md:pl-8 justify-center">
-                <Button
-                  size="lg"
-                  onPress={() => {
-                    setSelectedTab("files");
-                    setTimeout(() => {
-                      tabsRef.current?.scrollIntoView({
-                        behavior: shouldDisableAnimations() ? "auto" : "smooth",
-                        block: "start",
-                      });
-                    }, 100);
-                  }}
-                  variant={"secondary"}
-                  className={
-                    "w-full font-semibold shadow-md shadow-brand-900/20 brand-primary-foreground bg-brand-500 hover:bg-brand-500"
-                  }
+        <ResourceDetailHero
+          icon={
+            <ResourceIcon
+              srcs={[mod.logo?.url, mod.logo?.thumbnailUrl]}
+              alt={mod.name}
+              size="lg"
+            />
+          }
+          title={mod.name}
+          meta={[
+            <span className="flex items-center gap-1">
+              {t("curseforge.by")}
+              {mod.authors?.map((author: any, idx: number) => (
+                <React.Fragment key={author.id}>
+                  <Link
+                    onPress={() => Browser.OpenURL(author.url)}
+                    className={cn(
+                      "text-sm",
+                      "text-accent hover:underline cursor-pointer",
+                    )}
+                  >
+                    {author.name}
+                  </Link>
+                  {idx < (mod.authors?.length || 0) - 1 && ", "}
+                </React.Fragment>
+              ))}
+            </span>,
+            <span className="flex items-center gap-1">
+              <LuCalendar size={14} />
+              {t("curseforge.updated_date", {
+                date: formatDateStr(mod.dateModified),
+              })}
+            </span>,
+            <span className="flex items-center gap-1">
+              <LuDownload size={14} />
+              {t("curseforge.download_count", {
+                count: mod.downloadCount,
+              })}
+            </span>,
+          ]}
+          chips={
+            <>
+              {mod.categories?.map((cat: any) => (
+                <Chip
+                  key={cat.id}
+                  size="sm"
+                  variant="soft"
+                  className={"pl-1"}
                 >
-                  {<LuDownload size={20} />}
-                  {t("curseforge.install_action")}
-                </Button>
-                <div className="flex gap-2 justify-center">
-                  {mod.links?.websiteUrl && (
-                    <Button
-                      onPress={() => Browser.OpenURL(mod.links.websiteUrl)}
-                      isIconOnly
-                      aria-label={t("curseforge.website")}
-                      variant={"secondary"}
-                    >
-                      <LuGlobe size={20} />
-                    </Button>
-                  )}
-                  {mod.links?.sourceUrl && (
-                    <Button
-                      onPress={() => Browser.OpenURL(mod.links.sourceUrl)}
-                      isIconOnly
-                      aria-label={t("curseforge.source")}
-                      variant={"secondary"}
-                    >
-                      <LuGithub size={20} />
-                    </Button>
-                  )}
-                  {mod.links?.issuesUrl && (
-                    <Button
-                      onPress={() => Browser.OpenURL(mod.links.issuesUrl)}
-                      isIconOnly
-                      aria-label={t("curseforge.issues")}
-                      variant={"secondary"}
-                    >
-                      <LuBug size={20} />
-                    </Button>
-                  )}
-                  <ProjectShareButton url={mod.links?.websiteUrl} />
-                </div>
+                  {cat.iconUrl ? (
+                    <img src={cat.iconUrl} alt="" className={"w-4 h-4"} />
+                  ) : undefined}
+                  <Chip.Label>{cat.name}</Chip.Label>
+                </Chip>
+              ))}
+              <Chip size="sm" variant="secondary">
+                {<LuGamepad2 size={12} />}
+                <Chip.Label>ID: {mod.id}</Chip.Label>
+              </Chip>
+
+            </>
+          }
+          description={mod.summary}
+          aside={
+            <>
+              <Button
+                size="lg"
+                onPress={() => {
+                  setSelectedTab("files");
+                  setTimeout(() => {
+                    tabsRef.current?.scrollIntoView({
+                      behavior: shouldDisableAnimations() ? "auto" : "smooth",
+                      block: "start",
+                    });
+                  }, 100);
+                }}
+                variant={"secondary"}
+                className={
+                  "w-full font-semibold shadow-md shadow-brand-900/20 brand-primary-foreground bg-brand-500 hover:bg-brand-500"
+                }
+              >
+                {<LuDownload size={20} />}
+                {t("curseforge.install_action")}
+              </Button>
+              <div className="flex gap-2 justify-center">
+                {mod.links?.websiteUrl && (
+                  <Button
+                    onPress={() => Browser.OpenURL(mod.links.websiteUrl)}
+                    isIconOnly
+                    aria-label={t("curseforge.website")}
+                    variant={"secondary"}
+                  >
+                    <LuGlobe size={20} />
+                  </Button>
+                )}
+                {mod.links?.sourceUrl && (
+                  <Button
+                    onPress={() => Browser.OpenURL(mod.links.sourceUrl)}
+                    isIconOnly
+                    aria-label={t("curseforge.source")}
+                    variant={"secondary"}
+                  >
+                    <LuGithub size={20} />
+                  </Button>
+                )}
+                {mod.links?.issuesUrl && (
+                  <Button
+                    onPress={() => Browser.OpenURL(mod.links.issuesUrl)}
+                    isIconOnly
+                    aria-label={t("curseforge.issues")}
+                    variant={"secondary"}
+                  >
+                    <LuBug size={20} />
+                  </Button>
+                )}
+                <ProjectShareButton url={mod.links?.websiteUrl} />
               </div>
-            </div>
-          </Card.Content>
-        </Card>
+
+              <InstalledPackagePanel identifier={`curseforge.com/${mod.id}`} />
+            </>
+          }
+        />
       </motion.div>
 
       {/* Content Card */}
@@ -982,378 +954,359 @@ const CurseForgeModPage: React.FC = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.1 }}
       >
-        <Card className={LAYOUT.GLASS_CARD.BASE}>
-          <Card.Content className="p-6">
-            <div ref={tabsRef} className="flex w-full flex-col scroll-mt-24">
-              <Tabs
-                selectedKey={selectedTab}
-                onSelectionChange={(key) => setSelectedTab(key as string)}
-                variant="secondary"
-              >
-                <Tabs.ListContainer>
-                  <BalancedTabList
-                    aria-label={t("curseforge.mod_details_aria_label")}
-                    className={
-                      "gap-6 w-full relative rounded-none p-0 border-b border-border mb-6"
-                    }
-                  >
-                    <Tabs.Tab
-                      key="description"
-                      id={"description"}
-                      className={
-                        "group-data-[selected]:text-brand-600 dark:group-data-[selected]:text-brand-500 font-bold"
-                      }
+        <ResourceDetailTabs
+          ariaLabel={t("curseforge.mod_details_aria_label")}
+          selectedKey={selectedTab}
+          onSelectionChange={setSelectedTab}
+          containerRef={tabsRef}
+          tabs={[
+            {
+              id: "description",
+              label: t("curseforge.mod_tabs.description"),
+              content: (
+                <div className={HTML_DESCRIPTION_CLASS}>
+                  {descriptionLoading ? (
+                    <div
+                      role="status"
+                      className="flex flex-col items-center justify-center py-12 text-muted gap-3"
                     >
-                      {t("curseforge.mod_tabs.description")}
-                      <Tabs.Indicator
-                        className={
-                          "w-full bg-accent h-[3px]"
-                        }
-                      />
-                    </Tabs.Tab>
-                    <Tabs.Tab
-                      key="files"
-                      id={"files"}
-                      className={
-                        "group-data-[selected]:text-brand-600 dark:group-data-[selected]:text-brand-500 font-bold"
-                      }
-                    >
-                      {t("curseforge.mod_tabs.files")}
-                      <Tabs.Indicator
-                        className={
-                          "w-full bg-accent h-[3px]"
-                        }
-                      />
-                    </Tabs.Tab>
-                  </BalancedTabList>
-                </Tabs.ListContainer>
-
-                <Tabs.Panel id="description">
-                  <div className="prose dark:prose-invert max-w-none prose-img:rounded-xl prose-img:mx-auto prose-a:text-brand-600 dark:prose-a:text-brand-500">
-                    {descriptionLoading ? (
-                      <div
-                        role="status"
-                        className="flex flex-col items-center justify-center py-12 text-muted gap-3"
-                      >
-                        <Spinner color="accent" />
-                        <p>{t("curseforge.loading_description")}</p>
-                      </div>
-                    ) : descriptionError ? (
-                      <div
-                        role="alert"
-                        className="flex flex-col items-center justify-center py-12 gap-3"
-                      >
-                        <p>{t("audit.mods.description_load_failed")}</p>
-                        <Button
-                          variant="secondary"
-                          onPress={() => setDescriptionRetry((value) => value + 1)}
-                        >
-                          {t("common.retry")}
-                        </Button>
-                      </div>
-                    ) : description.trim() ? (
-                      <div
-                        dangerouslySetInnerHTML={{ __html: description }}
-                        onClick={handleDescriptionClick}
-                      />
-                    ) : (
-                      <div
-                        role="status"
-                        className="flex flex-col items-center justify-center py-12 text-muted gap-3"
-                      >
-                        <p>{t("curseforge.no_description")}</p>
-                      </div>
-                    )}
-                  </div>
-                </Tabs.Panel>
-
-                <Tabs.Panel id="files">
-                  <div className="flex flex-col gap-4">
-                    <div className="flex justify-between items-center mb-2">
-                      <h3 className="text-lg font-semibold">
-                        {t("curseforge.mod_files.title")}
-                      </h3>
-                      <div className="w-48">
-                        <Select
-                          value={Array.from([selectedGameVersion])[0] ?? null}
-                          onChange={(e) =>
-                            setSelectedGameVersion(String(e ?? "all"))
-                          }
-                        >
-                          <Label>{t("curseforge.minecraft_version")}</Label>
-                          <Select.Trigger
-                            className={cn(
-                              COMPONENT_STYLES.select.trigger,
-                              "min-h-8 text-sm",
-                            )}
-                          >
-                            <Select.Value />
-                            <Select.Indicator />
-                          </Select.Trigger>
-                          <AdaptiveSelectPopover
-                            className={COMPONENT_STYLES.select.popoverContent}
-                          >
-                            <ListBox
-                              items={[
-                                {
-                                  key: "all",
-                                  label: t("curseforge.all_versions"),
-                                },
-                                ...gameVersions.map((v) => ({
-                                  key: v,
-                                  label: v,
-                                })),
-                              ]}
-                              className={COMPONENT_STYLES.select.listbox}
-                            >
-                              {(item) => (
-                                <ListBox.Item
-                                  key={item.key}
-                                  id={item.key}
-                                  textValue={item.label}
-                                >
-                                  <Label>{item.label}</Label>
-                                  <ListBox.ItemIndicator />
-                                </ListBox.Item>
-                              )}
-                            </ListBox>
-                          </AdaptiveSelectPopover>
-                        </Select>
-                      </div>
+                      <Spinner color="accent" />
+                      <p>{t("curseforge.loading_description")}</p>
                     </div>
+                  ) : descriptionError ? (
+                    <div
+                      role="alert"
+                      className="flex flex-col items-center justify-center py-12 gap-3"
+                    >
+                      <p>{t("audit.mods.description_load_failed")}</p>
+                      <Button
+                        variant="secondary"
+                        onPress={() => setDescriptionRetry((value) => value + 1)}
+                      >
+                        {t("common.retry")}
+                      </Button>
+                    </div>
+                  ) : description.trim() ? (
+                    <HtmlDescription html={description} />
+                  ) : (
+                    <div
+                      role="status"
+                      className="flex flex-col items-center justify-center py-12 text-muted gap-3"
+                    >
+                      <p>{t("curseforge.no_description")}</p>
+                    </div>
+                  )}
+                </div>
 
-                    {filesLoading ? (
-                      <div
-                        role="status"
-                        className="flex flex-col items-center py-12 gap-3"
-                      >
-                        <Spinner color="accent" />
-                        <p>{t("common.loading")}</p>
+              ),
+            },
+            ...(readme
+              ? [
+                  {
+                    id: "readme",
+                    label: t("resource.readme"),
+                    content: (
+                      <div className={README_PROSE_CLASS}>
+                        <MarkdownReadme
+                          content={readme}
+                          repoRef={sourceRepo}
+                          scrollContainerRef={tabsRef}
+                        />
                       </div>
-                    ) : filesError ? (
-                      <div
-                        role="alert"
-                        className="flex flex-col items-center py-12 gap-3"
+                    ),
+                  },
+                ]
+              : []),
+            {
+              id: "files",
+              label: t("curseforge.mod_tabs.files"),
+              content: (
+                <div className="flex flex-col gap-4">
+                  <div className="flex justify-between items-center mb-2">
+                    <h3 className="text-lg font-semibold">
+                      {t("curseforge.mod_files.title")}
+                    </h3>
+                    <div className="w-48">
+                      <Select
+                        value={Array.from([selectedGameVersion])[0] ?? null}
+                        onChange={(e) =>
+                          setSelectedGameVersion(String(e ?? "all"))
+                        }
                       >
-                        <p>{t("audit.mods.files_load_failed")}</p>
-                        <Button
-                          variant="secondary"
-                          onPress={() => setFilesRetry((value) => value + 1)}
+                        <Label>{t("curseforge.minecraft_version")}</Label>
+                        <Select.Trigger
+                          className={cn(
+                            COMPONENT_STYLES.select.trigger,
+                            "min-h-8 text-sm",
+                          )}
                         >
-                          {t("common.retry")}
-                        </Button>
-                      </div>
-                    ) : filteredFiles.length > 0 ? (
-                      <Table variant="secondary">
-                        <Table.ScrollContainer className="h-full">
-                          <Table.Content
-                            aria-label={t(
-                              "curseforge.mod_files.table_aria_label",
-                            )}
+                          <Select.Value />
+                          <Select.Indicator />
+                        </Select.Trigger>
+                        <AdaptiveSelectPopover
+                          className={COMPONENT_STYLES.select.popoverContent}
+                        >
+                          <ListBox
+                            items={[
+                              {
+                                key: "all",
+                                label: t("curseforge.all_versions"),
+                              },
+                              ...gameVersions.map((v) => ({
+                                key: v,
+                                label: v,
+                              })),
+                            ]}
+                            className={COMPONENT_STYLES.select.listbox}
                           >
-                            <Table.Header
-                              className={cn(COMPONENT_STYLES.table.thead)}
-                            >
-                              <Table.Column
-                                className={cn(COMPONENT_STYLES.table.th)}
-                                isRowHeader
+                            {(item) => (
+                              <ListBox.Item
+                                key={item.key}
+                                id={item.key}
+                                textValue={item.label}
                               >
-                                {t("curseforge.mod_files.columns.type")}
-                              </Table.Column>
-                              <Table.Column
-                                className={cn(COMPONENT_STYLES.table.th)}
-                              >
-                                {t("curseforge.mod_files.columns.name")}
-                              </Table.Column>
-                              <Table.Column
-                                className={cn(COMPONENT_STYLES.table.th)}
-                              >
-                                {t("curseforge.mod_files.columns.uploaded")}
-                              </Table.Column>
-                              <Table.Column
-                                className={cn(COMPONENT_STYLES.table.th)}
-                              >
-                                {t("curseforge.mod_files.columns.size")}
-                              </Table.Column>
-                              <Table.Column
-                                className={cn(COMPONENT_STYLES.table.th)}
-                              >
-                                {t("curseforge.minecraft_version")}
-                              </Table.Column>
-                              <Table.Column
-                                className={cn(COMPONENT_STYLES.table.th)}
-                              >
-                                {t("curseforge.mod_files.columns.downloads")}
-                              </Table.Column>
-                              <Table.Column
-                                className={cn(COMPONENT_STYLES.table.th)}
-                              >
-                                {t("curseforge.mod_files.columns.actions")}
-                              </Table.Column>
-                            </Table.Header>
-                            <Table.Body>
-                              {filteredFiles.map((file) => {
-                                const sortedVersions = sortGameVersions(
-                                  file.gameVersions,
-                                );
-                                return (
-                                  <Table.Row
-                                    className={cn(
-                                      "group transition-colors hover:bg-surface/50 dark:hover:bg-surface-secondary/30",
-                                    )}
-                                    key={file.id}
-                                    id={file.id}
-                                  >
-                                    <Table.Cell
-                                      className={cn(
-                                        "py-3 border-b border-border/50 dark:border-white/5 group-last:border-0",
-                                      )}
-                                    >
-                                      <Chip
-                                        size="sm"
-                                        variant="soft"
-                                        color={
-                                          file.releaseType === 1
-                                            ? "success"
-                                            : file.releaseType === 2
-                                              ? "accent"
-                                              : "warning"
-                                        }
-                                        className={"capitalize"}
-                                      >
-                                        <Chip.Label>
-                                          {file.releaseType === 1
-                                            ? "R"
-                                            : file.releaseType === 2
-                                              ? "B"
-                                              : "A"}
-                                        </Chip.Label>
-                                      </Chip>
-                                    </Table.Cell>
-                                    <Table.Cell
-                                      className={cn(
-                                        "py-3 border-b border-border/50 dark:border-white/5 group-last:border-0",
-                                      )}
-                                    >
-                                      <span className="font-medium">
-                                        {file.displayName}
-                                      </span>
-                                    </Table.Cell>
-                                    <Table.Cell
-                                      className={cn(
-                                        "py-3 border-b border-border/50 dark:border-white/5 group-last:border-0",
-                                      )}
-                                    >
-                                      <span className="text-muted dark:text-zinc-400">
-                                        {formatDateStr(file.fileDate)}
-                                      </span>
-                                    </Table.Cell>
-                                    <Table.Cell
-                                      className={cn(
-                                        "py-3 border-b border-border/50 dark:border-white/5 group-last:border-0",
-                                      )}
-                                    >
-                                      <span className="text-muted dark:text-zinc-400">
-                                        {formatFileSize(file.fileLength)}
-                                      </span>
-                                    </Table.Cell>
-                                    <Table.Cell
-                                      className={cn(
-                                        "py-3 border-b border-border/50 dark:border-white/5 group-last:border-0",
-                                      )}
-                                    >
-                                      <div className="flex items-center gap-1">
-                                        {sortedVersions.length > 0 ? (
-                                          <>
-                                            <span className="text-foreground dark:text-zinc-300 bg-surface-secondary px-2 py-1 rounded text-xs">
-                                              {sortedVersions[0]}
-                                            </span>
-                                            {sortedVersions.length > 1 && (
-                                              <Tooltip>
-                                                <span className="text-xs text-accent cursor-pointer">
-                                                  +{sortedVersions.length - 1}
-                                                </span>
-                                                <Tooltip.Content>
-                                                  {
-                                                    <div className="flex flex-wrap gap-1 max-w-xs p-2">
-                                                      {sortedVersions
-                                                        .slice(1)
-                                                        .map((v) => (
-                                                          <span
-                                                            key={v}
-                                                            className="text-xs bg-surface dark:bg-surface-secondary text-muted dark:text-zinc-400 px-1.5 py-0.5 rounded border border-border dark:border-zinc-700"
-                                                          >
-                                                            {v}
-                                                          </span>
-                                                        ))}
-                                                    </div>
-                                                  }
-                                                </Tooltip.Content>
-                                              </Tooltip>
-                                            )}
-                                          </>
-                                        ) : (
-                                          <span className="text-muted">-</span>
-                                        )}
-                                      </div>
-                                    </Table.Cell>
-                                    <Table.Cell
-                                      className={cn(
-                                        "py-3 border-b border-border/50 dark:border-white/5 group-last:border-0",
-                                      )}
-                                    >
-                                      <span className="text-muted dark:text-zinc-400">
-                                        {formatNumber(file.downloadCount)}
-                                      </span>
-                                    </Table.Cell>
-                                    <Table.Cell
-                                      className={cn(
-                                        "py-3 border-b border-border/50 dark:border-white/5 group-last:border-0",
-                                      )}
-                                    >
-                                      <Tooltip>
-                                        <Button
-                                          isIconOnly
-                                          aria-label={t("audit.mods.install_file", {
-                                            name: file.displayName || file.fileName,
-                                          })}
-                                          size="sm"
-                                          onPress={() => handleInstall(file)}
-                                          variant={"ghost"}
-                                          className={
-                                            "text-muted dark:text-zinc-400 hover:text-accent"
-                                          }
-                                        >
-                                          <LuDownload size={20} />
-                                        </Button>
-                                        <Tooltip.Content>
-                                          {t("audit.mods.install_file", {
-                                            name: file.displayName || file.fileName,
-                                          })}
-                                        </Tooltip.Content>
-                                      </Tooltip>
-                                    </Table.Cell>
-                                  </Table.Row>
-                                );
-                              })}
-                            </Table.Body>
-                          </Table.Content>
-                        </Table.ScrollContainer>
-                      </Table>
-                    ) : (
-                      <div className="flex flex-col items-center justify-center py-12 text-muted border border-dashed border-border rounded-xl">
-                        <LuFileDigit size={48} className="mb-4 opacity-50" />
-                        <p className="text-lg font-medium">
-                          {t("curseforge.no_files_found")}
-                        </p>
-                      </div>
-                    )}
+                                <Label>{item.label}</Label>
+                                <ListBox.ItemIndicator />
+                              </ListBox.Item>
+                            )}
+                          </ListBox>
+                        </AdaptiveSelectPopover>
+                      </Select>
+                    </div>
                   </div>
-                </Tabs.Panel>
-              </Tabs>
-            </div>
-          </Card.Content>
-        </Card>
+
+                  {filesLoading ? (
+                    <div
+                      role="status"
+                      className="flex flex-col items-center py-12 gap-3"
+                    >
+                      <Spinner color="accent" />
+                      <p>{t("common.loading")}</p>
+                    </div>
+                  ) : filesError ? (
+                    <div
+                      role="alert"
+                      className="flex flex-col items-center py-12 gap-3"
+                    >
+                      <p>{t("audit.mods.files_load_failed")}</p>
+                      <Button
+                        variant="secondary"
+                        onPress={() => setFilesRetry((value) => value + 1)}
+                      >
+                        {t("common.retry")}
+                      </Button>
+                    </div>
+                  ) : filteredFiles.length > 0 ? (
+                    <Table variant="secondary">
+                      <Table.ScrollContainer className="h-full">
+                        <Table.Content
+                          aria-label={t(
+                            "curseforge.mod_files.table_aria_label",
+                          )}
+                        >
+                          <Table.Header
+                            className={cn(COMPONENT_STYLES.table.thead)}
+                          >
+                            <Table.Column
+                              className={cn(COMPONENT_STYLES.table.th)}
+                              isRowHeader
+                            >
+                              {t("curseforge.mod_files.columns.type")}
+                            </Table.Column>
+                            <Table.Column
+                              className={cn(COMPONENT_STYLES.table.th)}
+                            >
+                              {t("curseforge.mod_files.columns.name")}
+                            </Table.Column>
+                            <Table.Column
+                              className={cn(COMPONENT_STYLES.table.th)}
+                            >
+                              {t("curseforge.mod_files.columns.uploaded")}
+                            </Table.Column>
+                            <Table.Column
+                              className={cn(COMPONENT_STYLES.table.th)}
+                            >
+                              {t("curseforge.mod_files.columns.size")}
+                            </Table.Column>
+                            <Table.Column
+                              className={cn(COMPONENT_STYLES.table.th)}
+                            >
+                              {t("curseforge.minecraft_version")}
+                            </Table.Column>
+                            <Table.Column
+                              className={cn(COMPONENT_STYLES.table.th)}
+                            >
+                              {t("curseforge.mod_files.columns.downloads")}
+                            </Table.Column>
+                            <Table.Column
+                              className={cn(COMPONENT_STYLES.table.th)}
+                            >
+                              {t("curseforge.mod_files.columns.actions")}
+                            </Table.Column>
+                          </Table.Header>
+                          <Table.Body>
+                            {filteredFiles.map((file) => {
+                              const sortedVersions = sortGameVersions(
+                                file.gameVersions,
+                              );
+                              return (
+                                <Table.Row
+                                  className={cn(
+                                    "group transition-colors hover:bg-surface/50 dark:hover:bg-surface-secondary/30",
+                                  )}
+                                  key={file.id}
+                                  id={file.id}
+                                >
+                                  <Table.Cell
+                                    className={cn(
+                                      "py-3 border-b border-border/50 dark:border-white/5 group-last:border-0",
+                                    )}
+                                  >
+                                    <Chip
+                                      size="sm"
+                                      variant="soft"
+                                      color={
+                                        file.releaseType === 1
+                                          ? "success"
+                                          : file.releaseType === 2
+                                            ? "accent"
+                                            : "warning"
+                                      }
+                                      className={"capitalize"}
+                                    >
+                                      <Chip.Label>
+                                        {file.releaseType === 1
+                                          ? "R"
+                                          : file.releaseType === 2
+                                            ? "B"
+                                            : "A"}
+                                      </Chip.Label>
+                                    </Chip>
+                                  </Table.Cell>
+                                  <Table.Cell
+                                    className={cn(
+                                      "py-3 border-b border-border/50 dark:border-white/5 group-last:border-0",
+                                    )}
+                                  >
+                                    <span className="font-medium">
+                                      {file.displayName}
+                                    </span>
+                                  </Table.Cell>
+                                  <Table.Cell
+                                    className={cn(
+                                      "py-3 border-b border-border/50 dark:border-white/5 group-last:border-0",
+                                    )}
+                                  >
+                                    <span className="text-muted dark:text-zinc-400">
+                                      {formatDateStr(file.fileDate)}
+                                    </span>
+                                  </Table.Cell>
+                                  <Table.Cell
+                                    className={cn(
+                                      "py-3 border-b border-border/50 dark:border-white/5 group-last:border-0",
+                                    )}
+                                  >
+                                    <span className="text-muted dark:text-zinc-400">
+                                      {formatFileSize(file.fileLength)}
+                                    </span>
+                                  </Table.Cell>
+                                  <Table.Cell
+                                    className={cn(
+                                      "py-3 border-b border-border/50 dark:border-white/5 group-last:border-0",
+                                    )}
+                                  >
+                                    <div className="flex items-center gap-1">
+                                      {sortedVersions.length > 0 ? (
+                                        <>
+                                          <span className="text-foreground dark:text-zinc-300 bg-surface-secondary px-2 py-1 rounded text-xs">
+                                            {sortedVersions[0]}
+                                          </span>
+                                          {sortedVersions.length > 1 && (
+                                            <Tooltip>
+                                              <span className="text-xs text-accent cursor-pointer">
+                                                +{sortedVersions.length - 1}
+                                              </span>
+                                              <Tooltip.Content>
+                                                {
+                                                  <div className="flex flex-wrap gap-1 max-w-xs p-2">
+                                                    {sortedVersions
+                                                      .slice(1)
+                                                      .map((v) => (
+                                                        <span
+                                                          key={v}
+                                                          className="text-xs bg-surface dark:bg-surface-secondary text-muted dark:text-zinc-400 px-1.5 py-0.5 rounded border border-border dark:border-zinc-700"
+                                                        >
+                                                          {v}
+                                                        </span>
+                                                      ))}
+                                                  </div>
+                                                }
+                                              </Tooltip.Content>
+                                            </Tooltip>
+                                          )}
+                                        </>
+                                      ) : (
+                                        <span className="text-muted">-</span>
+                                      )}
+                                    </div>
+                                  </Table.Cell>
+                                  <Table.Cell
+                                    className={cn(
+                                      "py-3 border-b border-border/50 dark:border-white/5 group-last:border-0",
+                                    )}
+                                  >
+                                    <span className="text-muted dark:text-zinc-400">
+                                      {formatNumber(file.downloadCount)}
+                                    </span>
+                                  </Table.Cell>
+                                  <Table.Cell
+                                    className={cn(
+                                      "py-3 border-b border-border/50 dark:border-white/5 group-last:border-0",
+                                    )}
+                                  >
+                                    <Tooltip>
+                                      <Button
+                                        isIconOnly
+                                        aria-label={t("audit.mods.install_file", {
+                                          name: file.displayName || file.fileName,
+                                        })}
+                                        size="sm"
+                                        onPress={() => handleInstall(file)}
+                                        variant={"ghost"}
+                                        className={
+                                          "text-muted dark:text-zinc-400 hover:text-accent"
+                                        }
+                                      >
+                                        <LuDownload size={20} />
+                                      </Button>
+                                      <Tooltip.Content>
+                                        {t("audit.mods.install_file", {
+                                          name: file.displayName || file.fileName,
+                                        })}
+                                      </Tooltip.Content>
+                                    </Tooltip>
+                                  </Table.Cell>
+                                </Table.Row>
+                              );
+                            })}
+                          </Table.Body>
+                        </Table.Content>
+                      </Table.ScrollContainer>
+                    </Table>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center py-12 text-muted border border-dashed border-border rounded-xl">
+                      <LuFileDigit size={48} className="mb-4 opacity-50" />
+                      <p className="text-lg font-medium">
+                        {t("curseforge.no_files_found")}
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+              ),
+            },
+          ]}
+        />
       </motion.div>
 
       <UnifiedModal

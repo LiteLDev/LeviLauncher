@@ -1712,5 +1712,39 @@
     "expand": "Expandir",
     "collapse": "Contraer",
     "empty": "Esta instancia no tiene contenido instalado con el gestor de paquetes."
+  },
+  "resource": {
+    "details_title": "Detalles del recurso",
+    "details_aria_label": "Detalles del recurso",
+    "readme": "README",
+    "size": "Tamaño",
+    "modified": "Modificado",
+    "installed_in": "Instalado en {{instance}}",
+    "manage_packages": "Gestionar paquetes",
+    "members": "Contenido instalado",
+    "local_info": "Información local",
+    "own_name": "Nombre propio",
+    "min_engine_version": "Versión mínima del motor",
+    "entry": "Punto de entrada",
+    "mod_type": "Tipo",
+    "path": "Ubicación",
+    "not_found": "Este recurso ya no está instalado",
+    "package_items": "{{count}} elementos en el paquete",
+    "source": {
+      "catalog": "LeviMC",
+      "curseforge": "CurseForge",
+      "lip-local": "Paquete local",
+      "unmanaged": "Importado manualmente"
+    },
+    "kind": {
+      "mod": "Mod",
+      "behavior": "Paquete de comportamiento",
+      "resource": "Paquete de recursos",
+      "skin": "Paquete de aspectos",
+      "world": "Mundo",
+      "mixed": "Complemento"
+    },
+    "delete_managed": "Instalado por el paquete {{name}}: desinstala el paquete en su lugar",
+    "delete_dependency": "{{name}} es una dependencia de otro paquete: desinstala ese paquete en su lugar"
   }
 }

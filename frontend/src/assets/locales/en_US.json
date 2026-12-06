@@ -2786,5 +2786,39 @@
     "expand": "Expand",
     "collapse": "Collapse",
     "empty": "No content of this instance was installed through the package manager."
+  },
+  "resource": {
+    "details_title": "Resource details",
+    "details_aria_label": "Resource details",
+    "readme": "README",
+    "size": "Size",
+    "modified": "Modified",
+    "installed_in": "Installed in {{instance}}",
+    "manage_packages": "Manage packages",
+    "members": "Installed content",
+    "local_info": "Local info",
+    "own_name": "Own name",
+    "min_engine_version": "Minimum engine version",
+    "entry": "Entry",
+    "mod_type": "Type",
+    "path": "Location",
+    "not_found": "This resource is no longer installed",
+    "package_items": "{{count}} items in the package",
+    "source": {
+      "catalog": "LeviMC",
+      "curseforge": "CurseForge",
+      "lip-local": "Local package",
+      "unmanaged": "Imported manually"
+    },
+    "kind": {
+      "mod": "Mod",
+      "behavior": "Behavior pack",
+      "resource": "Resource pack",
+      "skin": "Skin pack",
+      "world": "World",
+      "mixed": "Add-on"
+    },
+    "delete_managed": "Installed by the package {{name}}: uninstall the package instead",
+    "delete_dependency": "{{name}} is a dependency of another package: uninstall that package instead"
   }
 }

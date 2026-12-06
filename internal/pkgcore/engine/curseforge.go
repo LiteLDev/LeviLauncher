@@ -144,8 +144,13 @@ func loadCurseForge(ctx context.Context, spec string, read CurseForgeReader, pla
 		return nil, err
 	}
 	var info struct {
-		GameID *json.Number `json:"gameId"`
-		Name   *string      `json:"name"`
+		GameID  *json.Number `json:"gameId"`
+		Name    *string      `json:"name"`
+		Summary *string      `json:"summary"`
+		Logo    *struct {
+			ThumbnailURL string `json:"thumbnailUrl"`
+			URL          string `json:"url"`
+		} `json:"logo"`
 	}
 	if json.Unmarshal(data, &info) != nil || info.GameID == nil {
 		return nil, unavailablef(nil, "CurseForge describes the project %s in a form the package manager"+
@@ -153,6 +158,19 @@ func loadCurseForge(ctx context.Context, spec string, read CurseForgeReader, pla
 	}
 	if game, err := info.GameID.Int64(); err != nil || game != curseForgeBedrock {
 		return nil, unavailablef(nil, "The project %s of CurseForge is not one of Minecraft Bedrock.", id)
+	}
+	described := curseForgeInfo{name: info.Name}
+	if info.Summary != nil {
+		described.summary = strings.TrimSpace(*info.Summary)
+	}
+	if info.Logo != nil {
+		// The package file takes only an https logo.
+		for _, u := range []string{info.Logo.ThumbnailURL, info.Logo.URL} {
+			if strings.HasPrefix(u, "https://") {
+				described.logo = u
+				break
+			}
+		}
 	}
 	game, hasGame := parseClientGame(gameVersion)
 
@@ -202,7 +220,7 @@ func loadCurseForge(ctx context.Context, spec string, read CurseForgeReader, pla
 				files = append(files, byID[sibling])
 			}
 		}
-		if pkg, ok := curseForgePackageOf(id, info.Name, files, platform); ok {
+		if pkg, ok := curseForgePackageOf(id, described, files, platform); ok {
 			out.packages = append(out.packages, pkg)
 		}
 	}
@@ -258,10 +276,18 @@ func (f cfFile) info() CurseForgeFileInfo {
 	return out
 }
 
+// curseForgeInfo is what the package file of a file of a project says of
+// the project: its name (nil for none), summary and logo ("" for none).
+type curseForgeInfo struct {
+	name    *string
+	summary string
+	logo    string
+}
+
 // curseForgePackageOf is the package of the installable file files[0],
 // whose assets are files (the file and the files released with it), or
 // false when it cannot be written.
-func curseForgePackageOf(id string, name *string, files []cfFile, platform string) (curseForgePackage, bool) {
+func curseForgePackageOf(id string, project curseForgeInfo, files []cfFile, platform string) (curseForgePackage, bool) {
 	f := files[0]
 	number, ok := new(big.Int).SetString(f.ID.String(), 10)
 	if !ok {
@@ -304,10 +330,17 @@ func curseForgePackageOf(id string, name *string, files []cfFile, platform strin
 	entry.Set("assets", assets)
 
 	meta := doc.NewObject()
-	if name != nil {
-		meta.Set("name", *name)
+	if project.name != nil {
+		meta.Set("name", *project.name)
 	}
-	meta.Set("description", fmt.Sprintf("The file %s of %s on CurseForge.", number, id))
+	if project.summary != "" {
+		meta.Set("description", project.summary)
+	} else {
+		meta.Set("description", fmt.Sprintf("The file %s of %s on CurseForge.", number, id))
+	}
+	if project.logo != "" {
+		meta.Set("logo", project.logo)
+	}
 	variants := doc.NewObject()
 	variants.Set("", []any{entry})
 	file := doc.NewObject()

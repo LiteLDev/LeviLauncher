@@ -1320,6 +1320,7 @@
       "current_installed_version_label": "Versión instalada actual",
       "checking_current_installed_version": "Verificando versión actualmente instalada…",
       "prerelease": "Prelanzamiento",
+      "modpack": "Modpack",
       "released_on": "Publicado el {{date}}",
       "no_client_variant": "Este mod no tiene ninguna variante para el cliente en {{platform}}, por lo que LeviLauncher no puede instalarlo.",
       "new_instance_hint": "La versión {{version}} funciona en Minecraft {{gameVersion}} con LeviLamina {{llVersion}}. Una nueva instancia de ese juego puede ejecutarla.",

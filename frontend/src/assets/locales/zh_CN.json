@@ -1673,6 +1673,7 @@
       "current_installed_version_label": "当前已安装版本",
       "checking_current_installed_version": "正在检查当前已安装版本…",
       "prerelease": "预发布",
+      "modpack": "整合包",
       "released_on": "发布于 {{date}}",
       "no_client_variant": "此模组没有可在 {{platform}} 客户端上安装的变体，LeviLauncher 无法安装。",
       "new_instance_hint": "版本 {{version}} 可在 Minecraft {{gameVersion}} + LeviLamina {{llVersion}} 上运行，可以为它新建一个该游戏版本的实例。",

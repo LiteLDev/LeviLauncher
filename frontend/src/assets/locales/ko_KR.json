@@ -1320,6 +1320,7 @@
       "current_installed_version_label": "현재 설치된 버전",
       "checking_current_installed_version": "현재 설치된 버전 확인 중…",
       "prerelease": "사전 출시",
+      "modpack": "모드팩",
       "released_on": "{{date}} 출시",
       "no_client_variant": "이 모드에는 {{platform}} 클라이언트용 변형이 없어 LeviLauncher에서 설치할 수 없습니다.",
       "new_instance_hint": "버전 {{version}}은(는) Minecraft {{gameVersion}} 및 LeviLamina {{llVersion}}에서 실행됩니다. 해당 게임의 새 인스턴스에서 실행할 수 있습니다.",

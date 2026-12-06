@@ -84,6 +84,30 @@ test("the launcher lists only what has an installable variant (as Go and LeviLau
   assert.equal(pkg.hasLauncherVariant(split, "client", "android-arm64"), true);
 });
 
+test("a modpack is marked by the virtual dependency @modpack, which names no package", () => {
+  const modpack = pkg.parseCatalogModDetail({
+    ...readJSON("github.com/LiteLDev/Arke/index.json"),
+    versions: [
+      {
+        version: "2.0.0",
+        variants: {
+          "": [{
+            side: "client", platform: "win-x64",
+            deps: { "@modpack": "*", "github.com/LiteLDev/LeviLamina": "1.2.*", "github.com/a/b": "^1.0.0" },
+          }],
+        },
+      },
+      { version: "1.0.0", variants: { "": [{ side: "client", platform: "win-x64", deps: {} }] } },
+    ],
+  });
+  assert.ok(modpack);
+  const files = pkg.variantFiles(modpack, "", "client", "win-x64");
+  assert.deepEqual(plain(files.map((f) => f.modpack)), [true, false]);
+  assert.deepEqual(plain(files[0].otherDeps), { "github.com/a/b": "^1.0.0" });
+  assert.equal("@modpack" in files[0].deps, false);
+  assert.deepEqual(plain(pkg.parseModCatalog({ mods: [{ id: "github.com/a/pack", deps: { "@modpack": "*" } }] })[0].deps), {});
+});
+
 test("facet options", () => {
   const options = pkg.facetOptions(entries);
   assert.deepEqual(plain(options.tags.slice(0, 20)), [

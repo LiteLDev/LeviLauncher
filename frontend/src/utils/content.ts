@@ -147,6 +147,8 @@ export interface PackageFileInfo {
   dependencies: Record<string, string>;
   llDependencyRanges: string[];
   otherDependencies: Record<string, string>;
+  /** Whether the version is a modpack (`@modpack`). */
+  modpack?: boolean;
 }
 
 export interface PackageVariantDetail extends PackageVariantOption {
@@ -518,6 +520,7 @@ const toFileInfo = (file: PackageVariantFile): PackageFileInfo => ({
   dependencies: file.deps,
   llDependencyRanges: file.llRanges,
   otherDependencies: file.otherDeps,
+  modpack: file.modpack,
 });
 
 /**

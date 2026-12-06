@@ -68,8 +68,10 @@ export interface ModCatalogEntry {
 export interface PackageEntry {
   side: ModSide;
   platform: string;
-  /** Dependency key (`<id>[#<variant>]`) → version range. */
+  /** Dependency key (`<id>[#<variant>]`) → version range, without the virtual dependencies. */
   deps: Record<string, string>;
+  /** Whether `deps` has the virtual dependency `@modpack`: the entry is that of a modpack. */
+  modpack: boolean;
 }
 
 /** A version of a mod's detail (`versions[]`, newest first). */
@@ -145,13 +147,21 @@ const sides = (value: unknown): ModSide[] => {
   return MOD_SIDES.filter((s) => list.includes(s));
 };
 
+/** The virtual dependency that marks the entry of a modpack, and its only value (lip.toml(5), "Keys"). */
+export const MODPACK_KEY = "@modpack";
+export const MODPACK_RANGE = "*";
+
+/** Whether a key of `deps` is a virtual dependency: it starts with `@` and names no package. */
+export const isVirtualDependency = (key: string): boolean => key.trim().startsWith("@");
+
+/** The dependencies of `deps`, without the virtual ones. */
 const rangeMap = (value: unknown): Record<string, string> => {
   const out: Record<string, string> = {};
   if (!isRecord(value)) return out;
   for (const [key, range] of Object.entries(value)) {
     const k = key.trim();
     const r = str(range);
-    if (k && r) out[k] = r;
+    if (k && r && !isVirtualDependency(k)) out[k] = r;
   }
   return out;
 };
@@ -240,7 +250,8 @@ const parseEntry = (value: unknown): PackageEntry | null => {
   const side = str(value.side).toLowerCase();
   const platform = str(value.platform);
   if (!isSide(side) || !platform) return null;
-  return { side, platform, deps: rangeMap(value.deps) };
+  const modpack = isRecord(value.deps) && str(value.deps[MODPACK_KEY]) === MODPACK_RANGE;
+  return { side, platform, deps: rangeMap(value.deps), modpack };
 };
 
 const parseVariants = (value: unknown): Record<string, PackageEntry[]> => {
@@ -395,6 +406,8 @@ export interface PackageVariantFile {
   llRanges: string[];
   /** The other dependencies. */
   otherDeps: Record<string, string>;
+  /** Whether the version is a modpack: an entry has `@modpack`. */
+  modpack: boolean;
 }
 
 /** The versions (newest first, as the detail lists them) of a variant that has an entry for the side and platform. */
@@ -414,7 +427,8 @@ export function variantFiles(detail: Pick<CatalogModDetail, "versions">, variant
         } else otherDeps[key] = range;
       }
     }
-    out.push({ version: v.version, prerelease: v.prerelease, released: v.released, deps, llRanges, otherDeps });
+    const modpack = entries.some((e) => e.modpack);
+    out.push({ version: v.version, prerelease: v.prerelease, released: v.released, deps, llRanges, otherDeps, modpack });
   }
   return out;
 }

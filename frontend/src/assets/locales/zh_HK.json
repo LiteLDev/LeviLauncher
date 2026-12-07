@@ -1432,7 +1432,16 @@
     "ERR_UWP_DELTA_UNAVAILABLE": "這個版本無法只下載變動部分來升級（伺服器或安裝包不支援），請改為下載完整安裝包。",
     "ERR_UWP_DELTA_DOWNLOAD": "下載變動區塊失敗。請檢查網路後重試，實例沒有任何改動。",
     "ERR_UNSUPPORTED_FILE": "不支援的檔案或資料夾。請匯入 .mcworld、.mcpack、.mcaddon、.mcmod、.zip、.toml、.dll 或資料夾。",
-    "ERR_FILE_NOT_FOUND": "找不到檔案或資料夾。"
+    "ERR_FILE_NOT_FOUND": "找不到檔案或資料夾。",
+    "ERR_MODPACK_PACKAGE_STATE": "無法讀取此實例已安裝的套件。",
+    "ERR_MODPACK_EXPORT": "無法寫入整合包。",
+    "ERR_MODPACK_INVALID_METADATA": "整合包的名稱、ID 或版本無效。",
+    "ERR_MODPACK_OUTPUT": "無法將整合包儲存到該位置。",
+    "ERR_MODPACK_READ": "無法讀取整合包：其中沒有有效的 lip.toml。",
+    "ERR_MODPACK_NO_CLIENT_ENTRY": "此套件沒有適用於 Minecraft 用戶端的內容。",
+    "ERR_MODPACK_NO_LEVILAMINA": "此整合包沒有聲明所需的 LeviLamina。",
+    "ERR_MODPACK_LOADER_DB": "無法載入 LeviLamina 版本列表，請檢查網絡後重試。",
+    "ERR_MODPACK_NO_GAME": "沒有能執行此整合包所需 LeviLamina 的正式版 Minecraft。"
   },
   "filemanager": {
     "sort": {
@@ -2817,5 +2826,68 @@
     },
     "delete_managed": "它由套件 {{name}} 安裝，請改為解除安裝該套件",
     "delete_dependency": "{{name}} 是其他套件的相依項目，請解除安裝相依於它的套件"
+  },
+  "modpack": {
+    "export": {
+      "section_title": "分享為整合包",
+      "section_body": "把這個實例匯出為整合包，朋友一鍵即可匯入。不會包含遊戲檔案；從外部安裝的模組以精確版本引用。",
+      "button": "匯出整合包",
+      "title": "匯出整合包",
+      "description": "選擇要分享的內容。從外部安裝的套件以精確版本引用，匯入時再下載；只有別處沒有的內容才會打包進檔案。",
+      "confirm": "匯出…",
+      "save_title": "儲存整合包",
+      "zip_filter": "整合包 (ZIP)",
+      "done": "整合包已儲存到 {{path}}",
+      "failed": "匯出失敗（{{code}}）",
+      "name": "名稱",
+      "version": "版本",
+      "id": "套件 ID",
+      "description_label": "描述",
+      "id_invalid": "請使用模組路徑，例如 modpack.local/my-pack",
+      "version_invalid": "請使用 1.0.0 這樣的版本號",
+      "name_required": "請輸入名稱",
+      "kind_modpack": "整合包：匯入時會建立一個裝有 LeviLamina {{leviLamina}} 的新實例（基於 Minecraft {{game}}）。",
+      "kind_content": "內容包：不含 LeviLamina，可匯入到內容相容的任何遊戲版本的實例中。",
+      "game_differs": "本實例執行的是 Minecraft {{game}}，但匯入時該版本的 LeviLamina 會安裝 Minecraft {{setup}}。",
+      "player": "世界所屬玩家",
+      "contents": "內容",
+      "size": "打包大小：{{size}}",
+      "empty": "暫時沒有可分享的內容。",
+      "required": "必需",
+      "progress": "正在打包 {{done}} / {{total}}",
+      "group": {
+        "dependency": "依賴",
+        "config": "模組設定",
+        "mod": "手動加入的模組",
+        "localPackage": "本地套件",
+        "world": "世界",
+        "behaviorPack": "行為包",
+        "resourcePack": "資源包",
+        "skinPack": "皮膚包"
+      },
+      "group_hint": {
+        "dependency": "匯入時按此處安裝的精確版本下載。",
+        "config": "你的設定，會覆蓋模組的預設設定。",
+        "mod": "打包進檔案，因為別處無法下載。",
+        "localPackage": "打包進檔案，因為它們來自本地檔案。",
+        "world": "以 .mcworld 打包進檔案。",
+        "behaviorPack": "以 .mcpack 打包進檔案。",
+        "resourcePack": "以 .mcpack 打包進檔案。",
+        "skinPack": "以 .mcpack 打包進檔案。"
+      }
+    },
+    "import": {
+      "title": "匯入整合包",
+      "description": "此整合包會以它所針對的遊戲和 LeviLamina 建立一個新實例，然後安裝其中的模組、設定和內容。",
+      "install_here": "裝入目前實例",
+      "create": "建立實例",
+      "download_and_create": "下載遊戲並建立",
+      "target": "Minecraft {{game}} + LeviLamina {{leviLamina}}",
+      "installer_ready": "遊戲安裝檔已下載，將直接重用。",
+      "installer_download": "將先下載遊戲安裝檔，下載完成後會提示你建立實例。",
+      "installer_missing": "沒有可下載的該遊戲版本安裝檔。",
+      "download_started": "正在下載 Minecraft {{version}}，完成後會提示你建立實例。",
+      "failed": "無法匯入此整合包（{{code}}）"
+    }
   }
 }

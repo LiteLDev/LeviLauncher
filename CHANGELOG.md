@@ -8,6 +8,10 @@ All notable changes to this project will be documented in this file.
 
 - The Marketplace's filters start with **Category** (类别 / 類別): **Mods** and **Modpacks** (模组 / 整合包), as on levimc.org; a mod is a modpack when its latest version is one (it depends on `@modpack`), and modpacks are marked **Modpack** in the list. Links take `?category=mod,modpack`, and `mod search` takes `--category` and reports each mod's `category` in `--json`
 
+- **Share as modpack** (分享为整合包 / 分享為整合包) on an instance's settings exports it as a modpack ZIP with `lip.toml` at its root, previewing what it shares (LiteLDev/LeviLauncher#311). Game files are never included. Packages installed from outside (LeviLamina, mods from the Marketplace or CurseForge) become exact-version dependencies; the configuration of their mods (the `.json` and `.toml` files below `config/`, and `config.json` and `config.toml`) is included and applied over theirs; worlds, packs and mods added by hand and files of local packages are put into the file. A pack with LeviLamina is a modpack (`@modpack`); one without works on any game version its content does
+- Importing a modpack offers a new instance with the game and LeviLamina it was made for, reusing a downloaded installer or downloading it first, then installs the modpack there; it can also go into the current instance
+- Assets of the types `mcmod`, `mcpack`, `mcaddon` and `mcworld` can name a file of the package itself (`src`) instead of `urls`
+
 ### Changed
 
 - The LeviMC Mods page and the **Resource Market** card are now the **Marketplace** (资源市场 / 資源市場), as on levimc.org, in lip and in LeviLauncher-Android; its developer guide, the deep-link errors and the breadcrumbs of its detail pages (**Resource details**) follow, and what it lists are resources (**Search resources…**, **Resource ID**, **No resources match.**)

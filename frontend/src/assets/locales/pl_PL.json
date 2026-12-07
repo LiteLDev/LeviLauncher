@@ -1089,7 +1089,16 @@
     "ERR_UWP_PREPARE": "Nie udało się przygotować tej instancji do rejestracji w systemie Windows. Sprawdź uprawnienia folderu instancji, a następnie spróbuj ponownie.",
     "ERR_PKG_INVALID_GITHUB_PROXY": "Wprowadź prawidłowy adres URL HTTP(S)",
     "ERR_UNSUPPORTED_FILE": "Nieobsługiwany plik lub folder. Zaimportuj .mcworld, .mcpack, .mcaddon, .mcmod, .zip, .toml, .dll lub folder.",
-    "ERR_FILE_NOT_FOUND": "Nie znaleziono pliku ani folderu."
+    "ERR_FILE_NOT_FOUND": "Nie znaleziono pliku ani folderu.",
+    "ERR_MODPACK_PACKAGE_STATE": "Nie można odczytać pakietów zainstalowanych w tej instancji.",
+    "ERR_MODPACK_EXPORT": "Nie można zapisać modpacka.",
+    "ERR_MODPACK_INVALID_METADATA": "Nazwa, ID lub wersja modpacka są nieprawidłowe.",
+    "ERR_MODPACK_OUTPUT": "Nie można zapisać modpacka w tym miejscu.",
+    "ERR_MODPACK_READ": "Nie można odczytać modpacka: brak prawidłowego lip.toml.",
+    "ERR_MODPACK_NO_CLIENT_ENTRY": "Ten pakiet nie zawiera nic dla klienta Minecraft.",
+    "ERR_MODPACK_NO_LEVILAMINA": "Ten modpack nie określa, jakiego LeviLamina potrzebuje.",
+    "ERR_MODPACK_LOADER_DB": "Nie można wczytać listy wersji LeviLamina. Sprawdź połączenie i spróbuj ponownie.",
+    "ERR_MODPACK_NO_GAME": "Żadna wydana wersja Minecraft nie uruchamia LeviLamina wymaganego przez ten modpack."
   },
   "filemanager": {
     "sort": {
@@ -1746,5 +1755,68 @@
     },
     "delete_managed": "Zainstalowano przez pakiet {{name}}: zamiast tego odinstaluj pakiet",
     "delete_dependency": "{{name}} jest zależnością innego pakietu: zamiast tego odinstaluj tamten pakiet"
+  },
+  "modpack": {
+    "export": {
+      "section_title": "Udostępnij jako modpack",
+      "section_body": "Wyeksportuj tę instancję jako modpack, który znajomi zaimportują jednym krokiem. Pliki gry nigdy nie są dołączane; zewnętrzne mody są wskazywane dokładną wersją.",
+      "button": "Eksportuj modpack",
+      "title": "Eksportuj modpack",
+      "description": "Wybierz, co udostępnić. Pakiety zainstalowane z zewnątrz są wskazywane dokładną wersją i pobierane podczas importu; do pliku trafia tylko to, czego nie ma nigdzie indziej.",
+      "confirm": "Eksportuj…",
+      "save_title": "Zapisz modpack",
+      "zip_filter": "Modpack (ZIP)",
+      "done": "Modpack zapisano w {{path}}",
+      "failed": "Eksport nie powiódł się ({{code}})",
+      "name": "Nazwa",
+      "version": "Wersja",
+      "id": "ID pakietu",
+      "description_label": "Opis",
+      "id_invalid": "Użyj ścieżki modułu, np. modpack.local/my-pack",
+      "version_invalid": "Użyj wersji, np. 1.0.0",
+      "name_required": "Podaj nazwę",
+      "kind_modpack": "Modpack: import tworzy nową instancję z LeviLamina {{leviLamina}} (dla Minecraft {{game}}).",
+      "kind_content": "Pakiet zawartości: bez LeviLamina można go zaimportować do instancji dowolnej wersji gry, w której zawartość działa.",
+      "game_differs": "Ta instancja używa Minecraft {{game}}, ale LeviLamina tej wersji podczas importu instaluje Minecraft {{setup}}.",
+      "player": "Światy gracza",
+      "contents": "Zawartość",
+      "size": "Spakowano: {{size}}",
+      "empty": "Na razie nie ma czego udostępnić.",
+      "required": "Wymagane",
+      "progress": "Pakowanie {{done}} z {{total}}",
+      "group": {
+        "dependency": "Zależności",
+        "config": "Konfiguracja modów",
+        "mod": "Mody dodane ręcznie",
+        "localPackage": "Pakiety lokalne",
+        "world": "Światy",
+        "behaviorPack": "Paczki zachowań",
+        "resourcePack": "Paczki zasobów",
+        "skinPack": "Paczki skórek"
+      },
+      "group_hint": {
+        "dependency": "Pobierane podczas importu w dokładnie tej wersji, która jest tu zainstalowana.",
+        "config": "Twoje ustawienia, nakładane na domyślne ustawienia modów.",
+        "mod": "Dołączane do pliku, bo nie da się ich pobrać.",
+        "localPackage": "Dołączane do pliku, bo zainstalowano je z plików lokalnych.",
+        "world": "Dołączane do pliku jako .mcworld.",
+        "behaviorPack": "Dołączane do pliku jako .mcpack.",
+        "resourcePack": "Dołączane do pliku jako .mcpack.",
+        "skinPack": "Dołączane do pliku jako .mcpack."
+      }
+    },
+    "import": {
+      "title": "Importuj modpack",
+      "description": "Ten modpack tworzy nową instancję z grą i LeviLamina, dla których powstał, a następnie instaluje mody, konfigurację i zawartość.",
+      "install_here": "Zainstaluj w bieżącej instancji",
+      "create": "Utwórz instancję",
+      "download_and_create": "Pobierz grę i utwórz",
+      "target": "Minecraft {{game}} z LeviLamina {{leviLamina}}",
+      "installer_ready": "Instalator gry jest już pobrany i zostanie użyty ponownie.",
+      "installer_download": "Najpierw zostanie pobrany instalator gry; po zakończeniu pojawi się pytanie o utworzenie instancji.",
+      "installer_missing": "Brak instalatora do pobrania dla tej wersji gry.",
+      "download_started": "Pobieranie Minecraft {{version}}. Po zakończeniu pojawi się pytanie o utworzenie instancji.",
+      "failed": "Nie można zaimportować tego modpacka ({{code}})"
+    }
   }
 }

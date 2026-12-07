@@ -103,6 +103,10 @@ jobs:
         working-directory: frontend
         run: npm run test:resource-item
 
+      - name: Test the modpack export
+        working-directory: frontend
+        run: npm run test:modpack-export
+
       - name: Generate Wails bindings
         shell: bash
         run: |

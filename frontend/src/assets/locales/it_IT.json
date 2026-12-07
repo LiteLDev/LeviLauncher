@@ -1089,7 +1089,10 @@
     "ERR_UWP_PREPARE": "Impossibile preparare questa istanza per la registrazione in Windows. Controlla i permessi della cartella dell'istanza e riprova.",
     "ERR_PKG_INVALID_GITHUB_PROXY": "Inserisci un URL HTTP(S) valido",
     "ERR_UNSUPPORTED_FILE": "File o cartella non supportati. Importa .mcworld, .mcpack, .mcaddon, .mcmod, .zip, .toml, .dll o una cartella.",
-    "ERR_FILE_NOT_FOUND": "File o cartella non trovati."
+    "ERR_FILE_NOT_FOUND": "File o cartella non trovati.",
+    "ERR_ARKE_GAME_UNSUPPORTED": "Arke non ha una versione per la versione del gioco di questa istanza.",
+    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke richiede una versione di LeviLamina diversa da quella di questa istanza. Installa prima Arke dalla sua pagina nel Marketplace, poi lo shader pack.",
+    "ERR_PKG_INDEX_UNAVAILABLE": "Impossibile raggiungere il catalogo delle mod (levimc.org)."
   },
   "filemanager": {
     "sort": {
@@ -1253,7 +1256,10 @@
       "installing_body": "Installazione del file tramite il gestore pacchetti…",
       "package_success_msg": "Installato",
       "package_success_desc": "Il contenuto è stato installato come pacchetto, quindi il gestore pacchetti lo traccia e può aggiornarlo o disinstallarlo.",
-      "also_installs": "Installa anche l’altra metà pubblicata insieme: {{files}}"
+      "also_installs": "Installa anche l’altra metà pubblicata insieme: {{files}}",
+      "arke_check": "Verifica di Arke",
+      "arke_installing_body": "Verifica di Arke, che esegue gli shader, e installazione se necessario…",
+      "shader_success_desc": "Lo shader pack è installato come pacchetto nella cartella shaderpacks di Arke; il gestore dei pacchetti lo tiene traccia. Nel gioco, apri le impostazioni di Arke (pulsante in alto a sinistra) e selezionalo."
     },
     "loading_description": "Caricamento descrizione…",
     "mod_tabs": {
@@ -1271,7 +1277,8 @@
         "downloads": "Download",
         "actions": "Azioni"
       }
-    }
+    },
+    "shaders_class": "Shader (Arke)"
   },
   "catalog": {
     "search_placeholder": "Cerca risorse…",

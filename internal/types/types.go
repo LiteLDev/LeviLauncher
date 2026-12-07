@@ -405,7 +405,34 @@ type ImportItem struct {
 	Name string     `json:"name"`
 	Kind ImportKind `json:"kind"`
 	Skin bool       `json:"skin"`
-	Err  string     `json:"err,omitempty"`
+	// Modpack is, for a LeviMC package, whether its client entry is that of
+	// a modpack ("@modpack"), which an import sets up a new instance for.
+	Modpack bool   `json:"modpack,omitempty"`
+	Err     string `json:"err,omitempty"`
+}
+
+// ModpackImportInfo is what importing a modpack as a new instance needs
+// (ImportService.PrepareModpackImport).
+type ModpackImportInfo struct {
+	Path        string `json:"path"`
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Version     string `json:"version"`
+	Description string `json:"description,omitempty"`
+	// Modpack is whether the package is a modpack; LeviLaminaRange is its
+	// range of LeviLamina.
+	Modpack         bool   `json:"modpack"`
+	LeviLaminaRange string `json:"leviLaminaRange,omitempty"`
+	// GameVersion and LeviLamina are what a new instance gets (the
+	// LeviLamina version database and the release GDK builds decide).
+	GameVersion string `json:"gameVersion,omitempty"`
+	LeviLamina  string `json:"leviLamina,omitempty"`
+	// InstallerPath is a downloaded installer of GameVersion, "" when there
+	// is none; DownloadURLs and MD5 then download one.
+	InstallerPath string   `json:"installerPath,omitempty"`
+	DownloadURLs  []string `json:"downloadUrls,omitempty"`
+	MD5           string   `json:"md5,omitempty"`
+	ErrorCode     string   `json:"errorCode,omitempty"`
 }
 
 // ModpackExportPlan is what exporting an instance as a modpack shares

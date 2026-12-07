@@ -166,9 +166,9 @@ func runModInstall(c *Ctx) error {
 			continue
 		}
 		if e := modPlanError(step, inst); e != nil {
-			// A version for another game runs on a new instance of that game,
-			// as the package manager sets up the game of a pack.
-			if step.plan.Blocker == modindex.BlockGameUnsupported {
+			// A modpack version for another game runs on a new instance of
+			// that game, as the package manager sets up the game of a pack.
+			if step.plan.Blocker == modindex.BlockGameUnsupported && step.plan.File.Modpack {
 				if h := modSetupHint(c, step.plan.File.LLRanges, db, shortPackageID(pkg.Identifier), step.plan.Version); h != "" {
 					e = e.WithHint("%s", h)
 				}
@@ -481,8 +481,8 @@ func runModUpdate(c *Ctx) error {
 }
 
 // modNewerOnOtherGame tells how to run the newest version of an installed
-// mod when no version newer than from runs on the instance's game but one
-// runs on another game: on a new instance of that game, as the package
+// modpack when no version newer than from runs on the instance's game but
+// one runs on another game: on a new instance of that game, as the package
 // manager updates a pack across game versions.
 func modNewerOnOtherGame(c *Ctx, label, id, from string, pkg *modindex.Package, db modindex.LoaderDB) {
 	if pkg == nil || len(db) == 0 {
@@ -497,6 +497,9 @@ func modNewerOnOtherGame(c *Ctx, label, id, from string, pkg *modindex.Package, 
 			continue
 		}
 		if comparePlanVersionsCLI(f.Version, from) <= 0 {
+			return
+		}
+		if !f.Modpack {
 			return
 		}
 		if h := modSetupHint(c, f.LLRanges, db, shortPackageID(id), f.Version); h != "" {

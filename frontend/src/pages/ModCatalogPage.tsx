@@ -3,6 +3,7 @@ import { PagePagination } from "@/components/PagePagination";
 import {
   Button,
   Card,
+  Chip,
   InputGroup,
   Label,
   ListBox,
@@ -50,6 +51,7 @@ import {
 } from "@/utils/content";
 import {
   catalogGameVersion,
+  categoryValues,
   DEFAULT_QUERY_STATE,
   EMPTY_FACET,
   facetOptions,
@@ -94,6 +96,7 @@ const HIDDEN_CATALOG_PACKAGES = new Set([
 ]);
 
 const EMPTY_FILTERS: ModCatalogFilterState = {
+  category: [],
   tags: EMPTY_FACET,
   license: [],
   dep: [],
@@ -113,8 +116,9 @@ const uniqueAnyCase = (values: string[]) =>
     (v, i, all) => all.findIndex((x) => x.toLowerCase() === v.toLowerCase()) === i,
   );
 
-/** The filters a link to the page sets (`/mods-catalog?author=LiteLDev`, `?tags=economy,-tp`, `?license=permissive`, `?dep=...`). */
+/** The filters a link to the page sets (`/mods-catalog?author=LiteLDev`, `?category=modpack`, `?tags=economy,-tp`, `?license=permissive`, `?dep=...`). */
 const filtersFromParams = (params: URLSearchParams): ModCatalogFilterState => ({
+  category: categoryValues(listParam(params, "category")),
   tags: tagFacet(listParam(params, "tags")),
   license: licenseFilterValues(listParam(params, "license")),
   dep: uniqueAnyCase(listParam(params, "dep")),
@@ -475,6 +479,7 @@ const ModCatalogPage: React.FC = () => {
         {
           ...DEFAULT_QUERY_STATE,
           q: query,
+          category: filters.category,
           gv:
             selectedGameVersion === ALL_GAME_VERSION ? [] : [selectedGameVersion],
           tags: filters.tags,
@@ -850,6 +855,13 @@ const ModCatalogPage: React.FC = () => {
                       }
                       description={pkg.description || t("catalog.no_description")}
                       stats={marketStats(t, pkg)}
+                      badges={
+                        pkg.modpack ? (
+                          <Chip size="sm" variant="soft" color="accent">
+                            <Chip.Label>{t("catalog.files.modpack")}</Chip.Label>
+                          </Chip>
+                        ) : undefined
+                      }
                       tags={
                         <ModTagChips
                           tags={pkg.tags}

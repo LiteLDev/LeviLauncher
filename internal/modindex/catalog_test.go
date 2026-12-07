@@ -1,6 +1,7 @@
 package modindex
 
 import (
+	"encoding/json"
 	"reflect"
 	"testing"
 )
@@ -205,5 +206,66 @@ func TestTagsAndLicenses(t *testing.T) {
 	}
 	if _, ok := ResolveGameVersion(games, "1.20"); ok {
 		t.Error("ResolveGameVersion(1.20) matched")
+	}
+}
+
+func TestCategoryFilter(t *testing.T) {
+	detail := func(id, latest string, versions string) *Detail {
+		var d Detail
+		doc := `{"id":"` + id + `","name":"` + id + `","side":["client"],"platform":["win-x64"],` + latest + `"versions":[` + versions + `]}`
+		if err := json.Unmarshal([]byte(doc), &d); err != nil {
+			t.Fatal(err)
+		}
+		return &d
+	}
+	entry := func(version, deps string) string {
+		return `{"version":"` + version + `","variants":{"":[{"side":"client","platform":"win-x64","deps":{` + deps + `}}]}}`
+	}
+	pack := detail("github.com/a/pack", "", entry("2.0.0", `"@modpack":"*"`)+","+entry("1.0.0", ""))
+	// A modpack before, a mod now: the latest version decides.
+	former := detail("github.com/a/former", "", entry("2.0.0", "")+","+entry("1.0.0", `"@modpack":"*"`))
+	// "latest" names the version the category is of.
+	named := detail("github.com/a/named", `"latest":{"variant":"","version":"1.0.0"},`, entry("2.0.0-rc.1", "")+","+entry("1.0.0", `"@modpack":"*"`))
+	mod := detail("github.com/a/mod", "", entry("1.0.0", `"github.com/a/b":"^1.0.0"`))
+	idx := Build([]*Detail{pack, former, named, mod})
+	if len(idx.Packages) != 4 {
+		t.Fatalf("packages = %d", len(idx.Packages))
+	}
+	cats := []string{}
+	for _, p := range idx.Packages {
+		cats = append(cats, CategoryOf(p))
+	}
+	if !reflect.DeepEqual(cats, []string{"modpack", "mod", "modpack", "mod"}) {
+		t.Fatalf("categories = %q", cats)
+	}
+	if o := Options(idx.Packages); !reflect.DeepEqual(o.Category, []string{"mod", "modpack"}) {
+		t.Fatalf("category options = %q", o.Category)
+	}
+	for _, tc := range []struct {
+		category []string
+		want     []string
+	}{
+		{nil, []string{"github.com/a/pack", "github.com/a/former", "github.com/a/named", "github.com/a/mod"}},
+		{[]string{"modpack"}, []string{"github.com/a/pack", "github.com/a/named"}},
+		{[]string{"mod"}, []string{"github.com/a/former", "github.com/a/mod"}},
+		{[]string{"mod", "modpack"}, []string{"github.com/a/pack", "github.com/a/former", "github.com/a/named", "github.com/a/mod"}},
+	} {
+		r := Run(idx.Packages, Query{Category: tc.category})
+		if got := packageIDs(r.Matched); !reflect.DeepEqual(got, tc.want) {
+			t.Errorf("category %q = %q, want %q", tc.category, got, tc.want)
+		}
+		// An OR group: each option counted as if it were the only one.
+		if !reflect.DeepEqual(r.Counts.Category, map[string]int{"mod": 2, "modpack": 2}) {
+			t.Errorf("category %q counts = %v", tc.category, r.Counts.Category)
+		}
+	}
+	// Other filters narrow the category counts.
+	r := Run(idx.Packages, Query{Category: []string{"modpack"}, Deps: []string{"github.com/a/b"}})
+	if len(r.Matched) != 0 || !reflect.DeepEqual(r.Counts.Category, map[string]int{"mod": 1, "modpack": 0}) {
+		t.Fatalf("with a dependency = %q %v", packageIDs(r.Matched), r.Counts.Category)
+	}
+	known, unknown := CategoryValues([]string{"MODPACK", " mod ", "modpack", "plugin"})
+	if !reflect.DeepEqual(known, []string{"mod", "modpack"}) || !reflect.DeepEqual(unknown, []string{"plugin"}) {
+		t.Fatalf("CategoryValues = %q %q", known, unknown)
 	}
 }

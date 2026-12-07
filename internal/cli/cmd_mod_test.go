@@ -36,7 +36,7 @@ var modTestDetails = map[string]string{
 			"client":[{"side":"client","platform":"win-x64","deps":{"github.com/LiteLDev/LeviLamina#client":"26.51.*"}}]}}]}`,
 	"github.com/Some/Chat": `{"id":"github.com/Some/Chat","name":"BetterChat","owner":"Some","stars":5,
 		"side":["client"],"platform":["win-x64"],"versions":[
-		{"version":"2.0.0","variants":{"":[{"side":"client","platform":"win-x64","deps":{"github.com/Some/Lib":"^1.0.0"}}]}}]}`,
+		{"version":"2.0.0","variants":{"":[{"side":"client","platform":"win-x64","deps":{"@modpack":"*","github.com/Some/Lib":"^1.0.0"}}]}}]}`,
 }
 
 type fakeModWorld struct {
@@ -617,7 +617,7 @@ func TestModSearchAndShow(t *testing.T) {
 	}
 	for _, args := range [][]string{{"--sort", "name"}, {"--reverse"}, {"--license", "oss"}, {"--license", "WTFPL"},
 		// An SPDX id no mod of the catalogue has is not a filter.
-		{"--license", "none,GPL-3.0"}} {
+		{"--license", "none,GPL-3.0"}, {"--category", "plugin"}} {
 		if code, _, _ = w.h.run(append([]string{"mod", "search", "--any-version"}, args...)...); code != ExitUsage {
 			t.Fatalf("%v = %d", args, code)
 		}
@@ -635,6 +635,10 @@ func TestModSearchAndShow(t *testing.T) {
 		{[]string{"--license", "mit,NONE"}, "LiteLDev/LegacyMoney\nSome/Chat\n"},
 		{[]string{"--dep", "Some/Lib"}, "Some/Chat\n"},
 		{[]string{"--author", "liteldev", "--author", "nobody"}, "LiteLDev/LegacyMoney\n"},
+		// Some/Chat's latest version is a modpack (@modpack).
+		{[]string{"--category", "modpack"}, "Some/Chat\n"},
+		{[]string{"--category", "MOD"}, "LiteLDev/LegacyMoney\n"},
+		{[]string{"--category", "modpack,mod"}, "LiteLDev/LegacyMoney\nSome/Chat\n"},
 	} {
 		code, out, _ = w.h.run(append([]string{"mod", "search", "--any-version", "-q"}, tc.args...)...)
 		if code != 0 || out != tc.want {
@@ -646,8 +650,12 @@ func TestModSearchAndShow(t *testing.T) {
 	}
 	code, out, _ = w.h.run("mod", "search", "econ", "--json")
 	var found []modSearchItem
-	if code != 0 || json.Unmarshal([]byte(out), &found) != nil || len(found) != 1 || found[0].Latest != "0.9.2" {
+	if code != 0 || json.Unmarshal([]byte(out), &found) != nil || len(found) != 1 || found[0].Latest != "0.9.2" || found[0].Category != "mod" {
 		t.Fatalf("keyword = %d %q", code, out)
+	}
+	code, out, _ = w.h.run("mod", "search", "chat", "--any-version", "--json")
+	if code != 0 || json.Unmarshal([]byte(out), &found) != nil || len(found) != 1 || found[0].Category != "modpack" {
+		t.Fatalf("modpack = %d %q", code, out)
 	}
 	code, out, errs = w.h.run("mod", "show", "LiteLDev/LegacyMoney", "--versions", "-i", "Survival")
 	if code != 0 || !strings.Contains(out, "0.9.1") || !strings.Contains(out, "1.26.51.01") || !strings.Contains(out, "Installed in Survival") {

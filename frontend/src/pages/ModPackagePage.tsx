@@ -920,6 +920,7 @@ const ModPackagePage: React.FC = () => {
 
   const dialogNeedsOtherGame =
     installDialogOpen &&
+    Boolean(installDialogFileState?.file.modpack) &&
     Boolean(installDialogFileState?.hasLLRequirement) &&
     mappingReady &&
     mappingAvailable &&
@@ -948,7 +949,8 @@ const ModPackagePage: React.FC = () => {
   }, [dialogNeedsOtherGame]);
 
   // The game and LeviLamina of a new instance on which the chosen version
-  // runs, as the package manager sets up the game of a pack.
+  // runs, as the package manager sets up the game of a pack (a modpack
+  // version only: dialogNeedsOtherGame).
   const dialogSetupTarget = useMemo(() => {
     if (!dialogNeedsOtherGame || !gdkReleaseVersions) return null;
     return pickSetupTarget({

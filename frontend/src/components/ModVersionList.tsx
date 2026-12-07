@@ -200,6 +200,11 @@ export function ModVersionList({
                           <Chip.Label>{t("catalog.files.prerelease")}</Chip.Label>
                         </Chip>
                       ) : null}
+                      {file.modpack ? (
+                        <Chip size="sm" variant="soft" color="accent">
+                          <Chip.Label>{t("catalog.files.modpack")}</Chip.Label>
+                        </Chip>
+                      ) : null}
                     </p>
                     <p className="mt-1 text-xs text-muted break-words">
                       {file.llDependencyRanges.length

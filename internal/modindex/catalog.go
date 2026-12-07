@@ -15,6 +15,7 @@ import (
 //
 // | Filter       | Matches                                                    |
 // |--------------|------------------------------------------------------------|
+// | Category     | any of them (OR): a modpack or a mod (Package.Modpack)     |
 // | Game version | any of them (OR), on GameVersions                          |
 // | Tags         | every one (AND), none of the excluded; featured groups whole |
 // | License      | any family or SPDX id (OR)                                 |
@@ -62,6 +63,45 @@ func IsSort(key string) bool {
 	return key == SortStars || contains(Sorts, key)
 }
 
+// Categories of a package: a modpack when its latest version is one
+// (Package.Modpack), else a mod.
+const (
+	CategoryMod     = "mod"
+	CategoryModpack = "modpack"
+)
+
+// Categories lists the categories in the order the Category filter does.
+var Categories = []string{CategoryMod, CategoryModpack}
+
+// CategoryOf is a package's category.
+func CategoryOf(p *Package) string {
+	if p.Modpack {
+		return CategoryModpack
+	}
+	return CategoryMod
+}
+
+// CategoryValues reads category filter values as the site's category=
+// does: known ones in any case, each once, in Categories' order. Values
+// that are neither come back as unknown.
+func CategoryValues(values []string) (known, unknown []string) {
+	seen := map[string]bool{}
+	for _, v := range values {
+		l := strings.ToLower(strings.TrimSpace(v))
+		if contains(Categories, l) {
+			seen[l] = true
+		} else {
+			unknown = append(unknown, v)
+		}
+	}
+	for _, c := range Categories {
+		if seen[c] {
+			known = append(known, c)
+		}
+	}
+	return known, unknown
+}
+
 // Facet is the values a filter includes, and the values it excludes.
 type Facet struct {
 	Inc []string
@@ -103,6 +143,9 @@ func TagFacet(values []string) Facet {
 type Query struct {
 	// Text is the search (SearchCatalog): every word must match.
 	Text string
+	// Category keeps packages of any of these categories (Categories);
+	// none keeps every package.
+	Category []string
 	// GameVersions keep packages that run on any of them (catalogue game
 	// versions such as "1.21.50").
 	GameVersions []string
@@ -176,15 +219,16 @@ func factsOf(p *Package) facts {
 }
 
 type filters struct {
-	gv      []string
-	tags    Facet
-	license []string
-	deps    []string
-	authors []string
+	category []string
+	gv       []string
+	tags     Facet
+	license  []string
+	deps     []string
+	authors  []string
 }
 
 func (q Query) filters() filters {
-	return filters{gv: q.GameVersions, tags: q.Tags, license: q.License, deps: q.Deps, authors: q.Authors}
+	return filters{category: q.Category, gv: q.GameVersions, tags: q.Tags, license: q.License, deps: q.Deps, authors: q.Authors}
 }
 
 func anyOf(values []string, pred func(string) bool) bool {
@@ -197,6 +241,9 @@ func anyOf(values []string, pred func(string) bool) bool {
 }
 
 func (f filters) match(p *Package, x facts) bool {
+	if len(f.category) > 0 && !contains(f.category, CategoryOf(p)) {
+		return false
+	}
 	if len(f.gv) > 0 && !anyOf(f.gv, func(v string) bool { return contains(p.GameVersions, v) }) {
 		return false
 	}
@@ -319,6 +366,8 @@ func Search(pkgs []*Package, q Query) []*Package {
 
 // FacetOptions are the values every filter offers, from the whole catalogue.
 type FacetOptions struct {
+	// Category: always every one of Categories, in that order.
+	Category []string
 	// GameVersions, newest first.
 	GameVersions []string
 	// Tags: the featured tags some package has, in their table's order,
@@ -361,7 +410,7 @@ func byFrequency(values []string) []string {
 
 // Options lists the values every filter offers for pkgs.
 func Options(pkgs []*Package) FacetOptions {
-	var o FacetOptions
+	o := FacetOptions{Category: append([]string{}, Categories...)}
 	var tags, deps, authors, licenses []string
 	for _, p := range pkgs {
 		for _, g := range p.GameVersions {
@@ -444,10 +493,11 @@ func LicenseValues(values []string, o FacetOptions) (known, unknown []string) {
 }
 
 // Counts are how many results each filter option would give: an OR
-// filter's option (game version, license, author) as if it were the
+// filter's option (category, game version, license, author) as if it were the
 // filter's only value; an AND filter's (tags, dependencies) as if added to
 // it (an excluded tag as if included instead).
 type Counts struct {
+	Category     map[string]int
 	GameVersions map[string]int
 	Tags         map[string]int
 	// License is keyed by family and by SPDX id.
@@ -508,7 +558,12 @@ func Run(pkgs []*Package, q Query) Result {
 		return out
 	}
 	o := Options(pkgs)
-	c := Counts{GameVersions: map[string]int{}, Tags: map[string]int{}, License: map[string]int{}, Deps: map[string]int{}, Authors: map[string]int{}}
+	c := Counts{Category: map[string]int{}, GameVersions: map[string]int{}, Tags: map[string]int{}, License: map[string]int{}, Deps: map[string]int{}, Authors: map[string]int{}}
+	for _, v := range o.Category {
+		g := f
+		g.category = []string{v}
+		c.Category[v] = count(g)
+	}
 	for _, v := range withExtra(o.GameVersions, f.gv) {
 		g := f
 		g.gv = []string{v}

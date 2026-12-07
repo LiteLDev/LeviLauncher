@@ -392,6 +392,16 @@ func readAsset(element any, path string) (pkgmodel.Asset, error) {
 		if obj.Has("place") {
 			return pkgmodel.Asset{}, invalid(path+".place", "is not allowed for an asset of type \""+typ+"\"", nil)
 		}
+		if obj.Has("src") {
+			if obj.Has("urls") {
+				return pkgmodel.Asset{}, invalid(path+".src", "is not allowed together with \"urls\"", nil)
+			}
+			src, err := readRequired(obj, "src", path, readAssetSrc)
+			if err != nil {
+				return pkgmodel.Asset{}, err
+			}
+			return pkgmodel.Asset{Type: pkgmodel.AssetType(typ), URLs: []string{}, Src: src, Place: []pkgmodel.Placement{}}, nil
+		}
 		urls, err := readRequired(obj, "urls", path, readURLs)
 		if err != nil {
 			return pkgmodel.Asset{}, err
@@ -401,6 +411,19 @@ func readAsset(element any, path string) (pkgmodel.Asset, error) {
 		return pkgmodel.Asset{}, invalid(path+".type",
 			"must be \"self\", \"zip\", \"mcmod\", \"mcpack\", \"mcaddon\" or \"mcworld\"", nil)
 	}
+}
+
+// readAssetSrc reads the src of an asset: a path that names a file of the
+// archive of the package, not a directory or a glob.
+func readAssetSrc(element any, path string) (string, error) {
+	src, err := readPath(element, path)
+	if err != nil {
+		return "", err
+	}
+	if (pkgmodel.Placement{Src: src}).Form() != pkgmodel.PlacementFile {
+		return "", invalid(path, fmt.Sprintf("'%s' must name a file of the archive of the package", src), nil)
+	}
+	return src, nil
 }
 
 func readURLs(element any, path string) ([]string, error) {

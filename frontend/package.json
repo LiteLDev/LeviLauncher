@@ -26,6 +26,7 @@
     "test:package-index-cache": "node --test scripts/package-index-cache.test.mjs",
     "test:resource-item": "node --test scripts/resourceItem.test.mjs",
     "test:mod-config": "node --test scripts/modConfigTree.test.mjs",
+    "test:modpack-export": "node --test scripts/modpackExport.test.mjs",
     "styles:check": "node ./scripts/check-materials.mjs"
   },
   "dependencies": {

@@ -206,6 +206,9 @@ func describeAsset(entry *pkgmodel.Entry, i int) string {
 		return "unknown"
 	}
 	asset := entry.Assets[i]
+	if asset.Embedded() {
+		return fmt.Sprintf("type \"%s\", the file '%s' of the archive of the package", asset.Type, asset.Src)
+	}
 	if asset.Type == pkgmodel.AssetSelf || len(asset.URLs) == 0 {
 		return fmt.Sprintf("type \"%s\", the archive of the package itself", asset.Type)
 	}
@@ -257,6 +260,10 @@ func (in *Installer) PlanInstall(ctx context.Context, view *View, opts Options, 
 		var src archive.Source
 		if asset.Type == pkgmodel.AssetSelf {
 			src, err = pkg.Archive, pkg.SelfErr
+		} else if asset.Embedded() {
+			if err = pkg.SelfErr; err == nil {
+				src, err = archive.OpenEmbeddedZip(pkg.Archive, asset.Src)
+			}
 		} else {
 			src, err = pkg.OpenAsset(asset.URLs)
 		}

@@ -248,7 +248,7 @@ func (p *bedrockPlan) planWorld(lbl string, i int, asset pkgmodel.Asset, src arc
 			break
 		}
 	}
-	firstURL := ""
+	firstURL := asset.Src // a path names the world as a URL path does
 	if len(asset.URLs) > 0 {
 		firstURL = asset.URLs[0]
 	}
@@ -504,6 +504,9 @@ func depth(dir string) int {
 }
 
 func describeBedrock(asset pkgmodel.Asset) string {
+	if asset.Embedded() {
+		return fmt.Sprintf("type %q, the file '%s' of the archive of the package", string(asset.Type), asset.Src)
+	}
 	return fmt.Sprintf("type %q, from %s", string(asset.Type), strings.Join(asset.URLs, " or "))
 }
 

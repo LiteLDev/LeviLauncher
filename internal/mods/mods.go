@@ -605,6 +605,24 @@ func modArchiveRelativePath(name string, manifestDir string) (string, bool, bool
 	return strings.TrimPrefix(normalized, prefix), true, true
 }
 
+// ModDir returns the directory of an installed mod of an instance, and false
+// when the instance or the folder is not a name of one that is there.
+func ModDir(instance string, folder string) (string, bool) {
+	name := strings.TrimSpace(instance)
+	if !isSafeModFolderName(name) || !isSafeModFolderName(folder) || fsx.IsTempName(folder) {
+		return "", false
+	}
+	vroot, err := apppath.InstancesDir()
+	if err != nil || strings.TrimSpace(vroot) == "" {
+		return "", false
+	}
+	dir := filepath.Join(vroot, name, "mods", folder)
+	if !utils.DirExists(dir) {
+		return "", false
+	}
+	return dir, true
+}
+
 func isSafeModFolderName(name string) bool {
 	trimmed := strings.TrimSpace(name)
 	return trimmed != "" &&

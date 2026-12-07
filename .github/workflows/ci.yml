@@ -103,6 +103,10 @@ jobs:
         working-directory: frontend
         run: npm run test:resource-item
 
+      - name: Test the mod configuration tree
+        working-directory: frontend
+        run: npm run test:mod-config
+
       - name: Generate Wails bindings
         shell: bash
         run: |

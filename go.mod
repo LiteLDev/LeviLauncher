@@ -12,6 +12,7 @@ require (
 	github.com/mouuff/go-rocket-update v1.5.6
 	github.com/russellhaering/goxmldsig v1.6.1
 	github.com/saltosystems/winrt-go v0.0.0-20260513072510-45f10383b2b8
+	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/wailsapp/wails/v3 v3.0.0-beta.19
 	golang.org/x/crypto v0.53.0
 	golang.org/x/mod v0.37.0

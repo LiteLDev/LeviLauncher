@@ -269,7 +269,7 @@ export const ModpackExportModal: React.FC<ModpackExportModalProps> = ({
           <span className={COMPONENT_STYLES.input.label}>{t("modpack.export.contents")}</span>
           <span className="text-xs text-muted">{t("modpack.export.size", { size: formatBytes(size) })}</span>
         </div>
-        <div className="max-h-80 overflow-auto rounded-xl border border-border bg-surface-secondary p-3">
+        <div className="rounded-xl border border-border bg-surface-secondary p-3">
           {loading ? (
             <div className="flex justify-center py-6">
               <Spinner size="sm" />

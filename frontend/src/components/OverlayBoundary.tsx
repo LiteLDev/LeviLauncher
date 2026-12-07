@@ -30,7 +30,8 @@ const sideOrder = (preferred: Side): Side[] => {
 
 // chooseSide picks where a popover of width x height opens next to trigger
 // within area: the first side (preferred first) where it fits whole, else
-// the side with the most room for it. gap is the space between the trigger
+// the side as wide as it with the most height, else the side with the most
+// room for it. gap is the space between the trigger
 // and the popover, padding the space kept from the area's edges.
 export const chooseSide = (
   trigger: { top: number; bottom: number; left: number; right: number },
@@ -61,6 +62,14 @@ export const chooseSide = (
     return r.w >= width && r.h >= height;
   });
   if (fit) return fit;
+  // A popover too tall for every side scrolls, but one cut across its width
+  // hides its content (a long select list opened to the left loses its
+  // labels): among the sides as wide as the popover, the tallest.
+  const wide = SIDES.filter((side) => room(side).w >= width);
+  if (wide.length > 0) {
+    const tall = (side: Side) => Math.max(0, Math.min(room(side).h, height));
+    return wide.reduce((best, side) => (tall(side) > tall(best) ? side : best), wide[0]);
+  }
   // Most of the popover shown: the largest visible part of width x height.
   const shown = (side: Side) => {
     const r = room(side);

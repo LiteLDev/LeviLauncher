@@ -1090,6 +1090,9 @@
     "ERR_PKG_INVALID_GITHUB_PROXY": "有効な HTTP(S) URL を入力してください",
     "ERR_UNSUPPORTED_FILE": "対応していないファイルまたはフォルダーです。.mcworld、.mcpack、.mcaddon、.mcmod、.zip、.toml、.dll またはフォルダーをインポートしてください。",
     "ERR_FILE_NOT_FOUND": "ファイルまたはフォルダーが見つかりません。",
+    "ERR_ARKE_GAME_UNSUPPORTED": "このインスタンスのゲームバージョンに対応する Arke がありません。",
+    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke にはこのインスタンスとは別の LeviLamina バージョンが必要です。先にマーケットの Arke ページから Arke をインストールしてから、シェーダーパックをインストールしてください。",
+    "ERR_PKG_INDEX_UNAVAILABLE": "Mod カタログ（levimc.org）に接続できません。",
     "ERR_MODCFG_PATH": "この設定ファイルを開けません。",
     "ERR_MODCFG_READ": "設定ファイルを読み取れません。",
     "ERR_MODCFG_PARSE": "設定ファイルが有効な JSON または TOML ではないため、編集できません。",
@@ -1279,7 +1282,10 @@
       "installing_body": "パッケージマネージャーでファイルをインストールしています…",
       "package_success_msg": "インストールしました",
       "package_success_desc": "コンテンツはパッケージとしてインストールされました。パッケージマネージャーで追跡され、更新やアンインストールができます。",
-      "also_installs": "一緒に公開されたもう一方のファイルもインストールします：{{files}}"
+      "also_installs": "一緒に公開されたもう一方のファイルもインストールします：{{files}}",
+      "arke_check": "Arke を確認中",
+      "arke_installing_body": "シェーダーの実行に必要な Arke を確認し、未導入ならインストールしています…",
+      "shader_success_desc": "シェーダーパックをパッケージとして Arke の shaderpacks フォルダーにインストールしました（パッケージ管理で追跡されます）。ゲーム内で左上の Arke 設定ボタンから選択してください。"
     },
     "loading_description": "説明を読み込み中…",
     "mod_tabs": {
@@ -1297,7 +1303,8 @@
         "downloads": "ダウンロード数",
         "actions": "アクション"
       }
-    }
+    },
+    "shaders_class": "シェーダー（Arke）"
   },
   "catalog": {
     "search_placeholder": "リソースを検索…",

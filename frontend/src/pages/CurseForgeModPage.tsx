@@ -47,7 +47,9 @@ import {
   GetCurseForgeFileGroups,
   InstallCurseForgeFile,
   GetPackageReadme,
+  EnsureArke,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
+import { isCurseForgeShader } from "@/utils/curseForgeShaders";
 import {
   GetContentRoots,
   ImportMcpackPath,
@@ -159,6 +161,16 @@ const CurseForgeModPage: React.FC = () => {
   >("version_select");
   const [installTarget, setInstallTarget] = useState<ModFile | null>(null);
   const [installedAsPackage, setInstalledAsPackage] = useState(false);
+  // A shader pack (Java Edition) installs as a package into the shader pack
+  // folder of Arke, which is installed first when the instance has none.
+  const isShader = isCurseForgeShader(mod);
+  const [installingArke, setInstallingArke] = useState(false);
+  // errorText is the message of a backend error code, or the code.
+  const errorText = (code: string) => {
+    const key = `errors.${code}`;
+    const text = t(key);
+    return text !== key ? text : code;
+  };
   // The other files a package install brings along (the other half of an
   // add-on released as two files).
   const [alsoInstalled, setAlsoInstalled] = useState<string[]>([]);
@@ -448,6 +460,14 @@ const CurseForgeModPage: React.FC = () => {
 
     // A second press while the check runs must not start a second install.
     choosingRouteRef.current = true;
+    if (isShader) {
+      try {
+        await installShaderPack(file, version);
+      } finally {
+        choosingRouteRef.current = false;
+      }
+      return;
+    }
     let asPackage = false;
     try {
       asPackage = Boolean(await CurseForgeInstallsAsPackage(version, file.fileName));
@@ -461,6 +481,39 @@ const CurseForgeModPage: React.FC = () => {
     } else {
       await downloadForImport(file, version);
     }
+  };
+
+  // installShaderPack installs Arke into the instance unless it has it (with
+  // the LeviLamina of the instance's game), then the shader pack as the
+  // package curseforge.com/<id>, which depends on Arke.
+  const installShaderPack = async (file: ModFile, version: string) => {
+    setAlsoInstalled([]);
+    setInstallingArke(true);
+    setInstallStep("installing_package");
+    setInstallError("");
+    try {
+      await runWithPackageTask(
+        {
+          action: "install",
+          target: version,
+          methods: ["Install", "Update"],
+          feedbackMode: "inline",
+          errorConsole: false,
+        },
+        async ({ addLog }) => {
+          addLog("info", t("curseforge.install.arke_check"));
+          const err = String((await EnsureArke(version)) || "").trim();
+          if (err) throw new Error(errorText(err));
+        },
+      );
+    } catch (e: any) {
+      setInstallError(e?.message || String(e) || "Install failed");
+      setInstallStep("error");
+      return;
+    } finally {
+      setInstallingArke(false);
+    }
+    await installAsPackage(file, version);
   };
 
   // continueImport imports a downloaded file into the instance version,
@@ -1541,7 +1594,11 @@ const CurseForgeModPage: React.FC = () => {
           <div className="flex flex-col gap-4">
             <ModalProgress
               label={t("curseforge.install.installing_title")}
-              description={t("curseforge.install.installing_body")}
+              description={t(
+                installingArke
+                  ? "curseforge.install.arke_installing_body"
+                  : "curseforge.install.installing_body",
+              )}
             />
             {alsoInstalled.length > 0 && (
               <ModalNotice tone="info">
@@ -1566,9 +1623,11 @@ const CurseForgeModPage: React.FC = () => {
               </ModalDescription>
               <ModalDescription className="mt-1">
                 {t(
-                  installedAsPackage
-                    ? "curseforge.install.package_success_desc"
-                    : "curseforge.install.success_desc",
+                  installedAsPackage && isShader
+                    ? "curseforge.install.shader_success_desc"
+                    : installedAsPackage
+                      ? "curseforge.install.package_success_desc"
+                      : "curseforge.install.success_desc",
                 )}
               </ModalDescription>
               {installedAsPackage && alsoInstalled.length > 0 && (

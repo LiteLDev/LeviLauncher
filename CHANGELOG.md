@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - A **Configure** button in a mod's details edits its configuration files as lip does: the `.json` and `.toml` files below the mod's `config/` folder and its `config.json` and `config.toml`. The editor is a tree (objects, arrays, text, numbers, booleans); a JSON file may hold comments and trailing commas; saving a TOML file keeps its comments and changes only the values that changed. A JSON Schema, from `$schema` in a JSON file, a `#:schema` comment or `$schema` key in a TOML file, or `<name>.schema.json` next to the file (a file of the mod folder, or an `https://` URL kept in the cache), gives each value its title and description, marks invalid values, and rejects a change that would add an error ([#115](https://github.com/LiteLDev/LeviLauncher/issues/115))
+- The CurseForge market lists Java Edition shader packs (Iris and OptiFine), which run on Bedrock with Arke, as the class **Shaders (Arke)**. A shader pack installs as the package `curseforge.com/<project id>`, extracted into `mods/arke/shaderpacks/<file name>/` and depending on Arke, so the package manager tracks, updates and uninstalls it; Arke (and the LeviLamina of the instance's game) is installed first when the instance has none, and an instance whose LeviLamina Arke cannot use asks to install Arke from its page first
 
 ### Changed
 

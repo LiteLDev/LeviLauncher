@@ -18,6 +18,8 @@ import React, { useMemo, useRef } from "react";
 
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { ImportResultModal } from "@/components/ImportResultModal";
+import { ModConfigModal } from "@/components/ModConfigModal";
+import { useModConfigFiles } from "@/hooks/useModConfigFiles";
 import { UnifiedModal } from "@/components/UnifiedModal";
 import { useTranslation } from "react-i18next";
 import {
@@ -29,6 +31,7 @@ import {
   FaBan,
   FaCheck,
   FaPen,
+  FaSliders,
 } from "react-icons/fa6";
 import {
   FaSync,
@@ -84,6 +87,13 @@ export const ModsPage: React.FC = () => {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const isDragActive = useFileDrag(scrollRef as React.RefObject<HTMLElement>);
   const mp = useModsPage(t as any, scrollRef);
+  const [configOpen, setConfigOpen] = React.useState(false);
+  const activeModFolder = mp.activeMod ? mp.resolveModFolder(mp.activeMod) : "";
+  const configFiles = useModConfigFiles(
+    mp.currentVersionName || "",
+    activeModFolder,
+    mp.infoOpen,
+  );
 
   const visibleCount = mp.visibleItems.length;
   const allSelected = visibleCount > 0 && mp.selectedKeys.size === visibleCount;
@@ -862,6 +872,15 @@ export const ModsPage: React.FC = () => {
             <ModalAction onPress={() => mp.infoOnClose()} variant="secondary">
               {t("common.cancel")}
             </ModalAction>
+            {configFiles.length > 0 ? (
+              <ModalAction
+                onPress={() => setConfigOpen(true)}
+                variant={"secondary"}
+              >
+                <FaSliders />
+                {t("mods.action_configure")}
+              </ModalAction>
+            ) : null}
             <ModalAction
               onPress={() => {
                 if (!mp.activeMod) return;
@@ -964,6 +983,14 @@ export const ModsPage: React.FC = () => {
         ) : null}
       </UnifiedModal>
 
+      <ModConfigModal
+        isOpen={configOpen && mp.infoOpen && !!mp.activeMod}
+        onOpenChange={setConfigOpen}
+        instance={mp.currentVersionName || ""}
+        folder={activeModFolder}
+        modName={mp.activeMod?.name || ""}
+        files={configFiles}
+      />
       <UnifiedModal
         size="wide"
         isOpen={mp.editOpen}

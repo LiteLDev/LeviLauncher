@@ -43,9 +43,11 @@ GPL version 3.
   github.com/mouuff/go-rocket-update v1.5.6              MIT
   github.com/russellhaering/goxmldsig v1.6.1             Apache-2.0
   github.com/saltosystems/winrt-go                        MIT
+  github.com/santhosh-tekuri/jsonschema/v6 v6.0.3        Apache-2.0
   github.com/wailsapp/wails/v3 v3.0.0-beta.19            MIT
   golang.org/x/crypto v0.53.0                            BSD-3-Clause
   golang.org/x/sys v0.46.0                               BSD-3-Clause
+  golang.org/x/text v0.39.0                              BSD-3-Clause
   gopkg.in/natefinch/npipe.v2                             MIT
 
 Retain the license files distributed with those modules.

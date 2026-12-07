@@ -39,6 +39,7 @@ LeviLauncher 读写的每一个路径都在这里定义，名称常量在 `apppa
     Imports\                          前端交给后端导入的文件，超过 1 天后启动时清理
     Upgrades\                         原地升级实例时暂放新版本与换下的旧游戏文件，升级结束后删除
     Packages\                         模组包的下载缓存（归档与 git 对象），可随时删除
+    Schemas\                          模组配置文件的 JSON Schema（https 地址）的缓存，可随时删除
     gdk-pending-versions.json
     gamertags.json
 ```

@@ -10,6 +10,7 @@ All notable changes to this project will be documented in this file.
 
 - **Share as modpack** (分享为整合包 / 分享為整合包) on an instance's settings exports it as a modpack ZIP with `lip.toml` at its root, previewing what it shares (LiteLDev/LeviLauncher#311). Game files are never included. Packages installed from outside (LeviLamina, mods from the Marketplace or CurseForge) become exact-version dependencies; the configuration of their mods (the `.json` and `.toml` files below `config/`, and `config.json` and `config.toml`) is included and applied over theirs; worlds, packs and mods added by hand and files of local packages are put into the file. A pack with LeviLamina is a modpack (`@modpack`); one without works on any game version its content does
 - Importing a modpack offers a new instance with the game and LeviLamina it was made for, reusing a downloaded installer or downloading it first, then installs the modpack there; it can also go into the current instance
+- `instance export` writes an instance as a modpack (`--dry-run` lists what it shares, `--exclude` leaves items out), and `instance create --modpack <file>` sets up a new instance for a modpack and installs it
 - Assets of the types `mcmod`, `mcpack`, `mcaddon` and `mcworld` can name a file of the package itself (`src`) instead of `urls`
 
 ### Changed

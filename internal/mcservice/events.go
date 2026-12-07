@@ -10,4 +10,6 @@ const (
 	// types.InstanceBackupRestoreProgress for the archive extraction done by
 	// PreviewInstanceBackupRestoreConflicts (phase "extracting", step 1 of 1).
 	EventInstanceBackupPreviewProgress = "instance_backup.preview.progress"
+	// EventModpackExportProgress carries a types.ModpackExportProgress.
+	EventModpackExportProgress = "modpack.export.progress"
 )

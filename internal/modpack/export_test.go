@@ -1,0 +1,267 @@
+package modpack
+
+import (
+	"archive/zip"
+	"bytes"
+	"context"
+	"encoding/json"
+	"io"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/doc"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgfile"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/semver"
+)
+
+func write(t *testing.T, root, rel, content string) {
+	t.Helper()
+	p := filepath.Join(root, filepath.FromSlash(rel))
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func locked(id, variant, version, ref string, explicit bool, files ...string) pkgmodel.LockedPackage {
+	m := doc.NewObject()
+	m.Set("format", json.Number("4"))
+	m.Set("id", id)
+	m.Set("version", version)
+	e := doc.NewObject()
+	e.Set("side", "client")
+	e.Set("platform", "win-x64")
+	if id == "example.com/local" {
+		deps := doc.NewObject()
+		deps.Set("github.com/a/needed", "^1.0.0")
+		e.Set("deps", deps)
+	}
+	v := doc.NewObject()
+	v.Set(variant, []any{e})
+	m.Set("variants", v)
+	return pkgmodel.LockedPackage{Manifest: m, Variant: variant, Explicit: explicit, Ref: ref, Files: files}
+}
+
+const data = "Minecraft Bedrock/Users/Shared/games/com.mojang/"
+
+func fixture(t *testing.T) Source {
+	root := t.TempDir()
+	// LeviLamina and a mod from outside, with configuration.
+	write(t, root, "mods/LeviLamina/LeviLamina.dll", "dll")
+	write(t, root, "mods/LeviLamina/config/config.json", `{"a":1}`)
+	write(t, root, "mods/Foo/Foo.dll", "foo")
+	write(t, root, "mods/Foo/config/sub/x.toml", "x=1")
+	write(t, root, "mods/Foo/config/readme.txt", "not config")
+	write(t, root, "mods/Foo/data/config.json", "{}")
+	write(t, root, "mods/Foo/config.toml", "y=2")
+	// A dependency only a local package needs, and one nothing explicit needs.
+	write(t, root, "mods/Needed/Needed.dll", "n")
+	write(t, root, "mods/Transitive/T.dll", "t")
+	// A local package.
+	write(t, root, "mods/Local/Local.dll", "local")
+	write(t, root, "mods/Local/config/config.json", "{}")
+	// A mod added by hand.
+	write(t, root, "mods/Raw/manifest.json", `{"name":"Raw","version":"0.1.0"}`)
+	write(t, root, "mods/Raw/Raw.dll", "raw")
+	// Packs: one from a package, one added by hand.
+	write(t, root, data+"resource_packs/fromPkg/manifest.json", `{"header":{"name":"P","version":[1,0,0]}}`)
+	write(t, root, data+"resource_packs/mine/manifest.json", `{"header":{"name":"My RP","version":[1,2,3]}}`)
+	write(t, root, data+"resource_packs/mine/textures/a.png", "png")
+	// Worlds of the player: one from a package, one played.
+	worlds := "Minecraft Bedrock/Users/123/games/com.mojang/minecraftWorlds/"
+	write(t, root, worlds+"pkgWorld/level.dat", "x")
+	write(t, root, worlds+"abc=/level.dat", "lvl")
+	write(t, root, worlds+"abc=/levelname.txt", "My {{World}}\n")
+
+	ll := locked("github.com/LiteLDev/LeviLamina", "client", "1.9.3", "github.com/LiteLDev/LeviLamina#client", true,
+		"mods/LeviLamina/LeviLamina.dll")
+	foo := locked("github.com/a/foo", "", "2.0.1", "github.com/a/foo", true,
+		"mods/Foo/Foo.dll", "mods/Foo/config.toml", data+"resource_packs/fromPkg/manifest.json")
+	foo.Worlds = []string{worlds + "pkgWorld"}
+	return Source{
+		InstanceDir: root,
+		Lock: &pkgmodel.LockFile{Packages: []pkgmodel.LockedPackage{
+			ll, foo,
+			locked("github.com/a/needed", "", "1.4.0", "github.com/a/needed", false, "mods/Needed/Needed.dll"),
+			locked("github.com/a/transitive", "", "3.0.0", "github.com/a/transitive", false, "mods/Transitive/T.dll"),
+			locked("example.com/local", "", "0.1.0", "file:///tmp/local.zip", true,
+				"mods/Local/Local.dll", "mods/Local/config/config.json"),
+		}},
+		Platform:      "win-x64",
+		ResourcePacks: filepath.Join(root, filepath.FromSlash(data+"resource_packs")),
+		BehaviorPacks: filepath.Join(root, filepath.FromSlash(data+"behavior_packs")),
+		WorldsDir:     filepath.Join(root, filepath.FromSlash(worlds)),
+	}
+}
+
+func ids(p *Plan) []string {
+	var out []string
+	for _, it := range p.Items {
+		out = append(out, it.ID)
+	}
+	return out
+}
+
+func TestBuildPlan(t *testing.T) {
+	src := fixture(t)
+	plan, err := BuildPlan(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !plan.Modpack || plan.LeviLamina != "1.9.3" {
+		t.Errorf("modpack %v, LeviLamina %q", plan.Modpack, plan.LeviLamina)
+	}
+	want := []string{
+		"dependency:github.com/LiteLDev/LeviLamina#client", "dependency:github.com/a/foo", "dependency:github.com/a/needed",
+		"config:Foo", "config:LeviLamina", "config:Local", "mod:Raw",
+		"localPackage:example.com/local", "resourcePack:mine", "world:abc=",
+	}
+	if got := ids(plan); !slices.Equal(got, want) {
+		t.Errorf("items\n%v\nwant\n%v", got, want)
+	}
+	for _, it := range plan.Items {
+		switch it.ID {
+		case "config:Foo":
+			if !slices.Equal(it.Files, []string{"mods/Foo/config/sub/x.toml", "mods/Foo/config.toml"}) {
+				t.Errorf("Foo configs %v", it.Files)
+			}
+		case "localPackage:example.com/local":
+			if !slices.Equal(it.Files, []string{"mods/Local/Local.dll"}) {
+				t.Errorf("local files %v", it.Files)
+			}
+		case "resourcePack:mine":
+			if it.Name != "My RP" || it.Detail != "1.2.3" {
+				t.Errorf("pack %+v", it)
+			}
+		case "world:abc=":
+			if it.Name != "My {{World}}" {
+				t.Errorf("world %+v", it)
+			}
+		}
+	}
+}
+
+func TestContentOnlyPackIsNoModpack(t *testing.T) {
+	src := fixture(t)
+	src.Lock = nil
+	plan, err := BuildPlan(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := plan.Manifest(nil, Meta{ID: "modpack.local/x", Version: "1.0.0"}, "win-x64")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plan.Modpack || strings.Contains(string(data), "@modpack") {
+		t.Errorf("a pack without LeviLamina is a modpack:\n%s", data)
+	}
+}
+
+func TestWriteArchive(t *testing.T) {
+	src := fixture(t)
+	plan, err := BuildPlan(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	var last int64
+	meta := Meta{ID: "modpack.local/my-pack", Version: "1.0.0", Name: "My {{pack}}", Description: "d"}
+	if err := plan.Write(context.Background(), src, Exclude([]string{"config:LeviLamina", "dependency:github.com/a/foo"}),
+		meta, &buf, func(done, total int64) { last = done }); err != nil {
+		t.Fatal(err)
+	}
+	if last == 0 {
+		t.Error("no progress")
+	}
+	zr, err := zip.NewReader(bytes.NewReader(buf.Bytes()), int64(buf.Len()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	files := map[string][]byte{}
+	for _, f := range zr.File {
+		names = append(names, f.Name)
+		rc, _ := f.Open()
+		files[f.Name], _ = io.ReadAll(rc)
+		rc.Close()
+	}
+	slices.Sort(names)
+	want := []string{
+		"content/packs/mine.mcpack", "content/worlds/My {{World}}.mcworld",
+		"files/mods/Local/Local.dll", "files/mods/Local/config/config.json",
+		"files/mods/Raw/Raw.dll", "files/mods/Raw/manifest.json", "lip.toml",
+	}
+	if !slices.Equal(names, want) {
+		t.Errorf("archive\n%v\nwant\n%v", names, want)
+	}
+	world, err := zip.NewReader(bytes.NewReader(files["content/worlds/My {{World}}.mcworld"]), int64(len(files["content/worlds/My {{World}}.mcworld"])))
+	if err != nil || len(world.File) != 2 {
+		t.Fatalf("world archive: %v", err)
+	}
+
+	parsed, err := pkgfile.ParseTOML(files["lip.toml"])
+	if err != nil {
+		t.Fatalf("lip.toml: %v\n%s", err, files["lip.toml"])
+	}
+	if parsed.ID != meta.ID || parsed.Info == nil || parsed.Info.Name != "My {{pack}}" {
+		t.Errorf("document %+v %+v", parsed, parsed.Info)
+	}
+	e := parsed.SelectEntry("", "client", "win-x64")
+	if e == nil || !e.Modpack {
+		t.Fatalf("entry %+v", e)
+	}
+	var deps []string
+	for _, d := range e.Deps {
+		deps = append(deps, d.Key+"="+d.Range)
+		r, err := semver.ParseVersionRange(d.Range)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if v, _ := semver.Parse(d.Range); !r.Contains(v) {
+			t.Errorf("%s does not hold its own version", d.Range)
+		}
+	}
+	if !slices.Equal(deps, []string{"github.com/LiteLDev/LeviLamina#client=1.9.3", "github.com/a/needed=1.4.0"}) {
+		t.Errorf("deps %v", deps)
+	}
+	var srcs []string
+	for _, a := range e.Assets {
+		srcs = append(srcs, string(a.Type)+":"+a.Src)
+	}
+	if !slices.Equal(srcs, []string{"mcpack:content/packs/mine.mcpack", "mcworld:content/worlds/My {{World}}.mcworld", "self:"}) {
+		t.Errorf("assets %v", srcs)
+	}
+	if !slices.Equal(e.Preserve, []string{"mods/Local/config/config.json"}) {
+		t.Errorf("preserve %v", e.Preserve)
+	}
+}
+
+func TestInvalidMeta(t *testing.T) {
+	plan, _ := BuildPlan(fixture(t))
+	if _, err := plan.Manifest(nil, Meta{ID: "not a module", Version: "1.0.0"}, "win-x64"); err == nil {
+		t.Error("accepted an id that is not a module path")
+	}
+}
+
+func TestModConfigFiles(t *testing.T) {
+	root := t.TempDir()
+	for _, f := range []string{"config/a.json", "config/b/c.TOML", "config/d.yaml", "config.json", "config.toml",
+		"data/config.json", "money.json"} {
+		write(t, root, f, "{}")
+	}
+	if got := ModConfigFiles(root); !slices.Equal(got, []string{"config/a.json", "config/b/c.TOML", "config.json", "config.toml"}) {
+		t.Errorf("%v", got)
+	}
+	for p, want := range map[string]bool{"mods/x/config/a.json": true, "mods/x/config.toml": true,
+		"mods/x/data/config.json": false, "mods/x/money.json": false, "mods/config.json": false} {
+		if IsConfigPath(p) != want {
+			t.Errorf("IsConfigPath(%q) = %v", p, !want)
+		}
+	}
+}

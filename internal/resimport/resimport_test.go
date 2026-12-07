@@ -141,3 +141,18 @@ func TestLoadPacksDirectory(t *testing.T) {
 		t.Fatalf("Load(dir) = %v, %v", zr, err)
 	}
 }
+
+func TestClassifyModpack(t *testing.T) {
+	dir := t.TempDir()
+	entry := "[[variants.\"\"]]\nside = \"client\"\nplatform = \"win-x64\"\n"
+	head := "format = 4\nid = \"modpack.local/p\"\nversion = \"1.0.0\"\n"
+	pack := writeZip(t, filepath.Join(dir, "pack.zip"), map[string]string{
+		"lip.toml": head + entry + "[variants.\"\".deps]\n\"@modpack\" = \"*\"\n\"github.com/LiteLDev/LeviLamina\" = \"1.9.3\"\n"})
+	plain := writeZip(t, filepath.Join(dir, "plain.zip"), map[string]string{"lip.toml": head + entry})
+	if item := Classify(pack); item.Kind != types.ImportKindLeviMC || !item.Modpack {
+		t.Errorf("modpack: %+v", item)
+	}
+	if item := Classify(plain); item.Kind != types.ImportKindLeviMC || item.Modpack {
+		t.Errorf("package: %+v", item)
+	}
+}

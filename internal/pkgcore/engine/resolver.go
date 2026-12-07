@@ -160,6 +160,15 @@ func (r *resolver) newCandidate(id, variant string, version semver.Version, entr
 				}
 				return a.Source, nil
 			}
+		} else if asset.Embedded() {
+			h.self = true // not a download: installPackage opens it from the archive
+			src := asset.Src
+			h.open = func() (archive.Source, error) {
+				if err := a.selfErr(); err != nil {
+					return nil, err
+				}
+				return archive.OpenEmbeddedZip(a.Source, src)
+			}
 		} else {
 			urls := asset.URLs
 			h.open = func() (archive.Source, error) { return r.provider.OpenAsset(r.ctx, urls) }

@@ -1097,7 +1097,16 @@
     "ERR_MODCFG_READ": "設定ファイルを読み取れません。",
     "ERR_MODCFG_PARSE": "設定ファイルが有効な JSON または TOML ではないため、編集できません。",
     "ERR_MODCFG_VALUE": "この値をファイルに書き込めません。",
-    "ERR_MODCFG_WRITE": "設定ファイルを書き込めません。"
+    "ERR_MODCFG_WRITE": "設定ファイルを書き込めません。",
+    "ERR_MODPACK_PACKAGE_STATE": "このインスタンスにインストールされたパッケージを読み取れません。",
+    "ERR_MODPACK_EXPORT": "Modパックを書き込めません。",
+    "ERR_MODPACK_INVALID_METADATA": "Modパックの名前、ID、またはバージョンが無効です。",
+    "ERR_MODPACK_OUTPUT": "その場所に Mod パックを保存できません。",
+    "ERR_MODPACK_READ": "Modパックを読み取れません：有効な lip.toml がありません。",
+    "ERR_MODPACK_NO_CLIENT_ENTRY": "このパッケージには Minecraft クライアント向けの内容がありません。",
+    "ERR_MODPACK_NO_LEVILAMINA": "この Mod パックは必要な LeviLamina を指定していません。",
+    "ERR_MODPACK_LOADER_DB": "LeviLamina のバージョン一覧を読み込めません。接続を確認して再試行してください。",
+    "ERR_MODPACK_NO_GAME": "この Mod パックが必要とする LeviLamina を実行できる正式版 Minecraft がありません。"
   },
   "filemanager": {
     "sort": {
@@ -1779,5 +1788,68 @@
     },
     "delete_managed": "パッケージ {{name}} によってインストールされました。代わりにパッケージをアンインストールしてください",
     "delete_dependency": "{{name}} は別のパッケージの依存関係です。代わりにそのパッケージをアンインストールしてください"
+  },
+  "modpack": {
+    "export": {
+      "section_title": "Modパックとして共有",
+      "section_body": "このインスタンスを、友だちがワンステップでインポートできる Mod パックとしてエクスポートします。ゲームファイルは含まれず、外部からの Mod は正確なバージョンで参照されます。",
+      "button": "Modパックをエクスポート",
+      "title": "Modパックをエクスポート",
+      "description": "共有する内容を選んでください。外部からインストールしたパッケージは正確なバージョンで参照され、インポート時にダウンロードされます。ほかに入手先のないものだけがファイルに含まれます。",
+      "confirm": "エクスポート…",
+      "save_title": "Modパックを保存",
+      "zip_filter": "Modパック (ZIP)",
+      "done": "Modパックを {{path}} に保存しました",
+      "failed": "エクスポートに失敗しました（{{code}}）",
+      "name": "名前",
+      "version": "バージョン",
+      "id": "パッケージ ID",
+      "description_label": "説明",
+      "id_invalid": "modpack.local/my-pack のようなモジュールパスを使用してください",
+      "version_invalid": "1.0.0 のようなバージョンを使用してください",
+      "name_required": "名前を入力してください",
+      "kind_modpack": "Modパック：インポートすると LeviLamina {{leviLamina}}（Minecraft {{game}} 用）入りの新しいインスタンスが作成されます。",
+      "kind_content": "コンテンツパック：LeviLamina を含まないため、コンテンツが動作する任意のゲームバージョンのインスタンスにインポートできます。",
+      "game_differs": "このインスタンスは Minecraft {{game}} ですが、このバージョンの LeviLamina はインポート時に Minecraft {{setup}} をセットアップします。",
+      "player": "ワールドのプレイヤー",
+      "contents": "内容",
+      "size": "圧縮後：{{size}}",
+      "empty": "共有できるものはまだありません。",
+      "required": "必須",
+      "progress": "{{total}} 中 {{done}} を圧縮中",
+      "group": {
+        "dependency": "依存関係",
+        "config": "Mod の設定",
+        "mod": "手動で追加した Mod",
+        "localPackage": "ローカルパッケージ",
+        "world": "ワールド",
+        "behaviorPack": "ビヘイビアーパック",
+        "resourcePack": "リソースパック",
+        "skinPack": "スキンパック"
+      },
+      "group_hint": {
+        "dependency": "インポート時に、ここでインストールされている正確なバージョンをダウンロードします。",
+        "config": "あなたの設定で、Mod の既定値を上書きします。",
+        "mod": "ほかでダウンロードできないため、ファイルに含めます。",
+        "localPackage": "ローカルファイルからインストールされたため、ファイルに含めます。",
+        "world": ".mcworld としてファイルに含めます。",
+        "behaviorPack": ".mcpack としてファイルに含めます。",
+        "resourcePack": ".mcpack としてファイルに含めます。",
+        "skinPack": ".mcpack としてファイルに含めます。"
+      }
+    },
+    "import": {
+      "title": "Modパックをインポート",
+      "description": "この Mod パックは、作成時のゲームと LeviLamina で新しいインスタンスをセットアップし、Mod・設定・コンテンツをインストールします。",
+      "install_here": "現在のインスタンスにインストール",
+      "create": "インスタンスを作成",
+      "download_and_create": "ゲームをダウンロードして作成",
+      "target": "Minecraft {{game}} + LeviLamina {{leviLamina}}",
+      "installer_ready": "ゲームのインストーラーはダウンロード済みで、再利用されます。",
+      "installer_download": "まずゲームのインストーラーをダウンロードします。完了後、インスタンスの作成を確認します。",
+      "installer_missing": "このゲームバージョンのインストーラーはダウンロードできません。",
+      "download_started": "Minecraft {{version}} をダウンロードしています。完了後、インスタンスの作成を確認します。",
+      "failed": "この Mod パックはインポートできません（{{code}}）"
+    }
   }
 }

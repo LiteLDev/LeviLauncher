@@ -1097,7 +1097,16 @@
     "ERR_MODCFG_READ": "설정 파일을 읽을 수 없습니다.",
     "ERR_MODCFG_PARSE": "설정 파일이 올바른 JSON 또는 TOML이 아니어서 편집할 수 없습니다.",
     "ERR_MODCFG_VALUE": "이 값을 파일에 쓸 수 없습니다.",
-    "ERR_MODCFG_WRITE": "설정 파일을 쓸 수 없습니다."
+    "ERR_MODCFG_WRITE": "설정 파일을 쓸 수 없습니다.",
+    "ERR_MODPACK_PACKAGE_STATE": "이 인스턴스에 설치된 패키지를 읽을 수 없습니다.",
+    "ERR_MODPACK_EXPORT": "모드팩을 쓸 수 없습니다.",
+    "ERR_MODPACK_INVALID_METADATA": "모드팩의 이름, ID 또는 버전이 올바르지 않습니다.",
+    "ERR_MODPACK_OUTPUT": "해당 위치에 모드팩을 저장할 수 없습니다.",
+    "ERR_MODPACK_READ": "모드팩을 읽을 수 없습니다: 올바른 lip.toml이 없습니다.",
+    "ERR_MODPACK_NO_CLIENT_ENTRY": "이 패키지에는 Minecraft 클라이언트용 항목이 없습니다.",
+    "ERR_MODPACK_NO_LEVILAMINA": "이 모드팩은 필요한 LeviLamina를 명시하지 않습니다.",
+    "ERR_MODPACK_LOADER_DB": "LeviLamina 버전 목록을 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요.",
+    "ERR_MODPACK_NO_GAME": "이 모드팩에 필요한 LeviLamina를 실행하는 정식 Minecraft 버전이 없습니다."
   },
   "filemanager": {
     "sort": {
@@ -1779,5 +1788,68 @@
     },
     "delete_managed": "패키지 {{name}}에서 설치됨: 대신 패키지를 제거하세요",
     "delete_dependency": "{{name}}은(는) 다른 패키지의 종속성입니다: 대신 해당 패키지를 제거하세요"
+  },
+  "modpack": {
+    "export": {
+      "section_title": "모드팩으로 공유",
+      "section_body": "이 인스턴스를 친구가 한 번에 가져올 수 있는 모드팩으로 내보냅니다. 게임 파일은 포함되지 않으며, 외부에서 설치한 모드는 정확한 버전으로 참조됩니다.",
+      "button": "모드팩 내보내기",
+      "title": "모드팩 내보내기",
+      "description": "공유할 항목을 선택하세요. 외부에서 설치한 패키지는 정확한 버전으로 참조되어 가져올 때 다운로드되며, 다른 곳에 없는 항목만 파일에 포함됩니다.",
+      "confirm": "내보내기…",
+      "save_title": "모드팩 저장",
+      "zip_filter": "모드팩 (ZIP)",
+      "done": "모드팩을 {{path}}에 저장했습니다",
+      "failed": "내보내기 실패 ({{code}})",
+      "name": "이름",
+      "version": "버전",
+      "id": "패키지 ID",
+      "description_label": "설명",
+      "id_invalid": "modpack.local/my-pack 같은 모듈 경로를 사용하세요",
+      "version_invalid": "1.0.0 같은 버전을 사용하세요",
+      "name_required": "이름을 입력하세요",
+      "kind_modpack": "모드팩: 가져오면 LeviLamina {{leviLamina}}(Minecraft {{game}}용)가 설치된 새 인스턴스가 만들어집니다.",
+      "kind_content": "콘텐츠 팩: LeviLamina가 없으므로 콘텐츠가 작동하는 모든 게임 버전의 인스턴스로 가져올 수 있습니다.",
+      "game_differs": "이 인스턴스는 Minecraft {{game}}을 사용하지만, 이 버전의 LeviLamina는 가져올 때 Minecraft {{setup}}을 설치합니다.",
+      "player": "월드의 플레이어",
+      "contents": "내용",
+      "size": "압축 크기: {{size}}",
+      "empty": "아직 공유할 항목이 없습니다.",
+      "required": "필수",
+      "progress": "{{total}} 중 {{done}} 압축 중",
+      "group": {
+        "dependency": "종속성",
+        "config": "모드 설정",
+        "mod": "직접 추가한 모드",
+        "localPackage": "로컬 패키지",
+        "world": "월드",
+        "behaviorPack": "행동 팩",
+        "resourcePack": "리소스 팩",
+        "skinPack": "스킨 팩"
+      },
+      "group_hint": {
+        "dependency": "가져올 때 여기 설치된 정확한 버전으로 다운로드됩니다.",
+        "config": "내 설정으로, 모드의 기본값을 덮어씁니다.",
+        "mod": "다른 곳에서 다운로드할 수 없어 파일에 포함됩니다.",
+        "localPackage": "로컬 파일에서 설치되어 파일에 포함됩니다.",
+        "world": ".mcworld로 파일에 포함됩니다.",
+        "behaviorPack": ".mcpack으로 파일에 포함됩니다.",
+        "resourcePack": ".mcpack으로 파일에 포함됩니다.",
+        "skinPack": ".mcpack으로 파일에 포함됩니다."
+      }
+    },
+    "import": {
+      "title": "모드팩 가져오기",
+      "description": "이 모드팩은 만들어진 게임과 LeviLamina로 새 인스턴스를 설정한 뒤 모드, 설정, 콘텐츠를 설치합니다.",
+      "install_here": "현재 인스턴스에 설치",
+      "create": "인스턴스 만들기",
+      "download_and_create": "게임 다운로드 후 만들기",
+      "target": "Minecraft {{game}} + LeviLamina {{leviLamina}}",
+      "installer_ready": "게임 설치 파일이 이미 다운로드되어 있어 재사용합니다.",
+      "installer_download": "먼저 게임 설치 파일을 다운로드합니다. 완료되면 인스턴스를 만들지 묻습니다.",
+      "installer_missing": "이 게임 버전의 설치 파일을 다운로드할 수 없습니다.",
+      "download_started": "Minecraft {{version}}을 다운로드하는 중입니다. 완료되면 인스턴스를 만들지 묻습니다.",
+      "failed": "이 모드팩을 가져올 수 없습니다 ({{code}})"
+    }
   }
 }

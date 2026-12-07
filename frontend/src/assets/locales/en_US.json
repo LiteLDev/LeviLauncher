@@ -1450,7 +1450,16 @@
     "ERR_MODCFG_READ": "Cannot read the configuration file.",
     "ERR_MODCFG_PARSE": "The configuration file is not valid JSON or TOML, so it cannot be edited.",
     "ERR_MODCFG_VALUE": "This value cannot be written to the file.",
-    "ERR_MODCFG_WRITE": "Cannot write the configuration file."
+    "ERR_MODCFG_WRITE": "Cannot write the configuration file.",
+    "ERR_MODPACK_PACKAGE_STATE": "Cannot read the packages installed in this instance.",
+    "ERR_MODPACK_EXPORT": "Cannot write the modpack.",
+    "ERR_MODPACK_INVALID_METADATA": "The name, ID or version of the modpack is not valid.",
+    "ERR_MODPACK_OUTPUT": "Cannot save the modpack to that location.",
+    "ERR_MODPACK_READ": "Cannot read the modpack: it has no valid lip.toml.",
+    "ERR_MODPACK_NO_CLIENT_ENTRY": "This package has nothing for the Minecraft client.",
+    "ERR_MODPACK_NO_LEVILAMINA": "This modpack does not say which LeviLamina it needs.",
+    "ERR_MODPACK_LOADER_DB": "Cannot load the LeviLamina version list. Check your connection and try again.",
+    "ERR_MODPACK_NO_GAME": "No released Minecraft version runs the LeviLamina this modpack needs."
   },
   "filemanager": {
     "sort": {
@@ -2854,5 +2863,68 @@
     },
     "delete_managed": "Installed by the package {{name}}: uninstall the package instead",
     "delete_dependency": "{{name}} is a dependency of another package: uninstall that package instead"
+  },
+  "modpack": {
+    "export": {
+      "section_title": "Share as modpack",
+      "section_body": "Export this instance as a modpack your friends can import in one step. Game files are never included; mods from outside are referenced by exact version.",
+      "button": "Export modpack",
+      "title": "Export modpack",
+      "description": "Choose what to share. Packages installed from outside are referenced by exact version and downloaded on import; only what exists nowhere else is put into the file.",
+      "confirm": "Export…",
+      "save_title": "Save modpack",
+      "zip_filter": "Modpack (ZIP)",
+      "done": "Modpack saved to {{path}}",
+      "failed": "Export failed ({{code}})",
+      "name": "Name",
+      "version": "Version",
+      "id": "Package ID",
+      "description_label": "Description",
+      "id_invalid": "Use a module path such as modpack.local/my-pack",
+      "version_invalid": "Use a version such as 1.0.0",
+      "name_required": "Enter a name",
+      "kind_modpack": "Modpack: importing it creates a new instance with LeviLamina {{leviLamina}} (built on Minecraft {{game}}).",
+      "kind_content": "Content pack: without LeviLamina it can be imported into an instance of any game version where the content works.",
+      "game_differs": "This instance runs Minecraft {{game}}, but LeviLamina of this version sets up Minecraft {{setup}} on import.",
+      "player": "Worlds of player",
+      "contents": "Contents",
+      "size": "Packed: {{size}}",
+      "empty": "Nothing to share yet.",
+      "required": "Required",
+      "progress": "Packing {{done}} of {{total}}",
+      "group": {
+        "dependency": "Dependencies",
+        "config": "Mod configuration",
+        "mod": "Mods added by hand",
+        "localPackage": "Local packages",
+        "world": "Worlds",
+        "behaviorPack": "Behavior packs",
+        "resourcePack": "Resource packs",
+        "skinPack": "Skin packs"
+      },
+      "group_hint": {
+        "dependency": "Downloaded on import at the exact version installed here.",
+        "config": "Your settings, applied over the mods' defaults.",
+        "mod": "Put into the file, as nobody can download them.",
+        "localPackage": "Put into the file, as they were installed from local files.",
+        "world": "Put into the file as .mcworld.",
+        "behaviorPack": "Put into the file as .mcpack.",
+        "resourcePack": "Put into the file as .mcpack.",
+        "skinPack": "Put into the file as .mcpack."
+      }
+    },
+    "import": {
+      "title": "Import modpack",
+      "description": "This modpack sets up a new instance with the game and LeviLamina it was made for, then installs its mods, configuration and content.",
+      "install_here": "Install into current instance",
+      "create": "Create instance",
+      "download_and_create": "Download game and create",
+      "target": "Minecraft {{game}} with LeviLamina {{leviLamina}}",
+      "installer_ready": "The game installer is already downloaded and will be reused.",
+      "installer_download": "The game installer will be downloaded first; you'll be asked to create the instance when it finishes.",
+      "installer_missing": "No installer for this game version is available to download.",
+      "download_started": "Downloading Minecraft {{version}}. You'll be asked to create the instance when it finishes.",
+      "failed": "Cannot import this modpack ({{code}})"
+    }
   }
 }

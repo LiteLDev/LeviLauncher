@@ -80,6 +80,12 @@ func (s *ImportService) ImportResource(name string, player string, path string, 
 	return resimport.ErrUnsupported
 }
 
+// PrepareModpackImport reads a modpack and works out the new instance an
+// import sets up for it.
+func (s *ImportService) PrepareModpackImport(path string) types.ModpackImportInfo {
+	return mcservice.PrepareModpackImport(path)
+}
+
 // ImportDllMod adds a .dll as a mod with the manifest the user filled in.
 // The entry is always the .dll file name.
 func (s *ImportService) ImportDllMod(name string, path string, manifest types.ModManifestJson, overwrite bool) string {

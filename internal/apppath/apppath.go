@@ -35,6 +35,7 @@ const (
 	UpdatesDirName    = "Updates"
 	DownloadsDirName  = "Downloads"
 	ImportsDirName    = "Imports"
+	SchemasDirName    = "Schemas"
 	// UpgradesDirName stages a new game build while an instance is upgraded in
 	// place; it shares the volume of Instances, so the swap is a rename.
 	UpgradesDirName            = "Upgrades"
@@ -263,6 +264,10 @@ func DownloadsDir() string { return filepath.Join(CacheDir(), DownloadsDirName) 
 
 // ImportsDir holds files the frontend hands over for an import.
 func ImportsDir() string { return filepath.Join(CacheDir(), ImportsDirName) }
+
+// SchemasDir keeps the JSON Schemas of mod configuration files that are https
+// URLs, used when they cannot be got again.
+func SchemasDir() string { return filepath.Join(CacheDir(), SchemasDirName) }
 
 func GDKPendingVersionsPath() string {
 	if d := LegacyMode(); d != "" {

@@ -1090,6 +1090,9 @@
     "ERR_PKG_INVALID_GITHUB_PROXY": "Bitte eine gültige HTTP(S)-URL eingeben",
     "ERR_UNSUPPORTED_FILE": "Nicht unterstützte Datei oder Ordner. Importiere .mcworld, .mcpack, .mcaddon, .mcmod, .zip, .toml, .dll oder einen Ordner.",
     "ERR_FILE_NOT_FOUND": "Datei oder Ordner nicht gefunden.",
+    "ERR_ARKE_GAME_UNSUPPORTED": "Für die Spielversion dieser Instanz gibt es keine Arke-Version.",
+    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke benötigt eine andere LeviLamina-Version als diese Instanz. Installiere zuerst Arke über seine Seite im Marktplatz und dann das Shaderpack.",
+    "ERR_PKG_INDEX_UNAVAILABLE": "Der Mod-Katalog (levimc.org) ist nicht erreichbar.",
     "ERR_MODPACK_PACKAGE_STATE": "Die installierten Pakete dieser Instanz können nicht gelesen werden.",
     "ERR_MODPACK_EXPORT": "Das Modpack kann nicht geschrieben werden.",
     "ERR_MODPACK_INVALID_METADATA": "Name, ID oder Version des Modpacks ist ungültig.",
@@ -1262,7 +1265,10 @@
       "installing_body": "Die Datei wird über die Paketverwaltung installiert…",
       "package_success_msg": "Installiert",
       "package_success_desc": "Der Inhalt wurde als Paket installiert; die Paketverwaltung verfolgt ihn und kann ihn aktualisieren oder deinstallieren.",
-      "also_installs": "Installiert auch die zusammen veröffentlichte andere Hälfte: {{files}}"
+      "also_installs": "Installiert auch die zusammen veröffentlichte andere Hälfte: {{files}}",
+      "arke_check": "Arke wird geprüft",
+      "arke_installing_body": "Arke, das Shaderpacks ausführt, wird geprüft und bei Bedarf installiert…",
+      "shader_success_desc": "Das Shaderpack ist als Paket im Ordner shaderpacks von Arke installiert; die Paketverwaltung verfolgt es. Öffne im Spiel die Arke-Einstellungen (Schaltfläche oben links) und wähle es aus."
     },
     "loading_description": "Beschreibung wird geladen…",
     "mod_tabs": {
@@ -1280,7 +1286,8 @@
         "downloads": "Downloads",
         "actions": "Aktionen"
       }
-    }
+    },
+    "shaders_class": "Shader (Arke)"
   },
   "catalog": {
     "search_placeholder": "Ressourcen suchen…",

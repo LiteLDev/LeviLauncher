@@ -249,3 +249,60 @@ func TestCurseForgeInstallsTheHalvesOfAnAddonAsOnePackage(t *testing.T) {
 		t.Fatalf("files %v, want both halves", files)
 	}
 }
+
+func TestCurseForgeInstallsAShaderPackIntoArke(t *testing.T) {
+	h, cf := newCurseForgeHarness(t, "1.26.60.1")
+	cf.addProject(500, curseForgeJava, "Shaders",
+		cfFileJSON(6001, "Pretty Shaders v2.zip", 1, []string{"1.21.4", "Iris"}),
+		cfFileJSON(6000, "Pretty Shaders v1.zip", 1, []string{"1.20.1"}),
+		cfFileJSON(5999, "Pretty Shaders.jar", 1, nil))
+	cf.pages[fmt.Sprintf("%s/mods/500", CurseForgeAPI)] = fmt.Sprintf(
+		`{ "data": { "id": 500, "gameId": %d, "classId": %d, "name": "Pretty Shaders" } }`,
+		curseForgeJava, curseForgeShaders)
+	h.addTag(arkePackage, "0.1.9", "lip.toml", pkgJSONFor(arkePackage, "0.1.9", pkgmodel.SideClient,
+		selfAsset("arke.dll", "mods/arke/arke.dll")), "arke.dll", "arke")
+	h.addDownload("https://edge.forgecdn.net/files/6001/Pretty%20Shaders%20v2.zip",
+		zipOf("shaders/composite.fsh", "v2", "shaders/lang/en_us.lang", "en"))
+	h.addDownload("https://edge.forgecdn.net/files/6000/Pretty%20Shaders%20v1.zip",
+		zipOf("shaders/composite.fsh", "v1"))
+
+	// The newest .zip, whatever its Java Edition game versions, with Arke.
+	h.must(h.install("curseforge.com/500"))
+	if got, want := h.summary(), []string{"github.com/LiteLDev/Arke@0.1.9 dep",
+		"curseforge.com/500@6001.0.0 explicit"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("summary %v, want %v", got, want)
+	}
+	if got := h.read("mods/arke/shaderpacks/Pretty Shaders v2/shaders/composite.fsh"); got != "v2" {
+		t.Fatalf("composite.fsh = %q", got)
+	}
+	if !h.exists("mods/arke/arke.dll") {
+		t.Fatal("Arke is not installed")
+	}
+
+	// Another file replaces the folder of the first.
+	h.must(h.update("curseforge.com/500@6000.0.0"))
+	if h.exists("mods/arke/shaderpacks/Pretty Shaders v2") ||
+		h.read("mods/arke/shaderpacks/Pretty Shaders v1/shaders/composite.fsh") != "v1" {
+		t.Fatalf("after changing the file: %v", h.snapshot())
+	}
+	h.must(h.uninstall("curseforge.com/500"))
+	if h.exists("mods/arke/shaderpacks/Pretty Shaders v1/shaders/composite.fsh") {
+		t.Fatal("the shader pack is left after uninstalling")
+	}
+}
+
+func TestShaderPackFolder(t *testing.T) {
+	for name, want := range map[string]string{
+		"ComplementaryReimagined_r5.6.1.zip": "ComplementaryReimagined_r5.6.1",
+		"BSL_v10.0.ZIP":                      "BSL_v10.0",
+		`a:b*c?.zip`:                         "a_b_c_",
+		"trailing. .zip":                     "trailing",
+		".zip":                               "",
+		"pack.jar":                           "",
+		"...zip":                             "",
+	} {
+		if got := shaderPackFolder(name); got != want {
+			t.Errorf("shaderPackFolder(%q) = %q, want %q", name, got, want)
+		}
+	}
+}

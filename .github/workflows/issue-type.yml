@@ -1,0 +1,41 @@
+name: Issue Type
+
+# The issue templates set the type only when an issue is filed through their
+# web form. Issues opened through the CLI or the API come without one, so the
+# type is taken from the [Bug] / [Feature] prefix of the title instead.
+on:
+  issues:
+    types:
+      - opened
+      - edited
+
+permissions:
+  issues: write
+
+jobs:
+  set-type:
+    name: Set issue type
+    if: github.event.issue.type == null
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Set type from title prefix
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          TITLE: ${{ github.event.issue.title }}
+        run: |
+          shopt -s nocasematch
+          bug='^[[:space:]]*\[bug\]'
+          feature='^[[:space:]]*\[feature( request)?\]'
+          if [[ "$TITLE" =~ $bug ]]; then
+            type=Bug
+          elif [[ "$TITLE" =~ $feature ]]; then
+            type=Feature
+          else
+            echo "No known prefix in title, leaving the type unset."
+            exit 0
+          fi
+          gh api -X PATCH "repos/$REPO/issues/$NUMBER" -f type="$type" --silent
+          echo "Set issue #$NUMBER type to $type."

@@ -1443,6 +1443,9 @@
     "ERR_UWP_DELTA_DOWNLOAD": "下载变动区块失败。请检查网络后重试，实例未作任何改动。",
     "ERR_UNSUPPORTED_FILE": "不支持的文件或文件夹。请导入 .mcworld、.mcpack、.mcaddon、.mcmod、.zip、.toml、.dll 或文件夹。",
     "ERR_FILE_NOT_FOUND": "找不到文件或文件夹。",
+    "ERR_ARKE_GAME_UNSUPPORTED": "Arke 没有适用于该实例游戏版本的版本。",
+    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke 需要的 LeviLamina 版本与该实例不同。请先在资源市场的 Arke 页面安装 Arke，再安装光影包。",
+    "ERR_PKG_INDEX_UNAVAILABLE": "无法连接模组目录（levimc.org）。",
     "ERR_MODPACK_PACKAGE_STATE": "无法读取此实例已安装的包。",
     "ERR_MODPACK_EXPORT": "无法写入整合包。",
     "ERR_MODPACK_INVALID_METADATA": "整合包的名称、ID 或版本无效。",
@@ -1615,7 +1618,10 @@
       "installing_body": "正在通过包管理安装文件…",
       "package_success_msg": "安装成功",
       "package_success_desc": "内容已作为包安装，包管理会跟踪它，可用于更新或卸载。",
-      "also_installs": "同时安装与其一起发布的另一部分：{{files}}"
+      "also_installs": "同时安装与其一起发布的另一部分：{{files}}",
+      "arke_check": "检查 Arke",
+      "arke_installing_body": "正在检查运行光影所需的 Arke，未安装时会自动安装…",
+      "shader_success_desc": "光影包已作为包安装到 Arke 的 shaderpacks 文件夹，包管理会跟踪它。进入游戏后，点击左上角的 Arke 设置按钮选择它。"
     },
     "loading_description": "正在加载描述…",
     "mod_tabs": {
@@ -1633,7 +1639,8 @@
         "downloads": "下载量",
         "actions": "操作"
       }
-    }
+    },
+    "shaders_class": "光影（Arke）"
   },
   "catalog": {
     "search_placeholder": "搜索资源…",

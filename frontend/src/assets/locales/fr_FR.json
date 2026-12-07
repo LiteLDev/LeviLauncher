@@ -1090,6 +1090,9 @@
     "ERR_PKG_INVALID_GITHUB_PROXY": "Saisissez une URL HTTP(S) valide",
     "ERR_UNSUPPORTED_FILE": "Fichier ou dossier non pris en charge. Importe un .mcworld, .mcpack, .mcaddon, .mcmod, .zip, .toml, .dll ou un dossier.",
     "ERR_FILE_NOT_FOUND": "Fichier ou dossier introuvable.",
+    "ERR_ARKE_GAME_UNSUPPORTED": "Arke n'a pas de version pour la version du jeu de cette instance.",
+    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke nécessite une autre version de LeviLamina que celle de cette instance. Installez d'abord Arke depuis sa page du Marché, puis le pack de shaders.",
+    "ERR_PKG_INDEX_UNAVAILABLE": "Impossible de joindre le catalogue de mods (levimc.org).",
     "ERR_MODPACK_PACKAGE_STATE": "Impossible de lire les paquets installés dans cette instance.",
     "ERR_MODPACK_EXPORT": "Impossible d’écrire le modpack.",
     "ERR_MODPACK_INVALID_METADATA": "Le nom, l’ID ou la version du modpack n’est pas valide.",
@@ -1262,7 +1265,10 @@
       "installing_body": "Installation du fichier via le gestionnaire de paquets…",
       "package_success_msg": "Installé",
       "package_success_desc": "Le contenu a été installé en tant que paquet : le gestionnaire de paquets le suit et peut le mettre à jour ou le désinstaller.",
-      "also_installs": "Installe aussi l’autre moitié publiée avec lui : {{files}}"
+      "also_installs": "Installe aussi l’autre moitié publiée avec lui : {{files}}",
+      "arke_check": "Vérification d'Arke",
+      "arke_installing_body": "Vérification d'Arke, qui exécute les shaders, et installation si nécessaire…",
+      "shader_success_desc": "Le pack de shaders est installé comme paquet dans le dossier shaderpacks d'Arke ; le gestionnaire de paquets le suit. En jeu, ouvrez les réglages d'Arke (bouton en haut à gauche) et sélectionnez-le."
     },
     "loading_description": "Chargement de la description…",
     "mod_tabs": {
@@ -1280,7 +1286,8 @@
         "downloads": "Téléchargements",
         "actions": "Actions"
       }
-    }
+    },
+    "shaders_class": "Shaders (Arke)"
   },
   "catalog": {
     "search_placeholder": "Rechercher des ressources…",

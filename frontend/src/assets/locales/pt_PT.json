@@ -1090,6 +1090,9 @@
     "ERR_PKG_INVALID_GITHUB_PROXY": "Insira um URL HTTP(S) válido",
     "ERR_UNSUPPORTED_FILE": "Ficheiro ou pasta não suportado. Importa .mcworld, .mcpack, .mcaddon, .mcmod, .zip, .toml, .dll ou uma pasta.",
     "ERR_FILE_NOT_FOUND": "Ficheiro ou pasta não encontrado.",
+    "ERR_ARKE_GAME_UNSUPPORTED": "O Arke não tem versão para a versão do jogo desta instância.",
+    "ERR_ARKE_NEEDS_LL_CHANGE": "O Arke precisa de outra versão do LeviLamina diferente da desta instância. Instale primeiro o Arke a partir da sua página no Mercado e depois o pacote de shaders.",
+    "ERR_PKG_INDEX_UNAVAILABLE": "Não é possível aceder ao catálogo de mods (levimc.org).",
     "ERR_MODPACK_PACKAGE_STATE": "Não é possível ler os pacotes instalados nesta instância.",
     "ERR_MODPACK_EXPORT": "Não é possível escrever o modpack.",
     "ERR_MODPACK_INVALID_METADATA": "O nome, o ID ou a versão do modpack não são válidos.",
@@ -1262,7 +1265,10 @@
       "installing_body": "A instalar o ficheiro através do gestor de pacotes…",
       "package_success_msg": "Instalado",
       "package_success_desc": "O conteúdo foi instalado como pacote, pelo que o gestor de pacotes o acompanha e pode atualizá-lo ou desinstalá-lo.",
-      "also_installs": "Instala também a outra metade publicada com ele: {{files}}"
+      "also_installs": "Instala também a outra metade publicada com ele: {{files}}",
+      "arke_check": "A verificar o Arke",
+      "arke_installing_body": "A verificar o Arke, que executa os shaders, e a instalá-lo se for preciso…",
+      "shader_success_desc": "O pacote de shaders foi instalado como pacote na pasta shaderpacks do Arke; o gestor de pacotes acompanha-o. No jogo, abra as definições do Arke (botão no canto superior esquerdo) e selecione-o."
     },
     "loading_description": "A carregar descrição…",
     "mod_tabs": {
@@ -1280,7 +1286,8 @@
         "downloads": "Transferências",
         "actions": "Ações"
       }
-    }
+    },
+    "shaders_class": "Shaders (Arke)"
   },
   "catalog": {
     "search_placeholder": "Pesquisar recursos…",

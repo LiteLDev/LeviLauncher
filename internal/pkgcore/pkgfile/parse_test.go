@@ -690,3 +690,29 @@ func TestParseBedrockContentAssetsSeveralTimes(t *testing.T) {
 		t.Errorf("urls: %v", e.Assets[3].URLs)
 	}
 }
+
+func TestParseEmbeddedAssets(t *testing.T) {
+	e := singleEntry(t, withMembers(`"assets":[`+
+		`{"type":"mcworld","src":"content/worlds/My World.mcworld"},`+
+		`{"type":"mcmod","src":"mods/m.mcmod"}]`))
+	if a := e.Assets[0]; a.Src != "content/worlds/My World.mcworld" || len(a.URLs) != 0 || !a.Embedded() {
+		t.Errorf("asset 0: %+v", a)
+	}
+	if e.McmodAsset() != 1 {
+		t.Errorf("mcmod asset %d", e.McmodAsset())
+	}
+	for _, c := range []struct{ asset, member, reason string }{
+		{`{"type":"mcpack","src":"a.mcpack","urls":["https://a.example/a.mcpack"]}`, ".src",
+			`is not allowed together with "urls"`},
+		{`{"type":"mcpack","src":"packs/"}`, ".src", `'packs/' must name a file of the archive of the package`},
+		{`{"type":"mcpack","src":"packs/*.mcpack"}`, ".src", `'packs/*.mcpack' must name a file of the archive of the package`},
+		{`{"type":"mcpack","src":"../a.mcpack"}`, ".src", `'../a.mcpack' must not contain a '..' segment`},
+		{`{"type":"mcpack","src":""}`, ".src", `'' must name a file of the archive of the package`},
+	} {
+		fe := assertInvalid(t, withMembers(`"assets":[`+c.asset+`]`), `$.variants[""][0].assets[0]`+c.member)
+		want := `Invalid package file at $.variants[""][0].assets[0]` + c.member + ": " + c.reason + "."
+		if fe.Message != want {
+			t.Errorf("%s: %q, want %q", c.asset, fe.Message, want)
+		}
+	}
+}

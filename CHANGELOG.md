@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- The CurseForge market lists Java Edition shader packs (Iris and OptiFine), which run on Bedrock with Arke, as the class **Shaders (Arke)**. A shader pack installs as the package `curseforge.com/<project id>`, extracted into `mods/arke/shaderpacks/<file name>/` and depending on Arke, so the package manager tracks, updates and uninstalls it; Arke (and the LeviLamina of the instance's game) is installed first when the instance has none, and an instance whose LeviLamina Arke cannot use asks to install Arke from its page first
+
 ### Changed
 
 - The LeviMC Mods page and the **Resource Market** card are now the **Marketplace** (资源市场 / 資源市場), as on levimc.org, in lip and in LeviLauncher-Android; its developer guide, the deep-link errors and the breadcrumbs of its detail pages (**Resource details**) follow, and what it lists are resources (**Search resources…**, **Resource ID**, **No resources match.**)

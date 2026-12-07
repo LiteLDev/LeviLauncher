@@ -500,14 +500,17 @@ func buildPackageInstallStateIndexIn(workDir string, layout *install.BedrockLayo
 	return states
 }
 
-// modFolders returns the folders of the "mods/<folder>/..." paths in files,
-// without duplicates and sorted case-insensitively.
+// modFolders returns the folders of the "mods/<folder>/<file>" paths in
+// files, without duplicates and sorted case-insensitively. Only files at the
+// top of a mod folder count: a package with files deeper in another mod's
+// folder only (a shader pack in mods/arke/shaderpacks/<pack>/) adds to that
+// mod rather than being it.
 func modFolders(files []string) []string {
 	seen := make(map[string]bool)
 	var out []string
 	for _, file := range files {
 		folder, ok := modFolderOf(file)
-		if !ok {
+		if !ok || strings.Count(strings.Trim(strings.ReplaceAll(file, `\`, "/"), "/ "), "/") != 2 {
 			continue
 		}
 		key := strings.ToLower(folder)

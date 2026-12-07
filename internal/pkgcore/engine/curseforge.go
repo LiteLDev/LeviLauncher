@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math/big"
+	"path"
 	"regexp"
 	"slices"
 	"strconv"
@@ -36,6 +37,17 @@ import (
 //     so instead a file whose game lines all miss the game of the workspace
 //     (Options.GameVersion) is no package of it: a dependency on a project
 //     installs its newest file for the game of the instance.
+//
+// A project of the class "Shaders" of Minecraft (Java Edition) holds shader
+// packs written for Iris and OptiFine, which run on Bedrock with the mod
+// Arke. Its packages are defined the same way, except that:
+//
+//   - its installable files are the .zip files, whatever their game
+//     versions (those of Java Edition);
+//   - the asset of a file is of the type "zip", extracted into a folder of
+//     the shader pack folder of Arke, mods/arke/shaderpacks/<file name
+//     without .zip>/, which Arke reads as it reads the .zip;
+//   - the entry depends on github.com/LiteLDev/Arke ("*").
 
 const (
 	curseForgeHost = "curseforge.com"
@@ -43,6 +55,14 @@ const (
 	CurseForgeAPI = "https://api.curseforge.com/v1"
 	// curseForgeBedrock is the game id of Minecraft Bedrock.
 	curseForgeBedrock = 78022
+	// curseForgeJava and curseForgeShaders are the game id of Minecraft
+	// (Java Edition) and the id of its class "Shaders".
+	curseForgeJava    = 432
+	curseForgeShaders = 6552
+	// arkePackage is the mod that runs shader packs, and shaderPacksDir the
+	// folder it reads them from.
+	arkePackage    = "github.com/LiteLDev/Arke"
+	shaderPacksDir = "mods/arke/shaderpacks/"
 	// curseForgePageSize is how many files a page of the files of a project
 	// has at most.
 	curseForgePageSize = 50
@@ -145,6 +165,7 @@ func loadCurseForge(ctx context.Context, spec string, read CurseForgeReader, pla
 	}
 	var info struct {
 		GameID  *json.Number `json:"gameId"`
+		ClassID *json.Number `json:"classId"`
 		Name    *string      `json:"name"`
 		Summary *string      `json:"summary"`
 		Logo    *struct {
@@ -156,10 +177,18 @@ func loadCurseForge(ctx context.Context, spec string, read CurseForgeReader, pla
 		return nil, unavailablef(nil, "CurseForge describes the project %s in a form the package manager"+
 			" does not read.", id)
 	}
+	shaders := false
 	if game, err := info.GameID.Int64(); err != nil || game != curseForgeBedrock {
-		return nil, unavailablef(nil, "The project %s of CurseForge is not one of Minecraft Bedrock.", id)
+		class := int64(0)
+		if info.ClassID != nil {
+			class, _ = info.ClassID.Int64()
+		}
+		if err != nil || game != curseForgeJava || class != curseForgeShaders {
+			return nil, unavailablef(nil, "The project %s of CurseForge is not one of Minecraft Bedrock.", id)
+		}
+		shaders = true
 	}
-	described := curseForgeInfo{name: info.Name}
+	described := curseForgeInfo{name: info.Name, shaders: shaders}
 	if info.Summary != nil {
 		described.summary = strings.TrimSpace(*info.Summary)
 	}
@@ -173,6 +202,8 @@ func loadCurseForge(ctx context.Context, spec string, read CurseForgeReader, pla
 		}
 	}
 	game, hasGame := parseClientGame(gameVersion)
+	// The game versions of a shader pack are of Java Edition.
+	hasGame = hasGame && !shaders
 
 	var all []cfFile
 	for index := 0; ; index += curseForgePageSize {
@@ -197,7 +228,7 @@ func loadCurseForge(ctx context.Context, spec string, read CurseForgeReader, pla
 					continue
 				}
 			}
-			if curseForgeInstallable(f) {
+			if curseForgeInstallable(f, shaders) {
 				all = append(all, f)
 			}
 		}
@@ -211,7 +242,10 @@ func loadCurseForge(ctx context.Context, spec string, read CurseForgeReader, pla
 		infos[i] = f.info()
 		byID[infos[i].ID] = f
 	}
-	groups := CurseForgeFileGroups(infos)
+	groups := map[int64][]int64{}
+	if !shaders {
+		groups = CurseForgeFileGroups(infos)
+	}
 	out := &curseForgeProject{}
 	for i, f := range all {
 		files := []cfFile{f}
@@ -231,8 +265,9 @@ func loadCurseForge(ctx context.Context, spec string, read CurseForgeReader, pla
 }
 
 // curseForgeInstallable reports whether a file is installable: available,
-// with an https:// download URL and a file of an installable type.
-func curseForgeInstallable(f cfFile) bool {
+// with an https:// download URL and a file of an installable type (a .zip
+// for a shader pack).
+func curseForgeInstallable(f cfFile, shaders bool) bool {
 	if f.ID == nil || f.IsAvailable == nil || !*f.IsAvailable || f.DownloadURL == nil ||
 		!strings.HasPrefix(*f.DownloadURL, "https://") || f.FileName == nil {
 		return false
@@ -240,7 +275,32 @@ func curseForgeInstallable(f cfFile) bool {
 	if number, ok := new(big.Int).SetString(f.ID.String(), 10); !ok || number.Sign() < 0 {
 		return false
 	}
+	if shaders {
+		return shaderPackFolder(*f.FileName) != ""
+	}
 	return curseForgeType(*f.FileName) != ""
+}
+
+// shaderPackFolder is the folder of the shader pack folder of Arke that a
+// shader pack file is extracted into: its name without .zip, with the
+// characters a Windows file name cannot have replaced by '_' and without
+// trailing dots and spaces; "" when the file is no .zip.
+func shaderPackFolder(fileName string) string {
+	base := path.Base(strings.ReplaceAll(fileName, `\`, "/"))
+	if len(base) <= len(".zip") || !strings.EqualFold(base[len(base)-len(".zip"):], ".zip") {
+		return ""
+	}
+	base = strings.Map(func(r rune) rune {
+		if r < 0x20 || strings.ContainsRune(`<>:"/\|?*`, r) {
+			return '_'
+		}
+		return r
+	}, base[:len(base)-len(".zip")])
+	base = strings.TrimRight(strings.TrimSpace(base), ". ")
+	if base == "" || base == "." || base == ".." {
+		return ""
+	}
+	return base
 }
 
 // curseForgeType is the asset type of a file name, or "".
@@ -282,6 +342,8 @@ type curseForgeInfo struct {
 	name    *string
 	summary string
 	logo    string
+	// shaders: the project is of shader packs, which Arke runs.
+	shaders bool
 }
 
 // curseForgePackageOf is the package of the installable file files[0],
@@ -320,9 +382,21 @@ func curseForgePackageOf(id string, project curseForgeInfo, files []cfFile, plat
 			}
 		}
 		asset := doc.NewObject()
-		asset.Set("type", curseForgeType(*file.FileName))
-		asset.Set("urls", []any{*file.DownloadURL})
+		if project.shaders {
+			placement := doc.NewObject()
+			placement.Set("src", "")
+			placement.Set("dest", shaderPacksDir+shaderPackFolder(*file.FileName)+"/")
+			asset.Set("type", string(pkgmodel.AssetZip))
+			asset.Set("urls", []any{*file.DownloadURL})
+			asset.Set("place", []any{placement})
+		} else {
+			asset.Set("type", curseForgeType(*file.FileName))
+			asset.Set("urls", []any{*file.DownloadURL})
+		}
 		assets = append(assets, asset)
+	}
+	if project.shaders {
+		deps.Set(arkePackage, "*")
 	}
 	if len(deps.Keys()) > 0 {
 		entry.Set("deps", deps)

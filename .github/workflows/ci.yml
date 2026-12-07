@@ -103,6 +103,10 @@ jobs:
         working-directory: frontend
         run: npm run test:resource-item
 
+      - name: Test where popovers open
+        working-directory: frontend
+        run: npm run test:overlay-boundary
+
       - name: Test the mod configuration tree
         working-directory: frontend
         run: npm run test:mod-config

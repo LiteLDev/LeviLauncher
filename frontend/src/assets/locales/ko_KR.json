@@ -1327,6 +1327,7 @@
       "current_installed_version_label": "현재 설치된 버전",
       "checking_current_installed_version": "현재 설치된 버전 확인 중…",
       "prerelease": "사전 출시",
+      "modpack": "모드팩",
       "released_on": "{{date}} 출시",
       "no_client_variant": "이 모드에는 {{platform}} 클라이언트용 변형이 없어 LeviLauncher에서 설치할 수 없습니다.",
       "new_instance_hint": "버전 {{version}}은(는) Minecraft {{gameVersion}} 및 LeviLamina {{llVersion}}에서 실행됩니다. 해당 게임의 새 인스턴스에서 실행할 수 있습니다.",
@@ -1353,6 +1354,7 @@
       "title_count": "필터 ({{count}})",
       "clear": "모든 필터 지우기",
       "active": "적용된 필터",
+      "category": "분류",
       "tags": "태그",
       "other_tags": "기타 태그",
       "license": "라이선스",
@@ -1367,6 +1369,10 @@
       "depends_on": "{{name}}에 의존",
       "more_by_owner": "{{owner}}의 다른 모드",
       "more_tags": "{{count}}개 더"
+    },
+    "category": {
+      "mod": "모드",
+      "modpack": "모드팩"
     },
     "tags": {
       "adventure": "모험",

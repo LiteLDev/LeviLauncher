@@ -37,6 +37,10 @@ import { LuSearch } from "react-icons/lu";
 import { motion } from "framer-motion";
 
 import { AdaptiveSelectPopover } from "@/components/AdaptivePopover";
+import {
+  CURSEFORGE_JAVA_GAME_ID,
+  CURSEFORGE_SHADERS_CLASS_ID,
+} from "@/utils/curseForgeShaders";
 const CURSEFORGE_GAME_ID = "78022";
 
 
@@ -80,11 +84,21 @@ export const CurseForgePage: React.FC = () => {
   const lastScrollTopRef = React.useRef(0);
   const searchSeqRef = React.useRef(0);
 
+  // The shader class is of another game (Java Edition), shown last.
+  const isShaders = selectedClass === CURSEFORGE_SHADERS_CLASS_ID;
+  const classLabel = (c: { id: number; name: string }) =>
+    c.id === CURSEFORGE_SHADERS_CLASS_ID ? t("curseforge.shaders_class") : c.name;
   const classes = useMemo(() => {
     return allCategories
       .filter((c) => c.isClass)
-      .sort((a, b) => a.displayIndex - b.displayIndex);
-  }, [allCategories]);
+      .sort(
+        (a, b) =>
+          Number(a.id === CURSEFORGE_SHADERS_CLASS_ID) -
+            Number(b.id === CURSEFORGE_SHADERS_CLASS_ID) ||
+          a.displayIndex - b.displayIndex,
+      )
+      .map((c) => ({ ...c, name: classLabel(c) }));
+  }, [allCategories, t]);
 
   const categories = useMemo(() => {
     if (!selectedClass) return [];
@@ -285,9 +299,14 @@ export const CurseForgePage: React.FC = () => {
     try {
       setLoading(true);
       setError(null);
-      const [versions, cats] = await Promise.all([
+      const [versions, cats, shaderCats] = await Promise.all([
         GetCurseForgeGameVersions(CURSEFORGE_GAME_ID),
         GetCurseForgeCategories(CURSEFORGE_GAME_ID),
+        // The shader class and its categories; the market works without them.
+        GetCurseForgeCategories(CURSEFORGE_JAVA_GAME_ID).catch((e) => {
+          console.warn("Failed to load the shader categories", e);
+          return [];
+        }),
       ]);
 
       if (versions && versions.length > 0) {
@@ -295,7 +314,14 @@ export const CurseForgePage: React.FC = () => {
       }
 
       if (cats && cats.length > 0) {
-        setAllCategories(cats);
+        setAllCategories([
+          ...cats,
+          ...(shaderCats || []).filter(
+            (c) =>
+              c.id === CURSEFORGE_SHADERS_CLASS_ID ||
+              c.classId === CURSEFORGE_SHADERS_CLASS_ID,
+          ),
+        ]);
         setSelectedClass(0);
       }
     } catch (error) {
@@ -313,9 +339,11 @@ export const CurseForgePage: React.FC = () => {
       setLoading(true);
       setError(null);
       const index = (currentPage - 1) * pageSize;
+      // Shader packs are of Java Edition, whose game versions are not the
+      // Bedrock ones selectable here.
       const response = await SearchCurseForgeMods(
-        CURSEFORGE_GAME_ID,
-        selectedMinecraftVersion,
+        isShaders ? CURSEFORGE_JAVA_GAME_ID : CURSEFORGE_GAME_ID,
+        isShaders ? "" : selectedMinecraftVersion,
         selectedClass,
         selectedCategories,
         query,
@@ -419,6 +447,7 @@ export const CurseForgePage: React.FC = () => {
             <div data-testid="catalog-filters" className={LAYOUT.CATALOG.FILTERS}>
               <Select
                 placeholder={t("curseforge.select_version")}
+                isDisabled={isShaders}
                 value={Array.from([selectedMinecraftVersion])[0] ?? null}
                 onChange={(keys) => {
                   const value = keys as string;
@@ -685,7 +714,7 @@ export const CurseForgePage: React.FC = () => {
                                   "h-5 text-[10px] bg-accent/10 text-accent font-medium",
                                 )}
                               >
-                                <Chip.Label>{classCat.name}</Chip.Label>
+                                <Chip.Label>{classLabel(classCat)}</Chip.Label>
                               </Chip>
                             ) : null}
                             {mod.categories

@@ -479,6 +479,13 @@ func TestBuildPackageInstallStateIndexGivesModFolders(t *testing.T) {
 	})
 	got := states["example.com/a/b"].Folders
 	want := []string{"Alpha", "Beta", "zeta"}
+	// Files deeper in another mod's folder do not make it the package's.
+	shader := buildPackageInstallStateIndex([]engine.InstalledPackage{
+		installedPackage("curseforge.com/1@2.0.0", true, "mods/arke/shaderpacks/Pack/shaders/final.fsh"),
+	})["curseforge.com/1"]
+	if len(shader.Folders) != 0 {
+		t.Fatalf("shader pack folders = %v, want none", shader.Folders)
+	}
 	if len(got) != len(want) {
 		t.Fatalf("folders = %v, want %v", got, want)
 	}

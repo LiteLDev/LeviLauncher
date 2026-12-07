@@ -1442,7 +1442,10 @@
     "ERR_UWP_DELTA_UNAVAILABLE": "This version can't be upgraded by downloading only changes (the server or package does not support it). Download the full package instead.",
     "ERR_UWP_DELTA_DOWNLOAD": "Downloading the changed blocks failed. Check your connection and try again; the instance was not changed.",
     "ERR_UNSUPPORTED_FILE": "Unsupported file or folder. Import .mcworld, .mcpack, .mcaddon, .mcmod, .zip, .toml, .dll or a folder.",
-    "ERR_FILE_NOT_FOUND": "File or folder not found."
+    "ERR_FILE_NOT_FOUND": "File or folder not found.",
+    "ERR_ARKE_GAME_UNSUPPORTED": "Arke has no version for this instance's game version.",
+    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke needs another LeviLamina version than this instance has. Install Arke from its page in the Marketplace first, then install the shader pack.",
+    "ERR_PKG_INDEX_UNAVAILABLE": "Cannot reach the mod catalogue (levimc.org)."
   },
   "filemanager": {
     "sort": {
@@ -1606,7 +1609,10 @@
       "installing_body": "Installing the file through the package manager…",
       "package_success_msg": "Installed",
       "package_success_desc": "The content was installed as a package, so the package manager tracks it and can update or uninstall it.",
-      "also_installs": "Also installs the other half released with it: {{files}}"
+      "also_installs": "Also installs the other half released with it: {{files}}",
+      "arke_check": "Checking Arke",
+      "arke_installing_body": "Checking for Arke, which runs shader packs, and installing it if needed…",
+      "shader_success_desc": "The shader pack is installed as a package into Arke's shaderpacks folder; the package manager tracks it. In the game, open Arke's settings (the button at the top left) and choose it."
     },
     "loading_description": "Loading description…",
     "mod_tabs": {
@@ -1624,7 +1630,8 @@
         "downloads": "Downloads",
         "actions": "Actions"
       }
-    }
+    },
+    "shaders_class": "Shaders (Arke)"
   },
   "catalog": {
     "search_placeholder": "Search resources…",

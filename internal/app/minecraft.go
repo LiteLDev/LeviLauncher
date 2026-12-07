@@ -155,6 +155,12 @@ func (a *Minecraft) InstallCurseForgeFile(targetName string, projectID int64, fi
 	return mcservice.InstallCurseForgeFile(a.ctx, targetName, projectID, fileID, releaseType)
 }
 
+// EnsureArke installs Arke, which runs Java Edition shader packs, into an
+// instance unless it is installed, before a shader pack is installed.
+func (a *Minecraft) EnsureArke(targetName string) string {
+	return mcservice.EnsureArke(a.ctx, targetName)
+}
+
 // InstallLocalPackage installs a package from a local ZIP archive, directory
 // or lip.toml into an instance.
 func (a *Minecraft) InstallLocalPackage(targetName string, path string) string {

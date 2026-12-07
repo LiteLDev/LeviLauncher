@@ -1089,7 +1089,10 @@
     "ERR_UWP_PREPARE": "No se ha podido preparar esta instancia para registrarla en Windows. Comprueba los permisos de la carpeta de la instancia y vuelve a intentarlo.",
     "ERR_PKG_INVALID_GITHUB_PROXY": "Introduce una URL HTTP(S) válida",
     "ERR_UNSUPPORTED_FILE": "Archivo o carpeta no compatible. Importa .mcworld, .mcpack, .mcaddon, .mcmod, .zip, .toml, .dll o una carpeta.",
-    "ERR_FILE_NOT_FOUND": "No se encontró el archivo o la carpeta."
+    "ERR_FILE_NOT_FOUND": "No se encontró el archivo o la carpeta.",
+    "ERR_ARKE_GAME_UNSUPPORTED": "Arke no tiene versión para la versión del juego de esta instancia.",
+    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke necesita otra versión de LeviLamina distinta a la de esta instancia. Instala primero Arke desde su página del Mercado y después el paquete de shaders.",
+    "ERR_PKG_INDEX_UNAVAILABLE": "No se puede acceder al catálogo de mods (levimc.org)."
   },
   "filemanager": {
     "sort": {
@@ -1253,7 +1256,10 @@
       "installing_body": "Instalando el archivo con el gestor de paquetes…",
       "package_success_msg": "Instalado",
       "package_success_desc": "El contenido se instaló como paquete, así que el gestor de paquetes lo sigue y puede actualizarlo o desinstalarlo.",
-      "also_installs": "También instala la otra mitad publicada con él: {{files}}"
+      "also_installs": "También instala la otra mitad publicada con él: {{files}}",
+      "arke_check": "Comprobando Arke",
+      "arke_installing_body": "Comprobando Arke, que ejecuta los shaders, e instalándolo si hace falta…",
+      "shader_success_desc": "El paquete de shaders se ha instalado como paquete en la carpeta shaderpacks de Arke; el gestor de paquetes lo controla. En el juego, abre los ajustes de Arke (botón arriba a la izquierda) y selecciónalo."
     },
     "loading_description": "Cargando descripción…",
     "mod_tabs": {
@@ -1271,7 +1277,8 @@
         "downloads": "Descargas",
         "actions": "Acciones"
       }
-    }
+    },
+    "shaders_class": "Shaders (Arke)"
   },
   "catalog": {
     "search_placeholder": "Buscar recursos…",

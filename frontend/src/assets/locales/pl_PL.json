@@ -1089,7 +1089,10 @@
     "ERR_UWP_PREPARE": "Nie udało się przygotować tej instancji do rejestracji w systemie Windows. Sprawdź uprawnienia folderu instancji, a następnie spróbuj ponownie.",
     "ERR_PKG_INVALID_GITHUB_PROXY": "Wprowadź prawidłowy adres URL HTTP(S)",
     "ERR_UNSUPPORTED_FILE": "Nieobsługiwany plik lub folder. Zaimportuj .mcworld, .mcpack, .mcaddon, .mcmod, .zip, .toml, .dll lub folder.",
-    "ERR_FILE_NOT_FOUND": "Nie znaleziono pliku ani folderu."
+    "ERR_FILE_NOT_FOUND": "Nie znaleziono pliku ani folderu.",
+    "ERR_ARKE_GAME_UNSUPPORTED": "Arke nie ma wersji dla wersji gry tej instancji.",
+    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke wymaga innej wersji LeviLamina niż ta instancja. Najpierw zainstaluj Arke z jego strony w Sklepie, a potem paczkę shaderów.",
+    "ERR_PKG_INDEX_UNAVAILABLE": "Nie można połączyć się z katalogiem modów (levimc.org)."
   },
   "filemanager": {
     "sort": {
@@ -1253,7 +1256,10 @@
       "installing_body": "Instalowanie pliku przez menedżer pakietów…",
       "package_success_msg": "Zainstalowano",
       "package_success_desc": "Zawartość została zainstalowana jako pakiet, więc menedżer pakietów ją śledzi i może ją zaktualizować lub odinstalować.",
-      "also_installs": "Instaluje też drugą część wydaną razem z nim: {{files}}"
+      "also_installs": "Instaluje też drugą część wydaną razem z nim: {{files}}",
+      "arke_check": "Sprawdzanie Arke",
+      "arke_installing_body": "Sprawdzanie Arke, który uruchamia shadery, i instalowanie go w razie potrzeby…",
+      "shader_success_desc": "Paczka shaderów została zainstalowana jako pakiet w folderze shaderpacks Arke; menedżer pakietów ją śledzi. W grze otwórz ustawienia Arke (przycisk w lewym górnym rogu) i wybierz ją."
     },
     "loading_description": "Wczytywanie opisu…",
     "mod_tabs": {
@@ -1271,7 +1277,8 @@
         "downloads": "Pobrania",
         "actions": "Akcje"
       }
-    }
+    },
+    "shaders_class": "Shadery (Arke)"
   },
   "catalog": {
     "search_placeholder": "Szukaj zasobów…",

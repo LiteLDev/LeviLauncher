@@ -1089,7 +1089,10 @@
     "ERR_UWP_PREPARE": "이 인스턴스의 Windows 등록을 준비할 수 없습니다. 인스턴스 폴더 권한을 확인한 뒤 다시 시도하세요.",
     "ERR_PKG_INVALID_GITHUB_PROXY": "유효한 HTTP(S) URL을 입력하세요",
     "ERR_UNSUPPORTED_FILE": "지원하지 않는 파일 또는 폴더입니다. .mcworld, .mcpack, .mcaddon, .mcmod, .zip, .toml, .dll 또는 폴더를 가져오세요.",
-    "ERR_FILE_NOT_FOUND": "파일 또는 폴더를 찾을 수 없습니다."
+    "ERR_FILE_NOT_FOUND": "파일 또는 폴더를 찾을 수 없습니다.",
+    "ERR_ARKE_GAME_UNSUPPORTED": "이 인스턴스의 게임 버전에 맞는 Arke 버전이 없습니다.",
+    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke에는 이 인스턴스와 다른 LeviLamina 버전이 필요합니다. 먼저 마켓의 Arke 페이지에서 Arke를 설치한 뒤 셰이더 팩을 설치하세요.",
+    "ERR_PKG_INDEX_UNAVAILABLE": "모드 카탈로그(levimc.org)에 연결할 수 없습니다."
   },
   "filemanager": {
     "sort": {
@@ -1253,7 +1256,10 @@
       "installing_body": "패키지 관리자로 파일을 설치하는 중…",
       "package_success_msg": "설치 완료",
       "package_success_desc": "콘텐츠가 패키지로 설치되어 패키지 관리자가 추적하며 업데이트하거나 제거할 수 있습니다.",
-      "also_installs": "함께 배포된 나머지 파일도 설치합니다: {{files}}"
+      "also_installs": "함께 배포된 나머지 파일도 설치합니다: {{files}}",
+      "arke_check": "Arke 확인 중",
+      "arke_installing_body": "셰이더 실행에 필요한 Arke를 확인하고, 없으면 설치하는 중…",
+      "shader_success_desc": "셰이더 팩을 패키지로 Arke의 shaderpacks 폴더에 설치했습니다. 패키지 관리자가 추적합니다. 게임에서 왼쪽 위의 Arke 설정 버튼을 눌러 선택하세요."
     },
     "loading_description": "설명 로딩 중…",
     "mod_tabs": {
@@ -1271,7 +1277,8 @@
         "downloads": "다운로드",
         "actions": "작업"
       }
-    }
+    },
+    "shaders_class": "셰이더 (Arke)"
   },
   "catalog": {
     "search_placeholder": "리소스 검색…",

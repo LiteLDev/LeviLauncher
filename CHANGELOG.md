@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- A **Configure** button in a mod's details edits its configuration files as lip does: the `.json` and `.toml` files below the mod's `config/` folder and its `config.json` and `config.toml`. The editor is a tree (objects, arrays, text, numbers, booleans); a JSON file may hold comments and trailing commas; saving a TOML file keeps its comments and changes only the values that changed. A JSON Schema, from `$schema` in a JSON file, a `#:schema` comment or `$schema` key in a TOML file, or `<name>.schema.json` next to the file (a file of the mod folder, or an `https://` URL kept in the cache), gives each value its title and description, marks invalid values, and rejects a change that would add an error ([#115](https://github.com/LiteLDev/LeviLauncher/issues/115))
+
 ### Changed
 
 - The LeviMC Mods page and the **Resource Market** card are now the **Marketplace** (资源市场 / 資源市場), as on levimc.org, in lip and in LeviLauncher-Android; its developer guide, the deep-link errors and the breadcrumbs of its detail pages (**Resource details**) follow, and what it lists are resources (**Search resources…**, **Resource ID**, **No resources match.**)

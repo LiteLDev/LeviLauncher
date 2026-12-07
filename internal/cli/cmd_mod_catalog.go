@@ -36,6 +36,8 @@ type modSearchItem struct {
 	Heat       int64  `json:"heat"`
 	Updated    string `json:"updated"`
 	ProjectURL string `json:"projectUrl"`
+	// Category is "modpack" when the latest version is a modpack, else "mod".
+	Category string `json:"category"`
 }
 
 func init() {
@@ -50,16 +52,17 @@ computer's platform are listed.
 
 Only mods that run on the default instance's game version are shown (the
 instance from -i, $LEVILAUNCHER_INSTANCE or 'use'); --game picks another
-game version and --any-version turns the filter off. --tag, --license,
---dep and --author narrow the list further (each takes a comma list and
-can be repeated). The catalogue is cached for 30 minutes; --refresh fetches
+game version and --any-version turns the filter off. --category, --tag,
+--license, --dep and --author narrow the list further (each takes a comma
+list and can be repeated). The catalogue is cached for 30 minutes; --refresh fetches
 it again.`,
 		Examples: []string{"mod search", "mod search economy --any-version", "mod search --game 1.21.50 --sort updated",
-			"mod search --tag library,-api --license permissive", "mod search --author LiteLDev --dep LiteLDev/LegacyRemoteCall"},
+			"mod search --category modpack", "mod search --tag library,-api --license permissive", "mod search --author LiteLDev --dep LiteLDev/LegacyRemoteCall"},
 		Flags: []*Flag{
 			StringFlag("game", "", "<version>", "only mods for this game version (\"latest\" or a prefix like 1.21.50)"),
 			BoolFlag("any-version", "", "do not filter by game version"),
 			StringFlag("loader-version", "", "<version>", "only mods that accept this LeviLamina version"),
+			StringsFlag("category", "", "<category>", "only mods of any of these categories: mod, modpack (a modpack's latest version is one)"),
 			StringsFlag("tag", "", "<tag>", "only mods with every tag; -tag excludes one (featured tags take their aliases: money is economy)"),
 			StringsFlag("license", "", "<license>", "only mods under any of these licenses: a family (permissive, weak-copyleft, copyleft, other, none) or an SPDX id"),
 			StringsFlag("dep", "", "<package>", "only mods whose latest version depends on every one of these packages"),
@@ -113,6 +116,10 @@ func runModSearch(c *Ctx) error {
 	if limit < 1 || page < 1 {
 		return UsageError("--limit and --page must be at least 1")
 	}
+	categories, unknownCategories := modindex.CategoryValues(modListFlag(c, "category"))
+	if len(unknownCategories) > 0 {
+		return UsageError("unknown category %q; use mod or modpack", unknownCategories[0])
+	}
 	licenses := modListFlag(c, "license")
 	for _, l := range licenses {
 		if strings.EqualFold(l, "oss") {
@@ -135,7 +142,7 @@ func runModSearch(c *Ctx) error {
 	if len(unknownLicenses) > 0 {
 		return UsageError("no mod of the catalogue is under license %q; use a family (permissive, weak-copyleft, copyleft, other, none) or an SPDX id a mod has", unknownLicenses[0])
 	}
-	q := modindex.Query{Text: strings.Join(c.Args, " "), Sort: c.String("sort"), LoaderVersion: c.String("loader-version"),
+	q := modindex.Query{Text: strings.Join(c.Args, " "), Category: categories, Sort: c.String("sort"), LoaderVersion: c.String("loader-version"),
 		Tags: modindex.TagFacet(modListFlag(c, "tag")), License: licenses, Deps: deps, Authors: modListFlag(c, "author")}
 	if q.Sort == "" {
 		q.Sort = modindex.SortRelevance
@@ -185,7 +192,8 @@ func runModSearch(c *Ctx) error {
 		items[i] = modSearchItem{ID: shortPackageID(p.Identifier), Name: p.Name, Description: p.Description, Author: p.Owner,
 			Owner: p.Owner, Tags: p.Tags, License: p.License, LicenseFamily: p.LicenseFamily, Deps: p.Deps,
 			GameVersions: p.GameVersions, Latest: p.LatestVersion(), Versions: p.Versions, LoaderRanges: p.LLRanges,
-			Stars: p.Stars, Downloads: p.Downloads, Heat: p.Heat, Updated: p.Updated, ProjectURL: p.ProjectURL}
+			Stars: p.Stars, Downloads: p.Downloads, Heat: p.Heat, Updated: p.Updated, ProjectURL: p.ProjectURL,
+			Category: modindex.CategoryOf(p)}
 		ids[i] = items[i].ID
 	}
 	return c.Render(items, ids, func(w io.Writer) error {

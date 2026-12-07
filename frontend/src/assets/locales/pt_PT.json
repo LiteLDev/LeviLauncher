@@ -1327,6 +1327,7 @@
       "current_installed_version_label": "Versão atualmente instalada",
       "checking_current_installed_version": "A verificar versão atualmente instalada…",
       "prerelease": "Pré-lançamento",
+      "modpack": "Modpack",
       "released_on": "Publicado em {{date}}",
       "no_client_variant": "Este mod não tem nenhuma variante para o cliente em {{platform}}, por isso o LeviLauncher não o pode instalar.",
       "new_instance_hint": "A versão {{version}} funciona no Minecraft {{gameVersion}} com o LeviLamina {{llVersion}}. Uma nova instância desse jogo pode executá-la.",
@@ -1353,6 +1354,7 @@
       "title_count": "Filtros ({{count}})",
       "clear": "Limpar todos os filtros",
       "active": "Filtros ativos",
+      "category": "Categoria",
       "tags": "Etiquetas",
       "other_tags": "Outras etiquetas",
       "license": "Licença",
@@ -1367,6 +1369,10 @@
       "depends_on": "Depende de {{name}}",
       "more_by_owner": "Mais de {{owner}}",
       "more_tags": "mais {{count}}"
+    },
+    "category": {
+      "mod": "Mods",
+      "modpack": "Modpacks"
     },
     "tags": {
       "adventure": "Aventura",

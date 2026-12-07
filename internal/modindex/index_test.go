@@ -236,3 +236,31 @@ func TestLookupKeyAndReference(t *testing.T) {
 		t.Errorf("OwnerURL = %q", u)
 	}
 }
+
+func TestModpackVirtualDependency(t *testing.T) {
+	var d Detail
+	err := json.Unmarshal([]byte(`{"id":"github.com/a/pack","name":"pack","versions":[
+		{"version":"2.0.0","variants":{"":[{"side":"client","platform":"win-x64",
+			"deps":{"@modpack":"*","github.com/LiteLDev/LeviLamina":"1.2.*","github.com/a/b":"^1.0.0"}}]}},
+		{"version":"1.0.0","variants":{"":[{"side":"client","platform":"win-x64",
+			"deps":{"github.com/LiteLDev/LeviLamina":"1.1.*"}}]}}]}`), &d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := d.CatalogDeps["@modpack"]; ok {
+		t.Fatalf("catalog deps = %v: a virtual dependency names no package", d.CatalogDeps)
+	}
+	p, ok := ParsePackage(&d)
+	if !ok || len(p.Files) != 2 {
+		t.Fatalf("package = %+v %v", p, ok)
+	}
+	if !p.Files[0].Modpack || p.Files[1].Modpack {
+		t.Fatalf("modpack = %v %v", p.Files[0].Modpack, p.Files[1].Modpack)
+	}
+	if _, ok := p.Files[0].Dependencies["@modpack"]; ok {
+		t.Fatalf("dependencies = %v", p.Files[0].Dependencies)
+	}
+	if !reflect.DeepEqual(p.Files[0].OtherDependencies, map[string]string{"github.com/a/b": "^1.0.0"}) {
+		t.Fatalf("other dependencies = %v", p.Files[0].OtherDependencies)
+	}
+}

@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - The CurseForge market lists Java Edition shader packs (Iris and OptiFine), which run on Bedrock with Arke, as the class **Shaders (Arke)**. A shader pack installs as the package `curseforge.com/<project id>`, extracted into `mods/arke/shaderpacks/<file name>/` and depending on Arke, so the package manager tracks, updates and uninstalls it; Arke (and the LeviLamina of the instance's game) is installed first when the instance has none, and an instance whose LeviLamina Arke cannot use asks to install Arke from its page first
+- The Marketplace's filters start with **Category** (类别 / 類別): **Mods** and **Modpacks** (模组 / 整合包), as on levimc.org; a mod is a modpack when its latest version is one (it depends on `@modpack`), and modpacks are marked **Modpack** in the list. Links take `?category=mod,modpack`, and `mod search` takes `--category` and reports each mod's `category` in `--json`
 
 ### Changed
 

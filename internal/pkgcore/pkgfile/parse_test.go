@@ -394,6 +394,21 @@ func TestParseDependencies(t *testing.T) {
 	assertInvalid(t, withMembers(`"deps":["example.com/a"]`), `$.variants[""][0].deps`)
 }
 
+func TestParseVirtualDependencies(t *testing.T) {
+	e := singleEntry(t, withMembers(`"deps":{"@modpack":"*","example.com/a":"^1.0.0"}`))
+	if !e.Modpack || !reflect.DeepEqual(e.Deps, []pkgmodel.Dep{{Key: "example.com/a", Range: "^1.0.0"}}) {
+		t.Errorf("modpack %v, deps %+v", e.Modpack, e.Deps)
+	}
+	if e := singleEntry(t, withMembers(`"deps":{"example.com/a":"*"}`)); e.Modpack {
+		t.Error("an entry without @modpack is no modpack")
+	}
+	for _, c := range []struct{ key, value string }{
+		{"@modpack", "^1.0.0"}, {"@modpack", ""}, {"@Modpack", "*"}, {"@foo", "*"}, {"@", "*"},
+	} {
+		assertInvalid(t, withMembers(`"deps":{"`+c.key+`":"`+c.value+`"}`), `$.variants[""][0].deps["`+c.key+`"]`)
+	}
+}
+
 func TestParseAssets(t *testing.T) {
 	for _, c := range []struct{ asset, member, reason string }{
 		{`{"type":"tar","urls":["https://a.example/x.tar"]}`, ".type", `must be "self", "zip", "mcmod", "mcpack", "mcaddon" or "mcworld"`},

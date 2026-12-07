@@ -1,11 +1,13 @@
 package modindex
 
 import (
+	"encoding/json"
 	"net/url"
 	"sort"
 	"strings"
 
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/engine"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 )
 
 // LeviLaminaID is the catalogue identifier of LeviLamina.
@@ -85,6 +87,10 @@ type Package struct {
 	// Order is the package's position in the catalogue's index (its default
 	// order, "relevance" without a search).
 	Order int `json:"-"`
+	// Modpack is whether the latest version is a modpack: an entry of it
+	// has the virtual dependency "@modpack" (the catalogue index's
+	// mods[].modpack). Its category is CategoryModpack, else CategoryMod.
+	Modpack bool `json:"modpack,omitempty"`
 }
 
 // Variant is a variant of a package that has an entry for TargetSide and
@@ -110,6 +116,9 @@ type File struct {
 	Dependencies      map[string]string `json:"dependencies"`
 	LLRanges          []string          `json:"llRanges"`
 	OtherDependencies map[string]string `json:"otherDependencies"`
+	// Modpack is whether an entry of the version has the virtual dependency
+	// "@modpack": the version is a modpack (lip.toml(5), "Keys").
+	Modpack bool `json:"modpack,omitempty"`
 }
 
 // SelfVariantRelation lists the "#alias" variants a package's own entries
@@ -220,8 +229,31 @@ type DetailVersion struct {
 type Entry struct {
 	Side     string `json:"side"`
 	Platform string `json:"platform"`
-	// Deps maps a dependency key ("<id>[#<variant>]") to a version range.
+	// Deps maps a dependency key ("<id>[#<variant>]") to a version range,
+	// without the virtual dependencies, which name no package.
 	Deps map[string]string `json:"deps"`
+	// Modpack is whether "deps" has the virtual dependency "@modpack".
+	Modpack bool `json:"modpack,omitempty"`
+}
+
+// UnmarshalJSON decodes an entry, taking the virtual dependencies out of
+// Deps: "@modpack" sets Modpack.
+func (e *Entry) UnmarshalJSON(b []byte) error {
+	type plain Entry
+	var p plain
+	if err := json.Unmarshal(b, &p); err != nil {
+		return err
+	}
+	*e = Entry(p)
+	for k := range e.Deps {
+		if pkgmodel.IsVirtualDependency(k) {
+			if k == pkgmodel.ModpackKey {
+				e.Modpack = true
+			}
+			delete(e.Deps, k)
+		}
+	}
+	return nil
 }
 
 // Readme is a README the catalogue extracted from the repository.
@@ -381,6 +413,7 @@ func variantsOf(d *Detail, identifier, side, platform string) []Variant {
 					continue
 				}
 				matched = true
+				f.Modpack = f.Modpack || e.Modpack
 				depKeys := make([]string, 0, len(e.Deps))
 				for k := range e.Deps {
 					depKeys = append(depKeys, k)
@@ -559,6 +592,7 @@ func ParsePackageFor(d *Detail, side, platform string) (*Package, bool) {
 		PreferredVariant: preferred.Key,
 		Variants:         variants,
 		Files:            preferred.Files,
+		Modpack:          latestIsModpack(d),
 	}
 	p.SetStats(d.CatalogStats)
 	return p, true

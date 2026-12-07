@@ -7,6 +7,7 @@ import {
   LAUNCHER_PLATFORM,
   LAUNCHER_SIDE,
   launcherEntries,
+  detailIsModpack,
   parseModCatalog,
   parseCatalogModDetail,
   preferredVariant,
@@ -147,6 +148,8 @@ export interface PackageFileInfo {
   dependencies: Record<string, string>;
   llDependencyRanges: string[];
   otherDependencies: Record<string, string>;
+  /** Whether the version is a modpack (`@modpack`). */
+  modpack?: boolean;
 }
 
 export interface PackageVariantDetail extends PackageVariantOption {
@@ -508,6 +511,7 @@ const entryFromDetail = (detail: CatalogModDetail): ModCatalogEntry => {
     json: "",
     requiredBy: detail.requiredBy.length,
     order: Number.MAX_SAFE_INTEGER,
+    modpack: detailIsModpack(detail),
   };
 };
 
@@ -518,6 +522,7 @@ const toFileInfo = (file: PackageVariantFile): PackageFileInfo => ({
   dependencies: file.deps,
   llDependencyRanges: file.llRanges,
   otherDependencies: file.otherDeps,
+  modpack: file.modpack,
 });
 
 /**

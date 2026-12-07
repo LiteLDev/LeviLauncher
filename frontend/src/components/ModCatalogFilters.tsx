@@ -10,8 +10,10 @@ import {
   excludeTag,
   FEATURED_BY_ID,
   includeTag,
+  MOD_CATEGORIES,
   toggleValue,
   type LicenseFamilyId,
+  type ModCategory,
   type ModFacet,
   type ModFacetCounts,
   type ModFacetOptions,
@@ -20,6 +22,8 @@ import {
 
 /** The filters the launcher offers besides the search and the version selects (contract A3). */
 export type ModCatalogFilterState = {
+  /** Mods, modpacks: any of them (OR); none is both. */
+  category: ModCategory[];
   tags: ModFacet;
   license: string[];
   dep: string[];
@@ -186,11 +190,16 @@ function LongList<T extends { id: string; label: string; chosen: boolean }>({
   );
 }
 
+/** Toggles a category, keeping {@link MOD_CATEGORIES}' order. */
+const toggleCategory = (list: readonly ModCategory[], c: ModCategory): ModCategory[] =>
+  MOD_CATEGORIES.filter((x) => (x === c ? !list.includes(c) : list.includes(x)));
+
 /**
- * The Tags, License and Dependencies groups of the catalogue (contract A3,
- * the site's filter groups): tags AND with exclusions, the featured tags
- * first with their sprites; licenses OR over families and SPDX ids;
- * dependencies AND. Every option shows how many results it would give.
+ * The Category, Tags, License and Dependencies groups of the catalogue
+ * (contract A3, the site's filter groups): categories OR; tags AND with
+ * exclusions, the featured tags first with their sprites; licenses OR over
+ * families and SPDX ids; dependencies AND. Every option shows how many
+ * results it would give.
  */
 export function ModCatalogFilters({ state, options, counts, names, onChange }: Props) {
   const { t } = useTranslation();
@@ -216,6 +225,24 @@ export function ModCatalogFilters({ state, options, counts, names, onChange }: P
 
   return (
     <div className="grid grid-cols-1 gap-4 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-3">
+      <Group title={t("catalog.filters.category")}>
+        <ul className="flex flex-col gap-0.5">
+          {options.category.map((c) => {
+            const label = t(`catalog.category.${c}`);
+            return (
+              <Option
+                key={c}
+                label={label}
+                text={label}
+                count={counts.category[c] ?? 0}
+                included={state.category.includes(c)}
+                onInclude={() => set({ category: toggleCategory(state.category, c) })}
+              />
+            );
+          })}
+        </ul>
+      </Group>
+
       {tagOptions.length ? (
         <Group title={t("catalog.filters.tags")}>
           {featured.length ? (
@@ -357,8 +384,8 @@ export function ModCatalogFilters({ state, options, counts, names, onChange }: P
 }
 
 /**
- * The filters in force, each a chip that takes it off: tags (excluded ones
- * as "not …"), licenses, dependencies and authors.
+ * The filters in force, each a chip that takes it off: categories, tags
+ * (excluded ones as "not …"), licenses, dependencies and authors.
  */
 export function ModActiveFilters({
   state,
@@ -376,6 +403,11 @@ export function ModActiveFilters({
       ? t(`catalog.license.${value}`)
       : value;
   const chips: { key: string; label: string; remove: () => void; excluded?: boolean }[] = [
+    ...state.category.map((c) => ({
+      key: `category-${c}`,
+      label: t(`catalog.category.${c}`),
+      remove: () => onChange({ ...state, category: toggleCategory(state.category, c) }),
+    })),
     ...state.author.map((a) => ({
       key: `author-${a}`,
       label: t("catalog.by_author_inline", { author: a }),

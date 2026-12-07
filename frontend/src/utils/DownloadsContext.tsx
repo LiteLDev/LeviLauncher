@@ -38,6 +38,10 @@ export interface DownloadItem {
     // Set when the download was started to upgrade this existing instance;
     // the finished download then offers the upgrade instead of a new install.
     upgradeTarget?: string;
+    // Set when the download sets up a new instance for a modpack: the
+    // LeviLamina version and the package to install once it is created.
+    llVersion?: string;
+    pendingPackage?: { identifier: string; name: string; version: string; path?: string };
   };
   // Set while the download waits for a free slot (status "queued").
   queuedAt?: number;
@@ -616,6 +620,10 @@ ${t("troubleshoot.download_failed_hint")}`,
             packageType: installPrompt.installer.packageType,
             installerPath: installPrompt.dest,
             returnTo: ROUTES.downloadTasks,
+            ...(installPrompt.installer.llVersion ? { llVersion: installPrompt.installer.llVersion } : {}),
+            ...(installPrompt.installer.pendingPackage
+              ? { pendingPackage: installPrompt.installer.pendingPackage }
+              : {}),
           } });
         }}
       >

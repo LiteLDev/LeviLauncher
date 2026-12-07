@@ -1450,7 +1450,16 @@
     "ERR_MODCFG_READ": "无法读取配置文件。",
     "ERR_MODCFG_PARSE": "配置文件不是有效的 JSON 或 TOML，无法编辑。",
     "ERR_MODCFG_VALUE": "无法将此值写入文件。",
-    "ERR_MODCFG_WRITE": "无法写入配置文件。"
+    "ERR_MODCFG_WRITE": "无法写入配置文件。",
+    "ERR_MODPACK_PACKAGE_STATE": "无法读取此实例已安装的包。",
+    "ERR_MODPACK_EXPORT": "无法写入整合包。",
+    "ERR_MODPACK_INVALID_METADATA": "整合包的名称、ID 或版本无效。",
+    "ERR_MODPACK_OUTPUT": "无法将整合包保存到该位置。",
+    "ERR_MODPACK_READ": "无法读取整合包：其中没有有效的 lip.toml。",
+    "ERR_MODPACK_NO_CLIENT_ENTRY": "此包没有适用于 Minecraft 客户端的内容。",
+    "ERR_MODPACK_NO_LEVILAMINA": "此整合包没有声明所需的 LeviLamina。",
+    "ERR_MODPACK_LOADER_DB": "无法加载 LeviLamina 版本列表，请检查网络后重试。",
+    "ERR_MODPACK_NO_GAME": "没有能运行此整合包所需 LeviLamina 的正式版 Minecraft。"
   },
   "filemanager": {
     "sort": {
@@ -2851,5 +2860,68 @@
     },
     "delete_managed": "它由包 {{name}} 安装，请改为卸载该包",
     "delete_dependency": "{{name}} 是其他包的依赖，请卸载依赖它的包"
+  },
+  "modpack": {
+    "export": {
+      "section_title": "分享为整合包",
+      "section_body": "把这个实例导出为整合包，好友一键即可导入。不会包含游戏文件；从外部安装的模组以精确版本引用。",
+      "button": "导出整合包",
+      "title": "导出整合包",
+      "description": "选择要分享的内容。从外部安装的包以精确版本引用，导入时再下载；只有别处没有的内容才会打包进文件。",
+      "confirm": "导出…",
+      "save_title": "保存整合包",
+      "zip_filter": "整合包 (ZIP)",
+      "done": "整合包已保存到 {{path}}",
+      "failed": "导出失败（{{code}}）",
+      "name": "名称",
+      "version": "版本",
+      "id": "包 ID",
+      "description_label": "描述",
+      "id_invalid": "请使用模块路径，例如 modpack.local/my-pack",
+      "version_invalid": "请使用 1.0.0 这样的版本号",
+      "name_required": "请输入名称",
+      "kind_modpack": "整合包：导入时会创建一个装有 LeviLamina {{leviLamina}} 的新实例（基于 Minecraft {{game}}）。",
+      "kind_content": "内容包：不含 LeviLamina，可导入到内容兼容的任意游戏版本的实例中。",
+      "game_differs": "本实例运行的是 Minecraft {{game}}，但导入时该版本的 LeviLamina 会安装 Minecraft {{setup}}。",
+      "player": "世界所属玩家",
+      "contents": "内容",
+      "size": "打包大小：{{size}}",
+      "empty": "暂时没有可分享的内容。",
+      "required": "必需",
+      "progress": "正在打包 {{done}} / {{total}}",
+      "group": {
+        "dependency": "依赖",
+        "config": "模组配置",
+        "mod": "手动添加的模组",
+        "localPackage": "本地包",
+        "world": "世界",
+        "behaviorPack": "行为包",
+        "resourcePack": "资源包",
+        "skinPack": "皮肤包"
+      },
+      "group_hint": {
+        "dependency": "导入时按此处安装的精确版本下载。",
+        "config": "你的设置，会覆盖模组的默认配置。",
+        "mod": "打包进文件，因为别处无法下载。",
+        "localPackage": "打包进文件，因为它们来自本地文件。",
+        "world": "以 .mcworld 打包进文件。",
+        "behaviorPack": "以 .mcpack 打包进文件。",
+        "resourcePack": "以 .mcpack 打包进文件。",
+        "skinPack": "以 .mcpack 打包进文件。"
+      }
+    },
+    "import": {
+      "title": "导入整合包",
+      "description": "该整合包会以它所针对的游戏和 LeviLamina 创建一个新实例，然后安装其中的模组、配置和内容。",
+      "install_here": "装入当前实例",
+      "create": "创建实例",
+      "download_and_create": "下载游戏并创建",
+      "target": "Minecraft {{game}} + LeviLamina {{leviLamina}}",
+      "installer_ready": "游戏安装包已下载，将直接复用。",
+      "installer_download": "将先下载游戏安装包，下载完成后会提示你创建实例。",
+      "installer_missing": "没有可下载的该游戏版本安装包。",
+      "download_started": "正在下载 Minecraft {{version}}，完成后会提示你创建实例。",
+      "failed": "无法导入此整合包（{{code}}）"
+    }
   }
 }

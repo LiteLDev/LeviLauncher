@@ -194,9 +194,17 @@ func (t AssetType) IsBedrockContent() bool {
 type Asset struct {
 	Type AssetType
 	// URLs are HTTPS URLs of the same file, tried in order.
-	URLs  []string
+	URLs []string
+	// Src is, for an asset of type "mcmod", "mcpack", "mcaddon" or
+	// "mcworld" that has no URLs, the path of a file in the archive of the
+	// package itself whose content is the asset (lip.toml(5), "Assets").
+	Src   string
 	Place []Placement
 }
+
+// Embedded reports whether the asset is a file of the archive of the package
+// itself (Src) rather than a download.
+func (a Asset) Embedded() bool { return a.Src != "" }
 
 // Placement is a member of the "place" of an asset (EntryPlacement).
 type Placement struct {

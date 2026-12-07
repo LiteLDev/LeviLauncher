@@ -163,16 +163,20 @@ export default function InstallPage() {
   // A mod to install once the instance is created: the mod catalogue opens
   // this page for a mod version that needs another game, with the game and
   // LeviLamina version it runs on, as the package manager sets up a pack.
+  // An import of a modpack opens it with the path of the modpack (path),
+  // installed from that local file.
   const pendingPackage = useMemo<{
     identifier: string;
     name: string;
     version: string;
+    path?: string;
   } | null>(() => {
     const raw = location?.state?.pendingPackage;
     const identifier = String(raw?.identifier || "").trim();
     const version = String(raw?.version || "").trim();
+    const path = String(raw?.path || "").trim();
     if (!identifier || !version) return null;
-    return { identifier, version, name: String(raw?.name || identifier) };
+    return { identifier, version, name: String(raw?.name || identifier), ...(path ? { path } : {}) };
   }, [location?.state?.pendingPackage]);
   // Checked by default, and always while a mod that needs it is pending.
   const [llSwitchOn, setInstallLeviLamina] = useState<boolean>(true);
@@ -753,11 +757,13 @@ export default function InstallPage() {
                   "info",
                   `Install ${pendingPackage.identifier}@${pendingPackage.version}`,
                 );
-                const pkgErr: string = await minecraft.InstallPackage(
-                  name,
-                  pendingPackage.identifier,
-                  pendingPackage.version,
-                );
+                const pkgErr: string = pendingPackage.path
+                  ? await minecraft.InstallLocalPackage(name, pendingPackage.path)
+                  : await minecraft.InstallPackage(
+                      name,
+                      pendingPackage.identifier,
+                      pendingPackage.version,
+                    );
                 if (String(pkgErr || "").trim()) {
                   throw new Error(String(pkgErr));
                 }

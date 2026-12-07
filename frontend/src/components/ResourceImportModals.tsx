@@ -5,6 +5,7 @@ import { FiUploadCloud } from "react-icons/fi";
 import { UnifiedModal } from "@/components/UnifiedModal";
 import { ImportResultModal } from "@/components/ImportResultModal";
 import { DllManifestModal } from "@/components/DllManifestModal";
+import { ModpackImportModal } from "@/components/ModpackImportModal";
 import { ModalDescription, ModalPanel, ModalProgress } from "@/components/ModalPrimitives";
 import type { ResourceImporter } from "@/hooks/useResourceImport";
 import { resolvePlayerDisplayName } from "@/utils/content";
@@ -12,8 +13,8 @@ import { resolvePlayerDisplayName } from "@/utils/content";
 /** The prompts and progress of a resource import. */
 export const ResourceImportModals: React.FC<{ importer: ResourceImporter }> = ({ importer }) => {
   const { t } = useTranslation();
-  const { playerRequest, dllRequest, duplicateRequest, progress, results } = importer;
-  const prompting = Boolean(playerRequest || dllRequest || duplicateRequest);
+  const { playerRequest, dllRequest, duplicateRequest, modpackRequest, progress, results } = importer;
+  const prompting = Boolean(playerRequest || dllRequest || duplicateRequest || modpackRequest);
 
   return (
     <>
@@ -49,6 +50,8 @@ export const ResourceImportModals: React.FC<{ importer: ResourceImporter }> = ({
         results={results ?? { success: [], failed: [] }}
         onConfirm={importer.clearResults}
       />
+
+      <ModpackImportModal request={modpackRequest} />
 
       <DllManifestModal
         fileName={dllRequest?.fileName ?? null}

@@ -71,6 +71,34 @@ func OpenZipBytes(b []byte) (*ZipSource, error) {
 	return newZipSource(bytesOpener(b), "the ZIP archive", false, "The ZIP archive")
 }
 
+// OpenEmbeddedZip validates and opens the file src of the archive of a
+// package, an asset whose content is that ZIP archive (lip.toml(5),
+// "Assets"). Every failure is an *UnavailableError.
+func OpenEmbeddedZip(pkg Source, src string) (*ZipSource, error) {
+	rc, err := pkg.Open(src)
+	if err != nil {
+		return nil, &UnavailableError{
+			Message: "The archive of the package has no file '" + src + "', which an asset names as its src.",
+			Err:     err,
+		}
+	}
+	defer rc.Close()
+	content, err := io.ReadAll(rc)
+	if err != nil {
+		return nil, &UnavailableError{Message: "Could not read '" + src + "' from the archive of the package.", Err: err}
+	}
+	z, err := newZipSource(bytesOpener(content), "'"+src+"' in the archive of the package", false,
+		"The file '"+src+"' in the archive of the package")
+	if err != nil {
+		var unavailable *UnavailableError
+		if errors.As(err, &unavailable) {
+			return nil, err
+		}
+		return nil, &UnavailableError{Message: err.Error(), Err: err}
+	}
+	return z, nil
+}
+
 // OpenLocalZip opens a local ZIP file the way ArchiveProvider.OpenFile does:
 // read once into memory, so that the files installed are exactly the bytes
 // validated, even if the file changes meanwhile, then validated. Every

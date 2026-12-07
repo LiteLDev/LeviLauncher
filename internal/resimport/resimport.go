@@ -18,6 +18,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/content"
 	"github.com/liteldev/LeviLauncher/internal/mods"
 	"github.com/liteldev/LeviLauncher/internal/packages"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgfile"
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/utils"
@@ -66,11 +67,15 @@ func Classify(p string) types.ImportItem {
 			return item
 		}
 		classifyArchive(&item, zr)
+		if item.Kind == types.ImportKindLeviMC {
+			item.Modpack = IsModpack(p)
+		}
 		return item
 	}
 	switch strings.ToLower(filepath.Ext(p)) {
 	case ".toml":
 		item.Kind = types.ImportKindLeviMC
+		item.Modpack = IsModpack(p)
 	case ".dll":
 		item.Kind = types.ImportKindDll
 	case ".mcworld":
@@ -94,6 +99,7 @@ func Classify(p string) types.ImportItem {
 		}
 		if archiveIsLeviMC(zr) {
 			item.Kind = types.ImportKindLeviMC
+			item.Modpack = IsModpack(p)
 			return item
 		}
 		item.Kind = types.ImportKindMod
@@ -107,6 +113,9 @@ func Classify(p string) types.ImportItem {
 			return item
 		}
 		classifyArchive(&item, zr)
+		if item.Kind == types.ImportKindLeviMC {
+			item.Modpack = IsModpack(p)
+		}
 	default:
 		item.Err = ErrUnsupported
 	}
@@ -321,4 +330,58 @@ func dirSkeleton(dir string) (*zip.Reader, error) {
 		return nil, err
 	}
 	return zip.NewReader(bytes.NewReader(buf.Bytes()), int64(buf.Len()))
+}
+
+// ModpackPlatform is the platform of the client entries the launcher
+// installs.
+const ModpackPlatform = "win-x64"
+
+// ReadPackage reads the package file of a LeviMC package: lip.toml at the
+// root of a ZIP archive or a directory, or a .toml file itself.
+func ReadPackage(p string) (*pkgmodel.Document, error) {
+	var data []byte
+	info, err := os.Stat(p)
+	switch {
+	case err != nil:
+		return nil, err
+	case info.IsDir():
+		data, err = os.ReadFile(filepath.Join(p, pkgmodel.PackageFileName))
+	case strings.EqualFold(filepath.Ext(p), ".toml"):
+		data, err = os.ReadFile(p)
+	default:
+		var zr *zip.Reader
+		if zr, err = openZip(p); err == nil {
+			err = fs.ErrNotExist
+			for _, f := range zr.File {
+				if normalizeEntry(f.Name) == pkgmodel.PackageFileName {
+					var rc io.ReadCloser
+					if rc, err = f.Open(); err == nil {
+						data, err = io.ReadAll(rc)
+						rc.Close()
+					}
+					break
+				}
+			}
+		}
+	}
+	if err != nil {
+		return nil, err
+	}
+	return pkgfile.ParseTOML(data)
+}
+
+// ClientEntry is the client entry of the default variant of a package.
+func ClientEntry(d *pkgmodel.Document) *pkgmodel.Entry {
+	return d.SelectEntry("", pkgmodel.SideClient, ModpackPlatform)
+}
+
+// IsModpack reports whether the path is a LeviMC package whose client entry
+// is that of a modpack.
+func IsModpack(p string) bool {
+	d, err := ReadPackage(p)
+	if err != nil {
+		return false
+	}
+	e := ClientEntry(d)
+	return e != nil && e.Modpack
 }

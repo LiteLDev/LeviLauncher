@@ -249,6 +249,17 @@ func (s *VersionService) RestoreInstanceBackup(name string, request types.Instan
 	return mcservice.RestoreInstanceBackup(s.launchContext(), name, request)
 }
 
+// PlanModpackExport lists what exporting the instance as a modpack shares,
+// the worlds those of player ("" picks one).
+func (s *VersionService) PlanModpackExport(name string, player string) types.ModpackExportPlan {
+	return mcservice.PlanModpackExport(name, player)
+}
+
+// ExportModpack writes the instance as a modpack ZIP file.
+func (s *VersionService) ExportModpack(name string, request types.ModpackExportRequest) types.ModpackExportResult {
+	return mcservice.ExportModpack(s.launchContext(), name, request)
+}
+
 // RegisterVersionWithWdapp makes the instance the registered Minecraft of
 // its channel. The command line uses the same code (instancereg).
 func (s *VersionService) RegisterVersionWithWdapp(name string, isPreview bool) string {

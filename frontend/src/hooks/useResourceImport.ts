@@ -55,6 +55,14 @@ export type ImportPlayerRequest = {
   resolve: (player: string) => void;
 };
 
+export type ModpackRequest = {
+  item: types.ImportItem;
+  /** Whether the modpack can also go into the current instance. */
+  canInstallHere: boolean;
+  /** "here" installs it into the current instance; "done" leaves it. */
+  resolve: (choice: "here" | "done") => void;
+};
+
 export type DuplicateRequest = {
   name: string;
   resolve: (overwrite: boolean) => void;
@@ -87,6 +95,7 @@ export const useResourceImport = (t: TFunc, options: ResourceImportOptions) => {
   const [playerRequest, setPlayerRequest] = React.useState<ImportPlayerRequest | null>(null);
   const [dllRequest, setDllRequest] = React.useState<DllRequest | null>(null);
   const [duplicateRequest, setDuplicateRequest] = React.useState<DuplicateRequest | null>(null);
+  const [modpackRequest, setModpackRequest] = React.useState<ModpackRequest | null>(null);
   const inProgressRef = React.useRef(false);
 
   React.useEffect(() => {
@@ -119,6 +128,8 @@ export const useResourceImport = (t: TFunc, options: ResourceImportOptions) => {
     ask<types.ModManifestJson | null>(setDllRequest, { fileName }, null);
   const askOverwrite = (name: string) =>
     ask<boolean>(setDuplicateRequest, { name }, false);
+  const askModpack = (item: types.ImportItem, canInstallHere: boolean) =>
+    ask<"here" | "done">(setModpackRequest, { item, canInstallHere }, "done");
 
   const importFromPaths = async (paths: string[], targetInstance?: string) => {
     // Drop events can arrive again while a prompt is open; keep the batch.
@@ -126,14 +137,24 @@ export const useResourceImport = (t: TFunc, options: ResourceImportOptions) => {
     const normalized = normalizeDroppedFiles(paths);
     if (!normalized.length) return;
     const name = targetInstance ?? optionsRef.current.currentInstance();
-    if (!name) {
-      toast.danger(t("launcherpage.currentVersion_none"));
-      return;
-    }
     inProgressRef.current = true;
     try {
-      const [items, meta, roots] = await Promise.all([
-        ClassifyImportPaths(normalized),
+      // A modpack sets up a new instance of its own (it may also go into the
+      // current one): ask for each before anything else.
+      const classified = await ClassifyImportPaths(normalized);
+      const items: types.ImportItem[] = [];
+      for (const item of classified) {
+        if (!item.err && item.kind === "levimc" && item.modpack) {
+          if ((await askModpack(item, Boolean(name))) !== "here") continue;
+        }
+        items.push(item);
+      }
+      if (!items.length) return;
+      if (!name) {
+        toast.danger(t("launcherpage.currentVersion_none"));
+        return;
+      }
+      const [meta, roots] = await Promise.all([
         GetVersionMeta(name),
         GetContentRoots(name),
       ]);
@@ -244,6 +265,7 @@ export const useResourceImport = (t: TFunc, options: ResourceImportOptions) => {
     playerRequest,
     dllRequest,
     duplicateRequest,
+    modpackRequest,
     importFromPaths,
   };
 };

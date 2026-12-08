@@ -22,6 +22,7 @@ import {
 import * as types from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
 import { UnifiedModal } from "@/components/UnifiedModal";
 import { ModalDescription, ModalNotice } from "@/components/ModalPrimitives";
+import { AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 import { COMPONENT_STYLES } from "@/constants/componentStyles";
 import { cn } from "@/utils/cn";
 import { formatBytes } from "@/utils/formatting";
@@ -252,7 +253,7 @@ export const ModpackExportModal: React.FC<ModpackExportModalProps> = ({
               <Select.Value />
               <Select.Indicator />
             </Select.Trigger>
-            <Select.Popover className={COMPONENT_STYLES.select.popoverContent}>
+            <AdaptiveSelectPopover className={COMPONENT_STYLES.select.popoverContent}>
               <ListBox className={COMPONENT_STYLES.select.listbox}>
                 {(plan?.players || []).map((p) => (
                   <ListBox.Item key={p} id={p} textValue={p}>
@@ -261,7 +262,7 @@ export const ModpackExportModal: React.FC<ModpackExportModalProps> = ({
                   </ListBox.Item>
                 ))}
               </ListBox>
-            </Select.Popover>
+            </AdaptiveSelectPopover>
           </Select>
         ) : null}
 

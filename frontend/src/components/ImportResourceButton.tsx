@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Dropdown, Label, toast } from "@heroui/react";
+import { AdaptiveDropdownPopover } from "@/components/AdaptivePopover";
 import { Dialogs } from "@wailsio/runtime";
 import { FiChevronDown, FiUploadCloud } from "react-icons/fi";
 import { IMPORT_FILE_PATTERN } from "@/hooks/useResourceImport";
@@ -77,7 +78,7 @@ export const ImportResourceButton: React.FC<ImportResourceButtonProps> = ({
         >
           <FiChevronDown />
         </Button>
-        <Dropdown.Popover className={COMPONENT_STYLES.dropdown.content}>
+        <AdaptiveDropdownPopover className={COMPONENT_STYLES.dropdown.content}>
           <Dropdown.Menu
             aria-label={t("import.more_options")}
             onAction={(key) => void pick(key === "folders")}
@@ -89,7 +90,7 @@ export const ImportResourceButton: React.FC<ImportResourceButtonProps> = ({
               <Label>{t("import.choose_folders")}</Label>
             </Dropdown.Item>
           </Dropdown.Menu>
-        </Dropdown.Popover>
+        </AdaptiveDropdownPopover>
       </Dropdown>
     </div>
   );

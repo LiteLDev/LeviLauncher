@@ -12,6 +12,7 @@ import { FaPuzzlePiece } from "react-icons/fa6";
 import * as types from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
 import { UnifiedModal } from "@/components/UnifiedModal";
 import { ModalDescription } from "@/components/ModalPrimitives";
+import { AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 import { COMPONENT_STYLES } from "@/constants/componentStyles";
 import { cn } from "@/utils/cn";
 
@@ -156,7 +157,7 @@ export const DllManifestModal: React.FC<DllManifestModalProps> = ({
                 <Select.Value />
                 <Select.Indicator />
               </Select.Trigger>
-              <Select.Popover className={COMPONENT_STYLES.select.popoverContent}>
+              <AdaptiveSelectPopover className={COMPONENT_STYLES.select.popoverContent}>
                 <ListBox className={COMPONENT_STYLES.select.listbox}>
                   {DLL_MOD_TYPES.map((value) => (
                     <ListBox.Item key={value} id={value} textValue={value}>
@@ -170,7 +171,7 @@ export const DllManifestModal: React.FC<DllManifestModalProps> = ({
                     </ListBox.Item>
                   ))}
                 </ListBox>
-              </Select.Popover>
+              </AdaptiveSelectPopover>
             </Select>
             <TextField
               className={cn("group", COMPONENT_STYLES.input.mainWrapper)}

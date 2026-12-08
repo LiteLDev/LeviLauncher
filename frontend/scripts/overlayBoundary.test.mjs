@@ -64,3 +64,25 @@ test("a popover wider than every side falls back to the most area shown", () => 
   const trigger = { top: 605, bottom: 645, left: 100, right: 300 };
   assert.equal(chooseSide(trigger, narrow, 600, 1500, "bottom"), "bottom");
 });
+
+// A list of 10 rows at most (372px) that needs 5 rows (192px) on a side.
+const ROWS_10 = 372;
+const ROWS_5 = 192;
+
+test("a list opens below whenever 5 of its rows fit there, even with more room above", () => {
+  // 250px below, 800px above.
+  const trigger = { top: 884, bottom: 924, left: 631, right: 1370 };
+  assert.equal(chooseSide(trigger, area, 739, ROWS_10, "bottom", ROWS_5), "bottom");
+});
+
+test("a list opens above when 5 rows fit above but not below", () => {
+  // 150px below.
+  const trigger = { top: 984, bottom: 1024, left: 631, right: 1370 };
+  assert.equal(chooseSide(trigger, area, 739, ROWS_10, "bottom", ROWS_5), "top");
+});
+
+test("a list opens to a side only when 5 rows fit neither below nor above", () => {
+  const short = { top: 56, left: 0, right: 2000, bottom: 400 };
+  const trigger = { top: 200, bottom: 236, left: 300, right: 600 };
+  assert.equal(chooseSide(trigger, short, 300, ROWS_10, "bottom", ROWS_5), "right");
+});

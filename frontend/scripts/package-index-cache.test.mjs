@@ -28,8 +28,8 @@ function loadModule(path, dependencies, globals = {}) {
 }
 
 const MOD_ID = "github.com/LiteLDev/ExampleMod";
-const INDEX_URL = "https://levimc.org/api/v4/mods/index.json";
-const DETAIL_URL = `https://levimc.org/api/v4/mods/${MOD_ID}/index.json`;
+const INDEX_URL = "https://levimc.org/api/v5/mods/index.json";
+const DETAIL_URL = `https://levimc.org/api/v5/mods/${MOD_ID}/index.json`;
 
 const catalog = {
   mods: [

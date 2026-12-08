@@ -86,8 +86,13 @@ export interface PackageVersion {
   released?: string;
   releaseUrl: string;
   manifestUrl: string;
+  /** 4 for a version read from a `lip.toml`; absent for one read from a `tooth.json` (format 3 and older). */
+  format?: number;
   info: { name: string; description: string; tags: string[]; logo?: string };
-  /** Variant name (`""`: the default) → its entries. */
+  /**
+   * Variant name (`""`: the default) → its entries, a `tooth.json` version's
+   * legacy client variants folded ({@link foldLegacyClientVariants}).
+   */
   variants: Record<string, PackageEntry[]>;
 }
 
@@ -299,10 +304,12 @@ export function parseCatalogModDetail(json: unknown): CatalogModDetail | null {
       released: optStr(v.released),
       releaseUrl: str(v.releaseUrl),
       manifestUrl: str(v.manifestUrl),
+      ...(typeof v.format === "number" ? { format: v.format } : {}),
       info: { name: str(info.name), description: str(info.description), tags: strings(info.tags), logo: optStr(info.logo) },
       variants: parseVariants(v.variants),
     });
   }
+  for (const v of versions) v.variants = foldLegacyClientVariants(v);
   const latest = isRecord(json.latest) ? json.latest : {};
   const dependencies: Record<string, CatalogModRef> = {};
   if (isRecord(json.dependencies)) {
@@ -331,7 +338,7 @@ export function parseCatalogModDetail(json: unknown): CatalogModDetail | null {
     platform: strings(json.platform),
     gameVersions: strings(json.gameVersions),
     tags: strings(json.tags),
-    latest: { variant: typeof latest.variant === "string" ? latest.variant : "", version: str(latest.version), install: str(latest.install) },
+    latest: { variant: typeof latest.variant === "string" ? foldVariantName(latest.variant) : "", version: str(latest.version), install: str(latest.install) },
     readmes: Array.isArray(json.readmes)
       ? json.readmes.filter(isRecord).map((r) => ({ file: str(r.file), lang: typeof r.lang === "string" ? r.lang : null, text: typeof r.text === "string" ? r.text : "" }))
       : [],
@@ -339,6 +346,64 @@ export function parseCatalogModDetail(json: unknown): CatalogModDetail | null {
     dependencies,
     requiredBy: Array.isArray(json.requiredBy) ? json.requiredBy.map(parseRef).filter((r): r is CatalogModRef => r !== null) : [],
   };
+}
+
+// Legacy client variants. A version read from a `tooth.json` (format 3 and
+// older) keeps its server build in the variant `""` and its client build in
+// `client`, or in `client_<y>` next to `<y>`; one read from a `lip.toml` has
+// both builds in `""` (or `<y>`). Version 5 of the catalogue folds them (as
+// levimc.org/mods shows them); version 4 does not. The launcher folds them
+// either way, never names them to the user, and asks the package engine for
+// the legacy variant when it installs a `tooth.json` version (the backend's
+// modindex.InstallVariant), since that is where the client build is.
+
+/** The variant a legacy client variant stands for (`client` → `""`, `client_lua` → `lua`); `null` for any other name. */
+export function legacyClientBase(name: string): string | null {
+  if (name === "client") return "";
+  return /^client_[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name) ? name.slice("client_".length) : null;
+}
+
+/** A variant name as the launcher shows it: a legacy client variant as its base. */
+export const foldVariantName = (name: string): string => legacyClientBase(name) ?? name;
+
+/**
+ * An identifier (`<id>#<variant>`) as the launcher shows it: `<id>#client`
+ * as `<id>#` (the default variant), `<id>#client_<y>` as `<id>#<y>`. Without
+ * `#` it is as it is.
+ */
+export function foldVariantIdentifier(identifier: string): string {
+  const hash = identifier.indexOf("#");
+  if (hash < 0) return identifier;
+  return `${identifier.slice(0, hash)}#${foldVariantName(identifier.slice(hash + 1))}`;
+}
+
+/** An installed identity as the launcher shows it: `<id>#client` as `<id>`, `<id>#client_<y>` as `<id>#<y>`. */
+export function displayIdentity(identity: string): string {
+  const folded = foldVariantIdentifier(identity);
+  return folded.endsWith("#") && folded !== identity ? folded.slice(0, -1) : folded;
+}
+
+/**
+ * A version's variants with its legacy client variants folded: for a
+ * `tooth.json` version, `client` (or `client_<y>`) with a client entry is
+ * part of `""` (or `<y>`), its client entries taking the place of the
+ * base's on their platforms, its server entries left out. One without a
+ * client entry stays; a `lip.toml` version, or one already folded, is as it
+ * is.
+ */
+export function foldLegacyClientVariants(version: Pick<PackageVersion, "format" | "variants">): Record<string, PackageEntry[]> {
+  if ((version.format ?? 0) >= 4) return version.variants;
+  const out: Record<string, PackageEntry[]> = { ...version.variants };
+  for (const name of Object.keys(version.variants).sort()) {
+    const base = legacyClientBase(name);
+    const entries = version.variants[name];
+    if (base === null || !entries.some((e) => e.side === "client")) continue;
+    const client = entries.filter((e) => e.side === "client");
+    const platforms = new Set(client.map((e) => e.platform.toLowerCase()));
+    out[base] = [...(out[base] ?? []).filter((e) => !(e.side === "client" && platforms.has(e.platform.toLowerCase()))), ...client];
+    delete out[name];
+  }
+  return out;
 }
 
 /**

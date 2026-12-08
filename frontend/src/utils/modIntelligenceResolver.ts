@@ -6,6 +6,7 @@ import {
   type PackageFileInfo,
   type PackageSelfVariantRelation,
 } from "@/utils/content";
+import { foldVariantName } from "@/utils/modCatalog";
 import { compareVersions } from "@/utils/version";
 
 const LEVILAMINA_NORMALIZED = "levilamina";
@@ -920,10 +921,12 @@ export const buildListItems = (args: {
     current.hasSelfVariantMapping =
       current.hasSelfVariantMapping || state.mappingKind === "self_variant";
 
+    // a legacy client variant's alias (`client_lua`) is shown as the variant
+    // it is folded into (`lua`; `client` is the default one, so the mod's name)
     const childLabel =
-      state.mappingKind === "self_variant" && state.matchedAlias
-        ? state.matchedAlias
-        : normalizeName(mod.name || "") || normalizeName(folder);
+      (state.mappingKind === "self_variant" && state.matchedAlias
+        ? foldVariantName(state.matchedAlias)
+        : "") || normalizeName(mod.name || "") || normalizeName(folder);
     if (childLabel) current.childLabels.push(childLabel);
   }
 

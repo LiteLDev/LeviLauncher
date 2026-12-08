@@ -37,7 +37,8 @@ func TestParsePackage(t *testing.T) {
 		t.Fatalf("deps = %v", p.Deps)
 	}
 	v, ok := p.DefaultVariant()
-	if !ok || v.PackageIdentifier != "github.com/MarmieQi/LHolo#client" {
+	// (a tooth.json's "client", folded into "")
+	if !ok || v.PackageIdentifier != "github.com/MarmieQi/LHolo#" {
 		t.Fatalf("default variant = %+v", v)
 	}
 	if _, ok := ParsePackage(detail(t, fixtureServerOnly)); ok {
@@ -57,7 +58,7 @@ func TestParsePackage(t *testing.T) {
 	for _, v := range lse.Variants {
 		keys = append(keys, v.Key)
 	}
-	if !reflect.DeepEqual(keys, []string{"client", "client_lua", "client_quickjs"}) {
+	if !reflect.DeepEqual(keys, []string{"", "lua", "quickjs"}) {
 		t.Fatalf("variant order = %v (only variants with a client entry)", keys)
 	}
 	if len(lse.Files) != 1 || len(lse.Files[0].LLRanges) != 0 || len(lse.Files[0].OtherDependencies) != 2 {
@@ -93,7 +94,7 @@ func TestVariantChoice(t *testing.T) {
 		t.Fatal("no variant for android")
 	}
 	d := detail(t, fixtureHolo)
-	if v, ok := ChooseVariant(d, "26.60.0", SideClient, "win-x64"); !ok || v != "client" {
+	if v, ok := ChooseVariant(d, "26.60.0", SideClient, "win-x64"); !ok || v != "" {
 		t.Fatalf("choose = %q %v", v, ok)
 	}
 	if _, ok := ChooseVariant(d, "", SideServer, "win-x64"); ok {
@@ -105,11 +106,11 @@ func TestVariantChoice(t *testing.T) {
 // latest.variant is the server's choice) and for the launcher.
 func TestSharedDetails(t *testing.T) {
 	arke := sharedDetail(t, "github.com/LiteLDev/Arke")
-	if v, ok := ChooseVariant(arke, "", SideClient, "win-x64"); !ok || v != "client" {
+	if v, ok := ChooseVariant(arke, "", SideClient, "win-x64"); !ok || v != "" {
 		t.Fatalf("Arke client = %q %v", v, ok)
 	}
 	p, ok := ParsePackage(arke)
-	if !ok || p.PreferredVariant != "client" || p.Owner != "LiteLDev" || p.LicenseFamily != LicenseNone || p.License != "" {
+	if !ok || p.PreferredVariant != "" || p.Owner != "LiteLDev" || p.LicenseFamily != LicenseNone || p.License != "" {
 		t.Fatalf("Arke = %+v %v", p, ok)
 	}
 	if !reflect.DeepEqual(p.Deps, map[string]string{"github.com/LiteLDev/LeviLamina": "26.60.*"}) {
@@ -124,14 +125,14 @@ func TestSharedDetails(t *testing.T) {
 		t.Fatalf("LSE server = %q, the site's latest.variant is \"\"", v)
 	}
 	if got := QualifyingVariants(lse.Versions[0].Variants, SideClient, "win-x64"); !reflect.DeepEqual(got,
-		[]string{"client", "client_lua", "client_nodejs", "client_python", "client_quickjs"}) {
+		[]string{"", "lua", "nodejs", "python", "quickjs"}) {
 		t.Fatalf("LSE client variants = %q", got)
 	}
 	if got := selfVariantAliases(lse, lse.ID); !reflect.DeepEqual(got, []string{"client_lua", "client_quickjs", "lua", "quickjs"}) {
 		t.Fatalf("LSE aliases = %q", got)
 	}
 	lp, ok := ParsePackage(lse)
-	if !ok || lp.PreferredVariant != "client" || lp.Versions[0] != "0.23.1" || !reflect.DeepEqual(lp.LLRanges[:1], []string{"26.60.*"}) {
+	if !ok || lp.PreferredVariant != "" || lp.Versions[0] != "0.23.1" || !reflect.DeepEqual(lp.LLRanges[:1], []string{"26.60.*"}) {
 		t.Fatalf("LSE = %+v %v", lp, ok)
 	}
 	if _, self := lp.Deps["github.com/LiteLDev/LegacyScriptEngine"]; self {
@@ -229,7 +230,7 @@ func TestLookupKeyAndReference(t *testing.T) {
 	if !IsLeviLamina("github.com/LiteLDev/LeviLamina#client") || !IsLeviLamina("liteldev/levilamina") || IsLeviLamina("LiteLDev/LegacyMoney") {
 		t.Error("IsLeviLamina")
 	}
-	if u := DetailURL(DefaultBaseURL, "github.com/a b/c#client"); u != "https://levimc.org/api/v4/mods/github.com/a%20b/c/index.json" {
+	if u := DetailURL(DefaultBaseURL, "github.com/a b/c#client"); u != "https://levimc.org/api/v5/mods/github.com/a%20b/c/index.json" {
 		t.Errorf("DetailURL = %q", u)
 	}
 	if u := OwnerURL("LiteLDev"); u != "https://github.com/LiteLDev" {

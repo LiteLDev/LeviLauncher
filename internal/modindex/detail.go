@@ -41,6 +41,7 @@ func (d *Detail) UnmarshalJSON(b []byte) error {
 		return err
 	}
 	*d = Detail(p)
+	d.foldLegacy()
 	if d.CatalogDeps != nil {
 		return nil
 	}

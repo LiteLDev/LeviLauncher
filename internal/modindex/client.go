@@ -27,10 +27,11 @@ var (
 	ErrPackageNotFound = errors.New("ERR_PKG_NOT_FOUND")
 )
 
-// DefaultBaseURL is the JSON of the catalogue of LeviLamina mods: version 4
-// (with the package manager's keys). levimc.org/mods/ keeps the JSON from before version 4
-// for older launchers.
-const DefaultBaseURL = "https://levimc.org/api/v4/mods/"
+// DefaultBaseURL is the JSON of the catalogue of LeviLamina mods: version 5
+// (with the package manager's keys, a tooth.json version's legacy client
+// variants folded, see legacy.go). levimc.org keeps version 4 for older
+// launchers.
+const DefaultBaseURL = "https://levimc.org/api/v5/mods/"
 
 const (
 	defaultWorkers = 8

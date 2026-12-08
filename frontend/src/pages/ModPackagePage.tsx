@@ -94,6 +94,8 @@ import {
   type PackageVariantDetail,
 } from "@/utils/content";
 import {
+  displayIdentity,
+  foldVariantIdentifier,
   LAUNCHER_PLATFORM,
   licenseFamily,
   licenseOf,
@@ -602,9 +604,11 @@ const ModPackagePage: React.FC = () => {
     });
   }, [getInstanceSnapshot, instanceOptions, snapshotRevision, toInstanceState]);
 
+  // A link naming a legacy client variant (`#client_lua`, from an older
+  // levimc.org link) selects the variant it is folded into.
   const routeVariantIdentifier = useMemo<string>(() => {
     const raw = String(identifier || "").trim();
-    return raw.includes("#") ? raw : "";
+    return raw.includes("#") ? foldVariantIdentifier(raw) : "";
   }, [identifier]);
 
   const packageVariants = useMemo<PackageVariantDetail[]>(
@@ -664,11 +668,12 @@ const ModPackagePage: React.FC = () => {
   /** A dependency key's mod name (`<id>#<variant>` → `Name#variant`), from the detail's dependencies. */
   const dependencyName = useCallback(
     (key: string): string => {
-      const hash = key.indexOf("#");
-      const id = hash < 0 ? key : key.slice(0, hash);
-      const variant = hash < 0 ? "" : key.slice(hash);
+      const shown = displayIdentity(key);
+      const hash = shown.indexOf("#");
+      const id = hash < 0 ? shown : shown.slice(0, hash);
+      const variant = hash < 0 ? "" : shown.slice(hash);
       const ref = pkg?.detail?.dependencies[id.toLowerCase()];
-      return ref?.name ? `${ref.name}${variant}` : key;
+      return ref?.name ? `${ref.name}${variant}` : shown;
     },
     [pkg?.detail],
   );

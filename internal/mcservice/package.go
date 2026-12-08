@@ -48,7 +48,7 @@ var (
 	pkgPlanPackages      = pkgmgr.PlanPackages
 	pkgUninstallPackages = pkgmgr.UninstallPackages
 	pkgResolveTargetDir  = resolvePackageTargetDir
-	// pkgFetchDetail fetches a package's catalogue detail (levimc.org/api/v4/mods).
+	// pkgFetchDetail fetches a package's catalogue detail (levimc.org/api/v5/mods).
 	pkgFetchDetail = func(ctx context.Context, packageID string) (*modindex.Detail, error) {
 		return modindex.NewClient().FetchDetail(ctx, packageID)
 	}
@@ -169,18 +169,31 @@ func buildPackageRequest(identifier string) (packageRequest, bool) {
 // package's catalogue detail, for version (or the newest version that has
 // such a variant). ok is false when the catalogue cannot say (it is
 // unreachable or does not list the package); a package listed without such
-// a variant gets "" (the package engine then reports what is missing).
-func choosePackageVariant(ctx context.Context, packageID, version string) (variant string, ok bool) {
+// a variant gets "" (the package engine then reports what is missing). d is
+// the detail read (nil when ok is false).
+func choosePackageVariant(ctx context.Context, packageID, version string) (variant string, d *modindex.Detail, ok bool) {
 	d, err := pkgFetchDetail(ctx, packageID)
 	if err != nil {
 		log.Printf("choosePackageVariant: no catalogue detail for %s: %v", packageID, err)
-		return "", false
+		return "", nil, false
 	}
 	if v, found := modindex.ChooseVariant(d, version, modindex.TargetSide, modindex.TargetPlatform); found {
-		return v, true
+		return v, d, true
 	}
 	log.Printf("choosePackageVariant: %s %s has no variant for %s on %s", packageID, version, modindex.TargetSide, modindex.TargetPlatform)
-	return "", true
+	return "", d, true
+}
+
+// pkgInstallRef is the identity to ask the package engine for, for a variant
+// of the catalogue (d, nil when it could not be read) at version: a
+// tooth.json release keeps its client build in its legacy client variant
+// ("client", "client_<y>"; the catalogue folds them, see
+// modindex.InstallVariant), so that is asked for, and orNoLabel lets
+// pkgRunSwitching fall back to the variant when the release has no such
+// label.
+func pkgInstallRef(d *modindex.Detail, packageID, version, variant string) (ref string, orNoLabel bool) {
+	request, fallback := modindex.InstallVariant(d, version, variant)
+	return pkgref.Identity(packageID, request), fallback
 }
 
 // packageStateFor returns the installed package with req's package id,
@@ -470,8 +483,10 @@ func InstallPackage(ctx context.Context, targetName string, identifier string, v
 	// The installed package this request changes in place: any installed
 	// variant of the package for a request without a variant, else only the
 	// variant named.
+	// (A legacy client variant is the variant it is folded into: an
+	// installed "X#client_lua" is the catalogue's "lua".)
 	state, installed := packageStateFor(states, req.packageID)
-	if installed && req.named && !strings.EqualFold(state.Variant, req.variant) {
+	if installed && req.named && !modindex.SameVariant(state.Variant, req.variant) {
 		state, installed = pkgmgr.PackageInstallState{}, false
 	}
 
@@ -483,10 +498,21 @@ func InstallPackage(ctx context.Context, targetName string, identifier string, v
 		// No variant named: the catalogue says which one has a client entry
 		// for this platform. When it cannot, ask for the conventional
 		// client variant, and for "" when the release has none.
-		if variant, ok := choosePackageVariant(ctx, req.packageID, normalizedVersion); ok {
-			ref = pkgref.Identity(req.packageID, variant)
+		if variant, d, ok := choosePackageVariant(ctx, req.packageID, normalizedVersion); ok {
+			ref, orNoLabel = pkgInstallRef(d, req.packageID, normalizedVersion, variant)
 		} else {
 			ref, orNoLabel = req.packageID+"#"+pkgClientVariant, true
+		}
+	default:
+		// A variant of the catalogue (folded): a tooth.json release has its
+		// client build in the legacy client variant.
+		if _, legacy := modindex.LegacyClientBase(req.variant); !legacy && !strings.HasPrefix(strings.ToLower(req.packageID), "curseforge.com/") {
+			d, err := pkgFetchDetail(ctx, req.packageID)
+			if err != nil {
+				log.Printf("InstallPackage: no catalogue detail for %s: %v", req.packageID, err)
+				d = nil
+			}
+			ref, orNoLabel = pkgInstallRef(d, req.packageID, normalizedVersion, req.variant)
 		}
 	}
 

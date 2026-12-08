@@ -178,8 +178,9 @@ func PickTargetVersion(versions []string) string {
 	return first
 }
 
-// Detail is a levimc.org/api/v4/mods/<id>/index.json document, reduced to the
-// fields the launcher uses.
+// Detail is a levimc.org/api/v5/mods/<id>/index.json document, reduced to the
+// fields the launcher uses, with the legacy client variants of a tooth.json
+// version folded (see legacy.go), as version 5 has them.
 type Detail struct {
 	ID           string          `json:"id"`
 	Name         string          `json:"name,omitempty"`
@@ -221,6 +222,9 @@ type Detail struct {
 type DetailVersion struct {
 	Version    string `json:"version"`
 	Prerelease bool   `json:"prerelease,omitempty"`
+	// Format is 4 for a version read from a lip.toml, 0 for one read from
+	// a tooth.json (format 3 and older).
+	Format int `json:"format,omitempty"`
 	// Variants maps a variant name ("" is the default) to its entries.
 	Variants map[string][]Entry `json:"variants"`
 }

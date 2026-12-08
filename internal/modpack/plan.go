@@ -136,7 +136,7 @@ func BuildPlan(src Source) (*Plan, error) {
 		version := install.LockedVersion(p)
 		loader := strings.EqualFold(lockedID(p), LeviLaminaID)
 		plan.Items = append(plan.Items, Item{
-			ID: "dependency:" + identity, Kind: KindDependency, Name: identity, Detail: version,
+			ID: "dependency:" + identity, Kind: KindDependency, Name: displayIdentity(identity), Detail: version,
 			Required: loader, dep: pkgmodel.Dep{Key: identity, Range: version},
 		})
 		if loader {
@@ -223,7 +223,7 @@ func BuildPlan(src Source) (*Plan, error) {
 	// Local packages: their files, but not configuration (above).
 	for _, p := range locals {
 		identity := install.LockedIdentity(p)
-		item := Item{ID: "localPackage:" + identity, Kind: KindLocalPackage, Name: identity,
+		item := Item{ID: "localPackage:" + identity, Kind: KindLocalPackage, Name: displayIdentity(identity),
 			Detail: install.LockedVersion(p)}
 		for _, f := range p.Files {
 			if IsConfigPath(f) || strings.HasPrefix(f, pkgmodel.MetaDir+"/") {
@@ -444,4 +444,22 @@ func versionText(header *doc.Object) string {
 		return strings.Join(parts, ".")
 	}
 	return ""
+}
+
+// displayIdentity is an identity as the launcher shows it (as
+// modindex.DisplayIdentity, which this package cannot import): a tooth.json's
+// legacy client variant as the variant the catalogue folds it into,
+// "<id>#client" as "<id>", "<id>#client_<y>" as "<id>#<y>". The dependency
+// key written keeps the identity.
+func displayIdentity(identity string) string {
+	id, variant, found := strings.Cut(identity, "#")
+	switch {
+	case !found:
+		return identity
+	case variant == "client":
+		return id
+	case strings.HasPrefix(variant, "client_") && len(variant) > len("client_"):
+		return id + "#" + strings.TrimPrefix(variant, "client_")
+	}
+	return identity
 }

@@ -227,20 +227,21 @@ test("licenses", () => {
 });
 
 test("variant choice (A2) on the fixture details", () => {
+  // the fixture is a tooth.json's (version 4 of the catalogue): "client" is folded into ""
   const arke = detail("github.com/LiteLDev/Arke");
-  assert.equal(pkg.preferredVariant(arke.versions[0].variants, "client", "win-x64"), "client");
+  assert.equal(pkg.preferredVariant(arke.versions[0].variants, "client", "win-x64"), "");
   assert.equal(pkg.preferredVariant(arke.versions[0].variants, "server"), undefined);
-  assert.equal(arke.latest.variant, "client");
+  assert.equal(arke.latest.variant, "");
 
   const lse = detail("github.com/LiteLDev/LegacyScriptEngine");
   const latest = lse.versions[0].variants;
-  assert.deepEqual(plain(pkg.qualifyingVariants(latest, "client", "win-x64")), ["client", "client_lua", "client_nodejs", "client_python", "client_quickjs"]);
+  assert.deepEqual(plain(pkg.qualifyingVariants(latest, "client", "win-x64")), ["", "lua", "nodejs", "python", "quickjs"]);
   assert.equal(pkg.preferredVariant(latest, "server"), "", "the site's latest.variant");
   assert.equal(lse.latest.variant, "");
   assert.equal(pkg.preferredVariant(latest, "client", "android-arm64"), undefined);
   assert.deepEqual(plain(pkg.selfVariantAliases(lse)), ["client_lua", "client_quickjs", "lua", "quickjs"]);
 
-  const files = pkg.variantFiles(lse, "client", "client", "win-x64");
+  const files = pkg.variantFiles(lse, "", "client", "win-x64");
   assert.equal(files[0].version, "0.23.1");
   assert.deepEqual(plain(files[0].llRanges), ["26.60.*"]);
   assert.ok(!Object.keys(files[0].otherDeps).some(pkg.isLeviLaminaKey));
@@ -324,4 +325,40 @@ test("a detail's category is its latest version's", () => {
   // Any entry of any variant, side or platform.
   assert.equal(of(undefined, [{ version: "1.0.0", variants: { "": [{ side: "server", platform: "linux-x64", deps: { "@modpack": "*" } }] } }]), true);
   assert.equal(of(undefined, []), false);
+});
+
+test("legacy client variants: folded as the catalogue's version 5 has them", () => {
+  assert.equal(pkg.foldVariantName("client"), "");
+  assert.equal(pkg.foldVariantName("client_lua"), "lua");
+  assert.equal(pkg.foldVariantName("client_"), "client_");
+  assert.equal(pkg.foldVariantName("lua"), "lua");
+  assert.equal(pkg.foldVariantIdentifier("github.com/a/b#client"), "github.com/a/b#");
+  assert.equal(pkg.foldVariantIdentifier("github.com/a/b#client_lua"), "github.com/a/b#lua");
+  assert.equal(pkg.foldVariantIdentifier("github.com/a/b"), "github.com/a/b");
+  assert.equal(pkg.displayIdentity("github.com/a/b#client"), "github.com/a/b");
+  assert.equal(pkg.displayIdentity("github.com/a/b#client_lua"), "github.com/a/b#lua");
+  assert.equal(pkg.displayIdentity("github.com/a/b#"), "github.com/a/b#");
+
+  const entry = (side, platform = "win-x64", deps = {}) => ({ side, platform, deps, modpack: false });
+  const folded = plain(pkg.foldLegacyClientVariants({
+    variants: {
+      "": [entry("server"), entry("client", "win-x64", { x: "1" })],
+      client: [entry("server"), entry("client", "win-x64", { y: "1" })],
+      lua: [entry("server")],
+      client_lua: [entry("client")],
+      client_other: [entry("server")],
+    },
+  }));
+  assert.deepEqual(Object.keys(folded).sort(), ["", "client_other", "lua"]);
+  assert.deepEqual(folded[""], [entry("server"), entry("client", "win-x64", { y: "1" })]);
+  assert.deepEqual(folded.lua, [entry("server"), entry("client")]);
+  // a lip.toml version is as published
+  const toml = { format: 4, variants: { client: [entry("client")] } };
+  assert.equal(pkg.foldLegacyClientVariants(toml), toml.variants);
+
+  // version 4 (as published) and version 5 (folded) of the catalogue read the same
+  const v4 = plain(detail("github.com/LiteLDev/LegacyScriptEngine"));
+  const v5 = plain(detail("v5/github.com/LiteLDev/LegacyScriptEngine"));
+  assert.deepEqual(v4.versions.map((v) => v.variants), v5.versions.map((v) => v.variants));
+  assert.equal(v4.latest.variant, v5.latest.variant);
 });

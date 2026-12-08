@@ -53,6 +53,10 @@
   Object.assign(state.uwpRoots, { comMojangRoot: state.uwpRoots.base, worlds: state.uwpRoots.base + '\\minecraftWorlds', resourcePacks: state.uwpRoots.base + '\\resource_packs', behaviorPacks: state.uwpRoots.base + '\\behavior_packs', skinPacks: state.uwpRoots.base + '\\skin_packs', screenshots: state.uwpRoots.base + '\\Screenshots' });
   state.call = async (name, ...args) => {
     state.calls = [...(state.calls || []), { name, args }];
+    // window.__auditOverrides (set by a test before the page loads) answers
+    // bindings with given data: { name: value }.
+    const overrides = window.__auditOverrides;
+    if (overrides && Object.prototype.hasOwnProperty.call(overrides, name)) return JSON.parse(JSON.stringify(overrides[name]));
     if (name === 'Run') {
       // DiagnosticsService.Run(topic, instance, channel)
       const [topic, instance, channel] = args;

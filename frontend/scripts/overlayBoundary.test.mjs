@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import test from "node:test";
 import ts from "typescript";
@@ -85,4 +85,25 @@ test("a list opens to a side only when 5 rows fit neither below nor above", () =
   const short = { top: 56, left: 0, right: 2000, bottom: 400 };
   const trigger = { top: 200, bottom: 236, left: 300, right: 600 };
   assert.equal(chooseSide(trigger, short, 300, ROWS_10, "bottom", ROWS_5), "right");
+});
+
+test("every select and dropdown popover is an adaptive one", () => {
+  // Select.Popover and Dropdown.Popover used directly open where React Aria
+  // puts them, with no row limit: use AdaptiveSelectPopover and
+  // AdaptiveDropdownPopover from components/AdaptivePopover.tsx.
+  const root = new URL("../src/", import.meta.url);
+  const offenders = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const url = new URL(entry.name + (entry.isDirectory() ? "/" : ""), dir);
+      if (entry.isDirectory()) walk(url);
+      else if (/\.tsx?$/.test(entry.name) && !entry.name.startsWith("AdaptivePopover")) {
+        readFileSync(url, "utf8").split("\n").forEach((line, i) => {
+          if (/<(Select|Dropdown)\.Popover\b/.test(line)) offenders.push(`${url.pathname.split("/src/")[1]}:${i + 1}`);
+        });
+      }
+    }
+  };
+  walk(root);
+  assert.deepEqual(offenders, []);
 });

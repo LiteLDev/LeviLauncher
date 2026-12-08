@@ -23,6 +23,13 @@ All notable changes to this project will be documented in this file.
 - The CurseForge sort options are translated
 - Traditional Chinese uses 解除安裝, 發布, 預發行, 相依 and 套件 throughout
 
+### Fixed
+
+- The **Mods** card on the home page names a mod and shows its logo as the Mods page does: as the Marketplace describes the package that installed it, else as its manifest
+- A resource in a management list (mods, packs, worlds, packages) shows one name; its own name, when the Marketplace's differs, is on its details page
+- Versions are shown as they are (`1.1.6`), without a `v` before them, on the home page, the packs pages, resource details and LeviWineBridge
+- On the Mods page, a mod's version is a chip aligned with its name, as on the Packages page
+
 ## [1.2.0-beta.5] - 2026-12-05
 
 ### Added

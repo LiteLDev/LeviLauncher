@@ -262,7 +262,7 @@ test("fetchPackageDetailDirect fetches only the target mod detail and caches it"
   assert.equal(urls.length, 1);
   assert.equal(
     urls[0],
-    "https://levimc.org/api/v4/mods/github.com/wzyyyyyyy/LeviWineBridge/index.json",
+    "https://levimc.org/api/v5/mods/github.com/wzyyyyyyy/LeviWineBridge/index.json",
   );
   assert.equal(first?.identifier, "github.com/wzyyyyyyy/LeviWineBridge");
   assert.equal(second?.identifier, "github.com/wzyyyyyyy/LeviWineBridge");

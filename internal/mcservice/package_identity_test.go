@@ -162,17 +162,23 @@ func TestBuildPackageRequest(t *testing.T) {
 
 // Catalogue details for the variant chooser (rule A2: "client", then "",
 // then the others by name, among the variants with a client entry for the
-// platform).
+// platform). A version without "format" is read from a tooth.json: its
+// legacy client variants are folded, and installing it asks for them again.
 const (
 	chooserDefaultOnly = `{"id":"github.com/LiteLDev/Foo","versions":[
-		{"version":"1.0.0","variants":{"":[{"side":"server","platform":"win-x64","deps":{}},{"side":"client","platform":"win-x64","deps":{}}]}}]}`
+		{"version":"1.0.0","format":4,"variants":{"":[{"side":"server","platform":"win-x64","deps":{}},{"side":"client","platform":"win-x64","deps":{}}]}}]}`
 	chooserClientAndDefault = `{"id":"github.com/LiteLDev/Foo","versions":[
 		{"version":"1.0.0","variants":{"":[{"side":"client","platform":"win-x64","deps":{}}],"client":[{"side":"client","platform":"win-x64","deps":{}}]}}]}`
 	chooserNamed = `{"id":"github.com/LiteLDev/Foo","versions":[
-		{"version":"2.0.0","variants":{"":[{"side":"server","platform":"win-x64","deps":{}}],"zeta":[{"side":"client","platform":"win-x64","deps":{}}],"lua":[{"side":"client","platform":"win-x64","deps":{}}]}},
+		{"version":"2.0.0","format":4,"variants":{"":[{"side":"server","platform":"win-x64","deps":{}}],"zeta":[{"side":"client","platform":"win-x64","deps":{}}],"lua":[{"side":"client","platform":"win-x64","deps":{}}]}},
 		{"version":"1.0.0","variants":{"client":[{"side":"client","platform":"win-x64","deps":{}}]}}]}`
+	// LegacyScriptEngine as a tooth.json has it: the server builds in "" and
+	// "lua", the client builds in "client" and "client_lua".
+	chooserTooth = `{"id":"github.com/LiteLDev/Foo","versions":[
+		{"version":"1.0.0","variants":{"":[{"side":"server","platform":"win-x64","deps":{}}],"client":[{"side":"client","platform":"win-x64","deps":{}}],
+		"lua":[{"side":"server","platform":"win-x64","deps":{}}],"client_lua":[{"side":"client","platform":"win-x64","deps":{}}]}}]}`
 	chooserServerOnly = `{"id":"github.com/LiteLDev/Foo","versions":[
-		{"version":"1.0.0","variants":{"":[{"side":"server","platform":"win-x64","deps":{}}],"client":[{"side":"client","platform":"linux-x64","deps":{}}]}}]}`
+		{"version":"1.0.0","format":4,"variants":{"":[{"side":"server","platform":"win-x64","deps":{}}],"client":[{"side":"client","platform":"linux-x64","deps":{}}]}}]}`
 )
 
 func TestInstallPackageChoosesVariantFromCatalogue(t *testing.T) {
@@ -184,6 +190,7 @@ func TestInstallPackageChoosesVariantFromCatalogue(t *testing.T) {
 		{"the others by name", chooserNamed, "2.0.0", "github.com/LiteLDev/Foo#lua@2.0.0"},
 		{"over the version installed", chooserNamed, "1.0.0", "github.com/LiteLDev/Foo#client@1.0.0"},
 		{"no client entry for the platform", chooserServerOnly, "1.0.0", "github.com/LiteLDev/Foo@1.0.0"},
+		{"a tooth.json's client build", chooserTooth, "1.0.0", "github.com/LiteLDev/Foo#client@1.0.0"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			ws := &fakePackageWorkspace{states: map[string]pkgmgr.PackageInstallState{}}
@@ -226,6 +233,11 @@ func TestInstallPackageInstalledIdentityWins(t *testing.T) {
 	}
 	if got := InstallPackage(context.Background(), "Demo", "LiteLDev/Foo", "2.0.0"); got != "" {
 		t.Fatalf("unexpected error code: %q", got)
+	}
+	// A variant named is looked up (a tooth.json release has its client
+	// build elsewhere); this one is not listed.
+	pkgFetchDetail = func(ctx context.Context, packageID string) (*modindex.Detail, error) {
+		return nil, modindex.ErrPackageNotFound
 	}
 	if got := InstallPackage(context.Background(), "Demo", "LiteLDev/Foo#", "2.0.0"); got != "" {
 		t.Fatalf("unexpected error code: %q", got)
@@ -780,4 +792,57 @@ func TestBuildPackageRequestOfCurseForge(t *testing.T) {
 			t.Errorf("%q accepted", in)
 		}
 	}
+}
+
+// A variant of the catalogue at a tooth.json release is asked for as the
+// legacy client variant that holds its client build; without that label the
+// variant itself is installed. An installed legacy client variant is the
+// catalogue's variant it is folded into.
+func TestInstallPackageAsksForLegacyClientVariants(t *testing.T) {
+	for _, tc := range []struct{ identifier, want string }{
+		{"LiteLDev/Foo#", "github.com/LiteLDev/Foo#client@1.0.0"},
+		{"LiteLDev/Foo#lua", "github.com/LiteLDev/Foo#client_lua@1.0.0"},
+		{"LiteLDev/Foo#client_lua", "github.com/LiteLDev/Foo#client_lua@1.0.0"},
+	} {
+		ws := &fakePackageWorkspace{states: map[string]pkgmgr.PackageInstallState{}}
+		useFakePackageWorkspace(t, ws)
+		useFakeCatalogue(t, map[string]string{"github.com/LiteLDev/Foo": chooserTooth})
+		if got := InstallPackage(context.Background(), "Demo", tc.identifier, "1.0.0"); got != "" {
+			t.Fatalf("%s: unexpected error code: %q", tc.identifier, got)
+		}
+		ws.expect(t, []string{"install"}, [][]string{{tc.want}})
+	}
+
+	// The release has no "client_lua" label after all.
+	ws := &fakePackageWorkspace{
+		states:     map[string]pkgmgr.PackageInstallState{},
+		installErr: []error{wrapNoClientVariant("github.com/LiteLDev/Foo#client_lua@1.0.0", engine.ErrClientVariantNotInToothJSON)},
+	}
+	useFakePackageWorkspace(t, ws)
+	useFakeCatalogue(t, map[string]string{"github.com/LiteLDev/Foo": chooserTooth})
+	if got := InstallPackage(context.Background(), "Demo", "LiteLDev/Foo#lua", "1.0.0"); got != "" {
+		t.Fatalf("unexpected error code: %q", got)
+	}
+	ws.expect(t, []string{"install", "install"}, [][]string{
+		{"github.com/LiteLDev/Foo#client_lua@1.0.0"}, {"github.com/LiteLDev/Foo#lua@1.0.0"}})
+
+	// A lip.toml release is asked for as it is.
+	ws = &fakePackageWorkspace{states: map[string]pkgmgr.PackageInstallState{}}
+	useFakePackageWorkspace(t, ws)
+	useFakeCatalogue(t, map[string]string{"github.com/LiteLDev/Foo": chooserNamed})
+	if got := InstallPackage(context.Background(), "Demo", "LiteLDev/Foo#lua", "2.0.0"); got != "" {
+		t.Fatalf("unexpected error code: %q", got)
+	}
+	ws.expect(t, []string{"install"}, [][]string{{"github.com/LiteLDev/Foo#lua@2.0.0"}})
+
+	// An installed "client_lua" is updated in place for "lua".
+	ws = &fakePackageWorkspace{states: map[string]pkgmgr.PackageInstallState{
+		"github.com/liteldev/foo": migratedState("github.com/LiteLDev/Foo", "client_lua", "1.0.0", true),
+	}}
+	useFakePackageWorkspace(t, ws)
+	useFakeCatalogue(t, map[string]string{"github.com/LiteLDev/Foo": chooserTooth})
+	if got := InstallPackage(context.Background(), "Demo", "LiteLDev/Foo#lua", "1.0.0"); got != "" {
+		t.Fatalf("unexpected error code: %q", got)
+	}
+	ws.expect(t, []string{"update"}, [][]string{{"github.com/LiteLDev/Foo#client_lua@1.0.0"}})
 }

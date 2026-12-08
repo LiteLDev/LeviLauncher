@@ -38,6 +38,7 @@ const content = loadUtility(
 );
 const resolver = loadUtility("../src/utils/modIntelligenceResolver.ts", {
   "@/utils/content": content,
+  "@/utils/modCatalog": modCatalog,
   "@/utils/version": version,
   "bindings/github.com/liteldev/LeviLauncher/internal/types/models": {},
 });

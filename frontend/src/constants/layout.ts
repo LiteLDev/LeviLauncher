@@ -46,6 +46,12 @@ export const LAYOUT = {
     HEADER: "shrink-0",
     SCROLL: "min-h-0 flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar flex flex-col gap-4 p-1 [@media(max-height:560px)]:flex-none [@media(max-height:560px)]:overflow-visible",
     FOOTER: "flex shrink-0 justify-center",
+    // A list page whose filters above the list are tall or can grow (a
+    // warning banner) uses OPEN_PAGE in place of PAGE, and wraps its list in
+    // BODY: the list then keeps at least 15rem, and the page scrolls when the
+    // window is too short for that, instead of squeezing the list to nothing.
+    OPEN_PAGE: "min-h-0 [@media(max-height:560px)]:[&>*]:shrink-0",
+    BODY: "flex-1 min-h-60 overflow-hidden flex flex-col [@media(max-height:560px)]:flex-none [@media(max-height:560px)]:min-h-0 [@media(max-height:560px)]:overflow-visible",
   },
   NAVBAR_BG: "launcher-chrome bg-surface/85 backdrop-blur-sm",
 };

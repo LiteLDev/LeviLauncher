@@ -136,7 +136,7 @@
       "launch_dependencies": "Si faltan GameInput, el tiempo de ejecución de Visual C++ o Gaming Services, LeviLauncher te guiará para instalarlos antes de iniciar.",
       "mods_card": "La tarjeta de Mods muestra los mods habilitados para la instancia actual y abre la página completa de Mods con un clic.",
       "content_counts_card": "La tarjeta de Contenido muestra las cantidades de mundos, paquetes de recursos y paquetes de comportamiento, y cada fila abre la página correspondiente.",
-      "content_download_sources": "Use la tarjeta de descarga para explorar el Mercado de recursos (LeviMC y CurseForge) sin salir del lanzador.",
+      "content_download_sources": "Use la tarjeta Centro de recursos para explorar LeviMC y CurseForge sin salir del lanzador.",
       "settings_personalize": "Configuración le permite ajustar el tema, color, fondo y otras opciones de apariencia para que coincidan con su configuración.",
       "settings_storage_path": "Puede cambiar las rutas de almacenamiento en Configuración. Asegúrese de que el directorio de destino tenga permisos de escritura antes de mover contenido.",
       "download_mirror": "Si las descargas son lentas, intente cambiar de espejo o las opciones de red relacionadas en Configuración.",
@@ -1093,7 +1093,7 @@
     "ERR_NOT_A_MODPACK": "No es un modpack. Un archivo .mcmodpack debe ser un archivo ZIP cuyo lip.toml dependa de \"@modpack\" y del juego (github.com/LiteLDev/minecraft).",
     "ERR_FILE_NOT_FOUND": "No se encontró el archivo o la carpeta.",
     "ERR_ARKE_GAME_UNSUPPORTED": "Arke no tiene versión para la versión del juego de esta instancia.",
-    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke necesita otra versión de LeviLamina distinta a la de esta instancia. Instala primero Arke desde su página del Mercado y después el paquete de shaders.",
+    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke necesita otra versión de LeviLamina distinta a la de esta instancia. Instala primero Arke desde su página en LeviMC y después el paquete de shaders.",
     "ERR_PKG_INDEX_UNAVAILABLE": "No se puede acceder al catálogo de mods (levimc.org).",
     "ERR_MODCFG_PATH": "No se puede abrir este archivo de configuración.",
     "ERR_MODCFG_READ": "No se puede leer el archivo de configuración.",
@@ -1229,7 +1229,7 @@
     "decline": "Rechazar y salir"
   },
   "contentdownload": {
-    "title": "Mercado de recursos"
+    "title": "Centro de recursos"
   },
   "curseforge": {
     "title": "CurseForge",
@@ -1374,14 +1374,14 @@
     },
     "guide": {
       "open_button": "Guía para desarrolladores",
-      "title": "Guía para desarrolladores del Mercado de recursos",
-      "description": "Si quiere que su mod aparezca en el Mercado de recursos de LeviLauncher, publíquelo con un lip.toml como se describe en la documentación.",
+      "title": "Guía para desarrolladores de LeviMC",
+      "description": "Si quiere que su mod aparezca en LeviMC dentro de LeviLauncher, publíquelo con un lip.toml como se describe en la documentación.",
       "manifest_hint": "LeviLauncher muestra un mod cuando el lip.toml de su última versión tiene una entrada con side = \"client\" y platform = \"win-x64\", e instala la variante elegida para ellos: primero \"client\", luego la variante predeterminada \"\" y después las demás por nombre.",
       "variant_hint": "Añada una entrada por cada lado y plataforma que admita el mod, p. ej. una entrada [[variants.\"\"]] con side = \"client\" y platform = \"win-x64\" junto a la entrada del servidor. Con etiquetas recomendadas como \"library\" o \"economy\" en [info] tags, el mod aparece en esos filtros.",
       "docs_button": "Ver especificación completa",
       "close_button": "Cerrar"
     },
-    "title": "Mercado de recursos",
+    "title": "LeviMC",
     "sort_options": {
       "relevance": "Relevancia",
       "popularity": "Popularidad",
@@ -1703,7 +1703,7 @@
     "mod_label": "Mod",
     "compatible_only": "Solo se muestran las instancias cuya versión del juego admite este mod.",
     "no_compatible_instance": "Ninguna de tus instancias usa una versión del juego que admita este mod, así que se muestran todas.",
-    "not_in_catalog": "El enlace pide {{id}}, que no está en el Mercado de recursos o no se pudo consultar. No se ha instalado nada.",
+    "not_in_catalog": "El enlace pide {{id}}, que no está en LeviMC o no se pudo consultar. No se ha instalado nada.",
     "load_failed": "El enlace pedía {{id}}. No se ha instalado nada.",
     "version_unavailable": "El enlace pide la versión {{version}} de {{name}}, que no tiene compilación para {{platform}}. No se ha instalado nada; elige otra versión abajo.",
     "variant_unavailable": "El enlace pide la variante {{variant}} de {{name}}, que no tiene compilación para {{platform}}. No se ha instalado nada.",

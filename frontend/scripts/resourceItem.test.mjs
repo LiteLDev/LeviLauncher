@@ -191,7 +191,7 @@ test("pickReadme prefers the language, then its family, then the default", () =>
   assert.equal(pickReadme(undefined, "en_US"), "");
 });
 
-// The counts and dates of the Marketplace's stats (utils/formatting.ts).
+// The counts and dates of the stats in the Resource Hub (utils/formatting.ts).
 const { compactNumber, relativeTime } = loadUtility("../src/utils/formatting.ts", {
   "@/utils/intlLocale": { getIntlLocale: () => "en-US" },
 });

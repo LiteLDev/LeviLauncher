@@ -149,7 +149,7 @@
       "launch_dependencies": "若缺少 GameInput、Visual C++ 运行库或 Gaming Services，LeviLauncher 会在启动前引导你完成安装。",
       "mods_card": "模组卡片会显示当前实例已启用的模组，点击即可进入完整的模组页面。",
       "content_counts_card": "内容管理卡片会显示世界、资源包和行为包数量，点击对应行可直接进入页面。",
-      "content_download_sources": "下载卡片可直接进入资源市场（LeviMC 和 CurseForge），方便在启动器内获取内容。",
+      "content_download_sources": "资源中心卡片可直接浏览 LeviMC 和 CurseForge，方便在启动器内获取内容。",
       "settings_personalize": "可在设置中调整主题、配色、背景等外观选项，让启动器更符合你的使用习惯。",
       "settings_storage_path": "你可以在设置中修改存储路径；迁移或保存内容前，请先确认目标目录可写。",
       "download_mirror": "如果下载速度较慢，可在设置中切换镜像源或检查相关网络选项。",
@@ -1446,7 +1446,7 @@
     "ERR_NOT_A_MODPACK": "不是整合包。.mcmodpack 文件必须是 ZIP 压缩包，且其 lip.toml 依赖 \"@modpack\" 和游戏（github.com/LiteLDev/minecraft）。",
     "ERR_FILE_NOT_FOUND": "找不到文件或文件夹。",
     "ERR_ARKE_GAME_UNSUPPORTED": "Arke 没有适用于该实例游戏版本的版本。",
-    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke 需要的 LeviLamina 版本与该实例不同。请先在资源市场的 Arke 页面安装 Arke，再安装光影包。",
+    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke 需要的 LeviLamina 版本与该实例不同。请先在 LeviMC 的 Arke 页面安装 Arke，再安装光影包。",
     "ERR_PKG_INDEX_UNAVAILABLE": "无法连接模组目录（levimc.org）。",
     "ERR_MODCFG_PATH": "无法打开此配置文件。",
     "ERR_MODCFG_READ": "无法读取配置文件。",
@@ -1582,7 +1582,7 @@
     "decline": "不同意，退出"
   },
   "contentdownload": {
-    "title": "资源市场"
+    "title": "资源中心"
   },
   "curseforge": {
     "title": "CurseForge",
@@ -1727,14 +1727,14 @@
     },
     "guide": {
       "open_button": "开发者指南",
-      "title": "资源市场开发者指南",
-      "description": "如果你希望自己的模组出现在 LeviLauncher 的资源市场中，请按照文档在仓库中提供 lip.toml 并发布。",
+      "title": "LeviMC 开发者指南",
+      "description": "如果你希望自己的模组出现在 LeviLauncher 的 LeviMC 页面中，请按照文档在仓库中提供 lip.toml 并发布。",
       "manifest_hint": "当模组最新版本的 lip.toml 中有 side = \"client\" 且 platform = \"win-x64\" 的条目时，LeviLauncher 才会收录它，并安装与之匹配的变体：优先 \"client\"，其次默认变体 \"\"，其余按名称排序。",
       "variant_hint": "请为每个支持的运行端和平台各添加一个条目，例如在服务端条目旁添加 side = \"client\"、platform = \"win-x64\" 的 [[variants.\"\"]] 条目。在 [info] tags 中使用 \"library\"、\"economy\" 等推荐标签，模组就会出现在对应的筛选中。",
       "docs_button": "查看完整规范",
       "close_button": "关闭"
     },
-    "title": "资源市场",
+    "title": "LeviMC",
     "sort_options": {
       "relevance": "相关性",
       "popularity": "热度",
@@ -2704,7 +2704,7 @@
         "title": "GitHub（LeviLamina 与模组）"
       },
       "ep_levimc": {
-        "title": "levimc.org（资源市场）"
+        "title": "levimc.org"
       },
       "ep_github_proxy": {
         "title": "GitHub 代理（{{proxy}}）",
@@ -2774,7 +2774,7 @@
     "mod_label": "模组",
     "compatible_only": "仅列出游戏版本受此模组支持的实例。",
     "no_compatible_instance": "你的实例都不是此模组支持的游戏版本，因此列出全部实例。",
-    "not_in_catalog": "链接请求的 {{id}} 不在资源市场中，或无法查询。未安装任何内容。",
+    "not_in_catalog": "链接请求的 {{id}} 不在 LeviMC 中，或无法查询。未安装任何内容。",
     "load_failed": "链接请求的是 {{id}}。未安装任何内容。",
     "version_unavailable": "链接请求 {{name}} 的 {{version}} 版本，但该版本没有适用于 {{platform}} 的构建。未安装任何内容，请在下方选择其他版本。",
     "variant_unavailable": "链接请求 {{name}} 的 {{variant}} 变体，但该变体没有适用于 {{platform}} 的构建。未安装任何内容。",

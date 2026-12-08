@@ -21,6 +21,7 @@ All notable changes to this project will be documented in this file.
 - `levimc.internal/` is never shown: content packages appear as `mcmod/<name>`, `mcpack/<uuid>` and so on
 - Every export is a modpack (`@modpack`) written as `.mcmodpack`, depending on the instance's game version (1.21.130.3 is `"github.com/LiteLDev/minecraft" = "1.21.130"`) and on LeviLamina only when the instance has it; there are no content packs any more. An instance whose game version is unknown or is not of that form cannot be exported (`ERR_MODPACK_NO_GAME_VERSION`)
 - A `.mcmodpack` must have the game dependency; a `.zip` modpack without it is still set up for its LeviLamina as before
+- The **Marketplace** card is now the **Resource Hub** (资源中心 / 資源中心) and the Marketplace page is now **LeviMC**, as in LeviLauncher-Android; its developer guide, the deep-link errors and the diagnostics check follow
 
 ### Fixed
 

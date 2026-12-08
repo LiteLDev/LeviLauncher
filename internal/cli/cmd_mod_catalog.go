@@ -309,6 +309,11 @@ func modPickVariant(pkg *modindex.Package, key string, named bool) (modindex.Var
 	if v, ok := pkg.FindVariant(key); ok {
 		return v, nil
 	}
+	// A legacy client variant ("client_lua") is the variant the catalogue
+	// folds it into ("lua").
+	if v, ok := pkg.FindVariant(modindex.FoldVariantName(key)); ok {
+		return v, nil
+	}
 	var keys []string
 	for _, v := range pkg.Variants {
 		keys = append(keys, modVariantName(v.Key))

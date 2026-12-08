@@ -16,9 +16,8 @@ func init() {
 		Description: `Installs mods from the LeviLamina mod catalogue into an instance (GDK only).
 <package> is owner/repo, github.com/owner/repo or a URL, optionally with
 #variant and @version. Without a variant, the one made for the client is
-installed: "client", else the default variant, else the first by name that
-has a build for the client on this platform ("owner/repo#" names the default
-variant). Without a version, the newest one that runs on the instance's game
+installed: the default variant, else the first by name that has a build for
+the client on this platform ("owner/repo#" names the default variant). Without a version, the newest one that runs on the instance's game
 version is installed.
 
 When the mod needs LeviLamina and the installed one does not fit (or none is

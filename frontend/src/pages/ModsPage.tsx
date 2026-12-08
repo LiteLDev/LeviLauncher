@@ -136,7 +136,7 @@ export const ModsPage: React.FC = () => {
       ref={scrollRef}
       id="mods-drop-zone"
       {...({ "data-file-drop-target": true } as any)}
-      className="relative"
+      className={cn("relative", LAYOUT.LIST_PAGE.OPEN_PAGE)}
     >
       <FileDropOverlay isDragActive={isDragActive} text={t("import.drop_hint")} />
 
@@ -331,7 +331,7 @@ export const ModsPage: React.FC = () => {
         )}
       </div>
 
-      <div className="flex-1 overflow-hidden flex flex-col">
+      <div className={LAYOUT.LIST_PAGE.BODY}>
         <div className="px-4 py-2 text-sm text-muted dark:text-zinc-400 font-semibold">
           {selectedCount > 0 ? (
             <div className="flex items-center gap-3 animate-in fade-in slide-in-from-left-2 duration-200">
@@ -445,7 +445,7 @@ export const ModsPage: React.FC = () => {
           )}
         </div>
 
-        <div className="flex-1 overflow-y-auto p-2 custom-scrollbar flex flex-col gap-2">
+        <div className={cn(LAYOUT.LIST_PAGE.SCROLL, "p-2 gap-2")}>
           {!mp.currentVersionName ? (
             <div className="flex flex-col items-center justify-center h-full text-muted gap-2">
               <FiAlertTriangle className="w-8 h-8 opacity-50" />

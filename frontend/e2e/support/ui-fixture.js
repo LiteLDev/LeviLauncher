@@ -282,7 +282,11 @@
     if (name === 'CheckUpdate') return { isUpdate: false };
     if (name === 'GetGithubProxy') return state.pkgGithubProxy || 'https://gh-proxy.org/https://github.com';
     if (name === 'SetGithubProxy') { state.pkgGithubProxy = args[0] || 'https://gh-proxy.org/https://github.com'; return ''; }
-    if ((scenario.startsWith('catalog') || scenario.startsWith('pkg-progress')) && name === 'FetchLeviLaminaVersionDB') return { '1.21.0': ['0.1.0', '0.2.0'] };
+    if ((scenario.startsWith('catalog') || scenario.startsWith('pkg-progress')) && name === 'FetchLeviLaminaVersionDB') {
+      // llVersions=N lists N LeviLamina versions, to check long selects.
+      const count = Number(new URLSearchParams(location.search).get('llVersions')) || 0;
+      return { '1.21.0': count ? Array.from({ length: count }, (_, i) => `0.${i}.0`) : ['0.1.0', '0.2.0'] };
+    }
     if (scenario.startsWith('catalog') && name === 'GetCurseForgeGameVersions') return [{ id: 1, name: '1.21.0' }, { id: 2, name: '1.20.0' }];
     if (scenario.startsWith('catalog') && name === 'GetCurseForgeCategories') return [];
     if (scenario.startsWith('catalog') && name === 'SearchCurseForgeMods') {

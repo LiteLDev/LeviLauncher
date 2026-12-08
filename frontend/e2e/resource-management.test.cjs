@@ -46,12 +46,13 @@ async function run() {
     assert.match(await page.evaluate(() => location.hash), /#\/content\/item\?package=example\.com/);
 
     // The resource packs page shows a managed pack as its market describes
-    // it, its own name kept; a pack imported by hand as its files do.
+    // it, under one name; a pack imported by hand as its files do.
     await navigate("/content/resourcePacks");
     const packCards = page.getByTestId("pack-card");
     await packCards.filter({ hasText: "Hand pack" }).waitFor();
-    const managedPack = packCards.filter({ hasText: "Managed pack" });
-    await managedPack.getByRole("heading", { name: "Managed Mod" }).waitFor();
+    const managedPack = packCards.filter({ has: page.getByRole("heading", { name: "Managed Mod" }) });
+    await managedPack.waitFor();
+    assert.equal(await managedPack.getByText("Managed pack", { exact: true }).count(), 0);
     await managedPack.getByText(source.catalog, { exact: true }).waitFor();
     const handPack = packCards.filter({ hasText: "Hand pack" });
     assert.equal(await handPack.getByText(source.catalog, { exact: true }).count(), 0);
@@ -75,8 +76,9 @@ async function run() {
     await navigate("/mods");
     const modCards = page.getByTestId("mod-card");
     await modCards.filter({ hasText: "Hand mod" }).waitFor();
-    const managedMod = modCards.filter({ hasText: "ManagedModDll" });
-    await managedMod.getByRole("heading", { name: "Managed Mod" }).waitFor();
+    const managedMod = modCards.filter({ has: page.getByRole("heading", { name: "Managed Mod" }) });
+    await managedMod.waitFor();
+    assert.equal(await managedMod.getByText("ManagedModDll", { exact: true }).count(), 0);
     assert.equal(await managedMod.locator("img").getAttribute("src"), "/src/assets/images/LeviLamina.png");
     assert.equal(await modCards.filter({ hasText: "Hand mod" }).locator("img").count(), 0);
 

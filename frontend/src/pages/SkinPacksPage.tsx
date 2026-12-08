@@ -856,7 +856,7 @@ export default function SkinPacksPage() {
                       { key: "size", icon: <FaHdd className="text-muted" />, value: formatBytes(p.size), title: t("resource.size") },
                       { key: "time", icon: <FaClock className="text-muted" />, value: formatDate(p.modTime), title: t("resource.modified") },
                       ...(p.version
-                        ? [{ key: "version", icon: <FaTag className="text-muted" />, value: `v${p.version}`, title: t("contentpage.version") }]
+                        ? [{ key: "version", icon: <FaTag className="text-muted" />, value: p.version, title: t("contentpage.version") }]
                         : []),
                     ]}
                     actions={

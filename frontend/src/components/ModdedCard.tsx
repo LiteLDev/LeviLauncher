@@ -12,6 +12,7 @@ import { cn } from "@/utils/cn";
 import { useModIntelligence } from "@/utils/ModIntelligenceContext";
 import { resolveModFolder } from "@/utils/modIntelligenceResolver";
 import { fetchPackageModsSource } from "@/utils/content";
+import { useModResource } from "@/utils/resourcePackages";
 
 // catalogKey matches a package id of the mod catalogue whatever its form:
 // "github.com/<owner>/<repo>", "<owner>/<repo>", with or without a variant.
@@ -48,17 +49,19 @@ const useCatalogLogos = () => {
   return logos;
 };
 
-// ModLogo is a mod's logo, or the puzzle piece when it has none (or it does
-// not load); the size of the icons of the cards next to it.
-const ModLogo: React.FC<{ src: string }> = ({ src }) => {
-  const [failed, setFailed] = React.useState(false);
-  useEffect(() => setFailed(false), [src]);
-  return src && !failed ? (
+// ModLogo is the first of a mod's logos that loads, or the puzzle piece
+// when none does; the size of the icons of the cards next to it.
+const ModLogo: React.FC<{ srcs: string[] }> = ({ srcs }) => {
+  const [failed, setFailed] = React.useState(0);
+  const key = srcs.join("\n");
+  useEffect(() => setFailed(0), [key]);
+  const src = srcs[failed];
+  return src ? (
     <img
       src={src}
       alt=""
       className="w-7 h-7 shrink-0 rounded-lg object-cover bg-surface-secondary"
-      onError={() => setFailed(true)}
+      onError={() => setFailed((n) => n + 1)}
     />
   ) : (
     <div className="w-7 h-7 shrink-0 rounded-lg bg-surface-secondary dark:bg-surface/20 text-indigo-500 flex items-center justify-center">
@@ -91,6 +94,7 @@ export const ModCard = (args: {
   }, [snapshot]);
   const navigate = useNavigate();
   const logos = useCatalogLogos();
+  const modResource = useModResource();
   // logoOf is the catalogue logo of a mod: of the package it belongs to,
   // else of the catalogue mod with its name; "" for none.
   const logoOf = (mod: types.ModInfo) => {
@@ -156,7 +160,10 @@ export const ModCard = (args: {
           {modsInfo.length > 0 ? (
             <div className="flex flex-col gap-2">
               <AnimatePresence>
-                {modsInfo.map((mod, idx) => (
+                {modsInfo.map((mod, idx) => {
+                  const item = modResource(mod, resolveModFolder(mod));
+                  const version = String(mod.version || "").trim().replace(/^v/i, "");
+                  return (
                   <motion.div
                     key={`${mod.name}-${idx}`}
                     initial={{ opacity: 0, x: -10 }}
@@ -165,19 +172,19 @@ export const ModCard = (args: {
                     className="flex min-h-11 items-center justify-between px-2 rounded-xl hover:bg-surface-tertiary/50 transition-colors"
                   >
                     <div className="flex min-w-0 w-full items-center gap-3">
-                      <ModLogo src={logoOf(mod)} />
+                      <ModLogo srcs={[...new Set([...item.icons, logoOf(mod)].filter(Boolean))]} />
                       <div className="flex min-w-0 flex-col">
                         <span
                           className="text-sm font-semibold truncate text-foreground dark:text-zinc-200"
-                          title={mod.name}
+                          title={item.title}
                         >
-                          {mod.name}
+                          {item.title}
                         </span>
                         <span className="text-xs text-muted dark:text-zinc-400 truncate">
                           {[
-                            mod.version ? `v${mod.version.replace(/^v/i, "")}` : "",
-                            mod.author
-                              ? t("moddedcard.by_author", { author: mod.author })
+                            version,
+                            item.author?.name
+                              ? t("moddedcard.by_author", { author: item.author.name })
                               : "",
                           ]
                             .filter(Boolean)
@@ -186,7 +193,8 @@ export const ModCard = (args: {
                       </div>
                     </div>
                   </motion.div>
-                ))}
+                  );
+                })}
               </AnimatePresence>
             </div>
           ) : (

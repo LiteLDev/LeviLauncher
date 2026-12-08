@@ -307,9 +307,7 @@ export const WineBridgeLoaderRow: React.FC<WineBridgeLoaderRowProps> = ({
   }, [navigate]);
 
   const actionsDisabled = busy || installing || enabling;
-  const versionText = instanceState.installedVersion
-    ? `v${instanceState.installedVersion}`
-    : "";
+  const versionText = String(instanceState.installedVersion || "").replace(/^v/i, "");
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

@@ -53,10 +53,10 @@ import {
   ResourceItemCard,
   useOpenResource,
 } from "@/components/resource/ResourceItemCard";
-import { resourceFromMod, resourceFromPackage } from "@/utils/resourceItem";
+import { resourceFromPackage } from "@/utils/resourceItem";
 import {
-  type InstalledPackageInfo,
   useFreshResourcePackages,
+  useModResource,
 } from "@/utils/resourcePackages";
 import type { ModInfo } from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
 import { PageContainer } from "@/components/PageContainer";
@@ -106,37 +106,12 @@ export const ModsPage: React.FC = () => {
     return String(selectedCount);
   }, [selectedCount]);
   const {
-    packages: installedPackages,
     metaFor,
     packageFor,
     refresh: refreshPackages,
   } = useFreshResourcePackages();
   const openResource = useOpenResource();
-  // packageByFolder is the package that installed each mod folder.
-  const packageByFolder = useMemo(() => {
-    const map = new Map<string, InstalledPackageInfo>();
-    for (const pkg of installedPackages) {
-      for (const folder of pkg.folders) map.set(folder.toLowerCase(), pkg);
-    }
-    return map;
-  }, [installedPackages]);
-  // modResource is a mod as the market of its package describes it, else
-  // as its manifest does.
-  const modResource = (mod: ModInfo, folder: string) => {
-    const pkg = packageByFolder.get(String(folder || "").toLowerCase());
-    return resourceFromMod(
-      {
-        folder,
-        name: mod.name,
-        author: mod.author,
-        version: mod.version,
-        entry: mod.entry,
-        type: mod.type,
-      },
-      pkg,
-      pkg ? metaFor(pkg.identifier) : undefined,
-    );
-  };
+  const modResource = useModResource();
   const openModResource = (mod: ModInfo, folder: string) =>
     openResource(modResource(mod, folder));
   // packageGroupResource is a package of mods as its market describes it.
@@ -535,28 +510,28 @@ export const ModsPage: React.FC = () => {
                       </Checkbox>
                     }
                     badges={
-                      <div className="flex items-center gap-1">
-                        <div className="text-foreground dark:text-zinc-300 truncate text-sm">
-                          {mod.version || "-"}
-                        </div>
-                        {pkgState.sourceType === "unique" ? (
-                          <div className="mt-1">
-                            {pkgState.canUpdate ? (
-                              <Chip size="sm" variant="soft" color={"success"}>
-                                <Chip.Label>
-                                  {t("mods.update_available", {
-                                    version: pkgState.targetVersion,
-                                  })}
-                                </Chip.Label>
-                              </Chip>
-                            ) : (
-                              <Chip size="sm" variant="soft">
-                                <Chip.Label>{t("mods.update_latest")}</Chip.Label>
-                              </Chip>
-                            )}
-                          </div>
+                      <>
+                        {mod.version ? (
+                          <Chip size="sm" variant="soft">
+                            <Chip.Label>{mod.version.replace(/^v/i, "")}</Chip.Label>
+                          </Chip>
                         ) : null}
-                      </div>
+                        {pkgState.sourceType === "unique" ? (
+                          pkgState.canUpdate ? (
+                            <Chip size="sm" variant="soft" color={"success"}>
+                              <Chip.Label>
+                                {t("mods.update_available", {
+                                  version: pkgState.targetVersion,
+                                })}
+                              </Chip.Label>
+                            </Chip>
+                          ) : (
+                            <Chip size="sm" variant="soft">
+                              <Chip.Label>{t("mods.update_latest")}</Chip.Label>
+                            </Chip>
+                          )
+                        ) : null}
+                      </>
                     }
                     actions={
                       <div className="flex items-center gap-2">
@@ -707,26 +682,26 @@ export const ModsPage: React.FC = () => {
                     </Checkbox>
                   }
                   badges={
-                    <div className="flex items-center gap-1">
-                      <div className="text-foreground dark:text-zinc-300 truncate text-sm">
-                        {pkgItem.installedVersion || "-"}
-                      </div>
-                      <div className="mt-1">
-                        {pkgState.canUpdate ? (
-                          <Chip size="sm" variant="soft" color={"success"}>
-                            <Chip.Label>
-                              {t("mods.update_available", {
-                                version: pkgState.targetVersion,
-                              })}
-                            </Chip.Label>
-                          </Chip>
-                        ) : (
-                          <Chip size="sm" variant="soft">
-                            <Chip.Label>{t("mods.update_latest")}</Chip.Label>
-                          </Chip>
-                        )}
-                      </div>
-                    </div>
+                    <>
+                      {pkgItem.installedVersion ? (
+                        <Chip size="sm" variant="soft">
+                          <Chip.Label>{pkgItem.installedVersion.replace(/^v/i, "")}</Chip.Label>
+                        </Chip>
+                      ) : null}
+                      {pkgState.canUpdate ? (
+                        <Chip size="sm" variant="soft" color={"success"}>
+                          <Chip.Label>
+                            {t("mods.update_available", {
+                              version: pkgState.targetVersion,
+                            })}
+                          </Chip.Label>
+                        </Chip>
+                      ) : (
+                        <Chip size="sm" variant="soft">
+                          <Chip.Label>{t("mods.update_latest")}</Chip.Label>
+                        </Chip>
+                      )}
+                    </>
                   }
                   footer={
                     <div className="text-xs text-muted dark:text-zinc-400 truncate">

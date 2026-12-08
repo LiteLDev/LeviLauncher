@@ -15,13 +15,16 @@ import { routeTo } from "@/constants/routes";
 import { useCurrentVersion } from "@/utils/CurrentVersionContext";
 import {
   type ResourceContentKind,
+  type ResourceItem,
   type ResourceMeta,
   type ResourcePackage,
   curseForgeProjectOf,
   indexMetas,
   metaKey,
   parseResourceMetas,
+  resourceFromMod,
 } from "@/utils/resourceItem";
+import type { ModInfo } from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
 
 export type { ResourceContentKind } from "@/utils/resourceItem";
 export { curseForgeProjectOf } from "@/utils/resourceItem";
@@ -263,4 +266,36 @@ export const useFreshResourcePackages = () => {
     void refresh();
   }, [refresh]);
   return value;
+};
+
+// useModResource describes a mod of the current instance the way the mods
+// page does: as the market of the package that installed it, else as its
+// manifest. Every place that lists mods names them the same way.
+export const useModResource = () => {
+  const { packages, metaFor } = useResourcePackages();
+  const packageByFolder = useMemo(() => {
+    const map = new Map<string, InstalledPackageInfo>();
+    for (const pkg of packages) {
+      for (const folder of pkg.folders) map.set(folder.toLowerCase(), pkg);
+    }
+    return map;
+  }, [packages]);
+  return useCallback(
+    (mod: ModInfo, folder: string): ResourceItem => {
+      const pkg = packageByFolder.get(String(folder || "").toLowerCase());
+      return resourceFromMod(
+        {
+          folder,
+          name: mod.name,
+          author: mod.author,
+          version: mod.version,
+          entry: mod.entry,
+          type: mod.type,
+        },
+        pkg,
+        pkg ? metaFor(pkg.identifier) : undefined,
+      );
+    },
+    [packageByFolder, metaFor],
+  );
 };

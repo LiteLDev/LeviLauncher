@@ -237,7 +237,8 @@ const ResourceItemPage: React.FC = () => {
   if (facts?.version || pkg?.version) {
     meta_.push(
       <span className="flex items-center gap-1">
-        <LuTag size={14} aria-hidden="true" />v{facts?.version || pkg?.version}
+        <LuTag size={14} aria-hidden="true" />
+        {String(facts?.version || pkg?.version).replace(/^v/i, "")}
       </span>,
     );
   }

@@ -159,7 +159,6 @@ export const ResourceItemCard: React.FC<Props> = ({
       icon={<ResourceIcon srcs={item.icons} kind={item.kind} alt={item.title} />}
       leading={leading}
       title={<span title={item.title}>{text(item.title)}</span>}
-      subtitle={item.subtitle ? text(item.subtitle) : undefined}
       author={
         item.author
           ? {

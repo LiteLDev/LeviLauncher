@@ -4,12 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.2.0-beta.6] - 2026-12-08
+
 ### Added
 
 - A **Configure** button in a mod's details edits its configuration files as lip does: the `.json` and `.toml` files below the mod's `config/` folder and its `config.json` and `config.toml`. The editor is a tree (objects, arrays, text, numbers, booleans); a JSON file may hold comments and trailing commas; saving a TOML file keeps its comments and changes only the values that changed. A JSON Schema, from `$schema` in a JSON file, a `#:schema` comment or `$schema` key in a TOML file, or `<name>.schema.json` next to the file (a file of the mod folder, or an `https://` URL kept in the cache), gives each value its title and description, marks invalid values, and rejects a change that would add an error ([#115](https://github.com/LiteLDev/LeviLauncher/issues/115))
 - The CurseForge market lists Java Edition shader packs (Iris and OptiFine), which run on Bedrock with Arke, as the class **Shaders (Arke)**. A shader pack installs as the package `curseforge.com/<project id>`, extracted into `mods/arke/shaderpacks/<file name>/` and depending on Arke, so the package manager tracks, updates and uninstalls it; Arke (and the LeviLamina of the instance's game) is installed first when the instance has none, and an instance whose LeviLamina Arke cannot use asks to install Arke from its page first
-- The Marketplace's filters start with **Category** (类别 / 類別): **Mods** and **Modpacks** (模组 / 整合包), as on levimc.org; a mod is a modpack when its latest version is one (it depends on `@modpack`), and modpacks are marked **Modpack** in the list. Links take `?category=mod,modpack`, and `mod search` takes `--category` and reports each mod's `category` in `--json`
-- **Share as modpack** (分享为整合包 / 分享為整合包) on an instance's settings exports it as a modpack ZIP with `lip.toml` at its root, previewing what it shares (LiteLDev/LeviLauncher#311). Game files are never included. Packages installed from outside (LeviLamina, mods from the Marketplace or CurseForge) become exact-version dependencies; the configuration of their mods (the `.json` and `.toml` files below `config/`, and `config.json` and `config.toml`) is included and applied over theirs; worlds, packs and mods added by hand and files of local packages are put into the file. A pack with LeviLamina is a modpack (`@modpack`); one without works on any game version its content does
+- The Marketplace's filters start with **Category**: **Mods** and **Modpacks**, as on levimc.org; a mod is a modpack when its latest version is one (it depends on `@modpack`), and modpacks are marked **Modpack** in the list. Links take `?category=mod,modpack`, and `mod search` takes `--category` and reports each mod's `category` in `--json`
+- **Share as modpack** on an instance's settings exports it as a modpack ZIP with `lip.toml` at its root, previewing what it shares (LiteLDev/LeviLauncher#311). Game files are never included. Packages installed from outside (LeviLamina, mods from the Marketplace or CurseForge) become exact-version dependencies; the configuration of their mods (the `.json` and `.toml` files below `config/`, and `config.json` and `config.toml`) is included and applied over theirs; worlds, packs and mods added by hand and files of local packages are put into the file. A pack with LeviLamina is a modpack (`@modpack`); one without works on any game version its content does
 - Importing a modpack offers a new instance with the game and LeviLamina it was made for, reusing a downloaded installer or downloading it first, then installs the modpack there; it can also go into the current instance
 - `instance export` writes an instance as a modpack (`--dry-run` lists what it shares, `--exclude` leaves items out), and `instance create --modpack <file>` sets up a new instance for a modpack and installs it
 - Assets of the types `mcmod`, `mcpack`, `mcaddon` and `mcworld` can name a file of the package itself (`src`) instead of `urls`
@@ -561,7 +563,8 @@ All notable changes to this project will be documented in this file.
 [#332]: https://github.com/LiteLDev/LeviLauncher/issues/332
 [#333]: https://github.com/LiteLDev/LeviLauncher/issues/333
 
-[Unreleased]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.5...HEAD
+[Unreleased]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.6...HEAD
+[1.2.0-beta.6]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.5...v1.2.0-beta.6
 [1.2.0-beta.5]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.4...v1.2.0-beta.5
 [1.2.0-beta.4]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.3...v1.2.0-beta.4
 [1.2.0-beta.3]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.2...v1.2.0-beta.3

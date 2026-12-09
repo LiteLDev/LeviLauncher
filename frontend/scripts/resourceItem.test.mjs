@@ -191,6 +191,21 @@ test("pickReadme prefers the language, then its family, then the default", () =>
   assert.equal(pickReadme(undefined, "en_US"), "");
 });
 
+test("pickReadme gives Chinese in the script of the language", () => {
+  // As levimc.org labels them: README.md, README.zh-Hans.md, README.zh-Hant.md.
+  const readmes = [
+    { lang: "en", text: "english" },
+    { lang: "zh-Hans", text: "simplified" },
+    { lang: "zh-Hant", text: "traditional" },
+  ];
+  assert.equal(pickReadme(readmes, "zh_CN"), "simplified");
+  assert.equal(pickReadme(readmes, "zh_HK"), "traditional");
+  assert.equal(pickReadme(readmes, "en_US"), "english");
+  // The other script when the language's is missing.
+  assert.equal(pickReadme(readmes.slice(0, 2), "zh_HK"), "simplified");
+  assert.equal(pickReadme([readmes[0], readmes[2]], "zh_CN"), "traditional");
+});
+
 // The counts and dates of the stats in the Resource Hub (utils/formatting.ts).
 const { compactNumber, relativeTime } = loadUtility("../src/utils/formatting.ts", {
   "@/utils/intlLocale": { getIntlLocale: () => "en-US" },

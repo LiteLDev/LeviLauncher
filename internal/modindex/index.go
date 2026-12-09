@@ -243,7 +243,8 @@ type Entry struct {
 	Deps map[string]string `json:"deps"`
 	// Modpack is whether "deps" has the virtual dependency "@modpack".
 	Modpack bool `json:"modpack,omitempty"`
-	// Game is the range of the game dependency (pkgmodel.MinecraftID), which
+	// Game is the range of the game dependency (pkgmodel.MinecraftID, or
+	// pkgmodel.BDSID of a server entry), which
 	// is not in Deps: it names the game of the instance, no package.
 	Game string `json:"game,omitempty"`
 }
@@ -258,6 +259,13 @@ func (e *Entry) UnmarshalJSON(b []byte) error {
 		return err
 	}
 	*e = Entry(p)
+	// A name without a path prefix is github.com/LiteLDev/<name>.
+	for k, v := range e.Deps {
+		if full := pkgmodel.ExpandBare(k); full != k {
+			delete(e.Deps, k)
+			e.Deps[full] = v
+		}
+	}
 	for k, v := range e.Deps {
 		switch {
 		case pkgmodel.IsVirtualDependency(k):
@@ -431,8 +439,9 @@ func variantsOf(d *Detail, identifier, side, platform string) []Variant {
 				}
 				matched = true
 				f.Modpack = f.Modpack || e.Modpack
-				// The game dependency is Game, not one of Deps (UnmarshalJSON).
-				if g := strings.TrimSpace(e.Game); g != "" && !contains(f.GameRanges, g) {
+				// The game dependency is Game, not one of Deps (UnmarshalJSON);
+				// that of a client entry is the client game.
+				if g := strings.TrimSpace(e.Game); side == pkgmodel.SideClient && g != "" && !contains(f.GameRanges, g) {
 					f.GameRanges = append(f.GameRanges, g)
 				}
 				depKeys := make([]string, 0, len(e.Deps))

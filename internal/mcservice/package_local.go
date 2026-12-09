@@ -83,10 +83,22 @@ func localPackageArgument(path string) (string, string) {
 
 // InstallLocalPackage installs a package from the local file system into an
 // instance: a ZIP archive (.zip, .mcmod or a .mcmodpack modpack) with
-// lip.toml at its root, a directory with one, or a .toml package file itself. An explicitly installed
-// package of the same identity is replaced by it.
+// lip.toml at its root, a directory with one, or a .toml package file
+// itself; or a mod, pack, add-on or world (a .mcmod, .mcpack, .mcaddon,
+// .mcworld or .zip file, or a folder) as its content package of
+// levimc.internal (installLocalContent). An explicitly installed package of
+// the same identity is replaced by it.
 func InstallLocalPackage(ctx context.Context, targetName string, path string) string {
+	return InstallLocalPackageFor(ctx, targetName, "", path)
+}
+
+// InstallLocalPackageFor is InstallLocalPackage whose worlds go to the
+// worlds of player ("" for the player the instance's layout picks).
+func InstallLocalPackageFor(ctx context.Context, targetName, player, path string) string {
 	arg, code := localPackageArgument(path)
+	if isNotAPackage(code) {
+		return installLocalContent(ctx, targetName, player, path)
+	}
 	if code != "" {
 		return code
 	}
@@ -94,6 +106,13 @@ func InstallLocalPackage(ctx context.Context, targetName string, path string) st
 	if code != "" {
 		return code
 	}
+	return installArgument(pkgmgr.WithPlayer(ctx, player), targetName, targetDir, arg)
+}
+
+// installArgument installs a local package argument into the instance
+// targetDir, replacing an explicitly installed package of its identity. The
+// error is an error code.
+func installArgument(ctx context.Context, targetName, targetDir, arg string) string {
 	err := pkgInstallPackages(ctx, targetDir, []string{arg})
 	if err != nil && pkgmgr.IsAlreadyExplicitlyInstalled(err) {
 		err = pkgUpdatePackages(ctx, targetDir, []string{arg})

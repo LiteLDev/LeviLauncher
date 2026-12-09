@@ -1355,6 +1355,7 @@
     "ERR_PKG_VERSION_REQUIRED": "需要指定包的版本",
     "ERR_PKG_LOCAL_NOT_FOUND": "找不到包文件或文件夹。",
     "ERR_PKG_LOCAL_NOT_A_PACKAGE": "不是 LeviMC 包（缺少 lip.toml）。",
+    "ERR_WORLD_EXISTS_SKIPPED": "世界已存在，已跳过。",
     "ERR_PKG_INSTALL_FAILED": "安装包失败",
     "ERR_PKG_UNINSTALL_FAILED": "卸载包失败",
     "ERR_PKG_QUERY_FAILED": "查询包状态失败",
@@ -2895,9 +2896,10 @@
       "group": {
         "dependency": "依赖",
         "config": "模组配置",
-        "mod": "手动添加的模组",
+        "mod": "模组",
         "localPackage": "本地包",
         "world": "世界",
+        "addon": "附加包",
         "behaviorPack": "行为包",
         "resourcePack": "资源包",
         "skinPack": "皮肤包"
@@ -2905,9 +2907,10 @@
       "group_hint": {
         "dependency": "导入时按此处安装的精确版本下载。",
         "config": "你的设置，会覆盖模组的默认配置。",
-        "mod": "打包进文件，因为别处无法下载。",
+        "mod": "以 .mcmod 打包进文件。",
         "localPackage": "打包进文件，因为它们来自本地文件。",
         "world": "以 .mcworld 打包进文件。",
+        "addon": "以 .mcaddon 打包进文件。",
         "behaviorPack": "以 .mcpack 打包进文件。",
         "resourcePack": "以 .mcpack 打包进文件。",
         "skinPack": "以 .mcpack 打包进文件。"

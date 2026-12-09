@@ -388,3 +388,19 @@ test("a dependency on the client game is a game range, not a package to install"
   assert.deepEqual(plain(files[0].llRanges), []);
   assert.deepEqual(plain(files[0].otherDeps), { "github.com/a/b": "^1.0.0" });
 });
+
+test("names: bare deps keys, game dependencies and levimc.internal", () => {
+  assert.equal(pkg.expandBare("bds"), "github.com/LiteLDev/bds");
+  assert.equal(pkg.expandBare("LeviLamina#client"), "github.com/LiteLDev/LeviLamina#client");
+  assert.equal(pkg.expandBare("example.com/x"), "example.com/x");
+  assert.equal(pkg.expandBare("@modpack"), "@modpack");
+  assert.equal(pkg.isGameDependency("minecraft"), true);
+  assert.equal(pkg.isGameDependency("github.com/LiteLDev/bds"), true);
+  assert.equal(pkg.isGameDependency("github.com/LiteLDev/bds#x"), false);
+  assert.equal(pkg.isGameDependency("LeviLamina"), false);
+  // levimc.internal is never shown; the id itself is what is looked up.
+  assert.equal(pkg.displayPackageId("levimc.internal/mcpack/0d6f8c2a"), "mcpack/0d6f8c2a");
+  assert.equal(pkg.displayPackageId("github.com/LiteLDev/LeviLamina"), "github.com/LiteLDev/LeviLamina");
+  const [mod] = pkg.parseModCatalog({ mods: [{ id: "example.com/m", deps: { bds: "1.21.130", minecraft: "*", LeviLamina: "1.7.0", "@modpack": "*" } }] });
+  assert.deepEqual(plain(mod.deps), { "github.com/LiteLDev/LeviLamina": "1.7.0" });
+});

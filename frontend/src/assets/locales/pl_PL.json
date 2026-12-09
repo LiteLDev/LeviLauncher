@@ -1014,6 +1014,7 @@
     "ERR_PKG_VERSION_REQUIRED": "Wersja pakietu jest wymagana",
     "ERR_PKG_LOCAL_NOT_FOUND": "Nie znaleziono pakietu.",
     "ERR_PKG_LOCAL_NOT_A_PACKAGE": "To nie jest pakiet LeviMC (brak lip.toml).",
+    "ERR_WORLD_EXISTS_SKIPPED": "Świat istnieje; pominięto.",
     "ERR_PKG_INSTALL_FAILED": "Nie udało się zainstalować pakietu",
     "ERR_PKG_UNINSTALL_FAILED": "Nie udało się odinstalować pakietu",
     "ERR_PKG_QUERY_FAILED": "Nie udało się odczytać stanu pakietu",
@@ -1823,9 +1824,10 @@
       "group": {
         "dependency": "Zależności",
         "config": "Konfiguracja modów",
-        "mod": "Mody dodane ręcznie",
+        "mod": "Mody",
         "localPackage": "Pakiety lokalne",
         "world": "Światy",
+        "addon": "Dodatki",
         "behaviorPack": "Paczki zachowań",
         "resourcePack": "Paczki zasobów",
         "skinPack": "Paczki skórek"
@@ -1833,9 +1835,10 @@
       "group_hint": {
         "dependency": "Pobierane podczas importu w dokładnie tej wersji, która jest tu zainstalowana.",
         "config": "Twoje ustawienia, nakładane na domyślne ustawienia modów.",
-        "mod": "Dołączane do pliku, bo nie da się ich pobrać.",
+        "mod": "Dołączane do pliku jako .mcmod.",
         "localPackage": "Dołączane do pliku, bo zainstalowano je z plików lokalnych.",
         "world": "Dołączane do pliku jako .mcworld.",
+        "addon": "Dołączane do pliku jako .mcaddon.",
         "behaviorPack": "Dołączane do pliku jako .mcpack.",
         "resourcePack": "Dołączane do pliku jako .mcpack.",
         "skinPack": "Dołączane do pliku jako .mcpack."

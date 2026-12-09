@@ -1014,6 +1014,7 @@
     "ERR_PKG_VERSION_REQUIRED": "패키지 버전이 필요합니다",
     "ERR_PKG_LOCAL_NOT_FOUND": "패키지를 찾을 수 없습니다.",
     "ERR_PKG_LOCAL_NOT_A_PACKAGE": "LeviMC 패키지가 아닙니다(lip.toml 없음).",
+    "ERR_WORLD_EXISTS_SKIPPED": "월드가 이미 있어 건너뜀.",
     "ERR_PKG_INSTALL_FAILED": "패키지 설치 실패",
     "ERR_PKG_UNINSTALL_FAILED": "패키지 제거 실패",
     "ERR_PKG_QUERY_FAILED": "패키지 상태 쿼리 실패",
@@ -1823,9 +1824,10 @@
       "group": {
         "dependency": "종속성",
         "config": "모드 설정",
-        "mod": "직접 추가한 모드",
+        "mod": "모드",
         "localPackage": "로컬 패키지",
         "world": "월드",
+        "addon": "애드온",
         "behaviorPack": "행동 팩",
         "resourcePack": "리소스 팩",
         "skinPack": "스킨 팩"
@@ -1833,9 +1835,10 @@
       "group_hint": {
         "dependency": "가져올 때 여기 설치된 정확한 버전으로 다운로드됩니다.",
         "config": "내 설정으로, 모드의 기본값을 덮어씁니다.",
-        "mod": "다른 곳에서 다운로드할 수 없어 파일에 포함됩니다.",
+        "mod": ".mcmod로 파일에 포함됩니다.",
         "localPackage": "로컬 파일에서 설치되어 파일에 포함됩니다.",
         "world": ".mcworld로 파일에 포함됩니다.",
+        "addon": ".mcaddon으로 파일에 포함됩니다.",
         "behaviorPack": ".mcpack으로 파일에 포함됩니다.",
         "resourcePack": ".mcpack으로 파일에 포함됩니다.",
         "skinPack": ".mcpack으로 파일에 포함됩니다."

@@ -1014,6 +1014,7 @@
     "ERR_PKG_VERSION_REQUIRED": "Versione pacchetto richiesta",
     "ERR_PKG_LOCAL_NOT_FOUND": "Pacchetto non trovato.",
     "ERR_PKG_LOCAL_NOT_A_PACKAGE": "Non è un pacchetto LeviMC (manca lip.toml).",
+    "ERR_WORLD_EXISTS_SKIPPED": "Il mondo esiste; saltato.",
     "ERR_PKG_INSTALL_FAILED": "Installazione pacchetto fallita",
     "ERR_PKG_UNINSTALL_FAILED": "Disinstallazione pacchetto fallita",
     "ERR_PKG_QUERY_FAILED": "Query stato pacchetto fallita",
@@ -1824,9 +1825,10 @@
       "group": {
         "dependency": "Dipendenze",
         "config": "Configurazione delle mod",
-        "mod": "Mod aggiunte a mano",
+        "mod": "Mod",
         "localPackage": "Pacchetti locali",
         "world": "Mondi",
+        "addon": "Add-on",
         "behaviorPack": "Pacchetti di comportamenti",
         "resourcePack": "Pacchetti di risorse",
         "skinPack": "Pacchetti di skin"
@@ -1834,9 +1836,10 @@
       "group_hint": {
         "dependency": "Scaricati all’importazione nella versione esatta installata qui.",
         "config": "Le tue impostazioni, applicate sopra i valori predefiniti delle mod.",
-        "mod": "Inseriti nel file, perché non scaricabili altrove.",
+        "mod": "Inserite nel file come .mcmod.",
         "localPackage": "Inseriti nel file, perché installati da file locali.",
         "world": "Inseriti nel file come .mcworld.",
+        "addon": "Inseriti nel file come .mcaddon.",
         "behaviorPack": "Inseriti nel file come .mcpack.",
         "resourcePack": "Inseriti nel file come .mcpack.",
         "skinPack": "Inseriti nel file come .mcpack."

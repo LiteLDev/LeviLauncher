@@ -630,11 +630,17 @@ func TestResolveGameDependencyOfAnotherGameNoCandidate(t *testing.T) {
 
 func TestResolveServerEntryOfDualPackageKeepsItsDependencies(t *testing.T) {
 	// A server workspace selects the server entry; its game dependency is
-	// BDS, which stays a dependency of the package manager.
+	// BDS, a virtual package that is never fetched: only its other
+	// dependency is resolved.
 	f := newFixture()
 	f.a.addURL(rURL, strp(dualGamePackage("1.0.0")))
 	res := resolveAll(t, f.resolver(serverEnv), rURL, nil)
-	if len(res.candidates) != 1 || len(res.candidates[0].deps) != 2 || res.candidates[0].entry.Game != "" {
+	if len(res.candidates) != 1 || len(res.candidates[0].deps) != 1 || res.candidates[0].entry.Game == "" {
 		t.Fatalf("%+v", res)
+	}
+	for _, d := range res.candidates[0].deps {
+		if strings.EqualFold(d.Source.Target, "github.com/LiteLDev/bds") {
+			t.Fatalf("bds is a dependency: %+v", d)
+		}
 	}
 }

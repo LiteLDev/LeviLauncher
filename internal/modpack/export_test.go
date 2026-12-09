@@ -217,10 +217,10 @@ func TestWriteArchive(t *testing.T) {
 		rc.Close()
 	}
 	slices.Sort(names)
+	// A mod added by hand is an asset of type "mcmod", not files.
 	want := []string{
-		"content/packs/mine.mcpack", "content/worlds/My {{World}}.mcworld",
-		"files/mods/Local/Local.dll", "files/mods/Local/config/config.json",
-		"files/mods/Raw/Raw.dll", "files/mods/Raw/manifest.json", "lip.toml",
+		"content/mods/Raw.mcmod", "content/packs/mine.mcpack", "content/worlds/My {{World}}.mcworld",
+		"files/mods/Local/Local.dll", "files/mods/Local/config/config.json", "lip.toml",
 	}
 	if !slices.Equal(names, want) {
 		t.Errorf("archive\n%v\nwant\n%v", names, want)
@@ -259,7 +259,8 @@ func TestWriteArchive(t *testing.T) {
 	for _, a := range e.Assets {
 		srcs = append(srcs, string(a.Type)+":"+a.Src)
 	}
-	if !slices.Equal(srcs, []string{"mcpack:content/packs/mine.mcpack", "mcworld:content/worlds/My {{World}}.mcworld", "self:"}) {
+	if !slices.Equal(srcs, []string{"mcmod:content/mods/Raw.mcmod", "mcpack:content/packs/mine.mcpack",
+		"mcworld:content/worlds/My {{World}}.mcworld", "self:"}) {
 		t.Errorf("assets %v", srcs)
 	}
 	if !slices.Equal(e.Preserve, []string{"mods/Local/config/config.json"}) {

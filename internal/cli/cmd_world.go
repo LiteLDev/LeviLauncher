@@ -40,9 +40,11 @@ name. <filter> matches part of the name or ID, ignoring case.`,
 		Path:    "world import",
 		Summary: "import worlds from .mcworld files",
 		Args:    "<file.mcworld>...",
-		Description: `Each file becomes a new world, so nothing is overwritten. On a GDK instance
-the world goes to the player chosen with -p (or the only/signed-in profile).
-Prints the new world's ID.`,
+		Description: `Each file is installed through the package manager as its own package and
+becomes the world of its level name; when a world of that name exists, it is
+kept as it is and the file is skipped, so nothing is overwritten. On a GDK
+instance the world goes to the player chosen with -p (or the only/signed-in
+profile). Prints the new world's ID.`,
 		Examples: []string{`world import "D:\Downloads\Skyblock.mcworld"`, "world import a.mcworld b.mcworld -i Survival -p Steve"},
 		MinArgs:  1, MaxArgs: Unlimited,
 		Run: runWorldImport,
@@ -335,7 +337,6 @@ func runWorldImport(c *Ctx) error {
 	if err != nil {
 		return err
 	}
-	mgr := contentManager()
 	b := newContentBatch(c, len(c.Args), "imported")
 	p := c.Progress()
 	for _, f := range c.Args {
@@ -345,13 +346,15 @@ func runWorldImport(c *Ctx) error {
 		p.Phase("Importing %s", filepath.Base(f))
 		_ = os.MkdirAll(s.dir, 0o755)
 		before := contentDirNames(s.dir)
-		res := mgr.ImportMcworldPath(s.inst.Name, s.player.ID, f, false)
+		res := modOps.installContent(c.Context(), s.inst, s.player.ID, f)
 		created := contentNewDirs(s.dir, before)
 		it := contentItem{Item: f}
+		if code, _, _ := SplitBackendCode(res); code == mcservice.ErrWorldExistsSkipped {
+			it.Status, it.line = "skipped", "skipped "+filepath.Base(f)+" (a world of that name already exists)"
+			b.add(it)
+			continue
+		}
 		if res != "" {
-			for _, d := range created {
-				_ = os.RemoveAll(filepath.Join(s.dir, d))
-			}
 			it.err = worldImportError(res, f)
 			b.add(it)
 			continue

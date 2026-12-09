@@ -179,8 +179,16 @@ func runModImport(c *Ctx) error {
 			break
 		}
 		label := filepath.Base(path)
-		if kinds[i] == "levimc" {
-			if e := modBackendError(modOps.installLocal(c.Context(), inst, path)); e != nil {
+		if kinds[i] == "levimc" || kinds[i] == "package" {
+			// A mod is installed as its content package, replacing an
+			// earlier import of the same mod.
+			r := ""
+			if kinds[i] == "levimc" {
+				r = modOps.installLocal(c.Context(), inst, path)
+			} else {
+				r = modOps.installContent(c.Context(), inst, "", path)
+			}
+			if e := modBackendError(r); e != nil {
 				b.fail(label, e)
 				continue
 			}
@@ -205,10 +213,7 @@ func runModImport(c *Ctx) error {
 			continue
 		}
 		run := func(overwrite bool) string {
-			if kinds[i] == "dll" {
-				return modOps.importDll(inst, filepath.Base(path), data, dllName, c.String("type"), c.String("mod-version"), overwrite)
-			}
-			return modOps.importZip(inst, data, overwrite)
+			return modOps.importDll(inst, filepath.Base(path), data, dllName, c.String("type"), c.String("mod-version"), overwrite)
 		}
 		r := run(c.Bool("overwrite"))
 		status := "imported"

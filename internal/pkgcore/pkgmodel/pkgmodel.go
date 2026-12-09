@@ -112,8 +112,9 @@ type Entry struct {
 	// (lip.toml(5), "Keys").
 	Modpack bool
 	// Game is the version range of the game dependency of the entry, the
-	// key MinecraftID in "deps" (not part of Deps), or "" when it has none.
-	// It is never downloaded: the game version of the workspace satisfies it.
+	// key MinecraftID (or BDSID) in "deps" (not part of Deps), or "" when it
+	// has none. It is never downloaded: the game version of the workspace
+	// satisfies it.
 	Game   string
 	Assets []Asset
 	// Preserve and Purge are the "preserve" and "purge" globs.
@@ -125,7 +126,8 @@ type Entry struct {
 	Raw any
 }
 
-// McmodAsset is the index of the asset of type "mcmod", or -1.
+// McmodAsset is the index of the (first) asset of type "mcmod", or -1. Only
+// the entry of a modpack may have several (McmodAssets).
 func (e *Entry) McmodAsset() int {
 	for i, a := range e.Assets {
 		if a.Type == AssetMcmod {
@@ -133,6 +135,17 @@ func (e *Entry) McmodAsset() int {
 		}
 	}
 	return -1
+}
+
+// McmodAssets are the indexes of the assets of type "mcmod", in order.
+func (e *Entry) McmodAssets() []int {
+	var out []int
+	for i, a := range e.Assets {
+		if a.Type == AssetMcmod {
+			out = append(out, i)
+		}
+	}
+	return out
 }
 
 // Dep is a dependency: a source key ("<id>" or "<id>#<variant>", possibly
@@ -157,24 +170,98 @@ const (
 const MinecraftID = "github.com/LiteLDev/minecraft"
 
 // BDSID is the source that names Bedrock Dedicated Server, the game
-// dependency of a server entry.
+// dependency of a server entry. Like MinecraftID it is virtual: it is never
+// fetched from a repository.
 const BDSID = "github.com/LiteLDev/bds"
 
-// IsGameDependency reports whether a key of "deps" is the game dependency
-// of a client entry: MinecraftID, ignoring ASCII case, with no variant.
+// BarePrefix is what a name without a path prefix stands for: "bds" is
+// "github.com/LiteLDev/bds", "LeviLamina" is "github.com/LiteLDev/LeviLamina".
+const BarePrefix = "github.com/LiteLDev/"
+
+// ExpandBare is a key of "deps" (or a package argument) with a bare package
+// id, one without a '/' ("bds", "minecraft", "LeviLamina#client"), written
+// in full: BarePrefix and the name. Any other key is returned as it is.
+func ExpandBare(key string) string {
+	if key == "" || IsVirtualDependency(key) {
+		return key
+	}
+	id := key
+	if k := strings.IndexAny(id, "#@"); k >= 0 {
+		id = id[:k]
+	}
+	if id == "" || strings.Contains(id, "/") || strings.Contains(id, ":") {
+		return key
+	}
+	return BarePrefix + key
+}
+
+// InternalDomain is the domain of the packages lip and the launchers define
+// themselves, which come from no repository: the content packages
+// "levimc.internal/<type>/<key>". It is never shown to the user (DisplayID).
+const InternalDomain = "levimc.internal"
+
+// ContentPackageID is the id of the content package of an asset type
+// ("mcmod", "mcpack", "mcaddon" or "mcworld") and key.
+func ContentPackageID(t AssetType, key string) string {
+	return InternalDomain + "/" + string(t) + "/" + key
+}
+
+// IsInternalID reports whether a package id (or identity) is in the domain
+// levimc.internal, ignoring ASCII case.
+func IsInternalID(id string) bool {
+	return len(id) > len(InternalDomain) && id[len(InternalDomain)] == '/' &&
+		equalFoldASCII(id[:len(InternalDomain)], InternalDomain)
+}
+
+// ContentType is the asset type of a content package id
+// ("levimc.internal/mcpack/<uuid>" is "mcpack"), or "" for any other id.
+func ContentType(id string) AssetType {
+	if !IsInternalID(id) {
+		return ""
+	}
+	rest := id[len(InternalDomain)+1:]
+	t, key, ok := strings.Cut(rest, "/")
+	if !ok || key == "" {
+		return ""
+	}
+	switch at := AssetType(strings.ToLower(t)); at {
+	case AssetMcmod, AssetMcpack, AssetMcaddon, AssetMcworld:
+		return at
+	}
+	return ""
+}
+
+// DisplayID is a package id or identity as the user sees it: without the
+// domain levimc.internal ("levimc.internal/mcpack/<uuid>" is
+// "mcpack/<uuid>"). Only for showing: what is recorded, compared or looked
+// up keeps the full id.
+func DisplayID(id string) string {
+	if IsInternalID(id) {
+		return id[len(InternalDomain)+1:]
+	}
+	return id
+}
+
+// IsGameDependency reports whether a key of "deps" is a game dependency:
+// MinecraftID (of a client entry) or BDSID (of a server entry), ignoring
+// ASCII case, with no variant. Neither is a package: it is never fetched.
 func IsGameDependency(key string) bool {
-	if len(key) != len(MinecraftID) {
+	return equalFoldASCII(key, MinecraftID) || equalFoldASCII(key, BDSID)
+}
+
+func equalFoldASCII(a, b string) bool {
+	if len(a) != len(b) {
 		return false
 	}
-	for i := 0; i < len(key); i++ {
-		a, b := key[i], MinecraftID[i]
-		if 'A' <= a && a <= 'Z' {
-			a += 'a' - 'A'
+	for i := 0; i < len(a); i++ {
+		x, y := a[i], b[i]
+		if 'A' <= x && x <= 'Z' {
+			x += 'a' - 'A'
 		}
-		if 'A' <= b && b <= 'Z' {
-			b += 'a' - 'A'
+		if 'A' <= y && y <= 'Z' {
+			y += 'a' - 'A'
 		}
-		if a != b {
+		if x != y {
 			return false
 		}
 	}

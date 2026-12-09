@@ -1014,6 +1014,7 @@
     "ERR_PKG_VERSION_REQUIRED": "Se requiere versión de paquete",
     "ERR_PKG_LOCAL_NOT_FOUND": "No se encontró el paquete.",
     "ERR_PKG_LOCAL_NOT_A_PACKAGE": "No es un paquete LeviMC (sin lip.toml).",
+    "ERR_WORLD_EXISTS_SKIPPED": "El mundo ya existe; omitido.",
     "ERR_PKG_INSTALL_FAILED": "Falló la instalación del paquete",
     "ERR_PKG_UNINSTALL_FAILED": "Falló la desinstalación del paquete",
     "ERR_PKG_QUERY_FAILED": "Falló la consulta del estado del paquete",
@@ -1824,9 +1825,10 @@
       "group": {
         "dependency": "Dependencias",
         "config": "Configuración de mods",
-        "mod": "Mods añadidos a mano",
+        "mod": "Mods",
         "localPackage": "Paquetes locales",
         "world": "Mundos",
+        "addon": "Complementos",
         "behaviorPack": "Paquetes de comportamiento",
         "resourcePack": "Paquetes de recursos",
         "skinPack": "Paquetes de aspectos"
@@ -1834,9 +1836,10 @@
       "group_hint": {
         "dependency": "Se descargan al importar en la versión exacta instalada aquí.",
         "config": "Tus ajustes, aplicados sobre los valores por defecto de los mods.",
-        "mod": "Se guardan en el archivo, ya que no se pueden descargar.",
+        "mod": "Se guardan en el archivo como .mcmod.",
         "localPackage": "Se guardan en el archivo, ya que se instalaron desde archivos locales.",
         "world": "Se guardan en el archivo como .mcworld.",
+        "addon": "Se guardan en el archivo como .mcaddon.",
         "behaviorPack": "Se guardan en el archivo como .mcpack.",
         "resourcePack": "Se guardan en el archivo como .mcpack.",
         "skinPack": "Se guardan en el archivo como .mcpack."

@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/liteldev/LeviLauncher/internal/mcservice"
 	"github.com/liteldev/LeviLauncher/internal/resimport"
 	"github.com/liteldev/LeviLauncher/internal/types"
 )
@@ -28,8 +29,11 @@ fill in (defaults: the file name, preload-native and 0.0.0); they need
 exactly one .dll. Worlds, and skin packs stored per player, go to the player
 chosen with -p (or the only/signed-in profile).
 
-When something is already installed, --overwrite replaces it and
---skip-existing keeps it; otherwise you are asked on a console.`,
+A mod, world, pack or add-on is installed through the package manager as
+its own package, which importing the same content again replaces; a world
+whose name is taken is skipped. For a .dll whose mod is already there,
+--overwrite replaces it and --skip-existing keeps it; otherwise you are
+asked on a console.`,
 		Examples: []string{
 			`import "D:\Downloads\Skyblock.mcworld" BetterChat.mcmod`,
 			`import ./MyPlugin -i Survival`,
@@ -106,7 +110,6 @@ func runImport(c *Ctx) error {
 		}
 	}
 
-	mgr := contentManager()
 	b := newContentBatch(c, len(items), "imported")
 	p := c.Progress()
 	for _, item := range items {
@@ -130,6 +133,17 @@ func runImport(c *Ctx) error {
 			b.add(it)
 			continue
 		}
+		if item.Kind != types.ImportKindDll {
+			// A mod, world, pack or add-on is installed as its content
+			// package, which replaces an earlier import of the same content.
+			pl := player.ID
+			if shared && item.Kind != types.ImportKindWorld || item.Kind == types.ImportKindPack && !item.Skin {
+				pl = ""
+			}
+			contentImportResult(&it, label, modOps.installContent(c.Context(), inst, pl, item.Path), item)
+			b.add(it)
+			continue
+		}
 		dllName := strings.TrimSpace(c.String("name"))
 		if item.Kind == types.ImportKindDll && dllName == "" {
 			dllName = strings.TrimSpace(strings.TrimSuffix(label, filepath.Ext(label)))
@@ -139,54 +153,18 @@ func runImport(c *Ctx) error {
 				continue
 			}
 		}
-		var data []byte
-		if item.Kind == types.ImportKindDll {
-			data, err = os.ReadFile(item.Path)
-		} else {
-			data, err = resimport.Load(item.Path)
-		}
+		data, err := os.ReadFile(item.Path)
 		if err != nil {
 			it.err = Errorf(ExitFailure, "ERR_READ_FILE", "cannot read %s: %v", item.Path, err)
 			b.add(it)
 			continue
 		}
-		pl := player.ID
-		if shared && item.Kind != types.ImportKindWorld || item.Kind == types.ImportKindPack && !item.Skin {
-			pl = ""
-		}
 		run := func(overwrite bool) string {
-			switch item.Kind {
-			case types.ImportKindDll:
-				return modOps.importDllWith(inst, label, data, types.ModManifestJson{
-					Name: dllName, Type: c.String("type"), Version: c.String("mod-version"), Author: c.String("author"),
-				}, overwrite)
-			case types.ImportKindMod:
-				return modOps.importZip(inst, data, overwrite)
-			case types.ImportKindWorld:
-				return mgr.ImportMcworld(inst.Name, pl, label, data, overwrite)
-			case types.ImportKindAddon:
-				if pl != "" {
-					return mgr.ImportMcaddonWithPlayer(inst.Name, pl, data, overwrite)
-				}
-				return mgr.ImportMcaddon(inst.Name, data, overwrite)
-			}
-			if pl != "" {
-				return mgr.ImportMcpackWithPlayer(inst.Name, pl, label, data, overwrite)
-			}
-			return mgr.ImportMcpack(inst.Name, data, overwrite)
-		}
-		// A failed world import removes the folders it left behind.
-		worldsDir, before := "", map[string]bool{}
-		if item.Kind == types.ImportKindWorld {
-			worldsDir = contentPlayerDir(contentRoots(inst), pl, "minecraftWorlds")
-			before = contentDirNames(worldsDir)
+			return modOps.importDllWith(inst, label, data, types.ModManifestJson{
+				Name: dllName, Type: c.String("type"), Version: c.String("mod-version"), Author: c.String("author"),
+			}, overwrite)
 		}
 		res := run(false)
-		if res != "" && worldsDir != "" {
-			for _, d := range contentNewDirs(worldsDir, before) {
-				_ = os.RemoveAll(filepath.Join(worldsDir, d))
-			}
-		}
 		status := "imported"
 		if contentIsDuplicate(res) {
 			p.Done()
@@ -233,4 +211,18 @@ func importError(code string, item types.ImportItem) *Error {
 		e.Hint = fmt.Sprintf("%s import %s -p <player>", ProgramName, quoteArg(item.Path))
 	}
 	return e
+}
+
+// contentImportResult fills in an item of a batch from the result of
+// installing a mod, world, pack or add-on as its content package: a world
+// whose name is taken is skipped, as the package engine leaves it there.
+func contentImportResult(it *contentItem, label, res string, item types.ImportItem) {
+	switch code, _, _ := SplitBackendCode(res); {
+	case res == "":
+		it.Status, it.line = "installed", "installed "+label
+	case code == mcservice.ErrWorldExistsSkipped:
+		it.Status, it.line = "skipped", "skipped "+label+" (a world of that name already exists)"
+	default:
+		it.err = importError(res, item)
+	}
 }

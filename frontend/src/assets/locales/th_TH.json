@@ -1302,6 +1302,7 @@
     "ERR_PKG_VERSION_REQUIRED": "จำเป็นต้องระบุเวอร์ชันแพ็กเกจ",
     "ERR_PKG_LOCAL_NOT_FOUND": "ไม่พบแพ็กเกจ",
     "ERR_PKG_LOCAL_NOT_A_PACKAGE": "ไม่ใช่แพ็กเกจ LeviMC (ไม่มี lip.toml)",
+    "ERR_WORLD_EXISTS_SKIPPED": "มีโลกนี้แล้ว จึงข้าม",
     "ERR_PKG_INSTALL_FAILED": "ติดตั้งแพ็กเกจไม่สำเร็จ",
     "ERR_PKG_UNINSTALL_FAILED": "ถอนการติดตั้งแพ็กเกจไม่สำเร็จ",
     "ERR_PKG_QUERY_FAILED": "ตรวจสอบสถานะแพ็กเกจไม่สำเร็จ",
@@ -2835,9 +2836,10 @@
       "group": {
         "dependency": "การพึ่งพา",
         "config": "การตั้งค่าม็อด",
-        "mod": "ม็อดที่เพิ่มเอง",
+        "mod": "ม็อด",
         "localPackage": "แพ็กเกจในเครื่อง",
         "world": "โลก",
+        "addon": "แอดออน",
         "behaviorPack": "แพ็กพฤติกรรม",
         "resourcePack": "แพ็กทรัพยากร",
         "skinPack": "แพ็กสกิน"
@@ -2845,9 +2847,10 @@
       "group_hint": {
         "dependency": "ดาวน์โหลดตอนนำเข้าตามเวอร์ชันที่ติดตั้งไว้ที่นี่",
         "config": "การตั้งค่าของคุณ ใช้ทับค่าเริ่มต้นของม็อด",
-        "mod": "ใส่ลงในไฟล์ เพราะดาวน์โหลดจากที่อื่นไม่ได้",
+        "mod": "ใส่ลงในไฟล์เป็น .mcmod",
         "localPackage": "ใส่ลงในไฟล์ เพราะติดตั้งจากไฟล์ในเครื่อง",
         "world": "ใส่ลงในไฟล์เป็น .mcworld",
+        "addon": "ใส่ลงในไฟล์เป็น .mcaddon",
         "behaviorPack": "ใส่ลงในไฟล์เป็น .mcpack",
         "resourcePack": "ใส่ลงในไฟล์เป็น .mcpack",
         "skinPack": "ใส่ลงในไฟล์เป็น .mcpack"

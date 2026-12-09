@@ -23,10 +23,11 @@ const items = [
   { id: "config:Foo", kind: "config", name: "Foo", size: 10, required: false, owner: "dependency:foo" },
   { id: "world:a", kind: "world", name: "A", size: 100, required: false },
   { id: "mod:Raw", kind: "mod", name: "Raw", size: 5, required: false },
+  { id: "package:levimc.internal/mcaddon/a", kind: "addon", name: "A", size: 0, required: false },
 ];
 
 test("groups items by kind in the preview order", () => {
-  assert.deepEqual(plain(m.groupModpackItems(items).map((g) => g.kind)), ["dependency", "config", "mod", "world"]);
+  assert.deepEqual(plain(m.groupModpackItems(items).map((g) => g.kind)), ["dependency", "config", "mod", "world", "addon"]);
 });
 
 test("a required item cannot be left out and configuration follows its dependency", () => {
@@ -43,6 +44,8 @@ test("default id, file name and validation", () => {
   assert.equal(m.defaultModpackId("我的整合包"), "modpack.local/modpack");
   assert.equal(m.modpackFileName('a/b:c. '), "a_b_c.mcmodpack");
   assert.equal(m.modpackFileName(""), "modpack.mcmodpack");
+  assert.equal(m.modpackFileName("My Pack", "1.2.0"), "My Pack-1.2.0.mcmodpack");
+  assert.equal(m.modpackFileName("", " 1.0.0 "), "modpack-1.0.0.mcmodpack");
   assert.equal(m.isValidModpackId("modpack.local/my-pack"), true);
   assert.equal(m.isValidModpackId("github.com/Owner/Pack"), true);
   assert.equal(m.isValidModpackId("nodot/pack"), false);

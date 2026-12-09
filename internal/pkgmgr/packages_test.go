@@ -155,7 +155,7 @@ func useFakeEngine(t *testing.T) *fakeEngineState {
 	t.Helper()
 	state := &fakeEngineState{}
 	old := newEngine
-	newEngine = func(workDir string, r report.Reporter) packageEngine {
+	newEngine = func(_ context.Context, workDir string, r report.Reporter) packageEngine {
 		return &fakeEngine{dir: workDir, reporter: r, shared: state}
 	}
 	t.Cleanup(func() { newEngine = old })
@@ -311,7 +311,7 @@ func TestInstallErrorIsReturnedAndReported(t *testing.T) {
 func TestEnginePanicBecomesError(t *testing.T) {
 	rec := recordEvents(t)
 	old := newEngine
-	newEngine = func(string, report.Reporter) packageEngine { panic("engine: not implemented") }
+	newEngine = func(context.Context, string, report.Reporter) packageEngine { panic("engine: not implemented") }
 	t.Cleanup(func() { newEngine = old })
 
 	err := InstallPackages(context.Background(), t.TempDir(), []string{"x"})
@@ -647,7 +647,7 @@ func TestListDoesNotWaitForRunningInstall(t *testing.T) {
 // refuses https -> http redirects like Flurl.
 func TestNewEngineUsesSystemProxyClient(t *testing.T) {
 	setProxyConfig(t, "", false)
-	e, ok := newEngine(t.TempDir(), nil).(*engine.Engine)
+	e, ok := newEngine(context.Background(), t.TempDir(), nil).(*engine.Engine)
 	if !ok {
 		t.Fatal("newEngine did not return *engine.Engine")
 	}
@@ -1008,5 +1008,24 @@ func TestBuildPackageInstallStateIndexReportsBedrockContent(t *testing.T) {
 	}
 	if s.Name != "Furniture" || !reflect.DeepEqual(s.Content, want) || !reflect.DeepEqual(s.Folders, []string{"m"}) {
 		t.Fatalf("state %+v, want content %v", s, want)
+	}
+}
+
+func TestBuildPackageInstallStateIndexReportsSharedContent(t *testing.T) {
+	// A layout outside the instance (shared game data) records absolute
+	// paths, which stay absolute.
+	shared := filepath.ToSlash(filepath.Join(t.TempDir(), "com.mojang"))
+	layout := &install.BedrockLayout{BehaviorPacks: shared + "/behavior_packs", ResourcePacks: shared + "/resource_packs"}
+	pkg := installedPackage("levimc.internal/mcpack/aaaaaaaa-0000-0000-0000-000000000001@1.0.0", true)
+	pkg.Files = []string{shared + "/resource_packs/rp/manifest.json"}
+	pkg.Worlds = []string{shared + "/minecraftWorlds/Castle"}
+	root := filepath.Join(t.TempDir(), "Instance")
+	s := buildPackageInstallStateIndexIn(root, layout, []engine.InstalledPackage{pkg})["levimc.internal/mcpack/aaaaaaaa-0000-0000-0000-000000000001"]
+	want := []ContentDir{
+		{Kind: "resource", Path: filepath.FromSlash(shared + "/resource_packs/rp")},
+		{Kind: "world", Path: filepath.FromSlash(shared + "/minecraftWorlds/Castle")},
+	}
+	if !reflect.DeepEqual(s.Content, want) {
+		t.Fatalf("content %+v, want %v", s.Content, want)
 	}
 }

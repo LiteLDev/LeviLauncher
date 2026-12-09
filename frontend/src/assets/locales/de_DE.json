@@ -1014,6 +1014,7 @@
     "ERR_PKG_VERSION_REQUIRED": "Paketversion ist erforderlich",
     "ERR_PKG_LOCAL_NOT_FOUND": "Paketdatei oder Ordner nicht gefunden.",
     "ERR_PKG_LOCAL_NOT_A_PACKAGE": "Kein LeviMC-Paket (keine lip.toml).",
+    "ERR_WORLD_EXISTS_SKIPPED": "Welt existiert; übersprungen.",
     "ERR_PKG_INSTALL_FAILED": "Installieren des Pakets fehlgeschlagen",
     "ERR_PKG_UNINSTALL_FAILED": "Deinstallieren des Pakets fehlgeschlagen",
     "ERR_PKG_QUERY_FAILED": "Abfragen des Paketzustands fehlgeschlagen",
@@ -1826,9 +1827,10 @@
       "group": {
         "dependency": "Abhängigkeiten",
         "config": "Mod-Konfiguration",
-        "mod": "Manuell hinzugefügte Mods",
+        "mod": "Mods",
         "localPackage": "Lokale Pakete",
         "world": "Welten",
+        "addon": "Add-ons",
         "behaviorPack": "Verhaltenspakete",
         "resourcePack": "Ressourcenpakete",
         "skinPack": "Skinpakete"
@@ -1836,9 +1838,10 @@
       "group_hint": {
         "dependency": "Beim Import in der hier installierten Version heruntergeladen.",
         "config": "Deine Einstellungen, angewendet über die Standardwerte der Mods.",
-        "mod": "In die Datei gepackt, da sie nirgends herunterladbar sind.",
+        "mod": "Als .mcmod in die Datei gepackt.",
         "localPackage": "In die Datei gepackt, da sie aus lokalen Dateien installiert wurden.",
         "world": "Als .mcworld in die Datei gepackt.",
+        "addon": "Als .mcaddon in die Datei gepackt.",
         "behaviorPack": "Als .mcpack in die Datei gepackt.",
         "resourcePack": "Als .mcpack in die Datei gepackt.",
         "skinPack": "Als .mcpack in die Datei gepackt."

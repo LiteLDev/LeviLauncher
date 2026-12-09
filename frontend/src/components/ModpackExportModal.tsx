@@ -129,7 +129,7 @@ export const ModpackExportModal: React.FC<ModpackExportModalProps> = ({
       output = String(
         (await Dialogs.SaveFile({
           Title: t("modpack.export.save_title"),
-          Filename: modpackFileName(name),
+          Filename: modpackFileName(name, version),
           CanCreateDirectories: true,
           Filters: [{ DisplayName: t("modpack.export.file_filter"), Pattern: "*.mcmodpack" }],
         })) || "",

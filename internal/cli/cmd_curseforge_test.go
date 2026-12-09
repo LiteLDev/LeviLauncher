@@ -82,20 +82,10 @@ func (f *fakeImporter) do(call string) string {
 	return ""
 }
 
-func (f *fakeImporter) ImportMcworldPath(name, player, path string, overwrite bool) string {
-	return f.do(fmt.Sprintf("world %s %s %s %v", name, player, filepath.Base(path), overwrite))
-}
-func (f *fakeImporter) ImportMcaddonPath(name, path string, overwrite bool) string {
-	return f.do(fmt.Sprintf("addon %s %s %v", name, filepath.Base(path), overwrite))
-}
-func (f *fakeImporter) ImportMcaddonPathWithPlayer(name, player, path string, overwrite bool) string {
-	return f.do(fmt.Sprintf("addon %s %s %s %v", name, player, filepath.Base(path), overwrite))
-}
-func (f *fakeImporter) ImportMcpackPath(name, path string, overwrite bool) string {
-	return f.do(fmt.Sprintf("pack %s %s %v", name, filepath.Base(path), overwrite))
-}
-func (f *fakeImporter) ImportMcpackPathWithPlayer(name, player, path string, overwrite bool) string {
-	return f.do(fmt.Sprintf("pack %s %s %s %v", name, player, filepath.Base(path), overwrite))
+// installContent stands for installing a downloaded file as its content
+// package (modBackend.installContent).
+func (f *fakeImporter) installContent(_ context.Context, inst Instance, player, path string) string {
+	return f.do(fmt.Sprintf("content %s %s %s", inst.Name, player, filepath.Base(path)))
 }
 func (f *fakeImporter) IsMcpackSkinPackPath(path string) bool { return f.skin }
 
@@ -126,6 +116,9 @@ func cfFixture(t *testing.T) (*harness, *fakeCurse, *fakeImporter, *[]string) {
 		return os.WriteFile(dest, []byte("zip"), 0o644)
 	}
 	newCFImporter = func() cfImporter { return imp }
+	savedOps := modOps
+	t.Cleanup(func() { modOps = savedOps })
+	modOps.installContent = imp.installContent
 	return h, fc, imp, &downloads
 }
 
@@ -219,30 +212,24 @@ func TestCurseForgeInstall(t *testing.T) {
 	if code != 0 || !strings.Contains(out, `Installed "Castle" (world) into Survival for player 222`) {
 		t.Fatalf("install = %d %q %q", code, out, errs)
 	}
-	if imp.calls[0] != "world Survival 222 castle.mcworld false" || (*downloads)[0] != "https://x/castle.mcworld -> castle.mcworld md5=abc" {
+	if imp.calls[0] != "content Survival 222 castle.mcworld" || (*downloads)[0] != "https://x/castle.mcworld -> castle.mcworld md5=abc" {
 		t.Fatalf("calls = %v %v", imp.calls, *downloads)
 	}
-	// A pack, already present: needs a decision without a console.
-	imp.result = func(call string) string {
-		if strings.HasSuffix(call, "false") {
-			return "ERR_DUPLICATE_UUID"
-		}
-		return ""
-	}
-	if code, _, errs = h.run("cf", "install", "42", "--file", "8"); code != ExitConflict || !strings.Contains(errs, "--overwrite") {
-		t.Fatalf("duplicate = %d %q", code, errs)
-	}
-	code, out, _ = h.run("cf", "install", "42", "--file", "8", "--overwrite", "--json")
+	// A pack is installed as its content package, which replaces an earlier
+	// import of it.
+	code, out, _ = h.run("cf", "install", "42", "--file", "8", "--json")
 	var res cfInstallResult
-	if code != 0 || json.Unmarshal([]byte(out), &res) != nil || res.Status != "installed" || imp.calls[len(imp.calls)-1] != "pack Survival trees.mcpack true" || res.Type != "pack" || res.Player != "" {
-		t.Fatalf("overwrite = %d %q", code, out)
+	if code != 0 || json.Unmarshal([]byte(out), &res) != nil || res.Status != "installed" || imp.calls[len(imp.calls)-1] != "content Survival  trees.mcpack" || res.Type != "pack" || res.Player != "" {
+		t.Fatalf("pack = %d %q", code, out)
 	}
-	if code, out, _ = h.run("cf", "install", "42", "--file", "8", "--skip-existing"); code != 0 || !strings.Contains(out, "Kept") {
-		t.Fatalf("skip = %d %q", code, out)
+	// A world whose name is taken is kept.
+	imp.result = func(string) string { return "ERR_WORLD_EXISTS_SKIPPED" }
+	if code, out, _ = h.run("cf", "install", "42", "-p", "222"); code != 0 || !strings.Contains(out, "Kept") {
+		t.Fatalf("world exists = %d %q", code, out)
 	}
 	// Skin packs for older games go to a player.
 	imp.result, imp.skin = nil, true
-	if code, _, errs = h.run("cf", "install", "42", "--file", "8", "-p", "111"); code != 0 || imp.calls[len(imp.calls)-1] != "pack Survival 111 trees.mcpack false" {
+	if code, _, errs = h.run("cf", "install", "42", "--file", "8", "-p", "111"); code != 0 || imp.calls[len(imp.calls)-1] != "content Survival 111 trees.mcpack" {
 		t.Fatalf("skin pack = %d %q %v", code, errs, imp.calls)
 	}
 	if code, _, _ = h.run("cf", "install", "42", "--file", "99"); code != ExitNotFound {
@@ -286,7 +273,7 @@ func TestCurseForgeInstallAsPackage(t *testing.T) {
 	}
 	// A world for a named player is imported for that player.
 	if code, _, errs = h.run("cf", "install", "42", "--file", "7", "-p", "111"); code != 0 ||
-		len(imp.calls) != 1 || imp.calls[0] != "world Survival 111 castle.mcworld false" {
+		len(imp.calls) != 1 || imp.calls[0] != "content Survival 111 castle.mcworld" {
 		t.Fatalf("named player = %d %q %v", code, errs, imp.calls)
 	}
 	// Without a player the package engine installs the world.

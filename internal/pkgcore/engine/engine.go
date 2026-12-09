@@ -554,7 +554,8 @@ func (e *Engine) Update(ctx context.Context, packages []string, dryRun, ignoreSc
 			var matches bool
 			if byRecordedSource {
 				installed := installedPackage(ws.lock, c.Identity())
-				matches = installed != nil && installed.Ref == c.source.String() && isSamePackage(installed, c)
+				matches = installed != nil && (installed.Ref == c.source.String() || installed.Ref == c.recordRef) &&
+					isSamePackage(installed, c)
 			} else {
 				matches = c.source.Kind == ref.KindSpec && c.source.GitRef != nil
 			}
@@ -685,6 +686,7 @@ func (e *Engine) openWorkspace(ctx context.Context) (*workspace, error) {
 	}
 	res := newResolver(ctx, p, env, e.warning)
 	res.compat = e.legacyVariantsOn(env) // compat_legacy_variants.go
+	res.installedLocal = func(id string) []ref.Ref { return installedLocalSources(lf.Packages, id) }
 	for i := range lf.Packages {
 		pkg := &lf.Packages[i]
 		if pkg.Commit == "" {
@@ -1277,7 +1279,7 @@ func (e *Engine) changes(ws *workspace, op operation, p *plan) changeSet {
 			// A kept package requested by another source, e.g.
 			// "<repo>@<version>" for a package installed from "<repo>",
 			// records the source it is requested by now.
-			if m, ok := members[key]; ok && isExplicit && kept[key] && m.source.String() != pkg.Ref {
+			if m, ok := members[key]; ok && isExplicit && kept[key] && m.source.String() != pkg.Ref && m.recordRef == "" {
 				entry.Ref = m.source.String()
 			}
 			final = append(final, entry)
@@ -1693,11 +1695,15 @@ func (e *Engine) execute(ctx context.Context, ws *workspace, op operation, cs ch
 
 // locked is the state file entry of an installed candidate.
 func locked(c *candidate, explicit bool, files []string) pkgmodel.LockedPackage {
+	source := c.source.String()
+	if c.recordRef != "" {
+		source = c.recordRef // a content package of levimc.internal (internal.go)
+	}
 	return pkgmodel.LockedPackage{
 		Manifest: c.manifest,
 		Variant:  c.variant,
 		Explicit: explicit,
-		Ref:      c.source.String(),
+		Ref:      source,
 		Commit:   commitOf(c),
 		Files:    append([]string{}, files...),
 	}
@@ -1740,9 +1746,11 @@ func (e *Engine) pinnedCandidate(ctx context.Context, ws *workspace, p *pkgmodel
 		if err != nil {
 			return nil, err
 		}
-		// The packages of CurseForge are in no repository and have no commit.
+		// The packages of CurseForge are in no repository and have no commit,
+		// nor have the content packages of levimc.internal (internal.go).
 		cf := source.Kind == ref.KindSpec && isCurseForge(source.Target)
-		spec := source.Kind == ref.KindSpec && !cf
+		internal := source.Kind == ref.KindSpec && pkgmodel.IsInternalID(source.Target)
+		spec := source.Kind == ref.KindSpec && !cf && !internal
 		if spec && p.Commit == "" {
 			return nil, &pkgfile.LockFormatError{Message: fmt.Sprintf("The entry of '%s' has no \"commit\""+
 				" field, which every package from a remote repository (%s) must have.",
@@ -1756,7 +1764,18 @@ func (e *Engine) pinnedCandidate(ctx context.Context, ws *workspace, p *pkgmodel
 		src := archive.Defer(func() (archive.Source, error) {
 			var h *archiveHandle
 			var err error
-			if cf {
+			if internal {
+				locals := installedLocalSources(ws.lock.Packages, source.Target)
+				if len(locals) == 0 {
+					return nil, unavailablef(nil, "%s is a content package of %s, which comes only from a file"+
+						" imported into this instance; import the file again.", source.Target, pkgmodel.InternalDomain)
+				}
+				plain, perr := locals[0].WithVariant("")
+				if perr != nil {
+					return nil, perr
+				}
+				h, err = provider.Open(ctx, plain)
+			} else if cf {
 				h, err = provider.OpenVersion(ctx, source.Target, specVersion{Version: version, Tag: version.String()})
 			} else if spec {
 				h, err = provider.OpenCommit(ctx, source.Target, commit)

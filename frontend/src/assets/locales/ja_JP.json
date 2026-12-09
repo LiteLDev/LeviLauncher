@@ -1014,6 +1014,7 @@
     "ERR_PKG_VERSION_REQUIRED": "パッケージのバージョンが必要です",
     "ERR_PKG_LOCAL_NOT_FOUND": "パッケージが見つかりません。",
     "ERR_PKG_LOCAL_NOT_A_PACKAGE": "LeviMC パッケージではありません（lip.toml がありません）。",
+    "ERR_WORLD_EXISTS_SKIPPED": "ワールドが既にあるためスキップ。",
     "ERR_PKG_INSTALL_FAILED": "パッケージのインストールに失敗しました",
     "ERR_PKG_UNINSTALL_FAILED": "パッケージのアンインストールに失敗しました",
     "ERR_PKG_QUERY_FAILED": "パッケージの状態の照会に失敗しました",
@@ -1825,9 +1826,10 @@
       "group": {
         "dependency": "依存関係",
         "config": "Mod の設定",
-        "mod": "手動で追加した Mod",
+        "mod": "Mod",
         "localPackage": "ローカルパッケージ",
         "world": "ワールド",
+        "addon": "アドオン",
         "behaviorPack": "ビヘイビアーパック",
         "resourcePack": "リソースパック",
         "skinPack": "スキンパック"
@@ -1835,9 +1837,10 @@
       "group_hint": {
         "dependency": "インポート時に、ここでインストールされている正確なバージョンをダウンロードします。",
         "config": "あなたの設定で、Mod の既定値を上書きします。",
-        "mod": "ほかでダウンロードできないため、ファイルに含めます。",
+        "mod": ".mcmod としてファイルに含めます。",
         "localPackage": "ローカルファイルからインストールされたため、ファイルに含めます。",
         "world": ".mcworld としてファイルに含めます。",
+        "addon": ".mcaddon としてファイルに含めます。",
         "behaviorPack": ".mcpack としてファイルに含めます。",
         "resourcePack": ".mcpack としてファイルに含めます。",
         "skinPack": ".mcpack としてファイルに含めます。"

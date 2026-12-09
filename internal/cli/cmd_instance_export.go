@@ -33,12 +33,15 @@ another machine. Game files are never included. Packages installed from
 outside (LeviLamina, mods from the catalogue or CurseForge) become
 exact-version dependencies; the configuration of their mods (the .json and
 .toml files below config/, and config.json and config.toml) is included and
-applied over theirs; worlds, packs and mods added by hand and files of local
-packages are put into the file. Every export is a modpack ("@modpack") of
+applied over theirs; worlds, packs, add-ons and mods added by hand or
+imported are put into the file as .mcworld, .mcpack, .mcaddon and .mcmod
+assets, and the files of other local packages as files. Every export is a
+modpack ("@modpack") of
 the instance's game version (the dependency github.com/LiteLDev/minecraft
 on a.b.c of it), with LeviLamina when the instance has it; an instance whose
 game version is unknown cannot be exported.
 
+Without -o the file is <name>-<version>.mcmodpack in the current folder.
 --dry-run lists what would be shared, with the ids --exclude takes.`,
 		Examples: []string{
 			"instance export Survival -o survival.mcmodpack",
@@ -46,7 +49,7 @@ game version is unknown cannot be exported.
 			`instance export Survival -o pack.mcmodpack --id example.com/me/pack --pack-version 1.2.0 --exclude "world:abc="`,
 		},
 		Flags: []*Flag{
-			StringFlag("output", "o", "<file.mcmodpack>", "where to write the modpack"),
+			StringFlag("output", "o", "<file.mcmodpack>", "where to write the modpack (default: <name>-<version>.mcmodpack)"),
 			BoolFlag("dry-run", "", "list what would be shared and write nothing"),
 			StringsFlag("exclude", "", "<id>", "leave an item out (ids from --dry-run)"),
 			StringFlag("id", "", "<module path>", "package id (default: modpack.local/<instance>)"),
@@ -72,6 +75,25 @@ type instanceExportResult struct {
 
 var nonSlug = regexp.MustCompile(`[^a-z0-9._~-]+`)
 
+var unsafeFileName = regexp.MustCompile(`[<>:"/\\|?*\x00-\x1f]`)
+
+// modpackFileName is the file an export writes without -o:
+// "<name>-<version>.mcmodpack", as the launcher window names it
+// (frontend modpackFileName).
+func modpackFileName(name, version string) string {
+	clean := func(s string) string {
+		return strings.TrimRight(strings.TrimSpace(unsafeFileName.ReplaceAllString(s, "_")), ". ")
+	}
+	base := clean(name)
+	if base == "" {
+		base = "modpack"
+	}
+	if v := clean(version); v != "" {
+		base += "-" + v
+	}
+	return base + mcservice.ModpackFileExtension
+}
+
 // modpackSlug is a package id element made from an instance name.
 func modpackSlug(name string) string {
 	s := strings.Trim(nonSlug.ReplaceAllString(strings.ToLower(name), "-"), "-._~")
@@ -87,9 +109,6 @@ func runInstanceExport(c *Ctx) error {
 		return err
 	}
 	output := strings.TrimSpace(c.String("output"))
-	if !c.Bool("dry-run") && output == "" {
-		return UsageError("name the file to write with -o <file.mcmodpack>, or preview with --dry-run")
-	}
 	plan := mpPlan(inst.Name, strings.TrimSpace(c.String("player")))
 	if e := Backend(plan.ErrorCode); e != nil {
 		return e
@@ -137,6 +156,9 @@ func runInstanceExport(c *Ctx) error {
 		}
 		if meta.Name == "" {
 			meta.Name = inst.Name
+		}
+		if output == "" {
+			output = modpackFileName(meta.Name, meta.Version)
 		}
 		if abs, err := filepath.Abs(output); err == nil {
 			output = abs

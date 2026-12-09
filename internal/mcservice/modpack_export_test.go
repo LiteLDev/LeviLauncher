@@ -32,6 +32,10 @@ func TestExportModpackOfAnInstance(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(raw, "Raw.dll"), []byte("raw"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.WriteFile(filepath.Join(raw, "manifest.json"),
+		[]byte(`{"name":"Raw","entry":"Raw.dll","version":"1.0.0","type":"native"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
 
 	plan := PlanModpackExport("Pack", "")
 	if plan.ErrorCode != "" {
@@ -66,7 +70,8 @@ func TestExportModpackOfAnInstance(t *testing.T) {
 		names = append(names, f.Name)
 	}
 	slices.Sort(names)
-	if !slices.Equal(names, []string{"content/worlds/Home.mcworld", "files/mods/Raw/Raw.dll", "lip.toml"}) {
+	// A mod added by hand is an asset of type "mcmod".
+	if !slices.Equal(names, []string{"content/mods/Raw.mcmod", "content/worlds/Home.mcworld", "lip.toml"}) {
 		t.Errorf("archive %v", names)
 	}
 
@@ -109,6 +114,10 @@ func TestExportedModpackInstallsOnItsGame(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(raw, "Raw.dll"), []byte("raw"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(raw, "manifest.json"),
+		[]byte(`{"name":"Raw","entry":"Raw.dll","version":"1.0.0","type":"native"}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	res := ExportModpack(context.Background(), "Pack", types.ModpackExportRequest{

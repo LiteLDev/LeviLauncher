@@ -4,6 +4,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 	pkgref "github.com/liteldev/LeviLauncher/internal/pkgcore/ref"
 )
 
@@ -62,9 +63,12 @@ func SameVariant(a, b string) bool {
 }
 
 // DisplayIdentity is an identity ("<id>[#<variant>]") as the launcher shows
-// it: "<id>#client" as "<id>", "<id>#client_<y>" as "<id>#<y>". The identity
-// itself (what the workspace records) is never rewritten.
+// it: without the domain levimc.internal (pkgmodel.DisplayID),
+// "<id>#client" as "<id>", "<id>#client_<y>" as "<id>#<y>". The identity
+// itself (what the workspace records) is never rewritten, and the result is
+// never a key to look a package up by.
 func DisplayIdentity(identity string) string {
+	identity = pkgmodel.DisplayID(identity)
 	id, variant, found := strings.Cut(identity, "#")
 	if !found {
 		return identity

@@ -67,6 +67,11 @@ func fullPath(root, relative string) string {
 	if relative == "" {
 		return root
 	}
+	if isAbsoluteSlash(relative) {
+		// A path below a directory of the Bedrock layout outside the
+		// workspace (Installer.externalRoot).
+		return filepath.Clean(filepath.FromSlash(relative))
+	}
 	p := filepath.Join(root, filepath.FromSlash(relative))
 	if abs, err := filepath.Abs(p); err == nil {
 		return abs
@@ -103,13 +108,85 @@ func parentDir(p string) (string, bool) {
 	return d, true
 }
 
-// relativePath is Path.GetRelativePath(root, path), '/'-separated.
+// relativePath is Path.GetRelativePath(root, path), '/'-separated; a path
+// outside the workspace (below a directory of the Bedrock layout outside it)
+// is its absolute path, '/'-separated, as the state file records it.
 func relativePath(root, path string) string {
 	rel, err := filepath.Rel(root, path)
-	if err != nil {
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 		return filepath.ToSlash(path)
 	}
 	return strings.ReplaceAll(rel, string(filepath.Separator), "/")
+}
+
+// isAbsoluteSlash reports whether a '/'-separated path is absolute: a path
+// outside the workspace, which only a directory of the Bedrock layout may
+// name (BedrockLayout).
+func isAbsoluteSlash(p string) bool {
+	return p != "" && filepath.IsAbs(filepath.FromSlash(p))
+}
+
+// externalRoots are the directories of the Bedrock layout outside the
+// workspace: absolute and '/'-separated, without a trailing '/'.
+func (in *Installer) externalRoots() []string {
+	layout := in.bedrockLayout()
+	var out []string
+	for _, d := range []string{layout.BehaviorPacks, layout.ResourcePacks, layout.SkinPacks, layout.Worlds} {
+		if d = strings.TrimRight(d, "/"); isAbsoluteSlash(d) {
+			out = append(out, d)
+		}
+	}
+	return out
+}
+
+// externalRoot is the directory of the Bedrock layout outside the workspace
+// that a path (absolute, '/'- or OS-separated) is strictly below, as an OS
+// path; false for every other path.
+func (in *Installer) externalRoot(p string) (string, bool) {
+	q := filepath.ToSlash(p)
+	for _, r := range in.externalRoots() {
+		if len(q) > len(r)+1 && hasPathPrefix(q, r+"/") {
+			return filepath.FromSlash(r), true
+		}
+	}
+	return "", false
+}
+
+// cleanExternal is a path below a directory of the Bedrock layout outside
+// the workspace with "." segments dropped; false when the part below that
+// directory is not a safe relative path or names what Windows cannot hold.
+func (in *Installer) cleanExternal(p string) (string, bool) {
+	r, ok := in.externalRoot(p)
+	if !ok {
+		return "", false
+	}
+	base := filepath.ToSlash(r)
+	rest := filepath.ToSlash(p)[len(base)+1:]
+	trailing := strings.HasSuffix(rest, "/")
+	var segments []string
+	for _, s := range strings.Split(strings.TrimRight(rest, "/"), "/") {
+		if s != "." {
+			segments = append(segments, s)
+		}
+	}
+	joined := strings.Join(segments, "/")
+	if !isSafeRelativePath(joined) || in.aliasesOnWindows(joined) {
+		return "", false
+	}
+	if trailing {
+		joined += "/"
+	}
+	return base + "/" + joined, true
+}
+
+// boundary is the directory a full path must stay strictly inside: the
+// directory of the Bedrock layout outside the workspace it is below, or
+// else the workspace root.
+func (in *Installer) boundary(root, full string) string {
+	if r, ok := in.externalRoot(full); ok {
+		return r
+	}
+	return root
 }
 
 // show is WorkspaceErrors.Show: a path relative to the workspace root and

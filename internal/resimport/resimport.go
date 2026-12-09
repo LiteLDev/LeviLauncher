@@ -422,3 +422,21 @@ func IsModpack(p string) bool {
 	e := ClientEntry(d)
 	return e != nil && e.Modpack
 }
+
+// ModManifestDir is the directory of the manifest.json of the mod a mod
+// file (.mcmod or .zip) or folder holds ("" for its root), as importing it
+// takes it (mods.ValidateModArchive); otherwise an error code.
+func ModManifestDir(p string) (string, string) {
+	var zr *zip.Reader
+	var err error
+	if IsDir(p) {
+		zr, err = dirSkeleton(p)
+	} else {
+		zr, err = openZip(p)
+	}
+	if err != nil {
+		return "", "ERR_OPEN_MOD_PACKAGE"
+	}
+	dir, _, code := mods.ValidateModArchive(zr)
+	return dir, code
+}

@@ -31,13 +31,9 @@ const curseforgeGameID = "78022"
 // imported for a player (CurseForgeInstallDialog).
 const skinPackPlayerMaxVersion = "1.26.0"
 
-// cfImporter imports downloaded content into an instance.
+// cfImporter tells skin packs apart in downloaded content; the content is
+// installed as its content package (modBackend.installContent).
 type cfImporter interface {
-	ImportMcworldPath(name, player, path string, overwrite bool) string
-	ImportMcaddonPath(name, path string, overwrite bool) string
-	ImportMcaddonPathWithPlayer(name, player, path string, overwrite bool) string
-	ImportMcpackPath(name, path string, overwrite bool) string
-	ImportMcpackPathWithPlayer(name, player, path string, overwrite bool) string
 	IsMcpackSkinPackPath(path string) bool
 }
 
@@ -962,41 +958,15 @@ func runCFInstall(c *Ctx) error {
 			}
 		}
 	}
-	run := func(overwrite bool) string {
-		switch {
-		case typ == "world":
-			return imp.ImportMcworldPath(inst.Name, player.ID, dest, overwrite)
-		case typ == "addon" && player.ID != "":
-			return imp.ImportMcaddonPathWithPlayer(inst.Name, player.ID, dest, overwrite)
-		case typ == "addon":
-			return imp.ImportMcaddonPath(inst.Name, dest, overwrite)
-		case typ == "skin_pack" && player.ID != "":
-			return imp.ImportMcpackPathWithPlayer(inst.Name, player.ID, dest, overwrite)
-		}
-		return imp.ImportMcpackPath(inst.Name, dest, overwrite)
-	}
 	res := cfInstallResult{ProjectID: id, FileID: file.ID, File: file.FileName, Path: dest, Type: typ, Instance: inst.Name,
 		Player: player.ID, Status: "installed"}
 	prog.Phase("Importing %s", label)
-	r := run(c.Bool("overwrite"))
+	// Installed as its content package, which replaces an earlier import of
+	// the same content; a world whose name is taken is kept.
+	r := modOps.installContent(c.Context(), inst, player.ID, dest)
 	prog.Done()
-	if code, _, _ := SplitBackendCode(r); code == "ERR_DUPLICATE_FOLDER" || code == "ERR_DUPLICATE_UUID" {
-		switch {
-		case c.Bool("skip-existing"):
-			r, res.Status = "", "skipped"
-		case !c.CanPrompt() && !c.G.Yes:
-			return ConflictError("%s is already in %s", label, inst.Name).withCode(code).
-				WithHint("add --overwrite to replace it or --skip-existing to keep it")
-		default:
-			if err := c.ConfirmWith(fmt.Sprintf("%s is already in %s. Overwrite it?", label, inst.Name), "--overwrite"); err != nil {
-				if FromError(err).Exit != ExitCancelled {
-					return err
-				}
-				r, res.Status = "", "skipped"
-			} else {
-				r, res.Status = run(true), "overwritten"
-			}
-		}
+	if code, _, _ := SplitBackendCode(r); code == mcservice.ErrWorldExistsSkipped {
+		r, res.Status = "", "skipped"
 	}
 	if r != "" {
 		e := Backend(r)

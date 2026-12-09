@@ -38,7 +38,7 @@ func TestBedrockLayoutForIsolatedGDKInstance(t *testing.T) {
 	worlds := filepath.Join(roots.UsersRoot, "123", "games", "com.mojang", "minecraftWorlds")
 	mkdirs(t, filepath.Join(worlds, "abc"), filepath.Join(worlds, "def"), filepath.Join(roots.UsersRoot, "Shared"))
 
-	layout := bedrockLayoutFor(workDir, roots, "1.26.10.0")
+	layout := bedrockLayoutFor(workDir, roots, "1.26.10.0", "")
 	if layout.Unavailable != "" {
 		t.Fatalf("unavailable: %s", layout.Unavailable)
 	}
@@ -62,7 +62,7 @@ func TestBedrockLayoutForIsolatedGDKInstance(t *testing.T) {
 
 func TestBedrockLayoutForOldGameHasNoSkinPacks(t *testing.T) {
 	workDir := t.TempDir()
-	layout := bedrockLayoutFor(workDir, isolatedRoots(workDir), "1.21.50.7")
+	layout := bedrockLayoutFor(workDir, isolatedRoots(workDir), "1.21.50.7", "")
 	if layout.SkinPacks != "" {
 		t.Errorf("skin packs %q", layout.SkinPacks)
 	}
@@ -79,17 +79,57 @@ func TestBedrockLayoutForSeveralPlayersUsesSignedInAccount(t *testing.T) {
 	defer func() { signedInPackageGamertag = saved }()
 
 	signedInPackageGamertag = func() string { return "" }
-	if layout := bedrockLayoutFor(workDir, roots, "1.21.0"); layout.Worlds != "" || layout.WorldsUnavailable == "" {
+	if layout := bedrockLayoutFor(workDir, roots, "1.21.0", ""); layout.Worlds != "" || layout.WorldsUnavailable == "" {
 		t.Errorf("several players and no account: %+v", layout)
+	}
+	// The player an import names wins.
+	if layout := bedrockLayoutFor(workDir, roots, "1.21.0", "222"); layout.Worlds !=
+		"Minecraft Bedrock/Users/222/games/com.mojang/minecraftWorlds" {
+		t.Errorf("player 222: %+v", layout)
 	}
 }
 
-func TestBedrockLayoutForNotIsolatedInstanceIsUnavailable(t *testing.T) {
+func TestBedrockLayoutForNotIsolatedInstanceIsShared(t *testing.T) {
 	workDir := t.TempDir()
-	roots := isolatedRoots(t.TempDir())
+	shared := t.TempDir()
+	roots := isolatedRoots(shared)
 	roots.IsIsolation = false
-	if layout := bedrockLayoutFor(workDir, roots, "1.21.0"); layout.Unavailable == "" {
-		t.Errorf("layout %+v", layout)
+	worlds := filepath.Join(roots.UsersRoot, "123", "games", "com.mojang", "minecraftWorlds")
+	mkdirs(t, filepath.Join(worlds, "w"))
+	layout := bedrockLayoutFor(workDir, roots, "1.26.10.0", "")
+	if layout.Unavailable != "" {
+		t.Fatalf("unavailable: %s", layout.Unavailable)
+	}
+	abs := func(p string) string { return filepath.ToSlash(p) }
+	if layout.BehaviorPacks != abs(roots.BehaviorPacks) || layout.ResourcePacks != abs(roots.ResourcePacks) ||
+		layout.SkinPacks != abs(filepath.Join(filepath.Dir(roots.ResourcePacks), "skin_packs")) {
+		t.Errorf("packs: %+v", layout)
+	}
+	if layout.Worlds != abs(worlds) {
+		t.Errorf("worlds: %q (%s)", layout.Worlds, layout.WorldsUnavailable)
+	}
+	targets, _ := layout.TargetWorlds(workDir)
+	if !reflect.DeepEqual(targets, []string{abs(filepath.Join(worlds, "w"))}) {
+		t.Errorf("targets %v", targets)
+	}
+}
+
+func TestBedrockLayoutForUWPInstance(t *testing.T) {
+	workDir := t.TempDir()
+	com := filepath.Join(t.TempDir(), "games", "com.mojang")
+	roots := types.ContentRoots{PackageType: "uwp", ComMojangRoot: com,
+		Worlds:        filepath.Join(com, "minecraftWorlds"),
+		BehaviorPacks: filepath.Join(com, "behavior_packs"), ResourcePacks: filepath.Join(com, "resource_packs"),
+		SkinPacks: filepath.Join(com, "skin_packs")}
+	mkdirs(t, filepath.Join(roots.Worlds, "a"))
+	layout := bedrockLayoutFor(workDir, roots, "1.21.0", "")
+	if layout.Unavailable != "" || layout.Worlds != filepath.ToSlash(roots.Worlds) ||
+		layout.BehaviorPacks != filepath.ToSlash(roots.BehaviorPacks) || layout.SkinPacks != "" {
+		t.Fatalf("layout %+v", layout)
+	}
+	targets, _ := layout.TargetWorlds(workDir)
+	if !reflect.DeepEqual(targets, []string{filepath.ToSlash(filepath.Join(roots.Worlds, "a"))}) {
+		t.Errorf("targets %v", targets)
 	}
 }
 

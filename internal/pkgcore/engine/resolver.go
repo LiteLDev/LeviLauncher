@@ -71,6 +71,10 @@ type candidate struct {
 	// compat, fromTooth, installed and origin: compat_legacy_variants.go.
 	compat, fromTooth, installed bool
 	origin                       *lazyOrigin
+	// recordRef is, for a content package of levimc.internal resolved for
+	// its id, the source the state file keeps recording: the local path of
+	// its archive (internal.go); "" records source.
+	recordRef string
 }
 
 type modState struct {
@@ -85,7 +89,12 @@ func (c *candidate) withSource(r *resolver, source ref.Ref) *candidate {
 	copied := &candidate{id: c.id, variant: c.variant, version: c.version, entry: c.entry,
 		manifest: c.manifest, archive: c.archive, source: source, gsource: r.graphRef(source),
 		assets: c.assets, deps: c.deps, mod: c.mod,
-		compat: c.compat, fromTooth: c.fromTooth, installed: c.installed, origin: c.origin} // compat_legacy_variants.go: from compat on
+		compat: c.compat, fromTooth: c.fromTooth, installed: c.installed, origin: c.origin, // compat_legacy_variants.go: from compat on
+		recordRef: c.recordRef}
+	if copied.recordRef == "" && c.source.Kind == ref.KindFile && source.Kind == ref.KindSpec &&
+		pkgmodel.IsInternalID(source.Target) {
+		copied.recordRef = c.source.String() // internal.go
+	}
 	return copied
 }
 
@@ -236,6 +245,11 @@ type resolver struct {
 
 	// speculation: speculation.go.
 	spec speculation
+
+	// installedLocal gives the sources (local paths) of the installed
+	// packages of a package id, from which the content packages of
+	// levimc.internal resolve (internal.go); nil knows none.
+	installedLocal func(id string) []ref.Ref
 }
 
 func newResolver(ctx context.Context, p archiveProvider, env environment, onWarning func(string)) *resolver {
@@ -444,6 +458,13 @@ func (s *sequence) nextCandidate(ctx context.Context) (*candidate, error) {
 				return nil, nil
 			}
 			return r.resolveArchive(w, a, nil)
+		}
+		// A content package of levimc.internal is defined by the launcher
+		// from a local file and resolves only to the installed copy, never
+		// from the network (internal.go).
+		if pkgmodel.IsInternalID(source.Target) {
+			s.done = true
+			return r.resolveInternal(w)
 		}
 		// A version of a package of CurseForge is one of the versions the
 		// project lists (curseforge.go).

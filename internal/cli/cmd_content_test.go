@@ -15,6 +15,7 @@ import (
 
 	"github.com/liteldev/LeviLauncher/internal/content"
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
+	"github.com/liteldev/LeviLauncher/internal/resimport"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/versions"
 	"github.com/liteldev/LeviLauncher/internal/xbox"
@@ -26,6 +27,8 @@ type contentHarness struct {
 	*harness
 	roots map[string]types.ContentRoots
 	cache string // gamertag cache file
+	// contentCalls are the content installed (installContent).
+	contentCalls []string
 }
 
 func newContentHarness(t *testing.T) *contentHarness {
@@ -59,7 +62,42 @@ func newContentHarness(t *testing.T) *contentHarness {
 	gamertagCache = playerReadCache
 	serverListFn = func(string, string) ([]types.Server, error) { return nil, nil }
 	serverPingFn = func(string) (*mcservice.MotdBEInfo, error) { t.Error("unexpected ping"); return nil, nil }
+	savedOps := modOps
+	t.Cleanup(func() { modOps = savedOps })
+	modOps.installContent = h.installContent
 	return h
+}
+
+// installContent stands for installing content as its content package
+// (mcservice.InstallLocalPackageFor, which needs the launcher's instances):
+// it puts the content where the package engine would, into the harness's
+// folders, replacing a pack of the same UUID, and records the call.
+func (h *contentHarness) installContent(_ context.Context, inst Instance, player, path string) string {
+	h.contentCalls = append(h.contentCalls, inst.Name+" "+filepath.Base(path)+" player="+player)
+	item := resimport.Classify(path)
+	if item.Err != "" {
+		return item.Err
+	}
+	data, err := resimport.Load(path)
+	if err != nil {
+		return "ERR_OPEN_ZIP"
+	}
+	mgr := contentManager()
+	switch item.Kind {
+	case types.ImportKindWorld:
+		return mgr.ImportMcworld(inst.Name, player, item.Name, data, false)
+	case types.ImportKindAddon:
+		if player != "" {
+			return mgr.ImportMcaddonWithPlayer(inst.Name, player, data, true)
+		}
+		return mgr.ImportMcaddon(inst.Name, data, true)
+	case types.ImportKindPack:
+		if player != "" {
+			return mgr.ImportMcpackWithPlayer(inst.Name, player, item.Name, data, true)
+		}
+		return mgr.ImportMcpack(inst.Name, data, true)
+	}
+	return resimport.ErrUnsupported
 }
 
 // addGDK adds an isolated GDK instance with the given player profiles.
@@ -666,7 +704,7 @@ func TestPackImportListRemove(t *testing.T) {
 	bp := writeZip(t, filepath.Join(files, "Mobs.mcpack"), map[string]string{"manifest.json": packManifest("uuid-bp", "Mobs", "data")})
 
 	code, out, errs := h.run("pack", "import", rp, bp)
-	if code != 0 || !strings.Contains(out, "imported Faithful.mcpack") || !strings.Contains(out, "imported Mobs.mcpack") {
+	if code != 0 || !strings.Contains(out, "installed Faithful.mcpack") || !strings.Contains(out, "installed Mobs.mcpack") {
 		t.Fatalf("import: %d %q %s", code, out, errs)
 	}
 	code, out, errs = h.run("pack", "list", "--json")
@@ -686,29 +724,18 @@ func TestPackImportListRemove(t *testing.T) {
 		t.Fatalf("kind filter: %d %q", code, out)
 	}
 
-	// Duplicates: no policy without a console fails with exit 4.
-	code, _, errs = h.run("pack", "import", rp)
-	if code != ExitConflict || !strings.Contains(errs, "--overwrite") {
-		t.Fatalf("duplicate: %d %s", code, errs)
+	// Importing a pack again replaces it: the package of its UUID.
+	code, out, _ = h.run("pack", "import", rp)
+	if code != 0 || !strings.Contains(out, "installed Faithful.mcpack") {
+		t.Fatalf("again: %d %q", code, out)
 	}
-	code, out, _ = h.run("pack", "import", rp, "--skip-existing")
-	if code != 0 || !strings.Contains(out, "skipped Faithful.mcpack") {
-		t.Fatalf("skip: %d %q", code, out)
+	if n := len(contentDirNames(r.ResourcePacks)); n != 1 {
+		t.Fatalf("resource packs after importing again: %d", n)
 	}
-	code, out, _ = h.run("pack", "import", rp, "--overwrite")
-	if code != 0 || !strings.Contains(out, "overwritten Faithful.mcpack") {
-		t.Fatalf("overwrite: %d %q", code, out)
-	}
-	h.console, h.stdin = true, "a\n"
-	code, out, _ = h.run("pack", "import", rp, bp)
-	if code != 0 || strings.Count(out, "overwritten") != 2 {
-		t.Fatalf("prompt all: %d %q", code, out)
-	}
-	h.console = false
 	newPack := writeZip(t, filepath.Join(files, "New.mcpack"), map[string]string{"manifest.json": packManifest("uuid-new", "New", "resources")})
-	code, _, errs = h.run("pack", "import", rp, newPack)
-	if code != ExitPartial || !strings.Contains(errs, "1 imported") {
-		t.Fatalf("partial: %d %s", code, errs)
+	code, out, errs = h.run("pack", "import", rp, newPack)
+	if code != 0 || !strings.Contains(out, "installed New.mcpack") {
+		t.Fatalf("again with a new pack: %d %q %s", code, out, errs)
 	}
 	code, _, errs = h.run("pack", "import", rp, "--overwrite", "--skip-existing")
 	if code != ExitUsage {

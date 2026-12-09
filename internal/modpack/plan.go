@@ -14,15 +14,9 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 )
 
-// LeviLaminaID is the package id of the loader, whose dependency makes an
-// exported pack a modpack.
+// LeviLaminaID is the package id of the loader, an optional dependency of an
+// exported modpack.
 const LeviLaminaID = "github.com/LiteLDev/LeviLamina"
-
-// ClientGameID is the client game (lip-package(7), "The client game"): a
-// modpack depends on it, its game dependency, and also on LeviLamina when it
-// needs the loader; a dependency on either makes a package a modpack that
-// sets up a new instance (mcservice.PrepareModpackImport).
-const ClientGameID = pkgmodel.ClientGameID
 
 // Kind is what an item of a plan is.
 type Kind string
@@ -74,19 +68,17 @@ type Item struct {
 	dep pkgmodel.Dep // the dependency of a KindDependency item
 }
 
-// Plan is what exporting an instance shares.
+// Plan is what exporting an instance shares. Every export is a modpack
+// ("@modpack") whose game dependency (pkgmodel.MinecraftID) is the game
+// version of the instance, with LeviLamina when the instance has it.
 type Plan struct {
 	Items []Item `json:"items"`
-	// Modpack is whether the pack is a modpack that sets up a new instance:
-	// the instance has LeviLamina, which the pack depends on. A pack without
-	// it is content any instance can take.
-	Modpack bool `json:"modpack"`
-	// LeviLamina is the version of LeviLamina the pack depends on.
+	// Game is the version of the game dependency, the game version of the
+	// instance as a SemVer version (Source.Game).
+	Game string `json:"game"`
+	// LeviLamina is the version of LeviLamina the pack depends on, "" when
+	// the instance has none.
 	LeviLamina string `json:"leviLamina,omitempty"`
-	// Game is the range of the dependency of a modpack on the client game,
-	// its game dependency: the version a.b.c of the game of the instance
-	// (Source.GameVersion); "" when that is unknown.
-	Game string `json:"game,omitempty"`
 }
 
 // Source is the instance an export reads.
@@ -97,9 +89,10 @@ type Source struct {
 	Lock *pkgmodel.LockFile
 	// Platform is the platform of the exported entry, e.g. "win-x64".
 	Platform string
-	// GameVersion is the game version of the instance ("1.21.130.3"), which
-	// a modpack depends on as the client game.
-	GameVersion string
+	// Game is the game version of the instance as a SemVer version a.b.c
+	// (pkgmodel.ClientGameVersions), the version of the game dependency of the
+	// export; an export without one fails with ErrNoGameVersion.
+	Game string
 	// BehaviorPacks, ResourcePacks and SkinPacks are the shared pack
 	// folders; WorldsDir is the worlds folder of the exported player. A
 	// folder that is "" is not exported.
@@ -108,7 +101,7 @@ type Source struct {
 
 // BuildPlan reads what exporting the instance shares.
 func BuildPlan(src Source) (*Plan, error) {
-	plan := &Plan{}
+	plan := &Plan{Game: src.Game}
 	remoteFiles := map[string]bool{}  // folded workspace-relative files of remote packages
 	remoteWorlds := map[string]bool{} // folded world folders of remote packages
 	localFiles := map[string]bool{}   // folded files of local packages
@@ -154,7 +147,6 @@ func BuildPlan(src Source) (*Plan, error) {
 			Required: loader, dep: pkgmodel.Dep{Key: identity, Range: version},
 		})
 		if loader {
-			plan.Modpack = true
 			plan.LeviLamina = version
 		}
 	}
@@ -181,9 +173,6 @@ func BuildPlan(src Source) (*Plan, error) {
 	sort.SliceStable(plan.Items, func(i, j int) bool {
 		return depOrder(plan.Items[i].Name) < depOrder(plan.Items[j].Name)
 	})
-	if plan.Modpack {
-		plan.Game, _, _ = pkgmodel.ClientGameVersions(src.GameVersion)
-	}
 
 	rel := func(abs string) string {
 		r, err := filepath.Rel(src.InstanceDir, abs)

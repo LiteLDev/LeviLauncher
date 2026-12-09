@@ -82,13 +82,13 @@ export const modpackSlug = (name: string): string => {
 export const defaultModpackId = (instanceName: string): string =>
   `modpack.local/${modpackSlug(instanceName)}`;
 
-/** A file name for the archive. */
+/** A file name for the modpack: .mcmodpack is the extension of modpacks. */
 export const modpackFileName = (name: string): string => {
   const base = String(name || "")
     .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_")
     .trim()
     .replace(/[. ]+$/g, "");
-  return `${base || "modpack"}.zip`;
+  return `${base || "modpack"}.mcmodpack`;
 };
 
 const MODULE_ELEMENT = /^[a-z0-9._~-]+$/i;

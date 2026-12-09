@@ -179,3 +179,44 @@ func CompareTagVersions(a, b TagVersion) int {
 	}
 	return strings.Compare(b.Tag, a.Tag)
 }
+
+// FromGameVersion is the SemVer version of a Minecraft game version, which
+// a game dependency's range is matched against: its first three numeric
+// parts, without leading zeros (1.21.130.3 is 1.21.130). ok is false when
+// the game version has fewer than three parts or a part is not a number.
+func FromGameVersion(game string) (v Version, ok bool) {
+	parts := strings.Split(strings.TrimSpace(game), ".")
+	if len(parts) < 3 {
+		return Version{}, false
+	}
+	nums := make([]string, 3)
+	for i := 0; i < 3; i++ {
+		p := parts[i]
+		if p == "" || len(p) > 18 {
+			return Version{}, false
+		}
+		for j := 0; j < len(p); j++ {
+			if p[j] < '0' || p[j] > '9' {
+				return Version{}, false
+			}
+		}
+		p = strings.TrimLeft(p, "0")
+		if p == "" {
+			p = "0"
+		}
+		nums[i] = p
+	}
+	v, err := ParseStrict(strings.Join(nums, "."))
+	return v, err == nil
+}
+
+// GameSatisfies reports whether a Minecraft game version satisfies the
+// version range of a game dependency; false when either cannot be read.
+func GameSatisfies(game, rangeText string) bool {
+	v, ok := FromGameVersion(game)
+	if !ok {
+		return false
+	}
+	r, err := ParseVersionRange(rangeText)
+	return err == nil && r.Contains(v)
+}

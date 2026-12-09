@@ -40,6 +40,10 @@ type Meta struct {
 // file (e.g. an id that is not a Go module path).
 var ErrInvalidMeta = errors.New("invalid modpack metadata")
 
+// ErrNoGameVersion is returned when the plan has no game version for the
+// game dependency (Source.Game).
+var ErrNoGameVersion = errors.New("the game version of the instance is unknown")
+
 // Selection says which items of a plan to export; required items always are.
 type Selection func(id string) bool
 
@@ -89,17 +93,19 @@ func (p *Plan) chosen(sel Selection) []entry {
 
 // Manifest is the lip.toml of the export of the plan.
 func (p *Plan) Manifest(sel Selection, meta Meta, platform string) ([]byte, error) {
-	return manifest(p.chosen(sel), meta, platform, p.Modpack, p.Game)
+	return manifest(p.chosen(sel), meta, platform, p.Game)
 }
 
-func manifest(chosen []entry, meta Meta, platform string, modpack bool, game string) ([]byte, error) {
-	deps := doc.NewObject()
-	if modpack {
-		deps.Set(pkgmodel.ModpackKey, pkgmodel.ModpackRange)
-		if game != "" {
-			deps.Set(ClientGameID, game)
-		}
+// manifest is the lip.toml of a modpack: one client entry that depends on
+// "@modpack", on the game version game (the game dependency) and on the
+// chosen dependencies.
+func manifest(chosen []entry, meta Meta, platform, game string) ([]byte, error) {
+	if strings.TrimSpace(game) == "" {
+		return nil, ErrNoGameVersion
 	}
+	deps := doc.NewObject()
+	deps.Set(pkgmodel.ModpackKey, pkgmodel.ModpackRange)
+	deps.Set(pkgmodel.MinecraftID, strings.TrimSpace(game))
 	var assets []any
 	var preserve []any
 	hasFiles := false
@@ -133,9 +139,7 @@ func manifest(chosen []entry, meta Meta, platform string, modpack bool, game str
 	e := doc.NewObject()
 	e.Set("side", pkgmodel.SideClient)
 	e.Set("platform", platform)
-	if deps.Len() > 0 {
-		e.Set("deps", deps)
-	}
+	e.Set("deps", deps)
 	if len(assets) > 0 {
 		e.Set("assets", assets)
 	}
@@ -226,7 +230,7 @@ type Progress func(done, total int64)
 // Write writes the export of the plan as a ZIP archive to out.
 func (p *Plan) Write(ctx context.Context, src Source, sel Selection, meta Meta, out io.Writer, progress Progress) error {
 	chosen := p.chosen(sel)
-	data, err := manifest(chosen, meta, src.Platform, p.Modpack, p.Game)
+	data, err := manifest(chosen, meta, src.Platform, p.Game)
 	if err != nil {
 		return err
 	}

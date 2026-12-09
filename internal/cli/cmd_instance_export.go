@@ -26,24 +26,27 @@ func init() {
 		Path:    "instance export",
 		Summary: "export an instance as a modpack",
 		Args:    "[<instance>]",
-		Description: `Writes the instance as a modpack: a ZIP file with lip.toml at its root that
+		Description: `Writes the instance as a modpack: a .mcmodpack file (a ZIP archive with
+lip.toml at its root; the extension is added when -o names another) that
 'instance create --modpack' (or the launcher window's Import) sets up on
 another machine. Game files are never included. Packages installed from
 outside (LeviLamina, mods from the catalogue or CurseForge) become
 exact-version dependencies; the configuration of their mods (the .json and
 .toml files below config/, and config.json and config.toml) is included and
 applied over theirs; worlds, packs and mods added by hand and files of local
-packages are put into the file. With LeviLamina the pack is a modpack
-("@modpack"); without, its content goes into an instance of any version.
+packages are put into the file. Every export is a modpack ("@modpack") of
+the instance's game version (the dependency github.com/LiteLDev/minecraft
+on a.b.c of it), with LeviLamina when the instance has it; an instance whose
+game version is unknown cannot be exported.
 
 --dry-run lists what would be shared, with the ids --exclude takes.`,
 		Examples: []string{
-			"instance export Survival -o survival.zip",
+			"instance export Survival -o survival.mcmodpack",
 			"instance export Survival --dry-run",
-			`instance export Survival -o pack.zip --id example.com/me/pack --pack-version 1.2.0 --exclude "world:abc="`,
+			`instance export Survival -o pack.mcmodpack --id example.com/me/pack --pack-version 1.2.0 --exclude "world:abc="`,
 		},
 		Flags: []*Flag{
-			StringFlag("output", "o", "<file.zip>", "where to write the modpack"),
+			StringFlag("output", "o", "<file.mcmodpack>", "where to write the modpack"),
 			BoolFlag("dry-run", "", "list what would be shared and write nothing"),
 			StringsFlag("exclude", "", "<id>", "leave an item out (ids from --dry-run)"),
 			StringFlag("id", "", "<module path>", "package id (default: modpack.local/<instance>)"),
@@ -58,8 +61,9 @@ packages are put into the file. With LeviLamina the pack is a modpack
 
 // instanceExportResult is `instance export --json`.
 type instanceExportResult struct {
-	Instance   string         `json:"instance"`
-	Modpack    bool           `json:"modpack"`
+	Instance string `json:"instance"`
+	// Game is the version of the modpack's game dependency.
+	Game       string         `json:"game"`
 	LeviLamina string         `json:"leviLamina,omitempty"`
 	Items      []modpack.Item `json:"items"`
 	Path       string         `json:"path,omitempty"`
@@ -84,7 +88,7 @@ func runInstanceExport(c *Ctx) error {
 	}
 	output := strings.TrimSpace(c.String("output"))
 	if !c.Bool("dry-run") && output == "" {
-		return UsageError("name the file to write with -o <file.zip>, or preview with --dry-run")
+		return UsageError("name the file to write with -o <file.mcmodpack>, or preview with --dry-run")
 	}
 	plan := mpPlan(inst.Name, strings.TrimSpace(c.String("player")))
 	if e := Backend(plan.ErrorCode); e != nil {
@@ -112,8 +116,8 @@ func runInstanceExport(c *Ctx) error {
 			items = append(items, it)
 		}
 	}
-	out := instanceExportResult{Instance: inst.Name, Modpack: plan.Modpack, LeviLamina: plan.LeviLamina, Items: items}
-	if plan.Modpack && plan.SetupGameVersion != "" && plan.SetupGameVersion != plan.GameVersion {
+	out := instanceExportResult{Instance: inst.Name, Game: plan.Game, LeviLamina: plan.LeviLamina, Items: items}
+	if plan.LeviLamina != "" && plan.SetupGameVersion != "" && plan.SetupGameVersion != plan.GameVersion {
 		c.Warn("the instance runs Minecraft %s, but LeviLamina %s sets up Minecraft %s on import",
 			plan.GameVersion, plan.LeviLamina, plan.SetupGameVersion)
 	}
@@ -154,9 +158,9 @@ func runInstanceExport(c *Ctx) error {
 	}
 
 	return c.Render(out, []string{out.Path}, func(w io.Writer) error {
-		kind := "content pack (no LeviLamina: any game version)"
-		if out.Modpack {
-			kind = "modpack with LeviLamina " + out.LeviLamina
+		kind := "modpack of Minecraft " + out.Game + " without LeviLamina"
+		if out.LeviLamina != "" {
+			kind = "modpack of Minecraft " + out.Game + " with LeviLamina " + out.LeviLamina
 		}
 		if _, err := fmt.Fprintf(w, "%s: %s\n", inst.Name, kind); err != nil {
 			return err
@@ -205,7 +209,14 @@ func (g *giCreate) planModpack(path string) (string, error) {
 		return "", UsageError("%s is not a modpack: it sets up no game", filepath.Base(abs)).
 			WithHint("install it into an instance: %s mod install %s", ProgramName, quoteArg(abs))
 	}
+	if strings.EqualFold(filepath.Ext(abs), mcservice.ModpackFileExtension) && entry.Game == "" {
+		return "", Backend(resimport.ErrNotAModpack)
+	}
+	// The game dependency (pkgmodel.MinecraftID) is Game, not one of Deps.
 	var ranges, gameRanges []string
+	if entry.Game != "" {
+		gameRanges = append(gameRanges, entry.Game)
+	}
 	for _, dep := range entry.Deps {
 		switch {
 		case strings.EqualFold(strings.SplitN(dep.Key, "#", 2)[0], modpack.LeviLaminaID):
@@ -237,7 +248,7 @@ func (g *giCreate) planModpack(path string) (string, error) {
 	if loader != "" {
 		c.Notice("The modpack %s %s needs Minecraft %s with LeviLamina %s.", d.ID, d.Version, game, loader)
 	} else {
-		c.Notice("The modpack %s %s needs Minecraft %s.", d.ID, d.Version, game)
+		c.Notice("The modpack %s %s needs Minecraft %s, without LeviLamina.", d.ID, d.Version, game)
 	}
 	return game, nil
 }

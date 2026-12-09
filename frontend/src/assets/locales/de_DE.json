@@ -1088,7 +1088,8 @@
     "ERR_UWP_NOT_REGISTERED": "Diese Instanz ist nicht bei Windows registriert. Wähle zuerst „Registrieren“ und starte sie, sobald die Registrierung erfolgreich war.",
     "ERR_UWP_PREPARE": "Diese Instanz konnte nicht für die Registrierung bei Windows vorbereitet werden. Prüfe die Berechtigungen des Instanzordners und versuche es erneut.",
     "ERR_PKG_INVALID_GITHUB_PROXY": "Bitte eine gültige HTTP(S)-URL eingeben",
-    "ERR_UNSUPPORTED_FILE": "Nicht unterstützte Datei oder Ordner. Importiere .mcworld, .mcpack, .mcaddon, .mcmod, .zip, .toml, .dll oder einen Ordner.",
+    "ERR_UNSUPPORTED_FILE": "Nicht unterstützte Datei oder Ordner. Importiere .mcworld, .mcpack, .mcaddon, .mcmod, .mcmodpack, .zip, .toml, .dll oder einen Ordner.",
+    "ERR_NOT_A_MODPACK": "Kein Modpack. Eine .mcmodpack-Datei muss ein ZIP-Archiv sein, dessen lip.toml von \"@modpack\" und vom Spiel (github.com/LiteLDev/minecraft) abhängt.",
     "ERR_FILE_NOT_FOUND": "Datei oder Ordner nicht gefunden.",
     "ERR_ARKE_GAME_UNSUPPORTED": "Für die Spielversion dieser Instanz gibt es keine Arke-Version.",
     "ERR_ARKE_NEEDS_LL_CHANGE": "Arke benötigt eine andere LeviLamina-Version als diese Instanz. Installiere zuerst Arke über seine Seite im Marktplatz und dann das Shaderpack.",
@@ -1106,7 +1107,8 @@
     "ERR_MODPACK_NO_CLIENT_ENTRY": "Dieses Paket enthält nichts für den Minecraft-Client.",
     "ERR_MODPACK_NO_GAME_DEPENDENCY": "Dieses Modpack gibt nicht an, welches Minecraft oder LeviLamina es braucht.",
     "ERR_MODPACK_LOADER_DB": "Die LeviLamina-Versionsliste kann nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
-    "ERR_MODPACK_NO_GAME": "Keine veröffentlichte Minecraft-Version erfüllt, was dieses Modpack braucht."
+    "ERR_MODPACK_NO_GAME": "Keine veröffentlichte Minecraft-Version erfüllt, was dieses Modpack braucht.",
+    "ERR_MODPACK_NO_GAME_VERSION": "Die Spielversion dieser Instanz ist unbekannt oder keine Version wie 1.21.130, daher kann sie nicht als Modpack exportiert werden."
   },
   "filemanager": {
     "sort": {
@@ -1714,7 +1716,7 @@
     "choose_files": "Dateien auswählen…",
     "choose_folders": "Ordner auswählen…",
     "more_options": "Weitere Importoptionen",
-    "drop_hint": "Welten, Pakete, Add-ons, Mods (.mcworld .mcpack .mcaddon .mcmod .zip .toml .dll) oder Ordner zum Importieren hierher ziehen",
+    "drop_hint": "Welten, Pakete, Add-ons, Mods (.mcworld .mcpack .mcaddon .mcmod .mcmodpack .zip .toml .dll) oder Ordner zum Importieren hierher ziehen",
     "overwrite_body": "Etwas mit demselben Namen oder derselben UUID ist bereits installiert. Überschreiben?",
     "dll": {
       "title": "DLL-Mod-Manifest ausfüllen",
@@ -1802,7 +1804,7 @@
       "description": "Wähle, was geteilt wird. Von außerhalb installierte Pakete werden mit exakter Version referenziert und beim Import heruntergeladen; nur was es nirgends sonst gibt, kommt in die Datei.",
       "confirm": "Exportieren…",
       "save_title": "Modpack speichern",
-      "zip_filter": "Modpack (ZIP)",
+      "file_filter": "Modpack (.mcmodpack)",
       "done": "Modpack gespeichert unter {{path}}",
       "failed": "Export fehlgeschlagen ({{code}})",
       "name": "Name",
@@ -1812,8 +1814,8 @@
       "id_invalid": "Verwende einen Modulpfad wie modpack.local/my-pack",
       "version_invalid": "Verwende eine Version wie 1.0.0",
       "name_required": "Gib einen Namen ein",
-      "kind_modpack": "Modpack: Beim Import wird eine neue Instanz mit LeviLamina {{leviLamina}} erstellt (für Minecraft {{game}}).",
-      "kind_content": "Inhaltspaket: Ohne LeviLamina lässt es sich in Instanzen jeder Spielversion importieren, in der der Inhalt funktioniert.",
+      "kind_modpack": "Modpack für Minecraft {{game}} mit LeviLamina {{leviLamina}}: Beim Import wird damit eine neue Instanz erstellt.",
+      "kind_modpack_no_loader": "Modpack für Minecraft {{game}} ohne LeviLamina: Beim Import wird eine neue Instanz dieser Spielversion erstellt.",
       "game_differs": "Diese Instanz nutzt Minecraft {{game}}, aber LeviLamina dieser Version richtet beim Import Minecraft {{setup}} ein.",
       "player": "Welten des Spielers",
       "contents": "Inhalt",
@@ -1850,6 +1852,7 @@
       "download_and_create": "Spiel herunterladen und erstellen",
       "target": "Minecraft {{game}} mit LeviLamina {{leviLamina}}",
       "target_game": "Minecraft {{game}}",
+      "target_no_loader": "Minecraft {{game}}, ohne LeviLamina",
       "installer_ready": "Der Spiel-Installer ist bereits heruntergeladen und wird wiederverwendet.",
       "installer_download": "Zuerst wird der Spiel-Installer heruntergeladen; danach wirst du gefragt, ob die Instanz erstellt werden soll.",
       "installer_missing": "Für diese Spielversion ist kein Installer zum Herunterladen verfügbar.",

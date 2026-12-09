@@ -1441,7 +1441,8 @@
     "ERR_UPGRADE_INSTALLER_NOT_SPECIFIED": "未选择安装包。",
     "ERR_UWP_DELTA_UNAVAILABLE": "这个版本无法只下载变动部分来升级（服务器或安装包不支持），请改为下载完整安装包。",
     "ERR_UWP_DELTA_DOWNLOAD": "下载变动区块失败。请检查网络后重试，实例未作任何改动。",
-    "ERR_UNSUPPORTED_FILE": "不支持的文件或文件夹。请导入 .mcworld、.mcpack、.mcaddon、.mcmod、.zip、.toml、.dll 或文件夹。",
+    "ERR_UNSUPPORTED_FILE": "不支持的文件或文件夹。请导入 .mcworld、.mcpack、.mcaddon、.mcmod、.mcmodpack、.zip、.toml、.dll 或文件夹。",
+    "ERR_NOT_A_MODPACK": "不是整合包。.mcmodpack 文件必须是 ZIP 压缩包，且其 lip.toml 依赖 \"@modpack\" 和游戏（github.com/LiteLDev/minecraft）。",
     "ERR_FILE_NOT_FOUND": "找不到文件或文件夹。",
     "ERR_ARKE_GAME_UNSUPPORTED": "Arke 没有适用于该实例游戏版本的版本。",
     "ERR_ARKE_NEEDS_LL_CHANGE": "Arke 需要的 LeviLamina 版本与该实例不同。请先在资源市场的 Arke 页面安装 Arke，再安装光影包。",
@@ -1459,7 +1460,8 @@
     "ERR_MODPACK_NO_CLIENT_ENTRY": "此包没有适用于 Minecraft 客户端的内容。",
     "ERR_MODPACK_NO_GAME_DEPENDENCY": "此整合包没有声明所需的 Minecraft 或 LeviLamina。",
     "ERR_MODPACK_LOADER_DB": "无法加载 LeviLamina 版本列表，请检查网络后重试。",
-    "ERR_MODPACK_NO_GAME": "没有满足此整合包要求的正式版 Minecraft。"
+    "ERR_MODPACK_NO_GAME": "没有满足此整合包要求的正式版 Minecraft。",
+    "ERR_MODPACK_NO_GAME_VERSION": "此实例的游戏版本未知，或不是 1.21.130 这样的版本号，无法导出为整合包。"
   },
   "filemanager": {
     "sort": {
@@ -2785,7 +2787,7 @@
     "choose_files": "选择文件…",
     "choose_folders": "选择文件夹…",
     "more_options": "更多导入方式",
-    "drop_hint": "拖入地图、资源包、附加包、模组（.mcworld .mcpack .mcaddon .mcmod .zip .toml .dll）或文件夹以导入",
+    "drop_hint": "拖入地图、资源包、附加包、模组（.mcworld .mcpack .mcaddon .mcmod .mcmodpack .zip .toml .dll）或文件夹以导入",
     "overwrite_body": "已安装同名或同 UUID 的内容，是否覆盖？",
     "dll": {
       "title": "填写 DLL 模组清单",
@@ -2873,7 +2875,7 @@
       "description": "选择要分享的内容。从外部安装的包以精确版本引用，导入时再下载；只有别处没有的内容才会打包进文件。",
       "confirm": "导出…",
       "save_title": "保存整合包",
-      "zip_filter": "整合包 (ZIP)",
+      "file_filter": "整合包 (.mcmodpack)",
       "done": "整合包已保存到 {{path}}",
       "failed": "导出失败（{{code}}）",
       "name": "名称",
@@ -2883,8 +2885,8 @@
       "id_invalid": "请使用模块路径，例如 modpack.local/my-pack",
       "version_invalid": "请使用 1.0.0 这样的版本号",
       "name_required": "请输入名称",
-      "kind_modpack": "整合包：导入时会创建一个装有 LeviLamina {{leviLamina}} 的新实例（基于 Minecraft {{game}}）。",
-      "kind_content": "内容包：不含 LeviLamina，可导入到内容兼容的任意游戏版本的实例中。",
+      "kind_modpack": "适用于 Minecraft {{game}} 并带有 LeviLamina {{leviLamina}} 的整合包：导入时会以它们创建一个新实例。",
+      "kind_modpack_no_loader": "适用于 Minecraft {{game}}、不含 LeviLamina 的整合包：导入时会创建一个该游戏版本的新实例。",
       "game_differs": "本实例运行的是 Minecraft {{game}}，但导入时该版本的 LeviLamina 会安装 Minecraft {{setup}}。",
       "player": "世界所属玩家",
       "contents": "内容",
@@ -2921,6 +2923,7 @@
       "download_and_create": "下载游戏并创建",
       "target": "Minecraft {{game}} + LeviLamina {{leviLamina}}",
       "target_game": "Minecraft {{game}}",
+      "target_no_loader": "Minecraft {{game}}（不含 LeviLamina）",
       "installer_ready": "游戏安装包已下载，将直接复用。",
       "installer_download": "将先下载游戏安装包，下载完成后会提示你创建实例。",
       "installer_missing": "没有可下载的该游戏版本安装包。",

@@ -47,7 +47,7 @@ export type ModpackExportModalProps = {
 
 /**
  * "Share as modpack": previews what exporting the instance shares, with the
- * package metadata, and writes the modpack ZIP where the user saves it.
+ * package metadata, and writes the .mcmodpack file where the user saves it.
  */
 export const ModpackExportModal: React.FC<ModpackExportModalProps> = ({
   isOpen,
@@ -131,7 +131,7 @@ export const ModpackExportModal: React.FC<ModpackExportModalProps> = ({
           Title: t("modpack.export.save_title"),
           Filename: modpackFileName(name),
           CanCreateDirectories: true,
-          Filters: [{ DisplayName: t("modpack.export.zip_filter"), Pattern: "*.zip" }],
+          Filters: [{ DisplayName: t("modpack.export.file_filter"), Pattern: "*.mcmodpack" }],
         })) || "",
       );
     } catch {
@@ -227,12 +227,12 @@ export const ModpackExportModal: React.FC<ModpackExportModalProps> = ({
 
         {plan && !plan.errorCode ? (
           <ModalNotice tone="info">
-            {plan.modpack
+            {plan.leviLamina
               ? t("modpack.export.kind_modpack", { leviLamina: plan.leviLamina, game: plan.gameVersion })
-              : t("modpack.export.kind_content")}
+              : t("modpack.export.kind_modpack_no_loader", { game: plan.gameVersion })}
           </ModalNotice>
         ) : null}
-        {plan?.modpack && plan.setupGameVersion && plan.setupGameVersion !== plan.gameVersion ? (
+        {plan?.leviLamina && plan.setupGameVersion && plan.setupGameVersion !== plan.gameVersion ? (
           <ModalNotice tone="warning">
             {t("modpack.export.game_differs", { game: plan.gameVersion, setup: plan.setupGameVersion })}
           </ModalNotice>

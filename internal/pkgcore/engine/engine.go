@@ -64,9 +64,9 @@ type Options struct {
 	ReadCurseForge CurseForgeReader
 	// GameVersion is the game version of the instance (e.g. "1.21.130.3"),
 	// which selects the files of CurseForge made for it and satisfies or
-	// rejects the dependencies on the client game (github.com/LiteLDev/minecraft,
-	// never read from a repository); "" selects all files and satisfies
-	// every such dependency.
+	// rejects the game dependency (pkgmodel.MinecraftID, the client game,
+	// never read from a repository) of a client entry; "" selects all files
+	// and satisfies every such dependency.
 	GameVersion string
 }
 
@@ -602,7 +602,7 @@ func (e *Engine) Packages(ctx context.Context) ([]InstalledPackage, error) {
 	}
 	if !exists {
 		// DetermineEnvironment(null, null): list takes no platform override.
-		env := environment{Side: e.side, Platform: CurrentPlatform()}
+		env := environment{Side: e.side, Platform: CurrentPlatform(), GameVersion: e.opts.GameVersion}
 		if lf, err = e.readToothLock(ctx, e.Dir, env, nil, false); err != nil {
 			return nil, err
 		}
@@ -684,7 +684,6 @@ func (e *Engine) openWorkspace(ctx context.Context) (*workspace, error) {
 		lf = &pkgmodel.LockFile{Format: pkgmodel.Format, Side: env.Side, Platform: env.Platform}
 	}
 	res := newResolver(ctx, p, env, e.warning)
-	res.game = e.opts.GameVersion
 	res.compat = e.legacyVariantsOn(env) // compat_legacy_variants.go
 	for i := range lf.Packages {
 		pkg := &lf.Packages[i]
@@ -871,7 +870,7 @@ func (e *Engine) determineEnvironment(lf *pkgmodel.LockFile) (environment, error
 	if platform == "" {
 		platform = CurrentPlatform()
 	}
-	return environment{Side: e.side, Platform: platform}, nil
+	return environment{Side: e.side, Platform: platform, GameVersion: e.opts.GameVersion}, nil
 }
 
 // parseRequests parses package arguments; local paths are relative to the

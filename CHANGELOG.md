@@ -7,6 +7,17 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - The Marketplace's **Category** filter adds **Add-ons** (behavior or resource packs) and **Worlds**, as on levimc.org, which now lists packages that do not depend on LeviLamina: a mod is in each category its latest version installs (the catalogue's `kinds`), a modpack only in **Modpacks**. Add-ons and worlds are marked so in the list. Links take `?category=addon,world`, and `mod search --json` reports each mod's `categories`
+- `.mcmodpack` is the file extension of modpacks, as in lip and LeviLauncher-Android: a ZIP archive whose `lip.toml` depends on `@modpack` and on the game. Importing, dropping or opening a `.mcmodpack` offers its new instance, `mod import` and `instance create --modpack` take it, and the installer (Windows) and the app bundle (macOS) open `.mcmodpack` files with the launcher (**Levi Modpack**). A `.mcmodpack` that is not such a modpack is refused (`ERR_NOT_A_MODPACK`); `.zip` modpacks are still imported
+- The game dependency `github.com/LiteLDev/minecraft`, the client counterpart of `github.com/LiteLDev/bds`: a client entry that depends on it needs the instance's game version to satisfy its range. It names no repository and is never downloaded; installing a package whose range the instance's game misses fails and says which Minecraft it needs. A modpack with it is set up on the newest released game in its range that a LeviLamina it accepts supports, or without LeviLamina on the newest released game in its range when it does not depend on LeviLamina. Only the client entry of a package with both a server and a client entry is read
+
+### Changed
+
+- Every export is a modpack (`@modpack`) written as `.mcmodpack`, depending on the instance's game version (1.21.130.3 is `"github.com/LiteLDev/minecraft" = "1.21.130"`) and on LeviLamina only when the instance has it; there are no content packs any more. An instance whose game version is unknown or is not of that form cannot be exported (`ERR_MODPACK_NO_GAME_VERSION`)
+- A `.mcmodpack` must have the game dependency; a `.zip` modpack without it is still set up for its LeviLamina as before
+
+### Fixed
+
+- A LeviMC package (`lip.toml` at its root) shipped as `.mcmod` installs as a package instead of failing with `ERR_PKG_LOCAL_NOT_A_PACKAGE`, from the launcher and from `mod import`
 
 ## [1.2.0-beta.6] - 2026-12-08
 

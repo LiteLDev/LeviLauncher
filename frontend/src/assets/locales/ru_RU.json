@@ -1088,7 +1088,8 @@
     "ERR_UWP_NOT_REGISTERED": "Этот инстанс не зарегистрирован в Windows. Сначала выберите «Зарегистрировать», затем запустите его после успешной регистрации.",
     "ERR_UWP_PREPARE": "Не удалось подготовить этот инстанс к регистрации в Windows. Проверьте права доступа к папке инстанса и повторите попытку.",
     "ERR_PKG_INVALID_GITHUB_PROXY": "Введите допустимый URL HTTP(S)",
-    "ERR_UNSUPPORTED_FILE": "Неподдерживаемый файл или папка. Импортируйте .mcworld, .mcpack, .mcaddon, .mcmod, .zip, .toml, .dll или папку.",
+    "ERR_UNSUPPORTED_FILE": "Неподдерживаемый файл или папка. Импортируйте .mcworld, .mcpack, .mcaddon, .mcmod, .mcmodpack, .zip, .toml, .dll или папку.",
+    "ERR_NOT_A_MODPACK": "Это не модпак. Файл .mcmodpack должен быть ZIP-архивом, чей lip.toml зависит от \"@modpack\" и от игры (github.com/LiteLDev/minecraft).",
     "ERR_FILE_NOT_FOUND": "Файл или папка не найдены.",
     "ERR_ARKE_GAME_UNSUPPORTED": "Нет версии Arke для версии игры этого экземпляра.",
     "ERR_ARKE_NEEDS_LL_CHANGE": "Arke нужна другая версия LeviLamina, чем у этого экземпляра. Сначала установите Arke с его страницы в Маркетплейсе, затем шейдерпак.",
@@ -1106,7 +1107,8 @@
     "ERR_MODPACK_NO_CLIENT_ENTRY": "В этом пакете нет ничего для клиента Minecraft.",
     "ERR_MODPACK_NO_GAME_DEPENDENCY": "Этот модпак не указывает, какой Minecraft или LeviLamina ему нужен.",
     "ERR_MODPACK_LOADER_DB": "Не удаётся загрузить список версий LeviLamina. Проверьте подключение и повторите попытку.",
-    "ERR_MODPACK_NO_GAME": "Ни одна выпущенная версия Minecraft не удовлетворяет требованиям этого модпака."
+    "ERR_MODPACK_NO_GAME": "Ни одна выпущенная версия Minecraft не удовлетворяет требованиям этого модпака.",
+    "ERR_MODPACK_NO_GAME_VERSION": "Версия игры этой инстанции неизвестна или не является версией вида 1.21.130, поэтому её нельзя экспортировать как модпак."
   },
   "filemanager": {
     "sort": {
@@ -1713,7 +1715,7 @@
     "choose_files": "Выбрать файлы…",
     "choose_folders": "Выбрать папки…",
     "more_options": "Другие способы импорта",
-    "drop_hint": "Перетащите миры, наборы, аддоны, моды (.mcworld .mcpack .mcaddon .mcmod .zip .toml .dll) или папки для импорта",
+    "drop_hint": "Перетащите миры, наборы, аддоны, моды (.mcworld .mcpack .mcaddon .mcmod .mcmodpack .zip .toml .dll) или папки для импорта",
     "overwrite_body": "Элемент с тем же именем или UUID уже установлен. Перезаписать?",
     "dll": {
       "title": "Заполните манифест DLL-мода",
@@ -1801,7 +1803,7 @@
       "description": "Выберите, чем поделиться. Пакеты, установленные извне, указываются точной версией и скачиваются при импорте; в файл попадает только то, чего больше нигде нет.",
       "confirm": "Экспортировать…",
       "save_title": "Сохранить модпак",
-      "zip_filter": "Модпак (ZIP)",
+      "file_filter": "Модпак (.mcmodpack)",
       "done": "Модпак сохранён в {{path}}",
       "failed": "Не удалось экспортировать ({{code}})",
       "name": "Название",
@@ -1811,8 +1813,8 @@
       "id_invalid": "Используйте путь модуля, например modpack.local/my-pack",
       "version_invalid": "Используйте версию вида 1.0.0",
       "name_required": "Введите название",
-      "kind_modpack": "Модпак: при импорте создаётся новая инстанция с LeviLamina {{leviLamina}} (для Minecraft {{game}}).",
-      "kind_content": "Пакет контента: без LeviLamina его можно импортировать в инстанцию любой версии игры, где этот контент работает.",
+      "kind_modpack": "Модпак для Minecraft {{game}} с LeviLamina {{leviLamina}}: при импорте создаётся новая инстанция с ними.",
+      "kind_modpack_no_loader": "Модпак для Minecraft {{game}} без LeviLamina: при импорте создаётся новая инстанция этой версии игры.",
       "game_differs": "Эта инстанция использует Minecraft {{game}}, но LeviLamina этой версии при импорте установит Minecraft {{setup}}.",
       "player": "Миры игрока",
       "contents": "Содержимое",
@@ -1849,6 +1851,7 @@
       "download_and_create": "Скачать игру и создать",
       "target": "Minecraft {{game}} с LeviLamina {{leviLamina}}",
       "target_game": "Minecraft {{game}}",
+      "target_no_loader": "Minecraft {{game}}, без LeviLamina",
       "installer_ready": "Установщик игры уже скачан и будет использован повторно.",
       "installer_download": "Сначала будет скачан установщик игры; после этого вам предложат создать инстанцию.",
       "installer_missing": "Для этой версии игры нет доступного установщика.",

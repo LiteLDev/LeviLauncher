@@ -26,11 +26,16 @@ import (
 
 // Extensions are the file extensions an import accepts; directories are
 // accepted too.
-var Extensions = []string{".mcworld", ".mcpack", ".mcaddon", ".mcmod", ".zip", ".toml", ".dll"}
+var Extensions = []string{".mcworld", ".mcpack", ".mcaddon", ".mcmod", ".mcmodpack", ".zip", ".toml", ".dll"}
 
 // ErrUnsupported is the error code of a file or directory that is none of
 // the importable kinds.
 const ErrUnsupported = "ERR_UNSUPPORTED_FILE"
+
+// ErrNotAModpack is the error code of a .mcmodpack file that is no modpack
+// (IsMcmodpack): no ZIP archive, no lip.toml at its root, or a client entry
+// without the "@modpack" dependency or the game dependency.
+const ErrNotAModpack = "ERR_NOT_A_MODPACK"
 
 // maxSkeletonEntry caps the size of a file whose content a directory
 // skeleton keeps (manifests and nested .mcpack files).
@@ -50,8 +55,9 @@ func IsImportExtension(name string) bool {
 
 // Classify recognises one path. A .zip archive or a directory is, in this
 // order, a LeviMC package (lip.toml at its root), a mod (a mod manifest), a
-// world (level.dat), a pack or an add-on (pack manifests); the other
-// extensions name their kind.
+// world (level.dat), a pack or an add-on (pack manifests). A .mcmodpack file
+// must be a modpack (IsMcmodpack); any other is rejected with
+// ErrNotAModpack. The other extensions name their kind.
 func Classify(p string) types.ImportItem {
 	p = strings.TrimSpace(p)
 	item := types.ImportItem{Path: p, Name: filepath.Base(p), Kind: types.ImportKindUnsupported}
@@ -106,6 +112,18 @@ func Classify(p string) types.ImportItem {
 		if _, _, code := mods.ValidateModArchive(zr); code != "" {
 			item.Err = code
 		}
+	case ".mcmodpack":
+		zr, err := openZip(p)
+		if err != nil {
+			item.Err = "ERR_OPEN_ZIP"
+			return item
+		}
+		if !archiveIsLeviMC(zr) || !IsMcmodpack(p) {
+			item.Err = ErrNotAModpack
+			return item
+		}
+		item.Kind = types.ImportKindLeviMC
+		item.Modpack = true
 	case ".zip":
 		zr, err := openZip(p)
 		if err != nil {
@@ -196,6 +214,13 @@ func normalizeEntry(name string) string {
 	n := strings.ReplaceAll(strings.TrimSpace(name), `\`, "/")
 	n = strings.TrimPrefix(n, "./")
 	return strings.TrimPrefix(n, "/")
+}
+
+// ArchiveIsLeviMC reports whether a ZIP archive is a LeviMC package: it has
+// lip.toml at its root, with entry names normalised (backslashes as slashes,
+// a leading "./" or "/" dropped).
+func ArchiveIsLeviMC(zr *zip.Reader) bool {
+	return archiveIsLeviMC(zr)
 }
 
 func archiveIsLeviMC(zr *zip.Reader) bool {
@@ -373,6 +398,18 @@ func ReadPackage(p string) (*pkgmodel.Document, error) {
 // ClientEntry is the client entry of the default variant of a package.
 func ClientEntry(d *pkgmodel.Document) *pkgmodel.Entry {
 	return d.SelectEntry("", pkgmodel.SideClient, ModpackPlatform)
+}
+
+// IsMcmodpack reports whether the path is what a .mcmodpack file must be: a
+// LeviMC package whose client entry is that of a modpack ("@modpack") with
+// a game dependency (pkgmodel.MinecraftID). A server entry is ignored.
+func IsMcmodpack(p string) bool {
+	d, err := ReadPackage(p)
+	if err != nil {
+		return false
+	}
+	e := ClientEntry(d)
+	return e != nil && e.Modpack && e.Game != ""
 }
 
 // IsModpack reports whether the path is a LeviMC package whose client entry

@@ -16,10 +16,12 @@ func init() {
 		Summary: "import worlds, packs, add-ons, mods and LeviMC packages",
 		Args:    "<file|folder>...",
 		Description: `Imports files and folders into an instance, whatever they hold:
-.mcworld, .mcpack, .mcaddon, .mcmod, .zip, .toml (a LeviMC package file),
-.dll, or a folder. A .zip or folder is read as, in this order, a LeviMC
-package (lip.toml at its root), a mod (a mod manifest.json), a world
-(level.dat), or packs (pack manifest.json files).
+.mcworld, .mcpack, .mcaddon, .mcmod, .mcmodpack (a modpack), .zip, .toml
+(a LeviMC package file), .dll, or a folder. A .zip or folder is read as, in
+this order, a LeviMC package (lip.toml at its root), a mod (a mod
+manifest.json), a world (level.dat), or packs (pack manifest.json files). A
+.mcmodpack must be a modpack: a ZIP archive whose lip.toml depends on
+"@modpack".
 
 A .dll is a mod whose manifest --name, --type, --mod-version and --author
 fill in (defaults: the file name, preload-native and 0.0.0); they need

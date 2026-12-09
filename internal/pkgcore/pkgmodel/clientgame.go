@@ -5,22 +5,16 @@ import (
 	"strings"
 )
 
-// ClientGameID is the source that names the client of Minecraft
-// (lip-package(7), "The client game"): a virtual package. No program reads a
-// git repository for it; a launcher defines its packages, one for each
-// version of the game it can set up, and satisfies a dependency on it with
-// the game of the instance, whose version must satisfy the range.
-const ClientGameID = "github.com/LiteLDev/minecraft"
-
 // IsClientGame reports whether a dependency key or a source names the client
-// game: its location (without "#<variant>" and "@<ref>") is ClientGameID,
-// compared ASCII case-insensitively.
+// game (MinecraftID, lip-package(7), "The client game"): its location
+// (without "#<variant>" and "@<ref>") is MinecraftID, compared ASCII
+// case-insensitively. Unlike IsGameDependency, it is true for a variant too.
 func IsClientGame(key string) bool {
 	location := strings.TrimSpace(key)
 	if i := strings.IndexAny(location, "#@"); i >= 0 {
 		location = location[:i]
 	}
-	return strings.EqualFold(location, ClientGameID)
+	return strings.EqualFold(location, MinecraftID)
 }
 
 // ClientGameVersions are the versions of the package of the client game that

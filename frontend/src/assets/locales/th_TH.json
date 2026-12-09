@@ -1377,7 +1377,8 @@
     "ERR_UWP_NOT_REGISTERED": "ชุดติดตั้งเกมนี้ยังไม่ได้ลงทะเบียนกับ Windows โปรดเลือกลงทะเบียนก่อน แล้วเปิดเกมหลังลงทะเบียนสำเร็จ",
     "ERR_UWP_PREPARE": "ไม่สามารถเตรียมชุดติดตั้งเกมนี้สำหรับลงทะเบียนกับ Windows ได้ ตรวจสอบสิทธิ์โฟลเดอร์ชุดติดตั้งเกมแล้วลองอีกครั้ง",
     "ERR_PKG_INVALID_GITHUB_PROXY": "ป้อน URL HTTP(S) ที่ถูกต้อง",
-    "ERR_UNSUPPORTED_FILE": "ไม่รองรับไฟล์หรือโฟลเดอร์นี้ นำเข้า .mcworld, .mcpack, .mcaddon, .mcmod, .zip, .toml, .dll หรือโฟลเดอร์",
+    "ERR_UNSUPPORTED_FILE": "ไม่รองรับไฟล์หรือโฟลเดอร์นี้ นำเข้า .mcworld, .mcpack, .mcaddon, .mcmod, .mcmodpack, .zip, .toml, .dll หรือโฟลเดอร์",
+    "ERR_NOT_A_MODPACK": "ไม่ใช่ม็อดแพ็ก ไฟล์ .mcmodpack ต้องเป็นไฟล์ ZIP ที่ lip.toml ขึ้นกับ \"@modpack\" และเกม (github.com/LiteLDev/minecraft)",
     "ERR_FILE_NOT_FOUND": "ไม่พบไฟล์หรือโฟลเดอร์",
     "ERR_ARKE_GAME_UNSUPPORTED": "Arke ไม่มีเวอร์ชันสำหรับเวอร์ชันเกมของอินสแตนซ์นี้",
     "ERR_ARKE_NEEDS_LL_CHANGE": "Arke ต้องใช้ LeviLamina เวอร์ชันอื่นที่ต่างจากอินสแตนซ์นี้ ให้ติดตั้ง Arke จากหน้าของมันในตลาดก่อน แล้วจึงติดตั้งแพ็กเชดเดอร์",
@@ -1395,7 +1396,8 @@
     "ERR_MODPACK_NO_CLIENT_ENTRY": "แพ็กเกจนี้ไม่มีอะไรสำหรับไคลเอนต์ Minecraft",
     "ERR_MODPACK_NO_GAME_DEPENDENCY": "ม็อดแพ็กนี้ไม่ได้ระบุ Minecraft หรือ LeviLamina ที่ต้องใช้",
     "ERR_MODPACK_LOADER_DB": "โหลดรายการเวอร์ชัน LeviLamina ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
-    "ERR_MODPACK_NO_GAME": "ไม่มี Minecraft เวอร์ชันที่เผยแพร่แล้วที่ตรงตามที่ม็อดแพ็กนี้ต้องการ"
+    "ERR_MODPACK_NO_GAME": "ไม่มี Minecraft เวอร์ชันที่เผยแพร่แล้วที่ตรงตามที่ม็อดแพ็กนี้ต้องการ",
+    "ERR_MODPACK_NO_GAME_VERSION": "ไม่ทราบเวอร์ชันเกมของอินสแตนซ์นี้ หรือไม่ใช่เวอร์ชันแบบ 1.21.130 จึงส่งออกเป็นม็อดแพ็กไม่ได้"
   },
   "filemanager": {
     "sort": {
@@ -2721,7 +2723,7 @@
     "choose_files": "เลือกไฟล์…",
     "choose_folders": "เลือกโฟลเดอร์…",
     "more_options": "ตัวเลือกการนำเข้าเพิ่มเติม",
-    "drop_hint": "ลากโลก แพ็ก แอดออน ม็อด (.mcworld .mcpack .mcaddon .mcmod .zip .toml .dll) หรือโฟลเดอร์มาวางเพื่อนำเข้า",
+    "drop_hint": "ลากโลก แพ็ก แอดออน ม็อด (.mcworld .mcpack .mcaddon .mcmod .mcmodpack .zip .toml .dll) หรือโฟลเดอร์มาวางเพื่อนำเข้า",
     "overwrite_body": "มีรายการที่ใช้ชื่อหรือ UUID เดียวกันติดตั้งอยู่แล้ว ต้องการเขียนทับหรือไม่?",
     "dll": {
       "title": "กรอกแมนิเฟสต์ของม็อด DLL",
@@ -2809,7 +2811,7 @@
       "description": "เลือกสิ่งที่จะแชร์ แพ็กเกจที่ติดตั้งจากภายนอกจะอ้างอิงด้วยเวอร์ชันที่แน่นอนและดาวน์โหลดตอนนำเข้า มีเพียงสิ่งที่หาจากที่อื่นไม่ได้เท่านั้นที่ถูกใส่ลงในไฟล์",
       "confirm": "ส่งออก…",
       "save_title": "บันทึกม็อดแพ็ก",
-      "zip_filter": "ม็อดแพ็ก (ZIP)",
+      "file_filter": "ม็อดแพ็ก (.mcmodpack)",
       "done": "บันทึกม็อดแพ็กไว้ที่ {{path}} แล้ว",
       "failed": "ส่งออกไม่สำเร็จ ({{code}})",
       "name": "ชื่อ",
@@ -2819,8 +2821,8 @@
       "id_invalid": "ใช้พาธโมดูล เช่น modpack.local/my-pack",
       "version_invalid": "ใช้เวอร์ชัน เช่น 1.0.0",
       "name_required": "กรอกชื่อ",
-      "kind_modpack": "ม็อดแพ็ก: การนำเข้าจะสร้างอินสแตนซ์ใหม่ที่มี LeviLamina {{leviLamina}} (สำหรับ Minecraft {{game}})",
-      "kind_content": "แพ็กเนื้อหา: ไม่มี LeviLamina จึงนำเข้าได้ในอินสแตนซ์เกมทุกเวอร์ชันที่เนื้อหาใช้งานได้",
+      "kind_modpack": "ม็อดแพ็กสำหรับ Minecraft {{game}} พร้อม LeviLamina {{leviLamina}}: การนำเข้าจะสร้างอินสแตนซ์ใหม่ด้วยสิ่งเหล่านี้",
+      "kind_modpack_no_loader": "ม็อดแพ็กสำหรับ Minecraft {{game}} ที่ไม่มี LeviLamina: การนำเข้าจะสร้างอินสแตนซ์ใหม่ของเวอร์ชันเกมนั้น",
       "game_differs": "อินสแตนซ์นี้ใช้ Minecraft {{game}} แต่ LeviLamina เวอร์ชันนี้จะติดตั้ง Minecraft {{setup}} ตอนนำเข้า",
       "player": "โลกของผู้เล่น",
       "contents": "เนื้อหา",
@@ -2857,6 +2859,7 @@
       "download_and_create": "ดาวน์โหลดเกมแล้วสร้าง",
       "target": "Minecraft {{game}} พร้อม LeviLamina {{leviLamina}}",
       "target_game": "Minecraft {{game}}",
+      "target_no_loader": "Minecraft {{game}} โดยไม่มี LeviLamina",
       "installer_ready": "ดาวน์โหลดตัวติดตั้งเกมไว้แล้วและจะนำมาใช้ซ้ำ",
       "installer_download": "จะดาวน์โหลดตัวติดตั้งเกมก่อน เมื่อเสร็จจะถามให้สร้างอินสแตนซ์",
       "installer_missing": "ไม่มีตัวติดตั้งให้ดาวน์โหลดสำหรับเกมเวอร์ชันนี้",

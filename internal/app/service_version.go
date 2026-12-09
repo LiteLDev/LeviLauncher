@@ -255,7 +255,7 @@ func (s *VersionService) PlanModpackExport(name string, player string) types.Mod
 	return mcservice.PlanModpackExport(name, player)
 }
 
-// ExportModpack writes the instance as a modpack ZIP file.
+// ExportModpack writes the instance as a modpack, a .mcmodpack file.
 func (s *VersionService) ExportModpack(name string, request types.ModpackExportRequest) types.ModpackExportResult {
 	return mcservice.ExportModpack(s.launchContext(), name, request)
 }

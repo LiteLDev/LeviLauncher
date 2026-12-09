@@ -111,7 +111,11 @@ type Entry struct {
 	// Modpack is whether "deps" has the virtual dependency "@modpack"
 	// (lip.toml(5), "Keys").
 	Modpack bool
-	Assets  []Asset
+	// Game is the version range of the game dependency of the entry, the
+	// key MinecraftID in "deps" (not part of Deps), or "" when it has none.
+	// It is never downloaded: the game version of the workspace satisfies it.
+	Game   string
+	Assets []Asset
 	// Preserve and Purge are the "preserve" and "purge" globs.
 	Preserve []string
 	Purge    []string
@@ -144,6 +148,38 @@ const (
 	ModpackKey   = "@modpack"
 	ModpackRange = "*"
 )
+
+// MinecraftID is the source that names the Minecraft client: the game
+// dependency of a client entry, the client counterpart of BDSID. It is
+// virtual: there is no repository and nothing to download; a launcher
+// satisfies it with the game version of the instance, which must satisfy
+// its range. Compared ASCII case-insensitively.
+const MinecraftID = "github.com/LiteLDev/minecraft"
+
+// BDSID is the source that names Bedrock Dedicated Server, the game
+// dependency of a server entry.
+const BDSID = "github.com/LiteLDev/bds"
+
+// IsGameDependency reports whether a key of "deps" is the game dependency
+// of a client entry: MinecraftID, ignoring ASCII case, with no variant.
+func IsGameDependency(key string) bool {
+	if len(key) != len(MinecraftID) {
+		return false
+	}
+	for i := 0; i < len(key); i++ {
+		a, b := key[i], MinecraftID[i]
+		if 'A' <= a && a <= 'Z' {
+			a += 'a' - 'A'
+		}
+		if 'A' <= b && b <= 'Z' {
+			b += 'a' - 'A'
+		}
+		if a != b {
+			return false
+		}
+	}
+	return true
+}
 
 // IsVirtualDependency reports whether a key of "deps" is a virtual
 // dependency: it starts with "@" and names no package.

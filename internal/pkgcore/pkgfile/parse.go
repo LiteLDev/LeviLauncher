@@ -234,7 +234,7 @@ func parseEntryAt(element any, path string) (pkgmodel.Entry, error) {
 	if err != nil {
 		return e, err
 	}
-	e.Deps, e.Modpack = deps.deps, deps.modpack
+	e.Deps, e.Modpack, e.Game = deps.deps, deps.modpack, deps.game
 	if e.Preserve, err = readOptional(obj, "preserve", path, arrayOf(readGlob)); err != nil {
 		return e, err
 	}
@@ -314,11 +314,13 @@ func readPlatform(element any, path string) (string, error) {
 	return platform, nil
 }
 
-// dependencies are the dependencies of "deps", and whether it has the virtual
-// dependency "@modpack".
+// dependencies are the dependencies of "deps", whether it has the virtual
+// dependency "@modpack", and the range of its game dependency
+// (pkgmodel.MinecraftID), which is not one of deps.
 type dependencies struct {
 	deps    []pkgmodel.Dep
 	modpack bool
+	game    string
 }
 
 func readDependencies(element any, path string) (dependencies, error) {
@@ -356,6 +358,14 @@ func readDependencies(element any, path string) (dependencies, error) {
 		}
 		if _, err := semver.ParseVersionRange(text); err != nil {
 			return dependencies{}, invalid(memberPath, fmt.Sprintf("'%s' is not a version range", text), err)
+		}
+		if pkgmodel.IsGameDependency(name) {
+			if deps.game != "" {
+				return dependencies{}, invalid(memberPath,
+					fmt.Sprintf("'%s' is the game dependency, which appears more than once", name), nil)
+			}
+			deps.game = text
+			continue
 		}
 		deps.deps = append(deps.deps, pkgmodel.Dep{Key: name, Range: text})
 	}

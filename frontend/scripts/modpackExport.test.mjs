@@ -41,7 +41,8 @@ test("a required item cannot be left out and configuration follows its dependenc
 test("default id, file name and validation", () => {
   assert.equal(m.defaultModpackId("My Pack: Ünïcode!"), "modpack.local/my-pack-unicode");
   assert.equal(m.defaultModpackId("我的整合包"), "modpack.local/modpack");
-  assert.equal(m.modpackFileName('a/b:c. '), "a_b_c.zip");
+  assert.equal(m.modpackFileName('a/b:c. '), "a_b_c.mcmodpack");
+  assert.equal(m.modpackFileName(""), "modpack.mcmodpack");
   assert.equal(m.isValidModpackId("modpack.local/my-pack"), true);
   assert.equal(m.isValidModpackId("github.com/Owner/Pack"), true);
   assert.equal(m.isValidModpackId("nodot/pack"), false);

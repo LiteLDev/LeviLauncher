@@ -117,7 +117,7 @@ type File struct {
 	LLRanges          []string          `json:"llRanges"`
 	OtherDependencies map[string]string `json:"otherDependencies"`
 	// GameRanges are the ranges of its dependencies on the client game
-	// (pkgmodel.ClientGameID), a virtual package the game of the instance
+	// (pkgmodel.MinecraftID), a virtual package the game of the instance
 	// satisfies (lip-package(7), "The client game"). They are neither in
 	// LLRanges nor in OtherDependencies.
 	GameRanges []string `json:"gameRanges"`
@@ -243,10 +243,14 @@ type Entry struct {
 	Deps map[string]string `json:"deps"`
 	// Modpack is whether "deps" has the virtual dependency "@modpack".
 	Modpack bool `json:"modpack,omitempty"`
+	// Game is the range of the game dependency (pkgmodel.MinecraftID), which
+	// is not in Deps: it names the game of the instance, no package.
+	Game string `json:"game,omitempty"`
 }
 
-// UnmarshalJSON decodes an entry, taking the virtual dependencies out of
-// Deps: "@modpack" sets Modpack.
+// UnmarshalJSON decodes an entry, taking the virtual dependencies and the
+// game dependency out of Deps: "@modpack" sets Modpack and
+// pkgmodel.MinecraftID sets Game.
 func (e *Entry) UnmarshalJSON(b []byte) error {
 	type plain Entry
 	var p plain
@@ -254,11 +258,15 @@ func (e *Entry) UnmarshalJSON(b []byte) error {
 		return err
 	}
 	*e = Entry(p)
-	for k := range e.Deps {
-		if pkgmodel.IsVirtualDependency(k) {
+	for k, v := range e.Deps {
+		switch {
+		case pkgmodel.IsVirtualDependency(k):
 			if k == pkgmodel.ModpackKey {
 				e.Modpack = true
 			}
+			delete(e.Deps, k)
+		case pkgmodel.IsGameDependency(k):
+			e.Game = v
 			delete(e.Deps, k)
 		}
 	}
@@ -423,6 +431,10 @@ func variantsOf(d *Detail, identifier, side, platform string) []Variant {
 				}
 				matched = true
 				f.Modpack = f.Modpack || e.Modpack
+				// The game dependency is Game, not one of Deps (UnmarshalJSON).
+				if g := strings.TrimSpace(e.Game); g != "" && !contains(f.GameRanges, g) {
+					f.GameRanges = append(f.GameRanges, g)
+				}
 				depKeys := make([]string, 0, len(e.Deps))
 				for k := range e.Deps {
 					depKeys = append(depKeys, k)

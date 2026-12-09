@@ -272,9 +272,23 @@ func SetupTarget(ranges, gameRanges []string, db LoaderDB, available func(game s
 		return "", "", false
 	}
 	games := filterGames(db.GameVersions(), gameRanges)
+	for _, l := range setupLoaders(ranges, db) {
+		for _, g := range games {
+			if (available == nil || available(g)) && contains(db[g], l) {
+				return g, l, true
+			}
+		}
+	}
+	return "", "", false
+}
+
+// setupLoaders are the LeviLamina versions of db that satisfy ranges, in the
+// order lip-install(1) "Setting up" tries them: stable ones first, then
+// newest first.
+func setupLoaders(ranges []string, db LoaderDB) []string {
 	seen := map[string]bool{}
 	var loaders []string
-	for _, g := range games {
+	for _, g := range db.GameVersions() {
 		for _, v := range db[g] {
 			if !seen[v] && Compatible(v, ranges) {
 				seen[v] = true
@@ -288,14 +302,7 @@ func SetupTarget(ranges, gameRanges []string, db LoaderDB, available func(game s
 		}
 		return comparePlanVersions(loaders[i], loaders[j]) > 0
 	})
-	for _, l := range loaders {
-		for _, g := range games {
-			if (available == nil || available(g)) && contains(db[g], l) {
-				return g, l, true
-			}
-		}
-	}
-	return "", "", false
+	return loaders
 }
 
 // GameSetupTarget is the game version of a new instance on which a package

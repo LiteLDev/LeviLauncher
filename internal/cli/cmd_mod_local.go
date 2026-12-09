@@ -16,11 +16,12 @@ import (
 func init() {
 	Register(&Command{
 		Path:    "mod import",
-		Summary: "add mods from .mcmod, .zip, .dll or package files",
+		Summary: "add mods from .mcmod, .mcmodpack, .zip, .dll or package files",
 		Args:    "<file>...",
 		Description: `Adds mods to an instance from files: a mod package (.mcmod or .zip with a
 manifest.json), a single .dll, or a LeviMC package installed with what it
-needs: a .zip with lip.toml at its root, a folder with one,
+needs: a .zip or .mcmod with lip.toml at its root, a modpack (.mcmodpack,
+whose lip.toml depends on "@modpack"), a folder with one,
 or a .toml package file alone, whose assets are all downloaded. For a .dll, --name, --type and --mod-version
 fill in its manifest (defaults: the file name, preload-native and 0.0.0);
 they need exactly one .dll.
@@ -109,8 +110,8 @@ named. --open also opens it in Explorer.`,
 }
 
 // modImportKind classifies a file by extension; a LeviMC package (a ZIP
-// archive with a package file at its root, a package file, or a folder with
-// one) is "levimc".
+// archive with a package file at its root, a .mcmodpack modpack, a package
+// file, or a folder with one) is "levimc".
 func modImportKind(path string) (string, error) {
 	if info, err := os.Stat(path); err == nil && info.IsDir() {
 		if resimport.Classify(path).Kind == types.ImportKindLeviMC {
@@ -123,13 +124,14 @@ func modImportKind(path string) (string, error) {
 		return "levimc", nil
 	}
 	switch strings.ToLower(filepath.Ext(path)) {
-	case ".zip":
+	case ".zip", ".mcmod":
 		if mcservice.ZipIsPackage(path) {
 			return "levimc", nil
 		}
 		return "package", nil
-	case ".mcmod":
-		return "package", nil
+	case ".mcmodpack":
+		// Installing it checks that it is a modpack (ERR_NOT_A_MODPACK).
+		return "levimc", nil
 	case ".dll":
 		return "dll", nil
 	case ".mcpack", ".mcaddon":
@@ -139,7 +141,7 @@ func modImportKind(path string) (string, error) {
 		return "", UsageError("%s is a world, not a mod", filepath.Base(path)).
 			WithHint("%s import %s", ProgramName, quoteArg(path)).withCode("ERR_UNSUPPORTED_MOD_FILE")
 	}
-	return "", UsageError("%s is not a mod file (expected .mcmod, .zip or .dll)", filepath.Base(path)).withCode("ERR_UNSUPPORTED_MOD_FILE")
+	return "", UsageError("%s is not a mod file (expected .mcmod, .mcmodpack, .zip or .dll)", filepath.Base(path)).withCode("ERR_UNSUPPORTED_MOD_FILE")
 }
 
 func runModImport(c *Ctx) error {

@@ -722,15 +722,23 @@ func TestModImportLeviMCPackages(t *testing.T) {
 	if err := os.WriteFile(toml, []byte("format = 4"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	zipPath := filepath.Join(dir, "plugin.zip")
-	f, _ := os.Create(zipPath)
-	zw := zip.NewWriter(f)
-	wr, _ := zw.Create("lip.toml")
-	wr.Write([]byte("format = 4"))
-	zw.Close()
-	f.Close()
+	writePkg := func(name string) string {
+		p := filepath.Join(dir, name)
+		f, _ := os.Create(p)
+		zw := zip.NewWriter(f)
+		wr, _ := zw.Create("lip.toml")
+		wr.Write([]byte("format = 4"))
+		zw.Close()
+		f.Close()
+		return p
+	}
+	zipPath := writePkg("plugin.zip")
+	// A LeviMC package as .mcmod is installed as a package, not unpacked as
+	// a mod; a .mcmodpack is always one (installing it checks the modpack).
+	mcmodPath := writePkg("plugin.mcmod")
+	modpackPath := writePkg("pack.mcmodpack")
 
-	for _, path := range []string{toml, zipPath, dir} {
+	for _, path := range []string{toml, zipPath, mcmodPath, modpackPath, dir} {
 		code, out, errs := w.h.run("mod", "import", path)
 		if code != 0 || out != "installed "+filepath.Base(path)+"\n" {
 			t.Fatalf("%s = %d %q %q", path, code, out, errs)

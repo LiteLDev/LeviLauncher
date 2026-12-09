@@ -716,3 +716,48 @@ func TestParseEmbeddedAssets(t *testing.T) {
 		}
 	}
 }
+
+func TestParseGameDependency(t *testing.T) {
+	d, err := ParseTOML([]byte(`format = 4
+id = "example.com/pack"
+version = "1.0.0"
+[[variants.""]]
+side = "server"
+platform = "win-x64"
+[variants."".deps]
+"github.com/LiteLDev/bds" = "1.21.130"
+"github.com/LiteLDev/LeviLamina" = "1.7.0"
+[[variants.""]]
+side = "client"
+platform = "win-x64"
+[variants."".deps]
+"@modpack" = "*"
+"github.com/liteldev/MINECRAFT" = "1.21.130"
+"github.com/LiteLDev/LeviLamina#client" = "1.7.0"
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := d.SelectEntry("", pkgmodel.SideClient, "win-x64")
+	if client == nil || client.Game != "1.21.130" || !client.Modpack ||
+		!reflect.DeepEqual(client.Deps, []pkgmodel.Dep{{Key: "github.com/LiteLDev/LeviLamina#client", Range: "1.7.0"}}) {
+		t.Fatalf("client entry %+v", client)
+	}
+	server := d.SelectEntry("", pkgmodel.SideServer, "win-x64")
+	if server == nil || server.Game != "" || len(server.Deps) != 2 {
+		t.Fatalf("server entry %+v", server)
+	}
+
+	// A variant of the Minecraft client is no game dependency.
+	d, err = ParseTOML([]byte("format = 4\nid = \"example.com/p\"\nversion = \"1.0.0\"\n[[variants.\"\"]]\nside = \"client\"\n" +
+		"platform = \"win-x64\"\n[variants.\"\".deps]\n\"github.com/LiteLDev/minecraft#x\" = \"*\"\n"))
+	if err != nil || d.SelectEntry("", "client", "win-x64").Game != "" {
+		t.Fatalf("variant: %v %+v", err, d)
+	}
+
+	_, err = ParseTOML([]byte("format = 4\nid = \"example.com/p\"\nversion = \"1.0.0\"\n[[variants.\"\"]]\nside = \"client\"\n" +
+		"platform = \"win-x64\"\n[variants.\"\".deps]\n\"github.com/LiteLDev/minecraft\" = \"*\"\n\"github.com/liteldev/minecraft\" = \"*\"\n"))
+	if err == nil || !strings.Contains(err.Error(), "game dependency") {
+		t.Fatalf("twice: %v", err)
+	}
+}

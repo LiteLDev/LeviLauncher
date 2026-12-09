@@ -1088,7 +1088,8 @@
     "ERR_UWP_NOT_REGISTERED": "このインスタンスはWindowsに登録されていません。先に「登録」を選び、登録が完了してから起動してください。",
     "ERR_UWP_PREPARE": "このインスタンスのWindowsへの登録準備ができませんでした。インスタンスフォルダーのアクセス許可を確認してから、もう一度お試しください。",
     "ERR_PKG_INVALID_GITHUB_PROXY": "有効な HTTP(S) URL を入力してください",
-    "ERR_UNSUPPORTED_FILE": "対応していないファイルまたはフォルダーです。.mcworld、.mcpack、.mcaddon、.mcmod、.zip、.toml、.dll またはフォルダーをインポートしてください。",
+    "ERR_UNSUPPORTED_FILE": "対応していないファイルまたはフォルダーです。.mcworld、.mcpack、.mcaddon、.mcmod、.mcmodpack、.zip、.toml、.dll またはフォルダーをインポートしてください。",
+    "ERR_NOT_A_MODPACK": "Mod パックではありません。.mcmodpack ファイルは、lip.toml が \"@modpack\" とゲーム（github.com/LiteLDev/minecraft）に依存する ZIP アーカイブである必要があります。",
     "ERR_FILE_NOT_FOUND": "ファイルまたはフォルダーが見つかりません。",
     "ERR_ARKE_GAME_UNSUPPORTED": "このインスタンスのゲームバージョンに対応する Arke がありません。",
     "ERR_ARKE_NEEDS_LL_CHANGE": "Arke にはこのインスタンスとは別の LeviLamina バージョンが必要です。先にマーケットの Arke ページから Arke をインストールしてから、シェーダーパックをインストールしてください。",
@@ -1106,7 +1107,8 @@
     "ERR_MODPACK_NO_CLIENT_ENTRY": "このパッケージには Minecraft クライアント向けの内容がありません。",
     "ERR_MODPACK_NO_GAME_DEPENDENCY": "この Mod パックは必要な Minecraft や LeviLamina を指定していません。",
     "ERR_MODPACK_LOADER_DB": "LeviLamina のバージョン一覧を読み込めません。接続を確認して再試行してください。",
-    "ERR_MODPACK_NO_GAME": "この Mod パックの要件を満たす正式版 Minecraft がありません。"
+    "ERR_MODPACK_NO_GAME": "この Mod パックの要件を満たす正式版 Minecraft がありません。",
+    "ERR_MODPACK_NO_GAME_VERSION": "このインスタンスのゲームバージョンが不明か、1.21.130 のような形式ではないため、Mod パックとしてエクスポートできません。"
   },
   "filemanager": {
     "sort": {
@@ -1711,7 +1713,7 @@
     "choose_files": "ファイルを選択…",
     "choose_folders": "フォルダーを選択…",
     "more_options": "その他のインポート方法",
-    "drop_hint": "ワールド、パック、アドオン、Mod（.mcworld .mcpack .mcaddon .mcmod .zip .toml .dll）またはフォルダーをドロップしてインポート",
+    "drop_hint": "ワールド、パック、アドオン、Mod（.mcworld .mcpack .mcaddon .mcmod .mcmodpack .zip .toml .dll）またはフォルダーをドロップしてインポート",
     "overwrite_body": "同じ名前または UUID のものが既にインストールされています。上書きしますか？",
     "dll": {
       "title": "DLL Mod のマニフェストを入力",
@@ -1799,7 +1801,7 @@
       "description": "共有する内容を選んでください。外部からインストールしたパッケージは正確なバージョンで参照され、インポート時にダウンロードされます。ほかに入手先のないものだけがファイルに含まれます。",
       "confirm": "エクスポート…",
       "save_title": "Modパックを保存",
-      "zip_filter": "Modパック (ZIP)",
+      "file_filter": "Modパック (.mcmodpack)",
       "done": "Modパックを {{path}} に保存しました",
       "failed": "エクスポートに失敗しました（{{code}}）",
       "name": "名前",
@@ -1809,8 +1811,8 @@
       "id_invalid": "modpack.local/my-pack のようなモジュールパスを使用してください",
       "version_invalid": "1.0.0 のようなバージョンを使用してください",
       "name_required": "名前を入力してください",
-      "kind_modpack": "Modパック：インポートすると LeviLamina {{leviLamina}}（Minecraft {{game}} 用）入りの新しいインスタンスが作成されます。",
-      "kind_content": "コンテンツパック：LeviLamina を含まないため、コンテンツが動作する任意のゲームバージョンのインスタンスにインポートできます。",
+      "kind_modpack": "Minecraft {{game}} と LeviLamina {{leviLamina}} 用の Modパック：インポートすると、それらを使った新しいインスタンスが作成されます。",
+      "kind_modpack_no_loader": "LeviLamina を含まない Minecraft {{game}} 用の Modパック：インポートすると、そのゲームバージョンの新しいインスタンスが作成されます。",
       "game_differs": "このインスタンスは Minecraft {{game}} ですが、このバージョンの LeviLamina はインポート時に Minecraft {{setup}} をセットアップします。",
       "player": "ワールドのプレイヤー",
       "contents": "内容",
@@ -1847,6 +1849,7 @@
       "download_and_create": "ゲームをダウンロードして作成",
       "target": "Minecraft {{game}} + LeviLamina {{leviLamina}}",
       "target_game": "Minecraft {{game}}",
+      "target_no_loader": "Minecraft {{game}}（LeviLamina なし）",
       "installer_ready": "ゲームのインストーラーはダウンロード済みで、再利用されます。",
       "installer_download": "まずゲームのインストーラーをダウンロードします。完了後、インスタンスの作成を確認します。",
       "installer_missing": "このゲームバージョンのインストーラーはダウンロードできません。",

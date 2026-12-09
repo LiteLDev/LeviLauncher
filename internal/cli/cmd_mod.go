@@ -118,6 +118,8 @@ func init() {
 			Hint: "check the network connection and run the command again"},
 		"ERR_PKG_NOT_FOUND": {Exit: ExitNotFound, Message: "the mod catalogue has no such mod",
 			Hint: ProgramName + " mod search <words>"},
+		"ERR_NOT_A_MODPACK": {Exit: ExitUsage, Message: "not a modpack",
+			Hint: `a .mcmodpack is a ZIP archive whose lip.toml depends on "@modpack"`},
 	})
 }
 
@@ -132,7 +134,7 @@ var modErrors = map[string]BackendError{
 	"ERR_PKG_VERSION_REQUIRED": {Exit: ExitUsage, Message: "a version is needed"},
 	"ERR_PKG_LOCAL_NOT_FOUND":  {Exit: ExitNotFound, Message: "no such file or folder"},
 	"ERR_PKG_LOCAL_NOT_A_PACKAGE": {Exit: ExitUsage, Message: "not a LeviMC package",
-		Hint: "a package is a .zip with lip.toml at its root, a lip.toml, or a folder with one"},
+		Hint: "a package is a .zip, .mcmod or .mcmodpack with lip.toml at its root, a lip.toml, or a folder with one"},
 	"ERR_PKG_INSTALL_FAILED": {Exit: ExitFailure, Message: "the package manager could not install the mod",
 		Hint: "run the command again with -v to see the package manager's log"},
 	"ERR_PKG_UNINSTALL_FAILED": {Exit: ExitFailure, Message: "the package manager could not remove the mod",

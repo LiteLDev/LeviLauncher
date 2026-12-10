@@ -1,0 +1,2981 @@
+{
+  "file_open": {
+    "target": "النسخة المستهدفة",
+    "isolated": "سيتم استيراد المحتوى إلى بيانات اللعبة المعزولة الخاصة بهذه النسخة.",
+    "shared": "سيتم استيراد المحتوى إلى بيانات اللعبة المشتركة بين النسخ المتوافقة.",
+    "target_missing": "النسخة المحددة لم تعد متاحة."
+  },
+  "app": {
+    "administrator": "المسؤول",
+    "administrator_description": "يعمل بصلاحيات المسؤول. يستخدم تسجيل الدخول مصادقة Windows مباشرة؛ لاختيار حساب، أعد التشغيل بدون صلاحيات المسؤول.",
+    "settings": "الإعدادات"
+  },
+  "nav": {
+    "versions": "المثيلات",
+    "more": "المزيد",
+    "about": "حول",
+    "back": "رجوع",
+    "forward": "تقدم",
+    "breadcrumb": "مسار التنقل",
+    "home": "الرئيسية",
+    "local_install": "تثبيت محلي",
+    "mods": "المودات",
+    "updating": "تحديث المشغّل"
+  },
+  "theme": {
+    "toggle": "تبديل السمة"
+  },
+  "launcherpage": {
+    "launch_button": "تشغيل",
+    "content_manage": "إدارة الموارد",
+    "go_version_settings": "إعدادات المثيل",
+    "manage_versions": "المثيلات",
+    "search_versions": "ابحث باسم النسخة أو إصدار اللعبة",
+    "open_exe_dir": "فتح مجلد تثبيت اللعبة",
+    "register_system_button": "تسجيل في النظام",
+    "registered_tip": "مسجّلة",
+    "levilamina_update_available": "يتوفر تحديث",
+    "register": {
+      "installing": {
+        "title": "جارٍ التسجيل في النظام",
+        "body": "جارٍ التسجيل في النظام. يرجى الانتظار…"
+      },
+      "success": {
+        "title": "اكتمل التسجيل",
+        "body": "تم تسجيل النسخة. يمكنك تشغيلها من قائمة تطبيقات النظام."
+      },
+      "failed": {
+        "title": "فشل التسجيل",
+        "body": "حدث خطأ أثناء التسجيل. أعد المحاولة أو تحقق من البيئة."
+      }
+    },
+    "delete": {
+      "complete": {
+        "title": "اكتمل الحذف",
+        "content": "تم حذف النسخة المحددة بنجاح!",
+        "close_button": "إغلاق"
+      },
+      "confirm": {
+        "title": "تأكيد الحذف",
+        "content": "هل أنت متأكد من حذف هذه النسخة؟ لا يمكن التراجع عن هذه العملية."
+      }
+    },
+    "launch": {
+      "failed": {
+        "title": "خطأ في التشغيل",
+        "content": "تحقق من اكتمال ملفات النسخة وبيئات التشغيل المطلوبة، وأزل أي مودات أو إضافات أو حزم موارد غير متوافقة، ثم أعد المحاولة.",
+        "close_button": "إغلاق"
+      },
+      "force_run_button": "تشغيل إجباري"
+    },
+    "currentVersion": "المثيل الحالي",
+    "vcruntime": {
+      "completing": {
+        "title": "جارٍ إصلاح ملفات اللعبة",
+        "body": "جارٍ تنزيل ملف بيئة تشغيل مفقود. يرجى الانتظار…"
+      },
+      "installing": {
+        "title": "تثبيت Visual C++ Runtime",
+        "body": "جارٍ تنزيل وتثبيت Microsoft Visual C++ Runtime، يرجى الانتظار…",
+        "preparing": "جارٍ تجهيز التنزيل…"
+      },
+      "missing": {
+        "title": "Visual C++ Runtime مفقود",
+        "body": "يلزم Microsoft Visual C++ 2015-2022 Redistributable (x64) لتشغيل اللعبة. هل تريد التثبيت الآن؟",
+        "install_now": "ثبّت الآن"
+      }
+    },
+    "loader_migration": {
+      "title": "جارٍ تحديث المحمّل",
+      "body": "جارٍ تحديث النسخ المثبّتة لديك لتعمل مع محمّل LeviLauncher الجديد. يحدث هذا مرة واحدة فقط. يرجى الانتظار…",
+      "preparing": "جارٍ تجهيز التحديث…",
+      "failed": "فشل النقل لمرة واحدة لنسخك إلى إعداد محمّل المودات الجديد. لم يتم تغيير نسخك."
+    },
+    "mclaunch": {
+      "preparing": {
+        "title": "جارٍ تجهيز Minecraft",
+        "vcruntime": "جارٍ تثبيت Visual C++ Runtime…",
+        "gameinput": "جارٍ تثبيت GameInput…",
+        "runtime": "جارٍ تجهيز مكونات توافق Wine…"
+      },
+      "loading": {
+        "title": "جارٍ تشغيل Minecraft",
+        "body": "في انتظار ظهور نافذة اللعبة، يرجى الانتظار…"
+      }
+    },
+    "shortcut": {
+      "create_button": "إنشاء اختصار على سطح المكتب",
+      "success": {
+        "title": "تم إنشاء الاختصار",
+        "body": "تم إنشاء اختصار لهذه النسخة على سطح المكتب."
+      }
+    },
+    "gameinput": {
+      "installing": {
+        "title": "تثبيت GameInput",
+        "body": "جارٍ تنزيل المثبّت وتشغيله. اتبع تعليمات النظام لإكمال التثبيت.",
+        "preparing": "جارٍ تجهيز التنزيل…"
+      },
+      "missing": {
+        "title": "مكوّن GameInput مفقود",
+        "body": "يلزم Microsoft GameInput لتشغيل اللعبة. هل تريد التثبيت الآن؟",
+        "install_now": "ثبّت الآن"
+      }
+    },
+    "gs": {
+      "missing": {
+        "title": "Microsoft Gaming Services مفقودة",
+        "body": "لم يتم العثور على Microsoft Gaming Services. يتطلب Minecraft هذا المكوّن للعمل.",
+        "open_store": "افتح المتجر للتثبيت",
+        "ignore_forever": "تجاهل ولا تذكّرني مجددًا"
+      }
+    },
+    "install_confirm": {
+      "title": "هل اكتمل التثبيت؟",
+      "body": "بعد انتهاء المثبّت، اختر \"تم، أعد الفحص\". وإذا كان لا يزال يعمل، فتابع التثبيت.",
+      "continue": "متابعة التثبيت",
+      "done_and_check": "تم، أعد الفحص"
+    },
+    "currentVersion_none": "لا شيء",
+    "version_select": {
+      "title": "اختر مثيلًا",
+      "unknown": "غير معروف"
+    },
+    "tip": {
+      "version_selector": "استخدم القائمة المنسدلة للنسخ للتبديل السريع بين النسخ.",
+      "version_search": "ابحث باسم النسخة أو إصدار اللعبة قبل الاختيار من القائمة المنسدلة.",
+      "manage_versions": "اختر \"النسخ\" في اللوحة المنسدلة لتثبيت النسخ أو استيرادها أو تنظيمها.",
+      "quick_actions_menu": "القائمة بجانب زر التشغيل توفر إعدادات النسخة واختصار سطح المكتب ومجلد اللعبة وإجراءات التسجيل في النظام.",
+      "launch_dependencies": "إذا كانت GameInput أو Visual C++ Runtime أو Gaming Services مفقودة، يرشدك LeviLauncher لتثبيتها قبل التشغيل.",
+      "mods_card": "تعرض بطاقة المودات المودات المفعّلة للنسخة الحالية وتفتح صفحة المودات الكاملة بنقرة واحدة.",
+      "content_counts_card": "تعرض بطاقة المحتوى عدد العوالم وحزم الموارد وحزم السلوك، وكل صف يفتح الصفحة المقابلة.",
+      "content_download_sources": "استخدم بطاقة مركز الموارد لتصفح LeviMC وCurseForge دون مغادرة المشغّل.",
+      "settings_personalize": "تتيح لك الإعدادات ضبط السمة واللون والخلفية وخيارات المظهر الأخرى بما يناسبك.",
+      "settings_storage_path": "يمكنك تغيير مسارات التخزين من الإعدادات. تأكد من إمكانية الكتابة في المجلد الهدف قبل نقل المحتوى.",
+      "download_mirror": "إذا كان التنزيل بطيئًا، جرّب تبديل المرايا أو خيارات الشبكة ذات الصلة في الإعدادات.",
+      "open_source": "LeviLauncher مفتوح المصدر. استخدم GitHub issues للإبلاغ عن مشكلات المشغّل أو اقتراح التحسينات.",
+      "backup_worlds": "انسخ العوالم المهمة احتياطيًا بانتظام قبل تجربة حزم موارد أو حزم سلوك أو مودات جديدة."
+    },
+    "edition": "إصدار Bedrock"
+  },
+  "moddedcard": {
+    "title": "المودات",
+    "content": {
+      "none": "لا توجد مودات مثبتة"
+    },
+    "manage": "إدارة المودات",
+    "by_author": "بواسطة {{author}}"
+  },
+  "download_manager": {
+    "install_prompt": {
+      "title": "اكتمل التنزيل",
+      "description": "انتهى تنزيل “{{name}}”. هل تريد تثبيته الآن؟",
+      "confirm": "ثبّت الآن",
+      "later": "لاحقًا"
+    },
+    "title": "مدير التنزيلات",
+    "description": "عرض مهام التنزيل الحالية وإدارتها",
+    "no_downloads": "لا توجد مهام تنزيل نشطة",
+    "unknown_file": "ملف غير معروف",
+    "actions": {
+      "retry": "إعادة المحاولة"
+    },
+    "queue": {
+      "added": "أُضيف إلى قائمة التنزيل",
+      "queued": "في قائمة الانتظار",
+      "paused": "متوقف مؤقتًا",
+      "pause": "إيقاف مؤقت",
+      "resume": "استئناف"
+    },
+    "upgrade_prompt": {
+      "title": "اكتمل التنزيل",
+      "confirm": "ترقية النسخة",
+      "description": "تم تنزيل {{version}}. هل تريد ترقية {{name}} إليه الآن؟"
+    },
+    "indicator": {
+      "tooltip": "التنزيلات: {{active}} قيد التشغيل، {{queued}} في الانتظار، {{paused}} متوقفة مؤقتًا"
+    }
+  },
+  "updating": {
+    "title": "جارٍ تحديث LeviLauncher",
+    "body": "جارٍ طلب صلاحية المسؤول وتنفيذ التحديث. لا تغلق هذه النافذة أثناء التحديث.",
+    "body_mac": "جارٍ تنزيل صورة قرص مثبّت macOS. بعد فتحها، أغلق المشغّل واسحب LeviLauncher إلى Applications.",
+    "mac_installer_opened": "تم فتح صورة قرص المثبّت في Finder. أغلق LeviLauncher واسحب التطبيق الجديد إلى Applications لإكمال التحديث.",
+    "failed_title": "فشل التحديث",
+    "phase": {
+      "download": "تنزيل حزمة التحديث",
+      "install": "تثبيت التحديث"
+    },
+    "status": {
+      "checking": "جارٍ التحقق من التحديثات",
+      "verifying": "جارٍ التحقق من سلامة الحزمة",
+      "elevating": "جارٍ طلب صلاحية المسؤول",
+      "restarting": "جارٍ إعادة تشغيل المشغّل"
+    },
+    "errors": {
+      "generic": "تعذّر إكمال التحديث. يرجى المحاولة لاحقًا.",
+      "update_admin_required": "صلاحية المسؤول مطلوبة لمتابعة التحديث.",
+      "update_asset_missing": "حزمة التحديث مفقودة أو باسم غير متوقع.",
+      "update_release_unavailable": "معلومات التحديث غير متاحة حاليًا. يرجى المحاولة لاحقًا.",
+      "update_verify_failed": "فشل التحقق من حزمة التحديث.",
+      "update_download_failed": "فشل تنزيل حزمة التحديث.",
+      "update_install_failed": "فشل تثبيت حزمة التحديث.",
+      "update_restart_failed": "فشلت إعادة التشغيل التلقائية للمشغّل بعد التحديث."
+    }
+  },
+  "downloadpage": {
+    "error": {
+      "already_downloading": "هذا الملف قيد التنزيل بالفعل"
+    },
+    "changelog": {
+      "title": "أحدث سجل تغييرات"
+    },
+    "status": {
+      "downloaded": "تم التنزيل",
+      "not_downloaded": "لم يتم التنزيل",
+      "checking": "جارٍ التحقق…"
+    },
+    "table": {
+      "aria_label": "جدول الإصدارات",
+      "empty": "لا توجد بيانات",
+      "header": {
+        "version": "الإصدار",
+        "type": "النوع",
+        "status": "الحالة",
+        "loader": "المحمّل",
+        "actions": "الإجراء"
+      },
+      "type": {
+        "release": "إصدار مستقر",
+        "preview": "معاينة"
+      }
+    },
+    "topcontent": {
+      "types": "الأنواع",
+      "types_all": "الكل",
+      "status": "الحالة",
+      "status_all": "الكل",
+      "status_downloaded": "تم التنزيل",
+      "status_not_downloaded": "لم يتم التنزيل",
+      "loader": "المحمّل",
+      "input": {
+        "placeholder": "البحث حسب الإصدار…"
+      }
+    },
+    "actions": {
+      "delete_installer": "حذف المثبّت"
+    },
+    "bottomcontent": {
+      "total": "الإجمالي {{count}} إصدارات"
+    },
+    "install_folder": {
+      "confirm_title": "تثبيت النسخة",
+      "name_label": "اسم النسخة",
+      "default_name": "نسختي {{version}}",
+      "placeholder_name": "أدخل اسم النسخة",
+      "enable_isolation": "عزل النسخة",
+      "enable_isolation_desc": "احتفظ ببيانات لعبة هذه النسخة (العوالم والإعدادات والذاكرة المؤقتة) في مجلدها الخاص بدلًا من مشاركة بيانات Minecraft على مستوى النظام.",
+      "inherit_label": "الوراثة من",
+      "inherit_hint": "نسخ البيانات من نسخة معزولة أخرى من النوع نفسه",
+      "inherit_none": "بدون وراثة",
+      "inherit_gdk": "الوراثة من بيانات اللعبة المشتركة"
+    },
+    "mirror": {
+      "no_recommended": "لا توجد مرآة موصى بها",
+      "download_started": "بدأ التنزيل…",
+      "title": "اختر مرآة التنزيل",
+      "target": "هدف التنزيل",
+      "testing": "جارٍ الاختبار…",
+      "unselected": "غير محدد",
+      "copy_link": "نسخ الرابط",
+      "recommended": "المرآة الموصى بها",
+      "auto_testing": "اختبار تلقائي…",
+      "others": "مرايا أخرى",
+      "no_mirrors": "لا توجد مرايا متاحة لهذا الإصدار.",
+      "filename_fallback": "(ملف)",
+      "retest": "أعد الاختبار",
+      "download_selected": "التنزيل من المرآة المحددة",
+      "install_button": "تثبيت",
+      "install_selected": "التثبيت من المرآة المحددة"
+    },
+    "progress": {
+      "unknown_error": "خطأ غير معروف"
+    },
+    "download": {
+      "success_body": "تم تنزيل الملف: "
+    },
+    "delete": {
+      "title": "حذف المثبّت؟",
+      "body": "سيؤدي هذا إلى حذف المثبّت: ",
+      "warning": "لا يمكن التراجع عن هذا الإجراء.",
+      "success_body": "تم حذف المثبّت: "
+    },
+    "install": {
+      "levilamina_label": "تثبيت LeviLamina",
+      "levilamina_desc": "تثبيت محمّل LeviLamina تلقائيًا",
+      "version_label": "الإصدار",
+      "ll_version_label": "إصدار LeviLamina",
+      "ll_version_placeholder": "اختر إصدار LeviLamina",
+      "estimated_size": "الحجم بعد التثبيت (تقديري)",
+      "target": "هدف التثبيت",
+      "success_title": "اكتمل التثبيت",
+      "success": "اكتمل التثبيت بنجاح",
+      "progress": "تقدّم التثبيت",
+      "custom_installer": {
+        "label": "اختر مثبّتًا محليًا (.msixvc)",
+        "hint": "افتراضيًا، يستخدم LeviLauncher الملفات الموجودة في مجلد المثبّتات لديك"
+      },
+      "levilamina_unsupported": "LeviLamina غير مدعوم لإصدار اللعبة هذا",
+      "title": "تثبيت",
+      "wine_bridge_label": "تثبيت LeviWineBridge",
+      "wine_bridge_recommended": "موصى به",
+      "wine_bridge_desc": "يحسّن Minecraft على macOS: تسجيل دخول Xbox داخل المشغّل، وإصلاحات إدخال Wine واختصارات Cmd، ووحدة طرفية أصلية، وخطوط بديلة لـ CJK.",
+      "wine_bridge_checking": "جارٍ فحص توافق LeviWineBridge…",
+      "wine_bridge_incompatible": "لا يوجد إصدار من LeviWineBridge يطابق إصدار LeviLamina المحدد حتى الآن.",
+      "wine_bridge_unavailable": "تعذّر التحقق من توفر LeviWineBridge. يمكنك إعادة المحاولة أو تثبيته لاحقًا من فهرس المودات.",
+      "wine_bridge_installing": "جارٍ تثبيت LeviWineBridge…",
+      "wine_bridge_failed_toast": "تم تثبيت اللعبة وLeviLamina، لكن فشل تثبيت LeviWineBridge.",
+      "wine_bridge_failed_title": "لم يتم تثبيت LeviWineBridge",
+      "wine_bridge_failed_body": "Minecraft وLeviLamina جاهزان للعب. يمكنك تثبيت LeviWineBridge لاحقًا من فهرس المودات.",
+      "wine_bridge_open_catalog": "تثبيت LeviWineBridge",
+      "pending_mod_hint": "سيتم تثبيت {{name}} {{version}} بعد إنشاء النسخة.",
+      "pending_mod_installing": "جارٍ تثبيت {{name}}…",
+      "pending_mod_failed_title": "تم إنشاء النسخة، لكن تعذّر تثبيت {{name}}"
+    },
+    "customappx": {
+      "modal": {
+        "1": {
+          "header": "معلومات الإصدار",
+          "body": {
+            "select": {
+              "item1": "إصدار مستقر",
+              "item2": "معاينة"
+            }
+          },
+          "footer": {
+            "install_button": "تثبيت"
+          }
+        }
+      }
+    }
+  },
+  "onboarding": {
+    "title": "إعداد التشغيل الأول",
+    "subtitle": "يرجى ضبط مسار المحتوى واللغة أولًا",
+    "unsaved": {
+      "title": "تغييرات غير محفوظة",
+      "body": "لديك تغييرات غير محفوظة في مسار المحتوى. هل تريد الحفظ قبل الإنهاء؟",
+      "save": "حفظ وإنهاء"
+    }
+  },
+  "settings": {
+    "wine": {
+      "runtime": "بيئة تشغيل Wine",
+      "configuration": "الرسومات والعرض",
+      "advanced": "متقدم وصيانة",
+      "advanced_desc": "التوافق وجدولة المعالج وذاكرة المظللات المؤقتة والمسارات اليدوية",
+      "manual_paths": "مسارات يدوية",
+      "backend_options": "حدود معدل الإطارات وMetalFX متاحة مع Mullion وD3DMetal وVKD3D-Proton.",
+      "metalsharp_options": "تتطلب حدود معدل الإطارات وMetalFX وMetal HUD وجود MetalSharp Wine.",
+      "download_source": "مصدر التنزيل",
+      "proxy_preset": "إعداد الوكيل المسبق",
+      "in_use": "قيد الاستخدام",
+      "unsupported": "غير مدعوم",
+      "managed": {
+        "run_in_background": "تشغيل في الخلفية",
+        "show_progress": "عرض تقدّم التثبيت",
+        "show_result": "عرض نتيجة التثبيت",
+        "continue_install": "متابعة التثبيت",
+        "not_configured": "Wine غير مُعدّ",
+        "install": "تثبيت MetalSharp Wine",
+        "retry": "إعادة إعداد Wine",
+        "failed": "فشل إعداد Wine",
+        "ready": "Wine جاهز ومحدد",
+        "progress": "جارٍ تجهيز Wine",
+        "required": "أعدّ Wine قبل تثبيت Minecraft.",
+        "open_settings": "فتح إعدادات Wine",
+        "mirror_desc": "استخدم مرآة GitHub لتنزيلات Wine. إذا فشلت، يجرّب LeviLauncher GitHub مباشرة.",
+        "rosetta_title": "تثبيت Rosetta",
+        "rosetta_body": "يحتاج Wine إلى Rosetta لتشغيل لعبة Windows على Apple Silicon. باختيار \"موافق وتثبيت\"، فإنك توافق على ترخيص برنامج Rosetta من Apple. يتابع LeviLauncher تلقائيًا بعد التثبيت.",
+        "rosetta_info": "اقرأ معلومات تثبيت Rosetta من Apple",
+        "rosetta_confirm": "موافق وتثبيت",
+        "stage": {
+          "rosetta": "فحص Rosetta",
+          "runtime": "تنزيل MetalSharp Wine والتحقق منه",
+          "extract": "استخراج بيئة التشغيل الموقّعة",
+          "initialize": "تهيئة بادئة Wine",
+          "select": "التحقق من Wine وتحديده"
+        },
+        "status": {
+          "working": "قيد التنفيذ",
+          "installing": "جارٍ تثبيت Rosetta. أكّد في macOS إذا طُلب منك ذلك.",
+          "downloading": "جارٍ التنزيل",
+          "verifying": "جارٍ فحص SHA-256",
+          "fallback": "فشلت المرآة. جارٍ تجربة GitHub مباشرة.",
+          "done": "اكتمل",
+          "dependencies": "جارٍ تثبيت متطلبات Minecraft",
+          "skipped": "تم التخطي"
+        },
+        "upgrade": "الترقية إلى MetalSharp Wine",
+        "legacy": "تم تحديد Sikarugir. تنشئ الترقية بادئة MetalSharp Wine منفصلة وتبقي بيئة التشغيل القديمة متاحة.",
+        "cleanup_legacy": "إزالة بيئة التشغيل القديمة",
+        "cleanup_legacy_desc": "لا تزال بيئة تشغيل Sikarugir غير مستخدمة على القرص ({{size}}). يمكنك إزالتها لتحرير مساحة دون التأثير على عوالمك أو مودّاتك.",
+        "cleanup_legacy_done": "تمت إزالة بيئة تشغيل Sikarugir القديمة.",
+        "update_to": "التحديث إلى {{version}}",
+        "version_label": "الإصدارات المتاحة",
+        "version_latest": "الأحدث",
+        "version_installed": "مثبت",
+        "version_desc": "بدّل إلى إصدار محدد من MetalSharp Wine أو أعد تثبيته. تبقى بادئة Wine وعوالمك وحالة تسجيل الدخول كما هي.",
+        "update_available_desc": "الإصدار {{latest}} متاح (المثبّت: {{current}}). يحدّث التحديث بيئة التشغيل مع الإبقاء على بادئتك وحالة تسجيل الدخول.",
+        "refresh_versions": "تحديث",
+        "switch_version": "تبديل الإصدار",
+        "install_version": "تثبيت الإصدار",
+        "installed_versions": "الإصدارات المثبّتة",
+        "installed_total": "{{count}} إصدار · {{size}}",
+        "delete_version": "حذف",
+        "delete_confirm_title": "حذف إصدار MetalSharp Wine؟",
+        "delete_confirm_body": "سيؤدي هذا إلى إزالة MetalSharp Wine {{version}} ({{size}}) وتحرير مساحة القرص. لن تتأثر بادئة Wine المشتركة وعوالمك وحالة تسجيل الدخول.",
+        "version_switched": "تم التبديل إلى MetalSharp Wine {{version}}.",
+        "version_removed": "تم حذف MetalSharp Wine {{version}}.",
+        "version_manager": "إدارة الإصدارات",
+        "summary_update": "يتوفر تحديث {{latest}}",
+        "summary_cleanup": "يمكن إزالة الإصدارات القديمة",
+        "summary_up_to_date": "محدّث"
+      },
+      "errors": {
+        "ERR_WINE_DOWNLOAD_STALLED": "توقف التنزيل عن التقدّم. أعد المحاولة لاستئنافه.",
+        "ERR_WINE_INVALID_GITHUB_PROXY": "أدخل رابط وكيل HTTP أو HTTPS صالحًا.",
+        "ERR_WINE_ROSETTA_INSTALL": "تعذّر تثبيت Rosetta. تحقق من الشبكة أو أذونات macOS وأعد المحاولة.",
+        "ERR_WINE_INSTALL_BUSY": "إعداد Wine قيد التشغيل بالفعل.",
+        "ERR_WINE_ASSET_CHECKSUM": "فشل التحقق من الملف الذي تم تنزيله. أعد التنزيل.",
+        "ERR_WINE_CONTAINER_INIT": "لم تكتمل تهيئة Wine. أعد الإعداد.",
+        "ERR_WINE_UNSUPPORTED_ARCH": "يتطلب MetalSharp Wine جهاز Apple Silicon.",
+        "ERR_WINE_UNSUPPORTED_OS": "يتطلب MetalSharp Wine نظام macOS 15 أو أحدث.",
+        "ERR_WINE_GRAPHICS_BACKEND_UNAVAILABLE": "واجهة الرسومات المحددة غير متاحة.",
+        "ERR_WINE_RUNTIME_SIGNATURE": "تعذّر التحقق من توقيع MetalSharp Wine.",
+        "ERR_WINE_ACCOUNT_MIGRATION": "تعذّر نسخ ذاكرة حساب Wine السابقة.",
+        "ERR_WINE_LEGACY_SETTINGS": "تعذّر على Levi قراءة إعدادات Wine النشطة. تم الإبقاء على بيئة التشغيل القديمة.",
+        "ERR_WINE_LEGACY_IN_USE": "انتقل بعيدًا عن بيئة تشغيل Sikarugir القديمة قبل إزالتها.",
+        "ERR_WINE_RELEASE_NOT_FOUND": "تعذّر العثور على إصدار MetalSharp Wine المحدد.",
+        "ERR_WINE_VERSION_IN_USE": "بدّل إلى إصدار آخر قبل حذف بيئة تشغيل MetalSharp Wine النشطة.",
+        "ERR_WINE_VERSION_INVALID": "مسار MetalSharp Wine المحدد غير صالح."
+      },
+      "setup": {
+        "next": "التالي",
+        "back_to_list": "العودة إلى قائمة Wine",
+        "title": "إعداد Wine",
+        "ready": "Wine جاهز",
+        "change": "تغيير Wine",
+        "keep_current": "الإبقاء على Wine الحالي",
+        "choose_or_install": "اختر بيئة Wine أو ثبّت Wine لتشغيل Minecraft.",
+        "rescan": "فحص مجددًا",
+        "manual": "اختيار المسارات…",
+        "needs_prefix": "البادئة غير مهيأة",
+        "use": "استخدام هذا Wine",
+        "install_help": "ثبّت MetalSharp Wine من إعدادات Wine.",
+        "install_next": "اختر بيئة التشغيل الجديدة بعد اكتمال التثبيت.",
+        "terminal_started": "اختر بيئة التشغيل الجديدة بعد اكتمال التثبيت.",
+        "skip": "الإعداد لاحقًا",
+        "save_next": "حفظ ومتابعة"
+      },
+      "scan": "فحص هذا الجهاز",
+      "install": "تثبيت Wine…",
+      "found": "تم العثور على {{count}} تثبيت لـ Wine",
+      "empty": "لم يتم العثور على تثبيت لـ Wine.",
+      "use": "تحديد",
+      "install_terminal": "التثبيت في Terminal",
+      "install_instructions": "تعليمات التثبيت الرسمية",
+      "install_help": "ثبّت MetalSharp Wine من إعدادات Wine.",
+      "install_manual": "افتح تعليمات التثبيت الرسمية.",
+      "installer_started": "تم فتح المثبّت في Terminal.",
+      "title": "Wine",
+      "app": "حزمة تطبيق Wine (اختياري)",
+      "executable": "الملف التنفيذي لـ Wine",
+      "prefix": "بادئة Wine",
+      "choose": "اختيار…",
+      "choose_path": "اختيار {{field}}",
+      "graphics": "واجهة الرسومات",
+      "graphics_auto": "افتراضي بيئة التشغيل",
+      "graphics_auto_mullion": "تلقائي (Mullion)",
+      "graphics_auto_metalsharp": "تلقائي (D3DMetal)",
+      "graphics_d3dmetal": "D3DMetal",
+      "graphics_wined3d": "WineD3D (OpenGL)",
+      "sync": "المزامنة",
+      "sync_auto": "افتراضي بيئة التشغيل",
+      "sync_msync": "MSync",
+      "sync_esync": "ESync",
+      "sync_none": "معطّل",
+      "left_command_is_ctrl": "ربط Command الأيسر بـ Ctrl",
+      "left_command_is_ctrl_desc": "اربط Command الأيسر بـ Ctrl داخل اللعبة (يفعّل Cmd+C/V والركض وإسقاط المجموعة بـ Cmd+Q دون إغلاق التطبيق؛ ويربط Option الأيسر بـ Alt).",
+      "save": "حفظ",
+      "check": "فحص الإصدار",
+      "reload": "إعادة تحميل",
+      "working": "جارٍ فحص إعدادات Wine",
+      "saved": "تم الحفظ.",
+      "checked": "{{version}}",
+      "graphics_mullion": "Mullion (Metal)",
+      "graphics_vkd3d": "VKD3D-Proton (Vulkan)",
+      "d3dmetal_version": "إصدار D3DMetal",
+      "d3dmetal_version_auto": "تلقائي (موصى به)",
+      "d3dmetal_version_gptk4": "GPTK 4 (تجريبي)",
+      "d3dmetal_version_gptk3": "GPTK 3 (مستقر)",
+      "group_rendering": "العرض ومعدل الإطارات",
+      "group_scheduling": "جدولة المعالج والتوافق",
+      "group_maintenance": "التشخيص والصيانة",
+      "metal3_mode": "وضع توافق Metal 3",
+      "metal3_mode_desc": "فضّل مسار Metal 3 الأكثر استقرارًا على macOS 27 وما بعده؛ عطّله فقط لاختبار Metal 4.",
+      "retina_mode": "دقة Retina",
+      "retina_mode_desc": "العرض بضعف الدقة الفعلية؛ يقترن تلقائيًا بالرفع وتحديد بكسلات اللوحة عند التفعيل.",
+      "retina_d3dmetal_warn": "يعرض Retina أربعة أضعاف البكسلات. اقرنه بـ MetalFX Performance (2.0×) (يتطلب LeviWineBridge مع D3DMetal) أو عطّل Retina لثبات معدل الإطارات.",
+      "retina_quality_warn": "Retina 2× مع Quality (1.33×) لا يزال يعرض نحو 2.3×–2.4× من البكسلات، مما قد يرهق وحدة الرسومات ويسبب قفزات في زمن الإطار مع VSync.",
+      "retina_off_warn": "Retina 2× بدون MetalFX يعرض أربعة أضعاف البكسلات وقد يسبب انخفاضًا حادًا في الإطارات.",
+      "retina_no_upscale_warn": "Retina 2× يعرض أربعة أضعاف البكسلات بدون رفع MetalFX وقد يقلل ثبات معدل الإطارات.",
+      "retina_performance_tip": "الاقتران الموصى به لـ Retina: يبقى العرض الداخلي قرب 1× من البكسلات المنطقية بينما يرفع MetalFX الدقة بوضوح إلى مخرجات Retina 2×.",
+      "retina_balanced_tip": "Retina 2× مع Balanced (1.5×) يعرض نحو 1.8× من البكسلات. بدّل إلى Performance (2.0×) أو عطّل Retina إذا تذبذب زمن الإطار مع المظللات.",
+      "standard_performance_tip": "عند الدقة القياسية 1×، يعرض Performance (2.0×) بربع عدد البكسلات وقد يبدو ضبابيًا؛ يوصى باستخدام Off أو Quality (1.33×) ما لم يكن Retina مفعّلًا.",
+      "d3dmetal4_metalfx_unavailable": "بدّل إلى وضع توافق Metal 3 لاستخدام رفع الدقة MetalFX الخاص بالمشغّل مع D3DMetal.",
+      "d3dmetal_metalfx_tip": "يستخدم D3DMetal مُحسّن MetalFX المكاني الأصلي. ثبّت LeviWineBridge لاستخدام نسب مخصصة. على شاشة Retina مع تفعيل Retina، يعمل 2.0× بدون الجسر.",
+      "action_use_performance": "استخدام Performance (2.0×)",
+      "action_disable_retina": "تعطيل Retina",
+      "action_enable_metal3": "تفعيل وضع Metal 3",
+      "metal_fx": "رفع دقة MetalFX Spatial",
+      "metal_fx_desc": "استخدم رفع دقة MetalFX Spatial مع Mullion أو D3DMetal أو VKD3D-Proton.",
+      "metal_fx_off": "إيقاف",
+      "metal_fx_quality": "Quality (1.33×)",
+      "metal_fx_balanced": "Balanced (1.5×)",
+      "metal_fx_performance": "Performance (2.0×)",
+      "metal_fx_ultra_performance": "Ultra Performance (2.5×)",
+      "metal_fx_extreme": "Extreme (3.0×)",
+      "metal_fx_max": "Maximum (4.0×)",
+      "metal_fx_sharpness": "زيادة حدة MetalFX",
+      "metal_fx_panel_limit": "حصر مخرجات MetalFX ببكسلات الشاشة",
+      "metal_fx_panel_limit_desc": "عندما يستخدم macOS مخزنًا خلفيًا أكبر لـ Retina، يتم تحجيم المخرجات إلى حجم البكسلات الفعلي للنافذة متى أمكن. يسري عند التشغيل التالي.",
+      "metal_fx_sharpness_auto": "تلقائي (يطابق التحجيم)",
+      "metal_fx_sharpness_0": "إيقاف (0%)",
+      "metal_fx_sharpness_10": "خفيف (10%)",
+      "metal_fx_sharpness_15": "متوسط (15%)",
+      "metal_fx_sharpness_25": "قوي (25%)",
+      "metal_fx_sharpness_35": "قوي جدًا (35%)",
+      "metal_hud": "عرض أداء Metal",
+      "metal_hud_desc": "إظهار طبقة أداء Metal في الألعاب المدعومة.",
+      "max_fps": "حد معدل الإطارات",
+      "default_fps": "افتراضي اللعبة",
+      "unlimited_fps": "غير محدود",
+      "vsync": "المزامنة الرأسية (VSync)",
+      "vsync_auto": "افتراضي اللعبة",
+      "vsync_on": "فرض التفعيل",
+      "vsync_off": "فرض الإيقاف",
+      "frame_pacing_tip": "يُطبَّق أصليًا على طبقة عرض Metal (CAMetalLayer)، متجاوزًا إعادة ضبط Minecraft لشريط 60 FPS.",
+      "vsync_off_tip": "تم فرض إيقاف VSync الأصلي لـ Metal. اقرنه بحد لمعدل الإطارات (مثل 60 أو 120 FPS) للحصول على فواصل إطارات ثابتة وتجنب استهلاك وحدة الرسومات بلا داعٍ.",
+      "thread_qos": "جدولة خيوط المعالج",
+      "thread_qos_desc": "يتحكم في أولوية QoS في macOS لخيوط Wine. الوضع المتوازن يناسب معظم أجهزة Mac؛ وافتراضي النظام يقلل الحرارة في MacBook Air الخالي من المراوح.",
+      "thread_qos_balanced": "متوازن (موصى به)",
+      "thread_qos_aggressive": "عدواني (تبريد نشط)",
+      "thread_qos_default": "افتراضي النظام (حرارة أقل)",
+      "rosetta_avx": "تسريع Rosetta AVX/AVX2",
+      "rosetta_avx_desc": "إعلان تعليمات AVX/AVX2 المترجمة لـ Minecraft ضمن Rosetta 2. عطّله إذا تعطل إصدار أو مود معين.",
+      "compat_debug_log": "سجل تصحيح التوافق",
+      "compat_debug_log_desc": "كتابة تتبعات مفصلة لاستدعاءات xgameruntime وWinRT في C:\\xgr.log وC:\\mcwinrt.log. أبقه معطلًا أثناء اللعب العادي.",
+      "shader_cache": "ذاكرة المظللات المؤقتة",
+      "shader_cache_size": "تستخدم {{size}} على القرص. امسحها إذا ظهرت أخطاء رسومية بعد تحديث.",
+      "shader_cache_empty": "ذاكرة المظللات المؤقتة فارغة حاليًا.",
+      "shader_cache_clear": "مسح الذاكرة المؤقتة",
+      "shader_cache_cleared": "تم مسح ذاكرة مظللات Wine المؤقتة.",
+      "kill_wine": "عمليات Wine في الخلفية",
+      "kill_wine_desc": "إيقاف عمليات wineserver وWine العالقة بالقوة للبادئة النشطة إذا تجمدت اللعبة.",
+      "kill_wine_action": "إيقاف العمليات",
+      "kill_wine_done": "تم إيقاف عمليات Wine في الخلفية.",
+      "ray_tracing": "تتبع الأشعة (RTX / DXR)",
+      "ray_tracing_desc": "تفعيل DirectX Raytracing (يتطلب حزمة RTX PBR داخل اللعبة) والاقتران تلقائيًا مع رفع دقة MetalFX Temporal.",
+      "ray_tracing_gptk4_desc": "يتطلب تتبع الأشعة في GPTK 4 مودًا محدّثًا من LeviWineBridge؛ وإلا فاستخدم تلقائي أو GPTK 3.",
+      "dlss": "رفع دقة MetalFX Temporal",
+      "dlss_desc": "رفع دقة إطارات RTX باستخدام Apple MetalFX Temporal؛ عطّله للرجوع إلى الرفع المكاني.",
+      "dlss_quality": "جودة MetalFX Temporal",
+      "dlss_quality_ultra_performance": "Ultra Performance (33%)",
+      "dlss_quality_performance": "Performance (50%)",
+      "dlss_quality_balanced": "Balanced (58%)",
+      "dlss_quality_quality": "Quality (67%)",
+      "dlss_quality_dlaa": "Native AA / DLAA (100%)",
+      "dlss_quality_auto": "افتراضي اللعبة",
+      "dlss_supersedes_metalfx_tip": "رفع دقة MetalFX Temporal نشط؛ وتم إيقاف تحجيم MetalFX Spatial مؤقتًا لمنع التحجيم المزدوج. لا يزال بالإمكان ضبط حدة CAS بشكل مستقل.",
+      "dlss_d3dmetal_bridge_tip": "مع D3DMetal، تتطلب إعدادات MetalFX Temporal غير Quality وجود LeviWineBridge (وإلا يبقى Apple GPTK على Quality 67%). يتوقف تحجيم MetalFX Spatial أثناء التفعيل.",
+      "dlss_panel_limit_desc": "حصر مخرجات MetalFX Temporal في Retina (ودقة تتبع أشعة RTX الداخلية) ببكسلات الشاشة الفعلية بدلًا من المخزن الافتراضي المضاعف 2× الذي يستخدمه macOS. يتطلب LeviWineBridge؛ ويسري عند التشغيل التالي."
+    },
+    "layout": {
+      "title_navbar": "استخدام شريط التنقل العلوي",
+      "desc_navbar": "فعّله لاستخدام شريط التنقل العلوي بدلًا من الشريط الجانبي العمودي الافتراضي"
+    },
+    "tabs": {
+      "wine": "Wine",
+      "general": "الإعدادات الأساسية",
+      "personalization": "التخصيص",
+      "components": "إدارة الحزم",
+      "others": "أخرى",
+      "updates": "التحديثات",
+      "about": "حول",
+      "privacy": "الخصوصية"
+    },
+    "unsaved": {
+      "title": "تغييرات غير محفوظة",
+      "body": "غيّرت مسار المحتوى ولم تحفظه. هل تريد الحفظ والمغادرة؟",
+      "cancel": "إلغاء",
+      "save": "حفظ ومغادرة"
+    },
+    "lang": {
+      "changed": "تم تغيير اللغة"
+    },
+    "discord_rpc": {
+      "title": "Discord Rich Presence",
+      "desc": "إظهار حالة لعبتك على Discord"
+    },
+    "beta_updates": {
+      "title": "استقبال التحديثات التجريبية",
+      "desc": "فعّله لاستقبال التحديثات التجريبية قبل الإصدار"
+    },
+    "experimental": {
+      "title": "ميزات تجريبية",
+      "desc": "جرّب هنا الإمكانات غير المكتملة. قد تتغير هذه الميزات أو تتعطل أو تختفي دون إشعار.",
+      "instance_backup": {
+        "title": "نسخ النسخة احتياطيًا (تجريبي)",
+        "desc": "تفعيل إجراءات النسخ الاحتياطي والاستعادة في إعدادات النسخة. هذه الميزة لا تزال تجريبية.",
+        "warning": {
+          "title": "تفعيل النسخ الاحتياطي التجريبي للنسخة؟",
+          "body_1": "هذه الميزة مخصصة للمطورين والمختبرين. لا تستخدمها مع بيانات لا يمكنك تحمّل فقدانها.",
+          "body_2": "قد يتغير تنسيق النسخ الاحتياطي والنطاق المشمول وتوافق الاستعادة في الإصدارات القادمة، والتوافق المستقبلي غير مضمون.",
+          "body_3": "اقرأ هذا التحذير كاملًا قبل أن تقرر. يصبح زر التأكيد متاحًا بعد 10 ثوانٍ.",
+          "confirm": "أفهم المخاطر"
+        }
+      }
+    },
+    "reset": {
+      "confirm": {
+        "title": "استعادة المسار الافتراضي؟",
+        "body": "سيؤدي هذا إلى إعادة مسار المحتوى إلى الموقع الافتراضي. هل أنت متأكد؟"
+      }
+    },
+    "packages": {
+      "title": "مسح الذاكرة المؤقتة",
+      "desc": "امسح ذاكرة مدير الحزم المؤقتة إذا فشل تنزيل الحزم.",
+      "cache_clean_button": "تنظيف الذاكرة المؤقتة",
+      "cache_cleaning": "جارٍ تنظيف الذاكرة المؤقتة…",
+      "cache_clean_success": "تم مسح الذاكرة المؤقتة",
+      "github_proxy": {
+        "title": "وكيل GitHub",
+        "desc": "وكيل GitHub المستخدم عند تنزيل الحزم. اتركه فارغًا لاستعادة الافتراضي.",
+        "preset_custom": "مخصص",
+        "save_success": "تم حفظ وكيل GitHub",
+        "save_failed": "فشل حفظ وكيل GitHub"
+      }
+    },
+    "mirror_source": {
+      "title": "استخدام المصادر المرآة",
+      "desc": "استخدم المرايا المستضافة في البر الرئيسي للصين لتحديثات المشغّل والحزم وفهارس الإصدارات. مفعّل افتراضيًا لمستخدمي البر الرئيسي للصين."
+    },
+    "header": {
+      "title": "الإعدادات",
+      "content": "ضبط خيارات المشغل العامة"
+    },
+    "body": {
+      "version": {
+        "name": "الإصدار الحالي",
+        "hasnew": "يتوفر إصدار جديد! ",
+        "button": "التحقق من التحديث",
+        "ignore": "تجاهل هذا الإصدار"
+      },
+      "paths": {
+        "title": "مسارات المحتوى",
+        "subtitle": "إدارة موقع تخزين بيانات اللعبة",
+        "base_root": "الجذر الأساسي",
+        "apply": "تطبيق",
+        "reset": "إعادة ضبط",
+        "installer": "المثبّتات",
+        "versions": "الإصدارات",
+        "unsaved": "التغييرات غير محفوظة",
+        "not_writable": "المجلد غير قابل للكتابة"
+      },
+      "language": {
+        "name": "اللغة",
+        "button": "تغيير"
+      }
+    },
+    "process": {
+      "title": "مدير العمليات",
+      "desc": "إدارة عمليات Minecraft الجارية",
+      "scan": "فحص العمليات",
+      "kill_all": "إنهاء جميع العمليات",
+      "kill": "إنهاء المهمة",
+      "no_process": "لم يتم العثور على عمليات Minecraft جارية"
+    },
+    "modal": {
+      "2": {
+        "footer": {
+          "download_button": "تحديث"
+        }
+      }
+    },
+    "appearance": {
+      "mode_config": "إعدادات كل وضع",
+      "edit_mode_desc": "تُحفظ إعدادات التخصيص (الألوان والشفافية وغيرها) بشكل مستقل للوضعين الفاتح والداكن. بدّل بين علامات التبويب على اليمين لضبط كل وضع.",
+      "theme_mode": "وضع السمة",
+      "theme_mode_desc": "اختر سمة التطبيق",
+      "theme_system": "اتباع النظام",
+      "theme_light": "الوضع الفاتح",
+      "theme_dark": "الوضع الداكن",
+      "theme_schedule": "جدول يدوي",
+      "theme_auto": "الشروق/الغروب",
+      "theme_start_time": "وقت بدء الوضع الداكن",
+      "theme_end_time": "وقت انتهاء الوضع الداكن",
+      "theme_schedule_desc": "التبديل تلقائيًا إلى الوضع الداكن خلال الفترة المحددة",
+      "theme_auto_desc": "تبديل السمة تلقائيًا وفق أوقات الشروق والغروب المحلية",
+      "theme_system_desc": "اتباع إعدادات نظام Windows",
+      "theme_color": "لون السمة",
+      "theme_color_desc": "لون التمييز الأساسي للتطبيق",
+      "theme_standard": "الألوان المسبقة",
+      "theme_generated": "ألوان إضافية",
+      "custom_color": "لون مخصص",
+      "background_image": "صورة الخلفية",
+      "background_image_desc": "اختر مجلدًا لاختيار الصور منه كخلفية",
+      "background_play_order": "ترتيب التشغيل",
+      "background_play_random": "عشوائي",
+      "background_play_sequential": "تسلسلي",
+      "background_fit_mode": "وضع الملاءمة",
+      "background_fit_smart": "ذكي",
+      "background_fit_center": "توسيط",
+      "background_fit_fit": "احتواء",
+      "background_fit_stretch": "تمديد",
+      "background_fit_tile": "تكرار",
+      "background_fit_top_left": "أعلى اليسار",
+      "background_fit_top_right": "أعلى اليمين",
+      "no_image_selected": "لم يتم اختيار مجلد",
+      "select_image": "اختيار مجلد",
+      "clear_image": "مسح اختيار المجلد",
+      "background_blur": "تمويه الخلفية",
+      "background_brightness": "سطوع الخلفية",
+      "background_opacity": "شفافية الخلفية",
+      "background_base_mode": "الوضع الأساسي",
+      "background_base_mode_desc": "إضافة قناع لون صلب أسفل صورة الخلفية لتعزيز التباين",
+      "background_base_none": "لا شيء",
+      "background_base_theme": "اتباع لون السمة",
+      "background_base_color": "لون مخصص",
+      "background_base_color_pick": "لون الطبقة الأساسية",
+      "background_base_opacity": "عتامة الطبقة الأساسية",
+      "disable_animations": "تعطيل الحركات",
+      "disable_animations_desc": "إيقاف حركات انتقال الواجهة لتحسين الأداء",
+      "calculating": "جارٍ الحساب…",
+      "sunrise_time": "شروق الشمس اليوم",
+      "sunset_time": "غروب الشمس اليوم",
+      "sun_fetch_failed": "فشل جلب أوقات الشروق/الغروب",
+      "material": {
+        "title": "خامة الواجهة",
+        "description": "نظام خامة واحد للتنقل والبطاقات وعلامات التبويب والعناصر والنوافذ المنبثقة. تُحفظ ملفات الفاتح والداكن بشكل منفصل وتتبع السمة.",
+        "edit_mode": "تعديل الخامة للسمة",
+        "preview": "معاينة مباشرة",
+        "preview_label": "معاينة الخلفية والنص وخامة البطاقة للسمة المحددة",
+        "preview_action": "تشغيل",
+        "preview_text": "يبقى النص والعناصر في المقدمة؛ وتحدد خلفيتك الأجواء.",
+        "no_image": "اختر مجلد صور واضبط شفافية الصورة فوق 0 لرؤية التأثير. تُحفظ إعدادات الخامة في الحالتين.",
+        "presets": "إعدادات الخامة المسبقة",
+        "balanced": "متوازن",
+        "balanced_desc": "زجاج ناعم ومحتوى مقروء",
+        "clear": "مسح",
+        "clear_desc": "خلفية أكثر وحماية أقل للنص",
+        "solid": "صلب",
+        "solid_desc": "لوحات معتمة بلا تمويه",
+        "opacity": "شفافية الواجهة",
+        "blur": "تمويه الواجهة",
+        "overlay": "طبقة الخلفية",
+        "readability": "حماية المقروئية",
+        "readability_desc": "تحافظ على وضوح النص بتحديد حد أدنى لتلوين السطح وتقوية النص الثانوي، بحسب السمة وسطوع الصورة والتمويه. تتبع العناصر والنوافذ المنبثقة الخامة نفسها.",
+        "protected_opacity": "الحماية نشطة: شفافية الواجهة الفعلية {{value}}%.",
+        "protected": "حماية المقروئية مفعّلة.",
+        "unprotected": "الحماية متوقفة. قد تجعل الصور المزدحمة النص أصعب قراءة.",
+        "reset": "إعادة ضبط هذه السمة",
+        "next_image": "الصورة التالية"
+      }
+    },
+    "privacy": {
+      "analytics": {
+        "title": "تحليلات الاستخدام (Google Analytics)",
+        "desc": "عند تفعيلها، تساعدنا على تحسين الميزات والواجهة. يمكنك إيقافها في أي وقت."
+      },
+      "links": {
+        "google_analytics_terms": "شروط Google Analytics",
+        "google_privacy": "سياسة خصوصية Google"
+      }
+    },
+    "game_behavior": {
+      "on_launch_title": "عند تشغيل اللعبة",
+      "on_launch_desc": "الإجراء الذي ينفذه المشغّل عند بدء Minecraft",
+      "on_launch_minimize": "تصغير المشغّل",
+      "on_launch_hide": "الإخفاء في علبة النظام",
+      "on_launch_close": "إغلاق المشغّل",
+      "on_launch_keep": "إبقاء المشغّل مفتوحًا",
+      "on_exit_title": "عند الخروج من اللعبة",
+      "on_exit_desc": "الإجراء الذي ينفذه المشغّل عند إغلاق Minecraft",
+      "on_exit_reopen": "إعادة فتح المشغّل",
+      "on_exit_keep": "عدم فعل شيء",
+      "on_exit_close": "إغلاق المشغّل",
+      "minimize_to_tray": "الإخفاء في العلبة عند الإغلاق",
+      "minimize_to_tray_desc": "يؤدي النقر على زر الإغلاق إلى إخفاء المشغّل في علبة النظام بدلًا من الخروج؛ ويظل زر التصغير يصغّر إلى شريط المهام"
+    },
+    "troubleshoot": {
+      "title": "استكشاف الأخطاء وإصلاحها",
+      "desc": "افحص بيئات التشغيل وإعدادات Windows والشبكة والوكيل وتراخيص الحساب التي يعتمد عليها المشغّل. يستغرق حتى دقيقة ولا يغيّر شيئًا.",
+      "mac_desc": "افحص Wine وRosetta وبيئات تشغيل اللعبة والوصول إلى الشبكة وتراخيص الحساب. يعمل هذا دون تغيير إعداداتك.",
+      "run": "تشغيل التشخيص"
+    }
+  },
+  "downloadmodal": {
+    "download_button": "تنزيل",
+    "installing": {
+      "title": "جارٍ التثبيت"
+    },
+    "open_folder": "فتح المجلد"
+  },
+  "aboutcard": {
+    "title": "حول",
+    "description": "© 2024-2026 {{name}} جميع الحقوق محفوظة",
+    "font": "يستخدم هذا البرنامج خط {{name}}"
+  },
+  "sponsor_prompt": {
+    "title": "شكرًا لوجودك معنا",
+    "body": "لقد شغّلت LeviLauncher {{count}} مرة! إذا كان يجعل وقتك في Minecraft أسهل قليلًا، فهل تودّ دعم استمرار تطويره؟",
+    "dismiss": "ليس الآن",
+    "open_error": "تعذّر فتح رابط الدعم. يرجى المحاولة مرة أخرى."
+  },
+  "about": {
+    "description": "LeviLauncher - مشغل حديث للعبة Minecraft Bedrock",
+    "authors": "المؤلفون والمشرفون",
+    "author": "المؤلف",
+    "ll_authors": "مؤلفو LeviLauncher",
+    "source": "الشيفرة المصدرية والمصدر المفتوح",
+    "thanks": "شكر خاص",
+    "thanks.desc": "شكر خاص للأفراد والمشاريع التي تدعم LeviLauncher.",
+    "sponsors": "الداعمون (الرعاة)",
+    "sponsors.desc": "شكرًا لجميع الرعاة والداعمين لتطوير المشروع!",
+    "contribute": "المساهمة",
+    "contribute.desc": "نرحب بالمساهمات عبر Issues أو Pull Requests لتحسين LeviLauncher.",
+    "afdian": "Afdian",
+    "patreon": "Patreon",
+    "github_repo": "GitHub · LeviLauncher",
+    "github_org": "منظمة LiteLDev",
+    "license.tip": "LeviLauncher مرخّص بموجب GPL-3.0-only. راجع COPYING في المستودع للنص الكامل.",
+    "third_party": "يستخدم هذا البرنامج خط MiSans ويضمّ مكونات تابعة لجهات خارجية بموجب تراخيصها الخاصة؛ راجع THIRD_PARTY_NOTICES.",
+    "website": "الموقع الإلكتروني",
+    "issue": "مشكلة",
+    "star_fork": "نجمة / تفرع",
+    "rhymc_name": "RhyMC"
+  },
+  "common": {
+    "retry": "إعادة المحاولة",
+    "completed": "مكتمل",
+    "downloading": "جارٍ التنزيل",
+    "ok": "حسنًا",
+    "continue": "متابعة",
+    "cancel": "إلغاء",
+    "cancelled": "ملغى",
+    "error": "خطأ",
+    "refresh": "تحديث",
+    "quit_launcher": "إنهاء المشغّل",
+    "show_launcher": "إظهار المشغّل",
+    "confirm": "تأكيد",
+    "success": "نجاح",
+    "delete": "حذف",
+    "search": "بحث",
+    "search_placeholder": "بحث…",
+    "open": "فتح",
+    "select_mode": "اختر الوضع",
+    "select_all": "تحديد الكل",
+    "selected_count": "تم تحديد {{count}}",
+    "preview": "معاينة",
+    "release": "إصدار مستقر",
+    "back": "رجوع",
+    "loading": "جارٍ التحميل",
+    "yes": "نعم",
+    "no": "لا",
+    "close": "إغلاق",
+    "empty": "لا توجد بيانات",
+    "browse": "استعراض…",
+    "processing": "جارٍ المعالجة…",
+    "done": "تم",
+    "wait": "يرجى الانتظار…",
+    "updating": "جارٍ التحديث",
+    "expand": "توسيع",
+    "collapse": "طي",
+    "save": "حفظ",
+    "add": "إضافة",
+    "save_failed": "فشل الحفظ",
+    "load_failed": "فشل التحميل",
+    "view_all": "عرض الكل",
+    "confirm_delete": "تأكيد الحذف",
+    "no_results": "لم يتم العثور على نتائج",
+    "edit": "تحرير",
+    "backup": "نسخ احتياطي",
+    "date": "التاريخ",
+    "version": "الإصدار",
+    "details": "التفاصيل",
+    "disable": "تعطيل",
+    "enable": "تفعيل",
+    "open_folder": "فتح المجلد",
+    "open_folder_failed": "تعذّر فتح المجلد",
+    "remove": "إزالة",
+    "tip": "نصيحة",
+    "feature_unavailable": "هذه الميزة غير متاحة مؤقتًا",
+    "unknown": "غير معروف",
+    "import_resources": "استيراد"
+  },
+  "useravatar": {
+    "xbox_live": "Xbox Live",
+    "refresh_session_aria": "تحديث جلسة Xbox",
+    "xuid": "XUID: {{xuid}}",
+    "authorization": {
+      "title": "تراخيص اللعبة",
+      "checking": "جارٍ الفحص",
+      "authorized": "مرخّص",
+      "trial": "تجريبي فقط",
+      "not_entitled": "غير مرخّص",
+      "error": "فشل الفحص",
+      "description": "يتم فحص تراخيص Release وPreview بعد تسجيل الدخول. اختر التحديث للفحص مرة أخرى."
+    },
+    "sign_out": "تسجيل الخروج",
+    "signout_failed": "تعذّر تسجيل الخروج",
+    "sign_in": "تسجيل الدخول باستخدام Microsoft",
+    "switch_account": "تبديل الحساب",
+    "signin_failed": "فشل تسجيل الدخول إلى Microsoft"
+  },
+  "content": {
+    "count": {
+      "worlds": "العوالم",
+      "resource_packs": "حزم الموارد",
+      "behavior_packs": "حزم السلوك"
+    }
+  },
+  "contentpage": {
+    "current_version": "المثيل الحالي",
+    "none": "لا شيء",
+    "isolation": "عزل النسخة",
+    "worlds": "العوالم",
+    "worlds_list": "قائمة العوالم",
+    "select_player": "اختر لاعبًا",
+    "no_players": "لا يوجد لاعبون",
+    "backup_success": "نجح النسخ الاحتياطي",
+    "backup_failed": "فشل النسخ الاحتياطي",
+    "resource_packs": "حزم الموارد",
+    "no_resource_packs": "لا توجد حزم موارد",
+    "behavior_packs": "حزم السلوك",
+    "no_behavior_packs": "لا توجد حزم سلوك",
+    "skin_packs": "حزم المظاهر",
+    "no_skin_packs": "لا توجد حزم مظاهر",
+    "servers": "الخوادم",
+    "error_resolve_paths": "تعذّر تحديد موقع مجلدات المحتوى.",
+    "open_users_dir": "فتح مجلد التخزين",
+    "players_aria": "اللاعبون",
+    "sort_time": "الوقت",
+    "sort_asc": "تصاعدي",
+    "sort_desc": "تنازلي",
+    "transfer_resources_button": "نقل المحتوى",
+    "transfer_resources_title": "نقل المحتوى إلى نسخة أخرى",
+    "transfer_resources_body_overview": "سيتم نسخ جميع حزم الموارد وحزم السلوك وحزم المظاهر والعوالم من النسخة الحالية إلى النسخة المستهدفة. اختر النسخة المستهدفة.",
+    "transfer_resources_body_simple": "يرجى اختيار النسخة المستهدفة للنقل إليها.",
+    "transfer_no_targets": "لا توجد نسخ معزولة أخرى متاحة",
+    "transfer_target_placeholder": "اختر المثيل المستهدف",
+    "transfer_progress_title": "جارٍ نقل المحتوى…",
+    "transfer_progress_body": "يرجى الانتظار أثناء نقل المحتوى إلى النسخة المحددة.",
+    "require_player_for_world_import": "اختر لاعبًا قبل استيراد عالم (.mcworld)",
+    "no_player_selected": "لم يتم اختيار لاعب",
+    "world_leveldat_editor": "خصائص العالم",
+    "version": "الإصدار",
+    "add_field": "إضافة حقل",
+    "field_name": "الاسم",
+    "initial_value": "القيمة الابتدائية",
+    "select_player_title": "اختر لاعبًا",
+    "select_player_for_import": "يرجى اختيار اللاعب الذي سيتم الاستيراد إليه",
+    "no_items": "لم يتم العثور على عناصر",
+    "delete_pack_confirm": "هل أنت متأكد من حذف {{name}}؟",
+    "delete_warning": "لا يمكن التراجع عن هذا الإجراء!",
+    "delete_selected_confirm": "هل أنت متأكد من حذف {{count}} من العناصر المحددة؟",
+    "deleted_name": "تم حذف {{name}}",
+    "delete_world_confirm": "هل أنت متأكد من حذف العالم {{name}}؟",
+    "basic_info": "معلومات أساسية",
+    "level_name": "اسم المستوى",
+    "screenshots": "لقطات الشاشة",
+    "no_screenshots": "لا توجد لقطات شاشة",
+    "delete_screenshot_confirm": "هل أنت متأكد من حذف لقطة الشاشة {{name}}؟",
+    "preview_screenshot": "عرض أكبر",
+    "screenshot_viewer_hint": "معاينة كبيرة",
+    "screenshot_viewer_nav_hint": "استخدم مفتاحي ← / → أو الأزرار للتنقل بين لقطات الشاشة",
+    "editor_unsaved": "تغييرات غير محفوظة",
+    "editor_unsaved_body": "احفظ تغييراتك قبل المتابعة، أو تجاهلها لاستخدام بيانات العالم المحفوظة.",
+    "editor_continue": "متابعة التحرير",
+    "editor_discard": "تجاهل التغييرات",
+    "editor_save_refresh": "حفظ وتحديث",
+    "editor_save_leave": "حفظ ومغادرة",
+    "selected_outside_filter": "يتضمن {{count}} خارج هذا الفلتر",
+    "delete_result": "تم حذف {{success}}؛ فشل {{failed}}",
+    "delete_retry_failed": "تبقى العناصر الفاشلة محددة. راجع الأسباب أدناه وأعد المحاولة.",
+    "delete_scope": "النسخة: {{instance}} · اللاعب: {{player}}",
+    "screenshot_load_failed": "تعذّر تحميل لقطات الشاشة",
+    "screenshot_image_failed": "تعذّرت قراءة {{name}}",
+    "screenshot_select_player": "اختر لاعبًا في المحتوى قبل عرض لقطات الشاشة.",
+    "screenshot_no_instance": "اختر نسخة قبل عرض لقطات الشاشة.",
+    "select_item": "تحديد {{name}}",
+    "servers_read_only": "تظهر هنا الخوادم المضافة داخل اللعبة.",
+    "sort_old_new": "الأقدم أولًا",
+    "sort_new_old": "الأحدث أولًا",
+    "previous_screenshot": "لقطة الشاشة السابقة",
+    "next_screenshot": "لقطة الشاشة التالية",
+    "packages": "جميع الحزم"
+  },
+  "versions": {
+    "info": {
+      "name": "الاسم"
+    },
+    "edit": {
+      "tabs": {
+        "general": "عام",
+        "launch": "خيارات التشغيل",
+        "features": "الميزات",
+        "manage": "الإدارة",
+        "loader": "المحمّل"
+      },
+      "title": "إعدادات المثيل",
+      "mc_version": "إصدار اللعبة",
+      "new_name": "اسم جديد",
+      "placeholder": "أدخل اسمًا جديدًا",
+      "hint": "يعيد تسمية مجلد النسخة فقط. إصدار اللعبة ونوعها لا يتغيران.",
+      "enable_isolation": "تفعيل العزل",
+      "enable_console": "تفعيل وحدة التحكم",
+      "enable_editor_mode": "تفعيل وضع المحرر",
+      "editor_min_version": "يتطلب {{version}} أو أحدث لهذه القناة. لا يمكن تفعيل وضع المحرر للإصدارات غير المعروفة.",
+      "launch_args": "وسائط التشغيل",
+      "launch_args_placeholder": "وسائط التشغيل (مثل -Editor true)",
+      "launch_args_hint": "ضبط وسائط تشغيل اللعبة.",
+      "env_vars": "متغيرات البيئة",
+      "env_vars_placeholder": "متغيرات البيئة (KEY=VALUE)، واحد في كل سطر",
+      "env_vars_hint": "ضبط متغيرات بيئة التشغيل.",
+      "delete_hint": "يحذف هذه النسخة نهائيًا من جهازك، بما في ذلك العوالم والإعدادات والمحتوى المثبّت. لا يمكن التراجع عن هذا الإجراء.",
+      "danger_title": "منطقة الخطر",
+      "danger_hint": "تؤثر هذه الإجراءات على تسجيل المثيل أو الملفات المحلية. تحقق قبل المتابعة.",
+      "backup": {
+        "title": "نسخ النسخة احتياطيًا",
+        "hint": "أنشئ نسخة احتياطية لهذه النسخة قبل تغيير الإعدادات أو تثبيت المودات أو تجربة شيء جديد",
+        "section_body": "تُضمَّن في النسخة الاحتياطية محتويات اللعبة والمودات التي تحددها فقط",
+        "experimental_badge": "تجريبي",
+        "experimental_disabled": "فعّل هذا في {{settingsPath}} قبل استخدام النسخ الاحتياطي والاستعادة للنسخة.",
+        "button": "نسخ النسخة احتياطيًا",
+        "dialog_title": "اختر ما سيتم نسخه احتياطيًا",
+        "dialog_body": "حدد ما تريد الاحتفاظ به في هذه النسخة الاحتياطية",
+        "path_label": "الموقع",
+        "size_label": "الحجم التقريبي",
+        "shared_tag": "محتوى مشترك",
+        "missing_tag": "غير موجود",
+        "empty_tag": "فارغ حاليًا",
+        "shared_warning": "هذه النسخة لا تستخدم العزل، لذا فتضمين بيانات اللعبة سينسخ أيضًا بيانات اللعبة المشتركة على مستوى النظام",
+        "no_scope_selected": "يرجى اختيار عنصر واحد على الأقل لنسخه احتياطيًا",
+        "confirm": "بدء النسخ الاحتياطي",
+        "progress_title": "جارٍ نسخ النسخة احتياطيًا",
+        "progress_body": "جارٍ تعبئة النطاقات المحددة. يرجى الانتظار…",
+        "progress_scanning": "جارٍ قياس الملفات المراد نسخها احتياطيًا…",
+        "progress_files_bytes": "{{files}} / {{totalFiles}} ملف · {{bytes}} / {{totalBytes}}",
+        "progress_bytes": "تمت معالجة {{current}} / {{total}}",
+        "progress_files": "{{current}} / {{total}} ملف",
+        "progress_packages": "{{current}} / {{total}} حزمة",
+        "success_title": "اكتمل النسخ الاحتياطي للنسخة",
+        "success_body": "ملف النسخة الاحتياطية جاهز",
+        "archive_label": "ملف النسخة الاحتياطية",
+        "location_label": "محفوظ في",
+        "open_dir": "فتح المجلد",
+        "pkg_summary": "تم اكتشاف {{count}} حزمة مُدارة: {{summary}}",
+        "mode": {
+          "safe": {
+            "label": "الوضع الآمن"
+          },
+          "full": {
+            "label": "الوضع الكامل",
+            "warning": "تتضمن النسخة الاحتياطية الكاملة محتوى خارج القائمة البيضاء لـ Users وقد تحتوي على ذاكرة مؤقتة للحسابات أو بيانات حساسة للخصوصية أو ملفات أخرى لا ينبغي مشاركتها."
+          }
+        },
+        "restore": {
+          "button": "استعادة نسخة احتياطية",
+          "file_picker_title": "اختر أرشيف نسخة احتياطية للنسخة",
+          "dialog_title": "تأكيد استعادة النسخة الاحتياطية",
+          "dialog_body": "اختر ما تريد استعادته من هذه النسخة الاحتياطية. إذا وُجدت تعارضات، فستُعرض قبل الاستعادة لتختار حلًّا لكل منها.",
+          "confirm": "بدء الاستعادة",
+          "scope_section_title": "نطاقات الاستعادة",
+          "created_at": "تاريخ الإنشاء",
+          "pkg_summary": "تم اكتشاف {{count}} حزمة مُدارة. ستحاول الاستعادة إعادة تثبيتها تلقائيًا.",
+          "conflict_loading": "جارٍ فحص تعارضات الاستعادة. يرجى الانتظار…",
+          "conflict_summary": "تم العثور على {{count}} تعارضات مع النسخة الحالية. اختر الاحتفاظ بإصدار النسخة الاحتياطية أو الإصدار الحالي لكل عنصر.",
+          "conflict_empty": "لم يتم العثور على تعارضات في النطاقات المحددة. يمكنك الاستعادة مباشرة.",
+          "conflict_choice_placeholder": "اختر طريقة حل هذا التعارض",
+          "conflict_choice_backup": "استخدام إصدار النسخة الاحتياطية",
+          "conflict_choice_current": "الإبقاء على الإصدار الحالي",
+          "conflict_choice_pending": "الاختيار مطلوب",
+          "conflict_group_count": "{{count}} تعارضات",
+          "conflict_group_unresolved": "{{count}} اختيارات معلّقة",
+          "conflict_group_resolved": "اكتملت الاختيارات",
+          "conflict_group_apply_backup": "استخدام النسخة الاحتياطية للمجموعة",
+          "conflict_group_apply_current": "الإبقاء على الحالي للمجموعة",
+          "conflict_unresolved": "يرجى اختيار طريقة حل كل تعارض قبل الاستعادة.",
+          "conflict_details_toggle": "عرض المسارات والفروقات التفصيلية",
+          "conflict_item_fallback": "محتوى بدون اسم",
+          "identity_key_label": "تمت المطابقة بواسطة",
+          "backup_side_label": "إصدار النسخة الاحتياطية",
+          "current_side_label": "الإصدار الحالي",
+          "backup_path_label": "مسار النسخة الاحتياطية",
+          "current_path_label": "المسار الحالي",
+          "conflict_category": {
+            "mods": "المودات",
+            "skin_packs": "حزم المظاهر",
+            "behavior_packs": "حزم السلوك",
+            "resource_packs": "حزم الموارد",
+            "worlds": "العوالم",
+            "dev_behavior_packs": "حزم سلوك التطوير",
+            "dev_resource_packs": "حزم موارد التطوير",
+            "templates": "قوالب العوالم",
+            "files": "ملفات أخرى",
+            "other": "محتوى آخر"
+          },
+          "identity_kind": {
+            "pack_uuid": "الحزمة",
+            "world_folder": "مجلد العالم",
+            "mod_folder": "مجلد المود",
+            "file_path": "مسار الملف"
+          },
+          "conflict_type": {
+            "file": "ملف",
+            "dir": "مجلد"
+          },
+          "diff_field": {
+            "folder": "مجلد",
+            "uuid": "UUID",
+            "name": "الاسم",
+            "version": "الإصدار",
+            "min_engine_version": "أدنى إصدار للمحرك",
+            "level_name": "اسم العالم",
+            "entry": "نقطة الدخول",
+            "type": "النوع"
+          },
+          "progress_title": "جارٍ استعادة النسخة الاحتياطية",
+          "progress_body": "جارٍ تطبيق محتويات النسخة الاحتياطية. يرجى الانتظار…",
+          "progress_preparing": "جارٍ تجهيز محتوى الاستعادة…",
+          "progress_extracting": "جارٍ استخراج محتويات النسخة الاحتياطية…",
+          "progress_scope": "جارٍ استعادة {{scope}}…",
+          "progress_finalizing": "جارٍ إنهاء نتائج الاستعادة…",
+          "progress_step": "الخطوة {{current}} / {{total}}",
+          "success_title": "اكتملت استعادة النسخة",
+          "partial_title": "اكتملت استعادة النسخة جزئيًا",
+          "failed_title": "فشلت استعادة النسخة",
+          "success_body": "تمت استعادة المحتوى المحدد.",
+          "partial_body": "تمت استعادة بعض المحتوى، لكن بعض العناصر ما زالت بحاجة إلى تدخل يدوي.",
+          "failed_body": "لم تكتمل هذه الاستعادة. راجع النتائج أدناه.",
+          "status": {
+            "success": "نجاح",
+            "partial": "جزئي",
+            "failed": "فشل"
+          }
+        }
+      },
+      "unregister_button": "إلغاء التسجيل",
+      "unregister_hint": "ألغِ تسجيل هذه النسخة من النظام حتى لا تظهر في قائمة تطبيقات النظام. لن يحذف هذا أي ملفات.",
+      "unregister_progress": {
+        "title": "جارٍ إلغاء التسجيل",
+        "body": "جارٍ إلغاء التسجيل من النظام. يرجى الانتظار…"
+      },
+      "unregister_success": {
+        "title": "تم إلغاء التسجيل بنجاح",
+        "body": "تم إلغاء التسجيل بنجاح. يمكنك الآن حذف هذا الإصدار."
+      },
+      "loader": {
+        "ll_not_installed": "غير مثبت",
+        "ll_select_version": "إصدار LeviLamina",
+        "ll_select_placeholder": "اختر إصدار LeviLamina",
+        "ll_select_guidance": "اختر إصدار LeviLamina الذي تريد تثبيته أو ترقيته أو خفضه أو إعادة تثبيته.",
+        "ll_remove_confirm_title": "تأكيد إزالة LeviLamina",
+        "ll_remove_confirm_body": "ستتم إزالة LeviLamina من هذه النسخة.",
+        "ll_remove_confirm_warning": "لا يمكن التراجع عن هذا الإجراء.",
+        "wine_bridge_status_enabled": "مفعّل",
+        "wine_bridge_status_disabled": "معطّل",
+        "wine_bridge_status_not_installed": "غير مثبت",
+        "wine_bridge_requires_ll": "ثبّت LeviLamina أولًا قبل تثبيت LeviWineBridge.",
+        "wine_bridge_view_details": "عرض التفاصيل",
+        "wine_bridge_install": "تثبيت",
+        "wine_bridge_install_success": "تم تثبيت LeviWineBridge.",
+        "wine_bridge_update_success": "تم تحديث LeviWineBridge.",
+        "wine_bridge_install_failed": "فشل تثبيت LeviWineBridge.",
+        "wine_bridge_enable_success": "تم تفعيل LeviWineBridge.",
+        "wine_bridge_enable_failed": "فشل تفعيل LeviWineBridge."
+      },
+      "upgrade": {
+        "title": "تغيير إصدار اللعبة",
+        "hint": "استبدل ملفات اللعبة في هذه النسخة بإصدار آخر من القناة نفسها. تبقى العوالم والحزم والمودات والإعدادات في النسخة.",
+        "section_body": "الإصدار الحالي {{version}}. اختر إصدارًا أحدث أو أقدم بدلًا من إنشاء نسخة جديدة وإعدادها.",
+        "button": "تغيير الإصدار",
+        "modal_title": "تغيير إصدار {{name}}",
+        "modal_body": "الإصدار الحالي: {{version}}. اختر الإصدار الذي تريد التبديل إليه. الإصدارات غير المنزّلة بعد تُنزَّل في الخلفية؛ ويمكنك متابعة استخدام المشغّل خلال ذلك.",
+        "search": "البحث في الإصدارات",
+        "list_label": "الإصدارات المتاحة",
+        "loading": "جارٍ تحميل الإصدارات…",
+        "empty": "لا توجد إصدارات أخرى متاحة لهذه القناة.",
+        "downloaded": "تم التنزيل",
+        "downloading": "جارٍ التنزيل",
+        "download": "التنزيل في الخلفية",
+        "download_hint": "هذا الإصدار لم يُنزَّل بعد. نزّله في الخلفية، ثم عد إلى هنا (أو استخدم الإشعار الذي يظهر عند الانتهاء) للترقية.",
+        "newer": "أحدث",
+        "older": "أقدم",
+        "confirm": "ترقية الآن",
+        "confirm_downgrade": "خفض الإصدار الآن",
+        "downgrade_warning": "هذا إصدار أقدم. قد تفشل العوالم المفتوحة في إصدار أحدث في التحميل أو تتضرر في إصدار أقدم. أبقِ خيار النسخ الاحتياطي مفعّلًا.",
+        "backup_first": "انسخ النسخة بالكامل احتياطيًا أولًا",
+        "backup_hint": "يحفظ بيانات اللعبة المعزولة والمودات للنسخة كملف zip في Backups\\Instances قبل أي تغيير.",
+        "progress_label": "جارٍ الترقية",
+        "phase_backup": "جارٍ نسخ النسخة احتياطيًا…",
+        "phase_prepare": "جارٍ التجهيز…",
+        "phase_extract": "جارٍ تثبيت {{version}}…",
+        "success_title": "تم تغيير الإصدار",
+        "success_body": "{{name}} يعمل الآن بالإصدار {{to}} (كان {{from}}). تم الاحتفاظ ببياناته ومودّاته وإعداداته.",
+        "backup_saved": "النسخة الاحتياطية: {{path}}",
+        "delta_confirm": "ترقية مع تنزيل التغييرات فقط",
+        "download_full": "تنزيل الحزمة الكاملة",
+        "delta_hint": "هذا الإصدار غير منزّل. يمكن للمشغّل بناؤه من ملفات هذه النسخة الحالية وتنزيل الكتل التي تغيّرت فقط (عادةً جزء صغير من الحزمة الكاملة)، مع التحقق من توقيع حزمة Microsoft. أو نزّل الحزمة الكاملة في الخلفية.",
+        "delta_phase_verify": "جارٍ التحقق من توقيع الحزمة لـ {{version}}…",
+        "delta_phase_compare": "جارٍ المقارنة مع الملفات الحالية للنسخة…",
+        "delta_phase_download": "جارٍ تنزيل الكتل المتغيرة من {{version}}…",
+        "delta_phase_finish": "جارٍ إنهاء التثبيت…",
+        "delta_detail": "أُعيد استخدام {{reused}} من {{total}} · نُزّل {{downloaded}} من {{toDownload}}"
+      }
+    },
+    "logo": {
+      "title": "أيقونة مخصصة (يجب أن تكون مربعة)",
+      "change": "انقر للتغيير",
+      "clear": "مسح",
+      "hint": "تُحفظ في مجلد النسخة. اختر الأيقونة لتغييرها."
+    },
+    "unsaved": {
+      "body": "لديك تغييرات غير محفوظة في إعدادات النسخة. هل تريد الحفظ قبل المغادرة؟"
+    },
+    "sort": {
+      "name": "الاسم (أ-ي)",
+      "name_za": "الاسم (ي-أ)",
+      "version": "الإصدار (الأحدث)",
+      "version_old_new": "الإصدار (الأقدم)"
+    },
+    "tab": {
+      "all": "الكل",
+      "preview": "معاينة",
+      "release": "إصدار مستقر"
+    }
+  },
+  "mirror": {
+    "target": "النسخة المستهدفة"
+  },
+  "errorDetail": {
+    "causes_title": "ما يعنيه هذا على الأرجح",
+    "technical_title": "التفاصيل التقنية",
+    "copy": "نسخ التفاصيل",
+    "copied": "تم نسخ التفاصيل",
+    "copy_failed": "تعذّر نسخ التفاصيل",
+    "open_logs": "فتح مجلد السجلات",
+    "log_hint": "السجل الكامل محفوظ في مجلد سجلات المشغّل."
+  },
+  "errors": {
+    "explain": {
+      "game_exited_early": "بدأت عملية اللعبة لكنها أُغلقت مباشرة. السبب المعتاد هو مود أو إضافة أو حزمة موارد معطوبة، أو ملفات لعبة تالفة.",
+      "game_no_window": "عملية اللعبة تعمل لكنها لم تفتح نافذة قط. قد تكون عالقة في تحميل مود، أو تنتظر بيئة تشغيل أو تعريف رسومات مفقودًا.",
+      "loader_activation": "تعذّر تجهيز محمّل المودات لهذه النسخة. تحقق من اكتمال مجلد النسخة وقابليته للكتابة، ثم أعد تثبيت LeviLamina من إعدادات النسخة.",
+      "bad_executable": "الملف التنفيذي للعبة لا يطابق هذا النظام أو تالف. أعد تثبيت النسخة أو اختر إصدارًا لمنصتك.",
+      "access_denied": "رفض Windows الوصول إلى ملف أو مجلد. أغلق البرامج التي قد تستخدمه (بما فيها مضاد الفيروسات)، وتأكد من أن مجلد النسخة قابل للكتابة، أو شغّل المشغّل كمسؤول.",
+      "file_in_use": "ملف قيد الاستخدام من برنامج آخر، وعادةً اللعبة نفسها أو ماسح مضاد الفيروسات. أغلق اللعبة وأي برنامج يتعامل مع مجلد النسخة، ثم أعد المحاولة.",
+      "disk_full": "لا توجد مساحة فارغة كافية على القرص. حرّر بعض المساحة أو انقل النسخة إلى قرص آخر.",
+      "path_too_long": "مسار ملف أطول مما يسمح به Windows. انقل النسخة إلى مسار مجلد أقصر، أو قصّر اسم النسخة.",
+      "not_found": "ملف أو مجلد مطلوب مفقود. ربما نُقلت النسخة أو حُذفت أو لم يكتمل تثبيتها؛ جرّب إصلاحها أو إعادة تثبيتها.",
+      "developer_mode": "يتطلب Windows تفعيل وضع المطور لهذا الإجراء. فعّله من الإعدادات > النظام > للمطورين، ثم أعد المحاولة.",
+      "dns": "تعذر تحليل اسم الخادم. تحقق من اتصال الإنترنت أو إعدادات DNS أو الوكيل.",
+      "tls": "تعذّر إنشاء اتصال آمن. تحقق من صحة تاريخ النظام ووقته ومن عدم وجود وكيل أو برنامج أمان يعترض الاتصال.",
+      "timeout": "استغرق الخادم وقتًا طويلًا للرد. تحقق من اتصالك، أو أعد المحاولة لاحقًا أو مع تفعيل مرآة/وكيل في الإعدادات.",
+      "connection": "تم رفض الاتصال بالخادم أو انقطع. تحقق من الشبكة وجدار الحماية وإعدادات الوكيل ثم أعد المحاولة.",
+      "http_403": "رفض الخادم الطلب (HTTP 403). قد تحظر الخدمة منطقة شبكتك؛ جرّب تفعيل مرآة أو وكيل في الإعدادات.",
+      "http_404": "لم يتم العثور على الملف في الخادم (HTTP 404). ربما حُذف أو تغير اسمه؛ حدّث القائمة وأعد المحاولة.",
+      "http_429": "يحد الخادم من الطلبات (HTTP 429). انتظر بضع دقائق قبل إعادة المحاولة.",
+      "http_5xx": "أبلغ الخادم عن خطأ داخلي. المشكلة من جهة الخادم؛ أعد المحاولة لاحقًا.",
+      "pkg_no_package": "لا توجد حزمة تطابق هذا الإصدار لمنصتك. ربما لا يدعم المود هذا الإصدار من اللعبة بعد.",
+      "pkg_already_installed": "هذه الحزمة مثبّتة بالفعل. استخدم التحديث بدلًا من التثبيت.",
+      "pkg_conflict": "لا يمكن تثبيت الحزم معًا بسبب تعارض متطلبات الإصدار. أزل المود المتعارض أو حدّثه ثم أعد المحاولة.",
+      "corrupt_download": "الملف الذي تم تنزيله تالف أو غير مكتمل. امسح ذاكرة التنزيل المؤقتة من الإعدادات وأعد المحاولة."
+    },
+    "ERR_GAME_ALREADY_RUNNING": "تم اكتشاف أن نسخة Minecraft الحالية قيد التشغيل بالفعل. أغلقها قبل التشغيل أو بدّل إلى نسخة أخرى.",
+    "ERR_TARGET_DIR_NOT_SPECIFIED": "لم يتم تحديد المجلد الهدف",
+    "ERR_CREATE_TARGET_DIR": "فشل إنشاء المجلد الهدف",
+    "ERR_NOT_FOUND_GAME_DIR": "ملفات اللعبة غير موجودة",
+    "ERR_NOT_FOUND_EXE": "لم يتم العثور على الملف التنفيذي للعبة",
+    "ERR_WRITE_TARGET": "تعذّرت الكتابة في مجلد النسخة",
+    "ERR_LAUNCH_GAME": "لم تبدأ اللعبة بشكل صحيح",
+    "ERR_GAME_CRASH_DURING_LAUNCH": "تعطلت اللعبة أثناء التشغيل",
+    "ERR_WAIT_KERNEL_TIMEOUT": "انتهت مهلة انتظار بدء اللعبة",
+    "ERR_COPY_WALK": "تعذّرت قراءة الملفات المراد نسخها",
+    "ERR_COPY_FAILED": "فشل النسخ",
+    "ERR_NAME_REQUIRED": "الاسم مطلوب",
+    "ERR_NAME_TOO_LONG": "الاسم طويل جدًا",
+    "ERR_NAME_TRAILING_DOT_SPACE": "لا يمكن أن ينتهي الاسم بنقطة أو مسافة",
+    "ERR_NAME_INVALID_CHAR": "يحتوي الاسم على أحرف غير صالحة: <>:\"/\\|?*",
+    "ERR_NAME_CONTROL_CHAR": "يحتوي الاسم على أحرف تحكم",
+    "ERR_NAME_RESERVED": "هذا الاسم محجوز في Windows (مثل CON أو PRN أو NUL). اختر اسمًا آخر.",
+    "ERR_ACCESS_VERSIONS_DIR": "تعذر الوصول إلى مجلد المثيلات",
+    "ERR_ACCESS_INSTALLERS_DIR": "لا يمكن الوصول إلى مجلد المثبّتات",
+    "ERR_READ_VERSIONS_DIR": "تعذّرت قراءة مجلد النسخ",
+    "ERR_LL_VERSION_UNSUPPORTED": "إصدار LeviLamina المحدد غير مدعوم لإصدار اللعبة هذا",
+    "ERR_LL_NOT_SUPPORTED": "LeviLamina غير مدعوم لإصدار اللعبة هذا",
+    "ERR_FETCH_LL_DB": "فشل جلب قاعدة بيانات إصدارات LeviLamina",
+    "ERR_INVALID_VERSION_FORMAT": "تنسيق إصدار اللعبة غير صالح",
+    "ERR_LEVILAMINA_INSTALL_FAILED": "فشل تثبيت LeviLamina",
+    "ERR_NAME_EXISTS": "الاسم موجود بالفعل",
+    "ERR_INVALID_NAME": "اسم غير صالح",
+    "ERR_ICON_DECODE": "فشل فك ترميز الأيقونة",
+    "ERR_ICON_NOT_SQUARE": "يجب أن تكون الأيقونة مربعة",
+    "ERR_NOT_FOUND_OLD": "لم يتم العثور على المجلد الأصلي",
+    "ERR_RENAME_FAILED": "فشلت إعادة التسمية، ربما بسبب الاستخدام أو انعدام الصلاحية",
+    "ERR_MSIXVC_NOT_SPECIFIED": "لم يتم تحديد حزمة المثبّت",
+    "ERR_MSIXVC_NOT_FOUND": "لم يتم العثور على حزمة المثبّت",
+    "ERR_APPX_UNINSTALL_FAILED": "فشل إلغاء تثبيت اللعبة الحالية",
+    "ERR_APPX_INSTALL_FAILED": "فشل التثبيت. يرجى إعادة المحاولة.",
+    "ERR_MC_NOT_AUTHORIZED": "هذا الحساب لا يملك Minecraft {{typeLabel}}. سجّل الدخول بحساب يملكها، أو اشترِ اللعبة، ثم أعد المحاولة.",
+    "ERR_INHERIT_SOURCE_NOT_FOUND": "لم يتم العثور على النسخة المراد الوراثة منها",
+    "ERR_DELETE_FAILED": "فشل الحذف، ربما بسبب الاستخدام أو رفض الصلاحية",
+    "ERR_INHERIT_TARGET_NOT_FOUND": "لم يتم العثور على المثيل المستهدف",
+    "ERR_INHERIT_TYPE_MISMATCH": "النسخ من أنواع مختلفة، لذا لا يمكن وراثة البيانات",
+    "ERR_INHERIT_COPY_FAILED": "فشل نسخ البيانات الموروثة",
+    "ERR_NO_GAME_DATA": "لم يتم العثور على بيانات لعبة للمصدر المحدد",
+    "ERR_GAMEINPUT_INSTALL": "تعذّر تثبيت GameInput في بيئة Wine المحددة.",
+    "ERR_VCRUNTIME_MISSING": "بيئة تشغيل مطلوبة مفقودة. ثبّت Microsoft Visual C++ Runtime ثم أعد المحاولة.",
+    "ERR_SHORTCUT_CREATE_FAILED": "فشل إنشاء اختصار سطح المكتب",
+    "ERR_UNREGISTER_FAILED": "فشل إلغاء التسجيل",
+    "ERR_NOT_REGISTERED_THIS_VERSION": "هذه النسخة غير مسجّلة في النظام",
+    "ERR_DEV_MODE_REQUIRED": "وضع المطور غير مفعّل وفشل تفعيله تلقائيًا. فعّل وضع المطور يدويًا وأعد المحاولة.",
+    "ERR_PKG_INVALID_IDENTIFIER": "معرّف حزمة غير صالح",
+    "ERR_PKG_VERSION_REQUIRED": "إصدار الحزمة مطلوب",
+    "ERR_PKG_LOCAL_NOT_FOUND": "ملف الحزمة أو مجلدها غير موجود.",
+    "ERR_PKG_LOCAL_NOT_A_PACKAGE": "ليست حزمة LeviMC (لا يوجد lip.toml).",
+    "ERR_WORLD_EXISTS_SKIPPED": "العالم موجود؛ تم التخطي.",
+    "ERR_PKG_INSTALL_FAILED": "فشل تثبيت الحزمة",
+    "ERR_PKG_UNINSTALL_FAILED": "فشل إلغاء تثبيت الحزمة",
+    "ERR_PKG_QUERY_FAILED": "فشل الاستعلام عن حالة الحزمة",
+    "ERR_PKG_CACHE_CLEAN_FAILED": "فشل مسح الذاكرة المؤقتة",
+    "ERR_PKG_REQUIRED_BY_DEPENDENTS": "تحتاج مودات مثبتة أخرى إلى هذه الحزمة، لذا لا يمكن إلغاء تثبيتها الآن",
+    "ERR_PKG_DEMOTED_TO_DEPENDENCY": "لا تزال مودات أخرى تحتاج إلى هذه الحزمة، لذا لا يمكن إلغاء تثبيتها بالكامل. ستُحتفظ بها كتبعية فقط وتُزال عند زوال الحاجة إليها.",
+    "ERR_LL_MANAGED_IN_VERSION_SETTINGS": "لا يمكن إدارة LeviLamina إلا في إعدادات المثيل",
+    "ERR_INSTANCE_BACKUP_INSTANCE_NOT_FOUND": "لم يتم العثور على النسخة المراد نسخها احتياطيًا",
+    "ERR_INSTANCE_BACKUP_NO_SCOPE": "يرجى اختيار نطاق نسخ احتياطي واحد على الأقل",
+    "ERR_INSTANCE_BACKUP_INVALID_SCOPE": "يتضمن الطلب نطاق نسخ احتياطي غير صالح",
+    "ERR_INSTANCE_BACKUP_INVALID_SCOPE_MODE": "وضع النسخ الاحتياطي المحدد غير صالح",
+    "ERR_INSTANCE_BACKUP_GAME_DATA_NOT_FOUND": "لم يتم العثور على مجلد بيانات Minecraft Bedrock",
+    "ERR_INSTANCE_BACKUP_CREATE_DIR": "فشل إنشاء مجلد النسخ الاحتياطي للنسخة",
+    "ERR_INSTANCE_BACKUP_CREATE_ARCHIVE": "فشل إنشاء أرشيف النسخة الاحتياطية",
+    "ERR_INSTANCE_BACKUP_READ_SOURCE": "فشلت قراءة مجلد مصدر النسخ الاحتياطي",
+    "ERR_INSTANCE_BACKUP_WRITE_ARCHIVE": "فشلت كتابة أرشيف النسخة الاحتياطية",
+    "ERR_INSTANCE_BACKUP_ARCHIVE_OPEN": "فشل فتح أرشيف النسخة الاحتياطية",
+    "ERR_INSTANCE_BACKUP_INVALID_ARCHIVE": "تنسيق أرشيف النسخة الاحتياطية غير صالح",
+    "ERR_INSTANCE_BACKUP_MODS_STATE_UNAVAILABLE": "تعذّر التحقق من قائمة المودات. حدّث النسخة وأعد محاولة النسخ الاحتياطي.",
+    "ERR_INSTANCE_BACKUP_RESTORE_EXTRACT_ARCHIVE": "فشل استخراج أرشيف النسخة الاحتياطية",
+    "ERR_INSTANCE_BACKUP_RESTORE_WRITE_TARGET": "فشلت استعادة محتويات النسخة الاحتياطية إلى النسخة المستهدفة",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFLICT_UNRESOLVED": "لا تزال بعض تعارضات الاستعادة غير محلولة. أنهِ اختيار حل لكل تعارض أولًا.",
+    "ERR_INSTANCE_BACKUP_RESTORE_INVALID_CONFLICT_RESOLUTION": "حل تعارض الاستعادة المحدد غير صالح. يرجى مراجعة اختياراتك.",
+    "ERR_INSTANCE_BACKUP_RESTORE_FULL_REQUIRES_EMPTY_TARGET": "لا يمكن استعادة النسخ الاحتياطية الكاملة لـ Minecraft Bedrock إلا في مجلد هدف فارغ",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED": "فشل تثبيت بعض الحزم المُدارة",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING": "لم تتم استعادة بعض الحزم المُدارة",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "بعض إصدارات الحزم المُدارة لا تطابق النسخة الاحتياطية",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFIG_MOD_MISSING": "لم تتم استعادة بعض إعدادات المودات لأن مودّاتها غير مثبّتة",
+    "ERR_AUTH_FAILED": "فشل تسجيل الدخول أو التفويض عبر Microsoft. تحقق من اتصالك وأعد المحاولة.",
+    "ERR_AUTH_BROWSER_STORE_UNAVAILABLE": "تفويض التثبيت من Microsoft Store غير متاح. سجّل الدخول مجددًا بحساب Microsoft الذي يملك اللعبة ثم أعد المحاولة.",
+    "ERR_AUTH_TIMEOUT": "انتهت مهلة تسجيل الدخول. يرجى المحاولة مرة أخرى.",
+    "ERR_AUTH_DEVICE_CACHE": "تعذّرت قراءة ذاكرة تفويض الجهاز المؤقتة. تحقق من مستخدم Windows وأذونات الملفات.",
+    "ERR_AUTH_DEVICE_BUSY": "الحساب قيد الاستخدام في عملية أخرى. يرجى المحاولة لاحقًا.",
+    "ERR_AUTH_DEVICE_PROVISION": "فشل تفويض الجهاز. تحقق من اتصالك وأعد المحاولة.",
+    "ERR_AUTH_DEVICE_TOKEN": "لم تصدر Microsoft رمز ترخيص للجهاز. أوقف أي وكيل أو مسرّع شبكة، وتأكد من صحة ساعة النظام، ثم أعد المحاولة.",
+    "ERR_AUTH_ACCOUNT_CHANGED": "تغيّر حساب Microsoft. حدّث حسابك من صورة المشغّل الرمزية ثم أعد المحاولة.",
+    "ERR_AUTH_INTERACTION_REQUIRED": "سجّل الدخول إلى حساب Microsoft الذي يملك هذه اللعبة من صورة المشغّل الرمزية ثم أعد المحاولة.",
+    "ERR_LICENSE_NOT_ENTITLED": "هذا الحساب لا يملك هذا الإصدار.",
+    "ERR_LICENSE_FULL_REQUIRED": "أعادت Microsoft ترخيصًا تجريبيًا فقط. اختر حسابًا يملك اللعبة من صورة المشغّل الرمزية وأعد المحاولة.",
+    "ERR_LICENSE_HTTP": "تعذّر الحصول على ترخيص محتوى من Microsoft. تحقق من اتصالك وأعد المحاولة.",
+    "ERR_LICENSE_MISSING_KEY": "الترخيص من Microsoft لا يشمل هذه الحزمة.",
+    "ERR_LICENSE_UNSUPPORTED": "أعادت Microsoft نوع ترخيص غير مدعوم.",
+    "ERR_MSIXVC_UNSUPPORTED_FORMAT": "تنسيق الحزمة غير مدعوم. استخدم حزمة Windows x64 كاملة.",
+    "ERR_NATIVE_MSIXVC": "فشل التحقق من الحزمة أو استخراجها.",
+    "ERR_TARGET_EXISTS": "يوجد مجلد نسخة بهذا الاسم بالفعل. اختر اسمًا مختلفًا.",
+    "ERR_INVALID_FOLDER_NAME": "اسم مجلد النسخة غير صالح.",
+    "ERR_CANCELED": "تم إلغاء العملية.",
+    "ERR_AUTH_ACCOUNT_SELECTION": "تعذّرت استعادة حساب Microsoft المحدد. تحقق من مستخدم Windows الحالي ومن الوصول إلى ملف تفضيلات الحساب.",
+    "ERR_UWP_NOT_SPECIFIED": "اختر مثبّت UWP أو نزّل هذا الإصدار أولًا.",
+    "ERR_INSTANCE_BACKUP_PACKAGE_TYPE_MISMATCH": "النسخة الاحتياطية والنسخة المستهدفة تستخدمان أنواع حزم غير متوافقة. اختر نسخة من نوع الحزمة نفسه.",
+    "ERR_UWP_UNSUPPORTED_FEATURE": "هذه الميزة غير متاحة لنسخ Microsoft Store (UWP).",
+    "ERR_UWP_INVALID_VERSION": "معلومات إصدار UWP غير صالحة. حدّث قائمة الإصدارات وأعد المحاولة.",
+    "ERR_UWP_DOWNLOAD_URL": "تعذّر الحصول على رابط تنزيل UWP من Windows Update. تحقق من اتصالك وأعد المحاولة.",
+    "ERR_UWP_QUERY": "تعذّرت قراءة تسجيلات تطبيقات Windows. راجع تفاصيل الخطأ وأعد المحاولة.",
+    "ERR_UWP_DEPENDENCY": "حزمة إطار عمل Windows مطلوبة لهذا المثبّت مفقودة. ثبّت الإصدار المناسب من التبعيات مثل Microsoft.VCLibs لنظامك ثم أعد المحاولة. بيئة تشغيل Visual C++ لسطح المكتب مكوّن مختلف ولا تحل محلها.",
+    "ERR_UWP_SYSTEM_VERSION": "تتطلب حزمة UWP هذه إصدار Windows أحدث. حدّث Windows أو اختر إصدار لعبة متوافقًا.",
+    "ERR_UWP_DEVELOPER_MODE": "حظر Windows تسجيل حزم التطوير. فعّل وضع المطور في إعدادات Windows وأعد المحاولة.",
+    "ERR_UWP_PACKAGE_CONFLICT": "يوجد تسجيل متعارض لتطبيق Minecraft. يحافظ المشغّل على تسجيلات Store والتسجيلات المثبّتة خارجيًا. انسخ محتوى لعبتك احتياطيًا، وحل التعارض من إعدادات Windows، ثم أعد المحاولة.",
+    "ERR_UWP_REGISTER": "فشل تسجيل حزمة لعبة UWP. راجع تفاصيل خطأ Windows وأعد المحاولة.",
+    "ERR_UWP_UNREGISTER": "فشل إلغاء تسجيل حزمة لعبة UWP. راجع تفاصيل خطأ Windows وأعد المحاولة.",
+    "ERR_UWP_REGISTER_ROLLBACK": "فشل التسجيل وتعذّرت استعادة التسجيل السابق. تبقى ملفات اللعبة في مكانها. راجع تفاصيل الخطأ وأصلح التسجيل من إعدادات Windows.",
+    "ERR_UWP_LAUNCH": "تعذّر على تنشيط تطبيقات Windows تشغيل لعبة UWP. تحقق من تسجيل حزمتها وتفاصيل الخطأ.",
+    "ERR_UWP_MANIFEST": "بيان حزمة UWP مفقود أو غير صالح. اختر مثبّت Minecraft كاملًا.",
+    "ERR_UWP_UNSAFE_ARCHIVE": "يحتوي أرشيف UWP على مسارات ملفات غير آمنة أو متعارضة. تم إيقاف التثبيت.",
+    "ERR_UWP_ARCHITECTURE": "لا يحتوي مثبّت UWP هذا على تطبيق متوافق مع بنية النظام الحالية.",
+    "ERR_UWP_ARCHIVE": "أرشيف UWP تالف أو يتجاوز حدود الاستخراج. نزّل مثبّتًا كاملًا مرة أخرى.",
+    "ERR_UWP_INSTALL": "فشل تثبيت UWP. راجع تفاصيل الخطأ وأعد المحاولة.",
+    "ERR_UWP_NOT_MINECRAFT": "هوية التطبيق أو الناشر لا تطابق حزمة Minecraft UWP مدعومة.",
+    "ERR_UWP_PACKAGE_NOT_FOUND": "لم يتم العثور على مثبّت UWP. حدّث قائمة الإصدارات أو نزّله مرة أخرى.",
+    "ERR_UWP_PACKAGE_NOT_SPECIFIED": "اختر مثبّت UWP أو نزّل هذا الإصدار أولًا.",
+    "ERR_UWP_CHANNEL": "حزمة UWP لا تطابق القناة المحددة. اختر القناة المطابقة أو استورد المثبّت المحلي مرة أخرى.",
+    "ERR_UWP_RESOURCE_BUNDLE": "يضم هذا المثبّت حزم موارد منفصلة وهي غير مدعومة. اختر مثبّتًا مستقلًا بدلًا منه.",
+    "ERR_UWP_INTEGRITY": "فشل المثبّت في فحص السلامة. نزّله مرة أخرى.",
+    "ERR_UWP_NOT_REGISTERED": "هذه النسخة غير مسجّلة في Windows. اختر تسجيل أولًا، ثم شغّلها بعد نجاح التسجيل.",
+    "ERR_UWP_PREPARE": "تعذّر تجهيز هذه النسخة للتسجيل في Windows. تحقق من أذونات مجلد النسخة ثم أعد المحاولة.",
+    "ERR_PKG_INVALID_GITHUB_PROXY": "أدخل رابط HTTP(S) صالحًا",
+    "ERR_UPGRADE_IN_USE": "ملفات النسخة قيد الاستخدام. أغلق Minecraft وأي نافذة أو برنامج يستخدم مجلد النسخة، ثم أعد المحاولة. لم يتم تغيير أي شيء.",
+    "ERR_UPGRADE_SWAP_FAILED": "تعذّر استبدال ملفات اللعبة. تمت استعادة النسخة إلى إصدارها السابق.",
+    "ERR_UPGRADE_PACKAGE_MISMATCH": "هذا المثبّت من نوع حزمة (GDK/UWP) مختلف عن النسخة.",
+    "ERR_UPGRADE_UWP_ONLY": "يمكن فقط لنسخ UWP تغيير الإصدار في مكانها. بالنسبة لنسخة GDK، ثبّت الإصدار الجديد كنسخة جديدة واستورد بيانات هذه النسخة.",
+    "ERR_UPGRADE_CHANNEL_MISMATCH": "هذا المثبّت من قناة (Release/Preview) مختلفة عن النسخة.",
+    "ERR_UPGRADE_SAME_VERSION": "النسخة تعمل بهذا الإصدار بالفعل.",
+    "ERR_UPGRADE_INSTANCE_NOT_FOUND": "تعذّر العثور على النسخة.",
+    "ERR_UPGRADE_INSTALLER_NOT_FOUND": "تعذّر العثور على المثبّت الذي تم تنزيله. نزّله مرة أخرى.",
+    "ERR_UPGRADE_INSTALLER_NOT_SPECIFIED": "لم يتم اختيار مثبّت.",
+    "ERR_UWP_DELTA_UNAVAILABLE": "لا يمكن ترقية هذا الإصدار بتنزيل التغييرات فقط (الخادم أو الحزمة لا يدعم ذلك). نزّل الحزمة الكاملة بدلًا من ذلك.",
+    "ERR_UWP_DELTA_DOWNLOAD": "فشل تنزيل الكتل المتغيرة. تحقق من اتصالك وأعد المحاولة؛ لم يتم تغيير النسخة.",
+    "ERR_UNSUPPORTED_FILE": "ملف أو مجلد غير مدعوم. استورد .mcworld أو .mcpack أو .mcaddon أو .mcmod أو .mcmodpack أو .zip أو .toml أو .dll أو مجلدًا.",
+    "ERR_NOT_A_MODPACK": "ليست حزمة مودات. يجب أن يكون ملف .mcmodpack أرشيف ZIP يعتمد lip.toml فيه على \"@modpack\" وعلى اللعبة (github.com/LiteLDev/minecraft).",
+    "ERR_FILE_NOT_FOUND": "الملف أو المجلد غير موجود.",
+    "ERR_ARKE_GAME_UNSUPPORTED": "لا يوجد إصدار من Arke لإصدار لعبة هذه النسخة.",
+    "ERR_ARKE_NEEDS_LL_CHANGE": "يحتاج Arke إلى إصدار LeviLamina مختلف عن الموجود في هذه النسخة. ثبّت Arke من صفحته على LeviMC أولًا، ثم ثبّت حزمة المظلل.",
+    "ERR_PKG_INDEX_UNAVAILABLE": "تعذّر الوصول إلى فهرس المودات (levimc.org).",
+    "ERR_MODCFG_PATH": "تعذّر فتح ملف الإعدادات هذا.",
+    "ERR_MODCFG_READ": "تعذّرت قراءة ملف الإعدادات.",
+    "ERR_MODCFG_PARSE": "ملف الإعدادات ليس JSON أو TOML صالحًا، لذا لا يمكن تعديله.",
+    "ERR_MODCFG_VALUE": "لا يمكن كتابة هذه القيمة في الملف.",
+    "ERR_MODCFG_WRITE": "تعذّرت كتابة ملف الإعدادات.",
+    "ERR_MODPACK_PACKAGE_STATE": "تعذّرت قراءة الحزم المثبّتة في هذه النسخة.",
+    "ERR_MODPACK_EXPORT": "تعذّرت كتابة حزمة المودات.",
+    "ERR_MODPACK_INVALID_METADATA": "اسم حزمة المودات أو معرّفها أو إصدارها غير صالح.",
+    "ERR_MODPACK_OUTPUT": "تعذّر حفظ حزمة المودات في ذلك الموقع.",
+    "ERR_MODPACK_READ": "تعذّرت قراءة حزمة المودات: لا تحتوي على lip.toml صالح.",
+    "ERR_MODPACK_NO_CLIENT_ENTRY": "لا تحتوي هذه الحزمة على شيء لعميل Minecraft.",
+    "ERR_MODPACK_NO_GAME_DEPENDENCY": "لا تحدد حزمة المودات هذه أي إصدار من Minecraft أو LeviLamina تحتاجه.",
+    "ERR_MODPACK_LOADER_DB": "تعذّر تحميل قائمة إصدارات LeviLamina. تحقق من اتصالك وأعد المحاولة.",
+    "ERR_MODPACK_NO_GAME": "لا يوجد إصدار Minecraft صادر يلبّي ما تحتاجه حزمة المودات هذه.",
+    "ERR_MODPACK_NO_GAME_VERSION": "إصدار لعبة هذه النسخة غير معروف أو ليس بصيغة مثل 1.21.130، لذا لا يمكن تصديرها كحزمة مودات.",
+    "ERR_OPTIONS_NOT_FOUND": "ليس لدى هذا اللاعب ملف options.txt بعد. شغّل اللعبة بهذا اللاعب أولًا.",
+    "ERR_OPTIONS_INVALID": "لا يمكن أن يحتوي المفتاح على ':' ولا يمكن أن تحتوي أي قيمة على فاصل أسطر.",
+    "ERR_OPTIONS_NO_PLAYER": "ليس لدى هذه النسخة ملفات لاعبين بعد. شغّل اللعبة وسجّل الدخول أولًا."
+  },
+  "filemanager": {
+    "sort": {
+      "name": "الاسم"
+    }
+  },
+  "file": {
+    "types": {
+      "folder": "مجلد",
+      "executable": "ملف تنفيذي",
+      "library": "مكتبة",
+      "archive": "أرشيف",
+      "image": "صورة",
+      "text": "نص",
+      "json": "JSON",
+      "jar": "JAR",
+      "mcpack": "MC Pack",
+      "mcaddon": "MC Addon",
+      "file": "ملف"
+    }
+  },
+  "mods": {
+    "file_filter_all": "جميع الملفات (*.*)",
+    "importing_title": "جارٍ الاستيراد…",
+    "importing_body": "يرجى الانتظار أثناء معالجة الملفات المحددة.",
+    "importing_count": "تمت معالجة {{done}} من {{total}} ملف",
+    "summary_title_done": "اكتمل الاستيراد",
+    "summary_title_partial": "اكتمل الاستيراد (مع إخفاقات جزئية)",
+    "summary_success": "نجح",
+    "summary_failed": "فشل",
+    "details_title": "تفاصيل المود",
+    "field_name": "الاسم",
+    "field_version": "الإصدار",
+    "field_type": "النوع",
+    "field_entry": "نقطة الدخول",
+    "field_author": "المؤلف",
+    "confirm_delete_body": "هل أنت متأكد من حذف {{type}} هذا؟ لا يمكن التراجع عن هذا الإجراء.",
+    "err_invalid_name": "اسم النسخة أو المود غير صالح",
+    "err_access_versions_dir": "تعذر الوصول إلى مجلد المثيلات",
+    "err_create_target_dir": "فشل إنشاء المجلد الهدف",
+    "err_open_zip": "تعذّر فتح ملف ZIP",
+    "err_open_package": "تعذّر فتح حزمة المود. اختر ملف .mcmod صالحًا",
+    "err_unsupported_file": "نوع ملف غير مدعوم. اختر ملف .mcmod",
+    "err_manifest_not_found": "لا يحتوي هذا الأرشيف على manifest.json، لذا فهو ليس حزمة مود صالحة",
+    "err_invalid_manifest": "ملف manifest.json في هذا الأرشيف غير صالح أو ينقصه حقول مطلوبة",
+    "err_manifest_entry_not_found": "لم يتم العثور على ملف نقطة الدخول المعلن في manifest.json",
+    "err_invalid_package": "هذا الأرشيف ليس حزمة مود صالحة",
+    "err_duplicate_folder": "يوجد مجلد مود بهذا الاسم بالفعل",
+    "err_read_zip_entry": "تعذّرت قراءة ملف داخل الأرشيف",
+    "err_write_file": "فشلت كتابة الملف",
+    "err_unknown": "خطأ غير معروف",
+    "overwrite_modal_title": "تم اكتشاف تكرار",
+    "overwrite_modal_body": "يوجد مود بهذا الاسم مثبّت بالفعل. هل تريد استبداله؟",
+    "toggle_label": "تفعيل المود",
+    "toggle_on": "مفعّل",
+    "toggle_off": "معطّل",
+    "toggle_desc_on": "المود مفعّل وسيُحمَّل عند بدء اللعبة.",
+    "toggle_desc_off": "المود معطّل ولن يُحمَّل عند بدء اللعبة.",
+    "only_enabled": "عرض المودات المفعّلة فقط",
+    "err_pkg_install_failed_suggestion": "فشل التثبيت. تحقق من تثبيت المثيل وLeviLamina بشكل صحيح ثم أعد المحاولة.",
+    "rc_warning": {
+      "title": "تحذير إصدار تجريبي",
+      "body_1": "إصدار LeviLamina ({{version}}) الذي توشك على تثبيته هو مرشح للإصدار (RC).",
+      "body_2": "هذا إصدار تجريبي قد يكون غير مستقر. يوصى به للمطورين أو المستخدمين المتقدمين فقط.",
+      "body_3": "هل تريد المتابعة؟"
+    },
+    "action_update": "تحديث",
+    "action_uninstall": "إلغاء التثبيت",
+    "action_configure": "ضبط",
+    "config_rejected": "لم يتم تطبيق التغيير",
+    "config_no_null": "TOML لا يحتوي على قيمة null.",
+    "config_discard": "تجاهل وإغلاق",
+    "config_unsaved": "{{n}} ملف بتغييرات غير محفوظة. أغلق لتجاهلها.",
+    "config_none": "هذا المود لا يحتوي على ملفات إعدادات.",
+    "config_schema_used": "المخطط: {{ref}}",
+    "config_schema_unused": "المخطط غير مستخدم: {{reason}}",
+    "config_json_note": "حفظ ملف JSON يزيل التعليقات منه.",
+    "config_invalid": "غير صالح",
+    "config_remove": "إزالة {{name}}",
+    "config_number": "رقم",
+    "config_set_value": "تعيين قيمة",
+    "config_new_key": "مفتاح جديد",
+    "config_add": "إضافة",
+    "config_type_string": "نص",
+    "config_type_number": "رقم",
+    "config_type_boolean": "منطقي",
+    "config_type_object": "كائن",
+    "config_type_array": "مصفوفة",
+    "config_type_null": "Null",
+    "action_promote_install": "تمييز كمثبت يدويًا",
+    "action_promote_install_success": "تم وضع علامة على {{name}} كمثبّت يدويًا ولن تتم إزالته تلقائيًا",
+    "action_promote_install_failed_no_version": "لم يتم العثور على إصدار مثبّت لهذه الحزمة",
+    "batch_update_title": "تحديث المودات دفعة واحدة",
+    "batch_update_body": "تم تحديد {{selected}} مود، يمكن تحديث {{updatable}} منها. هل تريد المتابعة؟",
+    "batch_uninstall_title": "إلغاء تثبيت المودات دفعة واحدة",
+    "batch_uninstall_body": "أنت على وشك إلغاء تثبيت {{count}} من المودات. هل تريد المتابعة؟",
+    "update_available": "التحديث إلى {{version}}",
+    "update_latest": "الأحدث بالفعل",
+    "no_update_source": "لا يوجد مصدر تحديث",
+    "err_ll_managed_in_version_settings": "لا يمكن إدارة LeviLamina إلا في إعدادات المثيل",
+    "action_result_title_done": "اكتملت العملية",
+    "action_result_title_partial": "اكتملت العملية (إخفاقات جزئية)",
+    "action_result_title_failed": "فشلت العملية",
+    "tab_all": "الكل",
+    "tab_normal": "المودات العادية",
+    "tab_packages": "مودات الحزم",
+    "pkg_children_summary": "يتضمن: {{children}} (+{{count}})",
+    "pkg_open_package": "فتح الحزمة",
+    "pkg_sync_loading": "المودات المحلية جاهزة. جارٍ تحميل التفاصيل عبر الإنترنت…",
+    "pkg_sync_error": "التفاصيل عبر الإنترنت غير متاحة مؤقتًا. يتم عرض المودات المحلية فقط.",
+    "overwrite_and_import": "استبدال واستيراد"
+  },
+  "terms": {
+    "title": "اتفاقية ترخيص LeviLauncher",
+    "body": "مرحبًا بك في LeviLauncher\n\nباستخدامك هذا البرنامج، فإنك توافق على ما يلي:\n• هذا مشغّل Minecraft غير رسمي\n• يجب أن تمتلك نسخة مرخّصة قانونيًا من Minecraft؛ وإلا فستعمل اللعبة في الوضع التجريبي\n• يُحظر أي شكل من أشكال القرصنة أو الغش\n• استخدام المودات وحزم الموارد على مسؤوليتك الخاصة\n• LeviLauncher غير تابع لـ Mojang أو Microsoft\n\nيُعد استمرارك في استخدام هذا البرنامج قبولًا لهذه الشروط",
+    "agree": "موافق ومتابعة",
+    "decline": "رفض وخروج"
+  },
+  "contentdownload": {
+    "title": "مركز الموارد"
+  },
+  "curseforge": {
+    "title": "CurseForge",
+    "search_placeholder": "ابحث في موارد اللعبة…",
+    "search": "بحث",
+    "minecraft_version": "إصدار Minecraft",
+    "select_version": "اختر الإصدار",
+    "all_versions": "كل الإصدارات",
+    "load_error": "تعذّر تحميل البيانات. يرجى المحاولة مرة أخرى.",
+    "search_error": "فشل البحث. يرجى المحاولة مرة أخرى.",
+    "class": "الصنف",
+    "select_class": "اختر الفئة",
+    "all_classes": "كل الأصناف",
+    "category": "الفئة",
+    "select_category": "اختر التصنيف",
+    "sort_by": "الترتيب حسب",
+    "select_sort": "اختر الترتيب",
+    "by_author": "بواسطة {{author}}",
+    "downloads": "التنزيلات",
+    "updated": "محدّث",
+    "created": "تاريخ الإنشاء",
+    "size": "الحجم",
+    "game_version": "إصدار Minecraft",
+    "mod_not_found": "المود غير موجود",
+    "go_back": "رجوع",
+    "by": "بواسطة",
+    "install_action": "تثبيت",
+    "website": "الموقع الإلكتروني",
+    "source": "المصدر",
+    "issues": "المشكلات",
+    "no_download_url": "لا يتوفر رابط تنزيل",
+    "no_files_found": "لم يتم العثور على ملفات",
+    "sort": {
+      "featured": "مميّز",
+      "popularity": "الشعبية",
+      "last_updated": "آخر تحديث",
+      "creation_date": "تاريخ الإنشاء",
+      "total_downloads": "إجمالي التنزيلات"
+    },
+    "install": {
+      "downloading_title": "جارٍ تنزيل المحتوى",
+      "select_version_title": "اختر نسخة اللعبة",
+      "select_player_title": "اختر لاعبًا",
+      "importing_title": "جارٍ استيراد المحتوى",
+      "success_title": "نجاح",
+      "error_title": "خطأ",
+      "downloading_body": "جارٍ تنزيل الملف…",
+      "select_version_body": "يرجى اختيار نسخة اللعبة المراد الاستيراد إليها:",
+      "local_installation": "نسخة محلية",
+      "select_version_placeholder": "اختر مثيلًا",
+      "registered": "مسجّلة",
+      "select_player_body": "يتطلب هذا المحتوى اختيار لاعب:",
+      "player_label": "اللاعب",
+      "select_player_placeholder": "اختر لاعبًا",
+      "importing_body": "جارٍ استيراد المحتوى…",
+      "success_msg": "نجح الاستيراد",
+      "success_desc": "تم استيراد المحتوى بنجاح إلى النسخة المحددة.",
+      "failed_msg": "فشل الاستيراد",
+      "next": "التالي",
+      "close": "إغلاق",
+      "installing_title": "جارٍ تثبيت الحزمة",
+      "installing_body": "جارٍ تثبيت الملف عبر مدير الحزم…",
+      "package_success_msg": "مثبت",
+      "package_success_desc": "تم تثبيت المحتوى كحزمة، لذا يتتبعه مدير الحزم ويمكنه تحديثه أو إلغاء تثبيته.",
+      "also_installs": "يثبّت أيضًا النصف الآخر الصادر معه: {{files}}",
+      "arke_check": "جارٍ فحص Arke",
+      "arke_installing_body": "جارٍ التحقق من وجود Arke الذي يشغّل حزم المظللات، وتثبيته عند الحاجة…",
+      "shader_success_desc": "تم تثبيت حزمة المظللات كحزمة في مجلد shaderpacks الخاص بـ Arke؛ ويتتبعها مدير الحزم. داخل اللعبة، افتح إعدادات Arke (الزر في أعلى اليسار) واخترها."
+    },
+    "loading_description": "جارٍ تحميل الوصف…",
+    "mod_tabs": {
+      "description": "الوصف",
+      "files": "ملفات"
+    },
+    "mod_files": {
+      "title": "جميع الملفات",
+      "table_aria_label": "جدول ملفات المود",
+      "columns": {
+        "type": "النوع",
+        "name": "الاسم",
+        "uploaded": "تاريخ الرفع",
+        "size": "الحجم",
+        "downloads": "التنزيلات",
+        "actions": "الإجراءات"
+      }
+    },
+    "shaders_class": "المظللات (Arke)"
+  },
+  "catalog": {
+    "search_placeholder": "البحث عن المودات…",
+    "sort_by": "الترتيب حسب",
+    "select_sort": "اختر الترتيب",
+    "no_description": "لا يوجد وصف متاح",
+    "no_results": "لم يتم العثور على نتائج",
+    "ll_version_label": "إصدار LeviLamina",
+    "ll_version_placeholder": "اختر إصدار LeviLamina",
+    "ll_all_versions": "كل إصدارات LeviLamina",
+    "game_version_label": "إصدار اللعبة",
+    "game_version_placeholder": "اختر إصدار اللعبة",
+    "game_all_versions": "كل إصدارات اللعبة",
+    "mapping_unavailable_hint": "معلومات إصدار LeviLamina غير متاحة، لذا عُطّل مرشح الإصدار لتجنب النتائج الخاطئة.",
+    "files": {
+      "game_versions_unknown": "لا يوجد إصدار لعبة مطابق",
+      "version_count": "{{count}} إصدارات",
+      "game_versions_label": "إصدارات اللعبة",
+      "game_versions_unrestricted": "لا قيود على إصدار اللعبة",
+      "game_versions_unavailable": "التوافق غير معروف",
+      "dependencies_count": "{{count}} تبعيات",
+      "install": "تثبيت",
+      "upgrade": "ترقية",
+      "downgrade": "الرجوع إلى إصدار أقدم",
+      "reinstall": "إعادة التثبيت",
+      "redirect": "الانتقال إلى المحمّل",
+      "instance_game_version_label": "إصدار اللعبة",
+      "select_instance_title": "اختر المثيل المستهدف",
+      "installing_version_label": "إصدار الحزمة المراد تثبيته",
+      "variant_label": "المتغير",
+      "variant_hint_keep_default": "معظم الحزم لها متغير واحد فقط. احتفظ بالافتراضي ما لم يذكر المؤلف خلاف ذلك.",
+      "variant_placeholder": "اختر نسخة متغيرة",
+      "select_version_incompatible_hint": "الإصدار {{version}} غير متوافق مع إصدار اللعبة {{gameVersion}}.",
+      "checking_ll_state": "جارٍ التحقق من حالة LeviLamina…",
+      "mapping_unavailable_blocked_hint": "معلومات توافق LeviLamina مع إصدار اللعبة هذا غير متاحة، لذا حُظر التثبيت لتجنب تثبيت حزمة خاطئة.",
+      "ll_missing_redirect_hint": "LeviLamina غير مثبّت لهذه النسخة. سيفتح النقر على \"الانتقال إلى المحمّل\" علامة تبويب المحمّل في إعدادات النسخة لتثبّته يدويًا أولًا.",
+      "ll_missing_redirect_to_loader": "LeviLamina غير مثبّت. جارٍ التحويل إلى علامة تبويب المحمّل في إعدادات النسخة.",
+      "ll_installed_incompatible_hint": "إصدار LeviLamina المثبّت {{installedVersion}} غير متوافق مع هذه الحزمة. يرجى ضبط LeviLamina يدويًا أولًا.",
+      "action_failed": "فشلت العملية: {{error}}",
+      "tab_label": "الإصدارات",
+      "table_aria_label": "جدول ملفات الحزمة",
+      "install_success": "اكتمل التثبيت بنجاح",
+      "upgrade_success": "اكتملت الترقية بنجاح",
+      "downgrade_success": "اكتمل الرجوع إلى إصدار أقدم بنجاح",
+      "reinstall_success": "اكتملت إعادة التثبيت بنجاح",
+      "current_installed_version_label": "الإصدار المثبت حاليًا",
+      "checking_current_installed_version": "جارٍ التحقق من الإصدار المثبت حاليًا…",
+      "prerelease": "إصدار تمهيدي",
+      "modpack": "حزمة تعديلات",
+      "released_on": "صدر في {{date}}",
+      "no_client_variant": "لا يوجد لهذا المود نسخة متغيرة للعميل على {{platform}}، لذا لا يستطيع LeviLauncher تثبيته.",
+      "new_instance_hint": "يعمل الإصدار {{version}} على Minecraft {{gameVersion}} مع LeviLamina {{llVersion}}. يمكن لنسخة جديدة من تلك اللعبة تشغيله.",
+      "new_instance_hint_game": "يعمل الإصدار {{version}} على Minecraft {{gameVersion}}. يمكن لنسخة جديدة من تلك اللعبة تشغيله.",
+      "new_instance_button": "نسخة جديدة لـ Minecraft {{gameVersion}}"
+    },
+    "guide": {
+      "open_button": "دليل المطور",
+      "title": "دليل مطوري مودات LeviMC",
+      "description": "إذا أردت أن يظهر مودك على LeviMC في LeviLauncher، فانشره مع lip.toml كما هو موضح في الوثائق.",
+      "manifest_hint": "يعرض LeviLauncher المود عندما يحتوي lip.toml لأحدث إصدار منه على مدخل بـ side = \"client\" وplatform = \"win-x64\"، ويثبّت النسخة المتغيرة المختارة لهما: \"client\" أولًا، ثم النسخة الافتراضية \"\"، ثم الباقي بحسب الاسم.",
+      "variant_hint": "أضف مدخلًا واحدًا لكل جهة ومنصة يدعمها المود، مثل مدخل [[variants.\"\"]] بـ side = \"client\" وplatform = \"win-x64\" بجانب مدخل الخادم. مع وسوم موصى بها مثل \"library\" أو \"economy\" في [info] tags، يظهر المود ضمن تلك الفلاتر.",
+      "docs_button": "عرض المواصفات الكاملة",
+      "close_button": "إغلاق"
+    },
+    "title": "قائمة الحزم",
+    "sort_options": {
+      "relevance": "الصلة",
+      "popularity": "الشعبية",
+      "updated": "محدّث",
+      "newest": "الأحدث"
+    },
+    "filters": {
+      "title": "المرشحات",
+      "title_count": "الفلاتر ({{count}})",
+      "clear": "مسح جميع المرشحات",
+      "active": "الفلاتر النشطة",
+      "category": "الفئة",
+      "tags": "الوسوم",
+      "other_tags": "وسوم أخرى",
+      "license": "الترخيص",
+      "dependencies": "التبعيات",
+      "exclude": "استبعاد {{label}}",
+      "not_label": "ليس {{label}}",
+      "remove": "إزالة الفلتر: {{label}}",
+      "show_more": "عرض {{count}} إضافية",
+      "show_fewer": "عرض أقل",
+      "search_tags": "ابحث في الوسوم…",
+      "license_ids": "تراخيص {{family}}",
+      "depends_on": "يعتمد على {{name}}",
+      "more_by_owner": "المزيد من {{owner}}",
+      "more_tags": "{{count}} أخرى"
+    },
+    "category": {
+      "mod": "المودات",
+      "modpack": "حزم التعديلات"
+    },
+    "tags": {
+      "adventure": "المغامرة",
+      "cursed": "غريب",
+      "decoration": "ديكور",
+      "economy": "اقتصاد",
+      "equipment": "معدات",
+      "food": "طعام",
+      "game-mechanics": "آليات اللعبة",
+      "library": "مكتبة",
+      "magic": "سحر",
+      "management": "الإدارة",
+      "minigame": "لعبة مصغّرة",
+      "mobs": "الكائنات",
+      "optimization": "تحسين الأداء",
+      "social": "اجتماعي",
+      "storage": "التخزين",
+      "technology": "تقنية",
+      "transportation": "مواصلات",
+      "utility": "أدوات مساعدة",
+      "worldgen": "توليد العالم"
+    },
+    "license": {
+      "permissive": "متساهل",
+      "weak-copyleft": "حقوق متروكة ضعيفة",
+      "copyleft": "حقوق متروكة",
+      "other": "أخرى",
+      "none": "بلا ترخيص"
+    },
+    "variant_default": "افتراضي",
+    "mod_id": "معرّف المورد",
+    "by_author_inline": "بواسطة {{author}}",
+    "downloads_count_one": "{{value}} تنزيل",
+    "downloads_count": "{{value}} تنزيل",
+    "updated_date": "حُدّث {{date}}",
+    "task_console": {
+      "title_install": "جارٍ التثبيت",
+      "title_upgrade": "جارٍ الترقية",
+      "title_downgrade": "جارٍ الرجوع إلى إصدار أقدم",
+      "title_reinstall": "جارٍ إعادة التثبيت",
+      "title_update": "جارٍ التحديث",
+      "title_uninstall": "جارٍ إلغاء التثبيت",
+      "title_generic": "مهمة الحزمة",
+      "status_running": "قيد التشغيل",
+      "status_success": "نجاح",
+      "status_failed": "فشل",
+      "target_label": "الهدف",
+      "progress_label": "التقدم",
+      "log_title": "مخرجات السجل",
+      "no_output": "لا توجد مخرجات بعد",
+      "waiting_start": "في انتظار مدير الحزم…",
+      "copy_logs": "نسخ السجلات",
+      "copy_success": "تم نسخ السجلات",
+      "close": "إغلاق",
+      "stage_install_pkg": "جارٍ تثبيت الحزمة المستهدفة",
+      "stage_fallback_delete": "إلغاء تثبيت الحزمة غير متاح؛ تتم إزالة المجلد بدلًا من ذلك"
+    },
+    "task_progress": {
+      "stage_task": "جارٍ تطبيق الحزم",
+      "stage_resolve": "جارٍ حل الحزم",
+      "stage_solve": "جارٍ حل التبعيات",
+      "stage_git_fetch": "جارٍ الجلب من Git",
+      "stage_download": "جارٍ التنزيل",
+      "stage_extract": "جارٍ الاستخراج",
+      "stage_place": "جارٍ نسخ الملفات",
+      "stage_scripts": "جارٍ تشغيل النصوص البرمجية",
+      "stage_remove": "جارٍ إزالة الملفات",
+      "stage_cache_clean": "جارٍ حذف الذاكرة المؤقتة",
+      "stage_generic": "جارٍ العمل",
+      "unit_files": "ملفات",
+      "unit_objects": "الكائنات",
+      "unit_blobs": "Blobs",
+      "unit_packages": "الحزم",
+      "unit_commands": "الأوامر",
+      "unit_manifests": "ملفات البيان المقروءة",
+      "amount": "{{unit}}: {{current}} / {{total}}",
+      "amount_unknown": "{{unit}}: {{current}}",
+      "outer": "العنصر {{current}} من {{total}}",
+      "show_log": "عرض السجل",
+      "hide_log": "إخفاء السجل"
+    },
+    "package": {
+      "confirm_install_title": "تأكيد التثبيت",
+      "confirm_install_body": "هل أنت متأكد من {{action}} {{package}} {{version}} لـ {{instance}}؟"
+    }
+  },
+  "server": {
+    "offline": "غير متصل أو يتعذر الوصول إليه",
+    "players": "اللاعبون المتصلون",
+    "delay": "زمن الاستجابة",
+    "online": "متصل",
+    "version": "الإصدار"
+  },
+  "installpage": {
+    "error": {
+      "dll_dependency_missing": "Visual C++ Runtime مفقود",
+      "name_required": "الاسم مطلوب",
+      "msixvc_not_specified": "لم يتم تحديد حزمة المثبّت",
+      "unknown": "خطأ غير معروف",
+      "nh_err_unknown": "خطأ غير معروف",
+      "nh_err_exception": "توقف المثبّت بشكل غير متوقع. يرجى المحاولة مرة أخرى.",
+      "nh_err_invalid_params": "تلقى المثبّت إعدادات غير صالحة. يرجى المحاولة مرة أخرى.",
+      "nh_err_key_not_found": "فشل التحقق من حزمة مثبّت اللعبة. يرجى حذف المثبّت وإعادة المحاولة.",
+      "nh_err_unauthorized_caller": "يرجى التأكد من عدم تغيير اسم الملف التنفيذي للمشغّل (LeviLauncher.exe)",
+      "nh_err_pipe_open_failed": "تعذّر تتبع تقدّم التثبيت. يرجى المحاولة مرة أخرى.",
+      "nh_err_input_not_found": "لم يتم العثور على ملف المثبّت. نزّله مرة أخرى.",
+      "nh_err_output_dir_invalid": "لا يمكن استخدام موقع التثبيت. اختر مجلدًا آخر.",
+      "nh_err_parse_failed": "تعذّرت قراءة ملف المثبّت. نزّله مرة أخرى.",
+      "nh_err_extract_failed": "تعذّر استخراج ملف المثبّت. نزّله مرة أخرى."
+    }
+  },
+  "analytics": {
+    "prompt": {
+      "title": "هل تريد المساعدة في تحسين LeviLauncher؟",
+      "body": "بإذنك، يستخدم LeviLauncher خدمة Google Analytics لقياس زيارات صفحات المشغّل ومعلومات الجهاز الأساسية لتحسين الميزات والواجهة. تستخدم Google Analytics ملفات تعريف الارتباط للتعرف على الزيارات. لا نرسل تفاصيل الحساب أو بيانات اللعبة أو مسارات الملفات المحلية. يمكنك إيقاف هذا في أي وقت من الإعدادات > الخصوصية.",
+      "enable": "السماح والتفعيل",
+      "disable": "ليس الآن",
+      "google_analytics_terms": "شروط Google Analytics",
+      "google_privacy": "سياسة خصوصية Google"
+    }
+  },
+  "audit": {
+    "primary": {
+      "local_install": "تثبيت محلي",
+      "download_minecraft": "تنزيل Minecraft",
+      "select_instance_first": "اختر نسخة لاستخدام هذه الإجراءات.",
+      "clear_filters": "مسح البحث والفلاتر",
+      "download": {
+        "verifying": "جارٍ التحقق من سلامة الحزمة",
+        "cancel": "إلغاء التنزيل",
+        "remove": "إزالة السجل",
+        "remove_hint": "إزالة السجل؛ يبقى الملف الذي تم تنزيله",
+        "progress": "تقدّم تنزيل {{name}}",
+        "failed": "تعذّر تحميل الإصدارات. تحقق من اتصالك وأعد المحاولة.",
+        "stale": "تعذر تحديث الإصدارات. يتم عرض القائمة المحفوظة.",
+        "no_matches": "لا توجد إصدارات تطابق بحثك أو الفلاتر."
+      },
+      "instances": {
+        "failed": "تعذّر تحميل النسخ. أعد المحاولة.",
+        "empty": "لا توجد نسخ مثبّتة بعد",
+        "empty_description": "نزّل Minecraft أو استورد مثبّتًا محليًا لإنشاء نسختك الأولى.",
+        "no_matches": "لا توجد نسخ تطابق بحثك أو الفلاتر.",
+        "settings": "إعدادات {{name}}"
+      },
+      "install": {
+        "failed": "فشل التثبيت",
+        "copy_details": "نسخ تفاصيل الخطأ",
+        "copied": "تم نسخ تفاصيل الخطأ",
+        "copy_failed": "تعذّر النسخ. حدّد نص الخطأ أعلاه وانسخه.",
+        "go_launch": "اختيار والانتقال إلى التشغيل"
+      },
+      "onboarding": {
+        "keep_current": "المتابعة بالمجلد الحالي"
+      },
+      "clear_search": "مسح البحث"
+    },
+    "mods": {
+      "name_required": "أدخل اسم المود قبل الاستيراد.",
+      "clear_search": "مسح البحث",
+      "clear_filters": "مسح المرشحات",
+      "no_filtered_results": "لا توجد مودات مثبّتة تطابق البحث أو الفلاتر الحالية.",
+      "more_actions": "مزيد من الإجراءات لـ {{name}}",
+      "view_details": "عرض تفاصيل {{name}}",
+      "copy_project_link": "نسخ رابط المشروع",
+      "link_copied": "تم نسخ رابط المشروع",
+      "copy_failed": "تعذّر نسخ الرابط. يرجى المحاولة مرة أخرى.",
+      "project_page": "فتح صفحة المشروع",
+      "detail_load_failed": "تعذّر تحميل هذا المشروع. تحقق من اتصالك وأعد المحاولة.",
+      "description_load_failed": "تعذّر تحميل الوصف. لا يزال المشروع وملفاته متاحين.",
+      "files_load_failed": "تعذّر تحميل الملفات. يرجى المحاولة مرة أخرى.",
+      "catalog_load_failed": "تعذّر تحميل قائمة الحزم. تحقق من اتصالك وأعد المحاولة.",
+      "install_file": "تثبيت {{name}}",
+      "path_save_success": "تم حفظ مسار التخزين",
+      "path_reset_success": "تمت استعادة مسار التخزين الافتراضي",
+      "path_save_failed": "تعذّر تحديث مسار التخزين: {{message}}",
+      "close_update_window": "إغلاق نافذة التحديث",
+      "update_recovery": "أغلق نافذة التحديث هذه، ثم أعد فتح LeviLauncher وتحقق من التحديثات مرة أخرى. إذا استمرت المشكلة، نزّل أحدث مثبّت من صفحة المشروع الرسمية.",
+      "theme_color": "{{name}} ({{hex}})",
+      "custom_color": "لون سمة مخصص",
+      "github": "فتح LiteLDev على GitHub",
+      "discord": "الانضمام إلى مجتمع Discord",
+      "colors": {
+        "emerald": "زمردي",
+        "blue": "أزرق",
+        "violet": "بنفسجي",
+        "amber": "كهرماني",
+        "pink": "وردي",
+        "cyan": "سماوي",
+        "win_yellow": "أصفر Windows",
+        "win_orange": "برتقالي Windows",
+        "win_red": "أحمر Windows",
+        "win_blue": "أزرق Windows",
+        "win_green": "أخضر Windows",
+        "win_purple": "أرجواني Windows",
+        "win_teal": "أخضر مزرق Windows",
+        "win_pink_red": "أحمر وردي Windows",
+        "win_light_orange": "برتقالي فاتح",
+        "win_orange_red": "أحمر برتقالي",
+        "win_red_orange": "برتقالي محمر",
+        "win_light_red": "أحمر فاتح",
+        "win_bright_red": "أحمر ساطع",
+        "win_deep_red": "أحمر داكن عميق",
+        "win_rose": "الوردي",
+        "win_dark_rose": "وردي داكن",
+        "win_magenta": "أرجواني فاقع",
+        "win_dark_magenta": "أرجواني فاقع داكن",
+        "win_orchid": "أوركيدي",
+        "win_dark_orchid": "أوركيدي داكن",
+        "win_dark_blue": "أزرق داكن",
+        "win_light_purple": "بنفسجي فاتح",
+        "win_medium_purple": "بنفسجي متوسط",
+        "win_dark_purple": "بنفسجي داكن",
+        "win_light_magenta": "أرجواني فاقع فاتح",
+        "win_deep_purple": "بنفسجي عميق",
+        "win_dark_teal": "أخضر مزرق داكن",
+        "win_cyan": "سماوي Windows",
+        "win_dark_cyan": "سماوي داكن",
+        "win_green_blue": "أخضر مائل للأزرق",
+        "win_dark_green_blue": "أخضر مزرق داكن جدًا",
+        "win_light_green": "أخضر فاتح",
+        "win_gray": "رمادي",
+        "win_dark_gray": "رمادي داكن",
+        "win_blue_gray": "رمادي مزرق",
+        "win_dark_blue_gray": "رمادي مزرق داكن",
+        "win_green_gray": "رمادي مخضر",
+        "win_dark_green_gray": "رمادي مخضر داكن",
+        "win_olive": "زيتوني",
+        "win_dark_green": "أخضر داكن",
+        "win_medium_gray": "رمادي متوسط",
+        "win_darker_gray": "رمادي فحمي",
+        "win_slate_gray": "رمادي أردوازي"
+      },
+      "color_preview": "معاينة اللون: {{hex}}",
+      "invalid_hex": "أدخل ستة أرقام سداسية عشرية، مثل #10B981.",
+      "invalid_rgb": "أدخل عددًا صحيحًا من 0 إلى 255.",
+      "rgb_red": "أحمر (R)",
+      "rgb_green": "أخضر (G)",
+      "rgb_blue": "أزرق (B)"
+    },
+    "usability": {
+      "process_all": "جميع عمليات Minecraft البالغ عددها {{count}}",
+      "process_confirm": "إنهاء عمليات Minecraft؟",
+      "process_warning": "سيؤدي هذا إلى إنهاء {{target}} بالقوة. قد يضيع تقدّم اللعبة غير المحفوظ. هل تريد المتابعة؟",
+      "process_success": "تم إنهاء عمليات Minecraft.",
+      "process_failed": "تعذّر إكمال عملية الإنهاء: {{message}}",
+      "continue_editing": "متابعة التحرير",
+      "discard_leave": "تجاهل ومغادرة",
+      "start_using": "ابدأ استخدام LeviLauncher",
+      "root_load_failed": "تعذّر التحقق من مجلد المحتوى الحالي. أعد المحاولة، أو اختر مجلدًا قابلًا للكتابة وطبّقه قبل المتابعة.",
+      "content_load_failed": "تعذّر تحميل هذا المحتوى. يرجى المحاولة مرة أخرى.",
+      "worlds_partial": "تعذّرت قراءة معلومات {{count}} من العوالم. هذه المجلدات غير موجودة في القائمة:",
+      "choose_player": "اختر لاعبًا أولًا. إن لم يتوفر أي لاعب، فأنشئ ملف لاعب أو سجّل الدخول إليه داخل اللعبة.",
+      "appearance_theme": "السمة والألوان",
+      "appearance_layout": "التخطيط والحركة",
+      "appearance_wallpaper": "الخلفية",
+      "appearance_material": "الخامات والمقروئية",
+      "search_settings": "البحث في الإعدادات",
+      "search_count": "تم العثور على {{count}} من أقسام الإعدادات",
+      "browse_downloads": "استعراض التنزيلات",
+      "download_filters": "تصفية مهام التنزيل",
+      "download_all": "جميع المهام",
+      "download_active": "قيد التنفيذ",
+      "download_done": "مكتملة",
+      "download_failed": "فاشلة / ملغاة",
+      "install_download": "تثبيت هذا الإصدار",
+      "main_nav": "التنقل الرئيسي",
+      "browse_content": "استعراض المحتوى"
+    }
+  },
+  "uwp": {
+    "register_button": "تسجيل",
+    "registering": "جارٍ التسجيل…",
+    "unregistering": "جارٍ إلغاء التسجيل…",
+    "launching": "جارٍ التشغيل…",
+    "local_installer": "اختر مثبّتًا محليًا",
+    "package_type": "نوع حزمة اللعبة",
+    "beta": "تجريبي",
+    "install_description": "يثبّت حزمة لعبة Microsoft Store (UWP) ويشغّلها عبر تسجيل تطبيقات Windows. يدعم عزل النسخة ووحدة التحكم ومودات DLL الأصلية المتوافقة.",
+    "isolation_min_version": "يتطلب عزل نسخ UWP الإصدار {{version}} أو أحدث.",
+    "launch_options_description": "يدعم UWP x64 عزل النسخة ووحدة التحكم. يخزّن العزل بيانات اللعبة المحلية في مجلد النسخة؛ ولا تُنسخ البيانات المشتركة الموجودة تلقائيًا. لا تزال الألعاب تُشغَّل عبر تنشيط تطبيقات Windows؛ وسائط التشغيل ومتغيرات البيئة غير متاحة.",
+    "loader_description": "يمكن لـ UWP x64 تحميل مودات DLL الأصلية ذات التحميل المسبق المتوافقة مع إصدار اللعبة المحدد. استوردها من إدارة المودات أو ضعها في مجلد mods الخاص بالنسخة. التثبيت التلقائي لـ LeviLamina متاح حاليًا فقط لإصدارات GDK المدعومة.",
+    "shared_content": "نسخ UWP غير المعزولة تشارك محتوى اللعبة لتطبيق Windows نفسه",
+    "open_content_dir": "فتح مجلد محتوى UWP",
+    "not_specified": "اختر مثبّت UWP أو نزّل هذا الإصدار أولًا.",
+    "resolving_download": "جارٍ التحديد…"
+  },
+  "troubleshoot": {
+    "causes_title": "الأسباب المحتملة",
+    "steps_title": "كيفية الإصلاح",
+    "open_faq": "اقرأ المزيد في الأسئلة الشائعة",
+    "open_faq_index": "تصفّح الأسئلة الشائعة",
+    "learn_more": "اعرف المزيد",
+    "how_to_fix": "الأسباب المحتملة والحلول",
+    "action_failed": "تعذّر فتحه",
+    "action_failed_body": "تعذّر على Windows فتح الرابط أو صفحة الإعدادات.",
+    "installer_started": "بدأ المثبّت",
+    "installer_started_body": "اتبع تعليمات Windows. شغّل التشخيص مرة أخرى عند انتهائه.",
+    "developer_mode_enabled": "وضع المطور مفعّل",
+    "developer_mode_failed": "لم يتم تفعيل وضع المطور",
+    "developer_mode_failed_body": "تم رفض مطالبة المسؤول أو حظرها. فعّله من الإعدادات > النظام > للمطورين.",
+    "download_failed_title": "فشل التنزيل",
+    "download_start_failed_title": "تعذّر بدء التنزيل",
+    "download_failed_hint": "يعرض مدير التنزيلات الأسباب المحتملة وزر التشخيص.",
+    "version_list_failed_hint": "قائمة الإصدارات تأتي من GitHub. إذا استمر الفشل، فعّل \"استخدام مصادر المرايا\" في الإعدادات أو شغّل التشخيص.",
+    "action": {
+      "diagnose": "تشغيل التشخيص",
+      "install_vcruntime": "تثبيت Visual C++ Runtime",
+      "install_gameinput": "تثبيت GameInput",
+      "open_gaming_services": "الحصول على Gaming Services",
+      "open_minecraft_store": "فتح Minecraft في المتجر",
+      "open_preview_store": "الحصول على Minecraft Preview",
+      "open_buy": "شراء Minecraft",
+      "open_devices": "إدارة الأجهزة",
+      "open_orders": "سجل الطلبات",
+      "enable_developer_mode": "تفعيل وضع المطور",
+      "open_developer_settings": "فتح إعدادات المطور",
+      "open_proxy_settings": "فتح إعدادات الوكيل",
+      "open_date_settings": "فتح إعدادات التاريخ والوقت",
+      "open_region_settings": "فتح إعدادات المنطقة",
+      "open_apps_settings": "فتح التطبيقات المثبّتة",
+      "open_storage_settings": "فتح إعدادات التخزين",
+      "open_mirror_settings": "فتح إعدادات إدارة الحزم",
+      "open_wine_settings": "فتح إعدادات Wine",
+      "open_data_settings": "فتح إعدادات مجلد البيانات",
+      "open_process_settings": "فتح العمليات الجارية",
+      "open_update_settings": "فتح إعدادات التحديث",
+      "open_download_page": "الانتقال إلى صفحة التنزيل",
+      "open_account": "فتح قائمة الحساب",
+      "open_logs": "فتح مجلد السجلات",
+      "open_releases": "فتح GitHub Releases"
+    },
+    "license": {
+      "preview_only": {
+        "title": "Release غير متاح لهذا الحساب، لكن Preview متاح",
+        "body": "رفضت Microsoft ترخيص Release لهذا الحساب بينما ترخيص Preview متوفر. عادةً تكون اللعبة قد اشتُريت بحساب Microsoft آخر، أو تم استرداد المبلغ، أو جاءت من اشتراك Game Pass انتهى، أو بلغ الحساب حد 10 أجهزة. تحقق من مكتبة Microsoft Store وسجل الطلبات، وأزل الأجهزة التي لم تعد تستخدمها، ثم حدّث.",
+        "banner": "ستفشل إصدارات Release في التنزيل أو التثبيت بهذا الحساب؛ أما إصدارات Preview فتعمل."
+      },
+      "release_only": {
+        "title": "Preview غير متاح لهذا الحساب",
+        "body": "ترخيص Release متوفر، لكن Preview يحتاج ترخيصه الخاص: احصل على \"Minecraft Preview\" مرة واحدة من Microsoft Store أو تطبيق Xbox بهذا الحساب. في البر الرئيسي للصين، اضبط أولًا منطقة Windows على بلد آخر، لأن المتجر لا يعرض Preview هناك.",
+        "banner": "يمكن تثبيت إصدارات Release؛ أما إصدارات Preview فستفشل حتى يحصل هذا الحساب على ترخيص Preview."
+      },
+      "trial": {
+        "title": "ترخيص تجريبي فقط",
+        "body": "منحت Microsoft ترخيصًا تجريبيًا فقط. عادةً لا يملك الحساب اللعبة الكاملة، أو أن اللعبة الكاملة على حساب آخر، أو بلغ الحساب حد 10 أجهزة.",
+        "banner": "سيفشل تثبيت إصدارات اللعبة حتى يحصل هذا الحساب على ترخيص كامل."
+      },
+      "none": {
+        "title": "هذا الحساب لا يملك Minecraft for Windows",
+        "body": "لا Release ولا Preview مرخّص. سجّل الدخول بحساب Microsoft الذي اشترى Minecraft for Windows (تسجيل الدخول إلى Xbox داخل اللعبة لا يكفي)، أو اشترها.",
+        "banner": "يتطلب تنزيل إصدارات اللعبة وتثبيتها حسابًا يملك Minecraft for Windows."
+      },
+      "error": {
+        "title": "تعذّر فحص التراخيص",
+        "body": "تعذّر على المشغّل الوصول إلى Microsoft لفحص التراخيص. السبب المعتاد هو وكيل أو VPN أو \"مسرّع شبكة\" أو ساعة نظام خاطئة. شغّل التشخيص لمعرفة السبب."
+      },
+      "partial_error": {
+        "title": "تعذّر فحص أحد التراخيص",
+        "body": "فشل فحص الترخيص لإحدى القنوات (الشبكة أو خدمة Microsoft). حدّث للمحاولة مرة أخرى، وشغّل التشخيص إذا استمر الفشل."
+      },
+      "signed_out": {
+        "title": "لم يتم تسجيل الدخول",
+        "banner": "سجّل الدخول بحساب Microsoft الذي يملك Minecraft لتنزيل إصدارات اللعبة وتثبيتها."
+      },
+      "unreachable": {
+        "title": "تعذّر الوصول إلى Xbox Live",
+        "body": "لا يزال حسابك محددًا، لكن المشغّل لم يستطع الوصول إلى Xbox Live لتأكيده، لذا ستفشل التنزيلات وفحوصات التراخيص. يحدث هذا عادةً بسبب وكيل أو VPN أو جدار حماية أو \"مسرّع شبكة\"، أو ساعة نظام خاطئة. شغّل التشخيص لمعرفة السبب.",
+        "banner": "لا يزال حسابك محددًا، لكن لا يمكن الوصول إلى Xbox Live، لذا لا يمكن تنزيل إصدارات اللعبة الآن. شغّل التشخيص لمعرفة السبب.",
+        "other_account": "هل تستخدم حسابًا مختلفًا؟"
+      }
+    },
+    "guide": {
+      "launch_game": {
+        "cause": {
+          "components": "مكوّن تحتاجه اللعبة مفقود أو تالف: Visual C++ Runtime، أو GameInput وMicrosoft Gaming Services لإصدار GDK.",
+          "first_run": "لم يسبق تثبيت Minecraft وتشغيله من Microsoft Store أو تطبيق Xbox على هذا الجهاز (شائع بعد إعادة تثبيت Windows)، لذا لم تُعدّ مكونات النظام التي تعتمد عليها.",
+          "stale_login": "بعد انقطاع طويل، تنتهي صلاحية بيانات تسجيل دخول Xbox التي تحتفظ بها اللعبة؛ وتشغيل اللعبة الرسمية مرة واحدة يجدّدها.",
+          "mods": "مود أو إضافة أو حزمة موارد أو مظلل لا يعمل مع إصدار اللعبة هذا (إذا حدثت المشكلة مع المودات فقط).",
+          "graphics": "تعريف الرسومات قديم أو تالف، أو أن طبقة عرض أو أداة توليد إطارات تتداخل مع اللعبة.",
+          "outdated": "المشغّل نفسه قديم."
+        },
+        "step": {
+          "diagnose": "شغّل التشخيص لفحص بيئات التشغيل وGaming Services وملفات هذه النسخة.",
+          "components": "ثبّت ما يبلّغ التشخيص عن فقدانه. يجب أن يأتي Gaming Services من Microsoft Store.",
+          "official_once": "ثبّت Minecraft من Microsoft Store أو تطبيق Xbox وشغّله بنجاح مرة واحدة، ثم أعد المحاولة. هذا هو الحل الأكثر شيوعًا؛ ويمكنك إلغاء تثبيت نسخة المتجر بعد ذلك.",
+          "proxy": "إذا كنت تستخدم وكيلًا، فأوقفه (أو اضبط microsoft.com وxboxlive.com على الاتصال المباشر) أثناء تثبيت المتجر للمكونات.",
+          "clean_instance": "جرّب نسخة بدون مودات أو LeviLamina. إذا عملت، فأعد تفعيل موداتك واحدًا تلو الآخر لمعرفة المود الذي يفشل.",
+          "graphics": "حدّث تعريف الرسومات أو أعد تثبيته، وأوقف طبقات العرض وتوليد الإطارات.",
+          "report": "هل لا يزال يفشل؟ حدّث المشغّل، وأعد تثبيت النسخة، وأبلغ عن المشكلة على GitHub مع سجل المشغّل."
+        }
+      },
+      "game_running": {
+        "cause": {
+          "still_running": "هذه النسخة لا تزال قيد التشغيل، وربما مصغّرة أو في الخلفية.",
+          "stuck": "عملية لعبة سابقة لم تنتهِ بشكل صحيح ولا تزال تحتجز النسخة."
+        },
+        "step": {
+          "close": "أغلق اللعبة الجارية وأعد المحاولة، أو استخدم \"تشغيل إجباري\" لبدء نسخة أخرى (GDK فقط).",
+          "end_process": "أنهِ عمليات اللعبة المتبقية من الإعدادات > أخرى > مدير العمليات."
+        }
+      },
+      "game_files": {
+        "cause": {
+          "moved": "تم نقل مجلد النسخة أو إعادة تسميته أو حذفه، أو تغيّر موقع مجلد البيانات.",
+          "antivirus": "عزل برنامج مضاد الفيروسات الملف التنفيذي للعبة.",
+          "incomplete": "لم يكتمل التثبيت."
+        },
+        "step": {
+          "diagnose": "شغّل التشخيص لمعرفة الملف المفقود.",
+          "antivirus": "تحقق من عزل مضاد الفيروسات، واستعد ملفات اللعبة، وأضف مجلد بيانات المشغّل إلى الاستثناءات.",
+          "reinstall": "أعد تثبيت النسخة: نزّل الإصدار نفسه مرة أخرى وثبّته."
+        }
+      },
+      "launch_window": {
+        "cause": {
+          "loading": "اللعبة لا تزال قيد التحميل؛ وقد يستغرق أول تشغيل بعد التثبيت، أو مع مودات كثيرة، وقتًا.",
+          "mods": "مود عالق أثناء التحميل.",
+          "graphics": "لا يستطيع تعريف الرسومات إنشاء نافذة اللعبة.",
+          "components": "بيئة تشغيل أو Gaming Services مفقودة."
+        },
+        "step": {
+          "wait": "انتظر دقيقة وتحقق من ظهور نافذة اللعبة.",
+          "diagnose": "شغّل التشخيص لفحص بيئات التشغيل وهذه النسخة.",
+          "clean_instance": "جرّب بدون مودات لمعرفة ما إذا كان أحدها يسبب التجمّد.",
+          "graphics": "حدّث تعريف الرسومات.",
+          "logs": "تحقق من سجلات اللعبة: سجلات التعطل في logs/crash داخل مجلد النسخة."
+        }
+      },
+      "write_access": {
+        "cause": {
+          "in_use": "ملف قيد الاستخدام من اللعبة الجارية أو برنامج آخر.",
+          "protected": "المجلد محمي: Program Files أو مجلد نظام أو مجلد تحميه ميزة الوصول المتحكَّم به إلى المجلدات.",
+          "antivirus": "يفحص مضاد الفيروسات الملفات أو يحظرها.",
+          "disk": "القرص ممتلئ.",
+          "path": "يحتوي المسار على أحرف غير إنجليزية أو أنه طويل جدًا."
+        },
+        "step": {
+          "close_game": "أغلق اللعبة وأي برنامج يستخدم مجلد النسخة؛ وأنهِ عمليات اللعبة المتبقية من الإعدادات > أخرى.",
+          "data_folder": "استخدم مجلد بيانات خارج Program Files بمسار إنجليزي فقط (الإعدادات > الإعدادات الأساسية).",
+          "antivirus": "اسمح للمشغّل في مضاد الفيروسات وفي أمان Windows > الحماية من برامج الفدية (الوصول المتحكَّم به إلى المجلدات).",
+          "disk": "حرّر بعض مساحة القرص.",
+          "diagnose": "شغّل التشخيص لفحص مجلد البيانات ومساحة القرص والمسارات."
+        }
+      },
+      "license_not_entitled": {
+        "cause": {
+          "not_owned": "حساب Microsoft المسجّل دخوله لا يملك Minecraft for Windows ({{channel}}).",
+          "other_account": "اشتُريت اللعبة بحساب Microsoft مختلف عن الحساب المسجّل دخوله في المشغّل.",
+          "xbox_only": "تسجيل الدخول إلى Xbox داخل اللعبة لا يعني امتلاك نسخة الحاسوب: يجب شراء Minecraft for Windows لهذا الحساب.",
+          "preview_separate": "يحتاج Preview ترخيصه الخاص: احصل على \"Minecraft Preview\" مرة واحدة من Microsoft Store أو تطبيق Xbox بهذا الحساب.",
+          "region": "لا يعرض المتجر Preview عندما تكون منطقة Windows هي البر الرئيسي للصين؛ ويعرض عندها Education Edition فقط.",
+          "device_limit": "يمكن لحساب Microsoft استخدام ألعاب المتجر على 10 أجهزة كحد أقصى، ويُحتسب المشغّل جهازًا واحدًا. عند تجاوز الحد، تُرفض التراخيص.",
+          "refund": "تم استرداد مبلغ الشراء، أو جاء من اشتراك Game Pass انتهى."
+        },
+        "step": {
+          "check_account": "افتح قائمة الحساب (أعلى اليمين) لمعرفة القنوات التي يملكها هذا الحساب، وبدّل إلى الحساب الذي اشترى اللعبة.",
+          "diagnose": "شغّل تشخيص الحساب لفحص الترخيصين مرة أخرى عبر الإنترنت.",
+          "buy": "إذا كان هذا الحساب لا يملك اللعبة، فاشترِ Minecraft for Windows.",
+          "preview": "لـ Preview: احصل على Minecraft Preview من Microsoft Store مرة واحدة.",
+          "region": "لـ Preview في البر الرئيسي للصين: اضبط البلد أو المنطقة في Windows على منطقة أخرى (الإعدادات > الوقت واللغة > اللغة والمنطقة). حسابك لا يتغير.",
+          "devices": "أزل الأجهزة التي لم تعد تستخدمها من حساب Microsoft، ثم أعد المحاولة."
+        }
+      },
+      "license_trial": {
+        "cause": {
+          "not_owned": "هذا الحساب يملك النسخة التجريبية من اللعبة فقط.",
+          "other_account": "اشتُريت اللعبة الكاملة بحساب Microsoft مختلف.",
+          "device_limit": "بلغ الحساب حد 10 أجهزة لألعاب المتجر، لذا صدر ترخيص تجريبي فقط.",
+          "game_pass": "انتهى اشتراك Game Pass الذي كان يتضمن اللعبة."
+        },
+        "step": {
+          "check_account": "افتح قائمة الحساب وسجّل الدخول بالحساب الذي يملك اللعبة الكاملة.",
+          "devices": "أزل الأجهزة غير المستخدمة من حساب Microsoft.",
+          "official_once": "شغّل اللعبة مرة واحدة من Microsoft Store أو تطبيق Xbox لتجديد الترخيص.",
+          "diagnose": "شغّل تشخيص الحساب لفحص التراخيص مرة أخرى."
+        }
+      },
+      "license_network": {
+        "cause": {
+          "network": "لا يمكن الوصول إلى خوادم تسجيل الدخول أو الترخيص من Microsoft عبر هذه الشبكة.",
+          "proxy": "وكيل أو VPN أو \"مسرّع شبكة\" يحظر الاتصال بـ Microsoft أو يعدّله.",
+          "clock": "ساعة النظام خاطئة، لذا ترفض Microsoft الطلب.",
+          "service": "خدمة Microsoft غير متاحة مؤقتًا."
+        },
+        "step": {
+          "diagnose": "شغّل التشخيص لاختبار الاتصال بـ Microsoft وساعة النظام.",
+          "proxy": "أوقف الوكيل أو المسرّع، أو اضبط microsoft.com وlive.com وxboxlive.com على الاتصال المباشر.",
+          "clock": "فعّل \"ضبط الوقت تلقائيًا\" في إعدادات Windows > الوقت واللغة.",
+          "retry": "انتظر بضع دقائق وأعد المحاولة."
+        }
+      },
+      "license_package": {
+        "cause": {
+          "mismatch": "حزمة المثبّت لا تطابق الترخيص الذي أصدرته Microsoft (مثل قناة أخرى أو إصدار غير معتاد).",
+          "catalog": "أعاد فهرس Microsoft Store منتجًا غير متوقع."
+        },
+        "step": {
+          "refresh": "حدّث قائمة الإصدارات ونزّل إصدار Release أو Preview قياسيًا.",
+          "check_account": "تحقق من أن الحساب المسجّل دخوله يملك هذه القناة."
+        }
+      },
+      "account": {
+        "cause": {
+          "changed": "تغيّر حساب Microsoft منذ آخر فحص للمشغّل.",
+          "elevated": "يعمل المشغّل كمسؤول، لذا يتخطى Windows منتقي الحسابات ويحتفظ بالحساب السابق.",
+          "cache": "تعذّرت قراءة بيانات الحساب التي حفظها المشغّل."
+        },
+        "step": {
+          "sign_in": "افتح قائمة الحساب وسجّل الدخول مرة أخرى، أو بدّل الحساب.",
+          "not_admin": "إذا كان المشغّل يعمل كمسؤول، فأعد تشغيله بشكل عادي.",
+          "retry": "ثم أعد المحاولة."
+        }
+      },
+      "download_network": {
+        "cause": {
+          "blocked": "لا يمكن الوصول إلى خادم التنزيل بشكل موثوق من هذه الشبكة.",
+          "proxy": "تطبيق الوكيل لديك يعمل لكنه غير مضبوط كوكيل نظام Windows، لذا لا يستخدمه المشغّل.",
+          "stale_proxy": "أُغلق تطبيق وكيل دون استعادة إعدادات وكيل Windows، فتتجه الاتصالات إلى وكيل لم يعد موجودًا.",
+          "mirror": "\"استخدام مصادر المرايا\" معطّل وGitHub بطيء أو محظور على هذه الشبكة (شائع في البر الرئيسي للصين).",
+          "disk": "نفدت مساحة القرص أثناء التنزيل."
+        },
+        "step": {
+          "diagnose": "شغّل التشخيص لاختبار كل خادم والوكيل ومساحة القرص.",
+          "mirror": "فعّل \"استخدام مصادر المرايا\" في الإعدادات > إدارة الحزم.",
+          "source": "في صفحة التنزيل، شغّل اختبار السرعة وبدّل إلى مصدر تنزيل آخر.",
+          "proxy": "إذا كنت تستخدم وكيلًا، فشغّل وضع وكيل النظام (أو TUN) فيه؛ وإن لم تكن تستخدمه، فتأكد من إيقاف وكيل Windows.",
+          "local": "يمكنك أيضًا تنزيل المثبّت من مكان آخر واستيراده كحزمة محلية."
+        }
+      },
+      "version_list": {
+        "cause": {
+          "github": "قائمة الإصدارات مستضافة على GitHub، وهو بطيء أو محظور على هذه الشبكة.",
+          "mirror": "\"استخدام مصادر المرايا\" معطّل.",
+          "proxy": "وكيل Windows يشير إلى وكيل لا يستجيب."
+        },
+        "step": {
+          "diagnose": "شغّل التشخيص لاختبار GitHub والمرايا والوكيل.",
+          "mirror": "فعّل \"استخدام مصادر المرايا\" في الإعدادات > إدارة الحزم.",
+          "retry": "أعد المحاولة؛ وبمجرد تحميل القائمة تُخزَّن مؤقتًا."
+        }
+      },
+      "pkg_install": {
+        "cause": {
+          "github": "لا يمكن الوصول بشكل موثوق إلى GitHub الذي يتم تنزيل LeviLamina والمودات منه.",
+          "proxy_down": "وكيل GitHub المضبوط في الإعدادات > إدارة الحزم متوقف أو أُدخل بشكل خاطئ.",
+          "stale_proxy": "وكيل Windows يشير إلى تطبيق وكيل لم يعد يعمل (يظهر 127.0.0.1 في السجل عندها).",
+          "cache": "ملف تالف في ذاكرة التنزيل المؤقتة.",
+          "timeout": "الاتصال بطيء جدًا، لذا انتهت مهلة التنزيل (\"context deadline exceeded\")."
+        },
+        "step": {
+          "diagnose": "شغّل التشخيص لاختبار GitHub ووكيل GitHub ووكيل Windows.",
+          "mirror": "في الإعدادات > إدارة الحزم، فعّل \"استخدام مصادر المرايا\" وجرّب إعدادًا مسبقًا آخر لوكيل GitHub.",
+          "clear_cache": "استخدم \"مسح الذاكرة المؤقتة\" هناك وأعد المحاولة. يستغرق تثبيت LeviLamina نحو دقيقة.",
+          "system_proxy": "إذا أبلغ التشخيص عن وكيل لا يمكن الوصول إليه، فأوقف الوكيل من إعدادات Windows > الشبكة والإنترنت > الوكيل.",
+          "dns": "أعد المحاولة عدة مرات، أو بدّل إلى خادم DNS آخر.",
+          "later": "للعب الآن، ثبّت اللعبة بدون LeviLamina وأضفه لاحقًا من إعدادات النسخة."
+        }
+      },
+      "pkg_package": {
+        "cause": {
+          "unsupported": "المود لا يدعم إصدار اللعبة هذا أو المنصة.",
+          "conflict": "تتعارض تبعياته مع مودات مثبّتة بالفعل.",
+          "network": "فشل التنزيل."
+        },
+        "step": {
+          "version": "اختر إصدار مود مصنوعًا لإصدار لعبتك، أو استخدم نسخة بإصدار لعبة مدعوم.",
+          "conflict": "حدّث المودات المتعارضة أو أزلها.",
+          "diagnose": "شغّل التشخيص إذا فشل التنزيل نفسه."
+        }
+      },
+      "ll_unsupported": {
+        "cause": {
+          "new_version": "إصدار اللعبة هذا أحدث من قائمة إصدارات LeviLamina؛ ويضاف الدعم بعد صدور LeviLamina له.",
+          "preview": "يدعم LeviLamina عادةً إصدارات Release فقط.",
+          "uwp": "يُثبَّت LeviLamina تلقائيًا في نسخ GDK فقط."
+        },
+        "step": {
+          "wait": "انتظر تحديث قائمة الإصدارات (لا حاجة إلى تحديث المشغّل)، ثم حدّث.",
+          "supported_version": "أو ثبّت إصدار لعبة يدعمه LeviLamina."
+        }
+      },
+      "vcruntime": {
+        "cause": {
+          "missing": "بيئة تشغيل Microsoft Visual C++ 2015–2022 (x64) غير مثبّتة.",
+          "damaged": "مثبّتة لكنها تالفة، أو لم تبقَ سوى بقايا في السجل.",
+          "system": "ينقص Windows نفسه مكتبات النظام (بعض إصدارات Windows المبسّطة)."
+        },
+        "step": {
+          "install": "ثبّت Visual C++ Runtime (يتطلب موافقة المسؤول).",
+          "official_once": "إذا لم يكفِ ذلك، فثبّت Minecraft من Microsoft Store مرة واحدة؛ فهو يثبّت مكتبات النظام التي تحتاجها اللعبة.",
+          "repair": "إذا لم تعمل حتى نسخة المتجر، فأصلح Windows (sfc /scannow) أو أعد تثبيته."
+        }
+      },
+      "developer_mode": {
+        "cause": {
+          "off": "وضع المطور في Windows معطّل. لا يسجّل Windows نسخ UWP (و\"تسجيل في النظام\") إلا عند تفعيله.",
+          "policy": "على جهاز العمل أو المدرسة، قد تحظر سياسة يضعها المسؤول وضع المطور."
+        },
+        "step": {
+          "enable": "فعّل وضع المطور (يتطلب موافقة المسؤول).",
+          "settings": "أو فعّله بنفسك من الإعدادات > النظام > للمطورين.",
+          "policy": "إذا كان المفتاح معطّلًا (باهتًا)، فاسأل مسؤول الجهاز."
+        }
+      },
+      "uwp_conflict": {
+        "cause": {
+          "store": "Minecraft من Microsoft Store مثبّت ويحتفظ بتسجيل التطبيق.",
+          "other_launcher": "مشغّل آخر سجّل نسخته الخاصة من Minecraft."
+        },
+        "step": {
+          "backup": "انسخ عوالمك احتياطيًا أولًا (مجلد com.mojang).",
+          "uninstall": "ألغِ تثبيت النسخة الأخرى من الإعدادات > التطبيقات، أو ألغِ تسجيلها من المشغّل الذي سجّلها.",
+          "retry": "ثم سجّل هذه النسخة أو شغّلها مرة أخرى."
+        }
+      },
+      "uwp_register": {
+        "cause": {
+          "developer_mode": "وضع المطور معطّل.",
+          "conflict": "تسجيل Minecraft آخر يتعارض مع هذا التسجيل.",
+          "dependency": "حزمة إطار عمل تحتاجها اللعبة (مثل Microsoft.VCLibs) مفقودة.",
+          "folder": "مجلد النسخة غير قابل للكتابة، أو أن مساره يحتوي على أحرف غير إنجليزية.",
+          "deployment": "فشلت خدمة نشر التطبيقات في Windows؛ وغالبًا تحل إعادة التشغيل المشكلة."
+        },
+        "step": {
+          "diagnose": "شغّل التشخيص لفحص وضع المطور والتسجيل الحالي والنسخة.",
+          "developer_mode": "تأكد من تفعيل وضع المطور.",
+          "conflict": "أزل تثبيتات Minecraft المتعارضة من الإعدادات > التطبيقات (انسخ العوالم احتياطيًا أولًا).",
+          "restart": "أعد تشغيل Windows وحاول مرة أخرى.",
+          "logs": "إذا استمر الفشل، فأرسل سجل المشغّل مع تفاصيل الخطأ."
+        }
+      },
+      "uwp_dependency": {
+        "cause": {
+          "framework": "حزمة إطار عمل Windows يتطلبها إصدار اللعبة هذا (مثل Microsoft.VCLibs أو Microsoft.NET.Native) مفقودة.",
+          "old_windows": "Windows قديم جدًا لإصدار إطار العمل ذاك."
+        },
+        "step": {
+          "store": "ثبّت Minecraft من Microsoft Store مرة واحدة؛ فهو يثبّت أطر العمل هذه.",
+          "windows_update": "ثبّت تحديثات Windows.",
+          "other_version": "أو اختر إصدار لعبة آخر."
+        }
+      },
+      "uwp_system_version": {
+        "cause": {
+          "old_windows": "يحتاج إصدار اللعبة هذا إلى إصدار Windows أحدث من المثبّت على هذا الجهاز.",
+          "locked": "لا يمكن تحديث Windows هنا (مثل جهاز سحابي مستأجر)."
+        },
+        "step": {
+          "other_version": "اختر إصدار لعبة يعمل مع إصدار Windows هذا.",
+          "windows_update": "أو حدّث Windows."
+        }
+      },
+      "package_corrupt": {
+        "cause": {
+          "incomplete": "انقطع التنزيل أو أنه غير مكتمل.",
+          "disk": "أخطاء في القرص أو مساحة فارغة قليلة جدًا أثناء الكتابة.",
+          "antivirus": "غيّر برنامج مضاد الفيروسات الملف أو قفله.",
+          "format": "الملف ليس حزمة Minecraft كاملة لنظام Windows x64."
+        },
+        "step": {
+          "redownload": "احذف الحزمة التي تم تنزيلها من صفحة التنزيل ونزّلها مرة أخرى.",
+          "disk": "حرّر بعض مساحة القرص.",
+          "antivirus": "أوقف فحص مضاد الفيروسات لمجلد بيانات المشغّل مؤقتًا أثناء التثبيت."
+        }
+      },
+      "install_failed": {
+        "cause": {
+          "vcruntime": "Visual C++ Runtime مفقود أو تالف (يتعطل التثبيت عندها أو يترك مجلدًا فارغًا).",
+          "disk": "مساحة القرص الفارغة غير كافية.",
+          "path": "مسار مجلد البيانات يحتوي على أحرف غير إنجليزية أو أنه محمي.",
+          "antivirus": "يحظر برنامج مضاد الفيروسات عملية الاستخراج.",
+          "license": "الحساب لا يملك هذا الإصدار."
+        },
+        "step": {
+          "diagnose": "شغّل التشخيص لفحص ترخيص الحساب وبيئات التشغيل ومساحة القرص والشبكة.",
+          "vcruntime": "ثبّت Visual C++ Runtime.",
+          "path": "استخدم مجلد بيانات بمسار إنجليزي فقط خارج Program Files.",
+          "antivirus": "اسمح للمشغّل في مضاد الفيروسات.",
+          "report": "إذا استمر الفشل، فأبلغ عنه على GitHub مع سجل المشغّل."
+        }
+      },
+      "gaming_services": {
+        "cause": {
+          "missing": "Gaming Services غير مثبّتة. يحتاجها إصدار GDK من Minecraft.",
+          "ltsc": "إصدارات Windows LTSC والمبسّطة لا تحتوي على Microsoft Store، لذا لا يمكن تثبيتها بالطريقة المعتادة، وغالبًا ما تكون خدمات Xbox فيها معطّلة.",
+          "broken": "مثبّتة لكنها تالفة، أو أن خدمة Windows الخاصة بها معطّلة.",
+          "proxy": "قد يتسبب الوكيل في تجمّد Microsoft Store أثناء تثبيتها."
+        },
+        "step": {
+          "store": "ثبّتها من Microsoft Store (الزر أدناه)، ثم عد وافحص مرة أخرى.",
+          "official_once": "تثبيت Minecraft وتشغيله من المتجر أو تطبيق Xbox مرة واحدة يثبّتها أيضًا.",
+          "ltsc": "على LTSC، راجع الأسئلة الشائعة لتثبيت Gaming Services بدون المتجر، واضبط خدمات Xbox على تلقائي في services.msc.",
+          "diagnose": "شغّل التشخيص لمعرفة ما إذا كانت مثبّتة وخدمتها مفعّلة.",
+          "repair": "إذا كانت مثبّتة لكن يُبلَّغ عنها مفقودة، فألغِ تثبيتها، وأعد تشغيل Windows، ثم ثبّتها مجددًا من المتجر.",
+          "ignore": "إذا كنت تستخدم نسخ UWP فقط، فيمكنك تجاهل هذه الرسالة."
+        }
+      },
+      "update_failed": {
+        "cause": {
+          "network": "تعذّر تنزيل التحديث (لا يمكن الوصول إلى GitHub أو المرآة).",
+          "permission": "مجلد المشغّل غير قابل للكتابة (مثلًا ضمن Program Files بدون صلاحيات المسؤول).",
+          "asset": "لا تحتوي النسخة الصادرة على حزمة تحديث لهذا المشغّل (يجب تحديث الإصدارات القديمة يدويًا).",
+          "antivirus": "حظر برنامج مضاد الفيروسات استبدال المشغّل."
+        },
+        "step": {
+          "retry": "أغلق المشغّل وشغّله مرة أخرى لإعادة المحاولة.",
+          "mirror": "فعّل \"استخدام مصادر المرايا\" في الإعدادات > إدارة الحزم.",
+          "manual": "نزّل أحدث إصدار من GitHub Releases (أو المرآة الرسمية) وثبّته فوق هذا الإصدار.",
+          "admin": "إذا كان المشغّل مثبّتًا ضمن Program Files، فاسمح بمطالبة المسؤول عند التحديث."
+        }
+      },
+      "migration": {
+        "cause": {
+          "running": "Minecraft قيد التشغيل ويحتجز ملفات اللعبة.",
+          "locked": "برنامج مضاد الفيروسات أو برنامج آخر يقفل ملفًا تنفيذيًا للعبة.",
+          "permission": "مجلد نسخة غير قابل للكتابة."
+        },
+        "step": {
+          "close": "أغلق Minecraft (وأنهِ العمليات المتبقية من الإعدادات > أخرى).",
+          "retry": "أعد تشغيل المشغّل؛ فهو يعيد محاولة النقل ما دامت الحاجة إليه قائمة.",
+          "logs": "إذا فشل مرة أخرى، فأرسل سجل المشغّل."
+        }
+      }
+    }
+  },
+  "diagnostics": {
+    "title_running": "جارٍ تشغيل التشخيص…",
+    "title_failed": "تعذّر تشغيل التشخيص",
+    "title_problems_one": "تم العثور على {{count}} مشكلة",
+    "title_problems_other": "تم العثور على {{count}} مشكلات",
+    "title_ok": "لم يتم العثور على مشكلات",
+    "scope_instance": "{{topic}} · {{instance}}",
+    "running_label": "جارٍ تشغيل الفحوصات",
+    "running_body": "جارٍ فحص بيئات التشغيل وإعدادات Windows والشبكة والحساب. يستغرق هذا حتى دقيقة ولا يغيّر شيئًا على جهازك.",
+    "running_body_mac": "جارٍ فحص Wine وبيئات تشغيل اللعبة والوصول إلى الشبكة وتراخيص الحساب. يستغرق هذا حتى دقيقة.",
+    "elapsed": "مضى {{seconds}} ث",
+    "failed_body": "تعذّر تشغيل التشخيص. أعد تشغيل المشغّل وحاول مرة أخرى.",
+    "no_problems_body": "كل ما تم فحصه يبدو سليمًا. إذا استمرت المشكلة، فتغطي الأسئلة الشائعة حالات أكثر، ويساعد سجل المشغّل عند الإبلاغ عنها.",
+    "no_problems_body_mac": "اكتمل التشخيص. إذا استمرت المشكلة، فيمكنك فتح سجلات المشغّل.",
+    "problems_heading": "المشكلات",
+    "notes_heading": "جدير بالمعرفة",
+    "passed_heading_one": "نجح {{count}} فحص",
+    "passed_heading_other": "نجحت {{count}} فحوصات",
+    "other_checks": "فحوصات أخرى ({{count}})",
+    "caused_by_one": "بسبب هذا، لم ينجح فحص آخر واحد:",
+    "caused_by_other": "بسبب هذا، لم تنجح {{count}} فحوصات أخرى:",
+    "duration": "انتهى في {{seconds}} ث.",
+    "copy_report": "نسخ التقرير",
+    "copied": "تم نسخ التقرير",
+    "run_again": "تشغيل مرة أخرى",
+    "clock_ahead": "متقدمة",
+    "clock_behind": "متأخرة",
+    "status": {
+      "ok": "نجح",
+      "info": "ملاحظة",
+      "skip": "تم التخطي",
+      "warn": "تحذير",
+      "fail": "مشكلة"
+    },
+    "channel": {
+      "release": "إصدار مستقر",
+      "preview": "معاينة",
+      "this": "هذا الإصدار"
+    },
+    "topic": {
+      "launch": "تشغيل اللعبة",
+      "install": "تثبيت إصدار اللعبة",
+      "download": "التنزيلات",
+      "packages": "LeviLamina والمودات",
+      "license": "الحساب والتراخيص",
+      "uwp": "تسجيل UWP",
+      "full": "فحص كامل"
+    },
+    "reason": {
+      "timeout": "لم ينتهِ الفحص في الوقت المحدد."
+    },
+    "endpoint": {
+      "ok": "يمكن الوصول إليه ({{latency}} ث).",
+      "slow": "يمكن الوصول إليه لكنه بطيء ({{latency}} ث)؛ قد تنتهي مهلة التنزيلات من هنا.",
+      "dns": "تعذّر حل اسم الخادم (DNS). تحقق من إعدادات الشبكة أو DNS، أو جرّب خادم DNS آخر.",
+      "tls": "تعذّر إنشاء اتصال آمن. تحقق من ساعة النظام، وأوقف أي وكيل أو \"مسرّع شبكة\" أو برنامج أمان يعترض HTTPS.",
+      "timeout": "لا رد خلال 8 ثوانٍ. قد تحظره الشبكة أو جدار الحماية.",
+      "proxy": "فشل الوكيل في الاتصال. تحقق من تطبيق الوكيل، أو أوقف وكيل النظام.",
+      "refused": "تم رفض الاتصال.",
+      "reset": "انقطع الاتصال. قد يتداخل جدار حماية أو وكيل أو شبكة غير مستقرة.",
+      "other": "تعذّر الاتصال.",
+      "rate_limited": "الخادم يحدّ من الطلبات (HTTP 429). انتظر بضع دقائق.",
+      "server_error": "أبلغ الخادم عن خطأ (HTTP {{http}}). المشكلة من جانب الخادم؛ حاول مرة أخرى لاحقًا.",
+      "http_error": "أجاب الخادم بـ HTTP {{http}}؛ ربما نُقل الملف."
+    },
+    "check": {
+      "wine_rosetta": {
+        "title": "Rosetta 2",
+        "ok": "Rosetta 2 متاح.",
+        "fail": "Rosetta 2 غير متاح. شغّل التثبيت التلقائي من إعدادات Wine."
+      },
+      "wine_runtime": {
+        "title": "بيئة تشغيل Wine",
+        "ok": "تم العثور على {{version}}. الحاوية المحددة مهيأة.",
+        "missing": "لم يتم العثور على محرك Wine قابل للتنفيذ في المسار المضبوط.",
+        "prefix": "حاوية Wine المحددة غير مهيأة. أنشئ حاوية مهيأة أو اخترها في إعدادات Wine.",
+        "unsupported_arch": "يتطلب MetalSharp Wine جهاز Apple Silicon.",
+        "unsupported_os": "يتطلب MetalSharp Wine نظام macOS 15 أو أحدث.",
+        "graphics": "واجهة الرسومات المحددة غير متاحة.",
+        "invalid": "إعداد Wine غير صالح. تحقق من المحرك والحاوية في إعدادات Wine.",
+        "unavailable": "لم يبلّغ محرك Wine المحدد عن إصداره. تحقق من المسار أو اختر محركًا مختلفًا.",
+        "skip_rosetta": "يتطلب فحص المحرك وجود Rosetta 2.",
+        "fail": "تعذّر إنهاء فحص Wine."
+      },
+      "wine_graphics": {
+        "title": "واجهة رسومات Wine",
+        "info": "الواجهة المضبوطة: {{backend}}.",
+        "skip": "يلزم إعداد Wine صالح لفحص واجهة الرسومات."
+      },
+      "wine_vcruntime": {
+        "title": "Visual C++ Runtime في Wine",
+        "ok": "موجود في الحاوية المحددة.",
+        "info": "مفقود من الحاوية المحددة. سيثبّته المشغّل عند بدء Minecraft.",
+        "skip": "يلزم إعداد Wine صالح لفحص هذه التبعية."
+      },
+      "wine_gameinput": {
+        "title": "GameInput في Wine",
+        "ok": "موجود في الحاوية المحددة.",
+        "info": "مفقود من الحاوية المحددة. سيثبّته المشغّل عند بدء Minecraft.",
+        "skip": "يلزم إعداد Wine صالح لفحص هذه التبعية."
+      },
+      "vcruntime": {
+        "title": "Visual C++ Runtime",
+        "ok": "مثبت",
+        "missing": "بيئة تشغيل Microsoft Visual C++ 2015–2022 (x64) غير مثبّتة. تحتاجها اللعبة وLeviLamina والمودات الأصلية، وقد يتعطل تثبيت إصدار اللعبة بدونها."
+      },
+      "gameinput": {
+        "title": "GameInput",
+        "ok": "مثبت",
+        "missing": "Microsoft GameInput غير مثبّت. يحتاجه إصدار GDK من Minecraft لأجهزة الإدخال.",
+        "uwp": "غير مطلوب لنسخ UWP."
+      },
+      "gaming_services": {
+        "title": "Microsoft Gaming Services",
+        "ok": "مثبّتة ومفعّلة.",
+        "missing": "Gaming Services غير مثبّتة. لا يمكن لإصدار GDK من Minecraft أن يبدأ بدونها. ثبّتها من Microsoft Store؛ وعلى LTSC أو Windows المبسّط، راجع الأسئلة الشائعة للمثبّت اليدوي.",
+        "disabled": "Gaming Services مثبّتة لكن خدمة Windows الخاصة بها معطّلة. افتح الخدمات (services.msc)، واضبط \"Gaming Services\" على تلقائي وأعد تشغيل Windows.",
+        "uwp": "غير مطلوبة لنسخ UWP."
+      },
+      "xbox_services": {
+        "title": "خدمات Xbox",
+        "ok": "غير معطّلة.",
+        "disabled": "خدمات Xbox هذه معطّلة: {{services}}. غالبًا ما تعطّلها إصدارات Windows LTSC و\"المحسّنة\"، مما يعطّل تسجيل دخول Xbox وGaming Services. في الخدمات (services.msc)، اضبطها على يدوي أو تلقائي.",
+        "uwp": "غير مطلوبة لنسخ UWP."
+      },
+      "developer_mode": {
+        "title": "وضع المطور في Windows",
+        "ok": "مفعّل.",
+        "fail_off": "وضع المطور معطّل. لا يسجّل Windows نسخ UWP إلا عند تفعيله، لذا لا يمكن تشغيل هذه النسخة أو تسجيلها.",
+        "info_off": "معطّل. هو مطلوب فقط لنسخ UWP و\"تسجيل في النظام\".",
+        "gdk": "غير مطلوب لتشغيل نسخ GDK."
+      },
+      "webview2": {
+        "title": "بيئة تشغيل WebView2",
+        "ok": "مثبت",
+        "missing": "مفقودة؛ تثبّتها نافذة المشغّل عند بدء التشغيل."
+      },
+      "data_root": {
+        "title": "مجلد البيانات",
+        "ok": "{{path}} قابل للكتابة.",
+        "not_writable": "لا يستطيع المشغّل الكتابة في {{path}}. اختر مجلد بيانات خارج المواقع المحمية (مثل Program Files) من الإعدادات > الإعدادات الأساسية، أو تحقق من أذوناته ومن الوصول المتحكَّم به إلى المجلدات.",
+        "non_ascii": "مجلد البيانات {{path}} يحتوي على أحرف غير إنجليزية. تفشل بعض مكونات اللعبة والمودات مع هذه المسارات؛ والمسار الذي يضم أحرفًا إنجليزية وأرقامًا فقط هو الأكثر أمانًا.",
+        "unknown": "مجلد البيانات غير مضبوط."
+      },
+      "disk_space": {
+        "title": "مساحة القرص الفارغة",
+        "ok": "{{free}} غيغابايت فارغة على قرص {{path}}.",
+        "low": "المتاح فقط {{free}} غيغابايت على قرص {{path}}. يحتاج تثبيت إصدار اللعبة إلى نحو 10 غيغابايت (الحزمة بالإضافة إلى اللعبة المستخرجة).",
+        "unknown": "تعذّرت قراءة المساحة الفارغة."
+      },
+      "appdata_link": {
+        "title": "مجلدات بيانات Minecraft",
+        "ok": "لم يتم العثور على روابط أنشأتها أدوات أخرى.",
+        "link": "{{path}} رابط رمزي أو وصلة، وعادةً تنشئه BedrockBoot أو أداة مشابهة. يتعارض مع عزل الإصدارات وقد يجعل العوالم والمودات تبدو مفقودة أو يبلّغ عن نقص في التخزين. أوقف عزل الإصدارات في تلك الأداة أو أزل الرابط (انسخ عوالمك احتياطيًا أولًا)."
+      },
+      "elevation": {
+        "title": "صلاحيات المسؤول",
+        "ok": "المشغّل لا يعمل كمسؤول.",
+        "warn_elevated": "المشغّل يعمل كمسؤول. يسجّل Windows الدخول عندها دون إظهار منتقي الحسابات، لذا يبدو أن تبديل الحسابات يعود إلى الحساب القديم. أعد تشغيل المشغّل بدون صلاحيات المسؤول.",
+        "info_elevated": "المشغّل يعمل كمسؤول."
+      },
+      "account": {
+        "title": "حساب Microsoft",
+        "ok": "تم تسجيل الدخول",
+        "signed_out": "لم يتم تسجيل الدخول إلى أي حساب Microsoft. يتطلب تنزيل إصدارات اللعبة وتثبيتها الحساب الذي يملك Minecraft.",
+        "unreachable": "تم تحديد حساب، لكن تعذّر الوصول إلى Xbox Live لتأكيده. هذه مشكلة اتصال وليست تسجيل خروج: لن يفيد تسجيل الدخول مجددًا حتى يعمل الاتصال."
+      },
+      "license": {
+        "title": "تراخيص اللعبة",
+        "summary": "Release: {{release_state}}؛ Preview: {{preview_state}}.",
+        "ok": "كلتا القناتين مرخّصتان.",
+        "channel_authorized": "هذا الحساب يملك {{channel}}.",
+        "channel_not_entitled": "هذا الحساب لا يملك {{channel}}.",
+        "channel_trial": "منحت Microsoft ترخيصًا تجريبيًا فقط لـ {{channel}}.",
+        "channel_error": "تعذّر فحص ترخيص {{channel}}.",
+        "signed_out": "سجّل الدخول أولًا.",
+        "unreachable": "تعذّر الوصول إلى Xbox Live، لذا لم يتم فحص التراخيص."
+      },
+      "proxy": {
+        "title": "الوكيل",
+        "ok_none": "لم يتم ضبط وكيل؛ يتصل المشغّل مباشرة.",
+        "info_manual": "تمر الاتصالات عبر وكيل نظام Windows {{address}}، وهو يستجيب. إذا استمر فشل التنزيلات، فتأكد من أن تطبيق الوكيل يسمح للمشغّل، أو استخدم وضع TUN فيه.",
+        "info_env": "تمر الاتصالات عبر الوكيل المحدد في متغيرات البيئة ({{address}})، وهو يستجيب.",
+        "info_pac": "يستخدم Windows سكربت إعداد وكيل ({{pac}})؛ وتتبعه الاتصالات.",
+        "info_auto": "يكتشف Windows إعدادات الوكيل تلقائيًا؛ وتتبعها الاتصالات.",
+        "unreachable": "الوكيل {{address}} المضبوط في Windows لا يستجيب. يعني هذا عادةً أن تطبيق وكيل أُغلق دون استعادة الإعدادات، فيفشل كل اتصال (\"connection to 127.0.0.1 failed\"). أوقف الوكيل من إعدادات Windows > الشبكة والإنترنت > الوكيل، أو شغّل تطبيق الوكيل.",
+        "unreachable_env": "الوكيل {{address}} من متغيرات البيئة HTTP_PROXY / HTTPS_PROXY لا يستجيب، لذا يفشل كل اتصال. شغّل تطبيق الوكيل، أو احذف تلك المتغيرات (ابحث في Windows عن \"تحرير متغيرات البيئة لحسابك\") وأعد تشغيل المشغّل.",
+        "unknown": "تعذّرت قراءة إعدادات الوكيل."
+      },
+      "mirror": {
+        "title": "مصدر المرايا",
+        "info_on": "\"استخدام مصادر المرايا\" مفعّل: تمر تنزيلات GitHub عبر المرايا.",
+        "info_off": "\"استخدام مصادر المرايا\" معطّل: يتم الوصول إلى GitHub مباشرة، وهو يعمل على هذه الشبكة.",
+        "github_unreachable": "\"استخدام مصادر المرايا\" معطّل، ولا يمكن الوصول إلى GitHub بسرعة على هذه الشبكة. فعّله من الإعدادات > إدارة الحزم؛ عندها تمر قوائم الإصدارات وLeviLamina والتحديثات عبر المرايا."
+      },
+      "clock": {
+        "title": "ساعة النظام",
+        "ok": "ساعة النظام صحيحة.",
+        "skew": "ساعة النظام {{direction}} بمقدار {{skew}} دقيقة. تعطّل الساعة الخاطئة الاتصالات الآمنة وتسجيل الدخول إلى Microsoft وفحوصات التراخيص. فعّل \"ضبط الوقت تلقائيًا\" في إعدادات Windows > الوقت واللغة.",
+        "no_server": "لم يستجب أي خادم، لذا تعذّرت مقارنة الساعة."
+      },
+      "ep_microsoft_auth": {
+        "title": "تسجيل الدخول إلى Microsoft (login.live.com)"
+      },
+      "ep_xbox_store": {
+        "title": "فهرس Microsoft Store (التراخيص)"
+      },
+      "ep_xbox_packages": {
+        "title": "خدمة تنزيل Xbox (حزم اللعبة)"
+      },
+      "ep_version_db": {
+        "title": "قائمة إصدارات اللعبة (GitHub)"
+      },
+      "ep_github": {
+        "title": "GitHub (LeviLamina والمودات)"
+      },
+      "ep_levimc": {
+        "title": "levimc.org"
+      },
+      "ep_github_proxy": {
+        "title": "وكيل GitHub ({{proxy}})",
+        "inactive_ok": "غير مستخدم (المرايا معطّلة)، لكن يمكن الوصول إليه: تفعيل \"استخدام مصادر المرايا\" سيعمل على هذه الشبكة.",
+        "inactive_fail": "غير مستخدم، ولا يمكن الوصول إليه على هذه الشبكة أيضًا."
+      },
+      "ep_ll_db": {
+        "title": "قائمة إصدارات LeviLamina",
+        "ok": "تم التحميل ({{count}} إصدار لعبة مدرج)."
+      },
+      "ll_support": {
+        "title": "دعم LeviLamina لهذا الإصدار",
+        "ok": "إصدار اللعبة {{version}} مدعوم (أحدث LeviLamina {{latest}}).",
+        "unsupported": "إصدار اللعبة {{version}} ليس في قائمة إصدارات LeviLamina بعد. يضاف دعم إصدار لعبة جديد بعد صدور LeviLamina له؛ انتظر، أو استخدم إصدارًا مدعومًا.",
+        "uwp": "يُثبَّت LeviLamina تلقائيًا في نسخ GDK فقط.",
+        "db_unavailable": "تعذّر تحميل قائمة إصدارات LeviLamina.",
+        "unknown_version": "إصدار لعبة النسخة غير معروف."
+      },
+      "instance_files": {
+        "title": "ملفات النسخة",
+        "ok": "موجودة ({{type}} {{version}}).",
+        "dir_missing": "مجلد النسخة {{path}} غير موجود. ربما نُقل أو حُذف، أو تغيّر مجلد البيانات.",
+        "manifest_missing": "AppxManifest.xml مفقود من {{path}}؛ النسخة غير مكتملة. أعد تثبيتها.",
+        "exe_missing": "الملف التنفيذي للعبة مفقود ({{path}}). ربما عزله برنامج مضاد الفيروسات، أو لم يكتمل التثبيت. استعده من العزل أو أعد تثبيت النسخة."
+      },
+      "instance_path": {
+        "title": "مسار النسخة",
+        "ok": "المسار سليم.",
+        "non_ascii": "مسار النسخة {{path}} يحتوي على أحرف غير إنجليزية. تفشل بعض المكونات والمودات مع هذه المسارات؛ أعد تسمية النسخة أو انقل مجلد البيانات إلى مسار إنجليزي فقط.",
+        "long": "مسار النسخة طويل جدًا ({{path}}). قصّر اسم النسخة أو انقل مجلد البيانات أقرب إلى جذر القرص."
+      },
+      "instance_running": {
+        "title": "اللعبة الجارية",
+        "ok": "هذه النسخة لا تعمل.",
+        "running": "هذه النسخة قيد التشغيل. أغلق اللعبة (أو أنهِها من الإعدادات > أخرى > مدير العمليات) قبل تشغيلها مرة أخرى أو تغيير ملفاتها."
+      },
+      "registration": {
+        "title": "التسجيل في Windows",
+        "ok_this": "هذه النسخة هي تطبيق Minecraft {{channel}} المسجّل في Windows.",
+        "info_none": "لا يوجد تطبيق Minecraft {{channel}} مسجّل في Windows. تُسجَّل نسخ UWP تلقائيًا عند تشغيلها.",
+        "warn_other": "يوجد في Windows تسجيل لـ Minecraft {{channel}} آخر ({{path}})، مثل إصدار Microsoft Store أو إصدار سجّله مشغّل آخر. قد يعيق هذه النسخة: انسخ عوالمك احتياطيًا، ثم ألغِ تثبيته من الإعدادات > التطبيقات.",
+        "info_other": "يوجد في Windows تسجيل لـ Minecraft {{channel}} آخر ({{path}}). لا يهم هذا إلا إذا كنت تستخدم \"تسجيل في النظام\".",
+        "warn_zero": "يوجد في Windows تسجيل لـ Minecraft {{channel}} آخر ({{path}})، مثل إصدار Microsoft Store أو إصدار سجّله مشغّل آخر. قد يعيق هذه النسخة: انسخ عوالمك احتياطيًا، ثم ألغِ تثبيته من الإعدادات > التطبيقات.",
+        "warn_two": "يوجد في Windows تسجيل لـ Minecraft {{channel}} آخر ({{path}})، مثل إصدار Microsoft Store أو إصدار سجّله مشغّل آخر. قد يعيق هذه النسخة: انسخ عوالمك احتياطيًا، ثم ألغِ تثبيته من الإعدادات > التطبيقات.",
+        "warn_few": "يوجد في Windows تسجيل لـ Minecraft {{channel}} آخر ({{path}})، مثل إصدار Microsoft Store أو إصدار سجّله مشغّل آخر. قد يعيق هذه النسخة: انسخ عوالمك احتياطيًا، ثم ألغِ تثبيته من الإعدادات > التطبيقات.",
+        "warn_many": "يوجد في Windows تسجيل لـ Minecraft {{channel}} آخر ({{path}})، مثل إصدار Microsoft Store أو إصدار سجّله مشغّل آخر. قد يعيق هذه النسخة: انسخ عوالمك احتياطيًا، ثم ألغِ تثبيته من الإعدادات > التطبيقات.",
+        "info_zero": "يوجد في Windows تسجيل لـ Minecraft {{channel}} آخر ({{path}}). لا يهم هذا إلا إذا كنت تستخدم \"تسجيل في النظام\".",
+        "info_two": "يوجد في Windows تسجيل لـ Minecraft {{channel}} آخر ({{path}}). لا يهم هذا إلا إذا كنت تستخدم \"تسجيل في النظام\".",
+        "info_few": "يوجد في Windows تسجيل لـ Minecraft {{channel}} آخر ({{path}}). لا يهم هذا إلا إذا كنت تستخدم \"تسجيل في النظام\".",
+        "info_many": "يوجد في Windows تسجيل لـ Minecraft {{channel}} آخر ({{path}}). لا يهم هذا إلا إذا كنت تستخدم \"تسجيل في النظام\"."
+      }
+    },
+    "title_problems_zero": "تم العثور على {{count}} مشكلات",
+    "title_problems_two": "تم العثور على {{count}} مشكلات",
+    "title_problems_few": "تم العثور على {{count}} مشكلات",
+    "title_problems_many": "تم العثور على {{count}} مشكلات",
+    "passed_heading_zero": "نجحت {{count}} فحوصات",
+    "passed_heading_two": "نجحت {{count}} فحوصات",
+    "passed_heading_few": "نجحت {{count}} فحوصات",
+    "passed_heading_many": "نجحت {{count}} فحوصات",
+    "caused_by_zero": "بسبب هذا، لم تنجح {{count}} فحوصات أخرى:",
+    "caused_by_two": "بسبب هذا، لم تنجح {{count}} فحوصات أخرى:",
+    "caused_by_few": "بسبب هذا، لم تنجح {{count}} فحوصات أخرى:",
+    "caused_by_many": "بسبب هذا، لم تنجح {{count}} فحوصات أخرى:"
+  },
+  "gameaccount": {
+    "title": "تسجيل الدخول إلى Minecraft",
+    "success": "تم تسجيل الدخول إلى Minecraft",
+    "failed": "لم يكتمل تسجيل الدخول إلى اللعبة",
+    "expired": "انتهت صلاحية رمز تسجيل الدخول",
+    "closed": "انتهى تسجيل الدخول إلى اللعبة",
+    "waiting": "صفحة التحقق من Microsoft مفتوحة. أكّد حسابك في المتصفح.",
+    "browser_error": "تعذّر فتح المتصفح. جرّب الزر أدناه.",
+    "copy_error": "تعذّر نسخ الرمز. حدّده وانسخه يدويًا.",
+    "code": "رمز تسجيل الدخول إلى Microsoft",
+    "collapse": "طيّ إشعار تسجيل الدخول",
+    "open": "فتح التحقق",
+    "copy": "نسخ الرمز",
+    "copied": "تم النسخ",
+    "keep_game_open": "أبقِ اللعبة مفتوحة أثناء التحقق",
+    "expires": "الوقت المتبقي للرمز",
+    "return_to_game": "اكتمل التحقق. عد إلى لعبتك.",
+    "retry_in_game": "عد إلى اللعبة واختر تسجيل الدخول مرة أخرى."
+  },
+  "deeplink": {
+    "dialog_notice": "طلب رابط levilauncher://، من موقع ويب أو تطبيق آخر، تثبيت هذا المود. لن يتم تثبيت أي شيء حتى تختار نسخة وتؤكد.",
+    "mod_label": "مود",
+    "compatible_only": "تُعرض فقط النسخ التي يدعم هذا المود إصدار لعبتها.",
+    "no_compatible_instance": "لا تعمل أي من نسخك بإصدار لعبة يدعمه هذا المود، لذا تُعرض جميعها.",
+    "not_in_catalog": "يطلب الرابط {{id}}، وهو غير موجود على LeviMC أو تعذّر البحث عنه. لم يتم تثبيت أي شيء.",
+    "load_failed": "طلب الرابط {{id}}. لم يتم تثبيت أي شيء.",
+    "version_unavailable": "يطلب الرابط الإصدار {{version}} من {{name}}، وليس له إصدار لـ {{platform}}. لم يتم تثبيت أي شيء؛ اختر إصدارًا من الأدنى بدلًا من ذلك.",
+    "variant_unavailable": "يطلب الرابط النسخة المتغيرة {{variant}} من {{name}}، وليس لها إصدار لـ {{platform}}. لم يتم تثبيت أي شيء.",
+    "no_installable_version": "ليس لدى {{name}} أي إصدار يمكن تثبيته على {{platform}}. لم يتم تثبيت أي شيء.",
+    "no_instances": "يطلب الرابط تثبيت مود، لكن لا توجد نسخة بعد. أنشئ واحدة ثم افتح الرابط مرة أخرى."
+  },
+  "import": {
+    "file_filter": "الملفات القابلة للاستيراد",
+    "choose_files": "اختيار ملفات…",
+    "choose_folders": "اختيار مجلدات…",
+    "more_options": "المزيد من خيارات الاستيراد",
+    "drop_hint": "أسقط عوالم أو حزمًا أو إضافات أو مودات (.mcworld .mcpack .mcaddon .mcmod .mcmodpack .zip .toml .dll) أو مجلدات للاستيراد",
+    "overwrite_body": "يوجد عنصر بالاسم نفسه أو UUID نفسه مثبّت بالفعل. هل تريد استبداله؟",
+    "dll": {
+      "title": "املأ بيان مود DLL",
+      "description": "يحتاج ملف .dll إلى manifest.json ليُحمَّل كمود. املأ الحقول؛ وتعرض المعاينة الملف الذي سيُكتب.",
+      "name": "الاسم",
+      "version": "الإصدار",
+      "type": "النوع",
+      "author": "المؤلف",
+      "author_placeholder": "اختياري",
+      "entry": "نقطة الدخول (ملف .dll)",
+      "preview": "معاينة manifest.json",
+      "name_required": "أدخل اسمًا",
+      "name_invalid": "لا يمكن أن يحتوي الاسم على / \\ : < > \" | ? * ولا يمكن أن يكون . أو ..",
+      "version_invalid": "استخدم إصدارًا مثل 1.0.0",
+      "type_preload_native": "يحمّله المشغّل قبل بدء اللعبة",
+      "type_native": "يحمّله LeviLamina"
+    }
+  },
+  "packagespage": {
+    "kind": {
+      "mods": "المودات",
+      "resource": "حزم الموارد",
+      "behavior": "حزم السلوك",
+      "skin": "حزم المظاهر",
+      "world": "العوالم"
+    },
+    "count": {
+      "mods": "{{count}} مود",
+      "resource": "{{count}} حزمة موارد",
+      "behavior": "{{count}} حزمة سلوك",
+      "skin": "{{count}} حزمة مظاهر",
+      "world": "{{count}} عالم"
+    },
+    "dependency": "تبعية",
+    "file_label": "الملف {{id}}",
+    "uninstall_title": "إلغاء تثبيت الحزمة",
+    "uninstall_package": "إلغاء تثبيت الحزمة",
+    "uninstall_body": "هل تريد إلغاء تثبيت الحزمة {{name}}؟ تتم إزالة المودات والحزم التي ثبّتتها معها.",
+    "uninstall_world_note": "تبقى العوالم التي ثبّتتها؛ احذفها من قائمة العوالم إذا لم تعد تريدها.",
+    "uninstall_success": "تم إلغاء تثبيت {{name}}",
+    "expand": "توسيع",
+    "collapse": "طي",
+    "empty": "لم يتم تثبيت أي محتوى لهذه النسخة عبر مدير الحزم."
+  },
+  "resource": {
+    "details_title": "تفاصيل المورد",
+    "details_aria_label": "تفاصيل المورد",
+    "readme": "README",
+    "size": "الحجم",
+    "modified": "تاريخ التعديل",
+    "installed_in": "مثبّت في {{instance}}",
+    "manage_packages": "إدارة الحزم",
+    "members": "المحتوى المثبّت",
+    "local_info": "معلومات محلية",
+    "own_name": "الاسم الخاص",
+    "min_engine_version": "أدنى إصدار للمحرك",
+    "entry": "نقطة الدخول",
+    "mod_type": "النوع",
+    "path": "الموقع",
+    "not_found": "هذا المورد لم يعد مثبّتًا",
+    "package_items": "{{count}} عنصر في الحزمة",
+    "source": {
+      "catalog": "قائمة الحزم",
+      "curseforge": "CurseForge",
+      "lip-local": "حزمة محلية",
+      "unmanaged": "مستورد يدويًا"
+    },
+    "kind": {
+      "mod": "مود",
+      "behavior": "حزمة سلوك",
+      "resource": "حزمة موارد",
+      "skin": "حزمة مظاهر",
+      "world": "عالم",
+      "mixed": "إضافة"
+    },
+    "delete_managed": "مثبّت بواسطة الحزمة {{name}}: ألغِ تثبيت الحزمة بدلًا من ذلك",
+    "delete_dependency": "{{name}} تبعية لحزمة أخرى: ألغِ تثبيت تلك الحزمة بدلًا من ذلك"
+  },
+  "modpack": {
+    "export": {
+      "section_title": "المشاركة كحزمة مودات",
+      "section_body": "صدّر هذه النسخة كحزمة مودات يمكن لأصدقائك استيرادها بخطوة واحدة. لا تُضمَّن ملفات اللعبة أبدًا؛ وتتم الإشارة إلى المودات الخارجية بإصدارها المحدد.",
+      "button": "تصدير حزمة المودات",
+      "title": "تصدير حزمة المودات",
+      "description": "اختر ما تريد مشاركته. تتم الإشارة إلى الحزم المثبّتة من الخارج بإصدارها المحدد وتُنزَّل عند الاستيراد؛ ولا يوضع في الملف إلا ما لا يوجد في أي مكان آخر.",
+      "confirm": "تصدير…",
+      "save_title": "حفظ حزمة المودات",
+      "file_filter": "حزمة مودات (.mcmodpack)",
+      "done": "تم حفظ حزمة المودات في {{path}}",
+      "failed": "فشل التصدير ({{code}})",
+      "name": "الاسم",
+      "version": "الإصدار",
+      "id": "معرّف الحزمة",
+      "description_label": "الوصف",
+      "id_invalid": "استخدم مسار وحدة مثل modpack.local/my-pack",
+      "version_invalid": "استخدم إصدارًا مثل 1.0.0",
+      "name_required": "أدخل اسمًا",
+      "kind_modpack": "حزمة مودات لـ Minecraft {{game}} مع LeviLamina {{leviLamina}}: استيرادها ينشئ نسخة جديدة بهما.",
+      "kind_modpack_no_loader": "حزمة مودات لـ Minecraft {{game}} بدون LeviLamina: استيرادها ينشئ نسخة جديدة من إصدار اللعبة ذاك.",
+      "game_differs": "تعمل هذه النسخة بـ Minecraft {{game}}، لكن LeviLamina بهذا الإصدار يجهّز Minecraft {{setup}} عند الاستيراد.",
+      "player": "عوالم اللاعب",
+      "contents": "المحتويات",
+      "size": "الحجم بعد التعبئة: {{size}}",
+      "empty": "لا يوجد ما يمكن مشاركته بعد.",
+      "required": "مطلوب",
+      "progress": "جارٍ تعبئة {{done}} من {{total}}",
+      "group": {
+        "dependency": "التبعيات",
+        "config": "إعدادات المودات",
+        "mod": "المودات",
+        "localPackage": "حزم محلية",
+        "world": "العوالم",
+        "addon": "الإضافات",
+        "behaviorPack": "حزم السلوك",
+        "resourcePack": "حزم الموارد",
+        "skinPack": "حزم المظاهر"
+      },
+      "group_hint": {
+        "dependency": "تُنزَّل عند الاستيراد بالإصدار المثبّت هنا نفسه.",
+        "config": "إعداداتك، تُطبَّق فوق الإعدادات الافتراضية للمودات.",
+        "mod": "توضع في الملف بصيغة .mcmod.",
+        "localPackage": "توضع في الملف، لأنها ثُبّتت من ملفات محلية.",
+        "world": "توضع في الملف بصيغة .mcworld.",
+        "addon": "توضع في الملف بصيغة .mcaddon.",
+        "behaviorPack": "توضع في الملف بصيغة .mcpack.",
+        "resourcePack": "توضع في الملف بصيغة .mcpack.",
+        "skinPack": "توضع في الملف بصيغة .mcpack."
+      }
+    },
+    "import": {
+      "title": "استيراد حزمة مودات",
+      "description": "تجهّز حزمة المودات هذه نسخة جديدة باللعبة التي صُنعت لها، وLeviLamina إن احتاجته، ثم تثبّت مودّاتها وإعداداتها ومحتواها.",
+      "install_here": "التثبيت في النسخة الحالية",
+      "create": "إنشاء مثيل",
+      "download_and_create": "تنزيل اللعبة والإنشاء",
+      "target": "Minecraft {{game}} مع LeviLamina {{leviLamina}}",
+      "target_game": "Minecraft {{game}}",
+      "target_no_loader": "Minecraft {{game}}، بدون LeviLamina",
+      "installer_ready": "مثبّت اللعبة منزّل بالفعل وسيُعاد استخدامه.",
+      "installer_download": "سيتم تنزيل مثبّت اللعبة أولًا؛ وسيُطلب منك إنشاء النسخة عند انتهائه.",
+      "installer_missing": "لا يتوفر مثبّت لإصدار اللعبة هذا للتنزيل.",
+      "download_started": "جارٍ تنزيل Minecraft {{version}}. وسيُطلب منك إنشاء النسخة عند انتهائه.",
+      "failed": "تعذّر استيراد حزمة المودات هذه ({{code}})"
+    }
+  },
+  "playerOptions": {
+    "section_title": "خيارات اللعبة",
+    "section_body": "حرّر ملف options.txt للاعب: الرسومات والتحكم وإعدادات أخرى تحتفظ بها اللعبة لكل لاعب.",
+    "open": "تحرير الخيارات",
+    "title": "خيارات اللعبة (options.txt)",
+    "description": "تُكتب القيم عند الحفظ؛ أغلق اللعبة أولًا، وإلا ستستبدلها عند الخروج.",
+    "player": "اللاعب",
+    "search": "ابحث في المفاتيح أو القيم",
+    "empty": "لا توجد خيارات. تظهر بعد تشغيل اللعبة بهذا اللاعب.",
+    "key": "المفتاح",
+    "value": "القيمة",
+    "add": "إضافة خيار",
+    "remove": "إزالة",
+    "save": "حفظ",
+    "save_count": "حفظ {{count}} تغييرات",
+    "saved": "تم حفظ {{count}} خيارات",
+    "failed": "تعذّر تحديث الخيارات ({{code}})",
+    "backup_hint": "يُحفظ الملف قبل كل حفظ باسم options.txt.backup بجانبه."
+  }
+}

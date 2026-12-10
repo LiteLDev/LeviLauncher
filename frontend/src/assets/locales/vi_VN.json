@@ -1,0 +1,2961 @@
+{
+  "file_open": {
+    "target": "Bản cài đặt đích",
+    "isolated": "Nội dung sẽ được nhập vào dữ liệu game riêng biệt của bản cài đặt này.",
+    "shared": "Nội dung sẽ được nhập vào dữ liệu game dùng chung giữa các bản cài đặt tương thích.",
+    "target_missing": "Bản cài đặt đã chọn không còn khả dụng."
+  },
+  "app": {
+    "administrator": "Quản trị viên",
+    "administrator_description": "Đang chạy với quyền quản trị viên. Đăng nhập sử dụng trực tiếp xác thực Windows; để chọn tài khoản, hãy khởi động lại mà không có quyền quản trị viên.",
+    "settings": "Cài đặt"
+  },
+  "nav": {
+    "versions": "Các phiên bản",
+    "more": "Thêm",
+    "about": "Về",
+    "back": "Quay về",
+    "forward": "Tiến tới",
+    "breadcrumb": "Đường dẫn điều hướng",
+    "home": "Trang chủ",
+    "local_install": "Cài đặt cục bộ",
+    "mods": "Mod",
+    "updating": "Cập nhật launcher"
+  },
+  "theme": {
+    "toggle": "Đổi giao diện"
+  },
+  "launcherpage": {
+    "launch_button": "Khởi Chạy",
+    "content_manage": "Quản lý tài nguyên",
+    "go_version_settings": "Cài đặt cho phiên bản",
+    "manage_versions": "Các phiên bản",
+    "search_versions": "Tìm theo tên bản cài đặt hoặc phiên bản game",
+    "open_exe_dir": "Mở thư mục cài đặt game",
+    "register_system_button": "Đăng ký vào hệ thống",
+    "registered_tip": "Đã đăng ký",
+    "levilamina_update_available": "Có bản cập nhật",
+    "register": {
+      "installing": {
+        "title": "Đang đăng ký vào hệ thống",
+        "body": "Đang đăng ký vào hệ thống. Vui lòng chờ…"
+      },
+      "success": {
+        "title": "Đăng ký hoàn tất",
+        "body": "Bản cài đặt đã được đăng ký. Bạn có thể khởi chạy từ danh sách ứng dụng hệ thống."
+      },
+      "failed": {
+        "title": "Đăng ký thất bại",
+        "body": "Đã xảy ra lỗi khi đăng ký. Vui lòng thử lại hoặc kiểm tra môi trường."
+      }
+    },
+    "delete": {
+      "complete": {
+        "title": "Đã xóa xong",
+        "content": "Đã xóa thành công bản cài đặt đã chọn!",
+        "close_button": "Đóng"
+      },
+      "confirm": {
+        "title": "Xác nhận xóa",
+        "content": "Bạn có chắc muốn xóa bản cài đặt này không? Thao tác này không thể hoàn tác."
+      }
+    },
+    "launch": {
+      "failed": {
+        "title": "Lỗi khởi chạy",
+        "content": "Hãy kiểm tra tệp của bản cài đặt và các runtime cần thiết đã đầy đủ chưa, gỡ các mod, add-on hoặc gói tài nguyên không tương thích, rồi thử lại.",
+        "close_button": "Đóng"
+      },
+      "force_run_button": "Buộc khởi chạy"
+    },
+    "currentVersion": "Phiên bản hiện tại",
+    "vcruntime": {
+      "completing": {
+        "title": "Đang sửa chữa tệp game",
+        "body": "Đang tải một tệp runtime bị thiếu. Vui lòng chờ…"
+      },
+      "installing": {
+        "title": "Đang cài đặt Visual C++ Runtime",
+        "body": "Đang tải và cài đặt Microsoft Visual C++ Runtime, vui lòng chờ…",
+        "preparing": "Đang chuẩn bị tải xuống…"
+      },
+      "missing": {
+        "title": "Thiếu Visual C++ Runtime",
+        "body": "Cần có Microsoft Visual C++ 2015-2022 Redistributable (x64) để chạy game. Cài đặt ngay?",
+        "install_now": "Cài đặt ngay"
+      }
+    },
+    "loader_migration": {
+      "title": "Đang cập nhật loader",
+      "body": "Đang cập nhật các bản cài đặt của bạn để hoạt động với loader LeviLauncher mới. Việc này chỉ chạy một lần. Vui lòng chờ…",
+      "preparing": "Đang chuẩn bị cập nhật…",
+      "failed": "Việc chuyển các bản cài đặt của bạn sang cấu trúc mod loader mới (chỉ thực hiện một lần) đã thất bại. Các bản cài đặt của bạn không bị thay đổi."
+    },
+    "mclaunch": {
+      "preparing": {
+        "title": "Đang chuẩn bị Minecraft",
+        "vcruntime": "Đang cài đặt Visual C++ runtime…",
+        "gameinput": "Đang cài đặt GameInput…",
+        "runtime": "Đang chuẩn bị các thành phần tương thích Wine…"
+      },
+      "loading": {
+        "title": "Đang khởi chạy Minecraft",
+        "body": "Đang chờ cửa sổ game xuất hiện, vui lòng chờ…"
+      }
+    },
+    "shortcut": {
+      "create_button": "Tạo lối tắt trên màn hình",
+      "success": {
+        "title": "Đã tạo lối tắt",
+        "body": "Đã tạo lối tắt trên màn hình cho bản cài đặt này."
+      }
+    },
+    "gameinput": {
+      "installing": {
+        "title": "Đang cài đặt GameInput",
+        "body": "Đang tải xuống và khởi động trình cài đặt. Làm theo hướng dẫn của hệ thống để hoàn tất.",
+        "preparing": "Đang chuẩn bị tải xuống…"
+      },
+      "missing": {
+        "title": "Thiếu thành phần GameInput",
+        "body": "Cần có Microsoft GameInput để chạy game. Cài đặt ngay?",
+        "install_now": "Cài đặt ngay"
+      }
+    },
+    "gs": {
+      "missing": {
+        "title": "Thiếu Microsoft Gaming Services",
+        "body": "Không phát hiện Microsoft Gaming Services. Minecraft cần thành phần này để chạy.",
+        "open_store": "Mở Store để cài đặt",
+        "ignore_forever": "Bỏ qua và không nhắc lại"
+      }
+    },
+    "install_confirm": {
+      "title": "Đã cài đặt xong?",
+      "body": "Khi trình cài đặt hoàn tất, hãy chọn \"Xong, kiểm tra lại\". Nếu vẫn đang chạy, hãy tiếp tục cài đặt.",
+      "continue": "Tiếp tục cài đặt",
+      "done_and_check": "Xong, kiểm tra lại"
+    },
+    "currentVersion_none": "Không có",
+    "version_select": {
+      "title": "Chọn phiên bản",
+      "unknown": "KHÔNG RÕ"
+    },
+    "tip": {
+      "version_selector": "Dùng danh sách thả xuống bản cài đặt để chuyển nhanh bản cài đặt hiện tại.",
+      "version_search": "Tìm theo tên bản cài đặt hoặc phiên bản game trước khi chọn từ danh sách thả xuống.",
+      "manage_versions": "Chọn \"Bản cài đặt\" trong bảng thả xuống để cài đặt, nhập hoặc sắp xếp các bản cài đặt.",
+      "quick_actions_menu": "Menu bên cạnh nút khởi chạy cung cấp các tác vụ: cài đặt bản cài đặt, lối tắt màn hình, thư mục game và đăng ký hệ thống.",
+      "launch_dependencies": "Nếu thiếu GameInput, Visual C++ Runtime hoặc Gaming Services, LeviLauncher sẽ hướng dẫn bạn cài đặt trước khi khởi chạy.",
+      "mods_card": "Thẻ Mod hiển thị các mod đang bật của bản cài đặt hiện tại và mở trang Mod đầy đủ chỉ với một cú nhấp.",
+      "content_counts_card": "Thẻ Nội dung hiển thị số lượng thế giới, gói tài nguyên và gói hành vi; mỗi dòng mở trang tương ứng.",
+      "content_download_sources": "Dùng thẻ Resource Hub để duyệt LeviMC và CurseForge mà không cần rời launcher.",
+      "settings_personalize": "Trong Cài đặt, bạn có thể chỉnh giao diện, màu sắc, hình nền và các tùy chọn hiển thị khác cho phù hợp.",
+      "settings_storage_path": "Bạn có thể đổi đường dẫn lưu trữ trong Cài đặt. Hãy đảm bảo thư mục đích có thể ghi trước khi di chuyển nội dung.",
+      "download_mirror": "Nếu tải chậm, hãy thử đổi máy chủ mirror hoặc các tùy chọn mạng liên quan trong Cài đặt.",
+      "open_source": "LeviLauncher là mã nguồn mở. Dùng GitHub issues để báo lỗi launcher hoặc đề xuất cải tiến.",
+      "backup_worlds": "Hãy sao lưu thường xuyên các thế giới quan trọng trước khi thử gói tài nguyên, gói hành vi hoặc mod mới."
+    },
+    "edition": "Bedrock Edition"
+  },
+  "moddedcard": {
+    "title": "Mod",
+    "content": {
+      "none": "Chưa cài mod nào"
+    },
+    "manage": "Quản lý Mods",
+    "by_author": "bởi {{author}}"
+  },
+  "download_manager": {
+    "install_prompt": {
+      "title": "Tải xuống hoàn tất",
+      "description": "“{{name}}” đã tải xong. Bạn có muốn cài đặt ngay không?",
+      "confirm": "Cài đặt ngay",
+      "later": "Để sau"
+    },
+    "title": "Trình quản lý tải xuống",
+    "description": "Xem và quản lý các tác vụ tải xuống hiện tại",
+    "no_downloads": "Không có tác vụ tải xuống nào đang hoạt động",
+    "unknown_file": "Tệp không xác định",
+    "actions": {
+      "retry": "Thử lại"
+    },
+    "queue": {
+      "added": "Đã thêm vào hàng đợi tải xuống",
+      "queued": "Đang chờ",
+      "paused": "Đã tạm dừng",
+      "pause": "Dừng",
+      "resume": "Tiếp tục"
+    },
+    "upgrade_prompt": {
+      "title": "Tải xuống hoàn tất",
+      "confirm": "Nâng cấp bản cài đặt",
+      "description": "{{version}} đã được tải xuống. Nâng cấp {{name}} lên phiên bản này ngay?"
+    },
+    "indicator": {
+      "tooltip": "Tải xuống: {{active}} đang chạy, {{queued}} trong hàng đợi, {{paused}} tạm dừng"
+    }
+  },
+  "updating": {
+    "title": "Đang cập nhật LeviLauncher",
+    "body": "Đang yêu cầu quyền quản trị viên và thực hiện cập nhật. Không đóng cửa sổ này trong khi cập nhật.",
+    "body_mac": "Đang tải xuống ảnh đĩa cài đặt macOS. Sau khi mở, hãy thoát launcher và kéo LeviLauncher vào Applications.",
+    "mac_installer_opened": "Đã mở ảnh đĩa cài đặt trong Finder. Hãy thoát LeviLauncher và kéo ứng dụng mới vào Applications để hoàn tất cập nhật.",
+    "failed_title": "Cập nhật thất bại",
+    "phase": {
+      "download": "Tải gói cập nhật",
+      "install": "Cài đặt bản cập nhật"
+    },
+    "status": {
+      "checking": "Đang kiểm tra cập nhật",
+      "verifying": "Đang xác minh tính toàn vẹn của gói",
+      "elevating": "Đang yêu cầu quyền quản trị viên",
+      "restarting": "Đang khởi động lại launcher"
+    },
+    "errors": {
+      "generic": "Không thể hoàn tất cập nhật. Vui lòng thử lại sau.",
+      "update_admin_required": "Cần quyền quản trị viên để tiếp tục cập nhật.",
+      "update_asset_missing": "Gói cập nhật bị thiếu hoặc có tên không như mong đợi.",
+      "update_release_unavailable": "Hiện không có thông tin cập nhật. Vui lòng thử lại sau.",
+      "update_verify_failed": "Xác minh gói cập nhật thất bại.",
+      "update_download_failed": "Không thể tải xuống gói cập nhật.",
+      "update_install_failed": "Không thể cài đặt gói cập nhật.",
+      "update_restart_failed": "Launcher đã cập nhật không thể tự động khởi động lại."
+    }
+  },
+  "downloadpage": {
+    "error": {
+      "already_downloading": "Tệp này đang được tải xuống"
+    },
+    "changelog": {
+      "title": "Nhật ký thay đổi mới nhất"
+    },
+    "status": {
+      "downloaded": "Đã tải",
+      "not_downloaded": "Chưa tải",
+      "checking": "Đang kiểm tra…"
+    },
+    "table": {
+      "aria_label": "Bảng phiên bản",
+      "empty": "Không có dữ liệu",
+      "header": {
+        "version": "Phiên bản",
+        "type": "Loại",
+        "status": "Trạng thái",
+        "loader": "Trình tải",
+        "actions": "THAO TÁC"
+      },
+      "type": {
+        "release": "Chính thức",
+        "preview": "Xem trước"
+      }
+    },
+    "topcontent": {
+      "types": "Loại",
+      "types_all": "Tất cả",
+      "status": "Trạng thái",
+      "status_all": "Tất cả",
+      "status_downloaded": "Đã tải",
+      "status_not_downloaded": "Chưa tải",
+      "loader": "Trình tải",
+      "input": {
+        "placeholder": "Tìm theo phiên bản…"
+      }
+    },
+    "actions": {
+      "delete_installer": "Xóa trình cài đặt"
+    },
+    "bottomcontent": {
+      "total": "Tổng cộng {{count}} phiên bản"
+    },
+    "install_folder": {
+      "confirm_title": "Cài đặt bản cài đặt",
+      "name_label": "Tên bản cài đặt",
+      "default_name": "Bản cài đặt {{version}} của tôi",
+      "placeholder_name": "Nhập tên bản cài đặt",
+      "enable_isolation": "Cô lập bản cài đặt",
+      "enable_isolation_desc": "Lưu dữ liệu game của bản cài đặt này (thế giới, cài đặt và bộ nhớ đệm) trong thư mục riêng thay vì dùng chung dữ liệu Minecraft của hệ thống.",
+      "inherit_label": "Kế thừa từ",
+      "inherit_hint": "Sao chép dữ liệu từ một bản cài đặt cô lập khác cùng loại",
+      "inherit_none": "Không kế thừa",
+      "inherit_gdk": "Kế thừa từ dữ liệu game dùng chung"
+    },
+    "mirror": {
+      "no_recommended": "Không có mirror đề xuất",
+      "download_started": "Đã bắt đầu tải xuống…",
+      "title": "Chọn mirror tải xuống",
+      "target": "Mục tiêu tải xuống",
+      "testing": "Đang kiểm tra…",
+      "unselected": "Chưa chọn",
+      "copy_link": "Sao chép liên kết",
+      "recommended": "Mirror đề xuất",
+      "auto_testing": "Đang tự động kiểm tra…",
+      "others": "Mirror khác",
+      "no_mirrors": "Không có mirror nào cho phiên bản này.",
+      "filename_fallback": "(tệp)",
+      "retest": "Kiểm tra lại",
+      "download_selected": "Tải từ mirror đã chọn",
+      "install_button": "Cài đặt",
+      "install_selected": "Cài đặt từ mirror đã chọn"
+    },
+    "progress": {
+      "unknown_error": "Lỗi không xác định"
+    },
+    "download": {
+      "success_body": "Đã tải tệp: "
+    },
+    "delete": {
+      "title": "Xóa trình cài đặt?",
+      "body": "Thao tác này sẽ xóa trình cài đặt: ",
+      "warning": "Hành động này không thể đảo ngược.",
+      "success_body": "Đã xóa trình cài đặt: "
+    },
+    "install": {
+      "levilamina_label": "Cài đặt LeviLamina",
+      "levilamina_desc": "Tự động cài đặt loader LeviLamina",
+      "version_label": "Phiên bản",
+      "ll_version_label": "Phiên bản LeviLamina",
+      "ll_version_placeholder": "Chọn phiên bản LeviLamina",
+      "estimated_size": "Dung lượng cài đặt (ước tính)",
+      "target": "Đích cài đặt",
+      "success_title": "Cài đặt hoàn tất",
+      "success": "Cài đặt thành công",
+      "progress": "Tiến trình cài đặt",
+      "custom_installer": {
+        "label": "Chọn trình cài đặt cục bộ (.msixvc)",
+        "hint": "Theo mặc định, LeviLauncher dùng các tệp đã có trong thư mục installers của bạn"
+      },
+      "levilamina_unsupported": "LeviLamina không hỗ trợ phiên bản trò chơi này",
+      "title": "Cài đặt",
+      "wine_bridge_label": "Cài đặt LeviWineBridge",
+      "wine_bridge_recommended": "Khuyến nghị",
+      "wine_bridge_desc": "Cải thiện Minecraft trên macOS: đăng nhập Xbox ngay trong launcher, sửa lỗi nhập liệu Wine và phím tắt Cmd, console terminal gốc, và phông chữ dự phòng CJK.",
+      "wine_bridge_checking": "Đang kiểm tra khả năng tương thích của LeviWineBridge…",
+      "wine_bridge_incompatible": "Chưa có bản phát hành LeviWineBridge nào khớp với phiên bản LeviLamina đã chọn.",
+      "wine_bridge_unavailable": "Không thể kiểm tra tình trạng khả dụng của LeviWineBridge. Bạn có thể thử lại hoặc cài đặt sau từ danh mục mod.",
+      "wine_bridge_installing": "Đang cài đặt LeviWineBridge…",
+      "wine_bridge_failed_toast": "Đã cài đặt game và LeviLamina, nhưng cài đặt LeviWineBridge thất bại.",
+      "wine_bridge_failed_title": "LeviWineBridge chưa được cài đặt",
+      "wine_bridge_failed_body": "Minecraft và LeviLamina đã sẵn sàng để chơi. Bạn có thể cài đặt LeviWineBridge sau từ danh mục mod.",
+      "wine_bridge_open_catalog": "Cài đặt LeviWineBridge",
+      "pending_mod_hint": "{{name}} {{version}} sẽ được cài đặt sau khi bản cài đặt được tạo.",
+      "pending_mod_installing": "Đang cài đặt {{name}}…",
+      "pending_mod_failed_title": "Đã tạo bản cài đặt nhưng không thể cài đặt {{name}}"
+    },
+    "customappx": {
+      "modal": {
+        "1": {
+          "header": "Thông tin phiên bản",
+          "body": {
+            "select": {
+              "item1": "Chính thức",
+              "item2": "Xem trước"
+            }
+          },
+          "footer": {
+            "install_button": "Cài đặt"
+          }
+        }
+      }
+    }
+  },
+  "onboarding": {
+    "title": "Thiết lập lần đầu",
+    "subtitle": "Vui lòng đặt đường dẫn nội dung và ngôn ngữ trước",
+    "unsaved": {
+      "title": "Thay đổi chưa được lưu",
+      "body": "Bạn có thay đổi chưa lưu ở đường dẫn nội dung. Bạn có muốn lưu trước khi hoàn tất không?",
+      "save": "Lưu và hoàn tất"
+    }
+  },
+  "settings": {
+    "wine": {
+      "runtime": "Wine runtime",
+      "configuration": "Đồ họa & hiển thị",
+      "advanced": "Nâng cao & bảo trì",
+      "advanced_desc": "Tương thích, lập lịch CPU, bộ nhớ đệm shader và đường dẫn thủ công",
+      "manual_paths": "Đường dẫn thủ công",
+      "backend_options": "Giới hạn tốc độ khung hình và MetalFX khả dụng với Mullion, D3DMetal và VKD3D-Proton.",
+      "metalsharp_options": "Giới hạn tốc độ khung hình, MetalFX và Metal HUD yêu cầu MetalSharp Wine.",
+      "download_source": "Nguồn tải xuống",
+      "proxy_preset": "Proxy cài sẵn",
+      "in_use": "Đang dùng",
+      "unsupported": "Không được hỗ trợ",
+      "managed": {
+        "run_in_background": "Chạy nền",
+        "show_progress": "Xem tiến trình cài đặt",
+        "show_result": "Xem kết quả cài đặt",
+        "continue_install": "Tiếp tục cài đặt",
+        "not_configured": "Wine chưa được cấu hình",
+        "install": "Cài đặt MetalSharp Wine",
+        "retry": "Thử lại thiết lập Wine",
+        "failed": "Thiết lập Wine thất bại",
+        "ready": "Wine đã sẵn sàng và được chọn",
+        "progress": "Đang chuẩn bị Wine",
+        "required": "Hãy thiết lập Wine trước khi cài đặt Minecraft.",
+        "open_settings": "Mở cài đặt Wine",
+        "mirror_desc": "Dùng mirror GitHub để tải Wine. Nếu thất bại, LeviLauncher sẽ thử GitHub trực tiếp.",
+        "rosetta_title": "Cài đặt Rosetta",
+        "rosetta_body": "Wine cần Rosetta để chạy game Windows trên Apple Silicon. Khi chọn Đồng ý và cài đặt, bạn đồng ý với giấy phép phần mềm Rosetta của Apple. LeviLauncher sẽ tự động tiếp tục sau khi cài đặt.",
+        "rosetta_info": "Đọc thông tin cài đặt Rosetta của Apple",
+        "rosetta_confirm": "Đồng ý và cài đặt",
+        "stage": {
+          "rosetta": "Kiểm tra Rosetta",
+          "runtime": "Tải xuống và xác minh MetalSharp Wine",
+          "extract": "Giải nén runtime đã ký",
+          "initialize": "Khởi tạo prefix Wine",
+          "select": "Xác minh và chọn Wine"
+        },
+        "status": {
+          "working": "Đang thực hiện",
+          "installing": "Đang cài đặt Rosetta. Hãy xác nhận trong macOS nếu được hỏi.",
+          "downloading": "Đang tải xuống",
+          "verifying": "Đang kiểm tra SHA-256",
+          "fallback": "Mirror thất bại. Đang thử GitHub trực tiếp.",
+          "done": "Hoàn tất",
+          "dependencies": "Đang cài đặt các thành phần phụ thuộc của Minecraft",
+          "skipped": "Đã bỏ qua"
+        },
+        "upgrade": "Nâng cấp lên MetalSharp Wine",
+        "legacy": "Đang chọn Sikarugir. Nâng cấp sẽ tạo một prefix MetalSharp Wine riêng và giữ lại runtime cũ.",
+        "cleanup_legacy": "Xóa runtime cũ",
+        "cleanup_legacy_desc": "Một runtime Sikarugir không dùng vẫn còn trên ổ đĩa ({{size}}). Bạn có thể xóa để giải phóng dung lượng mà không ảnh hưởng đến thế giới hay mod của bạn.",
+        "cleanup_legacy_done": "Đã xóa runtime Sikarugir cũ.",
+        "update_to": "Cập nhật lên {{version}}",
+        "version_label": "Các bản phát hành khả dụng",
+        "version_latest": "Mới nhất",
+        "version_installed": "Đã cài đặt",
+        "version_desc": "Chuyển hoặc cài đặt lại một bản phát hành MetalSharp Wine cụ thể. Prefix Wine, thế giới và trạng thái đăng nhập của bạn được giữ nguyên.",
+        "update_available_desc": "Đã có phiên bản {{latest}} (đang cài: {{current}}). Cập nhật sẽ làm mới runtime nhưng vẫn giữ prefix và trạng thái đăng nhập của bạn.",
+        "refresh_versions": "Làm mới",
+        "switch_version": "Chuyển phiên bản",
+        "install_version": "Cài đặt phiên bản",
+        "installed_versions": "Phiên bản đã cài đặt",
+        "installed_total": "{{count}} phiên bản · {{size}}",
+        "delete_version": "Xóa",
+        "delete_confirm_title": "Xóa phiên bản MetalSharp Wine?",
+        "delete_confirm_body": "Thao tác này sẽ xóa MetalSharp Wine {{version}} ({{size}}) và giải phóng dung lượng ổ đĩa. Prefix Wine dùng chung, thế giới và trạng thái đăng nhập của bạn sẽ không bị ảnh hưởng.",
+        "version_switched": "Đã chuyển sang MetalSharp Wine {{version}}.",
+        "version_removed": "Đã xóa MetalSharp Wine {{version}}.",
+        "version_manager": "Quản lý phiên bản",
+        "summary_update": "Có bản cập nhật {{latest}}",
+        "summary_cleanup": "Có thể xóa các phiên bản cũ",
+        "summary_up_to_date": "Đã cập nhật mới nhất"
+      },
+      "errors": {
+        "ERR_WINE_DOWNLOAD_STALLED": "Quá trình tải xuống không còn tiến triển. Hãy thử lại để tiếp tục.",
+        "ERR_WINE_INVALID_GITHUB_PROXY": "Nhập URL proxy HTTP hoặc HTTPS hợp lệ.",
+        "ERR_WINE_ROSETTA_INSTALL": "Không thể cài đặt Rosetta. Hãy kiểm tra mạng hoặc quyền macOS rồi thử lại.",
+        "ERR_WINE_INSTALL_BUSY": "Thiết lập Wine đang chạy.",
+        "ERR_WINE_ASSET_CHECKSUM": "Tệp đã tải không vượt qua bước xác thực. Hãy tải lại.",
+        "ERR_WINE_CONTAINER_INIT": "Wine chưa khởi tạo xong. Hãy thử thiết lập lại.",
+        "ERR_WINE_UNSUPPORTED_ARCH": "MetalSharp Wine yêu cầu Apple Silicon.",
+        "ERR_WINE_UNSUPPORTED_OS": "MetalSharp Wine yêu cầu macOS 15 trở lên.",
+        "ERR_WINE_GRAPHICS_BACKEND_UNAVAILABLE": "Backend đồ họa đã chọn không khả dụng.",
+        "ERR_WINE_RUNTIME_SIGNATURE": "Không thể xác minh chữ ký của MetalSharp Wine.",
+        "ERR_WINE_ACCOUNT_MIGRATION": "Không thể sao chép bộ nhớ đệm tài khoản Wine trước đó.",
+        "ERR_WINE_LEGACY_SETTINGS": "Levi không thể đọc cấu hình Wine đang dùng. Runtime cũ đã được giữ lại.",
+        "ERR_WINE_LEGACY_IN_USE": "Hãy chuyển khỏi runtime Sikarugir cũ trước khi xóa.",
+        "ERR_WINE_RELEASE_NOT_FOUND": "Không tìm thấy bản phát hành MetalSharp Wine đã chọn.",
+        "ERR_WINE_VERSION_IN_USE": "Hãy chuyển sang phiên bản khác trước khi xóa runtime MetalSharp Wine đang dùng.",
+        "ERR_WINE_VERSION_INVALID": "Đường dẫn MetalSharp Wine đã chọn không hợp lệ."
+      },
+      "setup": {
+        "next": "Tiếp theo",
+        "back_to_list": "Quay lại danh sách Wine",
+        "title": "Thiết lập Wine",
+        "ready": "Wine đã sẵn sàng",
+        "change": "Đổi Wine",
+        "keep_current": "Giữ Wine hiện tại",
+        "choose_or_install": "Chọn một môi trường Wine hoặc cài đặt Wine để chạy Minecraft.",
+        "rescan": "Quét lại",
+        "manual": "Chọn đường dẫn…",
+        "needs_prefix": "Prefix chưa được khởi tạo",
+        "use": "Dùng Wine này",
+        "install_help": "Cài đặt MetalSharp Wine trong cài đặt Wine.",
+        "install_next": "Hãy chọn runtime mới sau khi cài đặt hoàn tất.",
+        "terminal_started": "Hãy chọn runtime mới sau khi cài đặt hoàn tất.",
+        "skip": "Thiết lập sau",
+        "save_next": "Lưu và tiếp tục"
+      },
+      "scan": "Quét máy Mac / PC này",
+      "install": "Cài đặt Wine…",
+      "found": "Tìm thấy {{count}} bản cài đặt Wine",
+      "empty": "Không tìm thấy bản cài đặt Wine nào.",
+      "use": "Chọn",
+      "install_terminal": "Cài đặt trong Terminal",
+      "install_instructions": "Hướng dẫn cài đặt chính thức",
+      "install_help": "Cài đặt MetalSharp Wine trong cài đặt Wine.",
+      "install_manual": "Mở hướng dẫn cài đặt chính thức.",
+      "installer_started": "Đã mở trình cài đặt trong Terminal.",
+      "title": "Wine",
+      "app": "Gói ứng dụng Wine (tùy chọn)",
+      "executable": "Tệp thực thi Wine",
+      "prefix": "Prefix Wine",
+      "choose": "Chọn…",
+      "choose_path": "Chọn {{field}}",
+      "graphics": "Backend đồ họa",
+      "graphics_auto": "Mặc định của runtime",
+      "graphics_auto_mullion": "Tự động (Mullion)",
+      "graphics_auto_metalsharp": "Tự động (D3DMetal)",
+      "graphics_d3dmetal": "D3DMetal",
+      "graphics_wined3d": "WineD3D (OpenGL)",
+      "sync": "Đồng bộ hóa",
+      "sync_auto": "Mặc định của runtime",
+      "sync_msync": "MSync",
+      "sync_esync": "ESync",
+      "sync_none": "Đã tắt",
+      "left_command_is_ctrl": "Ánh xạ Command trái thành Ctrl",
+      "left_command_is_ctrl_desc": "Ánh xạ Command trái thành Ctrl trong game (bật Cmd+C/V, chạy nước rút và Cmd+Q để thả cả stack mà không thoát; ánh xạ Option trái thành Alt).",
+      "save": "Lưu",
+      "check": "Kiểm tra phiên bản",
+      "reload": "Tải lại",
+      "working": "Đang kiểm tra cài đặt Wine",
+      "saved": "Đã lưu.",
+      "checked": "{{version}}",
+      "graphics_mullion": "Mullion (Metal)",
+      "graphics_vkd3d": "VKD3D-Proton (Vulkan)",
+      "d3dmetal_version": "Phiên bản D3DMetal",
+      "d3dmetal_version_auto": "Tự động (khuyến nghị)",
+      "d3dmetal_version_gptk4": "GPTK 4 (Beta)",
+      "d3dmetal_version_gptk3": "GPTK 3 (Ổn định)",
+      "group_rendering": "Kết xuất & tốc độ khung hình",
+      "group_scheduling": "Lập lịch CPU & tương thích",
+      "group_maintenance": "Chẩn đoán & bảo trì",
+      "metal3_mode": "Chế độ tương thích Metal 3",
+      "metal3_mode_desc": "Ưu tiên đường dẫn Metal 3 ổn định hơn trên macOS 27+; chỉ tắt để thử nghiệm Metal 4.",
+      "retina_mode": "Độ phân giải Retina",
+      "retina_mode_desc": "Kết xuất ở 2× độ phân giải vật lý; khi bật sẽ tự động kết hợp với nâng cấp độ phân giải và giới hạn pixel của màn hình.",
+      "retina_d3dmetal_warn": "Retina kết xuất gấp 4× số pixel. Hãy kết hợp với MetalFX Performance (2.0×) (yêu cầu LeviWineBridge trong D3DMetal) hoặc tắt Retina để khung hình ổn định.",
+      "retina_quality_warn": "Retina 2× với Quality (1.33×) vẫn kết xuất khoảng 2.3×–2.4× số pixel, có thể làm quá tải GPU và gây giật thời gian khung hình do VSync.",
+      "retina_off_warn": "Retina 2× không có MetalFX kết xuất gấp 4× số pixel và có thể gây tụt khung hình nghiêm trọng.",
+      "retina_no_upscale_warn": "Retina 2× kết xuất gấp 4× số pixel mà không có nâng cấp MetalFX và có thể làm giảm độ ổn định tốc độ khung hình.",
+      "retina_performance_tip": "Kết hợp Retina khuyến nghị: kết xuất nội bộ giữ gần 1× pixel logic trong khi MetalFX nâng cấp mượt lên đầu ra Retina 2×.",
+      "retina_balanced_tip": "Retina 2× với Balanced (1.5×) kết xuất khoảng 1.8× số pixel. Hãy chuyển sang Performance (2.0×) hoặc tắt Retina nếu thời gian khung hình dao động khi dùng shader.",
+      "standard_performance_tip": "Ở độ phân giải chuẩn 1×, Performance (2.0×) kết xuất với một phần tư số pixel và có thể trông mờ; nên dùng Tắt hoặc Quality (1.33×) trừ khi bật Retina.",
+      "d3dmetal4_metalfx_unavailable": "Chuyển sang chế độ tương thích Metal 3 để dùng tính năng co giãn MetalFX của launcher với D3DMetal.",
+      "d3dmetal_metalfx_tip": "D3DMetal dùng bộ co giãn không gian MetalFX gốc. Cài đặt LeviWineBridge để dùng tỉ lệ tùy chỉnh. Trên màn hình Retina đã bật Retina, 2.0× hoạt động mà không cần bridge.",
+      "action_use_performance": "Dùng Performance (2.0×)",
+      "action_disable_retina": "Tắt Retina",
+      "action_enable_metal3": "Bật chế độ Metal 3",
+      "metal_fx": "Nâng cấp MetalFX Spatial",
+      "metal_fx_desc": "Dùng nâng cấp MetalFX Spatial với Mullion, D3DMetal hoặc VKD3D-Proton.",
+      "metal_fx_off": "Tắt",
+      "metal_fx_quality": "Quality (1.33×)",
+      "metal_fx_balanced": "Balanced (1.5×)",
+      "metal_fx_performance": "Performance (2.0×)",
+      "metal_fx_ultra_performance": "Ultra Performance (2.5×)",
+      "metal_fx_extreme": "Extreme (3.0×)",
+      "metal_fx_max": "Maximum (4.0×)",
+      "metal_fx_sharpness": "Làm nét MetalFX",
+      "metal_fx_panel_limit": "Giới hạn đầu ra MetalFX theo pixel màn hình",
+      "metal_fx_panel_limit_desc": "Khi macOS dùng bộ đệm Retina lớn hơn, co giãn đầu ra về kích thước pixel vật lý của cửa sổ nếu có thể. Áp dụng ở lần khởi chạy tiếp theo.",
+      "metal_fx_sharpness_auto": "Tự động (theo tỉ lệ)",
+      "metal_fx_sharpness_0": "Tắt (0%)",
+      "metal_fx_sharpness_10": "Nhẹ (10%)",
+      "metal_fx_sharpness_15": "Vừa (15%)",
+      "metal_fx_sharpness_25": "Mạnh (25%)",
+      "metal_fx_sharpness_35": "Rất mạnh (35%)",
+      "metal_hud": "HUD hiệu năng Metal",
+      "metal_hud_desc": "Hiển thị lớp phủ hiệu năng Metal trong các game được hỗ trợ.",
+      "max_fps": "Giới hạn tốc độ khung hình",
+      "default_fps": "Mặc định của game",
+      "unlimited_fps": "Không giới hạn",
+      "vsync": "Đồng bộ dọc (VSync)",
+      "vsync_auto": "Mặc định của game",
+      "vsync_on": "Buộc bật",
+      "vsync_off": "Buộc tắt",
+      "frame_pacing_tip": "Được áp dụng trực tiếp trên lớp hiển thị Metal (CAMetalLayer), bỏ qua việc Minecraft đặt lại thanh trượt 60 FPS.",
+      "vsync_off_tip": "VSync Metal gốc bị buộc tắt. Hãy kết hợp với Giới hạn tốc độ khung hình (ví dụ 60 hoặc 120 FPS) để khoảng cách khung hình ổn định và tránh GPU chạy không cần thiết.",
+      "thread_qos": "Lập lịch luồng CPU",
+      "thread_qos_desc": "Điều khiển mức ưu tiên QoS của macOS cho các luồng Wine. Cân bằng phù hợp với hầu hết máy Mac; Mặc định hệ thống giúp giảm nhiệt trên MacBook Air không quạt.",
+      "thread_qos_balanced": "Cân bằng (khuyến nghị)",
+      "thread_qos_aggressive": "Tối đa (làm mát chủ động)",
+      "thread_qos_default": "Mặc định hệ thống (ít nhiệt hơn)",
+      "rosetta_avx": "Tăng tốc Rosetta AVX/AVX2",
+      "rosetta_avx_desc": "Báo cho Minecraft biết các lệnh AVX/AVX2 được dịch dưới Rosetta 2. Hãy tắt nếu một phiên bản hoặc mod cụ thể bị crash.",
+      "compat_debug_log": "Ghi log gỡ lỗi tương thích",
+      "compat_debug_log_desc": "Ghi chi tiết dấu vết lệnh gọi xgameruntime và WinRT vào C:\\xgr.log và C:\\mcwinrt.log. Nên tắt khi chơi bình thường.",
+      "shader_cache": "Bộ nhớ đệm shader",
+      "shader_cache_size": "Đang dùng {{size}} trên ổ đĩa. Hãy xóa nếu đồ họa bị lỗi sau khi cập nhật.",
+      "shader_cache_empty": "Bộ nhớ đệm shader hiện đang trống.",
+      "shader_cache_clear": "Xóa bộ nhớ đệm",
+      "shader_cache_cleared": "Đã xóa bộ nhớ đệm shader Wine.",
+      "kill_wine": "Tiến trình Wine chạy nền",
+      "kill_wine_desc": "Buộc dừng các tiến trình wineserver và Wine còn sót lại của prefix đang dùng nếu game bị treo.",
+      "kill_wine_action": "Dừng tiến trình",
+      "kill_wine_done": "Đã dừng các tiến trình Wine chạy nền.",
+      "ray_tracing": "Dò tia (RTX / DXR)",
+      "ray_tracing_desc": "Bật DirectX Raytracing (yêu cầu gói RTX PBR trong game) và tự động kết hợp với nâng cấp MetalFX Temporal.",
+      "ray_tracing_gptk4_desc": "Dò tia GPTK 4 yêu cầu mod LeviWineBridge đã cập nhật; nếu không, hãy dùng Tự động hoặc GPTK 3.",
+      "dlss": "Nâng cấp MetalFX Temporal",
+      "dlss_desc": "Nâng cấp khung hình RTX bằng Apple MetalFX Temporal; tắt để quay lại nâng cấp Spatial.",
+      "dlss_quality": "Chất lượng MetalFX Temporal",
+      "dlss_quality_ultra_performance": "Ultra Performance (33%)",
+      "dlss_quality_performance": "Performance (50%)",
+      "dlss_quality_balanced": "Balanced (58%)",
+      "dlss_quality_quality": "Quality (67%)",
+      "dlss_quality_dlaa": "Native AA / DLAA (100%)",
+      "dlss_quality_auto": "Mặc định của game",
+      "dlss_supersedes_metalfx_tip": "Nâng cấp MetalFX Temporal đang hoạt động; co giãn MetalFX Spatial được tạm dừng để tránh co giãn hai lần. Vẫn có thể chỉnh làm nét CAS độc lập.",
+      "dlss_d3dmetal_bridge_tip": "Trong D3DMetal, các preset MetalFX Temporal khác Quality yêu cầu LeviWineBridge (nếu không, Apple GPTK vẫn ở Quality 67%). Co giãn MetalFX Spatial bị tạm dừng khi đang hoạt động.",
+      "dlss_panel_limit_desc": "Giới hạn đầu ra MetalFX Temporal Retina (và độ phân giải dò tia RTX nội bộ) theo pixel vật lý của màn hình thay vì bộ đệm ảo 2× quá khổ của macOS. Yêu cầu LeviWineBridge; áp dụng ở lần khởi chạy tiếp theo."
+    },
+    "layout": {
+      "title_navbar": "Dùng thanh điều hướng trên cùng",
+      "desc_navbar": "Bật để dùng thanh điều hướng trên cùng thay cho thanh bên dọc mặc định"
+    },
+    "tabs": {
+      "wine": "Wine",
+      "general": "Cài đặt cơ bản",
+      "personalization": "Cá nhân hóa",
+      "components": "Quản lý gói",
+      "others": "Khác",
+      "updates": "Cập nhật",
+      "about": "Về",
+      "privacy": "Quyền riêng tư"
+    },
+    "unsaved": {
+      "title": "Thay đổi chưa được lưu",
+      "body": "Bạn đã đổi đường dẫn nội dung nhưng chưa lưu. Lưu và rời đi?",
+      "cancel": "Hủy",
+      "save": "Lưu và rời đi"
+    },
+    "lang": {
+      "changed": "Đã đổi ngôn ngữ"
+    },
+    "discord_rpc": {
+      "title": "Discord Rich Presence",
+      "desc": "Hiển thị trạng thái game của bạn trên Discord"
+    },
+    "beta_updates": {
+      "title": "Nhận bản cập nhật Beta",
+      "desc": "Bật để nhận các bản cập nhật tiền phát hành"
+    },
+    "experimental": {
+      "title": "Tính năng thử nghiệm",
+      "desc": "Dùng thử các tính năng chưa hoàn thiện tại đây. Các tính năng này có thể thay đổi, lỗi hoặc biến mất mà không báo trước.",
+      "instance_backup": {
+        "title": "Sao lưu bản cài đặt (Thử nghiệm)",
+        "desc": "Bật các thao tác sao lưu và khôi phục trong cài đặt bản cài đặt. Tính năng này vẫn đang thử nghiệm.",
+        "warning": {
+          "title": "Bật sao lưu bản cài đặt thử nghiệm?",
+          "body_1": "Tính năng này dành cho nhà phát triển và người thử nghiệm. Đừng dùng với dữ liệu bạn không thể để mất.",
+          "body_2": "Định dạng sao lưu, phạm vi bao gồm và khả năng tương thích khi khôi phục có thể thay đổi ở các bản build sau, và không đảm bảo tương thích về sau.",
+          "body_3": "Hãy đọc kỹ toàn bộ cảnh báo này trước khi quyết định. Nút xác nhận sẽ khả dụng sau 10 giây.",
+          "confirm": "Tôi hiểu các rủi ro"
+        }
+      }
+    },
+    "reset": {
+      "confirm": {
+        "title": "Khôi phục đường dẫn mặc định?",
+        "body": "Thao tác này sẽ đặt lại đường dẫn nội dung về vị trí mặc định. Bạn có chắc không?"
+      }
+    },
+    "packages": {
+      "title": "Xóa bộ nhớ đệm",
+      "desc": "Xóa bộ nhớ đệm của trình quản lý gói nếu tải gói thất bại.",
+      "cache_clean_button": "Dọn bộ nhớ đệm",
+      "cache_cleaning": "Đang dọn bộ nhớ đệm…",
+      "cache_clean_success": "Đã dọn bộ nhớ đệm",
+      "github_proxy": {
+        "title": "Proxy GitHub",
+        "desc": "Proxy GitHub dùng khi tải gói. Để trống để khôi phục mặc định.",
+        "preset_custom": "Tùy chỉnh",
+        "save_success": "Đã lưu proxy GitHub",
+        "save_failed": "Lưu proxy GitHub thất bại"
+      }
+    },
+    "mirror_source": {
+      "title": "Dùng nguồn nhân bản",
+      "desc": "Dùng các mirror đặt tại Trung Quốc đại lục cho cập nhật launcher, gói và danh mục phiên bản. Mặc định bật cho người dùng ở Trung Quốc đại lục."
+    },
+    "header": {
+      "title": "Cài đặt",
+      "content": "Cấu hình các tùy chọn Launcher"
+    },
+    "body": {
+      "version": {
+        "name": "Phiên bản hiện tại",
+        "hasnew": "Có phiên bản mới! ",
+        "button": "Kiểm tra cập nhật",
+        "ignore": "Bỏ qua phiên bản này"
+      },
+      "paths": {
+        "title": "Đường dẫn nội dung",
+        "subtitle": "Quản lý vị trí lưu trữ dữ liệu game",
+        "base_root": "Thư mục gốc",
+        "apply": "Áp dụng",
+        "reset": "Đặt lại",
+        "installer": "Trình cài đặt",
+        "versions": "Phiên bản",
+        "unsaved": "Thay đổi chưa được lưu",
+        "not_writable": "Không thể ghi vào thư mục"
+      },
+      "language": {
+        "name": "ngôn ngữ (Language)",
+        "button": "Thay đổi"
+      }
+    },
+    "process": {
+      "title": "Trình quản lý tiến trình",
+      "desc": "Quản lý các tiến trình Minecraft đang chạy",
+      "scan": "Quét tiến trình",
+      "kill_all": "Kết thúc tất cả tiến trình",
+      "kill": "Kết thúc tác vụ",
+      "no_process": "Không tìm thấy tiến trình Minecraft nào đang chạy"
+    },
+    "modal": {
+      "2": {
+        "footer": {
+          "download_button": "Cập nhật"
+        }
+      }
+    },
+    "appearance": {
+      "mode_config": "Cài đặt theo chế độ",
+      "edit_mode_desc": "Các cài đặt cá nhân hóa (màu sắc, độ mờ, v.v.) được lưu riêng cho chế độ Sáng và Tối. Chuyển tab bên phải để cấu hình từng chế độ.",
+      "theme_mode": "Chế độ chủ đề",
+      "theme_mode_desc": "Chọn chủ đề cho ứng dụng",
+      "theme_system": "Theo hệ thống",
+      "theme_light": "Sáng",
+      "theme_dark": "Tối",
+      "theme_schedule": "Lịch thủ công",
+      "theme_auto": "Bình minh/Hoàng hôn",
+      "theme_start_time": "Giờ bắt đầu chế độ tối",
+      "theme_end_time": "Giờ kết thúc chế độ tối",
+      "theme_schedule_desc": "Tự động chuyển sang chế độ tối trong khoảng thời gian đã chọn",
+      "theme_auto_desc": "Tự động đổi giao diện theo giờ bình minh và hoàng hôn tại địa phương",
+      "theme_system_desc": "Theo cài đặt hệ thống Windows",
+      "theme_color": "Màu chủ đề",
+      "theme_color_desc": "Màu nhấn chủ đạo của ứng dụng",
+      "theme_standard": "MÀU SẮC CÀI SẴN",
+      "theme_generated": "NHIỀU MÀU SẮC HƠN",
+      "custom_color": "Màu tùy chỉnh",
+      "background_image": "Hình nền",
+      "background_image_desc": "Chọn một thư mục để lấy ảnh làm hình nền",
+      "background_play_order": "Thứ tự phát",
+      "background_play_random": "Ngẫu nhiên",
+      "background_play_sequential": "Tuần tự",
+      "background_fit_mode": "Chế độ căn ảnh",
+      "background_fit_smart": "Thông minh",
+      "background_fit_center": "Căn giữa",
+      "background_fit_fit": "Vừa khung",
+      "background_fit_stretch": "Kéo giãn",
+      "background_fit_tile": "Lát ảnh",
+      "background_fit_top_left": "Trên cùng bên trái",
+      "background_fit_top_right": "Trên cùng bên phải",
+      "no_image_selected": "Chưa chọn thư mục",
+      "select_image": "Chọn thư mục",
+      "clear_image": "Bỏ chọn thư mục",
+      "background_blur": "Độ mờ nền",
+      "background_brightness": "Độ sáng nền",
+      "background_opacity": "Độ trong suốt nền",
+      "background_base_mode": "Chế độ nền cơ sở",
+      "background_base_mode_desc": "Thêm lớp phủ màu đặc bên dưới ảnh nền để tăng độ tương phản",
+      "background_base_none": "Không có",
+      "background_base_theme": "Theo màu giao diện",
+      "background_base_color": "Màu tùy chỉnh",
+      "background_base_color_pick": "Màu nền",
+      "background_base_opacity": "Độ mờ đục của lớp nền",
+      "disable_animations": "Tắt hiệu ứng động",
+      "disable_animations_desc": "Tắt hiệu ứng chuyển cảnh của giao diện để cải thiện hiệu năng",
+      "calculating": "Đang tính toán…",
+      "sunrise_time": "Bình minh hôm nay",
+      "sunset_time": "Hoàng hôn hôm nay",
+      "sun_fetch_failed": "Không thể lấy giờ bình minh/hoàng hôn",
+      "material": {
+        "title": "Chất liệu giao diện",
+        "description": "Một hệ thống chất liệu duy nhất cho điều hướng, thẻ, tab, điều khiển và cửa sổ bật lên. Hồ sơ sáng và tối được lưu riêng và theo giao diện.",
+        "edit_mode": "Chỉnh chất liệu cho giao diện",
+        "preview": "Xem trước trực tiếp",
+        "preview_label": "Xem trước hình nền, chữ và chất liệu thẻ cho giao diện đã chọn",
+        "preview_action": "Khởi Chạy",
+        "preview_text": "Chữ và các điều khiển luôn ở phía trước; hình nền tạo nên không khí.",
+        "no_image": "Hãy chọn thư mục ảnh và đặt độ trong suốt ảnh trên 0 để thấy hiệu ứng. Cài đặt chất liệu của bạn vẫn được giữ nguyên.",
+        "presets": "Chất liệu cài sẵn",
+        "balanced": "Cân bằng",
+        "balanced_desc": "Kính mờ nhẹ, nội dung dễ đọc",
+        "clear": "Xóa",
+        "clear_desc": "Thấy nhiều hình nền hơn, ít bảo vệ chữ hơn",
+        "solid": "Đặc",
+        "solid_desc": "Bảng đục, không làm mờ",
+        "opacity": "Độ trong suốt giao diện",
+        "blur": "Độ mờ giao diện",
+        "overlay": "Lớp phủ hình nền",
+        "readability": "Bảo vệ khả năng đọc",
+        "readability_desc": "Giữ chữ dễ đọc bằng cách đặt mức phủ màu bề mặt tối thiểu và tăng cường chữ phụ, dựa trên giao diện, độ sáng ảnh và độ mờ. Các điều khiển và cửa sổ bật lên dùng cùng chất liệu.",
+        "protected_opacity": "Bảo vệ đang hoạt động: độ trong suốt giao diện thực tế là {{value}}%.",
+        "protected": "Bảo vệ khả năng đọc đang bật.",
+        "unprotected": "Bảo vệ đang tắt. Ảnh nhiều chi tiết có thể khiến chữ khó đọc hơn.",
+        "reset": "Đặt lại giao diện này",
+        "next_image": "Ảnh tiếp theo"
+      }
+    },
+    "privacy": {
+      "analytics": {
+        "title": "Phân tích sử dụng (Google Analytics)",
+        "desc": "Khi bật, việc này giúp chúng tôi cải thiện tính năng và giao diện. Bạn có thể tắt bất cứ lúc nào."
+      },
+      "links": {
+        "google_analytics_terms": "Điều khoản Google Analytics",
+        "google_privacy": "Chính sách quyền riêng tư của Google"
+      }
+    },
+    "game_behavior": {
+      "on_launch_title": "Khi khởi chạy game",
+      "on_launch_desc": "Hành động của launcher khi Minecraft khởi động",
+      "on_launch_minimize": "Thu nhỏ launcher",
+      "on_launch_hide": "Ẩn vào khay hệ thống",
+      "on_launch_close": "Đóng launcher",
+      "on_launch_keep": "Giữ launcher mở",
+      "on_exit_title": "Khi thoát game",
+      "on_exit_desc": "Hành động của launcher khi Minecraft đóng",
+      "on_exit_reopen": "Mở lại launcher",
+      "on_exit_keep": "Không làm gì",
+      "on_exit_close": "Đóng launcher",
+      "minimize_to_tray": "Ẩn vào khay khi đóng",
+      "minimize_to_tray_desc": "Nhấn nút đóng sẽ ẩn launcher vào khay hệ thống thay vì thoát; nút thu nhỏ vẫn thu nhỏ xuống thanh tác vụ"
+    },
+    "troubleshoot": {
+      "title": "Khắc phục sự cố",
+      "desc": "Kiểm tra các runtime, cài đặt Windows, mạng, proxy và giấy phép tài khoản mà launcher phụ thuộc vào. Mất tối đa một phút và không thay đổi gì.",
+      "mac_desc": "Kiểm tra Wine, Rosetta, các runtime của game, truy cập mạng và giấy phép tài khoản. Việc này chạy mà không thay đổi cài đặt của bạn.",
+      "run": "Chạy chẩn đoán"
+    }
+  },
+  "downloadmodal": {
+    "download_button": "Tải xuống",
+    "installing": {
+      "title": "Đang cài đặt"
+    },
+    "open_folder": "Mở thư mục"
+  },
+  "aboutcard": {
+    "title": "Về",
+    "description": "© 2024-2026 {{name}} Bảo lưu mọi quyền",
+    "font": "Phần mềm này sử dụng phông chữ {{name}}"
+  },
+  "sponsor_prompt": {
+    "title": "Cảm ơn bạn đã đồng hành",
+    "body": "Bạn đã khởi chạy LeviLauncher {{count}} lần! Nếu nó giúp thời gian chơi Minecraft của bạn dễ dàng hơn một chút, bạn có muốn tài trợ để tiếp tục phát triển không?",
+    "dismiss": "Để sau",
+    "open_error": "Không thể mở liên kết tài trợ. Vui lòng thử lại."
+  },
+  "about": {
+    "description": "LeviLauncher — Trình khởi chạy Minecraft Bedrock hiện đại",
+    "authors": "Tác giả và người bảo trì",
+    "author": "Tác giả",
+    "ll_authors": "Tác giả LeviLauncher",
+    "source": "Mã nguồn & Mã nguồn mở",
+    "thanks": "Lời cảm ơn đặc biệt",
+    "thanks.desc": "Đặc biệt cảm ơn các cá nhân và dự án đã hỗ trợ LeviLauncher.",
+    "sponsors": "Người ủng hộ (nhà tài trợ)",
+    "sponsors.desc": "Cảm ơn tất cả nhà tài trợ và người ủng hộ đã hỗ trợ dự án phát triển!",
+    "contribute": "Đóng góp",
+    "contribute.desc": "Hoan nghênh đóng góp qua Issue hoặc Pull Request để cải thiện LeviLauncher.",
+    "afdian": "Afdian",
+    "patreon": "Patreon",
+    "github_repo": "GitHub · LeviLauncher",
+    "github_org": "Tổ chức LiteLDev",
+    "license.tip": "LeviLauncher được cấp phép theo GPL-3.0-only. Xem COPYING trong kho mã nguồn để biết toàn văn.",
+    "third_party": "Phần mềm này sử dụng phông chữ MiSans và đi kèm các thành phần của bên thứ ba theo giấy phép riêng của họ; xem THIRD_PARTY_NOTICES.",
+    "website": "Trang web",
+    "issue": "Báo cáo sự cố",
+    "star_fork": "Gắn sao / Fork",
+    "rhymc_name": "RhyMC"
+  },
+  "common": {
+    "retry": "Thử lại",
+    "completed": "Hoàn tất",
+    "downloading": "Đang tải xuống",
+    "ok": "OK",
+    "continue": "Tiếp tục",
+    "cancel": "Hủy",
+    "cancelled": "Đã hủy",
+    "error": "Lỗi",
+    "refresh": "Làm mới",
+    "quit_launcher": "Thoát launcher",
+    "show_launcher": "Hiện launcher",
+    "confirm": "Xác nhận",
+    "success": "Thành công",
+    "delete": "Xóa",
+    "search": "Tìm kiếm",
+    "search_placeholder": "Tìm kiếm…",
+    "open": "Mở",
+    "select_mode": "Chọn chế độ",
+    "select_all": "Chọn tất cả",
+    "selected_count": "Đã chọn {{count}}",
+    "preview": "Xem trước",
+    "release": "Chính thức",
+    "back": "Quay về",
+    "loading": "Đang tải",
+    "yes": "Có",
+    "no": "Không",
+    "close": "Đóng",
+    "empty": "Không có dữ liệu",
+    "browse": "Duyệt…",
+    "processing": "Đang xử lý…",
+    "done": "Xong",
+    "wait": "Vui lòng chờ…",
+    "updating": "Đang cập nhật",
+    "expand": "Mở rộng",
+    "collapse": "Thu gọn",
+    "save": "Lưu",
+    "add": "Thêm",
+    "save_failed": "Lưu thất bại",
+    "load_failed": "Tải thất bại",
+    "view_all": "Xem tất cả",
+    "confirm_delete": "Xác nhận xóa",
+    "no_results": "Không tìm thấy kết quả",
+    "edit": "Chỉnh sửa",
+    "backup": "Sao lưu",
+    "date": "Ngày",
+    "version": "Phiên bản",
+    "details": "Chi tiết",
+    "disable": "Tắt",
+    "enable": "Bật",
+    "open_folder": "Mở thư mục",
+    "open_folder_failed": "Không thể mở thư mục",
+    "remove": "Xóa",
+    "tip": "Mẹo",
+    "feature_unavailable": "Tính năng này tạm thời không khả dụng",
+    "unknown": "KHÔNG RÕ",
+    "import_resources": "Nhập"
+  },
+  "useravatar": {
+    "xbox_live": "Xbox Live",
+    "refresh_session_aria": "Làm mới phiên Xbox",
+    "xuid": "XUID: {{xuid}}",
+    "authorization": {
+      "title": "Giấy phép game",
+      "checking": "Đang kiểm tra",
+      "authorized": "Đã cấp phép",
+      "trial": "Chỉ bản dùng thử",
+      "not_entitled": "Chưa được cấp phép",
+      "error": "Kiểm tra thất bại",
+      "description": "Giấy phép Release và Preview được kiểm tra sau khi bạn đăng nhập. Chọn làm mới để kiểm tra lại."
+    },
+    "sign_out": "Đăng xuất",
+    "signout_failed": "Không thể đăng xuất",
+    "sign_in": "Đăng nhập bằng Microsoft",
+    "switch_account": "Đổi tài khoản",
+    "signin_failed": "Đăng nhập Microsoft thất bại"
+  },
+  "content": {
+    "count": {
+      "worlds": "Thế giới",
+      "resource_packs": "Gói tài nguyên",
+      "behavior_packs": "Gói hành vi"
+    }
+  },
+  "contentpage": {
+    "current_version": "Phiên bản hiện tại",
+    "none": "Không có",
+    "isolation": "Cô lập bản cài đặt",
+    "worlds": "Thế giới",
+    "worlds_list": "Danh sách thế giới",
+    "select_player": "Chọn người chơi",
+    "no_players": "Không có người chơi",
+    "backup_success": "Sao lưu thành công",
+    "backup_failed": "Sao lưu thất bại",
+    "resource_packs": "Gói tài nguyên",
+    "no_resource_packs": "Không có gói tài nguyên",
+    "behavior_packs": "Gói hành vi",
+    "no_behavior_packs": "Không có gói hành vi",
+    "skin_packs": "Gói ngoại hình",
+    "no_skin_packs": "Không có gói skin",
+    "servers": "Máy chủ",
+    "error_resolve_paths": "Không thể xác định vị trí các thư mục nội dung.",
+    "open_users_dir": "Mở thư mục lưu trữ",
+    "players_aria": "Người chơi",
+    "sort_time": "Thời gian",
+    "sort_asc": "Tăng dần",
+    "sort_desc": "Giảm dần",
+    "transfer_resources_button": "Chuyển đổi nội dung",
+    "transfer_resources_title": "Chuyển nội dung sang bản cài đặt khác",
+    "transfer_resources_body_overview": "Tất cả gói tài nguyên, gói hành vi, gói skin và thế giới của bản cài đặt hiện tại sẽ được sao chép sang bản cài đặt đích. Hãy chọn bản cài đặt đích.",
+    "transfer_resources_body_simple": "Vui lòng chọn bản cài đặt đích để chuyển đến.",
+    "transfer_no_targets": "Không có bản cài đặt cô lập nào khác",
+    "transfer_target_placeholder": "Chọn phiên bản đích",
+    "transfer_progress_title": "Đang chuyển nội dung…",
+    "transfer_progress_body": "Vui lòng chờ trong khi nội dung được chuyển sang bản cài đặt đã chọn.",
+    "require_player_for_world_import": "Hãy chọn người chơi trước khi nhập thế giới (.mcworld)",
+    "no_player_selected": "Chưa chọn người chơi",
+    "world_leveldat_editor": "Thuộc tính thế giới",
+    "version": "Phiên bản",
+    "add_field": "Thêm trường",
+    "field_name": "Tên",
+    "initial_value": "Giá trị ban đầu",
+    "select_player_title": "Chọn người chơi",
+    "select_player_for_import": "Vui lòng chọn người chơi để nhập vào",
+    "no_items": "Không tìm thấy mục nào",
+    "delete_pack_confirm": "Bạn có chắc muốn xóa {{name}} không?",
+    "delete_warning": "Thao tác này không thể hoàn tác!",
+    "delete_selected_confirm": "Bạn có chắc muốn xóa {{count}} mục đã chọn không?",
+    "deleted_name": "Đã xóa {{name}}",
+    "delete_world_confirm": "Bạn có chắc muốn xóa thế giới {{name}} không?",
+    "basic_info": "Thông tin cơ bản",
+    "level_name": "Tên thế giới",
+    "screenshots": "Ảnh chụp màn hình",
+    "no_screenshots": "Không có ảnh chụp màn hình",
+    "delete_screenshot_confirm": "Bạn có chắc muốn xóa ảnh chụp màn hình {{name}} không?",
+    "preview_screenshot": "Xem lớn hơn",
+    "screenshot_viewer_hint": "Xem trước ảnh lớn",
+    "screenshot_viewer_nav_hint": "Dùng phím ← / → hoặc các nút để chuyển ảnh chụp màn hình",
+    "editor_unsaved": "Thay đổi chưa được lưu",
+    "editor_unsaved_body": "Hãy lưu thay đổi trước khi tiếp tục, hoặc bỏ chúng để dùng dữ liệu thế giới đã lưu.",
+    "editor_continue": "Tiếp tục chỉnh sửa",
+    "editor_discard": "Bỏ thay đổi",
+    "editor_save_refresh": "Lưu và làm mới",
+    "editor_save_leave": "Lưu và rời đi",
+    "selected_outside_filter": "Gồm {{count}} mục nằm ngoài bộ lọc này",
+    "delete_result": "Đã xóa {{success}}; thất bại {{failed}}",
+    "delete_retry_failed": "Các mục thất bại vẫn được chọn. Hãy xem lý do bên dưới và thử lại.",
+    "delete_scope": "Bản cài đặt: {{instance}} · Người chơi: {{player}}",
+    "screenshot_load_failed": "Không thể tải ảnh chụp màn hình",
+    "screenshot_image_failed": "Không thể đọc {{name}}",
+    "screenshot_select_player": "Hãy chọn người chơi trong Nội dung trước khi xem ảnh chụp màn hình.",
+    "screenshot_no_instance": "Hãy chọn bản cài đặt trước khi xem ảnh chụp màn hình.",
+    "select_item": "Chọn {{name}}",
+    "servers_read_only": "Các máy chủ được thêm trong game sẽ hiển thị ở đây.",
+    "sort_old_new": "Cũ nhất trước",
+    "sort_new_old": "Mới nhất trước",
+    "previous_screenshot": "Ảnh chụp màn hình trước",
+    "next_screenshot": "Ảnh chụp màn hình tiếp theo",
+    "packages": "Tất cả gói"
+  },
+  "versions": {
+    "info": {
+      "name": "Tên"
+    },
+    "edit": {
+      "tabs": {
+        "general": "Chung",
+        "launch": "Tùy chọn khởi chạy",
+        "features": "Tính năng",
+        "manage": "Quản lý",
+        "loader": "Trình tải"
+      },
+      "title": "Cài đặt cho phiên bản",
+      "mc_version": "Phiên bản trò chơi",
+      "new_name": "Tên mới",
+      "placeholder": "Nhập tên mới",
+      "hint": "Chỉ đổi tên thư mục bản cài đặt. Phiên bản game và loại không thay đổi.",
+      "enable_isolation": "Bật cô lập",
+      "enable_console": "Bật console",
+      "enable_editor_mode": "Bật chế độ Editor",
+      "editor_min_version": "Yêu cầu {{version}} trở lên cho kênh này. Các phiên bản không nhận diện được không thể bật chế độ Editor.",
+      "launch_args": "Tham số khởi chạy",
+      "launch_args_placeholder": "Tham số khởi chạy (ví dụ -Editor true)",
+      "launch_args_hint": "Đặt các tham số khởi chạy game.",
+      "env_vars": "Biến môi trường",
+      "env_vars_placeholder": "Biến môi trường (KEY=VALUE), mỗi dòng một biến",
+      "env_vars_hint": "Đặt các biến môi trường khi khởi chạy.",
+      "delete_hint": "Xóa vĩnh viễn bản cài đặt này khỏi thiết bị của bạn, bao gồm thế giới, cấu hình và nội dung đã cài. Thao tác này không thể hoàn tác.",
+      "danger_title": "Khu vực nguy hiểm",
+      "danger_hint": "Các thao tác này ảnh hưởng đến việc đăng ký phiên bản hoặc các file cục bộ. Hãy kiểm tra kỹ trước khi tiếp tục.",
+      "backup": {
+        "title": "Sao lưu bản cài đặt",
+        "hint": "Hãy tạo bản sao lưu cho bản cài đặt này trước khi đổi cài đặt, cài mod hoặc thử điều gì mới",
+        "section_body": "Chỉ nội dung game và mod bạn chọn mới được đưa vào bản sao lưu",
+        "experimental_badge": "Thử nghiệm",
+        "experimental_disabled": "Hãy bật tính năng này trong {{settingsPath}} trước khi dùng sao lưu và khôi phục bản cài đặt.",
+        "button": "Sao lưu bản cài đặt",
+        "dialog_title": "Chọn nội dung cần sao lưu",
+        "dialog_body": "Chọn những gì bạn muốn giữ trong bản sao lưu này",
+        "path_label": "Vị trí",
+        "size_label": "Dung lượng xấp xỉ",
+        "shared_tag": "Nội dung dùng chung",
+        "missing_tag": "Không tìm thấy",
+        "empty_tag": "Hiện đang trống",
+        "shared_warning": "Bản cài đặt này không dùng cô lập, nên việc bao gồm dữ liệu game cũng sẽ sao lưu dữ liệu game dùng chung của toàn hệ thống",
+        "no_scope_selected": "Vui lòng chọn ít nhất một mục để sao lưu",
+        "confirm": "Bắt đầu sao lưu",
+        "progress_title": "Đang sao lưu bản cài đặt",
+        "progress_body": "Đang đóng gói các phạm vi đã chọn. Vui lòng chờ…",
+        "progress_scanning": "Đang đo các tệp cần sao lưu…",
+        "progress_files_bytes": "{{files}} / {{totalFiles}} tệp · {{bytes}} / {{totalBytes}}",
+        "progress_bytes": "Đã xử lý {{current}} / {{total}}",
+        "progress_files": "{{current}} / {{total}} tệp",
+        "progress_packages": "{{current}} / {{total}} gói",
+        "success_title": "Sao lưu bản cài đặt hoàn tất",
+        "success_body": "Tệp sao lưu của bạn đã sẵn sàng",
+        "archive_label": "Tệp sao lưu",
+        "location_label": "Đã lưu tại",
+        "open_dir": "Mở thư mục",
+        "pkg_summary": "Phát hiện {{count}} gói được quản lý: {{summary}}",
+        "mode": {
+          "safe": {
+            "label": "Chế độ an toàn"
+          },
+          "full": {
+            "label": "Chế độ đầy đủ",
+            "warning": "Bản sao lưu đầy đủ bao gồm nội dung nằm ngoài danh sách trắng Users và có thể chứa bộ nhớ đệm tài khoản, dữ liệu nhạy cảm về quyền riêng tư hoặc các tệp khác không nên chia sẻ."
+          }
+        },
+        "restore": {
+          "button": "Khôi phục bản sao lưu",
+          "file_picker_title": "Chọn tệp lưu trữ sao lưu bản cài đặt",
+          "dialog_title": "Xác nhận khôi phục bản sao lưu bản cài đặt",
+          "dialog_body": "Chọn những gì cần khôi phục từ bản sao lưu này. Nếu phát hiện xung đột, chúng sẽ được liệt kê trước khi khôi phục để bạn chọn cách giải quyết cho từng mục.",
+          "confirm": "Bắt đầu khôi phục",
+          "scope_section_title": "Phạm vi khôi phục",
+          "created_at": "Tạo lúc",
+          "pkg_summary": "Phát hiện {{count}} gói được quản lý. Quá trình khôi phục sẽ cố gắng tự động cài đặt lại chúng.",
+          "conflict_loading": "Đang quét xung đột khi khôi phục. Vui lòng chờ…",
+          "conflict_summary": "Phát hiện {{count}} xung đột với bản cài đặt hiện tại. Hãy chọn giữ phiên bản sao lưu hay phiên bản hiện tại cho từng mục.",
+          "conflict_empty": "Không phát hiện xung đột nào trong các phạm vi đã chọn. Bạn có thể khôi phục trực tiếp.",
+          "conflict_choice_placeholder": "Chọn cách giải quyết xung đột này",
+          "conflict_choice_backup": "Dùng phiên bản sao lưu",
+          "conflict_choice_current": "Giữ phiên bản hiện tại",
+          "conflict_choice_pending": "Cần chọn",
+          "conflict_group_count": "{{count}} xung đột",
+          "conflict_group_unresolved": "{{count}} lựa chọn đang chờ",
+          "conflict_group_resolved": "Đã chọn xong",
+          "conflict_group_apply_backup": "Dùng bản sao lưu cho cả nhóm",
+          "conflict_group_apply_current": "Giữ bản hiện tại cho cả nhóm",
+          "conflict_unresolved": "Vui lòng chọn cách giải quyết mọi xung đột trước khi khôi phục.",
+          "conflict_details_toggle": "Xem đường dẫn và khác biệt chi tiết",
+          "conflict_item_fallback": "Nội dung không tên",
+          "identity_key_label": "Khớp theo",
+          "backup_side_label": "Phiên bản sao lưu",
+          "current_side_label": "Phiên bản hiện tại",
+          "backup_path_label": "Đường dẫn sao lưu",
+          "current_path_label": "Đường dẫn hiện tại",
+          "conflict_category": {
+            "mods": "Mod",
+            "skin_packs": "Gói ngoại hình",
+            "behavior_packs": "Gói hành vi",
+            "resource_packs": "Gói tài nguyên",
+            "worlds": "Thế giới",
+            "dev_behavior_packs": "Gói hành vi đang phát triển",
+            "dev_resource_packs": "Gói tài nguyên đang phát triển",
+            "templates": "Mẫu thế giới",
+            "files": "Tệp khác",
+            "other": "Nội dung khác"
+          },
+          "identity_kind": {
+            "pack_uuid": "Gói",
+            "world_folder": "Thư mục thế giới",
+            "mod_folder": "Thư mục mod",
+            "file_path": "Đường dẫn tệp"
+          },
+          "conflict_type": {
+            "file": "Tệp",
+            "dir": "Thư mục"
+          },
+          "diff_field": {
+            "folder": "Thư mục",
+            "uuid": "UUID",
+            "name": "Tên",
+            "version": "Phiên bản",
+            "min_engine_version": "Phiên bản engine tối thiểu",
+            "level_name": "Tên thế giới",
+            "entry": "Điểm vào",
+            "type": "Loại"
+          },
+          "progress_title": "Đang khôi phục bản sao lưu bản cài đặt",
+          "progress_body": "Đang áp dụng nội dung sao lưu. Vui lòng chờ…",
+          "progress_preparing": "Đang chuẩn bị nội dung khôi phục…",
+          "progress_extracting": "Đang giải nén nội dung sao lưu…",
+          "progress_scope": "Đang khôi phục {{scope}}…",
+          "progress_finalizing": "Đang hoàn tất kết quả khôi phục…",
+          "progress_step": "Bước {{current}} / {{total}}",
+          "success_title": "Khôi phục bản cài đặt hoàn tất",
+          "partial_title": "Khôi phục bản cài đặt hoàn tất một phần",
+          "failed_title": "Khôi phục bản cài đặt thất bại",
+          "success_body": "Nội dung đã chọn đã được khôi phục.",
+          "partial_body": "Một số nội dung đã được khôi phục, nhưng vài mục vẫn cần xử lý thủ công.",
+          "failed_body": "Lần khôi phục này chưa hoàn tất. Hãy xem kết quả bên dưới.",
+          "status": {
+            "success": "Thành công",
+            "partial": "Một phần",
+            "failed": "Không thành công"
+          }
+        }
+      },
+      "unregister_button": "Hủy đăng ký",
+      "unregister_hint": "Hủy đăng ký bản cài đặt này khỏi hệ thống để nó không còn xuất hiện trong danh sách ứng dụng hệ thống. Việc này không xóa bất kỳ tệp nào.",
+      "unregister_progress": {
+        "title": "Đang hủy đăng ký",
+        "body": "Đang hủy đăng ký khỏi hệ thống. Vui lòng chờ…"
+      },
+      "unregister_success": {
+        "title": "Hủy đăng ký thành công",
+        "body": "Đã hủy đăng ký thành công. Bây giờ bạn có thể xóa phiên bản này."
+      },
+      "loader": {
+        "ll_not_installed": "Chưa cài đặt",
+        "ll_select_version": "Phiên bản LeviLamina",
+        "ll_select_placeholder": "Chọn phiên bản LeviLamina",
+        "ll_select_guidance": "Chọn phiên bản LeviLamina bạn muốn cài đặt, nâng cấp, hạ cấp hoặc cài đặt lại.",
+        "ll_remove_confirm_title": "Xác nhận gỡ bỏ LeviLamina",
+        "ll_remove_confirm_body": "LeviLamina sẽ bị gỡ khỏi bản cài đặt này.",
+        "ll_remove_confirm_warning": "Hành động này không thể đảo ngược.",
+        "wine_bridge_status_enabled": "Đã bật",
+        "wine_bridge_status_disabled": "Đã tắt",
+        "wine_bridge_status_not_installed": "Chưa cài đặt",
+        "wine_bridge_requires_ll": "Hãy cài đặt LeviLamina trước khi cài đặt LeviWineBridge.",
+        "wine_bridge_view_details": "Xem chi tiết",
+        "wine_bridge_install": "Cài đặt",
+        "wine_bridge_install_success": "Đã cài đặt LeviWineBridge.",
+        "wine_bridge_update_success": "Đã cập nhật LeviWineBridge.",
+        "wine_bridge_install_failed": "Cài đặt LeviWineBridge thất bại.",
+        "wine_bridge_enable_success": "Đã bật LeviWineBridge.",
+        "wine_bridge_enable_failed": "Bật LeviWineBridge thất bại."
+      },
+      "upgrade": {
+        "title": "Đổi phiên bản game",
+        "hint": "Thay tệp game của bản cài đặt này bằng một bản build khác cùng kênh. Thế giới, gói, mod và cài đặt vẫn được giữ trong bản cài đặt.",
+        "section_body": "Hiện là {{version}}. Hãy chọn bản build mới hơn hoặc cũ hơn thay vì tạo và thiết lập bản cài đặt mới.",
+        "button": "Đổi phiên bản",
+        "modal_title": "Đổi phiên bản của {{name}}",
+        "modal_body": "Phiên bản hiện tại: {{version}}. Chọn bản build muốn chuyển sang. Các bản build chưa tải sẽ được tải ở nền; bạn có thể tiếp tục dùng launcher trong lúc đó.",
+        "search": "Tìm phiên bản",
+        "list_label": "Các phiên bản khả dụng",
+        "loading": "Đang tải danh sách phiên bản…",
+        "empty": "Không có phiên bản nào khác của kênh này.",
+        "downloaded": "Đã tải",
+        "downloading": "Đang tải xuống",
+        "download": "Tải ở nền",
+        "download_hint": "Bản build này chưa được tải. Hãy tải ở nền, sau đó quay lại đây (hoặc dùng thông báo hiện ra khi tải xong) để nâng cấp.",
+        "newer": "Mới hơn",
+        "older": "Cũ hơn",
+        "confirm": "Nâng cấp ngay",
+        "confirm_downgrade": "Hạ cấp ngay",
+        "downgrade_warning": "Đây là phiên bản cũ hơn. Thế giới đã mở ở phiên bản mới hơn có thể không tải được hoặc bị hỏng khi mở ở phiên bản cũ hơn. Hãy giữ bật tùy chọn sao lưu.",
+        "backup_first": "Sao lưu toàn bộ bản cài đặt trước",
+        "backup_hint": "Lưu dữ liệu game cô lập và mod của bản cài đặt thành tệp zip trong Backups\\Instances trước khi có bất kỳ thay đổi nào.",
+        "progress_label": "Đang nâng cấp",
+        "phase_backup": "Đang sao lưu bản cài đặt…",
+        "phase_prepare": "Đang chuẩn bị…",
+        "phase_extract": "Đang cài đặt {{version}}…",
+        "success_title": "Đã đổi phiên bản",
+        "success_body": "{{name}} giờ chạy {{to}} (trước đó là {{from}}). Dữ liệu, mod và cài đặt đã được giữ lại.",
+        "backup_saved": "Bản sao lưu: {{path}}",
+        "delta_confirm": "Nâng cấp, chỉ tải phần thay đổi",
+        "download_full": "Tải toàn bộ gói",
+        "delta_hint": "Bản build này chưa được tải. Launcher có thể dựng nó từ các tệp hiện tại của bản cài đặt này và chỉ tải các khối đã thay đổi (thường chỉ là một phần nhỏ của toàn bộ gói), được xác minh bằng chữ ký gói của Microsoft. Hoặc tải toàn bộ gói ở nền.",
+        "delta_phase_verify": "Đang kiểm tra chữ ký gói của {{version}}…",
+        "delta_phase_compare": "Đang so sánh với các tệp hiện tại của bản cài đặt…",
+        "delta_phase_download": "Đang tải các khối đã thay đổi của {{version}}…",
+        "delta_phase_finish": "Đang hoàn tất cài đặt…",
+        "delta_detail": "Đã tái sử dụng {{reused}} trên {{total}} · đã tải {{downloaded}} trên {{toDownload}}"
+      }
+    },
+    "logo": {
+      "title": "Biểu tượng tùy chỉnh (phải là hình vuông)",
+      "change": "Nhấn để thay đổi",
+      "clear": "Xóa",
+      "hint": "Được lưu trong thư mục bản cài đặt. Chọn biểu tượng để thay đổi."
+    },
+    "unsaved": {
+      "body": "Bạn có thay đổi chưa lưu trong cài đặt bản cài đặt. Bạn có muốn lưu trước khi rời đi không?"
+    },
+    "sort": {
+      "name": "Tên (A-Z)",
+      "name_za": "Tên (Z-A)",
+      "version": "Phiên bản (Mới nhất)",
+      "version_old_new": "Phiên bản (cũ nhất)"
+    },
+    "tab": {
+      "all": "Tất cả",
+      "preview": "Xem trước",
+      "release": "Chính thức"
+    }
+  },
+  "mirror": {
+    "target": "Bản cài đặt đích"
+  },
+  "errorDetail": {
+    "causes_title": "Điều này có thể có nghĩa là",
+    "technical_title": "Chi tiết kỹ thuật",
+    "copy": "Sao chép chi tiết",
+    "copied": "Đã sao chép chi tiết",
+    "copy_failed": "Không thể sao chép chi tiết",
+    "open_logs": "Mở thư mục log",
+    "log_hint": "Log đầy đủ được lưu trong thư mục log của launcher."
+  },
+  "errors": {
+    "explain": {
+      "game_exited_early": "Tiến trình game đã khởi động nhưng lại đóng ngay. Nguyên nhân thường là mod, add-on hoặc gói tài nguyên bị lỗi, hoặc tệp game bị hỏng.",
+      "game_no_window": "Tiến trình game đang chạy nhưng không bao giờ mở cửa sổ. Có thể nó bị kẹt khi tải một mod, hoặc đang chờ runtime hay trình điều khiển đồ họa bị thiếu.",
+      "loader_activation": "Không thể chuẩn bị mod loader cho bản cài đặt này. Hãy kiểm tra thư mục bản cài đặt đã đầy đủ và có thể ghi, sau đó cài đặt lại LeviLamina từ cài đặt bản cài đặt.",
+      "bad_executable": "Tệp thực thi của game không khớp với hệ thống này hoặc bị hỏng. Hãy cài đặt lại bản cài đặt hoặc chọn bản build cho nền tảng của bạn.",
+      "access_denied": "Windows từ chối truy cập vào một tệp hoặc thư mục. Hãy đóng các chương trình có thể đang dùng nó (kể cả phần mềm diệt virus), đảm bảo thư mục bản cài đặt có thể ghi, hoặc chạy launcher với quyền quản trị viên.",
+      "file_in_use": "Một tệp đang được chương trình khác sử dụng, thường là chính game hoặc trình quét virus. Hãy đóng game và mọi chương trình đang truy cập thư mục bản cài đặt, rồi thử lại.",
+      "disk_full": "Ổ đĩa không còn đủ dung lượng trống. Hãy giải phóng dung lượng hoặc chuyển bản cài đặt sang ổ khác.",
+      "path_too_long": "Đường dẫn tệp quá dài đối với Windows. Hãy chuyển bản cài đặt sang đường dẫn thư mục ngắn hơn hoặc rút ngắn tên bản cài đặt.",
+      "not_found": "Thiếu một tệp hoặc thư mục cần thiết. Bản cài đặt có thể đã bị di chuyển, xóa hoặc mới cài một phần; hãy thử sửa chữa hoặc cài đặt lại.",
+      "developer_mode": "Windows cần bật Chế độ nhà phát triển cho thao tác này. Hãy bật trong Cài đặt > Hệ thống > Dành cho nhà phát triển, rồi thử lại.",
+      "dns": "Không thể phân giải tên máy chủ. Hãy kiểm tra kết nối Internet, cài đặt DNS hoặc proxy.",
+      "tls": "Không thể thiết lập kết nối bảo mật. Hãy kiểm tra ngày giờ hệ thống đã đúng chưa và không có proxy hay phần mềm bảo mật nào chặn kết nối.",
+      "timeout": "Máy chủ phản hồi quá lâu. Hãy kiểm tra kết nối, thử lại sau, hoặc bật mirror/proxy trong cài đặt.",
+      "connection": "Kết nối tới máy chủ bị từ chối hoặc bị ngắt. Hãy kiểm tra mạng, tường lửa và cài đặt proxy rồi thử lại.",
+      "http_403": "Máy chủ từ chối yêu cầu (HTTP 403). Dịch vụ có thể chặn khu vực mạng của bạn; hãy thử bật mirror hoặc proxy trong cài đặt.",
+      "http_404": "Không tìm thấy tệp trên máy chủ (HTTP 404). Tệp có thể đã bị xóa hoặc đổi tên; hãy làm mới danh sách rồi thử lại.",
+      "http_429": "Máy chủ đang giới hạn số lượng yêu cầu (HTTP 429). Hãy chờ vài phút rồi thử lại.",
+      "http_5xx": "Máy chủ báo lỗi nội bộ. Đây là sự cố phía máy chủ; hãy thử lại sau.",
+      "pkg_no_package": "Không có gói nào khớp với phiên bản này cho nền tảng của bạn. Mod có thể chưa hỗ trợ phiên bản game này.",
+      "pkg_already_installed": "Gói này đã được cài đặt. Hãy dùng Cập nhật thay vì Cài đặt.",
+      "pkg_conflict": "Không thể cài đặt các gói cùng nhau vì yêu cầu phiên bản của chúng xung đột. Hãy gỡ bỏ hoặc cập nhật mod xung đột rồi thử lại.",
+      "corrupt_download": "Tệp đã tải bị hỏng hoặc không đầy đủ. Hãy xóa bộ nhớ đệm tải xuống trong cài đặt rồi thử lại."
+    },
+    "ERR_GAME_ALREADY_RUNNING": "Phát hiện bản cài đặt Minecraft hiện tại đang chạy. Vui lòng đóng nó trước khi khởi chạy hoặc chuyển sang bản cài đặt khác.",
+    "ERR_TARGET_DIR_NOT_SPECIFIED": "Chưa chỉ định thư mục đích",
+    "ERR_CREATE_TARGET_DIR": "Không thể tạo thư mục đích",
+    "ERR_NOT_FOUND_GAME_DIR": "Không tìm thấy tệp game",
+    "ERR_NOT_FOUND_EXE": "Không tìm thấy tệp thực thi của game",
+    "ERR_WRITE_TARGET": "Không thể ghi vào thư mục bản cài đặt",
+    "ERR_LAUNCH_GAME": "Game không khởi động đúng cách",
+    "ERR_GAME_CRASH_DURING_LAUNCH": "Game bị crash khi khởi chạy",
+    "ERR_WAIT_KERNEL_TIMEOUT": "Hết thời gian chờ game khởi động",
+    "ERR_COPY_WALK": "Không thể đọc các tệp cần sao chép",
+    "ERR_COPY_FAILED": "Sao chép thất bại",
+    "ERR_NAME_REQUIRED": "Cần nhập tên",
+    "ERR_NAME_TOO_LONG": "Tên quá dài",
+    "ERR_NAME_TRAILING_DOT_SPACE": "Tên không được kết thúc bằng dấu chấm hoặc khoảng trắng",
+    "ERR_NAME_INVALID_CHAR": "Tên chứa ký tự không hợp lệ: <>:\"/\\|?*",
+    "ERR_NAME_CONTROL_CHAR": "Tên chứa ký tự điều khiển",
+    "ERR_NAME_RESERVED": "Tên này được Windows dành riêng (ví dụ CON, PRN hoặc NUL). Hãy chọn tên khác.",
+    "ERR_ACCESS_VERSIONS_DIR": "Không thể truy cập thư mục phiên bản",
+    "ERR_ACCESS_INSTALLERS_DIR": "Không thể truy cập thư mục installers",
+    "ERR_READ_VERSIONS_DIR": "Không thể đọc thư mục các bản cài đặt",
+    "ERR_LL_VERSION_UNSUPPORTED": "Phiên bản LeviLamina đã chọn không hỗ trợ phiên bản trò chơi này",
+    "ERR_LL_NOT_SUPPORTED": "LeviLamina không hỗ trợ phiên bản trò chơi này",
+    "ERR_FETCH_LL_DB": "Không thể tải cơ sở dữ liệu phiên bản LeviLamina",
+    "ERR_INVALID_VERSION_FORMAT": "Định dạng phiên bản trò chơi không hợp lệ",
+    "ERR_LEVILAMINA_INSTALL_FAILED": "Cài đặt LeviLamina thất bại",
+    "ERR_NAME_EXISTS": "Tên đã tồn tại",
+    "ERR_INVALID_NAME": "Tên không hợp lệ",
+    "ERR_ICON_DECODE": "Giải mã biểu tượng thất bại",
+    "ERR_ICON_NOT_SQUARE": "Biểu tượng phải là hình vuông",
+    "ERR_NOT_FOUND_OLD": "Không tìm thấy thư mục gốc",
+    "ERR_RENAME_FAILED": "Đổi tên thất bại, có thể đang được sử dụng hoặc không có quyền",
+    "ERR_MSIXVC_NOT_SPECIFIED": "Chưa chỉ định gói cài đặt",
+    "ERR_MSIXVC_NOT_FOUND": "Không tìm thấy gói cài đặt",
+    "ERR_APPX_UNINSTALL_FAILED": "Gỡ cài đặt game hiện có thất bại",
+    "ERR_APPX_INSTALL_FAILED": "Cài đặt thất bại. Vui lòng thử lại.",
+    "ERR_MC_NOT_AUTHORIZED": "Tài khoản này không sở hữu Minecraft {{typeLabel}}. Hãy đăng nhập bằng tài khoản sở hữu game hoặc mua game, rồi thử lại.",
+    "ERR_INHERIT_SOURCE_NOT_FOUND": "Không tìm thấy bản cài đặt để kế thừa",
+    "ERR_DELETE_FAILED": "Xóa thất bại, có thể đang được sử dụng hoặc bị từ chối quyền",
+    "ERR_INHERIT_TARGET_NOT_FOUND": "Không tìm thấy phiên bản mục tiêu",
+    "ERR_INHERIT_TYPE_MISMATCH": "Các bản cài đặt thuộc loại khác nhau nên không thể kế thừa dữ liệu",
+    "ERR_INHERIT_COPY_FAILED": "Không thể sao chép dữ liệu kế thừa",
+    "ERR_NO_GAME_DATA": "Không tìm thấy dữ liệu game cho nguồn đã chọn",
+    "ERR_GAMEINPUT_INSTALL": "Không thể cài đặt GameInput trong môi trường Wine đã chọn.",
+    "ERR_VCRUNTIME_MISSING": "Thiếu một runtime cần thiết. Hãy cài đặt Microsoft Visual C++ Runtime rồi thử lại.",
+    "ERR_SHORTCUT_CREATE_FAILED": "Không thể tạo lối tắt trên màn hình",
+    "ERR_UNREGISTER_FAILED": "Hủy đăng ký thất bại",
+    "ERR_NOT_REGISTERED_THIS_VERSION": "Bản cài đặt này chưa được đăng ký với hệ thống",
+    "ERR_DEV_MODE_REQUIRED": "Chế độ nhà phát triển chưa được bật và việc tự động bật thất bại. Vui lòng bật Chế độ nhà phát triển thủ công rồi thử lại.",
+    "ERR_PKG_INVALID_IDENTIFIER": "Mã định danh gói không hợp lệ",
+    "ERR_PKG_VERSION_REQUIRED": "Cần có phiên bản gói",
+    "ERR_PKG_LOCAL_NOT_FOUND": "Không tìm thấy tệp hoặc thư mục gói.",
+    "ERR_PKG_LOCAL_NOT_A_PACKAGE": "Không phải gói LeviMC (không có lip.toml).",
+    "ERR_WORLD_EXISTS_SKIPPED": "Thế giới đã tồn tại; đã bỏ qua.",
+    "ERR_PKG_INSTALL_FAILED": "Cài đặt gói thất bại",
+    "ERR_PKG_UNINSTALL_FAILED": "Gỡ cài đặt gói thất bại",
+    "ERR_PKG_QUERY_FAILED": "Truy vấn trạng thái gói thất bại",
+    "ERR_PKG_CACHE_CLEAN_FAILED": "Không thể dọn bộ nhớ đệm",
+    "ERR_PKG_REQUIRED_BY_DEPENDENTS": "Gói này đang được các mod đã cài khác yêu cầu và hiện không thể gỡ cài đặt",
+    "ERR_PKG_DEMOTED_TO_DEPENDENCY": "Gói này vẫn được các mod đã cài khác yêu cầu nên không thể gỡ cài đặt hoàn toàn. Giờ nó chỉ được giữ lại như một phần phụ thuộc và sẽ bị gỡ khi không còn gì cần đến nó.",
+    "ERR_LL_MANAGED_IN_VERSION_SETTINGS": "LeviLamina chỉ có thể được quản lý trong Cài đặt cho phiên bản",
+    "ERR_INSTANCE_BACKUP_INSTANCE_NOT_FOUND": "Không tìm thấy bản cài đặt cần sao lưu",
+    "ERR_INSTANCE_BACKUP_NO_SCOPE": "Vui lòng chọn ít nhất một phạm vi sao lưu",
+    "ERR_INSTANCE_BACKUP_INVALID_SCOPE": "Yêu cầu có chứa phạm vi sao lưu không hợp lệ",
+    "ERR_INSTANCE_BACKUP_INVALID_SCOPE_MODE": "Chế độ sao lưu đã chọn không hợp lệ",
+    "ERR_INSTANCE_BACKUP_GAME_DATA_NOT_FOUND": "Không tìm thấy thư mục dữ liệu Minecraft Bedrock",
+    "ERR_INSTANCE_BACKUP_CREATE_DIR": "Không thể tạo thư mục sao lưu bản cài đặt",
+    "ERR_INSTANCE_BACKUP_CREATE_ARCHIVE": "Không thể tạo tệp lưu trữ sao lưu bản cài đặt",
+    "ERR_INSTANCE_BACKUP_READ_SOURCE": "Không thể đọc thư mục nguồn sao lưu",
+    "ERR_INSTANCE_BACKUP_WRITE_ARCHIVE": "Không thể ghi tệp lưu trữ sao lưu bản cài đặt",
+    "ERR_INSTANCE_BACKUP_ARCHIVE_OPEN": "Không thể mở tệp lưu trữ sao lưu bản cài đặt",
+    "ERR_INSTANCE_BACKUP_INVALID_ARCHIVE": "Định dạng tệp lưu trữ sao lưu bản cài đặt không hợp lệ",
+    "ERR_INSTANCE_BACKUP_MODS_STATE_UNAVAILABLE": "Không thể xác minh danh sách mod. Hãy làm mới bản cài đặt và thử sao lưu lại.",
+    "ERR_INSTANCE_BACKUP_RESTORE_EXTRACT_ARCHIVE": "Không thể giải nén tệp lưu trữ sao lưu bản cài đặt",
+    "ERR_INSTANCE_BACKUP_RESTORE_WRITE_TARGET": "Không thể khôi phục nội dung sao lưu vào bản cài đặt đích",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFLICT_UNRESOLVED": "Một số xung đột khi khôi phục vẫn chưa được giải quyết. Hãy chọn xong cách giải quyết cho từng xung đột trước.",
+    "ERR_INSTANCE_BACKUP_RESTORE_INVALID_CONFLICT_RESOLUTION": "Cách giải quyết xung đột khôi phục đã chọn không hợp lệ. Vui lòng xem lại lựa chọn của bạn.",
+    "ERR_INSTANCE_BACKUP_RESTORE_FULL_REQUIRES_EMPTY_TARGET": "Bản sao lưu Minecraft Bedrock đầy đủ chỉ có thể khôi phục vào thư mục đích trống",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED": "Một số gói được quản lý cài đặt thất bại",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING": "Một số gói được quản lý chưa được khôi phục",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "Phiên bản của một số gói được quản lý không khớp với bản sao lưu",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFIG_MOD_MISSING": "Một số cấu hình mod chưa được khôi phục vì các mod đó chưa được cài đặt",
+    "ERR_AUTH_FAILED": "Đăng nhập hoặc xác thực Microsoft thất bại. Hãy kiểm tra kết nối và thử lại.",
+    "ERR_AUTH_BROWSER_STORE_UNAVAILABLE": "Không có xác thực cài đặt Microsoft Store. Hãy đăng nhập lại bằng tài khoản Microsoft sở hữu game rồi thử lại.",
+    "ERR_AUTH_TIMEOUT": "Đăng nhập hết thời gian. Vui lòng thử lại.",
+    "ERR_AUTH_DEVICE_CACHE": "Không thể đọc bộ nhớ đệm xác thực thiết bị. Hãy kiểm tra người dùng Windows và quyền tệp.",
+    "ERR_AUTH_DEVICE_BUSY": "Tài khoản đang được dùng cho một thao tác khác. Vui lòng thử lại sau.",
+    "ERR_AUTH_DEVICE_PROVISION": "Xác thực thiết bị thất bại. Hãy kiểm tra kết nối và thử lại.",
+    "ERR_AUTH_DEVICE_TOKEN": "Microsoft không cấp token giấy phép thiết bị. Hãy tắt mọi proxy hoặc trình tăng tốc mạng, đảm bảo đồng hồ hệ thống đúng, rồi thử lại.",
+    "ERR_AUTH_ACCOUNT_CHANGED": "Tài khoản Microsoft đã thay đổi. Hãy làm mới tài khoản bằng ảnh đại diện launcher rồi thử lại.",
+    "ERR_AUTH_INTERACTION_REQUIRED": "Hãy đăng nhập vào tài khoản Microsoft sở hữu game này bằng ảnh đại diện launcher rồi thử lại.",
+    "ERR_LICENSE_NOT_ENTITLED": "Tài khoản này không sở hữu phiên bản này.",
+    "ERR_LICENSE_FULL_REQUIRED": "Microsoft chỉ trả về giấy phép dùng thử. Hãy chọn tài khoản sở hữu game bằng ảnh đại diện launcher rồi thử lại.",
+    "ERR_LICENSE_HTTP": "Không thể lấy giấy phép nội dung của Microsoft. Hãy kiểm tra kết nối và thử lại.",
+    "ERR_LICENSE_MISSING_KEY": "Giấy phép từ Microsoft không bao gồm gói này.",
+    "ERR_LICENSE_UNSUPPORTED": "Microsoft trả về loại giấy phép không được hỗ trợ.",
+    "ERR_MSIXVC_UNSUPPORTED_FORMAT": "Định dạng gói không được hỗ trợ. Hãy dùng gói Windows x64 đầy đủ.",
+    "ERR_NATIVE_MSIXVC": "Xác thực hoặc giải nén gói thất bại.",
+    "ERR_TARGET_EXISTS": "Đã có thư mục bản cài đặt với tên này. Hãy chọn tên khác.",
+    "ERR_INVALID_FOLDER_NAME": "Tên thư mục bản cài đặt không hợp lệ.",
+    "ERR_CANCELED": "Đã hủy thao tác.",
+    "ERR_AUTH_ACCOUNT_SELECTION": "Không thể khôi phục tài khoản Microsoft đã chọn. Hãy kiểm tra người dùng Windows hiện tại và quyền truy cập tệp tùy chọn tài khoản.",
+    "ERR_UWP_NOT_SPECIFIED": "Hãy chọn trình cài đặt UWP hoặc tải phiên bản này trước.",
+    "ERR_INSTANCE_BACKUP_PACKAGE_TYPE_MISMATCH": "Bản sao lưu và bản cài đặt đích dùng loại gói không tương thích. Hãy chọn bản cài đặt có cùng loại gói.",
+    "ERR_UWP_UNSUPPORTED_FEATURE": "Tính năng này không khả dụng cho các bản cài đặt Microsoft Store (UWP).",
+    "ERR_UWP_INVALID_VERSION": "Thông tin phiên bản UWP không hợp lệ. Hãy làm mới danh sách phiên bản và thử lại.",
+    "ERR_UWP_DOWNLOAD_URL": "Không thể lấy URL tải xuống UWP từ Windows Update. Hãy kiểm tra kết nối và thử lại.",
+    "ERR_UWP_QUERY": "Không thể đọc các đăng ký ứng dụng Windows. Hãy xem chi tiết lỗi và thử lại.",
+    "ERR_UWP_DEPENDENCY": "Thiếu một gói framework Windows mà trình cài đặt này yêu cầu. Hãy cài đặt phiên bản phù hợp của các phụ thuộc như Microsoft.VCLibs cho hệ thống của bạn rồi thử lại. Visual C++ runtime dành cho máy tính để bàn là một thành phần khác và không thay thế được nó.",
+    "ERR_UWP_SYSTEM_VERSION": "Gói UWP này yêu cầu phiên bản Windows mới hơn. Hãy cập nhật Windows hoặc chọn phiên bản game tương thích.",
+    "ERR_UWP_DEVELOPER_MODE": "Windows chặn việc đăng ký gói phát triển. Hãy bật Chế độ nhà phát triển trong Cài đặt Windows rồi thử lại.",
+    "ERR_UWP_PACKAGE_CONFLICT": "Đã có một đăng ký ứng dụng Minecraft xung đột. Launcher giữ nguyên các đăng ký từ Store và cài đặt bên ngoài. Hãy sao lưu nội dung game, giải quyết xung đột qua Cài đặt Windows rồi thử lại.",
+    "ERR_UWP_REGISTER": "Đăng ký gói game UWP thất bại. Hãy xem chi tiết lỗi Windows và thử lại.",
+    "ERR_UWP_UNREGISTER": "Hủy đăng ký gói game UWP thất bại. Hãy xem chi tiết lỗi Windows và thử lại.",
+    "ERR_UWP_REGISTER_ROLLBACK": "Đăng ký thất bại và không thể khôi phục đăng ký trước đó. Tệp game vẫn còn nguyên. Hãy xem chi tiết lỗi và sửa đăng ký qua Cài đặt Windows.",
+    "ERR_UWP_LAUNCH": "Kích hoạt ứng dụng Windows không thể khởi chạy game UWP. Hãy kiểm tra đăng ký gói và chi tiết lỗi.",
+    "ERR_UWP_MANIFEST": "Manifest của gói UWP bị thiếu hoặc không hợp lệ. Hãy chọn trình cài đặt Minecraft đầy đủ.",
+    "ERR_UWP_UNSAFE_ARCHIVE": "Tệp lưu trữ UWP chứa đường dẫn tệp không an toàn hoặc xung đột. Quá trình cài đặt đã bị dừng.",
+    "ERR_UWP_ARCHITECTURE": "Trình cài đặt UWP này không chứa ứng dụng tương thích với kiến trúc hệ thống hiện tại.",
+    "ERR_UWP_ARCHIVE": "Tệp lưu trữ UWP bị hỏng hoặc vượt quá giới hạn giải nén. Hãy tải lại trình cài đặt đầy đủ.",
+    "ERR_UWP_INSTALL": "Cài đặt UWP thất bại. Hãy xem chi tiết lỗi và thử lại.",
+    "ERR_UWP_NOT_MINECRAFT": "Danh tính ứng dụng hoặc nhà phát hành không khớp với gói Minecraft UWP được hỗ trợ.",
+    "ERR_UWP_PACKAGE_NOT_FOUND": "Không tìm thấy trình cài đặt UWP. Hãy làm mới danh sách phiên bản hoặc tải lại.",
+    "ERR_UWP_PACKAGE_NOT_SPECIFIED": "Hãy chọn trình cài đặt UWP hoặc tải phiên bản này trước.",
+    "ERR_UWP_CHANNEL": "Gói UWP không khớp với kênh đã chọn. Hãy chọn kênh phù hợp hoặc nhập lại trình cài đặt cục bộ.",
+    "ERR_UWP_RESOURCE_BUNDLE": "Trình cài đặt này đi kèm các gói tài nguyên riêng, điều này không được hỗ trợ. Hãy chọn trình cài đặt độc lập.",
+    "ERR_UWP_INTEGRITY": "Trình cài đặt không vượt qua kiểm tra tính toàn vẹn. Hãy tải lại.",
+    "ERR_UWP_NOT_REGISTERED": "Bản cài đặt này chưa được đăng ký với Windows. Hãy chọn Đăng ký trước, rồi khởi chạy khi đăng ký thành công.",
+    "ERR_UWP_PREPARE": "Không thể chuẩn bị bản cài đặt này để đăng ký với Windows. Hãy kiểm tra quyền của thư mục bản cài đặt rồi thử lại.",
+    "ERR_PKG_INVALID_GITHUB_PROXY": "Nhập URL HTTP(S) hợp lệ",
+    "ERR_UPGRADE_IN_USE": "Các tệp của bản cài đặt đang được sử dụng. Hãy đóng Minecraft và mọi cửa sổ hoặc chương trình đang dùng thư mục bản cài đặt, rồi thử lại. Không có gì bị thay đổi.",
+    "ERR_UPGRADE_SWAP_FAILED": "Không thể thay tệp game. Bản cài đặt đã được khôi phục về phiên bản trước.",
+    "ERR_UPGRADE_PACKAGE_MISMATCH": "Trình cài đặt này thuộc loại gói (GDK/UWP) khác với bản cài đặt.",
+    "ERR_UPGRADE_UWP_ONLY": "Chỉ các bản cài đặt UWP mới có thể đổi phiên bản tại chỗ. Với bản cài đặt GDK, hãy cài phiên bản mới thành bản cài đặt mới và nhập dữ liệu của bản cài đặt này.",
+    "ERR_UPGRADE_CHANNEL_MISMATCH": "Trình cài đặt này thuộc kênh (Release/Preview) khác với bản cài đặt.",
+    "ERR_UPGRADE_SAME_VERSION": "Bản cài đặt đã chạy phiên bản này.",
+    "ERR_UPGRADE_INSTANCE_NOT_FOUND": "Không tìm thấy bản cài đặt.",
+    "ERR_UPGRADE_INSTALLER_NOT_FOUND": "Không tìm thấy trình cài đặt đã tải. Hãy tải lại.",
+    "ERR_UPGRADE_INSTALLER_NOT_SPECIFIED": "Chưa chọn trình cài đặt.",
+    "ERR_UWP_DELTA_UNAVAILABLE": "Phiên bản này không thể nâng cấp bằng cách chỉ tải phần thay đổi (máy chủ hoặc gói không hỗ trợ). Hãy tải toàn bộ gói.",
+    "ERR_UWP_DELTA_DOWNLOAD": "Tải các khối đã thay đổi thất bại. Hãy kiểm tra kết nối và thử lại; bản cài đặt không bị thay đổi.",
+    "ERR_UNSUPPORTED_FILE": "Tệp hoặc thư mục không được hỗ trợ. Hãy nhập .mcworld, .mcpack, .mcaddon, .mcmod, .mcmodpack, .zip, .toml, .dll hoặc một thư mục.",
+    "ERR_NOT_A_MODPACK": "Không phải modpack. Tệp .mcmodpack phải là tệp ZIP có lip.toml phụ thuộc vào \"@modpack\" và game (github.com/LiteLDev/minecraft).",
+    "ERR_FILE_NOT_FOUND": "Không tìm thấy tệp hoặc thư mục.",
+    "ERR_ARKE_GAME_UNSUPPORTED": "Arke không có phiên bản nào cho phiên bản game của bản cài đặt này.",
+    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke cần phiên bản LeviLamina khác với bản cài đặt này đang có. Hãy cài đặt Arke từ trang của nó trên LeviMC trước, rồi cài đặt gói shader.",
+    "ERR_PKG_INDEX_UNAVAILABLE": "Không thể truy cập danh mục mod (levimc.org).",
+    "ERR_MODCFG_PATH": "Không thể mở tệp cấu hình này.",
+    "ERR_MODCFG_READ": "Không thể đọc tệp cấu hình.",
+    "ERR_MODCFG_PARSE": "Tệp cấu hình không phải JSON hoặc TOML hợp lệ nên không thể chỉnh sửa.",
+    "ERR_MODCFG_VALUE": "Không thể ghi giá trị này vào tệp.",
+    "ERR_MODCFG_WRITE": "Không thể ghi tệp cấu hình.",
+    "ERR_MODPACK_PACKAGE_STATE": "Không thể đọc các gói đã cài trong bản cài đặt này.",
+    "ERR_MODPACK_EXPORT": "Không thể ghi modpack.",
+    "ERR_MODPACK_INVALID_METADATA": "Tên, ID hoặc phiên bản của modpack không hợp lệ.",
+    "ERR_MODPACK_OUTPUT": "Không thể lưu modpack vào vị trí đó.",
+    "ERR_MODPACK_READ": "Không thể đọc modpack: không có lip.toml hợp lệ.",
+    "ERR_MODPACK_NO_CLIENT_ENTRY": "Gói này không có gì dành cho client Minecraft.",
+    "ERR_MODPACK_NO_GAME_DEPENDENCY": "Modpack này không nêu rõ cần Minecraft hoặc LeviLamina nào.",
+    "ERR_MODPACK_LOADER_DB": "Không thể tải danh sách phiên bản LeviLamina. Hãy kiểm tra kết nối và thử lại.",
+    "ERR_MODPACK_NO_GAME": "Không có phiên bản Minecraft đã phát hành nào đáp ứng yêu cầu của modpack này.",
+    "ERR_MODPACK_NO_GAME_VERSION": "Phiên bản game của bản cài đặt này không xác định hoặc không có dạng như 1.21.130, nên không thể xuất thành modpack.",
+    "ERR_OPTIONS_NOT_FOUND": "Người chơi này chưa có options.txt. Hãy khởi động game với người chơi này trước.",
+    "ERR_OPTIONS_INVALID": "Khóa không được chứa ':' và giá trị không được chứa dấu xuống dòng.",
+    "ERR_OPTIONS_NO_PLAYER": "Bản cài đặt này chưa có hồ sơ người chơi nào. Hãy khởi động game và đăng nhập trước."
+  },
+  "filemanager": {
+    "sort": {
+      "name": "Tên"
+    }
+  },
+  "file": {
+    "types": {
+      "folder": "Thư mục",
+      "executable": "Tệp thực thi",
+      "library": "Thư viện",
+      "archive": "Tệp nén",
+      "image": "Hình ảnh",
+      "text": "Văn bản",
+      "json": "JSON",
+      "jar": "JAR",
+      "mcpack": "MC Pack",
+      "mcaddon": "MC Addon",
+      "file": "Tệp"
+    }
+  },
+  "mods": {
+    "file_filter_all": "Tất cả tệp (*.*)",
+    "importing_title": "Đang nhập…",
+    "importing_body": "Vui lòng chờ trong khi xử lý các tệp đã chọn.",
+    "importing_count": "Đã xử lý {{done}} trên {{total}} tệp",
+    "summary_title_done": "Nhập hoàn tất",
+    "summary_title_partial": "Nhập hoàn tất (có lỗi một phần)",
+    "summary_success": "Thành công",
+    "summary_failed": "Không thành công",
+    "details_title": "Chi tiết bản Mod",
+    "field_name": "Tên",
+    "field_version": "Phiên bản",
+    "field_type": "Loại",
+    "field_entry": "Điểm vào",
+    "field_author": "Tác giả",
+    "confirm_delete_body": "Bạn có chắc muốn xóa {{type}} này không? Thao tác này không thể hoàn tác.",
+    "err_invalid_name": "Tên bản cài đặt hoặc mod không hợp lệ",
+    "err_access_versions_dir": "Không thể truy cập thư mục phiên bản",
+    "err_create_target_dir": "Không thể tạo thư mục đích",
+    "err_open_zip": "Không thể mở tệp ZIP",
+    "err_open_package": "Không thể mở gói mod. Hãy chọn tệp .mcmod hợp lệ",
+    "err_unsupported_file": "Loại tệp không được hỗ trợ. Hãy chọn tệp .mcmod",
+    "err_manifest_not_found": "Tệp lưu trữ này không có manifest.json nên không phải gói mod hợp lệ",
+    "err_invalid_manifest": "manifest.json trong tệp lưu trữ này không hợp lệ hoặc thiếu các trường bắt buộc",
+    "err_manifest_entry_not_found": "Không tìm thấy tệp điểm vào được khai báo trong manifest.json",
+    "err_invalid_package": "Tệp lưu trữ này không phải gói mod hợp lệ",
+    "err_duplicate_folder": "Đã có thư mục mod với tên này",
+    "err_read_zip_entry": "Không thể đọc một tệp bên trong tệp lưu trữ",
+    "err_write_file": "Không thể ghi tệp",
+    "err_unknown": "Lỗi không xác định",
+    "overwrite_modal_title": "Phát hiện trùng lặp",
+    "overwrite_modal_body": "Đã cài đặt một mod có tên này. Ghi đè lên nó?",
+    "toggle_label": "Bật mod",
+    "toggle_on": "Đã bật",
+    "toggle_off": "Đã tắt",
+    "toggle_desc_on": "Mod đang bật và sẽ được tải khi game khởi động.",
+    "toggle_desc_off": "Mod đang tắt và sẽ không được tải khi game khởi động.",
+    "only_enabled": "Chỉ hiển thị mod đang bật",
+    "err_pkg_install_failed_suggestion": "Cài đặt thất bại. Hãy kiểm tra phiên bản và LeviLamina đã được cài đặt đúng chưa, rồi thử lại.",
+    "rc_warning": {
+      "title": "Cảnh báo phiên bản thử nghiệm",
+      "body_1": "Phiên bản LeviLamina ({{version}}) bạn sắp cài đặt là bản Release Candidate (RC).",
+      "body_2": "Đây là phiên bản thử nghiệm có thể không ổn định. Chỉ khuyến nghị cho nhà phát triển hoặc người dùng nâng cao.",
+      "body_3": "Bạn có muốn tiếp tục không?"
+    },
+    "action_update": "Cập nhật",
+    "action_uninstall": "Gỡ cài đặt",
+    "action_configure": "Cấu hình",
+    "config_rejected": "Thay đổi chưa được áp dụng",
+    "config_no_null": "TOML không có giá trị null.",
+    "config_discard": "Bỏ và đóng",
+    "config_unsaved": "{{n}} tệp có thay đổi chưa lưu. Đóng sẽ bỏ các thay đổi đó.",
+    "config_none": "Mod này không có tệp cấu hình.",
+    "config_schema_used": "Schema: {{ref}}",
+    "config_schema_unused": "Không dùng schema: {{reason}}",
+    "config_json_note": "Lưu tệp JSON sẽ xóa các chú thích của nó.",
+    "config_invalid": "Không hợp lệ",
+    "config_remove": "Xóa {{name}}",
+    "config_number": "Số",
+    "config_set_value": "Đặt giá trị",
+    "config_new_key": "Khóa mới",
+    "config_add": "Thêm",
+    "config_type_string": "Văn bản",
+    "config_type_number": "Số",
+    "config_type_boolean": "Boolean",
+    "config_type_object": "Object",
+    "config_type_array": "Array",
+    "config_type_null": "Null",
+    "action_promote_install": "Đánh dấu là cài đặt thủ công",
+    "action_promote_install_success": "{{name}} hiện được đánh dấu là cài đặt thủ công và sẽ không bị tự động gỡ",
+    "action_promote_install_failed_no_version": "Không tìm thấy phiên bản đã cài đặt cho gói này",
+    "batch_update_title": "Cập nhật mod hàng loạt",
+    "batch_update_body": "Đã chọn {{selected}} mod, trong đó {{updatable}} mod có thể cập nhật. Tiếp tục?",
+    "batch_uninstall_title": "Gỡ cài đặt mod hàng loạt",
+    "batch_uninstall_body": "Bạn sắp gỡ cài đặt {{count}} mod. Tiếp tục?",
+    "update_available": "Cập nhật lên {{version}}",
+    "update_latest": "Đã là mới nhất",
+    "no_update_source": "Không có nguồn cập nhật",
+    "err_ll_managed_in_version_settings": "LeviLamina chỉ có thể được quản lý trong Cài đặt cho phiên bản",
+    "action_result_title_done": "Thao tác hoàn tất",
+    "action_result_title_partial": "Thao tác hoàn tất (một phần thất bại)",
+    "action_result_title_failed": "Thao tác thất bại",
+    "tab_all": "Tất cả",
+    "tab_normal": "Mod thường",
+    "tab_packages": "Mod gói",
+    "pkg_children_summary": "Bao gồm: {{children}} (+{{count}})",
+    "pkg_open_package": "Mở gói",
+    "pkg_sync_loading": "Các mod cục bộ đã sẵn sàng. Đang tải thông tin trực tuyến…",
+    "pkg_sync_error": "Thông tin trực tuyến tạm thời không khả dụng. Chỉ hiển thị các mod cục bộ.",
+    "overwrite_and_import": "Ghi đè và nhập"
+  },
+  "terms": {
+    "title": "Thỏa thuận cấp phép LeviLauncher",
+    "body": "Chào mừng đến với LeviLauncher\n\nKhi sử dụng phần mềm này, bạn đồng ý rằng:\n• Đây là launcher Minecraft không chính thức\n• Bạn phải sở hữu bản Minecraft có bản quyền hợp pháp; nếu không, game sẽ chạy ở chế độ dùng thử\n• Mọi hình thức vi phạm bản quyền hoặc gian lận đều bị cấm\n• Việc sử dụng mod và gói tài nguyên là rủi ro của riêng bạn\n• LeviLauncher không liên kết với Mojang hoặc Microsoft\n\nTiếp tục sử dụng phần mềm này nghĩa là bạn chấp nhận các điều khoản này",
+    "agree": "Đồng ý và tiếp tục",
+    "decline": "Từ chối và thoát"
+  },
+  "contentdownload": {
+    "title": "Trung tâm tài nguyên"
+  },
+  "curseforge": {
+    "title": "CurseForge",
+    "search_placeholder": "Tìm tài nguyên game…",
+    "search": "Tìm kiếm",
+    "minecraft_version": "Phiên bản Minecraft",
+    "select_version": "Chọn phiên bản",
+    "all_versions": "Tất cả phiên bản",
+    "load_error": "Không thể tải dữ liệu. Vui lòng thử lại.",
+    "search_error": "Tìm kiếm thất bại. Vui lòng thử lại.",
+    "class": "Danh mục",
+    "select_class": "Chọn lớp",
+    "all_classes": "Tất cả danh mục",
+    "category": "Danh mục",
+    "select_category": "Chọn danh mục",
+    "sort_by": "Sắp xếp theo",
+    "select_sort": "Chọn cách sắp xếp",
+    "by_author": "Bởi {{author}}",
+    "downloads": "Tải xuống",
+    "updated": "Mới cập nhật",
+    "created": "Ngày tạo",
+    "size": "Dung lượng",
+    "game_version": "Phiên bản Minecraft",
+    "mod_not_found": "Không tìm thấy mod",
+    "go_back": "Quay lại",
+    "by": "Bởi",
+    "install_action": "Cài đặt",
+    "website": "Trang web",
+    "source": "Nguồn",
+    "issues": "Vấn đề",
+    "no_download_url": "Không có liên kết tải xuống",
+    "no_files_found": "Không tìm thấy tệp",
+    "sort": {
+      "featured": "Nổi bật",
+      "popularity": "Độ phổ biến",
+      "last_updated": "Cập nhật gần nhất",
+      "creation_date": "Ngày tạo",
+      "total_downloads": "Tổng lượt tải"
+    },
+    "install": {
+      "downloading_title": "Đang tải nội dung",
+      "select_version_title": "Chọn bản cài đặt game",
+      "select_player_title": "Chọn người chơi",
+      "importing_title": "Đang nhập nội dung",
+      "success_title": "Thành công",
+      "error_title": "Lỗi",
+      "downloading_body": "Đang tải tệp…",
+      "select_version_body": "Vui lòng chọn bản cài đặt game để nhập vào:",
+      "local_installation": "Bản cài đặt cục bộ",
+      "select_version_placeholder": "Chọn phiên bản",
+      "registered": "Đã đăng ký",
+      "select_player_body": "Nội dung này yêu cầu chọn người chơi:",
+      "player_label": "Người chơi",
+      "select_player_placeholder": "Chọn người chơi",
+      "importing_body": "Đang nhập nội dung…",
+      "success_msg": "Nhập thành công",
+      "success_desc": "Nội dung đã được nhập thành công vào bản cài đặt đã chọn.",
+      "failed_msg": "Nhập thất bại",
+      "next": "Tiếp theo",
+      "close": "Đóng",
+      "installing_title": "Đang cài đặt gói",
+      "installing_body": "Đang cài đặt tệp qua trình quản lý gói…",
+      "package_success_msg": "Đã cài đặt",
+      "package_success_desc": "Nội dung đã được cài đặt dưới dạng gói, nên trình quản lý gói theo dõi nó và có thể cập nhật hoặc gỡ cài đặt.",
+      "also_installs": "Cũng cài đặt nửa còn lại được phát hành cùng: {{files}}",
+      "arke_check": "Đang kiểm tra Arke",
+      "arke_installing_body": "Đang kiểm tra Arke, thứ chạy các gói shader, và cài đặt nếu cần…",
+      "shader_success_desc": "Gói shader được cài đặt dưới dạng gói vào thư mục shaderpacks của Arke; trình quản lý gói theo dõi nó. Trong game, hãy mở cài đặt của Arke (nút ở góc trên bên trái) và chọn nó."
+    },
+    "loading_description": "Đang tải mô tả…",
+    "mod_tabs": {
+      "description": "Mô tả",
+      "files": "Tệp"
+    },
+    "mod_files": {
+      "title": "Tất cả tệp",
+      "table_aria_label": "Bảng tệp mod",
+      "columns": {
+        "type": "Loại",
+        "name": "Tên",
+        "uploaded": "Ngày tải lên",
+        "size": "Dung lượng",
+        "downloads": "Tải xuống",
+        "actions": "Thao tác"
+      }
+    },
+    "shaders_class": "Shader (Arke)"
+  },
+  "catalog": {
+    "search_placeholder": "Tìm kiếm mod…",
+    "sort_by": "Sắp xếp theo",
+    "select_sort": "Chọn cách sắp xếp",
+    "no_description": "Chưa có mô tả",
+    "no_results": "Không tìm thấy kết quả",
+    "ll_version_label": "Phiên bản LeviLamina",
+    "ll_version_placeholder": "Chọn phiên bản LeviLamina",
+    "ll_all_versions": "Tất cả phiên bản LeviLamina",
+    "game_version_label": "Phiên bản trò chơi",
+    "game_version_placeholder": "Chọn phiên bản trò chơi",
+    "game_all_versions": "Tất cả phiên bản trò chơi",
+    "mapping_unavailable_hint": "Thông tin phiên bản LeviLamina hiện không khả dụng, nên bộ lọc phiên bản LeviLamina đã được tắt để tránh khớp sai.",
+    "files": {
+      "game_versions_unknown": "Không có phiên bản trò chơi phù hợp",
+      "version_count": "{{count}} phiên bản",
+      "game_versions_label": "Phiên bản game",
+      "game_versions_unrestricted": "Không giới hạn phiên bản trò chơi",
+      "game_versions_unavailable": "Không rõ khả năng tương thích",
+      "dependencies_count": "{{count}} phụ thuộc",
+      "install": "Cài đặt",
+      "upgrade": "Nâng cấp",
+      "downgrade": "Hạ cấp",
+      "reinstall": "Cài đặt lại",
+      "redirect": "Đến Trình tải",
+      "instance_game_version_label": "Phiên bản trò chơi",
+      "select_instance_title": "Chọn phiên bản đích",
+      "installing_version_label": "Phiên bản gói sẽ cài đặt",
+      "variant_label": "Biến thể",
+      "variant_hint_keep_default": "Hầu hết các gói chỉ có một biến thể. Hãy giữ mặc định trừ khi tác giả hướng dẫn khác.",
+      "variant_placeholder": "Chọn một biến thể",
+      "select_version_incompatible_hint": "Phiên bản {{version}} không tương thích với phiên bản game {{gameVersion}}.",
+      "checking_ll_state": "Đang kiểm tra trạng thái LeviLamina…",
+      "mapping_unavailable_blocked_hint": "Không có thông tin tương thích giữa LeviLamina và phiên bản trò chơi này, nên việc cài đặt đã bị chặn để tránh cài sai gói.",
+      "ll_missing_redirect_hint": "LeviLamina chưa được cài đặt cho bản cài đặt này. Nhấn Đến Loader sẽ mở tab Loader trong Cài đặt bản cài đặt để bạn cài đặt thủ công trước.",
+      "ll_missing_redirect_to_loader": "LeviLamina chưa được cài đặt. Đang chuyển đến tab Loader trong Cài đặt bản cài đặt.",
+      "ll_installed_incompatible_hint": "Phiên bản LeviLamina đã cài đặt {{installedVersion}} không tương thích với gói này. Vui lòng điều chỉnh LeviLamina thủ công trước.",
+      "action_failed": "Thao tác thất bại: {{error}}",
+      "tab_label": "Phiên bản",
+      "table_aria_label": "Bảng tệp gói",
+      "install_success": "Cài đặt thành công",
+      "upgrade_success": "Nâng cấp thành công",
+      "downgrade_success": "Hạ cấp thành công",
+      "reinstall_success": "Cài đặt lại thành công",
+      "current_installed_version_label": "Phiên bản đang được cài đặt",
+      "checking_current_installed_version": "Đang kiểm tra phiên bản đã cài đặt…",
+      "prerelease": "thử nghiệm",
+      "modpack": "Modpack",
+      "released_on": "Phát hành {{date}}",
+      "no_client_variant": "Mod này không có biến thể cho client trên {{platform}}, nên LeviLauncher không thể cài đặt.",
+      "new_instance_hint": "Phiên bản {{version}} chạy trên Minecraft {{gameVersion}} với LeviLamina {{llVersion}}. Một bản cài đặt mới của game đó có thể chạy nó.",
+      "new_instance_hint_game": "Phiên bản {{version}} chạy trên Minecraft {{gameVersion}}. Một bản cài đặt mới của game đó có thể chạy nó.",
+      "new_instance_button": "Bản cài đặt mới cho Minecraft {{gameVersion}}"
+    },
+    "guide": {
+      "open_button": "Hướng dẫn cho nhà phát triển",
+      "title": "Hướng dẫn nhà phát triển LeviMC Mods",
+      "description": "Nếu muốn mod của bạn xuất hiện trên LeviMC trong LeviLauncher, hãy phát hành nó cùng lip.toml như mô tả trong tài liệu.",
+      "manifest_hint": "LeviLauncher liệt kê một mod khi lip.toml của phiên bản mới nhất có mục với side = \"client\" và platform = \"win-x64\", và cài đặt biến thể được chọn cho chúng: \"client\" trước, rồi biến thể mặc định \"\", sau đó các biến thể khác theo tên.",
+      "variant_hint": "Thêm một mục cho mỗi side và platform mà mod hỗ trợ, ví dụ mục [[variants.\"\"]] với side = \"client\" và platform = \"win-x64\" bên cạnh mục của server. Với các thẻ đề xuất như \"library\" hoặc \"economy\" trong [info] tags, mod sẽ xuất hiện trong các bộ lọc đó.",
+      "docs_button": "Xem đặc tả đầy đủ",
+      "close_button": "Đóng"
+    },
+    "title": "Danh sách gói",
+    "sort_options": {
+      "relevance": "Mức độ liên quan",
+      "popularity": "Độ phổ biến",
+      "updated": "Mới cập nhật",
+      "newest": "Mới nhất"
+    },
+    "filters": {
+      "title": "Bộ lọc",
+      "title_count": "Bộ lọc ({{count}})",
+      "clear": "Xóa tất cả bộ lọc",
+      "active": "Bộ lọc đang dùng",
+      "category": "Danh mục",
+      "tags": "Thẻ",
+      "other_tags": "Thẻ khác",
+      "license": "Giấy phép",
+      "dependencies": "Phụ thuộc",
+      "exclude": "Loại trừ {{label}}",
+      "not_label": "không phải {{label}}",
+      "remove": "Xóa bộ lọc: {{label}}",
+      "show_more": "Hiện thêm {{count}}",
+      "show_fewer": "Hiện ít hơn",
+      "search_tags": "Tìm thẻ…",
+      "license_ids": "Giấy phép {{family}}",
+      "depends_on": "Phụ thuộc vào {{name}}",
+      "more_by_owner": "Thêm từ {{owner}}",
+      "more_tags": "Thêm {{count}}"
+    },
+    "category": {
+      "mod": "Mod",
+      "modpack": "Modpack"
+    },
+    "tags": {
+      "adventure": "Phiêu lưu",
+      "cursed": "Bị nguyền",
+      "decoration": "Trang trí",
+      "economy": "Kinh tế",
+      "equipment": "Trang bị",
+      "food": "Thức ăn",
+      "game-mechanics": "Cơ chế game",
+      "library": "Thư viện",
+      "magic": "Phép thuật",
+      "management": "Quản lý",
+      "minigame": "Minigame",
+      "mobs": "Mob",
+      "optimization": "Tối ưu hóa",
+      "social": "Xã hội",
+      "storage": "Bộ nhớ",
+      "technology": "Công nghệ",
+      "transportation": "Vận chuyển",
+      "utility": "Tiện ích",
+      "worldgen": "Tạo thế giới"
+    },
+    "license": {
+      "permissive": "Dễ dãi (permissive)",
+      "weak-copyleft": "Copyleft yếu",
+      "copyleft": "Copyleft",
+      "other": "Khác",
+      "none": "Không có giấy phép"
+    },
+    "variant_default": "Mặc định",
+    "mod_id": "ID tài nguyên",
+    "by_author_inline": "Bởi {{author}}",
+    "downloads_count_one": "{{value}} lượt tải",
+    "downloads_count": "{{value}} lượt tải",
+    "updated_date": "Cập nhật {{date}}",
+    "task_console": {
+      "title_install": "Đang cài đặt",
+      "title_upgrade": "Đang nâng cấp",
+      "title_downgrade": "Đang hạ cấp",
+      "title_reinstall": "Đang cài đặt lại",
+      "title_update": "Đang cập nhật",
+      "title_uninstall": "Đang gỡ cài đặt",
+      "title_generic": "Tác vụ gói",
+      "status_running": "Đang chạy",
+      "status_success": "Thành công",
+      "status_failed": "Không thành công",
+      "target_label": "Mục tiêu",
+      "progress_label": "Tiến độ",
+      "log_title": "Nhật ký đầu ra",
+      "no_output": "Chưa có đầu ra",
+      "waiting_start": "Đang chờ trình quản lý gói…",
+      "copy_logs": "Sao chép nhật ký",
+      "copy_success": "Đã sao chép nhật ký",
+      "close": "Đóng",
+      "stage_install_pkg": "Đang cài đặt gói mục tiêu",
+      "stage_fallback_delete": "Không thể gỡ cài đặt gói; thay vào đó đang xóa thư mục"
+    },
+    "task_progress": {
+      "stage_task": "Đang áp dụng các gói",
+      "stage_resolve": "Đang phân giải gói",
+      "stage_solve": "Đang phân giải phụ thuộc",
+      "stage_git_fetch": "Đang tải từ Git",
+      "stage_download": "Đang tải xuống",
+      "stage_extract": "Đang giải nén",
+      "stage_place": "Đang sao chép tệp",
+      "stage_scripts": "Đang chạy script",
+      "stage_remove": "Đang xóa tệp",
+      "stage_cache_clean": "Đang xóa bộ nhớ đệm",
+      "stage_generic": "Đang xử lý",
+      "unit_files": "Tệp",
+      "unit_objects": "Đối tượng",
+      "unit_blobs": "Blob",
+      "unit_packages": "Gói",
+      "unit_commands": "Lệnh",
+      "unit_manifests": "Manifest đã đọc",
+      "amount": "{{unit}}: {{current}} / {{total}}",
+      "amount_unknown": "{{unit}}: {{current}}",
+      "outer": "Mục {{current}} trên {{total}}",
+      "show_log": "Hiện nhật ký",
+      "hide_log": "Ẩn nhật ký"
+    },
+    "package": {
+      "confirm_install_title": "Xác nhận cài đặt",
+      "confirm_install_body": "Bạn có chắc muốn {{action}} {{package}} {{version}} cho {{instance}} không?"
+    }
+  },
+  "server": {
+    "offline": "Ngoại tuyến hoặc không truy cập được",
+    "players": "Người chơi trực tuyến",
+    "delay": "Độ trễ",
+    "online": "Trực tuyến",
+    "version": "Phiên bản"
+  },
+  "installpage": {
+    "error": {
+      "dll_dependency_missing": "Thiếu Visual C++ Runtime",
+      "name_required": "Cần nhập tên",
+      "msixvc_not_specified": "Chưa chỉ định gói cài đặt",
+      "unknown": "Lỗi không xác định",
+      "nh_err_unknown": "Lỗi không xác định",
+      "nh_err_exception": "Trình cài đặt dừng đột ngột. Vui lòng thử lại.",
+      "nh_err_invalid_params": "Trình cài đặt nhận được cài đặt không hợp lệ. Vui lòng thử lại.",
+      "nh_err_key_not_found": "Xác thực gói trình cài đặt game thất bại. Vui lòng xóa trình cài đặt và thử lại.",
+      "nh_err_unauthorized_caller": "Hãy đảm bảo tên tệp exe của launcher chưa bị đổi (LeviLauncher.exe)",
+      "nh_err_pipe_open_failed": "Không thể theo dõi tiến trình cài đặt. Vui lòng thử lại.",
+      "nh_err_input_not_found": "Không tìm thấy tệp trình cài đặt. Hãy tải lại.",
+      "nh_err_output_dir_invalid": "Không thể dùng vị trí cài đặt này. Hãy chọn thư mục khác.",
+      "nh_err_parse_failed": "Không thể đọc tệp trình cài đặt. Hãy tải lại.",
+      "nh_err_extract_failed": "Không thể giải nén tệp trình cài đặt. Hãy tải lại."
+    }
+  },
+  "analytics": {
+    "prompt": {
+      "title": "Giúp cải thiện LeviLauncher?",
+      "body": "Với sự cho phép của bạn, LeviLauncher dùng Google Analytics để đo lượt truy cập trang launcher và thông tin thiết bị cơ bản nhằm cải thiện tính năng và giao diện. Google Analytics dùng cookie để nhận diện lượt truy cập. Chúng tôi không gửi thông tin tài khoản, dữ liệu game hay đường dẫn tệp cục bộ. Bạn có thể tắt bất cứ lúc nào trong Cài đặt > Quyền riêng tư.",
+      "enable": "Cho phép và bật",
+      "disable": "Để sau",
+      "google_analytics_terms": "Điều khoản Google Analytics",
+      "google_privacy": "Chính sách quyền riêng tư của Google"
+    }
+  },
+  "audit": {
+    "primary": {
+      "local_install": "Cài đặt cục bộ",
+      "download_minecraft": "Tải Minecraft",
+      "select_instance_first": "Hãy chọn một bản cài đặt để dùng các thao tác này.",
+      "clear_filters": "Xóa tìm kiếm và bộ lọc",
+      "download": {
+        "verifying": "Đang xác minh tính toàn vẹn của gói",
+        "cancel": "Hủy tải xuống",
+        "remove": "Xóa bản ghi",
+        "remove_hint": "Xóa bản ghi; tệp đã tải vẫn được giữ lại",
+        "progress": "Tiến trình tải xuống của {{name}}",
+        "failed": "Không thể tải danh sách phiên bản. Hãy kiểm tra kết nối và thử lại.",
+        "stale": "Không thể làm mới phiên bản. Đang hiển thị danh sách đã lưu.",
+        "no_matches": "Không có phiên bản nào khớp với tìm kiếm hoặc bộ lọc của bạn."
+      },
+      "instances": {
+        "failed": "Không thể tải các bản cài đặt. Hãy thử lại.",
+        "empty": "Chưa cài đặt bản cài đặt nào",
+        "empty_description": "Tải Minecraft hoặc nhập trình cài đặt cục bộ để tạo bản cài đặt đầu tiên của bạn.",
+        "no_matches": "Không có bản cài đặt nào khớp với tìm kiếm hoặc bộ lọc của bạn.",
+        "settings": "Cài đặt cho {{name}}"
+      },
+      "install": {
+        "failed": "Cài đặt thất bại",
+        "copy_details": "Sao chép chi tiết lỗi",
+        "copied": "Đã sao chép chi tiết lỗi",
+        "copy_failed": "Không thể sao chép. Hãy chọn và sao chép văn bản lỗi ở trên.",
+        "go_launch": "Chọn và đi tới khởi chạy"
+      },
+      "onboarding": {
+        "keep_current": "Tiếp tục với thư mục hiện tại"
+      },
+      "clear_search": "Xóa tìm kiếm"
+    },
+    "mods": {
+      "name_required": "Hãy nhập tên mod trước khi nhập.",
+      "clear_search": "Xóa tìm kiếm",
+      "clear_filters": "Xóa bộ lọc",
+      "no_filtered_results": "Không có mod đã cài nào khớp với tìm kiếm hoặc bộ lọc hiện tại.",
+      "more_actions": "Thêm thao tác cho {{name}}",
+      "view_details": "Xem chi tiết của {{name}}",
+      "copy_project_link": "Sao chép liên kết dự án",
+      "link_copied": "Đã sao chép liên kết dự án",
+      "copy_failed": "Không thể sao chép liên kết. Vui lòng thử lại.",
+      "project_page": "Mở trang dự án",
+      "detail_load_failed": "Không thể tải dự án này. Hãy kiểm tra kết nối và thử lại.",
+      "description_load_failed": "Không thể tải mô tả. Dự án và các tệp vẫn khả dụng.",
+      "files_load_failed": "Không thể tải các tệp. Vui lòng thử lại.",
+      "catalog_load_failed": "Không thể tải danh sách gói. Hãy kiểm tra kết nối và thử lại.",
+      "install_file": "Cài đặt {{name}}",
+      "path_save_success": "Đã lưu đường dẫn lưu trữ",
+      "path_reset_success": "Đã khôi phục đường dẫn lưu trữ mặc định",
+      "path_save_failed": "Không thể cập nhật đường dẫn lưu trữ: {{message}}",
+      "close_update_window": "Đóng cửa sổ cập nhật",
+      "update_recovery": "Hãy đóng cửa sổ cập nhật này, sau đó mở lại LeviLauncher và kiểm tra cập nhật lần nữa. Nếu sự cố vẫn tiếp diễn, hãy tải trình cài đặt mới nhất từ trang dự án chính thức.",
+      "theme_color": "{{name}} ({{hex}})",
+      "custom_color": "Màu giao diện tùy chỉnh",
+      "github": "Mở LiteLDev trên GitHub",
+      "discord": "Tham gia cộng đồng Discord",
+      "colors": {
+        "emerald": "Lục bảo",
+        "blue": "Xanh dương",
+        "violet": "Tím violet",
+        "amber": "Hổ phách",
+        "pink": "Hồng",
+        "cyan": "Xanh lơ",
+        "win_yellow": "Vàng Windows",
+        "win_orange": "Cam Windows",
+        "win_red": "Đỏ Windows",
+        "win_blue": "Xanh dương Windows",
+        "win_green": "Xanh lá Windows",
+        "win_purple": "Tím Windows",
+        "win_teal": "Xanh mòng két Windows",
+        "win_pink_red": "Hồng đỏ Windows",
+        "win_light_orange": "Cam nhạt",
+        "win_orange_red": "Cam đỏ",
+        "win_red_orange": "Đỏ cam",
+        "win_light_red": "Đỏ nhạt",
+        "win_bright_red": "Đỏ tươi",
+        "win_deep_red": "Đỏ đậm",
+        "win_rose": "Hoa hồng",
+        "win_dark_rose": "Hồng sẫm",
+        "win_magenta": "Đỏ tươi magenta",
+        "win_dark_magenta": "Magenta sẫm",
+        "win_orchid": "Tím lan",
+        "win_dark_orchid": "Tím lan sẫm",
+        "win_dark_blue": "Xanh dương sẫm",
+        "win_light_purple": "Tím nhạt",
+        "win_medium_purple": "Tím vừa",
+        "win_dark_purple": "Tím sẫm",
+        "win_light_magenta": "Magenta nhạt",
+        "win_deep_purple": "Tím đậm",
+        "win_dark_teal": "Xanh mòng két sẫm",
+        "win_cyan": "Xanh lơ Windows",
+        "win_dark_cyan": "Xanh lơ sẫm",
+        "win_green_blue": "Xanh lục lam",
+        "win_dark_green_blue": "Xanh lục lam sẫm",
+        "win_light_green": "Xanh lá nhạt",
+        "win_gray": "Xám",
+        "win_dark_gray": "Xám sẫm",
+        "win_blue_gray": "Xám xanh",
+        "win_dark_blue_gray": "Xám xanh sẫm",
+        "win_green_gray": "Xám lục",
+        "win_dark_green_gray": "Xám lục sẫm",
+        "win_olive": "Ô liu",
+        "win_dark_green": "Xanh lá sẫm",
+        "win_medium_gray": "Xám vừa",
+        "win_darker_gray": "Xám than",
+        "win_slate_gray": "Xám đá phiến"
+      },
+      "color_preview": "Xem trước màu: {{hex}}",
+      "invalid_hex": "Nhập sáu chữ số thập lục phân, ví dụ #10B981.",
+      "invalid_rgb": "Nhập một số nguyên từ 0 đến 255.",
+      "rgb_red": "Đỏ (R)",
+      "rgb_green": "Lục (G)",
+      "rgb_blue": "Lam (B)"
+    },
+    "usability": {
+      "process_all": "tất cả {{count}} tiến trình Minecraft",
+      "process_confirm": "Kết thúc các tiến trình Minecraft?",
+      "process_warning": "Thao tác này sẽ buộc kết thúc {{target}}. Tiến trình chưa lưu của game có thể bị mất. Tiếp tục?",
+      "process_success": "Đã kết thúc các tiến trình Minecraft.",
+      "process_failed": "Không thể hoàn tất thao tác với tiến trình: {{message}}",
+      "continue_editing": "Tiếp tục chỉnh sửa",
+      "discard_leave": "Bỏ và rời đi",
+      "start_using": "Bắt đầu dùng LeviLauncher",
+      "root_load_failed": "Không thể xác minh thư mục nội dung hiện tại. Hãy thử lại, hoặc chọn một thư mục có thể ghi và áp dụng trước khi tiếp tục.",
+      "content_load_failed": "Không thể tải nội dung này. Vui lòng thử lại.",
+      "worlds_partial": "Không thể đọc thông tin của {{count}} thế giới. Các thư mục này bị thiếu trong danh sách:",
+      "choose_player": "Hãy chọn người chơi trước. Nếu không có, hãy tạo hoặc đăng nhập hồ sơ người chơi trong game.",
+      "appearance_theme": "Chủ đề và màu sắc",
+      "appearance_layout": "Bố cục và chuyển động",
+      "appearance_wallpaper": "Hình nền",
+      "appearance_material": "Chất liệu và khả năng đọc",
+      "search_settings": "Tìm cài đặt",
+      "search_count": "Tìm thấy {{count}} mục cài đặt",
+      "browse_downloads": "Duyệt tải xuống",
+      "download_filters": "Lọc các tác vụ tải xuống",
+      "download_all": "Tất cả tác vụ",
+      "download_active": "Đang thực hiện",
+      "download_done": "Hoàn tất",
+      "download_failed": "Thất bại / đã hủy",
+      "install_download": "Cài đặt phiên bản này",
+      "main_nav": "Điều hướng chính",
+      "browse_content": "Duyệt nội dung"
+    }
+  },
+  "uwp": {
+    "register_button": "Đăng ký",
+    "registering": "Đang đăng ký…",
+    "unregistering": "Đang hủy đăng ký…",
+    "launching": "Đang khởi chạy…",
+    "local_installer": "Chọn trình cài đặt cục bộ",
+    "package_type": "Loại gói game",
+    "beta": "Thử Nghiệm",
+    "install_description": "Cài đặt gói game Microsoft Store (UWP) và khởi chạy qua đăng ký ứng dụng Windows. Hỗ trợ cô lập bản cài đặt, console và các mod DLL gốc tương thích.",
+    "isolation_min_version": "Cô lập bản cài đặt UWP yêu cầu phiên bản {{version}} trở lên.",
+    "launch_options_description": "UWP x64 hỗ trợ cô lập bản cài đặt và console. Cô lập lưu dữ liệu game cục bộ trong thư mục bản cài đặt; dữ liệu dùng chung hiện có không được sao chép tự động. Game vẫn khởi chạy qua kích hoạt ứng dụng Windows; tham số khởi chạy và biến môi trường không khả dụng.",
+    "loader_description": "UWP x64 có thể tải các mod DLL gốc preload tương thích với phiên bản game đã chọn. Hãy nhập chúng trong phần quản lý mod hoặc đặt vào thư mục mods của bản cài đặt. Hiện chỉ các phiên bản GDK được hỗ trợ mới có cài đặt LeviLamina tự động.",
+    "shared_content": "Các bản cài đặt UWP không cô lập dùng chung nội dung game cho cùng một ứng dụng Windows",
+    "open_content_dir": "Mở thư mục nội dung UWP",
+    "not_specified": "Hãy chọn trình cài đặt UWP hoặc tải phiên bản này trước.",
+    "resolving_download": "Đang phân giải…"
+  },
+  "troubleshoot": {
+    "causes_title": "Nguyên nhân có thể",
+    "steps_title": "Cách khắc phục",
+    "open_faq": "Xem thêm trong FAQ",
+    "open_faq_index": "Duyệt FAQ",
+    "learn_more": "Tìm hiểu thêm",
+    "how_to_fix": "Nguyên nhân và cách khắc phục",
+    "action_failed": "Không thể mở",
+    "action_failed_body": "Windows không thể mở liên kết hoặc trang cài đặt.",
+    "installer_started": "Đã khởi động trình cài đặt",
+    "installer_started_body": "Làm theo hướng dẫn của Windows. Hãy chạy chẩn đoán lại khi hoàn tất.",
+    "developer_mode_enabled": "Chế độ nhà phát triển đang bật",
+    "developer_mode_failed": "Chế độ nhà phát triển chưa được bật",
+    "developer_mode_failed_body": "Yêu cầu quyền quản trị viên đã bị từ chối hoặc bị chặn. Hãy bật trong Cài đặt > Hệ thống > Dành cho nhà phát triển.",
+    "download_failed_title": "Tải xuống thất bại",
+    "download_start_failed_title": "Không thể bắt đầu tải xuống",
+    "download_failed_hint": "Trình quản lý tải xuống hiển thị các nguyên nhân có thể và nút chẩn đoán.",
+    "version_list_failed_hint": "Danh sách phiên bản lấy từ GitHub. Nếu lỗi này cứ lặp lại, hãy bật “Dùng nguồn mirror” trong Cài đặt hoặc chạy chẩn đoán.",
+    "action": {
+      "diagnose": "Chạy chẩn đoán",
+      "install_vcruntime": "Cài đặt Visual C++ runtime",
+      "install_gameinput": "Cài đặt GameInput",
+      "open_gaming_services": "Tải Gaming Services",
+      "open_minecraft_store": "Mở Minecraft trong Store",
+      "open_preview_store": "Tải Minecraft Preview",
+      "open_buy": "Mua Minecraft",
+      "open_devices": "Quản lý thiết bị",
+      "open_orders": "Lịch sử đơn hàng",
+      "enable_developer_mode": "Bật Chế độ nhà phát triển",
+      "open_developer_settings": "Mở cài đặt nhà phát triển",
+      "open_proxy_settings": "Mở cài đặt proxy",
+      "open_date_settings": "Mở cài đặt ngày & giờ",
+      "open_region_settings": "Mở cài đặt khu vực",
+      "open_apps_settings": "Mở ứng dụng đã cài đặt",
+      "open_storage_settings": "Mở cài đặt lưu trữ",
+      "open_mirror_settings": "Mở cài đặt quản lý gói",
+      "open_wine_settings": "Mở cài đặt Wine",
+      "open_data_settings": "Mở cài đặt thư mục dữ liệu",
+      "open_process_settings": "Mở các tiến trình đang chạy",
+      "open_update_settings": "Mở cài đặt cập nhật",
+      "open_download_page": "Đi tới trang Tải xuống",
+      "open_account": "Mở menu tài khoản",
+      "open_logs": "Mở thư mục log",
+      "open_releases": "Mở GitHub Releases"
+    },
+    "license": {
+      "preview_only": {
+        "title": "Tài khoản này không có Release, nhưng có Preview",
+        "body": "Microsoft từ chối giấy phép Release của tài khoản này trong khi Preview được cấp phép. Thường là do game được mua trên tài khoản Microsoft khác, giao dịch mua đã được hoàn tiền hoặc đến từ gói Game Pass đã hết hạn, hoặc tài khoản đã đạt giới hạn 10 thiết bị. Hãy kiểm tra thư viện Microsoft Store và lịch sử đơn hàng, xóa các thiết bị bạn không còn dùng, rồi làm mới.",
+        "banner": "Các phiên bản Release sẽ không tải hoặc cài đặt được với tài khoản này; các phiên bản Preview thì dùng được."
+      },
+      "release_only": {
+        "title": "Tài khoản này không có Preview",
+        "body": "Release đã được cấp phép, nhưng Preview cần giấy phép riêng: hãy nhận “Minecraft Preview” một lần từ Microsoft Store hoặc ứng dụng Xbox bằng tài khoản này. Ở Trung Quốc đại lục, trước tiên hãy đặt khu vực Windows sang quốc gia khác, vì Store không cung cấp Preview ở đó.",
+        "banner": "Có thể cài đặt các phiên bản Release; các phiên bản Preview sẽ thất bại cho đến khi tài khoản này có giấy phép Preview."
+      },
+      "trial": {
+        "title": "Chỉ có giấy phép dùng thử",
+        "body": "Microsoft chỉ cấp giấy phép dùng thử. Thường là do tài khoản không sở hữu game đầy đủ, game đầy đủ nằm trên tài khoản khác, hoặc tài khoản đã đạt giới hạn 10 thiết bị.",
+        "banner": "Việc cài đặt các phiên bản game sẽ thất bại cho đến khi tài khoản này có giấy phép đầy đủ."
+      },
+      "none": {
+        "title": "Tài khoản này không sở hữu Minecraft for Windows",
+        "body": "Cả Release lẫn Preview đều chưa được cấp phép. Hãy đăng nhập bằng tài khoản Microsoft đã mua Minecraft for Windows (đăng nhập Xbox trong game là chưa đủ), hoặc mua game.",
+        "banner": "Tải xuống và cài đặt các phiên bản game cần tài khoản sở hữu Minecraft for Windows."
+      },
+      "error": {
+        "title": "Không thể kiểm tra giấy phép",
+        "body": "Launcher không thể kết nối tới Microsoft để kiểm tra giấy phép. Nguyên nhân thường là proxy, VPN, “trình tăng tốc mạng” hoặc đồng hồ hệ thống sai. Hãy chạy chẩn đoán để tìm hiểu."
+      },
+      "partial_error": {
+        "title": "Không thể kiểm tra một giấy phép",
+        "body": "Việc kiểm tra giấy phép cho một kênh đã thất bại (do mạng hoặc dịch vụ Microsoft). Hãy làm mới để thử lại và chạy chẩn đoán nếu vẫn lỗi."
+      },
+      "signed_out": {
+        "title": "Chưa đăng nhập",
+        "banner": "Hãy đăng nhập bằng tài khoản Microsoft sở hữu Minecraft để tải xuống và cài đặt các phiên bản game."
+      },
+      "unreachable": {
+        "title": "Không thể kết nối Xbox Live",
+        "body": "Tài khoản của bạn vẫn đang được chọn, nhưng launcher không thể kết nối tới Xbox Live để xác nhận, nên việc tải xuống và kiểm tra giấy phép sẽ thất bại. Nguyên nhân thường là proxy, VPN, tường lửa hoặc “trình tăng tốc mạng”, hoặc đồng hồ hệ thống sai. Hãy chạy chẩn đoán để biết nguyên nhân nào.",
+        "banner": "Tài khoản của bạn vẫn đang được chọn, nhưng không thể kết nối Xbox Live nên hiện không thể tải các phiên bản game. Hãy chạy chẩn đoán để tìm lý do.",
+        "other_account": "Dùng tài khoản khác?"
+      }
+    },
+    "guide": {
+      "launch_game": {
+        "cause": {
+          "components": "Thiếu hoặc hỏng một thành phần mà game cần: Visual C++ runtime, hoặc với bản GDK là GameInput và Microsoft Gaming Services.",
+          "first_run": "Minecraft chưa bao giờ được cài đặt và khởi động từ Microsoft Store hoặc ứng dụng Xbox trên máy này (thường gặp sau khi cài lại Windows), nên các thành phần hệ thống mà nó dựa vào chưa từng được thiết lập.",
+          "stale_login": "Sau một thời gian dài không dùng, dữ liệu đăng nhập Xbox mà game lưu đã hết hạn; khởi động game chính thức một lần sẽ làm mới nó.",
+          "mods": "Một mod, add-on, gói tài nguyên hoặc shader không hoạt động với phiên bản game này (nếu chỉ xảy ra khi dùng mod).",
+          "graphics": "Trình điều khiển đồ họa đã cũ hoặc bị hỏng, hoặc một lớp phủ hay công cụ tạo khung hình can thiệp vào game.",
+          "outdated": "Bản thân launcher đã lỗi thời."
+        },
+        "step": {
+          "diagnose": "Chạy chẩn đoán để kiểm tra các runtime, Gaming Services và tệp của bản cài đặt này.",
+          "components": "Cài đặt bất cứ thứ gì chẩn đoán báo là thiếu. Gaming Services phải lấy từ Microsoft Store.",
+          "official_once": "Hãy cài đặt Minecraft từ Microsoft Store hoặc ứng dụng Xbox một lần và khởi động thành công, rồi thử lại. Đây là cách khắc phục phổ biến nhất; sau đó bạn có thể gỡ bản Store.",
+          "proxy": "Nếu bạn dùng proxy, hãy tắt nó (hoặc đặt microsoft.com và xboxlive.com là kết nối trực tiếp) trong lúc Store cài đặt các thành phần.",
+          "clean_instance": "Hãy thử một bản cài đặt không có mod hay LeviLamina. Nếu chạy được, hãy bật lại từng mod một để tìm ra mod bị lỗi.",
+          "graphics": "Cập nhật hoặc cài đặt lại trình điều khiển đồ họa, và tắt các lớp phủ cũng như tạo khung hình.",
+          "report": "Vẫn lỗi? Hãy cập nhật launcher, cài đặt lại bản cài đặt và báo vấn đề trên GitHub kèm log của launcher."
+        }
+      },
+      "game_running": {
+        "cause": {
+          "still_running": "Bản cài đặt này vẫn đang chạy, có thể đang thu nhỏ hoặc chạy nền.",
+          "stuck": "Một tiến trình game trước đó chưa thoát đúng cách và vẫn giữ bản cài đặt."
+        },
+        "step": {
+          "close": "Hãy đóng game đang chạy và thử lại, hoặc dùng “Buộc khởi chạy” để mở thêm một bản (chỉ GDK).",
+          "end_process": "Kết thúc các tiến trình game còn sót trong Cài đặt > Khác > Trình quản lý tiến trình."
+        }
+      },
+      "game_files": {
+        "cause": {
+          "moved": "Thư mục bản cài đặt đã bị di chuyển, đổi tên hoặc xóa, hoặc vị trí thư mục dữ liệu đã thay đổi.",
+          "antivirus": "Phần mềm diệt virus đã cách ly tệp thực thi của game.",
+          "incomplete": "Quá trình cài đặt chưa hoàn tất."
+        },
+        "step": {
+          "diagnose": "Chạy chẩn đoán để xem tệp nào bị thiếu.",
+          "antivirus": "Xem mục cách ly của phần mềm diệt virus, khôi phục các tệp game và thêm thư mục dữ liệu của launcher vào danh sách loại trừ.",
+          "reinstall": "Cài đặt lại bản cài đặt: tải lại cùng phiên bản và cài đặt."
+        }
+      },
+      "launch_window": {
+        "cause": {
+          "loading": "Game vẫn đang tải; lần khởi động đầu sau khi cài đặt, hoặc khi có nhiều mod, có thể mất một lúc.",
+          "mods": "Một mod bị kẹt khi đang tải.",
+          "graphics": "Trình điều khiển đồ họa không thể tạo cửa sổ game.",
+          "components": "Thiếu runtime hoặc Gaming Services."
+        },
+        "step": {
+          "wait": "Chờ một phút và xem cửa sổ game có xuất hiện không.",
+          "diagnose": "Chạy chẩn đoán để kiểm tra các runtime và bản cài đặt này.",
+          "clean_instance": "Thử không dùng mod để xem có mod nào gây treo không.",
+          "graphics": "Cập nhật trình điều khiển đồ họa.",
+          "logs": "Kiểm tra log của game: log crash nằm ở logs/crash trong thư mục bản cài đặt."
+        }
+      },
+      "write_access": {
+        "cause": {
+          "in_use": "Một tệp đang được game đang chạy hoặc chương trình khác sử dụng.",
+          "protected": "Thư mục được bảo vệ: Program Files, thư mục hệ thống, hoặc thư mục được Controlled folder access bảo vệ.",
+          "antivirus": "Phần mềm diệt virus đang quét hoặc chặn các tệp.",
+          "disk": "Ổ đĩa đã đầy.",
+          "path": "Đường dẫn chứa ký tự không phải tiếng Anh hoặc quá dài."
+        },
+        "step": {
+          "close_game": "Đóng game và mọi chương trình đang dùng thư mục bản cài đặt; kết thúc các tiến trình game còn sót trong Cài đặt > Khác.",
+          "data_folder": "Dùng thư mục dữ liệu nằm ngoài Program Files với đường dẫn chỉ gồm tiếng Anh (Cài đặt > Cài đặt cơ bản).",
+          "antivirus": "Cho phép launcher trong phần mềm diệt virus và trong Windows Security > Ransomware protection (Controlled folder access).",
+          "disk": "Giải phóng một ít dung lượng ổ đĩa.",
+          "diagnose": "Chạy chẩn đoán để kiểm tra thư mục dữ liệu, dung lượng ổ đĩa và đường dẫn."
+        }
+      },
+      "license_not_entitled": {
+        "cause": {
+          "not_owned": "Tài khoản Microsoft đang đăng nhập không sở hữu Minecraft for Windows ({{channel}}).",
+          "other_account": "Game được mua trên tài khoản Microsoft khác với tài khoản đang đăng nhập trong launcher.",
+          "xbox_only": "Đăng nhập Xbox trong game không có nghĩa là sở hữu bản PC: Minecraft for Windows phải được mua cho tài khoản này.",
+          "preview_separate": "Preview cần giấy phép riêng: hãy nhận “Minecraft Preview” một lần từ Microsoft Store hoặc ứng dụng Xbox bằng tài khoản này.",
+          "region": "Store không cung cấp Preview khi khu vực Windows là Trung Quốc đại lục; khi đó nó chỉ hiển thị Education Edition.",
+          "device_limit": "Một tài khoản Microsoft chỉ có thể dùng game Store trên tối đa 10 thiết bị, và launcher được tính là một. Vượt giới hạn, giấy phép sẽ bị từ chối.",
+          "refund": "Giao dịch mua đã được hoàn tiền, hoặc đến từ gói Game Pass đã hết hạn."
+        },
+        "step": {
+          "check_account": "Mở menu tài khoản (góc trên bên phải) để xem tài khoản này sở hữu những kênh nào, và chuyển sang tài khoản đã mua game.",
+          "diagnose": "Chạy chẩn đoán tài khoản để kiểm tra lại cả hai giấy phép trực tuyến.",
+          "buy": "Nếu tài khoản này không sở hữu game, hãy mua Minecraft for Windows.",
+          "preview": "Với Preview: hãy nhận Minecraft Preview từ Microsoft Store một lần.",
+          "region": "Với Preview ở Trung Quốc đại lục: đặt Quốc gia hoặc khu vực của Windows sang khu vực khác (Cài đặt > Thời gian & ngôn ngữ > Ngôn ngữ & khu vực). Tài khoản của bạn không thay đổi.",
+          "devices": "Xóa các thiết bị bạn không còn dùng khỏi tài khoản Microsoft, rồi thử lại."
+        }
+      },
+      "license_trial": {
+        "cause": {
+          "not_owned": "Tài khoản này chỉ sở hữu bản dùng thử của game.",
+          "other_account": "Game đầy đủ được mua trên tài khoản Microsoft khác.",
+          "device_limit": "Tài khoản đã đạt giới hạn 10 thiết bị cho game Store, nên chỉ cấp giấy phép dùng thử.",
+          "game_pass": "Gói Game Pass có kèm game đã hết hạn."
+        },
+        "step": {
+          "check_account": "Mở menu tài khoản và đăng nhập bằng tài khoản sở hữu game đầy đủ.",
+          "devices": "Xóa các thiết bị không dùng khỏi tài khoản Microsoft.",
+          "official_once": "Khởi động game một lần từ Microsoft Store hoặc ứng dụng Xbox để làm mới giấy phép.",
+          "diagnose": "Chạy chẩn đoán tài khoản để kiểm tra lại các giấy phép."
+        }
+      },
+      "license_network": {
+        "cause": {
+          "network": "Không thể kết nối tới máy chủ đăng nhập hoặc cấp phép của Microsoft từ mạng này.",
+          "proxy": "Proxy, VPN hoặc “trình tăng tốc mạng” chặn hoặc thay đổi kết nối tới Microsoft.",
+          "clock": "Đồng hồ hệ thống sai nên Microsoft từ chối yêu cầu.",
+          "service": "Dịch vụ của Microsoft tạm thời không khả dụng."
+        },
+        "step": {
+          "diagnose": "Chạy chẩn đoán để kiểm tra kết nối tới Microsoft và đồng hồ hệ thống.",
+          "proxy": "Tắt proxy hoặc trình tăng tốc, hoặc đặt microsoft.com, live.com và xboxlive.com là kết nối trực tiếp.",
+          "clock": "Bật “Đặt thời gian tự động” trong Cài đặt Windows > Thời gian & ngôn ngữ.",
+          "retry": "Chờ vài phút rồi thử lại."
+        }
+      },
+      "license_package": {
+        "cause": {
+          "mismatch": "Gói cài đặt không khớp với giấy phép Microsoft đã cấp (ví dụ kênh khác hoặc bản build bất thường).",
+          "catalog": "Danh mục Microsoft Store trả về một sản phẩm không như mong đợi."
+        },
+        "step": {
+          "refresh": "Làm mới danh sách phiên bản và tải một phiên bản Release hoặc Preview tiêu chuẩn.",
+          "check_account": "Kiểm tra tài khoản đang đăng nhập có sở hữu kênh này không."
+        }
+      },
+      "account": {
+        "cause": {
+          "changed": "Tài khoản Microsoft đã thay đổi kể từ lần launcher kiểm tra gần nhất.",
+          "elevated": "Launcher đang chạy với quyền quản trị viên, nên Windows bỏ qua bộ chọn tài khoản và giữ tài khoản trước đó.",
+          "cache": "Không thể đọc dữ liệu tài khoản mà launcher đã lưu."
+        },
+        "step": {
+          "sign_in": "Mở menu tài khoản và đăng nhập lại, hoặc đổi tài khoản.",
+          "not_admin": "Nếu launcher đang chạy với quyền quản trị viên, hãy khởi động lại bình thường.",
+          "retry": "Sau đó thử lại."
+        }
+      },
+      "download_network": {
+        "cause": {
+          "blocked": "Không thể kết nối ổn định tới máy chủ tải xuống từ mạng này.",
+          "proxy": "Ứng dụng proxy của bạn đang chạy nhưng chưa được đặt làm proxy hệ thống Windows, nên launcher không dùng nó.",
+          "stale_proxy": "Một ứng dụng proxy đã bị đóng mà không khôi phục cài đặt proxy Windows, nên kết nối đi tới một proxy không còn tồn tại.",
+          "mirror": "“Dùng nguồn mirror” đang tắt và GitHub chậm hoặc bị chặn trên mạng này (thường gặp ở Trung Quốc đại lục).",
+          "disk": "Ổ đĩa hết dung lượng trong lúc tải xuống."
+        },
+        "step": {
+          "diagnose": "Chạy chẩn đoán để kiểm tra từng máy chủ, proxy và dung lượng ổ đĩa.",
+          "mirror": "Bật “Dùng nguồn mirror” trong Cài đặt > Quản lý gói.",
+          "source": "Trên trang Tải xuống, chạy kiểm tra tốc độ và chuyển sang nguồn tải khác.",
+          "proxy": "Nếu bạn dùng proxy, hãy bật chế độ proxy hệ thống (hoặc TUN) của nó; nếu không, hãy đảm bảo proxy Windows đang tắt.",
+          "local": "Bạn cũng có thể tải trình cài đặt ở nơi khác và nhập nó dưới dạng gói cục bộ."
+        }
+      },
+      "version_list": {
+        "cause": {
+          "github": "Danh sách phiên bản được lưu trên GitHub, vốn chậm hoặc bị chặn trên mạng này.",
+          "mirror": "“Dùng nguồn mirror” đang tắt.",
+          "proxy": "Proxy Windows trỏ tới một proxy không phản hồi."
+        },
+        "step": {
+          "diagnose": "Chạy chẩn đoán để kiểm tra GitHub, các mirror và proxy.",
+          "mirror": "Bật “Dùng nguồn mirror” trong Cài đặt > Quản lý gói.",
+          "retry": "Thử lại; khi danh sách đã tải xong, nó sẽ được lưu vào bộ nhớ đệm."
+        }
+      },
+      "pkg_install": {
+        "cause": {
+          "github": "Không thể kết nối ổn định tới GitHub, nơi LeviLamina và các mod được tải xuống.",
+          "proxy_down": "Proxy GitHub đặt trong Cài đặt > Quản lý gói không hoạt động hoặc nhập sai.",
+          "stale_proxy": "Proxy Windows trỏ tới một ứng dụng proxy không còn chạy (khi đó log hiển thị 127.0.0.1).",
+          "cache": "Một tệp bị hỏng trong bộ nhớ đệm tải xuống.",
+          "timeout": "Kết nối quá chậm nên quá trình tải xuống hết thời gian (“context deadline exceeded”)."
+        },
+        "step": {
+          "diagnose": "Chạy chẩn đoán để kiểm tra GitHub, proxy GitHub và proxy Windows.",
+          "mirror": "Trong Cài đặt > Quản lý gói, bật “Dùng nguồn mirror” và thử một proxy GitHub cài sẵn khác.",
+          "clear_cache": "Dùng “Dọn bộ nhớ đệm” tại đó và thử lại. Cài đặt LeviLamina mất khoảng một phút.",
+          "system_proxy": "Nếu chẩn đoán báo proxy không truy cập được, hãy tắt proxy trong Cài đặt Windows > Mạng & internet > Proxy.",
+          "dns": "Thử lại vài lần, hoặc chuyển sang máy chủ DNS khác.",
+          "later": "Để chơi ngay, hãy cài đặt game không có LeviLamina và thêm vào sau từ cài đặt bản cài đặt."
+        }
+      },
+      "pkg_package": {
+        "cause": {
+          "unsupported": "Mod không hỗ trợ phiên bản game hoặc nền tảng này.",
+          "conflict": "Các phụ thuộc của nó xung đột với các mod đã cài.",
+          "network": "Tải xuống thất bại."
+        },
+        "step": {
+          "version": "Chọn phiên bản mod dành cho phiên bản game của bạn, hoặc dùng bản cài đặt có phiên bản game được hỗ trợ.",
+          "conflict": "Cập nhật hoặc gỡ các mod xung đột.",
+          "diagnose": "Chạy chẩn đoán nếu chính việc tải xuống bị lỗi."
+        }
+      },
+      "ll_unsupported": {
+        "cause": {
+          "new_version": "Phiên bản game này mới hơn danh sách phiên bản của LeviLamina; hỗ trợ được thêm sau khi LeviLamina phát hành cho nó.",
+          "preview": "LeviLamina thường chỉ hỗ trợ các phiên bản Release.",
+          "uwp": "LeviLamina chỉ được tự động cài đặt vào các bản cài đặt GDK."
+        },
+        "step": {
+          "wait": "Chờ danh sách phiên bản được cập nhật (không cần cập nhật launcher), rồi làm mới.",
+          "supported_version": "Hoặc cài đặt phiên bản game mà LeviLamina hỗ trợ."
+        }
+      },
+      "vcruntime": {
+        "cause": {
+          "missing": "Chưa cài đặt Microsoft Visual C++ 2015–2022 runtime (x64).",
+          "damaged": "Nó đã được cài đặt nhưng bị hỏng, hoặc chỉ còn sót lại trong registry.",
+          "system": "Bản thân Windows thiếu các thư viện hệ thống (một số bản Windows đã bị lược bớt)."
+        },
+        "step": {
+          "install": "Cài đặt Visual C++ runtime (cần quản trị viên phê duyệt).",
+          "official_once": "Nếu vẫn chưa đủ, hãy cài đặt Minecraft từ Microsoft Store một lần; nó sẽ cài các thư viện hệ thống mà game cần.",
+          "repair": "Nếu ngay cả bản Store cũng không chạy, hãy sửa chữa Windows (sfc /scannow) hoặc cài đặt lại."
+        }
+      },
+      "developer_mode": {
+        "cause": {
+          "off": "Chế độ nhà phát triển của Windows đang tắt. Windows chỉ đăng ký các bản cài đặt UWP (và “Đăng ký vào hệ thống”) khi chế độ này bật.",
+          "policy": "Trên máy tính cơ quan hoặc trường học, chính sách do quản trị viên đặt có thể chặn Chế độ nhà phát triển."
+        },
+        "step": {
+          "enable": "Bật Chế độ nhà phát triển (cần quản trị viên phê duyệt).",
+          "settings": "Hoặc tự bật trong Cài đặt > Hệ thống > Dành cho nhà phát triển.",
+          "policy": "Nếu công tắc bị mờ, hãy hỏi quản trị viên của máy tính."
+        }
+      },
+      "uwp_conflict": {
+        "cause": {
+          "store": "Minecraft từ Microsoft Store đã được cài đặt và đang giữ đăng ký ứng dụng.",
+          "other_launcher": "Một launcher khác đã đăng ký bản Minecraft của riêng nó."
+        },
+        "step": {
+          "backup": "Hãy sao lưu các thế giới của bạn trước (thư mục com.mojang).",
+          "uninstall": "Gỡ cài đặt bản còn lại trong Cài đặt > Ứng dụng, hoặc hủy đăng ký nó trong launcher đã đăng ký.",
+          "retry": "Sau đó đăng ký hoặc khởi chạy lại bản cài đặt này."
+        }
+      },
+      "uwp_register": {
+        "cause": {
+          "developer_mode": "Chế độ nhà phát triển đang tắt.",
+          "conflict": "Một đăng ký Minecraft khác xung đột với đăng ký này.",
+          "dependency": "Thiếu một gói framework mà game cần (như Microsoft.VCLibs).",
+          "folder": "Thư mục bản cài đặt không thể ghi, hoặc đường dẫn có ký tự không phải tiếng Anh.",
+          "deployment": "Dịch vụ triển khai ứng dụng của Windows bị lỗi; khởi động lại thường khắc phục được."
+        },
+        "step": {
+          "diagnose": "Chạy chẩn đoán để kiểm tra Chế độ nhà phát triển, đăng ký hiện tại và bản cài đặt.",
+          "developer_mode": "Đảm bảo Chế độ nhà phát triển đang bật.",
+          "conflict": "Gỡ các bản cài đặt Minecraft xung đột trong Cài đặt > Ứng dụng (hãy sao lưu thế giới trước).",
+          "restart": "Khởi động lại Windows và thử lại.",
+          "logs": "Nếu vẫn lỗi, hãy gửi log của launcher cùng chi tiết lỗi."
+        }
+      },
+      "uwp_dependency": {
+        "cause": {
+          "framework": "Thiếu một gói framework Windows mà phiên bản game này yêu cầu (ví dụ Microsoft.VCLibs hoặc Microsoft.NET.Native).",
+          "old_windows": "Windows quá cũ so với phiên bản framework đó."
+        },
+        "step": {
+          "store": "Hãy cài đặt Minecraft từ Microsoft Store một lần; nó sẽ cài các framework này.",
+          "windows_update": "Cài đặt các bản cập nhật Windows.",
+          "other_version": "Hoặc chọn phiên bản game khác."
+        }
+      },
+      "uwp_system_version": {
+        "cause": {
+          "old_windows": "Phiên bản game này cần phiên bản Windows mới hơn so với máy tính này.",
+          "locked": "Không thể cập nhật Windows ở đây (ví dụ trên máy tính đám mây thuê)."
+        },
+        "step": {
+          "other_version": "Chọn phiên bản game hoạt động được với phiên bản Windows này.",
+          "windows_update": "Hoặc cập nhật Windows."
+        }
+      },
+      "package_corrupt": {
+        "cause": {
+          "incomplete": "Quá trình tải xuống bị gián đoạn hoặc chưa đầy đủ.",
+          "disk": "Lỗi ổ đĩa hoặc không đủ dung lượng trống khi ghi.",
+          "antivirus": "Phần mềm diệt virus đã thay đổi hoặc khóa tệp.",
+          "format": "Tệp không phải là gói Minecraft Windows x64 đầy đủ."
+        },
+        "step": {
+          "redownload": "Xóa gói đã tải trên trang Tải xuống và tải lại.",
+          "disk": "Giải phóng một ít dung lượng ổ đĩa.",
+          "antivirus": "Tạm dừng quét virus thư mục dữ liệu của launcher trong khi cài đặt."
+        }
+      },
+      "install_failed": {
+        "cause": {
+          "vcruntime": "Visual C++ runtime bị thiếu hoặc hỏng (khi đó việc cài đặt bị crash hoặc để lại thư mục trống).",
+          "disk": "Không đủ dung lượng ổ đĩa trống.",
+          "path": "Đường dẫn thư mục dữ liệu chứa ký tự không phải tiếng Anh hoặc được bảo vệ.",
+          "antivirus": "Phần mềm diệt virus chặn việc giải nén.",
+          "license": "Tài khoản không sở hữu phiên bản này."
+        },
+        "step": {
+          "diagnose": "Chạy chẩn đoán để kiểm tra giấy phép tài khoản, runtime, dung lượng ổ đĩa và mạng.",
+          "vcruntime": "Cài đặt Visual C++ runtime.",
+          "path": "Dùng thư mục dữ liệu có đường dẫn chỉ gồm tiếng Anh và nằm ngoài Program Files.",
+          "antivirus": "Cho phép launcher trong phần mềm diệt virus của bạn.",
+          "report": "Nếu vẫn lỗi, hãy báo trên GitHub kèm log của launcher."
+        }
+      },
+      "gaming_services": {
+        "cause": {
+          "missing": "Gaming Services chưa được cài đặt. Bản GDK của Minecraft cần nó.",
+          "ltsc": "Các bản Windows LTSC và bị lược bớt không có Microsoft Store, nên không thể cài đặt theo cách thông thường, và các dịch vụ Xbox của chúng thường bị tắt.",
+          "broken": "Nó đã được cài đặt nhưng bị hỏng, hoặc dịch vụ Windows của nó bị tắt.",
+          "proxy": "Proxy có thể khiến Microsoft Store bị treo khi cài đặt nó."
+        },
+        "step": {
+          "store": "Cài đặt nó từ Microsoft Store (nút bên dưới), rồi quay lại và kiểm tra lại.",
+          "official_once": "Cài đặt và khởi động Minecraft từ Store hoặc ứng dụng Xbox một lần cũng sẽ cài nó.",
+          "ltsc": "Trên LTSC, xem FAQ để cài đặt Gaming Services mà không cần Store, và đặt các dịch vụ Xbox thành Automatic trong services.msc.",
+          "diagnose": "Chạy chẩn đoán để xem nó đã được cài đặt và dịch vụ của nó đã bật chưa.",
+          "repair": "Nếu đã cài đặt nhưng vẫn báo thiếu, hãy gỡ cài đặt, khởi động lại Windows và cài đặt lại từ Store.",
+          "ignore": "Nếu bạn chỉ dùng các bản cài đặt UWP, bạn có thể bỏ qua thông báo này."
+        }
+      },
+      "update_failed": {
+        "cause": {
+          "network": "Không thể tải bản cập nhật (không truy cập được GitHub hoặc mirror).",
+          "permission": "Thư mục của launcher không thể ghi (ví dụ nằm trong Program Files mà không có quyền quản trị viên).",
+          "asset": "Bản phát hành không có gói cập nhật cho launcher này (các phiên bản cũ phải được cập nhật thủ công).",
+          "antivirus": "Phần mềm diệt virus đã chặn việc thay thế launcher."
+        },
+        "step": {
+          "retry": "Đóng launcher và khởi động lại để thử lại.",
+          "mirror": "Bật “Dùng nguồn mirror” trong Cài đặt > Quản lý gói.",
+          "manual": "Tải phiên bản mới nhất từ GitHub Releases (hoặc mirror chính thức) và cài đặt đè lên bản này.",
+          "admin": "Nếu launcher được cài trong Program Files, hãy cho phép yêu cầu quyền quản trị viên khi cập nhật."
+        }
+      },
+      "migration": {
+        "cause": {
+          "running": "Minecraft đang chạy và giữ các tệp game.",
+          "locked": "Phần mềm diệt virus hoặc chương trình khác đang khóa một tệp thực thi của game.",
+          "permission": "Một thư mục bản cài đặt không thể ghi."
+        },
+        "step": {
+          "close": "Đóng Minecraft (kết thúc các tiến trình còn sót trong Cài đặt > Khác).",
+          "retry": "Khởi động lại launcher; nó sẽ thử di chuyển lại khi vẫn còn cần.",
+          "logs": "Nếu lại thất bại, hãy gửi log của launcher."
+        }
+      }
+    }
+  },
+  "diagnostics": {
+    "title_running": "Đang chạy chẩn đoán…",
+    "title_failed": "Không thể chạy chẩn đoán",
+    "title_problems_one": "Phát hiện {{count}} vấn đề",
+    "title_problems_other": "Phát hiện {{count}} vấn đề",
+    "title_ok": "Không phát hiện vấn đề nào",
+    "scope_instance": "{{topic}} · {{instance}}",
+    "running_label": "Đang chạy các kiểm tra",
+    "running_body": "Đang kiểm tra runtime, cài đặt Windows, mạng và tài khoản. Mất tối đa một phút và không thay đổi gì trên máy tính của bạn.",
+    "running_body_mac": "Đang kiểm tra Wine, runtime của game, truy cập mạng và giấy phép tài khoản. Mất tối đa một phút.",
+    "elapsed": "Đã qua {{seconds}} giây",
+    "failed_body": "Không thể chạy chẩn đoán. Hãy khởi động lại launcher và thử lại.",
+    "no_problems_body": "Mọi thứ đã kiểm tra đều ổn. Nếu sự cố vẫn tiếp diễn, FAQ có thêm nhiều trường hợp khác, và log của launcher sẽ hữu ích khi bạn báo lỗi.",
+    "no_problems_body_mac": "Chẩn đoán đã hoàn tất. Nếu sự cố vẫn tiếp diễn, bạn có thể mở log của launcher.",
+    "problems_heading": "Vấn đề",
+    "notes_heading": "Nên biết",
+    "passed_heading_one": "{{count}} kiểm tra đạt",
+    "passed_heading_other": "{{count}} kiểm tra đạt",
+    "other_checks": "Các kiểm tra khác ({{count}})",
+    "caused_by_one": "Do vấn đề này, 1 kiểm tra khác không đạt:",
+    "caused_by_other": "Do vấn đề này, {{count}} kiểm tra khác không đạt:",
+    "duration": "Hoàn tất trong {{seconds}} giây.",
+    "copy_report": "Sao chép báo cáo",
+    "copied": "Đã sao chép báo cáo",
+    "run_again": "Chạy lại",
+    "clock_ahead": "nhanh",
+    "clock_behind": "chậm",
+    "status": {
+      "ok": "đạt",
+      "info": "ghi chú",
+      "skip": "đã bỏ qua",
+      "warn": "cảnh báo",
+      "fail": "vấn đề"
+    },
+    "channel": {
+      "release": "Chính thức",
+      "preview": "Xem trước",
+      "this": "phiên bản này"
+    },
+    "topic": {
+      "launch": "Khởi chạy game",
+      "install": "Cài đặt phiên bản game",
+      "download": "Tải xuống",
+      "packages": "LeviLamina và mod",
+      "license": "Tài khoản và giấy phép",
+      "uwp": "Đăng ký UWP",
+      "full": "Kiểm tra toàn diện"
+    },
+    "reason": {
+      "timeout": "Kiểm tra không hoàn tất kịp thời gian."
+    },
+    "endpoint": {
+      "ok": "Truy cập được ({{latency}} giây).",
+      "slow": "Truy cập được nhưng chậm ({{latency}} giây); việc tải xuống từ đây có thể hết thời gian.",
+      "dns": "Không thể phân giải tên máy chủ (DNS). Hãy kiểm tra mạng hoặc cài đặt DNS, hoặc thử máy chủ DNS khác.",
+      "tls": "Không thể thiết lập kết nối bảo mật. Hãy kiểm tra đồng hồ hệ thống, và tắt mọi proxy, “trình tăng tốc mạng” hoặc phần mềm bảo mật chặn HTTPS.",
+      "timeout": "Không có phản hồi trong 8 giây. Mạng hoặc tường lửa có thể đang chặn.",
+      "proxy": "Proxy làm kết nối thất bại. Hãy kiểm tra ứng dụng proxy, hoặc tắt proxy hệ thống.",
+      "refused": "Kết nối bị từ chối.",
+      "reset": "Kết nối bị ngắt. Tường lửa, proxy hoặc mạng không ổn định có thể đang gây nhiễu.",
+      "other": "Không thể kết nối.",
+      "rate_limited": "Máy chủ đang giới hạn yêu cầu (HTTP 429). Hãy chờ vài phút.",
+      "server_error": "Máy chủ báo lỗi (HTTP {{http}}). Đây là lỗi phía máy chủ; hãy thử lại sau.",
+      "http_error": "Máy chủ trả lời HTTP {{http}}; tệp có thể đã được di chuyển."
+    },
+    "check": {
+      "wine_rosetta": {
+        "title": "Rosetta 2",
+        "ok": "Rosetta 2 khả dụng.",
+        "fail": "Rosetta 2 không khả dụng. Hãy chạy cài đặt tự động trong cài đặt Wine."
+      },
+      "wine_runtime": {
+        "title": "Wine runtime",
+        "ok": "Đã tìm thấy {{version}}. Container đã chọn đã được khởi tạo.",
+        "missing": "Không tìm thấy engine Wine thực thi được tại đường dẫn đã cấu hình.",
+        "prefix": "Container Wine đã chọn chưa được khởi tạo. Hãy tạo hoặc chọn một container đã khởi tạo trong cài đặt Wine.",
+        "unsupported_arch": "MetalSharp Wine yêu cầu Apple Silicon.",
+        "unsupported_os": "MetalSharp Wine yêu cầu macOS 15 trở lên.",
+        "graphics": "Backend đồ họa đã chọn không khả dụng.",
+        "invalid": "Cấu hình Wine không hợp lệ. Hãy kiểm tra engine và container trong cài đặt Wine.",
+        "unavailable": "Engine Wine đã chọn không báo phiên bản của nó. Hãy kiểm tra đường dẫn hoặc chọn engine khác.",
+        "skip_rosetta": "Kiểm tra engine yêu cầu Rosetta 2.",
+        "fail": "Không thể hoàn tất kiểm tra Wine."
+      },
+      "wine_graphics": {
+        "title": "Backend đồ họa Wine",
+        "info": "Backend đã cấu hình: {{backend}}.",
+        "skip": "Cần có cấu hình Wine hợp lệ để kiểm tra backend đồ họa."
+      },
+      "wine_vcruntime": {
+        "title": "Visual C++ runtime trong Wine",
+        "ok": "Đã tìm thấy trong container đã chọn.",
+        "info": "Thiếu trong container đã chọn. Launcher sẽ cài đặt nó khi khởi động Minecraft.",
+        "skip": "Cần có cấu hình Wine hợp lệ để kiểm tra thành phần phụ thuộc này."
+      },
+      "wine_gameinput": {
+        "title": "GameInput trong Wine",
+        "ok": "Đã tìm thấy trong container đã chọn.",
+        "info": "Thiếu trong container đã chọn. Launcher sẽ cài đặt nó khi khởi động Minecraft.",
+        "skip": "Cần có cấu hình Wine hợp lệ để kiểm tra thành phần phụ thuộc này."
+      },
+      "vcruntime": {
+        "title": "Visual C++ runtime",
+        "ok": "Đã cài đặt",
+        "missing": "Chưa cài đặt Microsoft Visual C++ 2015–2022 runtime (x64). Game, LeviLamina và các mod gốc cần nó, và việc cài đặt phiên bản game có thể bị crash nếu thiếu."
+      },
+      "gameinput": {
+        "title": "GameInput",
+        "ok": "Đã cài đặt",
+        "missing": "Chưa cài đặt Microsoft GameInput. Bản GDK của Minecraft cần nó cho các thiết bị nhập liệu.",
+        "uwp": "Các bản cài đặt UWP không cần."
+      },
+      "gaming_services": {
+        "title": "Microsoft Gaming Services",
+        "ok": "Đã cài đặt và đã bật.",
+        "missing": "Gaming Services chưa được cài đặt. Bản GDK của Minecraft không thể khởi động nếu thiếu nó. Hãy cài đặt từ Microsoft Store; trên Windows LTSC hoặc bị lược bớt, xem FAQ để dùng trình cài đặt thủ công.",
+        "disabled": "Gaming Services đã được cài đặt nhưng dịch vụ Windows của nó bị tắt. Hãy mở Services (services.msc), đặt “Gaming Services” thành Automatic và khởi động lại Windows.",
+        "uwp": "Các bản cài đặt UWP không cần."
+      },
+      "xbox_services": {
+        "title": "Dịch vụ Xbox",
+        "ok": "Không bị tắt.",
+        "disabled": "Các dịch vụ Xbox này đang bị tắt: {{services}}. Các bản Windows LTSC và “tối ưu hóa” thường tắt chúng, làm hỏng đăng nhập Xbox và Gaming Services. Trong Services (services.msc), hãy đặt chúng thành Manual hoặc Automatic.",
+        "uwp": "Các bản cài đặt UWP không cần."
+      },
+      "developer_mode": {
+        "title": "Chế độ nhà phát triển của Windows",
+        "ok": "Đang bật.",
+        "fail_off": "Chế độ nhà phát triển đang tắt. Windows chỉ đăng ký các bản cài đặt UWP khi chế độ này bật, nên bản cài đặt này không thể khởi chạy hoặc đăng ký.",
+        "info_off": "Đang tắt. Chỉ cần cho các bản cài đặt UWP và “Đăng ký vào hệ thống”.",
+        "gdk": "Không cần để khởi chạy các bản cài đặt GDK."
+      },
+      "webview2": {
+        "title": "WebView2 runtime",
+        "ok": "Đã cài đặt",
+        "missing": "Bị thiếu; cửa sổ launcher sẽ cài đặt nó khi khởi động."
+      },
+      "data_root": {
+        "title": "Thư mục dữ liệu",
+        "ok": "{{path}} có thể ghi.",
+        "not_writable": "Launcher không thể ghi vào {{path}}. Hãy chọn thư mục dữ liệu nằm ngoài các vị trí được bảo vệ (như Program Files) trong Cài đặt > Cài đặt cơ bản, hoặc kiểm tra quyền và Controlled folder access.",
+        "non_ascii": "Thư mục dữ liệu {{path}} chứa ký tự không phải tiếng Anh. Một số thành phần game và mod bị lỗi với các đường dẫn như vậy; đường dẫn chỉ gồm chữ cái tiếng Anh và chữ số là an toàn nhất.",
+        "unknown": "Chưa đặt thư mục dữ liệu."
+      },
+      "disk_space": {
+        "title": "Dung lượng ổ đĩa trống",
+        "ok": "Còn trống {{free}} GB trên ổ đĩa của {{path}}.",
+        "low": "Chỉ còn trống {{free}} GB trên ổ đĩa của {{path}}. Cài đặt một phiên bản game cần khoảng 10 GB (gói cài đặt cộng với game đã giải nén).",
+        "unknown": "Không thể đọc dung lượng trống."
+      },
+      "appdata_link": {
+        "title": "Thư mục dữ liệu Minecraft",
+        "ok": "Không tìm thấy liên kết nào do công cụ khác tạo.",
+        "link": "{{path}} là liên kết tượng trưng hoặc junction, thường do BedrockBoot hoặc công cụ tương tự tạo ra. Nó xung đột với cô lập phiên bản và có thể khiến thế giới và mod như bị mất hoặc báo không đủ dung lượng. Hãy tắt cô lập phiên bản của công cụ đó hoặc xóa liên kết (hãy sao lưu thế giới trước)."
+      },
+      "elevation": {
+        "title": "Quyền quản trị viên",
+        "ok": "Launcher không chạy với quyền quản trị viên.",
+        "warn_elevated": "Launcher đang chạy với quyền quản trị viên. Khi đó Windows đăng nhập mà không hiển thị bộ chọn tài khoản, nên việc đổi tài khoản như thể quay lại tài khoản cũ. Hãy khởi động lại launcher mà không có quyền quản trị viên.",
+        "info_elevated": "Launcher đang chạy với quyền quản trị viên."
+      },
+      "account": {
+        "title": "Tài khoản Microsoft",
+        "ok": "Đã đăng nhập",
+        "signed_out": "Chưa đăng nhập tài khoản Microsoft nào. Tải xuống và cài đặt các phiên bản game cần tài khoản sở hữu Minecraft.",
+        "unreachable": "Đã chọn một tài khoản, nhưng không thể kết nối Xbox Live để xác nhận. Đây là vấn đề kết nối, không phải bị đăng xuất: đăng nhập lại sẽ không giúp ích cho đến khi kết nối hoạt động."
+      },
+      "license": {
+        "title": "Giấy phép game",
+        "summary": "Release: {{release_state}}; Preview: {{preview_state}}.",
+        "ok": "Cả hai kênh đều được cấp phép.",
+        "channel_authorized": "Tài khoản này sở hữu {{channel}}.",
+        "channel_not_entitled": "Tài khoản này không sở hữu {{channel}}.",
+        "channel_trial": "Microsoft chỉ cấp giấy phép dùng thử cho {{channel}}.",
+        "channel_error": "Không thể kiểm tra giấy phép {{channel}}.",
+        "signed_out": "Hãy đăng nhập trước.",
+        "unreachable": "Không thể kết nối Xbox Live nên chưa kiểm tra giấy phép."
+      },
+      "proxy": {
+        "title": "Proxy",
+        "ok_none": "Chưa đặt proxy; launcher kết nối trực tiếp.",
+        "info_manual": "Các kết nối đi qua proxy hệ thống Windows {{address}}, proxy này có phản hồi. Nếu tải xuống vẫn lỗi, hãy đảm bảo ứng dụng proxy cho phép launcher, hoặc dùng chế độ TUN của nó.",
+        "info_env": "Các kết nối đi qua proxy từ biến môi trường ({{address}}), proxy này có phản hồi.",
+        "info_pac": "Windows dùng một tập lệnh cấu hình proxy ({{pac}}); các kết nối tuân theo nó.",
+        "info_auto": "Windows tự động phát hiện cài đặt proxy; các kết nối tuân theo chúng.",
+        "unreachable": "Proxy {{address}} được đặt trong Windows không phản hồi. Điều này thường có nghĩa là một ứng dụng proxy đã bị đóng mà không khôi phục cài đặt, nên mọi kết nối đều thất bại (“connection to 127.0.0.1 failed”). Hãy tắt proxy trong Cài đặt Windows > Mạng & internet > Proxy, hoặc khởi động ứng dụng proxy.",
+        "unreachable_env": "Proxy {{address}} từ các biến môi trường HTTP_PROXY / HTTPS_PROXY không phản hồi, nên mọi kết nối đều thất bại. Hãy khởi động ứng dụng proxy, hoặc xóa các biến đó (tìm trong Windows “Edit environment variables for your account”) rồi khởi động lại launcher.",
+        "unknown": "Không thể đọc cài đặt proxy."
+      },
+      "mirror": {
+        "title": "Nguồn mirror",
+        "info_on": "“Dùng nguồn mirror” đang bật: các lượt tải từ GitHub đi qua mirror.",
+        "info_off": "“Dùng nguồn mirror” đang tắt: truy cập GitHub trực tiếp, và cách này hoạt động trên mạng này.",
+        "github_unreachable": "“Dùng nguồn mirror” đang tắt, và không thể truy cập GitHub nhanh trên mạng này. Hãy bật nó trong Cài đặt > Quản lý gói; khi đó danh sách phiên bản, LeviLamina và các bản cập nhật sẽ đi qua mirror."
+      },
+      "clock": {
+        "title": "Đồng hồ hệ thống",
+        "ok": "Đồng hồ hệ thống chính xác.",
+        "skew": "Đồng hồ hệ thống {{direction}} {{skew}} phút. Đồng hồ sai sẽ làm hỏng kết nối bảo mật, đăng nhập Microsoft và kiểm tra giấy phép. Hãy bật “Đặt thời gian tự động” trong Cài đặt Windows > Thời gian & ngôn ngữ.",
+        "no_server": "Không có máy chủ nào phản hồi nên không thể so sánh đồng hồ."
+      },
+      "ep_microsoft_auth": {
+        "title": "Đăng nhập Microsoft (login.live.com)"
+      },
+      "ep_xbox_store": {
+        "title": "Danh mục Microsoft Store (giấy phép)"
+      },
+      "ep_xbox_packages": {
+        "title": "Dịch vụ tải xuống Xbox (gói game)"
+      },
+      "ep_version_db": {
+        "title": "Danh sách phiên bản game (GitHub)"
+      },
+      "ep_github": {
+        "title": "GitHub (LeviLamina và mod)"
+      },
+      "ep_levimc": {
+        "title": "levimc.org"
+      },
+      "ep_github_proxy": {
+        "title": "Proxy GitHub ({{proxy}})",
+        "inactive_ok": "Không được dùng (mirror đang tắt), nhưng truy cập được: bật “Dùng nguồn mirror” sẽ hoạt động trên mạng này.",
+        "inactive_fail": "Không được dùng, và cũng không truy cập được trên mạng này."
+      },
+      "ep_ll_db": {
+        "title": "Danh sách phiên bản LeviLamina",
+        "ok": "Đã tải ({{count}} phiên bản game được liệt kê)."
+      },
+      "ll_support": {
+        "title": "Hỗ trợ LeviLamina cho phiên bản này",
+        "ok": "Phiên bản game {{version}} được hỗ trợ (LeviLamina mới nhất {{latest}}).",
+        "unsupported": "Phiên bản game {{version}} chưa có trong danh sách phiên bản của LeviLamina. Hỗ trợ cho phiên bản game mới được thêm sau khi LeviLamina phát hành cho nó; hãy chờ, hoặc dùng phiên bản được hỗ trợ.",
+        "uwp": "LeviLamina chỉ được tự động cài đặt vào các bản cài đặt GDK.",
+        "db_unavailable": "Không thể tải danh sách phiên bản LeviLamina.",
+        "unknown_version": "Phiên bản game của bản cài đặt không xác định."
+      },
+      "instance_files": {
+        "title": "Tệp của bản cài đặt",
+        "ok": "Đã tìm thấy ({{type}} {{version}}).",
+        "dir_missing": "Thư mục bản cài đặt {{path}} không tồn tại. Nó có thể đã bị di chuyển hoặc xóa, hoặc thư mục dữ liệu đã thay đổi.",
+        "manifest_missing": "AppxManifest.xml bị thiếu trong {{path}}; bản cài đặt chưa đầy đủ. Hãy cài đặt lại.",
+        "exe_missing": "Thiếu tệp thực thi của game ({{path}}). Phần mềm diệt virus có thể đã cách ly nó, hoặc quá trình cài đặt chưa hoàn tất. Hãy khôi phục từ mục cách ly hoặc cài đặt lại bản cài đặt."
+      },
+      "instance_path": {
+        "title": "Đường dẫn bản cài đặt",
+        "ok": "Đường dẫn ổn.",
+        "non_ascii": "Đường dẫn bản cài đặt {{path}} chứa ký tự không phải tiếng Anh. Một số thành phần và mod bị lỗi với các đường dẫn như vậy; hãy đổi tên bản cài đặt hoặc chuyển thư mục dữ liệu sang đường dẫn chỉ gồm tiếng Anh.",
+        "long": "Đường dẫn bản cài đặt rất dài ({{path}}). Hãy rút ngắn tên bản cài đặt hoặc chuyển thư mục dữ liệu gần gốc ổ đĩa hơn."
+      },
+      "instance_running": {
+        "title": "Game đang chạy",
+        "ok": "Bản cài đặt này không đang chạy.",
+        "running": "Bản cài đặt này đang chạy. Hãy đóng game (hoặc kết thúc nó trong Cài đặt > Khác > Trình quản lý tiến trình) trước khi khởi chạy lại hoặc thay đổi các tệp của nó."
+      },
+      "registration": {
+        "title": "Đăng ký với Windows",
+        "ok_this": "Bản cài đặt này là ứng dụng Minecraft {{channel}} đã được đăng ký với Windows.",
+        "info_none": "Chưa có ứng dụng Minecraft {{channel}} nào được đăng ký với Windows. Các bản cài đặt UWP được đăng ký tự động khi khởi chạy.",
+        "warn_other": "Windows đang có một Minecraft {{channel}} khác được đăng ký ({{path}}), chẳng hạn bản Microsoft Store hoặc bản do launcher khác đăng ký. Nó có thể chặn bản cài đặt này: hãy sao lưu thế giới, rồi gỡ cài đặt nó trong Cài đặt > Ứng dụng.",
+        "info_other": "Windows đang có một Minecraft {{channel}} khác được đăng ký ({{path}}). Điều này chỉ quan trọng nếu bạn dùng “Đăng ký vào hệ thống”."
+      }
+    }
+  },
+  "gameaccount": {
+    "title": "Đăng nhập Minecraft",
+    "success": "Đã đăng nhập Minecraft",
+    "failed": "Đăng nhập game chưa hoàn tất",
+    "expired": "Mã đăng nhập đã hết hạn",
+    "closed": "Đăng nhập game đã kết thúc",
+    "waiting": "Trang xác minh của Microsoft đang mở. Hãy xác nhận tài khoản của bạn trong trình duyệt.",
+    "browser_error": "Không thể mở trình duyệt. Hãy thử nút bên dưới.",
+    "copy_error": "Không thể sao chép mã. Hãy chọn và sao chép thủ công.",
+    "code": "Mã đăng nhập Microsoft",
+    "collapse": "Thu gọn thông báo đăng nhập",
+    "open": "Mở trang xác minh",
+    "copy": "Sao chép mã",
+    "copied": "Đã sao chép",
+    "keep_game_open": "Hãy giữ game mở trong khi xác minh",
+    "expires": "Thời gian còn lại của mã",
+    "return_to_game": "Xác minh hoàn tất. Hãy quay lại game của bạn.",
+    "retry_in_game": "Hãy quay lại game và chọn đăng nhập lần nữa."
+  },
+  "deeplink": {
+    "dialog_notice": "Một liên kết levilauncher://, từ một trang web hoặc ứng dụng khác, yêu cầu cài đặt mod này. Sẽ không có gì được cài đặt cho đến khi bạn chọn bản cài đặt và xác nhận.",
+    "mod_label": "Mod",
+    "compatible_only": "Chỉ liệt kê các bản cài đặt có phiên bản game mà mod này hỗ trợ.",
+    "no_compatible_instance": "Không bản cài đặt nào của bạn chạy phiên bản game mà mod này hỗ trợ, nên tất cả đều được liệt kê.",
+    "not_in_catalog": "Liên kết yêu cầu {{id}}, không có trên LeviMC hoặc không thể tra cứu. Chưa cài đặt gì.",
+    "load_failed": "Liên kết yêu cầu {{id}}. Chưa cài đặt gì.",
+    "version_unavailable": "Liên kết yêu cầu phiên bản {{version}} của {{name}}, vốn không có bản build cho {{platform}}. Chưa cài đặt gì; hãy chọn một phiên bản bên dưới thay thế.",
+    "variant_unavailable": "Liên kết yêu cầu biến thể {{variant}} của {{name}}, vốn không có bản build cho {{platform}}. Chưa cài đặt gì.",
+    "no_installable_version": "{{name}} không có phiên bản nào có thể cài đặt trên {{platform}}. Chưa cài đặt gì.",
+    "no_instances": "Liên kết yêu cầu cài đặt một mod, nhưng chưa có bản cài đặt nào. Hãy tạo một bản, rồi mở lại liên kết."
+  },
+  "import": {
+    "file_filter": "Các tệp có thể nhập",
+    "choose_files": "Chọn tệp…",
+    "choose_folders": "Chọn thư mục…",
+    "more_options": "Thêm tùy chọn nhập",
+    "drop_hint": "Thả thế giới, gói, add-on, mod (.mcworld .mcpack .mcaddon .mcmod .mcmodpack .zip .toml .dll) hoặc thư mục để nhập",
+    "overwrite_body": "Đã có mục cùng tên hoặc cùng UUID được cài đặt. Ghi đè lên nó?",
+    "dll": {
+      "title": "Điền manifest cho mod DLL",
+      "description": "Tệp .dll cần có manifest.json để được tải như một mod. Hãy điền các trường; phần xem trước hiển thị tệp sẽ được ghi.",
+      "name": "Tên",
+      "version": "Phiên bản",
+      "type": "Loại",
+      "author": "Tác giả",
+      "author_placeholder": "Tùy chọn",
+      "entry": "Điểm vào (tệp .dll)",
+      "preview": "Xem trước manifest.json",
+      "name_required": "Hãy nhập tên",
+      "name_invalid": "Tên không được chứa / \\ : < > \" | ? * và không được là . hoặc ..",
+      "version_invalid": "Hãy dùng phiên bản dạng 1.0.0",
+      "type_preload_native": "Được launcher tải trước khi game khởi động",
+      "type_native": "Được LeviLamina tải"
+    }
+  },
+  "packagespage": {
+    "kind": {
+      "mods": "Mod",
+      "resource": "Gói tài nguyên",
+      "behavior": "Gói hành vi",
+      "skin": "Gói ngoại hình",
+      "world": "Thế giới"
+    },
+    "count": {
+      "mods": "{{count}} mod",
+      "resource": "{{count}} gói tài nguyên",
+      "behavior": "{{count}} gói hành vi",
+      "skin": "{{count}} gói skin",
+      "world": "{{count}} thế giới"
+    },
+    "dependency": "Phụ thuộc",
+    "file_label": "Tệp {{id}}",
+    "uninstall_title": "Gỡ cài đặt gói",
+    "uninstall_package": "Gỡ cài đặt gói",
+    "uninstall_body": "Gỡ cài đặt gói {{name}}? Các mod và gói mà nó đã cài đặt sẽ bị xóa cùng.",
+    "uninstall_world_note": "Các thế giới mà nó đã cài đặt sẽ được giữ lại; hãy xóa chúng khỏi danh sách thế giới nếu bạn không còn muốn dùng.",
+    "uninstall_success": "Đã gỡ cài đặt {{name}}",
+    "expand": "Mở rộng",
+    "collapse": "Thu gọn",
+    "empty": "Không có nội dung nào của bản cài đặt này được cài đặt qua trình quản lý gói."
+  },
+  "resource": {
+    "details_title": "Chi tiết tài nguyên",
+    "details_aria_label": "Chi tiết tài nguyên",
+    "readme": "README",
+    "size": "Dung lượng",
+    "modified": "Ngày sửa đổi",
+    "installed_in": "Đã cài đặt trong {{instance}}",
+    "manage_packages": "Quản lý gói",
+    "members": "Nội dung đã cài đặt",
+    "local_info": "Thông tin cục bộ",
+    "own_name": "Tên riêng",
+    "min_engine_version": "Phiên bản engine tối thiểu",
+    "entry": "Điểm vào",
+    "mod_type": "Loại",
+    "path": "Vị trí",
+    "not_found": "Tài nguyên này không còn được cài đặt",
+    "package_items": "{{count}} mục trong gói",
+    "source": {
+      "catalog": "Danh sách gói",
+      "curseforge": "CurseForge",
+      "lip-local": "Gói cục bộ",
+      "unmanaged": "Nhập thủ công"
+    },
+    "kind": {
+      "mod": "Mod",
+      "behavior": "Gói hành vi",
+      "resource": "Gói tài nguyên",
+      "skin": "Gói skin",
+      "world": "Thế giới",
+      "mixed": "Add-on"
+    },
+    "delete_managed": "Được cài đặt bởi gói {{name}}: hãy gỡ cài đặt gói đó thay thế",
+    "delete_dependency": "{{name}} là phụ thuộc của gói khác: hãy gỡ cài đặt gói đó thay thế"
+  },
+  "modpack": {
+    "export": {
+      "section_title": "Chia sẻ dưới dạng modpack",
+      "section_body": "Xuất bản cài đặt này thành modpack để bạn bè nhập chỉ trong một bước. Tệp game không bao giờ được đưa vào; các mod từ bên ngoài được tham chiếu theo đúng phiên bản.",
+      "button": "Xuất modpack",
+      "title": "Xuất modpack",
+      "description": "Chọn nội dung cần chia sẻ. Các gói cài từ bên ngoài được tham chiếu theo đúng phiên bản và tải xuống khi nhập; chỉ những gì không có ở nơi nào khác mới được đưa vào tệp.",
+      "confirm": "Xuất…",
+      "save_title": "Lưu modpack",
+      "file_filter": "Modpack (.mcmodpack)",
+      "done": "Đã lưu modpack vào {{path}}",
+      "failed": "Xuất thất bại ({{code}})",
+      "name": "Tên",
+      "version": "Phiên bản",
+      "id": "ID gói",
+      "description_label": "Mô tả",
+      "id_invalid": "Hãy dùng đường dẫn module như modpack.local/my-pack",
+      "version_invalid": "Hãy dùng phiên bản dạng 1.0.0",
+      "name_required": "Hãy nhập tên",
+      "kind_modpack": "Modpack cho Minecraft {{game}} với LeviLamina {{leviLamina}}: nhập nó sẽ tạo một bản cài đặt mới cùng với chúng.",
+      "kind_modpack_no_loader": "Modpack cho Minecraft {{game}} không có LeviLamina: nhập nó sẽ tạo một bản cài đặt mới của phiên bản game đó.",
+      "game_differs": "Bản cài đặt này chạy Minecraft {{game}}, nhưng LeviLamina của phiên bản này sẽ thiết lập Minecraft {{setup}} khi nhập.",
+      "player": "Thế giới của người chơi",
+      "contents": "Nội dung",
+      "size": "Dung lượng sau khi đóng gói: {{size}}",
+      "empty": "Chưa có gì để chia sẻ.",
+      "required": "bắt buộc",
+      "progress": "Đang đóng gói {{done}} trên {{total}}",
+      "group": {
+        "dependency": "Phụ thuộc",
+        "config": "Cấu hình mod",
+        "mod": "Mod",
+        "localPackage": "Gói cục bộ",
+        "world": "Thế giới",
+        "addon": "Add-on",
+        "behaviorPack": "Gói hành vi",
+        "resourcePack": "Gói tài nguyên",
+        "skinPack": "Gói ngoại hình"
+      },
+      "group_hint": {
+        "dependency": "Được tải xuống khi nhập đúng phiên bản đã cài đặt ở đây.",
+        "config": "Cài đặt của bạn, được áp dụng lên trên mặc định của các mod.",
+        "mod": "Được đưa vào tệp dưới dạng .mcmod.",
+        "localPackage": "Được đưa vào tệp, vì chúng được cài đặt từ các tệp cục bộ.",
+        "world": "Được đưa vào tệp dưới dạng .mcworld.",
+        "addon": "Được đưa vào tệp dưới dạng .mcaddon.",
+        "behaviorPack": "Được đưa vào tệp dưới dạng .mcpack.",
+        "resourcePack": "Được đưa vào tệp dưới dạng .mcpack.",
+        "skinPack": "Được đưa vào tệp dưới dạng .mcpack."
+      }
+    },
+    "import": {
+      "title": "Nhập modpack",
+      "description": "Modpack này thiết lập một bản cài đặt mới với phiên bản game mà nó được tạo cho, và LeviLamina nếu cần, rồi cài đặt các mod, cấu hình và nội dung của nó.",
+      "install_here": "Cài đặt vào bản cài đặt hiện tại",
+      "create": "Tạo phiên bản",
+      "download_and_create": "Tải game và tạo",
+      "target": "Minecraft {{game}} với LeviLamina {{leviLamina}}",
+      "target_game": "Minecraft {{game}}",
+      "target_no_loader": "Minecraft {{game}}, không có LeviLamina",
+      "installer_ready": "Trình cài đặt game đã được tải và sẽ được dùng lại.",
+      "installer_download": "Trình cài đặt game sẽ được tải trước; bạn sẽ được hỏi tạo bản cài đặt khi hoàn tất.",
+      "installer_missing": "Không có trình cài đặt nào của phiên bản game này để tải xuống.",
+      "download_started": "Đang tải Minecraft {{version}}. Bạn sẽ được hỏi tạo bản cài đặt khi hoàn tất.",
+      "failed": "Không thể nhập modpack này ({{code}})"
+    }
+  },
+  "playerOptions": {
+    "section_title": "Tùy chọn trò chơi",
+    "section_body": "Chỉnh sửa options.txt của người chơi: đồ họa, điều khiển và các cài đặt khác mà game lưu riêng cho từng người chơi.",
+    "open": "Chỉnh sửa tùy chọn",
+    "title": "Tùy chọn game (options.txt)",
+    "description": "Các giá trị được ghi khi bạn lưu; hãy đóng game trước, nếu không nó sẽ ghi đè lên khi thoát.",
+    "player": "Người chơi",
+    "search": "Tìm khóa hoặc giá trị",
+    "empty": "Không có tùy chọn nào. Chúng xuất hiện sau khi game được khởi động với người chơi này.",
+    "key": "Khóa",
+    "value": "Giá trị",
+    "add": "Thêm tùy chọn",
+    "remove": "Xóa",
+    "save": "Lưu",
+    "save_count": "Lưu {{count}} thay đổi",
+    "saved": "Đã lưu {{count}} tùy chọn",
+    "failed": "Không thể cập nhật các tùy chọn ({{code}})",
+    "backup_hint": "Tệp trước mỗi lần lưu được giữ thành options.txt.backup bên cạnh nó."
+  }
+}

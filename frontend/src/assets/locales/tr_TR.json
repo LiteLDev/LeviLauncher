@@ -1,0 +1,2961 @@
+{
+  "file_open": {
+    "target": "Hedef örnek",
+    "isolated": "İçerik bu örneğin yalıtılmış oyun verilerine aktarılacak.",
+    "shared": "İçerik, uyumlu örneklerin paylaştığı oyun verilerine aktarılacak.",
+    "target_missing": "Seçilen örnek artık mevcut değil."
+  },
+  "app": {
+    "administrator": "Yönetici",
+    "administrator_description": "Yönetici olarak çalışıyor. Oturum açma doğrudan Windows kimlik doğrulamasını kullanır; hesap seçmek için yönetici ayrıcalıkları olmadan yeniden başlatın.",
+    "settings": "Ayarlar"
+  },
+  "nav": {
+    "versions": "Örnekler",
+    "more": "Daha fazla",
+    "about": "Hakkında",
+    "back": "Geri",
+    "forward": "İleri",
+    "breadcrumb": "Gezinti yolu",
+    "home": "Ana sayfa",
+    "local_install": "Yerel Kurulum",
+    "mods": "Modlar",
+    "updating": "Başlatıcı Güncellemesi"
+  },
+  "theme": {
+    "toggle": "Temayı değiştir"
+  },
+  "launcherpage": {
+    "launch_button": "Başlat",
+    "content_manage": "Kaynak Yönetimi",
+    "go_version_settings": "Örnek Ayarları",
+    "manage_versions": "Örnekler",
+    "search_versions": "Örnek adı veya oyun sürümüne göre ara",
+    "open_exe_dir": "Oyun Kurulum Dizinini Aç",
+    "register_system_button": "Sisteme Kaydet",
+    "registered_tip": "Kayıtlı",
+    "levilamina_update_available": "Güncelleme Mevcut",
+    "register": {
+      "installing": {
+        "title": "Sisteme Kaydediliyor",
+        "body": "Sisteme kaydediliyor. Lütfen bekleyin…"
+      },
+      "success": {
+        "title": "Kayıt Tamamlandı",
+        "body": "Örnek kaydedildi. Sistem uygulamaları listesinden başlatabilirsiniz."
+      },
+      "failed": {
+        "title": "Kayıt Başarısız",
+        "body": "Kayıt sırasında bir hata oluştu. Lütfen tekrar deneyin veya ortamı kontrol edin."
+      }
+    },
+    "delete": {
+      "complete": {
+        "title": "Silme Tamamlandı",
+        "content": "Seçilen örnek başarıyla silindi!",
+        "close_button": "Kapat"
+      },
+      "confirm": {
+        "title": "Silmeyi Onayla",
+        "content": "Bu örneği silmek istediğinizden emin misiniz? Bu işlem geri alınamaz."
+      }
+    },
+    "launch": {
+      "failed": {
+        "title": "Başlatma Hatası",
+        "content": "Örnek dosyalarının ve gerekli çalışma zamanlarının eksiksiz olduğunu kontrol edin, uyumsuz mod, eklenti veya kaynak paketlerini kaldırıp tekrar deneyin.",
+        "close_button": "Kapat"
+      },
+      "force_run_button": "Zorla Başlat"
+    },
+    "currentVersion": "Mevcut Örnek",
+    "vcruntime": {
+      "completing": {
+        "title": "Oyun dosyaları onarılıyor",
+        "body": "Eksik bir çalışma zamanı dosyası indiriliyor. Lütfen bekleyin…"
+      },
+      "installing": {
+        "title": "Visual C++ Çalışma Zamanı Kuruluyor",
+        "body": "Microsoft Visual C++ Çalışma Zamanı indirilip kuruluyor, lütfen bekleyin…",
+        "preparing": "İndirme hazırlanıyor…"
+      },
+      "missing": {
+        "title": "Visual C++ Çalışma Zamanı Eksik",
+        "body": "Oyunu çalıştırmak için Microsoft Visual C++ 2015-2022 Redistributable (x64) gerekli. Şimdi kurulsun mu?",
+        "install_now": "Şimdi Kur"
+      }
+    },
+    "loader_migration": {
+      "title": "Yükleyici güncelleniyor",
+      "body": "Kurulu örnekleriniz yeni LeviLauncher yükleyicisiyle çalışacak şekilde güncelleniyor. Bu işlem yalnızca bir kez yapılır. Lütfen bekleyin…",
+      "preparing": "Güncelleme hazırlanıyor…",
+      "failed": "Örneklerinizin yeni mod yükleyici yapısına tek seferlik taşınması başarısız oldu. Örneklerinizde değişiklik yapılmadı."
+    },
+    "mclaunch": {
+      "preparing": {
+        "title": "Minecraft Hazırlanıyor",
+        "vcruntime": "Visual C++ çalışma zamanı kuruluyor…",
+        "gameinput": "GameInput kuruluyor…",
+        "runtime": "Wine uyumluluk bileşenleri hazırlanıyor…"
+      },
+      "loading": {
+        "title": "Minecraft Başlatılıyor",
+        "body": "Oyun penceresinin görünmesi bekleniyor, lütfen bekleyin…"
+      }
+    },
+    "shortcut": {
+      "create_button": "Masaüstü Kısayolu Oluştur",
+      "success": {
+        "title": "Kısayol Oluşturuldu",
+        "body": "Bu örnek için bir masaüstü kısayolu oluşturuldu."
+      }
+    },
+    "gameinput": {
+      "installing": {
+        "title": "GameInput Kuruluyor",
+        "body": "Yükleyici indirilip başlatılıyor. Tamamlamak için sistem istemlerini izleyin.",
+        "preparing": "İndirme hazırlanıyor…"
+      },
+      "missing": {
+        "title": "GameInput Bileşeni Eksik",
+        "body": "Oyunu çalıştırmak için Microsoft GameInput gerekli. Şimdi kurulsun mu?",
+        "install_now": "Şimdi Kur"
+      }
+    },
+    "gs": {
+      "missing": {
+        "title": "Microsoft Gaming Services Eksik",
+        "body": "Microsoft Gaming Services algılanmadı. Minecraft'ın çalışması için bu bileşen gerekli.",
+        "open_store": "Kurmak İçin Mağazayı Aç",
+        "ignore_forever": "Yoksay ve bir daha hatırlatma"
+      }
+    },
+    "install_confirm": {
+      "title": "Kurulum Tamamlandı mı?",
+      "body": "Yükleyici bittiğinde \"Bitti, Yeniden Kontrol Et\" seçeneğini seçin. Hâlâ çalışıyorsa kuruluma devam edin.",
+      "continue": "Kuruluma Devam Et",
+      "done_and_check": "Bitti, Yeniden Kontrol Et"
+    },
+    "currentVersion_none": "Yok",
+    "version_select": {
+      "title": "Örnek Seçin",
+      "unknown": "BİLİNMİYOR"
+    },
+    "tip": {
+      "version_selector": "Geçerli örneği hızlıca değiştirmek için örnek açılır menüsünü kullanın.",
+      "version_search": "Açılır listeden seçmeden önce örnek adı veya oyun sürümüne göre arama yapın.",
+      "manage_versions": "Örnekleri kurmak, içe aktarmak veya düzenlemek için açılır paneldeki \"Örnekler\" seçeneğini seçin.",
+      "quick_actions_menu": "Başlat düğmesinin yanındaki menü; örnek ayarları, masaüstü kısayolu, oyun klasörü ve sisteme kaydetme işlemlerini sunar.",
+      "launch_dependencies": "GameInput, Visual C++ Çalışma Zamanı veya Gaming Services eksikse LeviLauncher, başlatmadan önce kurulumlarında size yol gösterir.",
+      "mods_card": "Modlar kartı, geçerli örnek için etkin modları gösterir ve tek tıkla tam Modlar sayfasını açar.",
+      "content_counts_card": "İçerik kartı dünya, kaynak paketi ve davranış paketi sayılarını gösterir; her satır ilgili sayfayı açar.",
+      "content_download_sources": "Başlatıcıdan çıkmadan LeviMC ve CurseForge'a göz atmak için Kaynak Merkezi kartını kullanın.",
+      "settings_personalize": "Ayarlar, tema, renk, arka plan ve diğer görünüm seçeneklerini tercihinize göre düzenlemenizi sağlar.",
+      "settings_storage_path": "Depolama yollarını Ayarlar'dan değiştirebilirsiniz. İçeriği taşımadan önce hedef dizine yazılabildiğinden emin olun.",
+      "download_mirror": "İndirmeler yavaşsa Ayarlar'dan yansıları veya ilgili ağ seçeneklerini değiştirmeyi deneyin.",
+      "open_source": "LeviLauncher açık kaynaklıdır. Başlatıcı sorunlarını bildirmek veya iyileştirme önermek için GitHub issues'u kullanın.",
+      "backup_worlds": "Yeni kaynak paketlerini, davranış paketlerini veya modları denemeden önce önemli dünyalarınızı düzenli olarak yedekleyin."
+    },
+    "edition": "Bedrock Sürümü"
+  },
+  "moddedcard": {
+    "title": "Modlar",
+    "content": {
+      "none": "Yüklü mod yok"
+    },
+    "manage": "Modları Yönet",
+    "by_author": "{{author}} tarafından"
+  },
+  "download_manager": {
+    "install_prompt": {
+      "title": "İndirme tamamlandı",
+      "description": "“{{name}}” indirmesi tamamlandı. Şimdi kurmak ister misiniz?",
+      "confirm": "Şimdi kur",
+      "later": "Daha sonra"
+    },
+    "title": "İndirme Yöneticisi",
+    "description": "Mevcut indirme görevlerini görüntüleyin ve yönetin",
+    "no_downloads": "Etkin indirme görevi yok",
+    "unknown_file": "Bilinmeyen Dosya",
+    "actions": {
+      "retry": "Tekrar dene"
+    },
+    "queue": {
+      "added": "İndirme kuyruğuna eklendi",
+      "queued": "Sırada",
+      "paused": "Duraklatıldı",
+      "pause": "Duraklat",
+      "resume": "Devam et"
+    },
+    "upgrade_prompt": {
+      "title": "İndirme tamamlandı",
+      "confirm": "Örneği yükselt",
+      "description": "{{version}} indirildi. {{name}} örneği şimdi bu sürüme yükseltilsin mi?"
+    },
+    "indicator": {
+      "tooltip": "İndirmeler: {{active}} çalışıyor, {{queued}} sırada, {{paused}} duraklatıldı"
+    }
+  },
+  "updating": {
+    "title": "LeviLauncher Güncelleniyor",
+    "body": "Yönetici izni isteniyor ve güncelleme yapılıyor. Güncelleme sırasında bu pencereyi kapatmayın.",
+    "body_mac": "macOS yükleyici disk görüntüsü indiriliyor. Açıldıktan sonra başlatıcıdan çıkın ve LeviLauncher'ı Uygulamalar'a sürükleyin.",
+    "mac_installer_opened": "Yükleyici disk görüntüsü Finder'da açıldı. Güncellemeyi tamamlamak için LeviLauncher'dan çıkın ve yeni uygulamayı Uygulamalar'a sürükleyin.",
+    "failed_title": "Güncelleme Başarısız",
+    "phase": {
+      "download": "Güncelleme Paketini İndir",
+      "install": "Güncellemeyi Kur"
+    },
+    "status": {
+      "checking": "Güncellemeler denetleniyor",
+      "verifying": "Paket bütünlüğü doğrulanıyor",
+      "elevating": "Yönetici izni isteniyor",
+      "restarting": "Başlatıcı yeniden başlatılıyor"
+    },
+    "errors": {
+      "generic": "Güncelleme tamamlanamadı. Lütfen daha sonra tekrar deneyin.",
+      "update_admin_required": "Güncellemeye devam etmek için yönetici izni gerekli.",
+      "update_asset_missing": "Güncelleme paketi eksik veya beklenmeyen bir ada sahip.",
+      "update_release_unavailable": "Güncelleme bilgisi şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.",
+      "update_verify_failed": "Güncelleme paketi doğrulaması başarısız oldu.",
+      "update_download_failed": "Güncelleme paketi indirilemedi.",
+      "update_install_failed": "Güncelleme paketi kurulamadı.",
+      "update_restart_failed": "Güncellenen başlatıcı otomatik olarak yeniden başlatılamadı."
+    }
+  },
+  "downloadpage": {
+    "error": {
+      "already_downloading": "Bu dosya zaten indiriliyor"
+    },
+    "changelog": {
+      "title": "Son Değişiklik Günlüğü"
+    },
+    "status": {
+      "downloaded": "İndirildi",
+      "not_downloaded": "İndirilmedi",
+      "checking": "Kontrol ediliyor…"
+    },
+    "table": {
+      "aria_label": "Sürümler Tablosu",
+      "empty": "Veri yok",
+      "header": {
+        "version": "Sürüm",
+        "type": "Tür",
+        "status": "Durum",
+        "loader": "Yükleyici",
+        "actions": "İŞLEM"
+      },
+      "type": {
+        "release": "Kararlı",
+        "preview": "Önizleme"
+      }
+    },
+    "topcontent": {
+      "types": "Türler",
+      "types_all": "Tümü",
+      "status": "Durum",
+      "status_all": "Tümü",
+      "status_downloaded": "İndirildi",
+      "status_not_downloaded": "İndirilmedi",
+      "loader": "Yükleyici",
+      "input": {
+        "placeholder": "Sürüme göre ara…"
+      }
+    },
+    "actions": {
+      "delete_installer": "Yükleyiciyi sil"
+    },
+    "bottomcontent": {
+      "total": "Toplam {{count}} sürüm"
+    },
+    "install_folder": {
+      "confirm_title": "Örneği Kur",
+      "name_label": "Örnek Adı",
+      "default_name": "{{version}} Örneğim",
+      "placeholder_name": "Bir örnek adı girin",
+      "enable_isolation": "Örnek yalıtımı",
+      "enable_isolation_desc": "Bu örneğin oyun verilerini (dünyalar, ayarlar ve önbellekler) sistem genelindeki Minecraft verilerini paylaşmak yerine kendi klasöründe tutun.",
+      "inherit_label": "Şundan Devral",
+      "inherit_hint": "Aynı türdeki başka bir yalıtılmış örnekten veri kopyala",
+      "inherit_none": "Devralma Yok",
+      "inherit_gdk": "Paylaşılan oyun verilerinden devral"
+    },
+    "mirror": {
+      "no_recommended": "Önerilen yansı yok",
+      "download_started": "İndirme başladı…",
+      "title": "İndirme Yansısı Seç",
+      "target": "İndirme hedefi",
+      "testing": "Test ediliyor…",
+      "unselected": "Seçilmedi",
+      "copy_link": "Bağlantıyı Kopyala",
+      "recommended": "Önerilen Yansı",
+      "auto_testing": "Otomatik test ediliyor…",
+      "others": "Diğer Yansılar",
+      "no_mirrors": "Bu sürüm için kullanılabilir yansı yok.",
+      "filename_fallback": "(dosya)",
+      "retest": "Yeniden Test Et",
+      "download_selected": "Seçilen Yansıdan İndir",
+      "install_button": "Yükle",
+      "install_selected": "Seçilen Yansıdan Kur"
+    },
+    "progress": {
+      "unknown_error": "Bilinmeyen hata"
+    },
+    "download": {
+      "success_body": "Dosya indirildi: "
+    },
+    "delete": {
+      "title": "Yükleyici silinsin mi?",
+      "body": "Bu yükleyiciyi silecek: ",
+      "warning": "Bu işlem geri alınamaz.",
+      "success_body": "Yükleyici silindi: "
+    },
+    "install": {
+      "levilamina_label": "LeviLamina'yı Kur",
+      "levilamina_desc": "LeviLamina yükleyicisini otomatik olarak kur",
+      "version_label": "Sürüm",
+      "ll_version_label": "LeviLamina sürümü",
+      "ll_version_placeholder": "Bir LeviLamina sürümü seçin",
+      "estimated_size": "Kurulum boyutu (tahmini)",
+      "target": "Kurulum Hedefi",
+      "success_title": "Kurulum Tamamlandı",
+      "success": "Yükleme başarıyla tamamlandı",
+      "progress": "Kurulum İlerlemesi",
+      "custom_installer": {
+        "label": "Yerel yükleyici seç (.msixvc)",
+        "hint": "Varsayılan olarak LeviLauncher, yükleyiciler klasörünüzdeki mevcut dosyaları kullanır"
+      },
+      "levilamina_unsupported": "LeviLamina bu oyun sürümünde desteklenmiyor",
+      "title": "Yükle",
+      "wine_bridge_label": "LeviWineBridge'i Kur",
+      "wine_bridge_recommended": "Önerilen",
+      "wine_bridge_desc": "macOS'ta Minecraft deneyimini iyileştirir: başlatıcı içi Xbox oturum açma, Wine girdi ve Cmd kısayol düzeltmeleri, yerel terminal konsolu ve CJK yedek yazı tipleri.",
+      "wine_bridge_checking": "LeviWineBridge uyumluluğu denetleniyor…",
+      "wine_bridge_incompatible": "Seçilen LeviLamina sürümüyle eşleşen bir LeviWineBridge sürümü henüz yok.",
+      "wine_bridge_unavailable": "LeviWineBridge'in kullanılabilirliği denetlenemedi. Yeniden deneyebilir veya daha sonra mod kataloğundan kurabilirsiniz.",
+      "wine_bridge_installing": "LeviWineBridge kuruluyor…",
+      "wine_bridge_failed_toast": "Oyun ve LeviLamina kuruldu, ancak LeviWineBridge kurulamadı.",
+      "wine_bridge_failed_title": "LeviWineBridge kurulmadı",
+      "wine_bridge_failed_body": "Minecraft ve LeviLamina oynamaya hazır. LeviWineBridge'i daha sonra mod kataloğundan kurabilirsiniz.",
+      "wine_bridge_open_catalog": "LeviWineBridge'i Kur",
+      "pending_mod_hint": "{{name}} {{version}}, örnek oluşturulduktan sonra kurulacak.",
+      "pending_mod_installing": "{{name}} kuruluyor…",
+      "pending_mod_failed_title": "Örnek oluşturuldu, ancak {{name}} kurulamadı"
+    },
+    "customappx": {
+      "modal": {
+        "1": {
+          "header": "Sürüm Bilgisi",
+          "body": {
+            "select": {
+              "item1": "Kararlı",
+              "item2": "Önizleme"
+            }
+          },
+          "footer": {
+            "install_button": "Yükle"
+          }
+        }
+      }
+    }
+  },
+  "onboarding": {
+    "title": "İlk Başlatma Kurulumu",
+    "subtitle": "Lütfen önce içerik yolunu ve dili ayarlayın",
+    "unsaved": {
+      "title": "Kaydedilmemiş Değişiklikler",
+      "body": "İçerik yolunda kaydedilmemiş değişiklikleriniz var. Bitirmeden önce kaydetmek istiyor musunuz?",
+      "save": "Kaydet ve Bitir"
+    }
+  },
+  "settings": {
+    "wine": {
+      "runtime": "Wine çalışma zamanı",
+      "configuration": "Grafik ve ekran",
+      "advanced": "Gelişmiş ve bakım",
+      "advanced_desc": "Uyumluluk, CPU zamanlaması, gölgelendirici önbelleği ve elle yollar",
+      "manual_paths": "Elle yollar",
+      "backend_options": "Kare hızı sınırları ve MetalFX; Mullion, D3DMetal ve VKD3D-Proton ile kullanılabilir.",
+      "metalsharp_options": "Kare hızı sınırları, MetalFX ve Metal HUD için MetalSharp Wine gerekir.",
+      "download_source": "İndirme kaynağı",
+      "proxy_preset": "Proxy ön ayarı",
+      "in_use": "Kullanımda",
+      "unsupported": "Desteklenmiyor",
+      "managed": {
+        "run_in_background": "Arka planda çalıştır",
+        "show_progress": "Kurulum ilerlemesini görüntüle",
+        "show_result": "Kurulum sonucunu görüntüle",
+        "continue_install": "Kuruluma devam et",
+        "not_configured": "Wine yapılandırılmadı",
+        "install": "MetalSharp Wine'ı Kur",
+        "retry": "Wine kurulumunu yeniden dene",
+        "failed": "Wine kurulumu başarısız oldu",
+        "ready": "Wine hazır ve seçili",
+        "progress": "Wine hazırlanıyor",
+        "required": "Minecraft'ı kurmadan önce Wine'ı ayarlayın.",
+        "open_settings": "Wine ayarlarını aç",
+        "mirror_desc": "Wine indirmeleri için bir GitHub yansısı kullanın. Başarısız olursa LeviLauncher doğrudan GitHub'ı dener.",
+        "rosetta_title": "Rosetta'yı Kur",
+        "rosetta_body": "Wine'ın Windows oyununu Apple Silicon üzerinde çalıştırması için Rosetta gerekir. Kabul et ve kur seçeneğini seçerek Apple'ın Rosetta yazılım lisansını kabul etmiş olursunuz. LeviLauncher kurulumdan sonra otomatik olarak devam eder.",
+        "rosetta_info": "Apple'ın Rosetta kurulum bilgilerini oku",
+        "rosetta_confirm": "Kabul et ve kur",
+        "stage": {
+          "rosetta": "Rosetta'yı denetle",
+          "runtime": "MetalSharp Wine'ı indir ve doğrula",
+          "extract": "İmzalı çalışma zamanını çıkar",
+          "initialize": "Wine prefix'ini başlat",
+          "select": "Wine'ı doğrula ve seç"
+        },
+        "status": {
+          "working": "Devam ediyor",
+          "installing": "Rosetta kuruluyor. İstenirse macOS'ta onaylayın.",
+          "downloading": "İndiriliyor",
+          "verifying": "SHA-256 denetleniyor",
+          "fallback": "Yansı başarısız oldu. Doğrudan GitHub deneniyor.",
+          "done": "Tamamlandı",
+          "dependencies": "Minecraft bağımlılıkları kuruluyor",
+          "skipped": "Atlandı"
+        },
+        "upgrade": "MetalSharp Wine'a Yükselt",
+        "legacy": "Sikarugir seçili. Yükseltme, ayrı bir MetalSharp Wine prefix'i oluşturur ve eski çalışma zamanını kullanılabilir tutar.",
+        "cleanup_legacy": "Eski çalışma zamanını kaldır",
+        "cleanup_legacy_desc": "Kullanılmayan bir Sikarugir çalışma zamanı hâlâ diskte duruyor ({{size}}). Dünyalarınızı veya modlarınızı etkilemeden yer açmak için kaldırabilirsiniz.",
+        "cleanup_legacy_done": "Eski Sikarugir çalışma zamanı kaldırıldı.",
+        "update_to": "{{version}} sürümüne güncelle",
+        "version_label": "Mevcut sürümler",
+        "version_latest": "En yeni",
+        "version_installed": "Yüklü",
+        "version_desc": "Belirli bir MetalSharp Wine sürümüne geçin veya yeniden kurun. Wine prefix'iniz, dünyalarınız ve oturum açma durumunuz korunur.",
+        "update_available_desc": "{{latest}} sürümü mevcut (kurulu: {{current}}). Güncelleme, prefix'inizi ve oturum açma durumunuzu koruyarak çalışma zamanını yeniler.",
+        "refresh_versions": "Yenile",
+        "switch_version": "Sürüme geç",
+        "install_version": "Sürümü kur",
+        "installed_versions": "Kurulu sürümler",
+        "installed_total": "{{count}} sürüm · {{size}}",
+        "delete_version": "Sil",
+        "delete_confirm_title": "MetalSharp Wine sürümü silinsin mi?",
+        "delete_confirm_body": "Bu işlem MetalSharp Wine {{version}} sürümünü ({{size}}) kaldırır ve disk alanı açar. Paylaşılan Wine prefix'iniz, dünyalarınız ve oturum açma durumunuz etkilenmez.",
+        "version_switched": "MetalSharp Wine {{version}} sürümüne geçildi.",
+        "version_removed": "MetalSharp Wine {{version}} silindi.",
+        "version_manager": "Sürüm yönetimi",
+        "summary_update": "{{latest}} güncellemesi mevcut",
+        "summary_cleanup": "Eski sürümler kaldırılabilir",
+        "summary_up_to_date": "Güncel"
+      },
+      "errors": {
+        "ERR_WINE_DOWNLOAD_STALLED": "İndirme ilerlemeyi durdurdu. Devam ettirmek için yeniden deneyin.",
+        "ERR_WINE_INVALID_GITHUB_PROXY": "Geçerli bir HTTP veya HTTPS proxy URL'si girin.",
+        "ERR_WINE_ROSETTA_INSTALL": "Rosetta kurulamadı. Ağınızı veya macOS izinlerinizi kontrol edip yeniden deneyin.",
+        "ERR_WINE_INSTALL_BUSY": "Wine kurulumu zaten çalışıyor.",
+        "ERR_WINE_ASSET_CHECKSUM": "İndirilen dosya doğrulamadan geçemedi. İndirmeyi yeniden deneyin.",
+        "ERR_WINE_CONTAINER_INIT": "Wine başlatma işlemini tamamlamadı. Kurulumu yeniden deneyin.",
+        "ERR_WINE_UNSUPPORTED_ARCH": "MetalSharp Wine için Apple Silicon gerekir.",
+        "ERR_WINE_UNSUPPORTED_OS": "MetalSharp Wine için macOS 15 veya üstü gerekir.",
+        "ERR_WINE_GRAPHICS_BACKEND_UNAVAILABLE": "Seçilen grafik arka ucu kullanılamıyor.",
+        "ERR_WINE_RUNTIME_SIGNATURE": "MetalSharp Wine imzası doğrulanamadı.",
+        "ERR_WINE_ACCOUNT_MIGRATION": "Önceki Wine hesap önbelleği kopyalanamadı.",
+        "ERR_WINE_LEGACY_SETTINGS": "Levi, etkin Wine yapılandırmasını okuyamadı. Eski çalışma zamanı korundu.",
+        "ERR_WINE_LEGACY_IN_USE": "Eski Sikarugir çalışma zamanını kaldırmadan önce başka bir sürüme geçin.",
+        "ERR_WINE_RELEASE_NOT_FOUND": "Seçilen MetalSharp Wine sürümü bulunamadı.",
+        "ERR_WINE_VERSION_IN_USE": "Etkin MetalSharp Wine çalışma zamanını silmeden önce başka bir sürüme geçin.",
+        "ERR_WINE_VERSION_INVALID": "Seçilen MetalSharp Wine yolu geçersiz."
+      },
+      "setup": {
+        "next": "İleri",
+        "back_to_list": "Wine listesine dön",
+        "title": "Wine'ı Ayarla",
+        "ready": "Wine hazır",
+        "change": "Wine'ı değiştir",
+        "keep_current": "Mevcut Wine'ı koru",
+        "choose_or_install": "Minecraft'ı çalıştırmak için bir Wine ortamı seçin veya Wine kurun.",
+        "rescan": "Yeniden tara",
+        "manual": "Yolları seç…",
+        "needs_prefix": "Prefix başlatılmadı",
+        "use": "Bu Wine'ı kullan",
+        "install_help": "MetalSharp Wine'ı Wine ayarlarından kurun.",
+        "install_next": "Kurulum tamamlandıktan sonra yeni çalışma zamanını seçin.",
+        "terminal_started": "Kurulum tamamlandıktan sonra yeni çalışma zamanını seçin.",
+        "skip": "Daha sonra ayarla",
+        "save_next": "Kaydet ve Devam Et"
+      },
+      "scan": "Bu Mac'i / PC'yi tara",
+      "install": "Wine'ı Kur…",
+      "found": "{{count}} Wine kurulumu bulundu",
+      "empty": "Wine kurulumu bulunamadı.",
+      "use": "Seç",
+      "install_terminal": "Terminal'de Kur",
+      "install_instructions": "Resmî kurulum yönergeleri",
+      "install_help": "MetalSharp Wine'ı Wine ayarlarından kurun.",
+      "install_manual": "Resmî kurulum yönergelerini aç.",
+      "installer_started": "Yükleyici Terminal'de açıldı.",
+      "title": "Wine",
+      "app": "Wine uygulama paketi (isteğe bağlı)",
+      "executable": "Wine yürütülebilir dosyası",
+      "prefix": "Wine prefix",
+      "choose": "Seç…",
+      "choose_path": "{{field}} seç",
+      "graphics": "Grafik arka ucu",
+      "graphics_auto": "Çalışma zamanı varsayılanı",
+      "graphics_auto_mullion": "Otomatik (Mullion)",
+      "graphics_auto_metalsharp": "Otomatik (D3DMetal)",
+      "graphics_d3dmetal": "D3DMetal",
+      "graphics_wined3d": "WineD3D (OpenGL)",
+      "sync": "Eşzamanlama",
+      "sync_auto": "Çalışma zamanı varsayılanı",
+      "sync_msync": "MSync",
+      "sync_esync": "ESync",
+      "sync_none": "Devre Dışı",
+      "left_command_is_ctrl": "Sol Command'ı Ctrl'ye eşle",
+      "left_command_is_ctrl_desc": "Oyunda Sol Command tuşunu Ctrl'ye eşler (Cmd+C/V, koşma ve çıkmadan Cmd+Q ile yığın bırakmayı etkinleştirir; Sol Option'ı Alt'a eşler).",
+      "save": "Kaydet",
+      "check": "Sürümü denetle",
+      "reload": "Yeniden yükle",
+      "working": "Wine ayarları denetleniyor",
+      "saved": "Kaydedildi.",
+      "checked": "{{version}}",
+      "graphics_mullion": "Mullion (Metal)",
+      "graphics_vkd3d": "VKD3D-Proton (Vulkan)",
+      "d3dmetal_version": "D3DMetal sürümü",
+      "d3dmetal_version_auto": "Otomatik (önerilen)",
+      "d3dmetal_version_gptk4": "GPTK 4 (Beta)",
+      "d3dmetal_version_gptk3": "GPTK 3 (Kararlı)",
+      "group_rendering": "Oluşturma ve Kare Hızı",
+      "group_scheduling": "CPU Zamanlaması ve Uyumluluk",
+      "group_maintenance": "Tanılama ve Bakım",
+      "metal3_mode": "Metal 3 uyumluluk modu",
+      "metal3_mode_desc": "macOS 27+ sürümünde daha kararlı Metal 3 yolunu tercih edin; yalnızca Metal 4'ü denemek için kapatın.",
+      "retina_mode": "Retina çözünürlüğü",
+      "retina_mode_desc": "Fiziksel çözünürlüğün 2 katında oluşturur; açıldığında yükseltme ve panel piksel sınırlamasıyla otomatik eşleşir.",
+      "retina_d3dmetal_warn": "Retina 4 kat piksel oluşturur. MetalFX Performans (2.0×) ile eşleştirin (D3DMetal altında LeviWineBridge gerekir) veya kararlı kare aralığı için Retina'yı kapatın.",
+      "retina_quality_warn": "Kalite (1.33×) ile Retina 2× hâlâ yaklaşık 2.3×–2.4× piksel oluşturur; bu, GPU'yu aşırı yükleyebilir ve VSync kare süresi sıçramalarına yol açabilir.",
+      "retina_off_warn": "MetalFX olmadan Retina 2× 4 kat piksel oluşturur ve ciddi kare düşüşlerine neden olabilir.",
+      "retina_no_upscale_warn": "Retina 2×, MetalFX yükseltmesi olmadan 4 kat piksel oluşturur ve kare hızı kararlılığını düşürebilir.",
+      "retina_performance_tip": "Önerilen Retina eşleştirmesi: iç oluşturma mantıksal piksellerin yaklaşık 1×'inde kalırken MetalFX temiz biçimde 2× Retina çıktısına yükseltir.",
+      "retina_balanced_tip": "Dengeli (1.5×) ile Retina 2× yaklaşık 1.8× piksel oluşturur. Gölgelendiricilerde kare süreleri dalgalanırsa Performans (2.0×) seçeneğine geçin veya Retina'yı kapatın.",
+      "standard_performance_tip": "Standart 1× çözünürlükte Performans (2.0×) dörtte bir piksel sayısıyla oluşturur ve bulanık görünebilir; Retina etkin değilse Kapalı veya Kalite (1.33×) önerilir.",
+      "d3dmetal4_metalfx_unavailable": "D3DMetal ile başlatıcının MetalFX ölçeklemesini kullanmak için Metal 3 uyumluluk moduna geçin.",
+      "d3dmetal_metalfx_tip": "D3DMetal yerel MetalFX uzamsal ölçekleyicisini kullanır. Özel oranlar için LeviWineBridge'i kurun. Retina etkin bir Retina ekranda 2.0× köprü olmadan çalışır.",
+      "action_use_performance": "Performans'ı (2.0×) kullan",
+      "action_disable_retina": "Retina'yı kapat",
+      "action_enable_metal3": "Metal 3 modunu etkinleştir",
+      "metal_fx": "MetalFX Uzamsal yükseltme",
+      "metal_fx_desc": "Mullion, D3DMetal veya VKD3D-Proton ile MetalFX Uzamsal yükseltmeyi kullanın.",
+      "metal_fx_off": "Kapalı",
+      "metal_fx_quality": "Kalite (1.33×)",
+      "metal_fx_balanced": "Dengeli (1.5×)",
+      "metal_fx_performance": "Performans (2.0×)",
+      "metal_fx_ultra_performance": "Ultra Performans (2.5×)",
+      "metal_fx_extreme": "Aşırı (3.0×)",
+      "metal_fx_max": "Maksimum (4.0×)",
+      "metal_fx_sharpness": "MetalFX keskinleştirme",
+      "metal_fx_panel_limit": "MetalFX çıktısını ekran pikselleriyle sınırla",
+      "metal_fx_panel_limit_desc": "macOS daha büyük bir Retina destek arabelleği kullandığında, çıktıyı mümkünse pencerenin fiziksel piksel boyutuna ölçekler. Bir sonraki başlatmada uygulanır.",
+      "metal_fx_sharpness_auto": "Otomatik (ölçeğe uyar)",
+      "metal_fx_sharpness_0": "Kapalı (%0)",
+      "metal_fx_sharpness_10": "Hafif (%10)",
+      "metal_fx_sharpness_15": "Orta (%15)",
+      "metal_fx_sharpness_25": "Güçlü (%25)",
+      "metal_fx_sharpness_35": "Çok güçlü (%35)",
+      "metal_hud": "Metal performans HUD'u",
+      "metal_hud_desc": "Desteklenen oyunlarda Metal performans katmanını gösterin.",
+      "max_fps": "Kare hızı sınırı",
+      "default_fps": "Oyun varsayılanı",
+      "unlimited_fps": "Sınırsız",
+      "vsync": "Dikey senkronizasyon (VSync)",
+      "vsync_auto": "Oyun varsayılanı",
+      "vsync_on": "Zorla Aç",
+      "vsync_off": "Zorla Kapat",
+      "frame_pacing_tip": "Metal sunum katmanında (CAMetalLayer) yerel olarak uygulanır ve Minecraft'ın 60 FPS kaydırıcı sıfırlamasını atlar.",
+      "vsync_off_tip": "Yerel Metal VSync zorla kapatıldı. Kararlı kare aralıkları ve gereksiz GPU dönmesini önlemek için bir Kare hızı sınırıyla (ör. 60 veya 120 FPS) eşleştirin.",
+      "thread_qos": "CPU iş parçacığı zamanlaması",
+      "thread_qos_desc": "Wine iş parçacıkları için macOS QoS önceliğini denetler. Dengeli çoğu Mac'e uyar; Sistem varsayılanı fanı olmayan MacBook Air'lerde ısıyı azaltır.",
+      "thread_qos_balanced": "Dengeli (önerilen)",
+      "thread_qos_aggressive": "Agresif (aktif soğutma)",
+      "thread_qos_default": "Sistem varsayılanı (daha düşük ısı)",
+      "rosetta_avx": "Rosetta AVX/AVX2 hızlandırma",
+      "rosetta_avx_desc": "Rosetta 2 altında Minecraft'a çevrilmiş AVX/AVX2 komutlarını bildirin. Belirli bir sürüm veya mod çöküyorsa kapatın.",
+      "compat_debug_log": "Uyumluluk hata ayıklama günlüğü",
+      "compat_debug_log_desc": "Ayrıntılı xgameruntime ve WinRT çağrı izlerini C:\\xgr.log ve C:\\mcwinrt.log dosyalarına yazın. Normal oyun sırasında kapalı tutun.",
+      "shader_cache": "Gölgelendirici önbelleği",
+      "shader_cache_size": "Diskte {{size}} kullanılıyor. Güncellemeden sonra grafik hataları olursa temizleyin.",
+      "shader_cache_empty": "Gölgelendirici önbelleği şu anda boş.",
+      "shader_cache_clear": "Önbelleği temizle",
+      "shader_cache_cleared": "Wine gölgelendirici önbelleği temizlendi.",
+      "kill_wine": "Arka plandaki Wine işlemleri",
+      "kill_wine_desc": "Oyun donarsa etkin prefix için takılı kalan wineserver ve Wine işlemlerini zorla durdurun.",
+      "kill_wine_action": "İşlemleri durdur",
+      "kill_wine_done": "Wine arka plan işlemleri durduruldu.",
+      "ray_tracing": "Işın İzleme (RTX / DXR)",
+      "ray_tracing_desc": "DirectX Raytracing'i etkinleştirin (oyunda bir RTX PBR paketi gerekir) ve MetalFX Zamansal yükseltmeyle otomatik eşleştirin.",
+      "ray_tracing_gptk4_desc": "GPTK 4 Işın İzleme, güncellenmiş bir LeviWineBridge modu gerektirir; aksi halde Otomatik veya GPTK 3'ü kullanın.",
+      "dlss": "MetalFX Zamansal yükseltme",
+      "dlss_desc": "RTX karelerini Apple MetalFX Zamansal ile yükseltin; Uzamsal yükseltmeye dönmek için kapatın.",
+      "dlss_quality": "MetalFX Zamansal kalite",
+      "dlss_quality_ultra_performance": "Ultra Performans (%33)",
+      "dlss_quality_performance": "Performans (%50)",
+      "dlss_quality_balanced": "Dengeli (%58)",
+      "dlss_quality_quality": "Kalite (%67)",
+      "dlss_quality_dlaa": "Yerel AA / DLAA (%100)",
+      "dlss_quality_auto": "Oyun varsayılanı",
+      "dlss_supersedes_metalfx_tip": "MetalFX Zamansal yükseltme etkin; çift ölçeklemeyi önlemek için MetalFX Uzamsal ölçekleme duraklatıldı. CAS keskinleştirme yine de bağımsız olarak ayarlanabilir.",
+      "dlss_d3dmetal_bridge_tip": "D3DMetal altında Kalite dışındaki MetalFX Zamansal ön ayarları için LeviWineBridge gerekir (aksi halde Apple GPTK Kalite %67'de kalır). Etkin olduğu sürece MetalFX Uzamsal ölçekleme duraklatılır.",
+      "dlss_panel_limit_desc": "Retina MetalFX Zamansal çıktısını (ve dahili RTX ışın izleme çözünürlüğünü) macOS'un aşırı büyük 2× sanal destek deposu yerine ekranın fiziksel panel pikselleriyle sınırlayın. LeviWineBridge gerekir; bir sonraki başlatmada uygulanır."
+    },
+    "layout": {
+      "title_navbar": "Üst Gezinti Çubuğunu Kullan",
+      "desc_navbar": "Varsayılan dikey kenar çubuğu yerine üst gezinti çubuğunu kullanmak için etkinleştirin"
+    },
+    "tabs": {
+      "wine": "Wine",
+      "general": "Temel Ayarlar",
+      "personalization": "Kişiselleştirme",
+      "components": "Paket yönetimi",
+      "others": "Diğer",
+      "updates": "Güncellemeler",
+      "about": "Hakkında",
+      "privacy": "Gizlilik"
+    },
+    "unsaved": {
+      "title": "Kaydedilmemiş Değişiklikler",
+      "body": "İçerik yolunu değiştirdiniz ama kaydetmediniz. Kaydedip çıkılsın mı?",
+      "cancel": "İptal",
+      "save": "Kaydet ve Çık"
+    },
+    "lang": {
+      "changed": "Dil değiştirildi"
+    },
+    "discord_rpc": {
+      "title": "Discord Zengin Durum",
+      "desc": "Oyun durumunuzu Discord'da gösterin"
+    },
+    "beta_updates": {
+      "title": "Beta Güncellemelerini Al",
+      "desc": "Ön sürüm güncellemelerini almak için etkinleştirin"
+    },
+    "experimental": {
+      "title": "Deneysel Özellikler",
+      "desc": "Bitmemiş özellikleri burada deneyin. Bu özellikler haber verilmeden değişebilir, bozulabilir veya kaldırılabilir.",
+      "instance_backup": {
+        "title": "Örnek yedeği (Deneysel)",
+        "desc": "Örnek ayarlarında yedekleme ve geri yükleme eylemlerini etkinleştirin. Bu özellik hâlâ deneyseldir.",
+        "warning": {
+          "title": "Deneysel örnek yedekleme etkinleştirilsin mi?",
+          "body_1": "Bu özellik geliştiriciler ve test edenler içindir. Kaybetmeyi göze alamayacağınız verilerle kullanmayın.",
+          "body_2": "Yedek biçimi, kapsam ve geri yükleme uyumluluğu gelecekteki sürümlerde değişebilir; ileriye dönük uyumluluk garanti edilmez.",
+          "body_3": "Karar vermeden önce bu uyarıyı tamamen okuyun. Onay düğmesi 10 saniye sonra kullanılabilir olur.",
+          "confirm": "Riskleri anlıyorum"
+        }
+      }
+    },
+    "reset": {
+      "confirm": {
+        "title": "Varsayılan yol geri yüklensin mi?",
+        "body": "İçerik yolu varsayılan konuma sıfırlanacak. Emin misiniz?"
+      }
+    },
+    "packages": {
+      "title": "Önbelleği temizle",
+      "desc": "Paket indirmeleri başarısız olursa paket yöneticisinin önbelleğini temizleyin.",
+      "cache_clean_button": "Önbelleği Temizle",
+      "cache_cleaning": "Önbellek Temizleniyor…",
+      "cache_clean_success": "Önbellek temizlendi",
+      "github_proxy": {
+        "title": "GitHub vekil sunucusu",
+        "desc": "Paketler indirilirken kullanılan GitHub proxy'si. Varsayılana dönmek için boş bırakın.",
+        "preset_custom": "Özel",
+        "save_success": "GitHub proxy'si kaydedildi",
+        "save_failed": "GitHub proxy'si kaydedilemedi"
+      }
+    },
+    "mirror_source": {
+      "title": "Yansı kaynaklarını kullan",
+      "desc": "Başlatıcı güncellemeleri, paketler ve sürüm katalogları için anakara Çin'de barındırılan yansıları kullanın. Anakara Çin'deki kullanıcılar için varsayılan olarak etkindir."
+    },
+    "header": {
+      "title": "Ayarlar",
+      "content": "Genel başlatıcı seçeneklerini yapılandır"
+    },
+    "body": {
+      "version": {
+        "name": "Mevcut sürüm",
+        "hasnew": "Yeni sürüm mevcut! ",
+        "button": "Güncellemeyi Denetle",
+        "ignore": "Bu sürümü yoksay"
+      },
+      "paths": {
+        "title": "İçerik Yolları",
+        "subtitle": "Oyun verilerinin depolama konumunu yönetin",
+        "base_root": "Temel Kök",
+        "apply": "Uygula",
+        "reset": "Sıfırla",
+        "installer": "Yükleyiciler",
+        "versions": "Sürümler",
+        "unsaved": "Değişiklikler kaydedilmedi",
+        "not_writable": "Dizine yazılamıyor"
+      },
+      "language": {
+        "name": "Dil (Language)",
+        "button": "Değiştir"
+      }
+    },
+    "process": {
+      "title": "İşlem Yöneticisi",
+      "desc": "Çalışan Minecraft işlemlerini yönetin",
+      "scan": "İşlemleri Tara",
+      "kill_all": "Tüm İşlemleri Sonlandır",
+      "kill": "Görevi Sonlandır",
+      "no_process": "Çalışan Minecraft işlemi bulunamadı"
+    },
+    "modal": {
+      "2": {
+        "footer": {
+          "download_button": "Güncelle"
+        }
+      }
+    },
+    "appearance": {
+      "mode_config": "Moda Özel Ayarlar",
+      "edit_mode_desc": "Kişiselleştirme ayarları (renkler, saydamlık vb.) Açık ve Koyu modlar için ayrı ayrı kaydedilir. Her modu yapılandırmak için sağdaki sekmeleri değiştirin.",
+      "theme_mode": "Tema Modu",
+      "theme_mode_desc": "Uygulama temasını seçin",
+      "theme_system": "Sistemi Takip Et",
+      "theme_light": "Açık Mod",
+      "theme_dark": "Koyu Mod",
+      "theme_schedule": "Elle Zamanlama",
+      "theme_auto": "Gün Doğumu/Batımı",
+      "theme_start_time": "Koyu mod başlangıç saati",
+      "theme_end_time": "Koyu mod bitiş saati",
+      "theme_schedule_desc": "Belirtilen saat aralığında otomatik olarak koyu moda geç",
+      "theme_auto_desc": "Yerel gün doğumu ve batımı saatlerine göre temayı otomatik değiştir",
+      "theme_system_desc": "Windows sistem ayarlarını izle",
+      "theme_color": "Tema Rengi",
+      "theme_color_desc": "Uygulamanın birincil vurgu rengi",
+      "theme_standard": "HAZIR RENKLER",
+      "theme_generated": "DAHA FAZLA RENK",
+      "custom_color": "Özel renk",
+      "background_image": "Arka Plan Görseli",
+      "background_image_desc": "Arka plan olarak görsellerin seçileceği bir klasör seçin",
+      "background_play_order": "Oynatma Sırası",
+      "background_play_random": "Rastgele",
+      "background_play_sequential": "Sıralı",
+      "background_fit_mode": "Sığdırma modu",
+      "background_fit_smart": "Akıllı",
+      "background_fit_center": "Ortala",
+      "background_fit_fit": "Sığdır",
+      "background_fit_stretch": "Uzat",
+      "background_fit_tile": "Döşe",
+      "background_fit_top_left": "Sol üst",
+      "background_fit_top_right": "Sağ üst",
+      "no_image_selected": "Klasör seçilmedi",
+      "select_image": "Klasör Seç",
+      "clear_image": "Klasör seçimini temizle",
+      "background_blur": "Arka Plan Bulanıklığı",
+      "background_brightness": "Arka Plan Parlaklığı",
+      "background_opacity": "Arka Plan Saydamlığı",
+      "background_base_mode": "Temel Mod",
+      "background_base_mode_desc": "Karşıtlığı artırmak için arka plan görselinin altına düz renk maskesi ekleyin",
+      "background_base_none": "Yok",
+      "background_base_theme": "Tema rengini kullan",
+      "background_base_color": "Özel renk",
+      "background_base_color_pick": "Taban rengi",
+      "background_base_opacity": "Taban opaklığı",
+      "disable_animations": "Animasyonları Kapat",
+      "disable_animations_desc": "Performansı artırmak için arayüz geçiş animasyonlarını kapatın",
+      "calculating": "Hesaplanıyor…",
+      "sunrise_time": "Bugünkü gün doğumu",
+      "sunset_time": "Bugünkü gün batımı",
+      "sun_fetch_failed": "Gün doğumu/batımı saatleri alınamadı",
+      "material": {
+        "title": "Arayüz malzemesi",
+        "description": "Gezinti, kartlar, sekmeler, denetimler ve açılır pencereler için tek bir malzeme sistemi. Açık ve koyu profiller ayrı kaydedilir ve temayı izler.",
+        "edit_mode": "Tema için malzemeyi düzenle",
+        "preview": "Canlı önizleme",
+        "preview_label": "Seçilen tema için duvar kâğıdı, metin ve kart malzemesi önizlemesi",
+        "preview_action": "Başlat",
+        "preview_text": "Metin ve denetimler önde kalır; duvar kâğıdınız atmosferi belirler.",
+        "no_image": "Etkiyi görmek için bir görsel klasörü seçin ve görsel saydamlığını 0'ın üzerine ayarlayın. Malzeme ayarlarınız her durumda korunur.",
+        "presets": "Malzeme ön ayarları",
+        "balanced": "Dengeli",
+        "balanced_desc": "Yumuşak cam, okunaklı içerik",
+        "clear": "Temizle",
+        "clear_desc": "Daha çok duvar kâğıdı, daha az metin koruması",
+        "solid": "Düz",
+        "solid_desc": "Opak paneller, bulanıklık yok",
+        "opacity": "Arayüz saydamlığı",
+        "blur": "Arayüz bulanıklığı",
+        "overlay": "Duvar kâğıdı katmanı",
+        "readability": "Okunabilirlik koruması",
+        "readability_desc": "Temaya, görsel parlaklığına ve bulanıklığa göre en düşük yüzey tonunu belirleyip ikincil metni güçlendirerek metnin okunaklı kalmasını sağlar. Denetimler ve açılır pencereler aynı malzemeyi izler.",
+        "protected_opacity": "Koruma etkin: etkin arayüz saydamlığı %{{value}}.",
+        "protected": "Okunabilirlik koruması açık.",
+        "unprotected": "Koruma kapalı. Yoğun görseller metni okumayı zorlaştırabilir.",
+        "reset": "Bu temayı sıfırla",
+        "next_image": "Sonraki görsel"
+      }
+    },
+    "privacy": {
+      "analytics": {
+        "title": "Kullanım Analitiği (Google Analytics)",
+        "desc": "Etkinleştirildiğinde özellikleri ve arayüzü iyileştirmemize yardımcı olur. İstediğiniz zaman kapatabilirsiniz."
+      },
+      "links": {
+        "google_analytics_terms": "Google Analytics Şartları",
+        "google_privacy": "Google Gizlilik Politikası"
+      }
+    },
+    "game_behavior": {
+      "on_launch_title": "Oyun Başlatıldığında",
+      "on_launch_desc": "Minecraft başladığında başlatıcıyla yapılacak eylem",
+      "on_launch_minimize": "Başlatıcıyı simge durumuna küçült",
+      "on_launch_hide": "Sistem tepsisine gizle",
+      "on_launch_close": "Başlatıcıyı kapat",
+      "on_launch_keep": "Başlatıcıyı açık tut",
+      "on_exit_title": "Oyundan Çıkıldığında",
+      "on_exit_desc": "Minecraft kapandığında başlatıcıyla yapılacak eylem",
+      "on_exit_reopen": "Başlatıcıyı yeniden aç",
+      "on_exit_keep": "Hiçbir şey yapma",
+      "on_exit_close": "Başlatıcıyı kapat",
+      "minimize_to_tray": "Kapatınca tepsiye gizle",
+      "minimize_to_tray_desc": "Kapat düğmesine tıklamak başlatıcıdan çıkmak yerine onu sistem tepsisine gizler; simge durumuna küçült düğmesi yine görev çubuğuna küçültür"
+    },
+    "troubleshoot": {
+      "title": "Sorun Giderme",
+      "desc": "Başlatıcının bağlı olduğu çalışma zamanlarını, Windows ayarlarını, ağı, proxy'yi ve hesap lisanslarını denetleyin. En fazla bir dakika sürer ve hiçbir şeyi değiştirmez.",
+      "mac_desc": "Wine'ı, Rosetta'yı, oyun çalışma zamanlarını, ağ erişimini ve hesap lisanslarını denetleyin. Ayarlarınızı değiştirmeden çalışır.",
+      "run": "Tanılamayı çalıştır"
+    }
+  },
+  "downloadmodal": {
+    "download_button": "İndir",
+    "installing": {
+      "title": "Yükleniyor"
+    },
+    "open_folder": "Klasörü Aç"
+  },
+  "aboutcard": {
+    "title": "Hakkında",
+    "description": "© 2024-2026 {{name}} Tüm hakları saklıdır",
+    "font": "Bu yazılım {{name}} yazı tipini kullanır"
+  },
+  "sponsor_prompt": {
+    "title": "Burada olduğunuz için teşekkürler",
+    "body": "LeviLauncher'ı {{count}} kez başlattınız! Minecraft keyfinizi biraz kolaylaştırıyorsa, geliştirilmeye devam etmesi için sponsor olmak ister misiniz?",
+    "dismiss": "Şimdi değil",
+    "open_error": "Sponsorluk bağlantısı açılamadı. Lütfen tekrar deneyin."
+  },
+  "about": {
+    "description": "LeviLauncher — Minecraft Bedrock için modern bir başlatıcı",
+    "authors": "Yazarlar ve bakım sorumluları",
+    "author": "Yazar",
+    "ll_authors": "LeviLauncher Yazarları",
+    "source": "Kaynak Kodu ve Açık Kaynak",
+    "thanks": "Özel teşekkürler",
+    "thanks.desc": "LeviLauncher’ı destekleyen kişilere ve projelere özel teşekkürler.",
+    "sponsors": "Destekçiler (sponsorlar)",
+    "sponsors.desc": "Projenin geliştirilmesine destek olan tüm sponsorlara ve destekçilere teşekkürler!",
+    "contribute": "Katkıda Bulun",
+    "contribute.desc": "LeviLauncher’ı geliştirmek için Issue veya Pull Request yoluyla katkıda bulunabilirsiniz.",
+    "afdian": "Afdian",
+    "patreon": "Patreon",
+    "github_repo": "GitHub · LeviLauncher",
+    "github_org": "LiteLDev kuruluşu",
+    "license.tip": "LeviLauncher yalnızca GPL-3.0 ile lisanslanmıştır. Tam metin için depodaki COPYING dosyasına bakın.",
+    "third_party": "Bu yazılım MiSans yazı tipini kullanır ve kendi lisansları altındaki üçüncü taraf bileşenleri içerir; THIRD_PARTY_NOTICES dosyasına bakın.",
+    "website": "Web sitesi",
+    "issue": "Sorun bildir",
+    "star_fork": "Yıldız / Çatalla",
+    "rhymc_name": "RhyMC"
+  },
+  "common": {
+    "retry": "Tekrar dene",
+    "completed": "Tamamlandı",
+    "downloading": "İndiriliyor",
+    "ok": "Tamam",
+    "continue": "Devam Et",
+    "cancel": "İptal",
+    "cancelled": "İptal edildi",
+    "error": "Hata",
+    "refresh": "Yenile",
+    "quit_launcher": "Başlatıcıdan Çık",
+    "show_launcher": "Başlatıcıyı Göster",
+    "confirm": "Onayla",
+    "success": "Başarılı",
+    "delete": "Sil",
+    "search": "Ara",
+    "search_placeholder": "Ara…",
+    "open": "Aç",
+    "select_mode": "Mod seç",
+    "select_all": "Tümünü Seç",
+    "selected_count": "{{count}} seçili",
+    "preview": "Önizleme",
+    "release": "Kararlı",
+    "back": "Geri",
+    "loading": "Yükleniyor",
+    "yes": "Evet",
+    "no": "Hayır",
+    "close": "Kapat",
+    "empty": "Veri yok",
+    "browse": "Gözat…",
+    "processing": "İşleniyor…",
+    "done": "Bitti",
+    "wait": "Lütfen bekleyin…",
+    "updating": "Güncelleniyor",
+    "expand": "Genişlet",
+    "collapse": "Daralt",
+    "save": "Kaydet",
+    "add": "Ekle",
+    "save_failed": "Kaydetme başarısız",
+    "load_failed": "Yükleme başarısız",
+    "view_all": "Tümünü gör",
+    "confirm_delete": "Silmeyi Onayla",
+    "no_results": "Sonuç bulunamadı",
+    "edit": "Düzenle",
+    "backup": "Yedekle",
+    "date": "Tarih",
+    "version": "Sürüm",
+    "details": "Ayrıntılar",
+    "disable": "Devre Dışı Bırak",
+    "enable": "Etkinleştir",
+    "open_folder": "Klasörü Aç",
+    "open_folder_failed": "Klasör açılamadı",
+    "remove": "Kaldır",
+    "tip": "İpucu",
+    "feature_unavailable": "Bu özellik geçici olarak kullanılamıyor",
+    "unknown": "BİLİNMİYOR",
+    "import_resources": "İçe Aktar"
+  },
+  "useravatar": {
+    "xbox_live": "Xbox Live",
+    "refresh_session_aria": "Xbox Oturumunu Yenile",
+    "xuid": "XUID: {{xuid}}",
+    "authorization": {
+      "title": "Oyun lisansları",
+      "checking": "Denetleniyor",
+      "authorized": "Yetkili",
+      "trial": "Yalnızca deneme",
+      "not_entitled": "Yetkisiz",
+      "error": "Denetim başarısız",
+      "description": "Release ve Preview lisansları oturum açtıktan sonra denetlenir. Yeniden denetlemek için yenile'yi seçin."
+    },
+    "sign_out": "Çıkış yap",
+    "signout_failed": "Oturum kapatılamadı",
+    "sign_in": "Microsoft ile giriş yap",
+    "switch_account": "Hesap değiştir",
+    "signin_failed": "Microsoft oturum açma başarısız oldu"
+  },
+  "content": {
+    "count": {
+      "worlds": "Dünyalar",
+      "resource_packs": "Kaynak Paketleri",
+      "behavior_packs": "Davranış Paketleri"
+    }
+  },
+  "contentpage": {
+    "current_version": "Mevcut Örnek",
+    "none": "Yok",
+    "isolation": "Örnek Yalıtımı",
+    "worlds": "Dünyalar",
+    "worlds_list": "Dünya Listesi",
+    "select_player": "Oyuncu Seç",
+    "no_players": "Oyuncu yok",
+    "backup_success": "Yedekleme başarılı",
+    "backup_failed": "Yedekleme Başarısız",
+    "resource_packs": "Kaynak Paketleri",
+    "no_resource_packs": "Kaynak paketi yok",
+    "behavior_packs": "Davranış Paketleri",
+    "no_behavior_packs": "Davranış paketi yok",
+    "skin_packs": "Deri Paketleri",
+    "no_skin_packs": "Kostüm paketi yok",
+    "servers": "Sunucular",
+    "error_resolve_paths": "İçerik klasörleri bulunamadı.",
+    "open_users_dir": "Depolama Dizinini Aç",
+    "players_aria": "Oyuncular",
+    "sort_time": "Zaman",
+    "sort_asc": "Artan",
+    "sort_desc": "Azalan",
+    "transfer_resources_button": "İçeriği Aktar",
+    "transfer_resources_title": "İçeriği Başka Bir Örneğe Aktar",
+    "transfer_resources_body_overview": "Geçerli örnekteki tüm kaynak paketleri, davranış paketleri, kostüm paketleri ve dünyalar hedef örneğe kopyalanacak. Bir hedef örnek seçin.",
+    "transfer_resources_body_simple": "Lütfen aktarılacak hedef örneği seçin.",
+    "transfer_no_targets": "Başka yalıtılmış örnek yok",
+    "transfer_target_placeholder": "Hedef Örneği Seçin",
+    "transfer_progress_title": "İçerik aktarılıyor…",
+    "transfer_progress_body": "İçeriğiniz seçilen örneğe aktarılırken lütfen bekleyin.",
+    "require_player_for_world_import": "Dünya (.mcworld) içe aktarmadan önce bir oyuncu seçin",
+    "no_player_selected": "Oyuncu seçilmedi",
+    "world_leveldat_editor": "Dünya özellikleri",
+    "version": "Sürüm",
+    "add_field": "Alan Ekle",
+    "field_name": "Ad",
+    "initial_value": "Başlangıç Değeri",
+    "select_player_title": "Oyuncu Seç",
+    "select_player_for_import": "Lütfen içe aktarılacak oyuncuyu seçin",
+    "no_items": "Öğe bulunamadı",
+    "delete_pack_confirm": "{{name}} öğesini silmek istediğinizden emin misiniz?",
+    "delete_warning": "Bu işlem geri alınamaz!",
+    "delete_selected_confirm": "Seçilen {{count}} öğeyi silmek istediğinizden emin misiniz?",
+    "deleted_name": "{{name}} silindi",
+    "delete_world_confirm": "{{name}} dünyasını silmek istediğinizden emin misiniz?",
+    "basic_info": "Temel Bilgiler",
+    "level_name": "Dünya Adı",
+    "screenshots": "Ekran Görüntüleri",
+    "no_screenshots": "Ekran görüntüsü yok",
+    "delete_screenshot_confirm": "{{name}} ekran görüntüsünü silmek istediğinizden emin misiniz?",
+    "preview_screenshot": "Büyük görüntüle",
+    "screenshot_viewer_hint": "Büyük önizleme",
+    "screenshot_viewer_nav_hint": "Ekran görüntüleri arasında geçiş için ← / → tuşlarını veya düğmeleri kullanın",
+    "editor_unsaved": "Kaydedilmemiş Değişiklikler",
+    "editor_unsaved_body": "Devam etmeden önce değişikliklerinizi kaydedin veya kayıtlı dünya verilerini kullanmak için atın.",
+    "editor_continue": "Düzenlemeye devam et",
+    "editor_discard": "Değişiklikleri at",
+    "editor_save_refresh": "Kaydet ve yenile",
+    "editor_save_leave": "Kaydet ve çık",
+    "selected_outside_filter": "Bu filtre dışında {{count}} öğe dahil",
+    "delete_result": "{{success}} silindi; {{failed}} başarısız",
+    "delete_retry_failed": "Başarısız öğeler seçili kalır. Aşağıdaki nedenleri inceleyip yeniden deneyin.",
+    "delete_scope": "Örnek: {{instance}} · Oyuncu: {{player}}",
+    "screenshot_load_failed": "Ekran görüntüleri yüklenemedi",
+    "screenshot_image_failed": "{{name}} okunamadı",
+    "screenshot_select_player": "Ekran görüntülerini görüntülemeden önce İçerik'te bir oyuncu seçin.",
+    "screenshot_no_instance": "Ekran görüntülerini görüntülemeden önce bir örnek seçin.",
+    "select_item": "{{name}} öğesini seç",
+    "servers_read_only": "Oyunda eklenen sunucular burada gösterilir.",
+    "sort_old_new": "Önce en eski",
+    "sort_new_old": "Önce en yeni",
+    "previous_screenshot": "Önceki ekran görüntüsü",
+    "next_screenshot": "Sonraki ekran görüntüsü",
+    "packages": "Tüm Paketler"
+  },
+  "versions": {
+    "info": {
+      "name": "Ad"
+    },
+    "edit": {
+      "tabs": {
+        "general": "Genel",
+        "launch": "Başlatma Seçenekleri",
+        "features": "Özellikler",
+        "manage": "Yönetim",
+        "loader": "Yükleyici"
+      },
+      "title": "Örnek Ayarları",
+      "mc_version": "Oyun sürümü",
+      "new_name": "Yeni Ad",
+      "placeholder": "Yeni ad girin",
+      "hint": "Yalnızca örnek klasörünü yeniden adlandırır. Oyun sürümü ve türü değişmez.",
+      "enable_isolation": "Yalıtımı Etkinleştir",
+      "enable_console": "Konsolu Etkinleştir",
+      "enable_editor_mode": "Düzenleyici Modunu Etkinleştir",
+      "editor_min_version": "Bu kanal için {{version}} veya üstü gerekir. Tanınmayan sürümlerde Düzenleyici modu etkinleştirilemez.",
+      "launch_args": "Başlatma Bağımsız Değişkenleri",
+      "launch_args_placeholder": "Başlatma bağımsız değişkenleri (ör. -Editor true)",
+      "launch_args_hint": "Oyun başlatma bağımsız değişkenlerini ayarlayın.",
+      "env_vars": "Ortam Değişkenleri",
+      "env_vars_placeholder": "Ortam Değişkenleri (KEY=VALUE), her satıra bir tane",
+      "env_vars_hint": "Başlatma ortam değişkenlerini ayarlayın.",
+      "delete_hint": "Bu örneği dünyalar, yapılandırmalar ve kurulu içerik dahil cihazınızdan kalıcı olarak siler. Bu işlem geri alınamaz.",
+      "danger_title": "Tehlikeli Bölge",
+      "danger_hint": "Bu işlemler örnek kaydını veya yerel dosyaları etkiler. Devam etmeden önce iki kez kontrol edin.",
+      "backup": {
+        "title": "Örnek Yedeği",
+        "hint": "Ayarları değiştirmeden, mod kurmadan veya yeni bir şey denemeden önce bu örneğin yedeğini alın",
+        "section_body": "Yedeğe yalnızca seçtiğiniz oyun içeriği ve modlar dahil edilir",
+        "experimental_badge": "Deneysel",
+        "experimental_disabled": "Örnek yedekleme ve geri yüklemeyi kullanmadan önce bunu {{settingsPath}} içinde etkinleştirin.",
+        "button": "Örneği yedekle",
+        "dialog_title": "Yedeklenecekleri seçin",
+        "dialog_body": "Bu yedekte tutmak istediklerinizi seçin",
+        "path_label": "Konum",
+        "size_label": "Yaklaşık boyut",
+        "shared_tag": "Paylaşılan içerik",
+        "missing_tag": "Bulunamadı",
+        "empty_tag": "Şu anda boş",
+        "shared_warning": "Bu örnek yalıtım kullanmıyor; bu yüzden oyun verilerini dahil etmek, sistem genelinde paylaşılan oyun verilerini de yedekler",
+        "no_scope_selected": "Lütfen yedeklenecek en az bir öğe seçin",
+        "confirm": "Yedeklemeyi başlat",
+        "progress_title": "Örnek yedekleniyor",
+        "progress_body": "Seçilen kapsamlar paketleniyor. Lütfen bekleyin…",
+        "progress_scanning": "Yedeklenecek dosyalar ölçülüyor…",
+        "progress_files_bytes": "{{files}} / {{totalFiles}} dosya · {{bytes}} / {{totalBytes}}",
+        "progress_bytes": "{{current}} / {{total}} işlendi",
+        "progress_files": "{{current}} / {{total}} dosya",
+        "progress_packages": "{{current}} / {{total}} paket",
+        "success_title": "Örnek yedeklemesi tamamlandı",
+        "success_body": "Yedek dosyanız hazır",
+        "archive_label": "Yedek dosyası",
+        "location_label": "Kaydedildiği yer",
+        "open_dir": "Klasörü aç",
+        "pkg_summary": "{{count}} yönetilen paket algılandı: {{summary}}",
+        "mode": {
+          "safe": {
+            "label": "Güvenli mod"
+          },
+          "full": {
+            "label": "Tam mod",
+            "warning": "Tam yedek, Users beyaz listesi dışındaki içeriği de içerir ve hesap önbellekleri, gizlilik açısından hassas veriler veya paylaşılmaması gereken diğer dosyaları barındırabilir."
+          }
+        },
+        "restore": {
+          "button": "Yedeği Geri Yükle",
+          "file_picker_title": "Bir örnek yedek arşivi seçin",
+          "dialog_title": "Örnek yedeği geri yüklemeyi onayla",
+          "dialog_body": "Bu yedekten nelerin geri yükleneceğini seçin. Çakışma bulunursa, geri yüklemeden önce listelenir ve her biri için çözümü seçebilirsiniz.",
+          "confirm": "Geri yüklemeyi başlat",
+          "scope_section_title": "Geri yükleme kapsamları",
+          "created_at": "Oluşturulma zamanı",
+          "pkg_summary": "{{count}} yönetilen paket algılandı. Geri yükleme bunları otomatik olarak yeniden kurmayı dener.",
+          "conflict_loading": "Geri yükleme çakışmaları taranıyor. Lütfen bekleyin…",
+          "conflict_summary": "Geçerli örnekle {{count}} çakışma bulundu. Her öğe için yedek sürümünün mü yoksa geçerli sürümün mü korunacağını seçin.",
+          "conflict_empty": "Seçilen kapsamlar için çakışma bulunamadı. Doğrudan geri yükleyebilirsiniz.",
+          "conflict_choice_placeholder": "Bu çakışmanın nasıl çözüleceğini seçin",
+          "conflict_choice_backup": "Yedek sürümünü kullan",
+          "conflict_choice_current": "Geçerli sürümü koru",
+          "conflict_choice_pending": "Seçim gerekli",
+          "conflict_group_count": "{{count}} çakışma",
+          "conflict_group_unresolved": "{{count}} bekleyen seçim",
+          "conflict_group_resolved": "Seçimler tamamlandı",
+          "conflict_group_apply_backup": "Grup için yedeği kullan",
+          "conflict_group_apply_current": "Grup için geçerli olanı koru",
+          "conflict_unresolved": "Geri yüklemeden önce lütfen her çakışmanın nasıl çözüleceğini seçin.",
+          "conflict_details_toggle": "Yolları ve ayrıntılı farkları görüntüle",
+          "conflict_item_fallback": "Adsız içerik",
+          "identity_key_label": "Eşleşme ölçütü",
+          "backup_side_label": "Yedek sürümü",
+          "current_side_label": "Mevcut sürüm",
+          "backup_path_label": "Yedek yolu",
+          "current_path_label": "Geçerli yol",
+          "conflict_category": {
+            "mods": "Modlar",
+            "skin_packs": "Deri Paketleri",
+            "behavior_packs": "Davranış Paketleri",
+            "resource_packs": "Kaynak Paketleri",
+            "worlds": "Dünyalar",
+            "dev_behavior_packs": "Geliştirme davranış paketleri",
+            "dev_resource_packs": "Geliştirme kaynak paketleri",
+            "templates": "Dünya şablonları",
+            "files": "Diğer dosyalar",
+            "other": "Diğer içerik"
+          },
+          "identity_kind": {
+            "pack_uuid": "Paket",
+            "world_folder": "Dünya klasörü",
+            "mod_folder": "Mod klasörü",
+            "file_path": "Dosya yolu"
+          },
+          "conflict_type": {
+            "file": "Dosya",
+            "dir": "Dizin"
+          },
+          "diff_field": {
+            "folder": "Klasör",
+            "uuid": "UUID",
+            "name": "Ad",
+            "version": "Sürüm",
+            "min_engine_version": "En düşük motor sürümü",
+            "level_name": "Dünya Adı",
+            "entry": "Giriş",
+            "type": "Tür"
+          },
+          "progress_title": "Örnek yedeği geri yükleniyor",
+          "progress_body": "Yedek içeriği uygulanıyor. Lütfen bekleyin…",
+          "progress_preparing": "Geri yükleme içeriği hazırlanıyor…",
+          "progress_extracting": "Yedek içeriği çıkarılıyor…",
+          "progress_scope": "{{scope}} geri yükleniyor…",
+          "progress_finalizing": "Geri yükleme sonuçları sonlandırılıyor…",
+          "progress_step": "Adım {{current}} / {{total}}",
+          "success_title": "Örnek geri yükleme tamamlandı",
+          "partial_title": "Örnek geri yükleme kısmen tamamlandı",
+          "failed_title": "Örnek geri yükleme başarısız oldu",
+          "success_body": "Seçilen içerik geri yüklendi.",
+          "partial_body": "Bazı içerikler geri yüklendi, ancak birkaç öğe hâlâ elle müdahale gerektiriyor.",
+          "failed_body": "Bu geri yükleme tamamlanamadı. Aşağıdaki sonuçları kontrol edin.",
+          "status": {
+            "success": "Başarılı",
+            "partial": "Kısmi",
+            "failed": "Başarısız"
+          }
+        }
+      },
+      "unregister_button": "Kaydı Sil",
+      "unregister_hint": "Bu örneğin sistem kaydını silin; böylece sistem uygulama listesinde görünmez. Hiçbir dosya silinmez.",
+      "unregister_progress": {
+        "title": "Kayıt Siliniyor",
+        "body": "Sistem kaydı siliniyor. Lütfen bekleyin…"
+      },
+      "unregister_success": {
+        "title": "Kayıt Silindi",
+        "body": "Kayıt başarıyla silindi. Artık bu sürümü silebilirsiniz."
+      },
+      "loader": {
+        "ll_not_installed": "Yüklü değil",
+        "ll_select_version": "LeviLamina sürümü",
+        "ll_select_placeholder": "Bir LeviLamina sürümü seçin",
+        "ll_select_guidance": "Kurmak, yükseltmek, düşürmek veya yeniden kurmak istediğiniz LeviLamina sürümünü seçin.",
+        "ll_remove_confirm_title": "LeviLamina Kaldırmayı Onayla",
+        "ll_remove_confirm_body": "LeviLamina bu örnekten kaldırılacak.",
+        "ll_remove_confirm_warning": "Bu işlem geri alınamaz.",
+        "wine_bridge_status_enabled": "Etkin",
+        "wine_bridge_status_disabled": "Devre Dışı",
+        "wine_bridge_status_not_installed": "Yüklü değil",
+        "wine_bridge_requires_ll": "LeviWineBridge'i kurmadan önce LeviLamina'yı kurun.",
+        "wine_bridge_view_details": "Ayrıntıları Görüntüle",
+        "wine_bridge_install": "Yükle",
+        "wine_bridge_install_success": "LeviWineBridge kuruldu.",
+        "wine_bridge_update_success": "LeviWineBridge güncellendi.",
+        "wine_bridge_install_failed": "LeviWineBridge kurulamadı.",
+        "wine_bridge_enable_success": "LeviWineBridge etkinleştirildi.",
+        "wine_bridge_enable_failed": "LeviWineBridge etkinleştirilemedi."
+      },
+      "upgrade": {
+        "title": "Oyun sürümünü değiştir",
+        "hint": "Bu örneğin oyun dosyalarını aynı kanalın başka bir yapısıyla değiştirin. Dünyalar, paketler, modlar ve ayarlar örnekte kalır.",
+        "section_body": "Şu anda {{version}}. Yeni bir örnek oluşturup kurmak yerine daha yeni veya daha eski bir yapı seçin.",
+        "button": "Sürümü değiştir",
+        "modal_title": "{{name}} sürümünü değiştir",
+        "modal_body": "Geçerli sürüm: {{version}}. Geçilecek yapıyı seçin. Henüz indirilmemiş yapılar arka planda indirilir; bu sırada başlatıcıyı kullanmaya devam edebilirsiniz.",
+        "search": "Sürümlerde ara",
+        "list_label": "Mevcut sürümler",
+        "loading": "Sürümler yükleniyor…",
+        "empty": "Bu kanalın başka sürümü yok.",
+        "downloaded": "İndirildi",
+        "downloading": "İndiriliyor",
+        "download": "Arka planda indir",
+        "download_hint": "Bu yapı henüz indirilmedi. Arka planda indirin, ardından yükseltmek için buraya dönün (veya bittiğinde gösterilen istemi kullanın).",
+        "newer": "Daha yeni",
+        "older": "Daha eski",
+        "confirm": "Şimdi yükselt",
+        "confirm_downgrade": "Şimdi düşür",
+        "downgrade_warning": "Bu daha eski bir sürüm. Daha yeni bir sürümde açılan dünyalar eski sürümde yüklenemeyebilir veya hasar görebilir. Yedekleme seçeneğini açık tutun.",
+        "backup_first": "Önce tüm örneği yedekle",
+        "backup_hint": "Herhangi bir şey değişmeden önce örneğin yalıtılmış oyun verilerini ve modlarını Backups\\Instances içine zip olarak kaydeder.",
+        "progress_label": "Yükseltiliyor",
+        "phase_backup": "Örnek yedekleniyor…",
+        "phase_prepare": "Hazırlanıyor…",
+        "phase_extract": "{{version}} kuruluyor…",
+        "success_title": "Sürüm değiştirildi",
+        "success_body": "{{name}} artık {{to}} sürümünü çalıştırıyor (önceki: {{from}}). Verileri, modları ve ayarları korundu.",
+        "backup_saved": "Yedek: {{path}}",
+        "delta_confirm": "Yükselt, yalnızca değişiklikleri indir",
+        "download_full": "Tam paketi indir",
+        "delta_hint": "Bu yapı indirilmedi. Başlatıcı bunu bu örneğin mevcut dosyalarından oluşturup yalnızca değişen blokları (genellikle tam paketin küçük bir kısmı) indirebilir; Microsoft'un paket imzasıyla doğrulanır. Veya tam paketi arka planda indirin.",
+        "delta_phase_verify": "{{version}} için paket imzası denetleniyor…",
+        "delta_phase_compare": "Örneğin mevcut dosyalarıyla karşılaştırılıyor…",
+        "delta_phase_download": "{{version}} sürümünün değişen blokları indiriliyor…",
+        "delta_phase_finish": "Kurulum tamamlanıyor…",
+        "delta_detail": "{{total}} içinden {{reused}} yeniden kullanıldı · {{toDownload}} içinden {{downloaded}} indirildi"
+      }
+    },
+    "logo": {
+      "title": "Özel Simge (kare olmalı)",
+      "change": "Değiştirmek için tıklayın",
+      "clear": "Temizle",
+      "hint": "Örnek klasöründe kaydedilir. Değiştirmek için simgeyi seçin."
+    },
+    "unsaved": {
+      "body": "Örnek ayarlarında kaydedilmemiş değişiklikleriniz var. Ayrılmadan önce kaydetmek istiyor musunuz?"
+    },
+    "sort": {
+      "name": "Ad (A-Z)",
+      "name_za": "Ad (Z-A)",
+      "version": "Sürüm (En Yeni)",
+      "version_old_new": "Sürüm (En eski)"
+    },
+    "tab": {
+      "all": "Tümü",
+      "preview": "Önizleme",
+      "release": "Kararlı"
+    }
+  },
+  "mirror": {
+    "target": "Hedef Örnek"
+  },
+  "errorDetail": {
+    "causes_title": "Bunun muhtemel anlamı",
+    "technical_title": "Teknik ayrıntılar",
+    "copy": "Ayrıntıları kopyala",
+    "copied": "Ayrıntılar kopyalandı",
+    "copy_failed": "Ayrıntılar kopyalanamadı",
+    "open_logs": "Günlük klasörünü aç",
+    "log_hint": "Tam günlük, başlatıcı günlük klasöründe kayıtlıdır."
+  },
+  "errors": {
+    "explain": {
+      "game_exited_early": "Oyun işlemi başladı ancak hemen tekrar kapandı. Genellikle bozuk bir mod, eklenti veya kaynak paketi ya da hasarlı oyun dosyaları nedendir.",
+      "game_no_window": "Oyun işlemi çalışıyor ancak hiç pencere açmadı. Bir mod yüklenirken takılmış olabilir veya eksik bir çalışma zamanını ya da grafik sürücüsünü bekliyor olabilir.",
+      "loader_activation": "Mod yükleyicisi bu örnek için hazırlanamadı. Örnek klasörünün eksiksiz ve yazılabilir olduğunu kontrol edin, ardından LeviLamina'yı örnek ayarlarından yeniden kurun.",
+      "bad_executable": "Oyun yürütülebilir dosyası bu sistemle uyuşmuyor veya hasarlı. Örneği yeniden kurun veya platformunuza uygun bir yapı seçin.",
+      "access_denied": "Windows bir dosyaya veya klasöre erişimi reddetti. Onu kullanıyor olabilecek programları (virüsten koruma dahil) kapatın, örnek klasörünün yazılabilir olduğundan emin olun veya başlatıcıyı yönetici olarak çalıştırın.",
+      "file_in_use": "Bir dosya başka bir program tarafından kullanılıyor; genellikle oyunun kendisi veya bir virüsten koruma tarayıcısı. Oyunu ve örnek klasörüne dokunan tüm programları kapatıp tekrar deneyin.",
+      "disk_full": "Diskte yeterli boş alan yok. Biraz yer açın veya örneği başka bir sürücüye taşıyın.",
+      "path_too_long": "Bir dosya yolu Windows için çok uzun. Örneği daha kısa bir klasör yoluna taşıyın veya örnek adını kısaltın.",
+      "not_found": "Gerekli bir dosya veya klasör eksik. Örnek taşınmış, silinmiş veya yalnızca kısmen kurulmuş olabilir; onarmayı veya yeniden kurmayı deneyin.",
+      "developer_mode": "Bu eylem için Windows'ta Geliştirici Modu'nun açık olması gerekir. Ayarlar > Sistem > Geliştiriciler için bölümünden etkinleştirip tekrar deneyin.",
+      "dns": "Sunucu adı çözümlenemedi. İnternet bağlantınızı, DNS veya proxy ayarlarınızı kontrol edin.",
+      "tls": "Güvenli bağlantı kurulamadı. Sistem tarih ve saatinizin doğru olduğunu ve hiçbir proxy veya güvenlik yazılımının bağlantıyı araya girerek engellemediğini kontrol edin.",
+      "timeout": "Sunucu çok geç yanıt verdi. Bağlantınızı kontrol edin, daha sonra tekrar deneyin veya ayarlarda yansı/proxy'yi etkinleştirin.",
+      "connection": "Sunucuyla bağlantı reddedildi veya koptu. Ağ, güvenlik duvarı ve proxy ayarlarınızı kontrol edip tekrar deneyin.",
+      "http_403": "Sunucu isteği reddetti (HTTP 403). Hizmet ağ bölgenizi engelliyor olabilir; ayarlarda bir yansı veya proxy etkinleştirmeyi deneyin.",
+      "http_404": "Dosya sunucuda bulunamadı (HTTP 404). Kaldırılmış veya yeniden adlandırılmış olabilir; listeyi yenileyip tekrar deneyin.",
+      "http_429": "Sunucu istekleri sınırlıyor (HTTP 429). Tekrar denemeden önce birkaç dakika bekleyin.",
+      "http_5xx": "Sunucu dahili bir hata bildirdi. Sorun sunucu tarafında; daha sonra tekrar deneyin.",
+      "pkg_no_package": "Platformunuz için bu sürümle eşleşen paket yok. Mod henüz bu oyun sürümünü desteklemiyor olabilir.",
+      "pkg_already_installed": "Bu paket zaten kurulu. Kurmak yerine Güncelle'yi kullanın.",
+      "pkg_conflict": "Sürüm gereksinimleri çakıştığı için bu paketler birlikte yüklenemez. Çakışan modu kaldırın veya güncelleyin ve tekrar deneyin.",
+      "corrupt_download": "İndirilen dosya hasarlı veya eksik. Ayarlarda indirme önbelleğini temizleyip tekrar deneyin."
+    },
+    "ERR_GAME_ALREADY_RUNNING": "Minecraft'ın geçerli örneğinin zaten çalıştığı algılandı. Lütfen başlatmadan önce kapatın veya başka bir örneğe geçin.",
+    "ERR_TARGET_DIR_NOT_SPECIFIED": "Hedef dizin belirtilmedi",
+    "ERR_CREATE_TARGET_DIR": "Hedef dizin oluşturulamadı",
+    "ERR_NOT_FOUND_GAME_DIR": "Oyun dosyaları bulunamadı",
+    "ERR_NOT_FOUND_EXE": "Oyun yürütülebilir dosyası bulunamadı",
+    "ERR_WRITE_TARGET": "Örnek klasörüne yazılamadı",
+    "ERR_LAUNCH_GAME": "Oyun düzgün başlamadı",
+    "ERR_GAME_CRASH_DURING_LAUNCH": "Oyun başlatma sırasında çöktü",
+    "ERR_WAIT_KERNEL_TIMEOUT": "Oyunun başlaması beklenirken zaman aşımı oluştu",
+    "ERR_COPY_WALK": "Kopyalanacak dosyalar okunamadı",
+    "ERR_COPY_FAILED": "Kopyalama başarısız",
+    "ERR_NAME_REQUIRED": "Ad gerekli",
+    "ERR_NAME_TOO_LONG": "Ad çok uzun",
+    "ERR_NAME_TRAILING_DOT_SPACE": "Ad nokta veya boşlukla bitemez",
+    "ERR_NAME_INVALID_CHAR": "Ad geçersiz karakterler içeriyor: <>:\"/\\|?*",
+    "ERR_NAME_CONTROL_CHAR": "Ad denetim karakterleri içeriyor",
+    "ERR_NAME_RESERVED": "Bu ad Windows tarafından ayrılmış (örneğin CON, PRN veya NUL). Başka bir ad seçin.",
+    "ERR_ACCESS_VERSIONS_DIR": "Örnekler klasörüne erişilemiyor",
+    "ERR_ACCESS_INSTALLERS_DIR": "Yükleyiciler klasörüne erişilemiyor",
+    "ERR_READ_VERSIONS_DIR": "Örnekler klasörü okunamadı",
+    "ERR_LL_VERSION_UNSUPPORTED": "Seçilen LeviLamina sürümü bu oyun sürümünde desteklenmiyor",
+    "ERR_LL_NOT_SUPPORTED": "LeviLamina bu oyun sürümünde desteklenmiyor",
+    "ERR_FETCH_LL_DB": "LeviLamina sürüm veritabanı alınamadı",
+    "ERR_INVALID_VERSION_FORMAT": "Geçersiz oyun sürümü biçimi",
+    "ERR_LEVILAMINA_INSTALL_FAILED": "LeviLamina kurulamadı",
+    "ERR_NAME_EXISTS": "Bu ad zaten var",
+    "ERR_INVALID_NAME": "Geçersiz ad",
+    "ERR_ICON_DECODE": "Simge çözümlenemedi",
+    "ERR_ICON_NOT_SQUARE": "Simge kare olmalı",
+    "ERR_NOT_FOUND_OLD": "Özgün dizin bulunamadı",
+    "ERR_RENAME_FAILED": "Yeniden adlandırma başarısız; kullanımda olabilir veya izin yok",
+    "ERR_MSIXVC_NOT_SPECIFIED": "Yükleyici paketi belirtilmedi",
+    "ERR_MSIXVC_NOT_FOUND": "Yükleyici paketi bulunamadı",
+    "ERR_APPX_UNINSTALL_FAILED": "Mevcut oyun kaldırılamadı",
+    "ERR_APPX_INSTALL_FAILED": "Kurulum başarısız. Lütfen tekrar deneyin.",
+    "ERR_MC_NOT_AUTHORIZED": "Bu hesap {{typeLabel}} Minecraft'a sahip değil. Oyuna sahip bir hesapla oturum açın veya oyunu satın alıp tekrar deneyin.",
+    "ERR_INHERIT_SOURCE_NOT_FOUND": "Devralınacak örnek bulunamadı",
+    "ERR_DELETE_FAILED": "Silme başarısız; kullanımda olabilir veya izin reddedildi",
+    "ERR_INHERIT_TARGET_NOT_FOUND": "Hedef örnek bulunamadı",
+    "ERR_INHERIT_TYPE_MISMATCH": "Örnekler farklı türde olduğundan veri devralınamaz",
+    "ERR_INHERIT_COPY_FAILED": "Devralınan veriler kopyalanamadı",
+    "ERR_NO_GAME_DATA": "Seçilen kaynak için oyun verisi bulunamadı",
+    "ERR_GAMEINPUT_INSTALL": "GameInput, seçilen Wine ortamına kurulamadı.",
+    "ERR_VCRUNTIME_MISSING": "Gerekli bir çalışma zamanı eksik. Microsoft Visual C++ Çalışma Zamanı'nı kurup tekrar deneyin.",
+    "ERR_SHORTCUT_CREATE_FAILED": "Masaüstü kısayolu oluşturulamadı",
+    "ERR_UNREGISTER_FAILED": "Kayıt silinemedi",
+    "ERR_NOT_REGISTERED_THIS_VERSION": "Bu örnek sisteme kayıtlı değil",
+    "ERR_DEV_MODE_REQUIRED": "Geliştirici Modu etkin değil ve otomatik etkinleştirme başarısız oldu. Lütfen Geliştirici Modu'nu elle etkinleştirip tekrar deneyin.",
+    "ERR_PKG_INVALID_IDENTIFIER": "Geçersiz paket tanımlayıcısı",
+    "ERR_PKG_VERSION_REQUIRED": "Paket sürümü gerekli",
+    "ERR_PKG_LOCAL_NOT_FOUND": "Paket dosyası veya klasörü bulunamadı.",
+    "ERR_PKG_LOCAL_NOT_A_PACKAGE": "Bir LeviMC paketi değil (lip.toml yok).",
+    "ERR_WORLD_EXISTS_SKIPPED": "Dünya zaten var; atlandı.",
+    "ERR_PKG_INSTALL_FAILED": "Paket yüklenemedi",
+    "ERR_PKG_UNINSTALL_FAILED": "Paket kaldırılamadı",
+    "ERR_PKG_QUERY_FAILED": "Paket durumu sorgulanamadı",
+    "ERR_PKG_CACHE_CLEAN_FAILED": "Önbellek temizlenemedi",
+    "ERR_PKG_REQUIRED_BY_DEPENDENTS": "Bu paket yüklü diğer modlar tarafından gerekli olduğundan şu anda kaldırılamaz",
+    "ERR_PKG_DEMOTED_TO_DEPENDENCY": "Bu paket hâlâ yüklü diğer modlar tarafından gerekli olduğundan tamamen kaldırılamaz. Artık yalnızca bağımlılık olarak tutuluyor ve hiçbir şey ona ihtiyaç duymadığında kaldırılacak.",
+    "ERR_LL_MANAGED_IN_VERSION_SETTINGS": "LeviLamina yalnızca Örnek Ayarları'ndan yönetilebilir",
+    "ERR_INSTANCE_BACKUP_INSTANCE_NOT_FOUND": "Yedeklenecek örnek bulunamadı",
+    "ERR_INSTANCE_BACKUP_NO_SCOPE": "Lütfen en az bir yedekleme kapsamı seçin",
+    "ERR_INSTANCE_BACKUP_INVALID_SCOPE": "İstek geçersiz bir yedekleme kapsamı içeriyor",
+    "ERR_INSTANCE_BACKUP_INVALID_SCOPE_MODE": "Seçilen yedekleme modu geçersiz",
+    "ERR_INSTANCE_BACKUP_GAME_DATA_NOT_FOUND": "Minecraft Bedrock veri dizini bulunamadı",
+    "ERR_INSTANCE_BACKUP_CREATE_DIR": "Örnek yedek dizini oluşturulamadı",
+    "ERR_INSTANCE_BACKUP_CREATE_ARCHIVE": "Örnek yedek arşivi oluşturulamadı",
+    "ERR_INSTANCE_BACKUP_READ_SOURCE": "Yedek kaynak dizini okunamadı",
+    "ERR_INSTANCE_BACKUP_WRITE_ARCHIVE": "Örnek yedek arşivi yazılamadı",
+    "ERR_INSTANCE_BACKUP_ARCHIVE_OPEN": "Örnek yedek arşivi açılamadı",
+    "ERR_INSTANCE_BACKUP_INVALID_ARCHIVE": "Örnek yedek arşivi biçimi geçersiz",
+    "ERR_INSTANCE_BACKUP_MODS_STATE_UNAVAILABLE": "Mod listesi doğrulanamadı. Örneği yenileyip yedeklemeyi tekrar deneyin.",
+    "ERR_INSTANCE_BACKUP_RESTORE_EXTRACT_ARCHIVE": "Örnek yedek arşivi çıkarılamadı",
+    "ERR_INSTANCE_BACKUP_RESTORE_WRITE_TARGET": "Yedek içeriği hedef örneğe geri yüklenemedi",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFLICT_UNRESOLVED": "Bazı geri yükleme çakışmaları hâlâ çözülmedi. Önce her çakışma için bir çözüm seçmeyi bitirin.",
+    "ERR_INSTANCE_BACKUP_RESTORE_INVALID_CONFLICT_RESOLUTION": "Seçilen geri yükleme çakışma çözümü geçersiz. Lütfen seçimlerinizi gözden geçirin.",
+    "ERR_INSTANCE_BACKUP_RESTORE_FULL_REQUIRES_EMPTY_TARGET": "Tam Minecraft Bedrock yedekleri yalnızca boş bir hedef dizine geri yüklenebilir",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED": "Bazı yönetilen paketler kurulamadı",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING": "Bazı yönetilen paketler geri yüklenmedi",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "Bazı yönetilen paket sürümleri yedekle uyuşmuyor",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFIG_MOD_MISSING": "Bazı mod yapılandırmaları, modları kurulu olmadığı için geri yüklenmedi",
+    "ERR_AUTH_FAILED": "Microsoft oturum açma veya yetkilendirmesi başarısız oldu. Bağlantınızı kontrol edip tekrar deneyin.",
+    "ERR_AUTH_BROWSER_STORE_UNAVAILABLE": "Microsoft Store kurulum yetkilendirmesi kullanılamıyor. Oyuna sahip Microsoft hesabıyla yeniden oturum açıp tekrar deneyin.",
+    "ERR_AUTH_TIMEOUT": "Oturum açma zaman aşımına uğradı. Lütfen tekrar deneyin.",
+    "ERR_AUTH_DEVICE_CACHE": "Cihaz yetkilendirme önbelleği okunamadı. Windows kullanıcısını ve dosya izinlerini kontrol edin.",
+    "ERR_AUTH_DEVICE_BUSY": "Hesap başka bir işlem tarafından kullanılıyor. Lütfen daha sonra tekrar deneyin.",
+    "ERR_AUTH_DEVICE_PROVISION": "Cihaz yetkilendirmesi başarısız oldu. Bağlantınızı kontrol edip tekrar deneyin.",
+    "ERR_AUTH_DEVICE_TOKEN": "Microsoft bir cihaz lisans belirteci vermedi. Proxy veya ağ hızlandırıcıları kapatın, sistem saatinin doğru olduğundan emin olun ve tekrar deneyin.",
+    "ERR_AUTH_ACCOUNT_CHANGED": "Microsoft hesabı değişti. Başlatıcı avatarını kullanarak hesabınızı yenileyin, ardından tekrar deneyin.",
+    "ERR_AUTH_INTERACTION_REQUIRED": "Başlatıcı avatarını kullanarak bu oyuna sahip Microsoft hesabıyla oturum açın, ardından tekrar deneyin.",
+    "ERR_LICENSE_NOT_ENTITLED": "Bu hesap bu sürüme sahip değil.",
+    "ERR_LICENSE_FULL_REQUIRED": "Microsoft yalnızca bir deneme lisansı döndürdü. Başlatıcı avatarını kullanarak oyuna sahip bir hesap seçip tekrar deneyin.",
+    "ERR_LICENSE_HTTP": "Microsoft içerik lisansı alınamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+    "ERR_LICENSE_MISSING_KEY": "Microsoft'tan gelen lisans bu paketi kapsamıyor.",
+    "ERR_LICENSE_UNSUPPORTED": "Microsoft desteklenmeyen bir lisans türü döndürdü.",
+    "ERR_MSIXVC_UNSUPPORTED_FORMAT": "Desteklenmeyen paket biçimi. Eksiksiz bir Windows x64 paketi kullanın.",
+    "ERR_NATIVE_MSIXVC": "Paket doğrulaması veya çıkarma işlemi başarısız oldu.",
+    "ERR_TARGET_EXISTS": "Bu adda bir örnek klasörü zaten var. Farklı bir ad seçin.",
+    "ERR_INVALID_FOLDER_NAME": "Geçersiz örnek klasörü adı.",
+    "ERR_CANCELED": "İşlem iptal edildi.",
+    "ERR_AUTH_ACCOUNT_SELECTION": "Seçilen Microsoft hesabı geri yüklenemedi. Geçerli Windows kullanıcısını ve hesap tercih dosyasına erişimi kontrol edin.",
+    "ERR_UWP_NOT_SPECIFIED": "Bir UWP yükleyicisi seçin veya önce bu sürümü indirin.",
+    "ERR_INSTANCE_BACKUP_PACKAGE_TYPE_MISMATCH": "Yedek ve hedef örnek uyumsuz paket türleri kullanıyor. Aynı paket türüne sahip bir örnek seçin.",
+    "ERR_UWP_UNSUPPORTED_FEATURE": "Bu özellik Microsoft Store (UWP) örnekleri için kullanılamıyor.",
+    "ERR_UWP_INVALID_VERSION": "UWP sürüm bilgisi geçersiz. Sürüm listesini yenileyip tekrar deneyin.",
+    "ERR_UWP_DOWNLOAD_URL": "Windows Update'ten UWP indirme URL'si alınamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+    "ERR_UWP_QUERY": "Windows uygulama kayıtları okunamadı. Hata ayrıntılarını inceleyip tekrar deneyin.",
+    "ERR_UWP_DEPENDENCY": "Bu yükleyicinin gerektirdiği bir Windows çatı paketi eksik. Sisteminize uygun Microsoft.VCLibs gibi bağımlılıkların eşleşen sürümünü kurup tekrar deneyin. Masaüstü Visual C++ çalışma zamanı farklı bir bileşendir ve bunun yerini tutmaz.",
+    "ERR_UWP_SYSTEM_VERSION": "Bu UWP paketi daha yeni bir Windows sürümü gerektiriyor. Windows'u güncelleyin veya uyumlu bir oyun sürümü seçin.",
+    "ERR_UWP_DEVELOPER_MODE": "Windows geliştirme paketi kaydını engelledi. Windows Ayarları'nda Geliştirici Modu'nu etkinleştirip tekrar deneyin.",
+    "ERR_UWP_PACKAGE_CONFLICT": "Çakışan bir Minecraft uygulama kaydı zaten var. Başlatıcı, Store ve harici olarak kurulan kayıtları korur. Oyun içeriğinizi yedekleyin, çakışmayı Windows Ayarları üzerinden çözün ve tekrar deneyin.",
+    "ERR_UWP_REGISTER": "UWP oyun paketi kaydı başarısız oldu. Windows hata ayrıntılarını inceleyip tekrar deneyin.",
+    "ERR_UWP_UNREGISTER": "UWP oyun paketi kaydının silinmesi başarısız oldu. Windows hata ayrıntılarını inceleyip tekrar deneyin.",
+    "ERR_UWP_REGISTER_ROLLBACK": "Kayıt başarısız oldu ve önceki kayıt geri yüklenemedi. Oyun dosyaları yerinde duruyor. Hata ayrıntılarını inceleyin ve kaydı Windows Ayarları üzerinden onarın.",
+    "ERR_UWP_LAUNCH": "Windows uygulama etkinleştirmesi UWP oyununu başlatamadı. Paket kaydını ve hata ayrıntılarını kontrol edin.",
+    "ERR_UWP_MANIFEST": "UWP paket bildirimi eksik veya geçersiz. Eksiksiz bir Minecraft yükleyicisi seçin.",
+    "ERR_UWP_UNSAFE_ARCHIVE": "UWP arşivi güvenli olmayan veya çakışan dosya yolları içeriyor. Kurulum durduruldu.",
+    "ERR_UWP_ARCHITECTURE": "Bu UWP yükleyicisi, geçerli sistem mimarisiyle uyumlu bir uygulama içermiyor.",
+    "ERR_UWP_ARCHIVE": "UWP arşivi hasarlı veya çıkarma sınırlarını aşıyor. Eksiksiz bir yükleyiciyi yeniden indirin.",
+    "ERR_UWP_INSTALL": "UWP kurulumu başarısız oldu. Hata ayrıntılarını inceleyip tekrar deneyin.",
+    "ERR_UWP_NOT_MINECRAFT": "Uygulama kimliği veya yayıncı, desteklenen bir Minecraft UWP paketiyle eşleşmiyor.",
+    "ERR_UWP_PACKAGE_NOT_FOUND": "UWP yükleyicisi bulunamadı. Sürüm listesini yenileyin veya yeniden indirin.",
+    "ERR_UWP_PACKAGE_NOT_SPECIFIED": "Bir UWP yükleyicisi seçin veya önce bu sürümü indirin.",
+    "ERR_UWP_CHANNEL": "UWP paketi seçilen kanalla eşleşmiyor. Eşleşen kanalı seçin veya yerel yükleyiciyi yeniden içe aktarın.",
+    "ERR_UWP_RESOURCE_BUNDLE": "Bu yükleyici ayrı kaynak paketlerini bir arada içeriyor; bu desteklenmiyor. Bunun yerine bağımsız bir yükleyici seçin.",
+    "ERR_UWP_INTEGRITY": "Yükleyici bütünlük denetiminden geçemedi. Yeniden indirin.",
+    "ERR_UWP_NOT_REGISTERED": "Bu örnek Windows'a kayıtlı değil. Önce Kaydet'i seçin, kayıt başarılı olduktan sonra başlatın.",
+    "ERR_UWP_PREPARE": "Bu örnek Windows'a kayıt için hazırlanamadı. Örnek klasörü izinlerini kontrol edip tekrar deneyin.",
+    "ERR_PKG_INVALID_GITHUB_PROXY": "Geçerli bir HTTP(S) URL'si girin",
+    "ERR_UPGRADE_IN_USE": "Örneğin dosyaları kullanımda. Minecraft'ı ve örnek klasörünü kullanan tüm pencere veya programları kapatıp tekrar deneyin. Hiçbir şey değiştirilmedi.",
+    "ERR_UPGRADE_SWAP_FAILED": "Oyun dosyaları değiştirilemedi. Örnek önceki sürümüne geri yüklendi.",
+    "ERR_UPGRADE_PACKAGE_MISMATCH": "Bu yükleyici, örnekten farklı bir paket türü (GDK/UWP) için.",
+    "ERR_UPGRADE_UWP_ONLY": "Yalnızca UWP örneklerinde sürüm yerinde değiştirilebilir. GDK örneği için yeni sürümü yeni bir örnek olarak kurun ve bu örneğin verilerini içe aktarın.",
+    "ERR_UPGRADE_CHANNEL_MISMATCH": "Bu yükleyici, örnekten farklı bir kanal (Release/Preview) için.",
+    "ERR_UPGRADE_SAME_VERSION": "Örnek zaten bu sürümü çalıştırıyor.",
+    "ERR_UPGRADE_INSTANCE_NOT_FOUND": "Örnek bulunamadı.",
+    "ERR_UPGRADE_INSTALLER_NOT_FOUND": "İndirilen yükleyici bulunamadı. Yeniden indirin.",
+    "ERR_UPGRADE_INSTALLER_NOT_SPECIFIED": "Hiçbir yükleyici seçilmedi.",
+    "ERR_UWP_DELTA_UNAVAILABLE": "Bu sürüm yalnızca değişiklikler indirilerek yükseltilemez (sunucu veya paket bunu desteklemiyor). Bunun yerine tam paketi indirin.",
+    "ERR_UWP_DELTA_DOWNLOAD": "Değişen blokların indirilmesi başarısız oldu. Bağlantınızı kontrol edip tekrar deneyin; örnek değiştirilmedi.",
+    "ERR_UNSUPPORTED_FILE": "Desteklenmeyen dosya veya klasör. .mcworld, .mcpack, .mcaddon, .mcmod, .mcmodpack, .zip, .toml, .dll veya bir klasör içe aktarın.",
+    "ERR_NOT_A_MODPACK": "Bir mod paketi değil. .mcmodpack dosyası, lip.toml'u \"@modpack\" ve oyuna (github.com/LiteLDev/minecraft) bağlı olan bir ZIP arşivi olmalıdır.",
+    "ERR_FILE_NOT_FOUND": "Dosya veya klasör bulunamadı.",
+    "ERR_ARKE_GAME_UNSUPPORTED": "Arke'nin bu örneğin oyun sürümü için bir sürümü yok.",
+    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke, bu örnekteki LeviLamina sürümünden farklı bir sürüm gerektiriyor. Önce Arke'yi LeviMC'deki sayfasından kurun, ardından gölgelendirici paketini kurun.",
+    "ERR_PKG_INDEX_UNAVAILABLE": "Mod kataloğuna (levimc.org) ulaşılamıyor.",
+    "ERR_MODCFG_PATH": "Bu yapılandırma dosyası açılamıyor.",
+    "ERR_MODCFG_READ": "Yapılandırma dosyası okunamıyor.",
+    "ERR_MODCFG_PARSE": "Yapılandırma dosyası geçerli bir JSON veya TOML değil; bu yüzden düzenlenemez.",
+    "ERR_MODCFG_VALUE": "Bu değer dosyaya yazılamıyor.",
+    "ERR_MODCFG_WRITE": "Yapılandırma dosyası yazılamıyor.",
+    "ERR_MODPACK_PACKAGE_STATE": "Bu örnekte kurulu paketler okunamıyor.",
+    "ERR_MODPACK_EXPORT": "Mod paketi yazılamıyor.",
+    "ERR_MODPACK_INVALID_METADATA": "Mod paketinin adı, kimliği veya sürümü geçerli değil.",
+    "ERR_MODPACK_OUTPUT": "Mod paketi o konuma kaydedilemiyor.",
+    "ERR_MODPACK_READ": "Mod paketi okunamıyor: geçerli bir lip.toml içermiyor.",
+    "ERR_MODPACK_NO_CLIENT_ENTRY": "Bu paket Minecraft istemcisi için hiçbir şey içermiyor.",
+    "ERR_MODPACK_NO_GAME_DEPENDENCY": "Bu mod paketi hangi Minecraft veya LeviLamina sürümüne ihtiyaç duyduğunu belirtmiyor.",
+    "ERR_MODPACK_LOADER_DB": "LeviLamina sürüm listesi yüklenemiyor. Bağlantınızı kontrol edip tekrar deneyin.",
+    "ERR_MODPACK_NO_GAME": "Bu mod paketinin gerektirdiği koşulu karşılayan yayımlanmış bir Minecraft sürümü yok.",
+    "ERR_MODPACK_NO_GAME_VERSION": "Bu örneğin oyun sürümü bilinmiyor veya 1.21.130 gibi bir sürüm değil; bu yüzden mod paketi olarak dışa aktarılamaz.",
+    "ERR_OPTIONS_NOT_FOUND": "Bu oyuncunun henüz options.txt dosyası yok. Önce oyunu bu oyuncuyla başlatın.",
+    "ERR_OPTIONS_INVALID": "Bir anahtar ':' içeremez ve hiçbir değer satır sonu içeremez.",
+    "ERR_OPTIONS_NO_PLAYER": "Bu örneğin henüz oyuncu profili yok. Önce oyunu başlatıp oturum açın."
+  },
+  "filemanager": {
+    "sort": {
+      "name": "Ad"
+    }
+  },
+  "file": {
+    "types": {
+      "folder": "Klasör",
+      "executable": "Yürütülebilir",
+      "library": "Kitaplık",
+      "archive": "Arşiv",
+      "image": "Görsel",
+      "text": "Metin",
+      "json": "JSON",
+      "jar": "JAR",
+      "mcpack": "MC Paketi",
+      "mcaddon": "MC Eklentisi",
+      "file": "Dosya"
+    }
+  },
+  "mods": {
+    "file_filter_all": "Tüm dosyalar (*.*)",
+    "importing_title": "İçe aktarılıyor…",
+    "importing_body": "Seçilen dosyalar işlenirken lütfen bekleyin.",
+    "importing_count": "{{total}} dosyanın {{done}} tanesi işlendi",
+    "summary_title_done": "İçe Aktarma Tamamlandı",
+    "summary_title_partial": "İçe Aktarma Tamamlandı (Kısmi Hatalar)",
+    "summary_success": "Başarılı",
+    "summary_failed": "Başarısız",
+    "details_title": "Mod Ayrıntıları",
+    "field_name": "Ad",
+    "field_version": "Sürüm",
+    "field_type": "Tür",
+    "field_entry": "Giriş",
+    "field_author": "Yazar",
+    "confirm_delete_body": "Bu {{type}} öğesini silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+    "err_invalid_name": "Geçersiz örnek veya mod adı",
+    "err_access_versions_dir": "Örnekler klasörüne erişilemiyor",
+    "err_create_target_dir": "Hedef dizin oluşturulamadı",
+    "err_open_zip": "ZIP dosyası açılamıyor",
+    "err_open_package": "Mod paketi açılamıyor. Geçerli bir .mcmod dosyası seçin",
+    "err_unsupported_file": "Desteklenmeyen dosya türü. Bir .mcmod dosyası seçin",
+    "err_manifest_not_found": "Bu arşivde manifest.json yok; bu yüzden geçerli bir mod paketi değil",
+    "err_invalid_manifest": "Bu arşivdeki manifest.json geçersiz veya gerekli alanlardan yoksun",
+    "err_manifest_entry_not_found": "manifest.json'da belirtilen giriş dosyası bulunamadı",
+    "err_invalid_package": "Bu arşiv geçerli bir mod paketi değil",
+    "err_duplicate_folder": "Bu adda bir mod klasörü zaten var",
+    "err_read_zip_entry": "Arşiv içindeki bir dosya okunamadı",
+    "err_write_file": "Dosya yazılamadı",
+    "err_unknown": "Bilinmeyen hata",
+    "overwrite_modal_title": "Yineleme Algılandı",
+    "overwrite_modal_body": "Bu adda bir mod zaten kurulu. Üzerine yazılsın mı?",
+    "toggle_label": "Modu Etkinleştir",
+    "toggle_on": "Etkin",
+    "toggle_off": "Devre Dışı",
+    "toggle_desc_on": "Mod etkin ve oyun başladığında yüklenecek.",
+    "toggle_desc_off": "Mod devre dışı ve oyun başladığında yüklenmeyecek.",
+    "only_enabled": "Yalnızca etkin modları göster",
+    "err_pkg_install_failed_suggestion": "Yükleme başarısız. Örneğin ve LeviLamina'nın doğru yüklendiğini kontrol edip tekrar deneyin.",
+    "rc_warning": {
+      "title": "Deneysel Sürüm Uyarısı",
+      "body_1": "Kurmak üzere olduğunuz LeviLamina sürümü ({{version}}) bir Sürüm Adayı'dır (RC).",
+      "body_2": "Bu, kararsız olabilen deneysel bir sürümdür. Yalnızca geliştiriciler veya ileri düzey kullanıcılar için önerilir.",
+      "body_3": "Devam etmek istiyor musunuz?"
+    },
+    "action_update": "Güncelle",
+    "action_uninstall": "Kaldır",
+    "action_configure": "Yapılandır",
+    "config_rejected": "Değişiklik uygulanmadı",
+    "config_no_null": "TOML'da null değeri yoktur.",
+    "config_discard": "At ve kapat",
+    "config_unsaved": "{{n}} dosyada kaydedilmemiş değişiklikler var. Atmak için kapatın.",
+    "config_none": "Bu modun yapılandırma dosyası yok.",
+    "config_schema_used": "Şema: {{ref}}",
+    "config_schema_unused": "Şema kullanılmıyor: {{reason}}",
+    "config_json_note": "Bir JSON dosyasını kaydetmek yorumlarını kaldırır.",
+    "config_invalid": "Geçersiz",
+    "config_remove": "{{name}} öğesini kaldır",
+    "config_number": "Sayı",
+    "config_set_value": "Bir değer ayarla",
+    "config_new_key": "Yeni anahtar",
+    "config_add": "Ekle",
+    "config_type_string": "Metin",
+    "config_type_number": "Sayı",
+    "config_type_boolean": "Boolean",
+    "config_type_object": "Nesne",
+    "config_type_array": "Dizi",
+    "config_type_null": "Null",
+    "action_promote_install": "Elle yüklendi olarak işaretle",
+    "action_promote_install_success": "{{name}} artık elle kurulmuş olarak işaretlendi ve otomatik olarak kaldırılmayacak",
+    "action_promote_install_failed_no_version": "Bu paket için kurulu bir sürüm bulunamadı",
+    "batch_update_title": "Modları Toplu Güncelle",
+    "batch_update_body": "{{selected}} mod seçildi, bunlardan {{updatable}} tanesi güncellenebilir. Devam edilsin mi?",
+    "batch_uninstall_title": "Modları Toplu Kaldır",
+    "batch_uninstall_body": "{{count}} modu kaldırmak üzeresiniz. Devam edilsin mi?",
+    "update_available": "{{version}} sürümüne güncelle",
+    "update_latest": "Zaten en son sürüm",
+    "no_update_source": "Güncelleme kaynağı yok",
+    "err_ll_managed_in_version_settings": "LeviLamina yalnızca Örnek Ayarları'ndan yönetilebilir",
+    "action_result_title_done": "İşlem Tamamlandı",
+    "action_result_title_partial": "İşlem Tamamlandı (Kısmi Hatalarla)",
+    "action_result_title_failed": "İşlem Başarısız",
+    "tab_all": "Tümü",
+    "tab_normal": "Normal Modlar",
+    "tab_packages": "Paket modları",
+    "pkg_children_summary": "İçerir: {{children}} (+{{count}})",
+    "pkg_open_package": "Paketi aç",
+    "pkg_sync_loading": "Yerel modlar hazır. Çevrimiçi ayrıntılar yükleniyor…",
+    "pkg_sync_error": "Çevrimiçi ayrıntılar geçici olarak kullanılamıyor. Yalnızca yerel modlar gösteriliyor.",
+    "overwrite_and_import": "Üzerine yaz ve içe aktar"
+  },
+  "terms": {
+    "title": "LeviLauncher lisans sözleşmesi",
+    "body": "LeviLauncher'a Hoş Geldiniz\n\nBu yazılımı kullanarak şunları kabul etmiş olursunuz:\n• Bu, resmî olmayan bir Minecraft başlatıcısıdır\n• Yasal lisanslı bir Minecraft kopyasına sahip olmalısınız; aksi halde oyun deneme modunda çalışır\n• Her türlü korsanlık veya hile yasaktır\n• Mod ve kaynak paketi kullanımının sorumluluğu size aittir\n• LeviLauncher, Mojang veya Microsoft ile bağlantılı değildir\n\nBu yazılımı kullanmaya devam etmek bu şartları kabul ettiğiniz anlamına gelir",
+    "agree": "Kabul Et ve Devam Et",
+    "decline": "Reddet ve Çık"
+  },
+  "contentdownload": {
+    "title": "Kaynak merkezi"
+  },
+  "curseforge": {
+    "title": "CurseForge",
+    "search_placeholder": "Oyun kaynaklarında ara…",
+    "search": "Ara",
+    "minecraft_version": "Minecraft Sürümü",
+    "select_version": "Sürüm seç",
+    "all_versions": "Tüm sürümler",
+    "load_error": "Veriler yüklenemedi. Lütfen tekrar deneyin.",
+    "search_error": "Arama başarısız oldu. Lütfen tekrar deneyin.",
+    "class": "Kategori",
+    "select_class": "Sınıf seç",
+    "all_classes": "Tüm kategoriler",
+    "category": "Kategori",
+    "select_category": "Kategori seç",
+    "sort_by": "Sırala",
+    "select_sort": "Sıralama seç",
+    "by_author": "{{author}} tarafından",
+    "downloads": "İndirilenler",
+    "updated": "Güncelleme",
+    "created": "Oluşturulma",
+    "size": "Boyut",
+    "game_version": "Minecraft Sürümü",
+    "mod_not_found": "Mod bulunamadı",
+    "go_back": "Geri Dön",
+    "by": "Yazar:",
+    "install_action": "Yükle",
+    "website": "Web sitesi",
+    "source": "Kaynak",
+    "issues": "Sorunlar",
+    "no_download_url": "İndirme bağlantısı yok",
+    "no_files_found": "Dosya bulunamadı",
+    "sort": {
+      "featured": "Öne Çıkanlar",
+      "popularity": "Popülerlik",
+      "last_updated": "Son güncelleme",
+      "creation_date": "Oluşturulma Tarihi",
+      "total_downloads": "Toplam indirme"
+    },
+    "install": {
+      "downloading_title": "İçerik İndiriliyor",
+      "select_version_title": "Oyun Örneği Seç",
+      "select_player_title": "Oyuncu Seç",
+      "importing_title": "İçerik İçe Aktarılıyor",
+      "success_title": "Başarılı",
+      "error_title": "Hata",
+      "downloading_body": "Dosya indiriliyor…",
+      "select_version_body": "Lütfen içe aktarılacak oyun örneğini seçin:",
+      "local_installation": "Yerel Örnek",
+      "select_version_placeholder": "Bir örnek seçin",
+      "registered": "Kayıtlı",
+      "select_player_body": "Bu içerik için bir oyuncu seçilmesi gerekiyor:",
+      "player_label": "Oyuncu",
+      "select_player_placeholder": "Bir oyuncu seçin",
+      "importing_body": "İçerik içe aktarılıyor…",
+      "success_msg": "İçe Aktarma Başarılı",
+      "success_desc": "İçerik seçilen örneğe başarıyla aktarıldı.",
+      "failed_msg": "İçe aktarma başarısız",
+      "next": "İleri",
+      "close": "Kapat",
+      "installing_title": "Paket Kuruluyor",
+      "installing_body": "Dosya paket yöneticisi aracılığıyla kuruluyor…",
+      "package_success_msg": "Yüklü",
+      "package_success_desc": "İçerik bir paket olarak kuruldu; bu yüzden paket yöneticisi onu izler ve güncelleyebilir veya kaldırabilir.",
+      "also_installs": "Birlikte yayımlanan diğer yarıyı da kurar: {{files}}",
+      "arke_check": "Arke Denetleniyor",
+      "arke_installing_body": "Gölgelendirici paketlerini çalıştıran Arke denetleniyor ve gerekirse kuruluyor…",
+      "shader_success_desc": "Gölgelendirici paketi, Arke'nin shaderpacks klasörüne paket olarak kuruldu; paket yöneticisi onu izler. Oyunda Arke'nin ayarlarını (sol üstteki düğme) açın ve onu seçin."
+    },
+    "loading_description": "Açıklama yükleniyor…",
+    "mod_tabs": {
+      "description": "Açıklama",
+      "files": "Dosyalar"
+    },
+    "mod_files": {
+      "title": "Tüm Dosyalar",
+      "table_aria_label": "Mod dosyaları tablosu",
+      "columns": {
+        "type": "Tür",
+        "name": "Ad",
+        "uploaded": "Yüklenme",
+        "size": "Boyut",
+        "downloads": "İndirilenler",
+        "actions": "İşlemler"
+      }
+    },
+    "shaders_class": "Gölgelendiriciler (Arke)"
+  },
+  "catalog": {
+    "search_placeholder": "Mod ara…",
+    "sort_by": "Sırala",
+    "select_sort": "Sıralama seç",
+    "no_description": "Açıklama yok",
+    "no_results": "Sonuç bulunamadı",
+    "ll_version_label": "LeviLamina sürümü",
+    "ll_version_placeholder": "LeviLamina sürümünü seç",
+    "ll_all_versions": "Tüm LeviLamina sürümleri",
+    "game_version_label": "Oyun sürümü",
+    "game_version_placeholder": "Oyun Sürümü Seçin",
+    "game_all_versions": "Tüm oyun sürümleri",
+    "mapping_unavailable_hint": "LeviLamina sürüm bilgisi kullanılamıyor; yanlış eşleşmeleri önlemek için LeviLamina sürüm filtresi kapatıldı.",
+    "files": {
+      "game_versions_unknown": "Eşleşen oyun sürümü yok",
+      "version_count": "{{count}} sürüm",
+      "game_versions_label": "Oyun Sürümleri",
+      "game_versions_unrestricted": "Oyun sürümü kısıtlaması yok",
+      "game_versions_unavailable": "Uyumluluk bilinmiyor",
+      "dependencies_count": "{{count}} bağımlılık",
+      "install": "Yükle",
+      "upgrade": "Yükselt",
+      "downgrade": "Sürümü Düşür",
+      "reinstall": "Yeniden Yükle",
+      "redirect": "Yükleyiciye Git",
+      "instance_game_version_label": "Oyun sürümü",
+      "select_instance_title": "Hedef Örneği Seçin",
+      "installing_version_label": "Yüklenecek paket sürümü",
+      "variant_label": "Varyant",
+      "variant_hint_keep_default": "Çoğu paketin yalnızca bir varyantı vardır. Yazar aksini belirtmedikçe varsayılanı koruyun.",
+      "variant_placeholder": "Bir varyant seçin",
+      "select_version_incompatible_hint": "{{version}} sürümü, {{gameVersion}} oyun sürümüyle uyumlu değil.",
+      "checking_ll_state": "LeviLamina durumu kontrol ediliyor…",
+      "mapping_unavailable_blocked_hint": "LeviLamina ile bu oyun sürümünün uyumluluk bilgisi kullanılamıyor; yanlış paketin yüklenmesini önlemek için yükleme engellendi.",
+      "ll_missing_redirect_hint": "LeviLamina bu örnek için kurulu değil. Yükleyiciye Git'e tıklamak, önce elle kurabilmeniz için Örnek Ayarları'ndaki Yükleyici sekmesini açar.",
+      "ll_missing_redirect_to_loader": "LeviLamina kurulu değil. Örnek Ayarları'ndaki Yükleyici sekmesine yönlendiriliyor.",
+      "ll_installed_incompatible_hint": "Kurulu LeviLamina sürümü {{installedVersion}} bu paketle uyumsuz. Lütfen önce LeviLamina'yı elle ayarlayın.",
+      "action_failed": "İşlem başarısız: {{error}}",
+      "tab_label": "Sürümler",
+      "table_aria_label": "Paket dosyaları tablosu",
+      "install_success": "Yükleme başarıyla tamamlandı",
+      "upgrade_success": "Yükseltme başarıyla tamamlandı",
+      "downgrade_success": "Sürüm düşürme başarıyla tamamlandı",
+      "reinstall_success": "Yeniden yükleme başarıyla tamamlandı",
+      "current_installed_version_label": "Şu an yüklü sürüm",
+      "checking_current_installed_version": "Şu an yüklü sürüm kontrol ediliyor…",
+      "prerelease": "ön sürüm",
+      "modpack": "Mod paketi",
+      "released_on": "Yayın tarihi: {{date}}",
+      "no_client_variant": "Bu modun {{platform}} üzerinde istemci için bir varyantı yok; bu yüzden LeviLauncher onu kuramaz.",
+      "new_instance_hint": "{{version}} sürümü Minecraft {{gameVersion}} ve LeviLamina {{llVersion}} üzerinde çalışır. O oyunun yeni bir örneği bunu çalıştırabilir.",
+      "new_instance_hint_game": "{{version}} sürümü Minecraft {{gameVersion}} üzerinde çalışır. O oyunun yeni bir örneği bunu çalıştırabilir.",
+      "new_instance_button": "Minecraft {{gameVersion}} için yeni örnek"
+    },
+    "guide": {
+      "open_button": "Geliştirici Kılavuzu",
+      "title": "LeviMC Modları Geliştirici Kılavuzu",
+      "description": "Modunuzun LeviLauncher'daki LeviMC'de görünmesini istiyorsanız, belgelerde açıklandığı gibi bir lip.toml ile yayımlayın.",
+      "manifest_hint": "LeviLauncher, en son sürümünün lip.toml dosyasında side = \"client\" ve platform = \"win-x64\" olan bir girişi bulunan modu listeler ve bunlar için seçilen varyantı kurar: önce \"client\", sonra varsayılan \"\" varyantı, ardından diğerleri ada göre.",
+      "variant_hint": "Modun desteklediği her taraf ve platform için bir giriş ekleyin; örneğin sunucunun girişinin yanında side = \"client\" ve platform = \"win-x64\" olan bir [[variants.\"\"]] girişi. [info] tags içinde \"library\" veya \"economy\" gibi önerilen etiketlerle mod bu filtreler altında görünür.",
+      "docs_button": "Tam Belirtimi Görüntüle",
+      "close_button": "Kapat"
+    },
+    "title": "Paket listesi",
+    "sort_options": {
+      "relevance": "İlgi düzeyi",
+      "popularity": "Popülerlik",
+      "updated": "Güncelleme",
+      "newest": "En yeni"
+    },
+    "filters": {
+      "title": "Filtreler",
+      "title_count": "Filtreler ({{count}})",
+      "clear": "Tüm filtreleri temizle",
+      "active": "Etkin filtreler",
+      "category": "Kategori",
+      "tags": "Etiketler",
+      "other_tags": "Diğer etiketler",
+      "license": "Lisans",
+      "dependencies": "Bağımlılıklar",
+      "exclude": "{{label}} hariç tut",
+      "not_label": "{{label}} değil",
+      "remove": "Filtreyi kaldır: {{label}}",
+      "show_more": "{{count}} tane daha göster",
+      "show_fewer": "Daha az göster",
+      "search_tags": "Etiketlerde ara…",
+      "license_ids": "{{family}} lisansları",
+      "depends_on": "{{name}} bağımlılığı",
+      "more_by_owner": "{{owner}} tarafından daha fazlası",
+      "more_tags": "{{count}} tane daha"
+    },
+    "category": {
+      "mod": "Modlar",
+      "modpack": "Mod paketleri"
+    },
+    "tags": {
+      "adventure": "Macera",
+      "cursed": "Lanetli",
+      "decoration": "Dekorasyon",
+      "economy": "Ekonomi",
+      "equipment": "Ekipman",
+      "food": "Yiyecek",
+      "game-mechanics": "Oyun mekanikleri",
+      "library": "Kitaplık",
+      "magic": "Büyü",
+      "management": "Yönetim",
+      "minigame": "Mini oyun",
+      "mobs": "Yaratıklar",
+      "optimization": "Optimizasyon",
+      "social": "Sosyal",
+      "storage": "Depolama",
+      "technology": "Teknoloji",
+      "transportation": "Ulaşım",
+      "utility": "Yardımcı araç",
+      "worldgen": "Dünya oluşturma"
+    },
+    "license": {
+      "permissive": "Serbest",
+      "weak-copyleft": "Zayıf copyleft",
+      "copyleft": "Copyleft",
+      "other": "Diğer",
+      "none": "Lisans yok"
+    },
+    "variant_default": "Varsayılan",
+    "mod_id": "Kaynak Kimliği",
+    "by_author_inline": "{{author}} tarafından",
+    "downloads_count_one": "{{value}} indirme",
+    "downloads_count": "{{value}} indirme",
+    "updated_date": "Güncelleme: {{date}}",
+    "task_console": {
+      "title_install": "Yükleniyor",
+      "title_upgrade": "Yükseltiliyor",
+      "title_downgrade": "Sürüm düşürülüyor",
+      "title_reinstall": "Yeniden yükleniyor",
+      "title_update": "Güncelleniyor",
+      "title_uninstall": "Kaldırılıyor",
+      "title_generic": "Paket görevi",
+      "status_running": "Çalışıyor",
+      "status_success": "Başarılı",
+      "status_failed": "Başarısız",
+      "target_label": "Hedef",
+      "progress_label": "İlerleme",
+      "log_title": "Günlük Çıktısı",
+      "no_output": "Henüz çıktı yok",
+      "waiting_start": "Paket yöneticisi bekleniyor…",
+      "copy_logs": "Günlükleri Kopyala",
+      "copy_success": "Günlükler kopyalandı",
+      "close": "Kapat",
+      "stage_install_pkg": "Hedef paket yükleniyor",
+      "stage_fallback_delete": "Paket kaldırma kullanılamıyor; bunun yerine klasör siliniyor"
+    },
+    "task_progress": {
+      "stage_task": "Paketler uygulanıyor",
+      "stage_resolve": "Paketler çözümleniyor",
+      "stage_solve": "Bağımlılıklar çözümleniyor",
+      "stage_git_fetch": "Git üzerinden alınıyor",
+      "stage_download": "İndiriliyor",
+      "stage_extract": "Çıkarılıyor",
+      "stage_place": "Dosyalar kopyalanıyor",
+      "stage_scripts": "Betikler çalıştırılıyor",
+      "stage_remove": "Dosyalar kaldırılıyor",
+      "stage_cache_clean": "Önbellek siliniyor",
+      "stage_generic": "İşleniyor",
+      "unit_files": "Dosyalar",
+      "unit_objects": "Nesne",
+      "unit_blobs": "Blob",
+      "unit_packages": "Paket",
+      "unit_commands": "Komutlar",
+      "unit_manifests": "Okunan bildirimler",
+      "amount": "{{unit}}: {{current}} / {{total}}",
+      "amount_unknown": "{{unit}}: {{current}}",
+      "outer": "{{total}} öğenin {{current}}. öğesi",
+      "show_log": "Günlüğü göster",
+      "hide_log": "Günlüğü gizle"
+    },
+    "package": {
+      "confirm_install_title": "Yüklemeyi Onayla",
+      "confirm_install_body": "{{instance}} için {{package}} {{version}} paketini {{action}} istediğinizden emin misiniz?"
+    }
+  },
+  "server": {
+    "offline": "Çevrimdışı veya erişilemiyor",
+    "players": "Çevrimiçi Oyuncular",
+    "delay": "Gecikme",
+    "online": "Çevrimiçi",
+    "version": "Sürüm"
+  },
+  "installpage": {
+    "error": {
+      "dll_dependency_missing": "Visual C++ Çalışma Zamanı eksik",
+      "name_required": "Ad gerekli",
+      "msixvc_not_specified": "Yükleyici paketi belirtilmedi",
+      "unknown": "Bilinmeyen hata",
+      "nh_err_unknown": "Bilinmeyen hata",
+      "nh_err_exception": "Yükleyici beklenmedik şekilde durdu. Lütfen tekrar deneyin.",
+      "nh_err_invalid_params": "Yükleyici geçersiz ayarlar aldı. Lütfen tekrar deneyin.",
+      "nh_err_key_not_found": "Oyun yükleyici paketi doğrulaması başarısız oldu. Lütfen yükleyiciyi silip tekrar deneyin.",
+      "nh_err_unauthorized_caller": "Lütfen başlatıcı exe adının değiştirilmediğinden emin olun (LeviLauncher.exe)",
+      "nh_err_pipe_open_failed": "Kurulum ilerlemesi izlenemedi. Lütfen tekrar deneyin.",
+      "nh_err_input_not_found": "Yükleyici dosyası bulunamadı. Yeniden indirin.",
+      "nh_err_output_dir_invalid": "Kurulum konumu kullanılamıyor. Başka bir klasör seçin.",
+      "nh_err_parse_failed": "Yükleyici dosyası okunamadı. Yeniden indirin.",
+      "nh_err_extract_failed": "Yükleyici dosyası çıkarılamadı. Yeniden indirin."
+    }
+  },
+  "analytics": {
+    "prompt": {
+      "title": "LeviLauncher'ı geliştirmeye yardım edilsin mi?",
+      "body": "İzninizle LeviLauncher, özellikleri ve arayüzü iyileştirmek için başlatıcı sayfa ziyaretlerini ve temel cihaz bilgilerini ölçmek üzere Google Analytics kullanır. Google Analytics ziyaretleri tanımak için çerezler kullanır. Hesap bilgilerini, oyun verilerini veya yerel dosya yollarını göndermeyiz. Bunu istediğiniz zaman Ayarlar > Gizlilik bölümünden kapatabilirsiniz.",
+      "enable": "İzin Ver ve Etkinleştir",
+      "disable": "Şimdi Değil",
+      "google_analytics_terms": "Google Analytics Şartları",
+      "google_privacy": "Google Gizlilik Politikası"
+    }
+  },
+  "audit": {
+    "primary": {
+      "local_install": "Yerel kurulum",
+      "download_minecraft": "Minecraft'ı İndir",
+      "select_instance_first": "Bu eylemleri kullanmak için bir örnek seçin.",
+      "clear_filters": "Aramayı ve filtreleri temizle",
+      "download": {
+        "verifying": "Paket bütünlüğü doğrulanıyor",
+        "cancel": "İndirmeyi iptal et",
+        "remove": "Kaydı kaldır",
+        "remove_hint": "Kaydı kaldır; indirilen dosya korunur",
+        "progress": "{{name}} indirme ilerlemesi",
+        "failed": "Sürümler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+        "stale": "Sürümler yenilenemedi. Kayıtlı liste gösteriliyor.",
+        "no_matches": "Aramanızla veya filtrelerinizle eşleşen sürüm yok."
+      },
+      "instances": {
+        "failed": "Örnekler yüklenemedi. Tekrar deneyin.",
+        "empty": "Henüz kurulu örnek yok",
+        "empty_description": "İlk örneğinizi oluşturmak için Minecraft'ı indirin veya yerel bir yükleyiciyi içe aktarın.",
+        "no_matches": "Aramanızla veya filtrelerinizle eşleşen örnek yok.",
+        "settings": "{{name}} ayarları"
+      },
+      "install": {
+        "failed": "Kurulum başarısız oldu",
+        "copy_details": "Hata ayrıntılarını kopyala",
+        "copied": "Hata ayrıntıları kopyalandı",
+        "copy_failed": "Kopyalanamadı. Yukarıdaki hata metnini seçip kopyalayın.",
+        "go_launch": "Seç ve başlatmaya git"
+      },
+      "onboarding": {
+        "keep_current": "Geçerli dizinle devam et"
+      },
+      "clear_search": "Aramayı temizle"
+    },
+    "mods": {
+      "name_required": "İçe aktarmadan önce bir mod adı girin.",
+      "clear_search": "Aramayı temizle",
+      "clear_filters": "Filtreleri temizle",
+      "no_filtered_results": "Geçerli aramayla veya filtrelerle eşleşen kurulu mod yok.",
+      "more_actions": "{{name}} için diğer eylemler",
+      "view_details": "{{name}} ayrıntılarını görüntüle",
+      "copy_project_link": "Proje bağlantısını kopyala",
+      "link_copied": "Proje bağlantısı kopyalandı",
+      "copy_failed": "Bağlantı kopyalanamadı. Lütfen tekrar deneyin.",
+      "project_page": "Proje sayfasını aç",
+      "detail_load_failed": "Bu proje yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+      "description_load_failed": "Açıklama yüklenemedi. Proje ve dosyalar yine de kullanılabilir.",
+      "files_load_failed": "Dosyalar yüklenemedi. Lütfen tekrar deneyin.",
+      "catalog_load_failed": "Paket listesi yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+      "install_file": "{{name}} dosyasını kur",
+      "path_save_success": "Depolama yolu kaydedildi",
+      "path_reset_success": "Varsayılan depolama yolu geri yüklendi",
+      "path_save_failed": "Depolama yolu güncellenemedi: {{message}}",
+      "close_update_window": "Güncelleme penceresini kapat",
+      "update_recovery": "Bu güncelleme penceresini kapatın, ardından LeviLauncher'ı yeniden açıp güncellemeleri tekrar denetleyin. Sorun devam ederse en son yükleyiciyi resmî proje sayfasından indirin.",
+      "theme_color": "{{name}} ({{hex}})",
+      "custom_color": "Özel tema rengi",
+      "github": "LiteLDev'i GitHub'da aç",
+      "discord": "Discord topluluğuna katıl",
+      "colors": {
+        "emerald": "Zümrüt",
+        "blue": "Mavi",
+        "violet": "Menekşe",
+        "amber": "Kehribar",
+        "pink": "Pembe",
+        "cyan": "Camgöbeği",
+        "win_yellow": "Windows sarısı",
+        "win_orange": "Windows turuncusu",
+        "win_red": "Windows kırmızısı",
+        "win_blue": "Windows mavisi",
+        "win_green": "Windows yeşili",
+        "win_purple": "Windows moru",
+        "win_teal": "Windows petrol yeşili",
+        "win_pink_red": "Windows pembe kırmızısı",
+        "win_light_orange": "Açık turuncu",
+        "win_orange_red": "Turuncu kırmızı",
+        "win_red_orange": "Kırmızı turuncu",
+        "win_light_red": "Açık kırmızı",
+        "win_bright_red": "Parlak kırmızı",
+        "win_deep_red": "Koyu kırmızı",
+        "win_rose": "Gül",
+        "win_dark_rose": "Koyu gül",
+        "win_magenta": "Eflatun",
+        "win_dark_magenta": "Koyu eflatun",
+        "win_orchid": "Orkide",
+        "win_dark_orchid": "Koyu orkide",
+        "win_dark_blue": "Koyu mavi",
+        "win_light_purple": "Açık mor",
+        "win_medium_purple": "Orta mor",
+        "win_dark_purple": "Koyu mor",
+        "win_light_magenta": "Açık eflatun",
+        "win_deep_purple": "Derin mor",
+        "win_dark_teal": "Koyu petrol yeşili",
+        "win_cyan": "Windows camgöbeği",
+        "win_dark_cyan": "Koyu camgöbeği",
+        "win_green_blue": "Yeşilimsi mavi",
+        "win_dark_green_blue": "Koyu yeşilimsi mavi",
+        "win_light_green": "Açık yeşil",
+        "win_gray": "Gri",
+        "win_dark_gray": "Koyu gri",
+        "win_blue_gray": "Mavi gri",
+        "win_dark_blue_gray": "Koyu mavi gri",
+        "win_green_gray": "Yeşil gri",
+        "win_dark_green_gray": "Koyu yeşil gri",
+        "win_olive": "Zeytin",
+        "win_dark_green": "Koyu yeşil",
+        "win_medium_gray": "Orta gri",
+        "win_darker_gray": "Kömür grisi",
+        "win_slate_gray": "Arduvaz grisi"
+      },
+      "color_preview": "Renk önizlemesi: {{hex}}",
+      "invalid_hex": "Altı onaltılık rakam girin, örneğin #10B981.",
+      "invalid_rgb": "0 ile 255 arasında bir tam sayı girin.",
+      "rgb_red": "Kırmızı (R)",
+      "rgb_green": "Yeşil (G)",
+      "rgb_blue": "Mavi (B)"
+    },
+    "usability": {
+      "process_all": "tüm {{count}} Minecraft işlemi",
+      "process_confirm": "Minecraft işlemleri sonlandırılsın mı?",
+      "process_warning": "Bu, {{target}} işlemini zorla sonlandıracak. Kaydedilmemiş oyun ilerlemesi kaybolabilir. Devam edilsin mi?",
+      "process_success": "Minecraft işlemleri sonlandırıldı.",
+      "process_failed": "İşlem tamamlanamadı: {{message}}",
+      "continue_editing": "Düzenlemeye devam et",
+      "discard_leave": "At ve ayrıl",
+      "start_using": "LeviLauncher'ı kullanmaya başla",
+      "root_load_failed": "Geçerli içerik klasörü doğrulanamadı. Yeniden deneyin veya yazılabilir bir klasör seçip devam etmeden önce uygulayın.",
+      "content_load_failed": "Bu içerik yüklenemedi. Lütfen tekrar deneyin.",
+      "worlds_partial": "{{count}} dünyanın bilgileri okunamadı. Bu klasörler listede yok:",
+      "choose_player": "Önce bir oyuncu seçin. Hiç yoksa oyunda bir oyuncu profili oluşturun veya oturum açın.",
+      "appearance_theme": "Tema ve renkler",
+      "appearance_layout": "Düzen ve hareket",
+      "appearance_wallpaper": "Duvar kağıdı",
+      "appearance_material": "Malzemeler ve okunabilirlik",
+      "search_settings": "Ayarlarda ara",
+      "search_count": "{{count}} ayar bölümü bulundu",
+      "browse_downloads": "İndirmelere göz at",
+      "download_filters": "İndirme görevlerini filtrele",
+      "download_all": "Tüm görevler",
+      "download_active": "Devam ediyor",
+      "download_done": "Tamamlandı",
+      "download_failed": "Başarısız / iptal edildi",
+      "install_download": "Bu sürümü kur",
+      "main_nav": "Ana gezinti",
+      "browse_content": "İçeriğe göz at"
+    }
+  },
+  "uwp": {
+    "register_button": "Kaydet",
+    "registering": "Kaydediliyor…",
+    "unregistering": "Kayıt siliniyor…",
+    "launching": "Başlatılıyor…",
+    "local_installer": "Yerel bir yükleyici seçin",
+    "package_type": "Oyun paketi türü",
+    "beta": "Beta",
+    "install_description": "Bir Microsoft Store (UWP) oyun paketini kurar ve Windows uygulama kaydı üzerinden başlatır. Örnek yalıtımı, konsol ve uyumlu yerel DLL modları desteklenir.",
+    "isolation_min_version": "UWP örnek yalıtımı için {{version}} veya üstü sürüm gerekir.",
+    "launch_options_description": "UWP x64, örnek yalıtımını ve bir konsolu destekler. Yalıtım, yerel oyun verilerini örnek klasöründe saklar; mevcut paylaşılan veriler otomatik olarak kopyalanmaz. Oyunlar yine Windows uygulama etkinleştirmesiyle başlar; başlatma bağımsız değişkenleri ve ortam değişkenleri kullanılamaz.",
+    "loader_description": "UWP x64, seçilen oyun sürümüyle uyumlu preload-native DLL modlarını yükleyebilir. Bunları mod yönetiminde içe aktarın veya örneğin mods klasörüne yerleştirin. Otomatik LeviLamina kurulumu şu anda yalnızca desteklenen GDK sürümlerinde kullanılabilir.",
+    "shared_content": "Yalıtılmamış UWP örnekleri aynı Windows uygulaması için oyun içeriğini paylaşır",
+    "open_content_dir": "UWP içerik klasörünü aç",
+    "not_specified": "Bir UWP yükleyicisi seçin veya önce bu sürümü indirin.",
+    "resolving_download": "Çözümleniyor…"
+  },
+  "troubleshoot": {
+    "causes_title": "Olası nedenler",
+    "steps_title": "Nasıl düzeltilir",
+    "open_faq": "SSS'de daha fazlasını okuyun",
+    "open_faq_index": "SSS'ye göz at",
+    "learn_more": "Daha fazla bilgi",
+    "how_to_fix": "Olası nedenler ve çözümler",
+    "action_failed": "Açılamadı",
+    "action_failed_body": "Windows bağlantıyı veya ayarlar sayfasını açamadı.",
+    "installer_started": "Yükleyici başlatıldı",
+    "installer_started_body": "Windows istemlerini izleyin. İşlem bittiğinde tanılamayı yeniden çalıştırın.",
+    "developer_mode_enabled": "Geliştirici Modu açık",
+    "developer_mode_failed": "Geliştirici Modu açılmadı",
+    "developer_mode_failed_body": "Yönetici istemi reddedildi veya engellendi. Ayarlar > Sistem > Geliştiriciler için bölümünden açın.",
+    "download_failed_title": "İndirme başarısız",
+    "download_start_failed_title": "İndirme başlatılamadı",
+    "download_failed_hint": "İndirme yöneticisi olası nedenleri ve bir tanılama düğmesi gösterir.",
+    "version_list_failed_hint": "Sürüm listesi GitHub'dan gelir. Bu hata devam ederse Ayarlar'da “Yansı kaynaklarını kullan” seçeneğini açın veya tanılamayı çalıştırın.",
+    "action": {
+      "diagnose": "Tanılamayı çalıştır",
+      "install_vcruntime": "Visual C++ çalışma zamanını kur",
+      "install_gameinput": "GameInput'u kur",
+      "open_gaming_services": "Gaming Services'i al",
+      "open_minecraft_store": "Minecraft'ı Store'da aç",
+      "open_preview_store": "Minecraft Preview'ı al",
+      "open_buy": "Minecraft'ı satın al",
+      "open_devices": "Cihazları yönet",
+      "open_orders": "Sipariş geçmişi",
+      "enable_developer_mode": "Geliştirici Modu'nu aç",
+      "open_developer_settings": "Geliştirici ayarlarını aç",
+      "open_proxy_settings": "Proxy ayarlarını aç",
+      "open_date_settings": "Tarih ve saat ayarlarını aç",
+      "open_region_settings": "Bölge ayarlarını aç",
+      "open_apps_settings": "Yüklü uygulamaları aç",
+      "open_storage_settings": "Depolama ayarlarını aç",
+      "open_mirror_settings": "Paket yönetimi ayarlarını aç",
+      "open_wine_settings": "Wine ayarlarını aç",
+      "open_data_settings": "Veri klasörü ayarlarını aç",
+      "open_process_settings": "Çalışan işlemleri aç",
+      "open_update_settings": "Güncelleme ayarlarını aç",
+      "open_download_page": "İndirme sayfasına git",
+      "open_account": "Hesap menüsünü aç",
+      "open_logs": "Günlük klasörünü aç",
+      "open_releases": "GitHub Releases'i aç"
+    },
+    "license": {
+      "preview_only": {
+        "title": "Release bu hesapta kullanılamıyor, ancak Preview kullanılabiliyor",
+        "body": "Microsoft bu hesabın Release lisansını reddetti, Preview ise lisanslı. Genellikle oyun başka bir Microsoft hesabından satın alınmıştır, satın alma iade edilmiştir veya sona ermiş bir Game Pass aboneliğinden gelmiştir ya da hesap 10 cihaz sınırına ulaşmıştır. Microsoft Store kitaplığınızı ve sipariş geçmişinizi kontrol edin, artık kullanmadığınız cihazları kaldırın, ardından yenileyin.",
+        "banner": "Release sürümleri bu hesapla indirilemez veya kurulamaz; Preview sürümleri çalışır."
+      },
+      "release_only": {
+        "title": "Preview bu hesapta kullanılamıyor",
+        "body": "Release lisanslı, ancak Preview'ın kendi lisansı gerekir: bu hesapla Microsoft Store veya Xbox uygulamasından bir kez “Minecraft Preview” edinin. Anakara Çin'de, Store orada Preview sunmadığı için önce Windows bölgesini başka bir ülkeye ayarlayın.",
+        "banner": "Release sürümleri kurulabilir; bu hesap Preview lisansını alana kadar Preview sürümleri başarısız olur."
+      },
+      "trial": {
+        "title": "Yalnızca deneme lisansı",
+        "body": "Microsoft yalnızca bir deneme lisansı verdi. Genellikle hesap oyunun tam sürümüne sahip değildir, tam oyun başka bir hesaptadır veya hesap 10 cihaz sınırına ulaşmıştır.",
+        "banner": "Bu hesapta tam lisans olana kadar oyun sürümlerinin kurulumu başarısız olur."
+      },
+      "none": {
+        "title": "Bu hesap Minecraft for Windows'a sahip değil",
+        "body": "Ne Release ne de Preview lisanslı. Minecraft for Windows'u satın alan Microsoft hesabıyla oturum açın (oyun içinde Xbox'a oturum açmak yeterli değildir) veya oyunu satın alın.",
+        "banner": "Oyun sürümlerini indirmek ve kurmak için Minecraft for Windows'a sahip bir hesap gerekir."
+      },
+      "error": {
+        "title": "Lisanslar denetlenemedi",
+        "body": "Başlatıcı, lisansları denetlemek için Microsoft'a ulaşamadı. Genellikle bir proxy, VPN, “ağ hızlandırıcı” veya yanlış sistem saati nedendir. Öğrenmek için tanılamayı çalıştırın."
+      },
+      "partial_error": {
+        "title": "Bir lisans denetlenemedi",
+        "body": "Bir kanalın lisans denetimi başarısız oldu (ağ veya Microsoft hizmeti). Yeniden denemek için yenileyin; sürekli başarısız olursa tanılamayı çalıştırın."
+      },
+      "signed_out": {
+        "title": "Oturum açılmadı",
+        "banner": "Oyun sürümlerini indirmek ve kurmak için Minecraft'a sahip Microsoft hesabıyla oturum açın."
+      },
+      "unreachable": {
+        "title": "Xbox Live'a ulaşılamıyor",
+        "body": "Hesabınız hâlâ seçili, ancak başlatıcı doğrulamak için Xbox Live'a ulaşamadı; bu yüzden indirmeler ve lisans denetimleri başarısız olur. Bunun nedeni genellikle bir proxy, VPN, güvenlik duvarı veya “ağ hızlandırıcı” ya da yanlış sistem saatidir. Hangisi olduğunu öğrenmek için tanılamayı çalıştırın.",
+        "banner": "Hesabınız hâlâ seçili, ancak Xbox Live'a ulaşılamadığı için oyun sürümleri şu anda indirilemiyor. Nedenini öğrenmek için tanılamayı çalıştırın.",
+        "other_account": "Farklı bir hesap mı kullanıyorsunuz?"
+      }
+    },
+    "guide": {
+      "launch_game": {
+        "cause": {
+          "components": "Oyunun ihtiyaç duyduğu bir bileşen eksik veya hasarlı: Visual C++ çalışma zamanı ya da GDK sürümü için GameInput ve Microsoft Gaming Services.",
+          "first_run": "Minecraft bu bilgisayarda Microsoft Store veya Xbox uygulamasından hiç kurulup başlatılmadı (Windows'u yeniden kurduktan sonra yaygındır); bu yüzden dayandığı sistem bileşenleri hiç kurulmadı.",
+          "stale_login": "Uzun bir aradan sonra oyunun tuttuğu Xbox oturum açma verilerinin süresi dolmuştur; resmî oyunu bir kez başlatmak bunu yeniler.",
+          "mods": "Bir mod, eklenti, kaynak paketi veya gölgelendirici bu oyun sürümüyle çalışmıyor (yalnızca modlarla oluyorsa).",
+          "graphics": "Grafik sürücüsü eski veya hasarlı ya da bir yer paylaşımı veya kare üretme aracı oyuna müdahale ediyor.",
+          "outdated": "Başlatıcının kendisi eski."
+        },
+        "step": {
+          "diagnose": "Çalışma zamanlarını, Gaming Services'i ve bu örneğin dosyalarını denetlemek için tanılamayı çalıştırın.",
+          "components": "Tanılamanın eksik olarak bildirdiği her şeyi kurun. Gaming Services, Microsoft Store'dan gelmelidir.",
+          "official_once": "Minecraft'ı Microsoft Store veya Xbox uygulamasından bir kez kurup başarıyla başlatın, ardından tekrar deneyin. Bu en yaygın çözümdür; sonrasında Store kopyasını kaldırabilirsiniz.",
+          "proxy": "Proxy kullanıyorsanız, Store bileşenleri kurarken onu kapatın (veya microsoft.com ve xboxlive.com'u doğrudan olarak ayarlayın).",
+          "clean_instance": "Modsuz veya LeviLamina'sız bir örnek deneyin. Başlarsa, hangisinin hataya yol açtığını bulmak için modlarınızı tek tek yeniden açın.",
+          "graphics": "Grafik sürücüsünü güncelleyin veya yeniden kurun, yer paylaşımlarını ve kare üretmeyi kapatın.",
+          "report": "Hâlâ başarısız mı? Başlatıcıyı güncelleyin, örneği yeniden kurun ve sorunu başlatıcı günlüğüyle GitHub'da bildirin."
+        }
+      },
+      "game_running": {
+        "cause": {
+          "still_running": "Bu örnek hâlâ çalışıyor; simge durumuna küçültülmüş veya arka planda olabilir.",
+          "stuck": "Önceki bir oyun işlemi düzgün kapanmadı ve örneği hâlâ tutuyor."
+        },
+        "step": {
+          "close": "Çalışan oyunu kapatıp tekrar deneyin veya başka bir kopya başlatmak için “Zorla Başlat”ı kullanın (yalnızca GDK).",
+          "end_process": "Kalan oyun işlemlerini Ayarlar > Diğer > İşlem Yöneticisi'nde sonlandırın."
+        }
+      },
+      "game_files": {
+        "cause": {
+          "moved": "Örnek klasörü taşındı, yeniden adlandırıldı veya silindi ya da veri klasörü konumu değişti.",
+          "antivirus": "Virüsten koruma yazılımı oyun yürütülebilir dosyasını karantinaya aldı.",
+          "incomplete": "Kurulum tamamlanmadı."
+        },
+        "step": {
+          "diagnose": "Hangi dosyanın eksik olduğunu görmek için tanılamayı çalıştırın.",
+          "antivirus": "Virüsten koruma karantinanıza bakın, oyun dosyalarını geri yükleyin ve başlatıcının veri klasörünü dışlamalarına ekleyin.",
+          "reinstall": "Örneği yeniden kurun: aynı sürümü tekrar indirip kurun."
+        }
+      },
+      "launch_window": {
+        "cause": {
+          "loading": "Oyun hâlâ yükleniyor; kurulumdan sonraki ilk başlatma veya çok sayıda modla biraz zaman alabilir.",
+          "mods": "Bir mod yüklenirken takıldı.",
+          "graphics": "Grafik sürücüsü oyun penceresini oluşturamıyor.",
+          "components": "Bir çalışma zamanı veya Gaming Services eksik."
+        },
+        "step": {
+          "wait": "Bir dakika bekleyin ve oyun penceresinin görünüp görünmediğine bakın.",
+          "diagnose": "Çalışma zamanlarını ve bu örneği denetlemek için tanılamayı çalıştırın.",
+          "clean_instance": "Birinin takılıp takılmadığını görmek için modsuz deneyin.",
+          "graphics": "Grafik sürücüsünü güncelleyin.",
+          "logs": "Oyun günlüklerini kontrol edin: çökme günlükleri örnek klasöründeki logs/crash içindedir."
+        }
+      },
+      "write_access": {
+        "cause": {
+          "in_use": "Bir dosya çalışan oyun veya başka bir program tarafından kullanılıyor.",
+          "protected": "Klasör korumalı: Program Files, bir sistem klasörü veya Denetimli klasör erişimiyle korunan bir klasör.",
+          "antivirus": "Virüsten koruma yazılımı dosyaları tarıyor veya engelliyor.",
+          "disk": "Disk dolu.",
+          "path": "Yol İngilizce olmayan karakterler içeriyor veya çok uzun."
+        },
+        "step": {
+          "close_game": "Oyunu ve örnek klasörünü kullanan tüm programları kapatın; kalan oyun işlemlerini Ayarlar > Diğer'de sonlandırın.",
+          "data_folder": "Program Files dışında, yalnızca İngilizce karakterli bir yola sahip veri klasörü kullanın (Ayarlar > Temel Ayarlar).",
+          "antivirus": "Başlatıcıya virüsten korumanızda ve Windows Güvenliği > Fidye yazılımı koruması'nda (Denetimli klasör erişimi) izin verin.",
+          "disk": "Biraz disk alanı açın.",
+          "diagnose": "Veri klasörünü, disk alanını ve yolları denetlemek için tanılamayı çalıştırın."
+        }
+      },
+      "license_not_entitled": {
+        "cause": {
+          "not_owned": "Oturum açılmış Microsoft hesabı Minecraft for Windows'a ({{channel}}) sahip değil.",
+          "other_account": "Oyun, başlatıcıda oturum açılandan farklı bir Microsoft hesabından satın alınmış.",
+          "xbox_only": "Oyun içinde Xbox'a oturum açmak PC sürümüne sahip olmak anlamına gelmez: Minecraft for Windows bu hesap için satın alınmış olmalıdır.",
+          "preview_separate": "Preview'ın kendi lisansı gerekir: bu hesapla Microsoft Store veya Xbox uygulamasından bir kez “Minecraft Preview” edinin.",
+          "region": "Windows bölgesi anakara Çin olduğunda Store Preview sunmaz; yalnızca Education Edition'ı gösterir.",
+          "device_limit": "Bir Microsoft hesabı Store oyunlarını en fazla 10 cihazda kullanabilir ve başlatıcı bunlardan biri sayılır. Sınır aşılırsa lisanslar reddedilir.",
+          "refund": "Satın alma iade edilmiş veya sona ermiş bir Game Pass aboneliğinden gelmiş."
+        },
+        "step": {
+          "check_account": "Bu hesabın hangi kanallara sahip olduğunu görmek için hesap menüsünü (sağ üst) açın ve oyunu satın alan hesaba geçin.",
+          "diagnose": "Her iki lisansı çevrimiçi yeniden denetlemek için hesap tanılamasını çalıştırın.",
+          "buy": "Bu hesap oyuna sahip değilse Minecraft for Windows'u satın alın.",
+          "preview": "Preview için: Microsoft Store'dan bir kez Minecraft Preview edinin.",
+          "region": "Anakara Çin'de Preview için: Windows'un Ülke veya bölge ayarını başka bir bölgeye değiştirin (Ayarlar > Zaman ve dil > Dil ve bölge). Hesabınız değişmez.",
+          "devices": "Artık kullanmadığınız cihazları Microsoft hesabınızdan kaldırın, ardından tekrar deneyin."
+        }
+      },
+      "license_trial": {
+        "cause": {
+          "not_owned": "Bu hesap yalnızca oyunun deneme sürümüne sahip.",
+          "other_account": "Tam oyun farklı bir Microsoft hesabından satın alınmış.",
+          "device_limit": "Hesap Store oyunları için 10 cihaz sınırına ulaştı; bu yüzden yalnızca deneme lisansı verildi.",
+          "game_pass": "Oyunu içeren bir Game Pass aboneliği sona erdi."
+        },
+        "step": {
+          "check_account": "Hesap menüsünü açın ve tam oyuna sahip hesapla oturum açın.",
+          "devices": "Kullanılmayan cihazları Microsoft hesabınızdan kaldırın.",
+          "official_once": "Lisansı yenilemek için oyunu Microsoft Store veya Xbox uygulamasından bir kez başlatın.",
+          "diagnose": "Lisansları yeniden denetlemek için hesap tanılamasını çalıştırın."
+        }
+      },
+      "license_network": {
+        "cause": {
+          "network": "Microsoft'un oturum açma veya lisans sunucularına bu ağdan ulaşılamıyor.",
+          "proxy": "Bir proxy, VPN veya “ağ hızlandırıcı” Microsoft'a bağlantıyı engelliyor veya değiştiriyor.",
+          "clock": "Sistem saati yanlış; bu yüzden Microsoft isteği reddediyor.",
+          "service": "Microsoft'un hizmeti geçici olarak kullanılamıyor."
+        },
+        "step": {
+          "diagnose": "Microsoft bağlantısını ve sistem saatini test etmek için tanılamayı çalıştırın.",
+          "proxy": "Proxy'yi veya hızlandırıcıyı kapatın ya da microsoft.com, live.com ve xboxlive.com'u doğrudan olarak ayarlayın.",
+          "clock": "Windows Ayarları > Zaman ve dil bölümünde “Saati otomatik olarak ayarla” seçeneğini açın.",
+          "retry": "Birkaç dakika bekleyip tekrar deneyin."
+        }
+      },
+      "license_package": {
+        "cause": {
+          "mismatch": "Yükleyici paketi Microsoft'un verdiği lisansla eşleşmiyor (örneğin başka bir kanal veya alışılmadık bir yapı).",
+          "catalog": "Microsoft Store kataloğu beklenmeyen bir ürün döndürdü."
+        },
+        "step": {
+          "refresh": "Sürüm listesini yenileyin ve standart bir Release veya Preview sürümü indirin.",
+          "check_account": "Oturum açılmış hesabın bu kanala sahip olduğunu kontrol edin."
+        }
+      },
+      "account": {
+        "cause": {
+          "changed": "Başlatıcı hesabı en son denetledikten sonra Microsoft hesabı değişti.",
+          "elevated": "Başlatıcı yönetici olarak çalışıyor; bu yüzden Windows hesap seçiciyi atlar ve önceki hesabı korur.",
+          "cache": "Başlatıcının kaydettiği hesap verileri okunamıyor."
+        },
+        "step": {
+          "sign_in": "Hesap menüsünü açın ve yeniden oturum açın veya hesap değiştirin.",
+          "not_admin": "Başlatıcı yönetici olarak çalışıyorsa normal şekilde yeniden başlatın.",
+          "retry": "Ardından tekrar deneyin."
+        }
+      },
+      "download_network": {
+        "cause": {
+          "blocked": "İndirme sunucusuna bu ağdan güvenilir şekilde ulaşılamıyor.",
+          "proxy": "Proxy uygulamanız çalışıyor ancak Windows sistem proxy'si olarak ayarlanmamış; bu yüzden başlatıcı onu kullanmıyor.",
+          "stale_proxy": "Bir proxy uygulaması Windows proxy ayarları geri yüklenmeden kapatıldı; bu yüzden bağlantılar artık var olmayan bir proxy'ye gidiyor.",
+          "mirror": "“Yansı kaynaklarını kullan” kapalı ve GitHub bu ağda yavaş veya engelli (anakara Çin'de yaygındır).",
+          "disk": "İndirme sırasında diskte yer kalmadı."
+        },
+        "step": {
+          "diagnose": "Her sunucuyu, proxy'yi ve disk alanını test etmek için tanılamayı çalıştırın.",
+          "mirror": "Ayarlar > Paket Yönetimi bölümünde “Yansı kaynaklarını kullan” seçeneğini açın.",
+          "source": "İndirme sayfasında hız testini çalıştırın ve başka bir indirme kaynağına geçin.",
+          "proxy": "Proxy kullanıyorsanız sistem proxy'sini (veya TUN) modunu açın; kullanmıyorsanız Windows proxy'sinin kapalı olduğundan emin olun.",
+          "local": "Yükleyiciyi başka bir yerden indirip yerel paket olarak içe aktarabilirsiniz."
+        }
+      },
+      "version_list": {
+        "cause": {
+          "github": "Sürüm listesi GitHub'da barındırılıyor ve bu ağda yavaş veya engelli.",
+          "mirror": "“Yansı kaynaklarını kullan” kapalı.",
+          "proxy": "Windows proxy'si yanıt vermeyen bir proxy'yi gösteriyor."
+        },
+        "step": {
+          "diagnose": "GitHub'ı, yansıları ve proxy'yi test etmek için tanılamayı çalıştırın.",
+          "mirror": "Ayarlar > Paket Yönetimi bölümünde “Yansı kaynaklarını kullan” seçeneğini açın.",
+          "retry": "Yeniden deneyin; liste yüklendikten sonra önbelleğe alınır."
+        }
+      },
+      "pkg_install": {
+        "cause": {
+          "github": "LeviLamina ve modların indirildiği GitHub'a güvenilir şekilde ulaşılamıyor.",
+          "proxy_down": "Ayarlar > Paket Yönetimi'nde ayarlanan GitHub proxy'si kapalı veya yanlış girilmiş.",
+          "stale_proxy": "Windows proxy'si artık çalışmayan bir proxy uygulamasını gösteriyor (günlükte 127.0.0.1 görünür).",
+          "cache": "İndirme önbelleğinde hasarlı bir dosya.",
+          "timeout": "Bağlantı çok yavaş; bu yüzden indirme zaman aşımına uğradı (“context deadline exceeded”)."
+        },
+        "step": {
+          "diagnose": "GitHub'ı, GitHub proxy'sini ve Windows proxy'sini test etmek için tanılamayı çalıştırın.",
+          "mirror": "Ayarlar > Paket Yönetimi'nde “Yansı kaynaklarını kullan” seçeneğini açın ve başka bir GitHub proxy ön ayarı deneyin.",
+          "clear_cache": "Orada “Önbelleği Temizle”yi kullanıp tekrar deneyin. LeviLamina kurulumu yaklaşık bir dakika sürer.",
+          "system_proxy": "Tanılama erişilemeyen bir proxy bildirirse, proxy'yi Windows Ayarları > Ağ ve internet > Proxy bölümünden kapatın.",
+          "dns": "Birkaç kez yeniden deneyin veya başka bir DNS sunucusuna geçin.",
+          "later": "Hemen oynamak için oyunu LeviLamina olmadan kurun ve daha sonra örnek ayarlarından ekleyin."
+        }
+      },
+      "pkg_package": {
+        "cause": {
+          "unsupported": "Mod bu oyun sürümünü veya platformu desteklemiyor.",
+          "conflict": "Bağımlılıkları, zaten kurulu modlarla çakışıyor.",
+          "network": "İndirme başarısız oldu."
+        },
+        "step": {
+          "version": "Oyun sürümünüz için hazırlanmış bir mod sürümü seçin veya desteklenen bir oyun sürümüne sahip örnek kullanın.",
+          "conflict": "Çakışan modları güncelleyin veya kaldırın.",
+          "diagnose": "İndirmenin kendisi başarısız olursa tanılamayı çalıştırın."
+        }
+      },
+      "ll_unsupported": {
+        "cause": {
+          "new_version": "Bu oyun sürümü LeviLamina'nın sürüm listesinden daha yeni; destek, LeviLamina o sürüm için yayımlandıktan sonra eklenir.",
+          "preview": "LeviLamina genellikle yalnızca Release sürümlerini destekler.",
+          "uwp": "LeviLamina yalnızca GDK örneklerine otomatik olarak kurulur."
+        },
+        "step": {
+          "wait": "Sürüm listesinin güncellenmesini bekleyin (başlatıcı güncellemesi gerekmez), ardından yenileyin.",
+          "supported_version": "Veya LeviLamina'nın desteklediği bir oyun sürümü kurun."
+        }
+      },
+      "vcruntime": {
+        "cause": {
+          "missing": "Microsoft Visual C++ 2015–2022 çalışma zamanı (x64) kurulu değil.",
+          "damaged": "Kurulu ancak hasarlı veya kayıt defterinde yalnızca kalıntılar var.",
+          "system": "Windows'un kendisinde sistem kitaplıkları yok (bazı sadeleştirilmiş Windows yapıları)."
+        },
+        "step": {
+          "install": "Visual C++ çalışma zamanını kurun (yönetici onayı gerekir).",
+          "official_once": "Bu yeterli olmazsa Minecraft'ı Microsoft Store'dan bir kez kurun; oyunun ihtiyaç duyduğu sistem kitaplıklarını kurar.",
+          "repair": "Store sürümü bile çalışmıyorsa Windows'u onarın (sfc /scannow) veya yeniden kurun."
+        }
+      },
+      "developer_mode": {
+        "cause": {
+          "off": "Windows Geliştirici Modu kapalı. Windows, UWP örneklerini (ve “Sisteme Kaydet”i) yalnızca bu mod açıkken kaydeder.",
+          "policy": "İş veya okul bilgisayarında, yöneticinin belirlediği bir ilke Geliştirici Modu'nu engelliyor olabilir."
+        },
+        "step": {
+          "enable": "Geliştirici Modu'nu açın (yönetici onayı gerekir).",
+          "settings": "Veya Ayarlar > Sistem > Geliştiriciler için bölümünden kendiniz açın.",
+          "policy": "Anahtar soluksa bilgisayarın yöneticisine sorun."
+        }
+      },
+      "uwp_conflict": {
+        "cause": {
+          "store": "Microsoft Store'dan Minecraft kurulu ve uygulama kaydını tutuyor.",
+          "other_launcher": "Başka bir başlatıcı kendi Minecraft kopyasını kaydetti."
+        },
+        "step": {
+          "backup": "Önce dünyalarınızı yedekleyin (com.mojang klasörü).",
+          "uninstall": "Diğer kopyayı Ayarlar > Uygulamalar'dan kaldırın veya onu kaydeden başlatıcıda kaydını silin.",
+          "retry": "Ardından bu örneği yeniden kaydedin veya başlatın."
+        }
+      },
+      "uwp_register": {
+        "cause": {
+          "developer_mode": "Geliştirici Modu kapalı.",
+          "conflict": "Başka bir Minecraft kaydı bununla çakışıyor.",
+          "dependency": "Oyunun ihtiyaç duyduğu bir çatı paketi (Microsoft.VCLibs gibi) eksik.",
+          "folder": "Örnek klasörü yazılabilir değil veya yolunda İngilizce olmayan karakterler var.",
+          "deployment": "Windows uygulama dağıtım hizmeti başarısız oldu; yeniden başlatma çoğu zaman düzeltir."
+        },
+        "step": {
+          "diagnose": "Geliştirici Modu'nu, mevcut kaydı ve örneği denetlemek için tanılamayı çalıştırın.",
+          "developer_mode": "Geliştirici Modu'nun açık olduğundan emin olun.",
+          "conflict": "Çakışan Minecraft kurulumlarını Ayarlar > Uygulamalar'dan kaldırın (önce dünyaları yedekleyin).",
+          "restart": "Windows'u yeniden başlatıp tekrar deneyin.",
+          "logs": "Hâlâ başarısız olursa başlatıcı günlüğünü hata ayrıntılarıyla birlikte gönderin."
+        }
+      },
+      "uwp_dependency": {
+        "cause": {
+          "framework": "Bu oyun sürümünün gerektirdiği bir Windows çatı paketi (örneğin Microsoft.VCLibs veya Microsoft.NET.Native) eksik.",
+          "old_windows": "Windows o çatı sürümü için fazla eski."
+        },
+        "step": {
+          "store": "Minecraft'ı Microsoft Store'dan bir kez kurun; bu çatıları kurar.",
+          "windows_update": "Windows güncellemelerini kurun.",
+          "other_version": "Veya başka bir oyun sürümü seçin."
+        }
+      },
+      "uwp_system_version": {
+        "cause": {
+          "old_windows": "Bu oyun sürümü, bu bilgisayardakinden daha yeni bir Windows sürümü gerektiriyor.",
+          "locked": "Windows burada güncellenemiyor (örneğin kiralık bir bulut bilgisayarda)."
+        },
+        "step": {
+          "other_version": "Bu Windows sürümüyle çalışan bir oyun sürümü seçin.",
+          "windows_update": "Veya Windows'u güncelleyin."
+        }
+      },
+      "package_corrupt": {
+        "cause": {
+          "incomplete": "İndirme kesintiye uğradı veya eksik.",
+          "disk": "Yazarken disk hataları veya çok az boş alan.",
+          "antivirus": "Virüsten koruma yazılımı dosyayı değiştirdi veya kilitledi.",
+          "format": "Dosya eksiksiz bir Windows x64 Minecraft paketi değil."
+        },
+        "step": {
+          "redownload": "İndirilen paketi İndirme sayfasında silin ve yeniden indirin.",
+          "disk": "Biraz disk alanı açın.",
+          "antivirus": "Kurulum sırasında başlatıcının veri klasörünün virüs taramasını duraklatın."
+        }
+      },
+      "install_failed": {
+        "cause": {
+          "vcruntime": "Visual C++ çalışma zamanı eksik veya hasarlı (kurulum bu durumda çöker veya boş bir klasör bırakır).",
+          "disk": "Yeterli boş disk alanı yok.",
+          "path": "Veri klasörü yolu İngilizce olmayan karakterler içeriyor veya korumalı.",
+          "antivirus": "Virüsten koruma yazılımı çıkarma işlemini engelliyor.",
+          "license": "Hesap bu sürüme sahip değil."
+        },
+        "step": {
+          "diagnose": "Hesap lisansını, çalışma zamanlarını, disk alanını ve ağı denetlemek için tanılamayı çalıştırın.",
+          "vcruntime": "Visual C++ çalışma zamanını kurun.",
+          "path": "Program Files dışında, yalnızca İngilizce karakterli yola sahip bir veri klasörü kullanın.",
+          "antivirus": "Başlatıcıya virüsten korumanızda izin verin.",
+          "report": "Hâlâ başarısız olursa başlatıcı günlüğüyle GitHub'da bildirin."
+        }
+      },
+      "gaming_services": {
+        "cause": {
+          "missing": "Gaming Services kurulu değil. Minecraft'ın GDK sürümü buna ihtiyaç duyar.",
+          "ltsc": "LTSC ve sadeleştirilmiş Windows yapılarında Microsoft Store yoktur; bu yüzden olağan yolla kurulamaz ve Xbox hizmetleri çoğu zaman devre dışıdır.",
+          "broken": "Kurulu ancak hasarlı veya Windows hizmeti devre dışı.",
+          "proxy": "Bir proxy, Microsoft Store'un kurulum sırasında takılmasına neden olabilir."
+        },
+        "step": {
+          "store": "Microsoft Store'dan kurun (aşağıdaki düğme), ardından geri gelip tekrar denetleyin.",
+          "official_once": "Minecraft'ı Store veya Xbox uygulamasından bir kez kurup başlatmak da bunu kurar.",
+          "ltsc": "LTSC'de Gaming Services'i Store olmadan kurmak için SSS'ye bakın ve Xbox hizmetlerini services.msc içinde Otomatik olarak ayarlayın.",
+          "diagnose": "Kurulu olup olmadığını ve hizmetinin etkin olup olmadığını görmek için tanılamayı çalıştırın.",
+          "repair": "Kurulu olduğu halde hâlâ eksik bildiriliyorsa kaldırın, Windows'u yeniden başlatın ve Store'dan tekrar kurun.",
+          "ignore": "Yalnızca UWP örnekleri kullanıyorsanız bu iletiyi yok sayabilirsiniz."
+        }
+      },
+      "update_failed": {
+        "cause": {
+          "network": "Güncelleme indirilemedi (GitHub'a veya yansıya ulaşılamıyor).",
+          "permission": "Başlatıcının klasörü yazılabilir değil (örneğin yönetici hakları olmadan Program Files altında).",
+          "asset": "Sürümde bu başlatıcı için güncelleme paketi yok (eski sürümler elle güncellenmelidir).",
+          "antivirus": "Virüsten koruma yazılımı başlatıcının değiştirilmesini engelledi."
+        },
+        "step": {
+          "retry": "Yeniden denemek için başlatıcıyı kapatıp tekrar başlatın.",
+          "mirror": "Ayarlar > Paket Yönetimi bölümünde “Yansı kaynaklarını kullan” seçeneğini açın.",
+          "manual": "En son sürümü GitHub Releases'ten (veya resmî yansıdan) indirin ve bunun üzerine kurun.",
+          "admin": "Başlatıcı Program Files altında kuruluysa, güncellerken yönetici istemine izin verin."
+        }
+      },
+      "migration": {
+        "cause": {
+          "running": "Minecraft çalışıyor ve oyun dosyalarını tutuyor.",
+          "locked": "Virüsten koruma yazılımı veya başka bir program bir oyun yürütülebilir dosyasını kilitliyor.",
+          "permission": "Bir örnek klasörü yazılabilir değil."
+        },
+        "step": {
+          "close": "Minecraft'ı kapatın (kalan işlemleri Ayarlar > Diğer'de sonlandırın).",
+          "retry": "Başlatıcıyı yeniden başlatın; hâlâ gerekli olduğu sürece geçişi yeniden dener.",
+          "logs": "Yine başarısız olursa başlatıcı günlüğünü gönderin."
+        }
+      }
+    }
+  },
+  "diagnostics": {
+    "title_running": "Tanılama çalışıyor…",
+    "title_failed": "Tanılama çalıştırılamadı",
+    "title_problems_one": "{{count}} sorun bulundu",
+    "title_problems_other": "{{count}} sorun bulundu",
+    "title_ok": "Sorun bulunmadı",
+    "scope_instance": "{{topic}} · {{instance}}",
+    "running_label": "Denetimler çalışıyor",
+    "running_body": "Çalışma zamanları, Windows ayarları, ağ ve hesap denetleniyor. Bu işlem en fazla bir dakika sürer ve bilgisayarınızda hiçbir şeyi değiştirmez.",
+    "running_body_mac": "Wine, oyun çalışma zamanları, ağ erişimi ve hesap lisansları denetleniyor. Bu işlem en fazla bir dakika sürer.",
+    "elapsed": "{{seconds}} sn geçti",
+    "failed_body": "Tanılama çalıştırılamadı. Başlatıcıyı yeniden başlatıp tekrar deneyin.",
+    "no_problems_body": "Denetlenen her şey yolunda görünüyor. Sorun devam ederse SSS daha fazla durumu kapsar ve bildirirken başlatıcı günlüğü işinize yarar.",
+    "no_problems_body_mac": "Tanılama tamamlandı. Sorun devam ederse başlatıcı günlüklerini açabilirsiniz.",
+    "problems_heading": "Sorunlar",
+    "notes_heading": "Bilmekte fayda var",
+    "passed_heading_one": "{{count}} denetim geçti",
+    "passed_heading_other": "{{count}} denetim geçti",
+    "other_checks": "Diğer denetimler ({{count}})",
+    "caused_by_one": "Bu nedenle 1 denetim daha geçemedi:",
+    "caused_by_other": "Bu nedenle {{count}} denetim daha geçemedi:",
+    "duration": "{{seconds}} sn içinde tamamlandı.",
+    "copy_report": "Raporu kopyala",
+    "copied": "Rapor kopyalandı",
+    "run_again": "Yeniden çalıştır",
+    "clock_ahead": "ileride",
+    "clock_behind": "geride",
+    "status": {
+      "ok": "geçti",
+      "info": "not",
+      "skip": "atlandı",
+      "warn": "uyarı",
+      "fail": "sorun"
+    },
+    "channel": {
+      "release": "Kararlı",
+      "preview": "Önizleme",
+      "this": "bu sürüm"
+    },
+    "topic": {
+      "launch": "Oyun başlatma",
+      "install": "Oyun sürümü kurma",
+      "download": "İndirilenler",
+      "packages": "LeviLamina ve modlar",
+      "license": "Hesap ve lisanslar",
+      "uwp": "UWP kaydı",
+      "full": "Tam denetim"
+    },
+    "reason": {
+      "timeout": "Denetim zamanında tamamlanmadı."
+    },
+    "endpoint": {
+      "ok": "Erişilebilir ({{latency}} sn).",
+      "slow": "Erişilebilir ancak yavaş ({{latency}} sn); buradan indirmeler zaman aşımına uğrayabilir.",
+      "dns": "Sunucu adı çözümlenemedi (DNS). Ağ veya DNS ayarlarını kontrol edin ya da başka bir DNS sunucusu deneyin.",
+      "tls": "Güvenli bağlantı kurulamadı. Sistem saatini kontrol edin ve HTTPS'e araya giren her türlü proxy, “ağ hızlandırıcı” veya güvenlik yazılımını kapatın.",
+      "timeout": "8 saniye içinde yanıt gelmedi. Ağ veya bir güvenlik duvarı engelliyor olabilir.",
+      "proxy": "Proxy bağlantıyı başarısız kıldı. Proxy uygulamasını kontrol edin veya sistem proxy'sini kapatın.",
+      "refused": "Bağlantı reddedildi.",
+      "reset": "Bağlantı koptu. Bir güvenlik duvarı, proxy veya kararsız ağ müdahale ediyor olabilir.",
+      "other": "Bağlanılamadı.",
+      "rate_limited": "Sunucu istekleri sınırlıyor (HTTP 429). Birkaç dakika bekleyin.",
+      "server_error": "Sunucu bir hata bildirdi (HTTP {{http}}). Bu sunucu tarafında; daha sonra tekrar deneyin.",
+      "http_error": "Sunucu HTTP {{http}} yanıtı verdi; dosya taşınmış olabilir."
+    },
+    "check": {
+      "wine_rosetta": {
+        "title": "Rosetta 2",
+        "ok": "Rosetta 2 mevcut.",
+        "fail": "Rosetta 2 mevcut değil. Wine ayarlarında otomatik kurulumu çalıştırın."
+      },
+      "wine_runtime": {
+        "title": "Wine çalışma zamanı",
+        "ok": "{{version}} bulundu. Seçilen kapsayıcı başlatılmış.",
+        "missing": "Yapılandırılan yolda çalıştırılabilir bir Wine motoru bulunamadı.",
+        "prefix": "Seçilen Wine kapsayıcısı başlatılmamış. Wine ayarlarında başlatılmış bir kapsayıcı oluşturun veya seçin.",
+        "unsupported_arch": "MetalSharp Wine için Apple Silicon gerekir.",
+        "unsupported_os": "MetalSharp Wine için macOS 15 veya üstü gerekir.",
+        "graphics": "Seçilen grafik arka ucu kullanılamıyor.",
+        "invalid": "Wine yapılandırması geçersiz. Wine ayarlarında motoru ve kapsayıcıyı kontrol edin.",
+        "unavailable": "Seçilen Wine motoru sürümünü bildirmedi. Yolu kontrol edin veya farklı bir motor seçin.",
+        "skip_rosetta": "Motor denetimi için Rosetta 2 gerekir.",
+        "fail": "Wine denetimi tamamlanamadı."
+      },
+      "wine_graphics": {
+        "title": "Wine grafik arka ucu",
+        "info": "Yapılandırılan arka uç: {{backend}}.",
+        "skip": "Grafik arka ucunu denetlemek için geçerli bir Wine yapılandırması gerekir."
+      },
+      "wine_vcruntime": {
+        "title": "Wine'da Visual C++ çalışma zamanı",
+        "ok": "Seçilen kapsayıcıda bulundu.",
+        "info": "Seçilen kapsayıcıda yok. Başlatıcı, Minecraft'ı başlatırken bunu kuracak.",
+        "skip": "Bu bağımlılığı denetlemek için geçerli bir Wine yapılandırması gerekir."
+      },
+      "wine_gameinput": {
+        "title": "Wine'da GameInput",
+        "ok": "Seçilen kapsayıcıda bulundu.",
+        "info": "Seçilen kapsayıcıda yok. Başlatıcı, Minecraft'ı başlatırken bunu kuracak.",
+        "skip": "Bu bağımlılığı denetlemek için geçerli bir Wine yapılandırması gerekir."
+      },
+      "vcruntime": {
+        "title": "Visual C++ çalışma zamanı",
+        "ok": "Yüklü",
+        "missing": "Microsoft Visual C++ 2015–2022 çalışma zamanı (x64) kurulu değil. Oyun, LeviLamina ve yerel modlar buna ihtiyaç duyar; onsuz oyun sürümü kurulumu çökebilir."
+      },
+      "gameinput": {
+        "title": "GameInput",
+        "ok": "Yüklü",
+        "missing": "Microsoft GameInput kurulu değil. Minecraft'ın GDK sürümü giriş aygıtları için buna ihtiyaç duyar.",
+        "uwp": "UWP örnekleri için gerekmez."
+      },
+      "gaming_services": {
+        "title": "Microsoft Gaming Services",
+        "ok": "Kurulu ve etkin.",
+        "missing": "Gaming Services kurulu değil. Minecraft'ın GDK sürümü onsuz başlayamaz. Microsoft Store'dan kurun; LTSC veya sadeleştirilmiş Windows'ta elle yükleyici için SSS'ye bakın.",
+        "disabled": "Gaming Services kurulu ancak Windows hizmeti devre dışı. Hizmetler'i (services.msc) açın, “Gaming Services”i Otomatik olarak ayarlayın ve Windows'u yeniden başlatın.",
+        "uwp": "UWP örnekleri için gerekmez."
+      },
+      "xbox_services": {
+        "title": "Xbox hizmetleri",
+        "ok": "Devre dışı değil.",
+        "disabled": "Bu Xbox hizmetleri devre dışı: {{services}}. LTSC ve “optimize edilmiş” Windows yapıları bunları çoğu zaman devre dışı bırakır; bu da Xbox oturum açmayı ve Gaming Services'i bozar. Hizmetler'de (services.msc) bunları Elle veya Otomatik olarak ayarlayın.",
+        "uwp": "UWP örnekleri için gerekmez."
+      },
+      "developer_mode": {
+        "title": "Windows Geliştirici Modu",
+        "ok": "Açık.",
+        "fail_off": "Geliştirici Modu kapalı. Windows, UWP örneklerini yalnızca açıkken kaydeder; bu yüzden bu örnek başlatılamaz veya kaydedilemez.",
+        "info_off": "Kapalı. Yalnızca UWP örnekleri ve “Sisteme Kaydet” için gerekir.",
+        "gdk": "GDK örneklerini başlatmak için gerekmez."
+      },
+      "webview2": {
+        "title": "WebView2 çalışma zamanı",
+        "ok": "Yüklü",
+        "missing": "Eksik; başlatıcı penceresi başlarken bunu kurar."
+      },
+      "data_root": {
+        "title": "Veri klasörü",
+        "ok": "{{path}} yazılabilir.",
+        "not_writable": "Başlatıcı {{path}} konumuna yazamıyor. Ayarlar > Temel Ayarlar'da korumalı konumların (Program Files gibi) dışında bir veri klasörü seçin veya izinlerini ve Denetimli klasör erişimini kontrol edin.",
+        "non_ascii": "{{path}} veri klasörü İngilizce olmayan karakterler içeriyor. Bazı oyun bileşenleri ve modlar bu tür yollarda başarısız olur; yalnızca İngilizce harf ve rakamlardan oluşan bir yol en güvenlisidir.",
+        "unknown": "Veri klasörü ayarlanmamış."
+      },
+      "disk_space": {
+        "title": "Boş disk alanı",
+        "ok": "{{path}} konumunun sürücüsünde {{free}} GB boş.",
+        "low": "{{path}} konumunun sürücüsünde yalnızca {{free}} GB boş. Bir oyun sürümünü kurmak yaklaşık 10 GB gerektirir (paket artı çıkarılan oyun).",
+        "unknown": "Boş alan okunamadı."
+      },
+      "appdata_link": {
+        "title": "Minecraft veri klasörleri",
+        "ok": "Başka araçların oluşturduğu bağlantı bulunamadı.",
+        "link": "{{path}} bir sembolik bağlantı veya kavşak; genellikle BedrockBoot veya benzer bir araç tarafından oluşturulur. Sürüm yalıtımıyla çakışır ve dünyaların ve modların kaybolmuş görünmesine veya yetersiz depolama bildirmesine neden olabilir. O aracın sürüm yalıtımını kapatın veya bağlantıyı kaldırın (önce dünyalarınızı yedekleyin)."
+      },
+      "elevation": {
+        "title": "Yönetici hakları",
+        "ok": "Başlatıcı yönetici olarak çalışmıyor.",
+        "warn_elevated": "Başlatıcı yönetici olarak çalışıyor. Bu durumda Windows hesap seçiciyi göstermeden oturum açar; bu yüzden hesap değiştirmek eski hesaba dönüyormuş gibi görünür. Başlatıcıyı yönetici hakları olmadan yeniden başlatın.",
+        "info_elevated": "Başlatıcı yönetici olarak çalışıyor."
+      },
+      "account": {
+        "title": "Microsoft hesabı",
+        "ok": "Oturum açıldı",
+        "signed_out": "Hiçbir Microsoft hesabıyla oturum açılmamış. Oyun sürümlerini indirmek ve kurmak için Minecraft'a sahip hesap gerekir.",
+        "unreachable": "Bir hesap seçili, ancak doğrulamak için Xbox Live'a ulaşılamadı. Bu bir bağlantı sorunudur, oturum kapatma değil: bağlantı çalışana kadar yeniden oturum açmak işe yaramaz."
+      },
+      "license": {
+        "title": "Oyun lisansları",
+        "summary": "Release: {{release_state}}; Preview: {{preview_state}}.",
+        "ok": "Her iki kanal da lisanslı.",
+        "channel_authorized": "Bu hesap {{channel}} sürümüne sahip.",
+        "channel_not_entitled": "Bu hesap {{channel}} sürümüne sahip değil.",
+        "channel_trial": "Microsoft, {{channel}} için yalnızca bir deneme lisansı verdi.",
+        "channel_error": "{{channel}} lisansı denetlenemedi.",
+        "signed_out": "Önce oturum açın.",
+        "unreachable": "Xbox Live'a ulaşılamadı; bu yüzden lisanslar denetlenmedi."
+      },
+      "proxy": {
+        "title": "Proxy",
+        "ok_none": "Proxy ayarlanmamış; başlatıcı doğrudan bağlanıyor.",
+        "info_manual": "Bağlantılar Windows sistem proxy'si {{address}} üzerinden gidiyor ve yanıt veriyor. İndirmeler hâlâ başarısız olursa proxy uygulamasının başlatıcıya izin verdiğinden emin olun veya TUN modunu kullanın.",
+        "info_env": "Bağlantılar ortam değişkenlerinden gelen proxy ({{address}}) üzerinden gidiyor ve yanıt veriyor.",
+        "info_pac": "Windows bir proxy kurulum betiği ({{pac}}) kullanıyor; bağlantılar onu izliyor.",
+        "info_auto": "Windows proxy ayarlarını otomatik algılıyor; bağlantılar onları izliyor.",
+        "unreachable": "Windows'ta ayarlanan {{address}} proxy'si yanıt vermiyor. Bu genellikle bir proxy uygulamasının ayarlar geri yüklenmeden kapatıldığı anlamına gelir; bu yüzden her bağlantı başarısız olur (“connection to 127.0.0.1 failed”). Proxy'yi Windows Ayarları > Ağ ve internet > Proxy bölümünden kapatın veya proxy uygulamasını başlatın.",
+        "unreachable_env": "HTTP_PROXY / HTTPS_PROXY ortam değişkenlerindeki {{address}} proxy'si yanıt vermiyor; bu yüzden her bağlantı başarısız olur. Proxy uygulamasını başlatın veya bu değişkenleri silin (Windows'ta “Hesabınız için ortam değişkenlerini düzenleyin” araması yapın) ve başlatıcıyı yeniden başlatın.",
+        "unknown": "Proxy ayarları okunamadı."
+      },
+      "mirror": {
+        "title": "Yansı kaynağı",
+        "info_on": "“Yansı kaynaklarını kullan” açık: GitHub indirmeleri yansılar üzerinden gidiyor.",
+        "info_off": "“Yansı kaynaklarını kullan” kapalı: GitHub'a doğrudan ulaşılıyor ve bu ağda çalışıyor.",
+        "github_unreachable": "“Yansı kaynaklarını kullan” kapalı ve bu ağda GitHub'a hızlı ulaşılamıyor. Ayarlar > Paket Yönetimi'nde açın; sürüm listeleri, LeviLamina ve güncellemeler o zaman yansılar üzerinden gider."
+      },
+      "clock": {
+        "title": "Sistem saati",
+        "ok": "Sistem saati doğru.",
+        "skew": "Sistem saati {{skew}} dk {{direction}}. Yanlış saat; güvenli bağlantıları, Microsoft oturum açmayı ve lisans denetimlerini bozar. Windows Ayarları > Zaman ve dil bölümünde “Saati otomatik olarak ayarla” seçeneğini açın.",
+        "no_server": "Hiçbir sunucu yanıt vermedi; bu yüzden saat karşılaştırılamadı."
+      },
+      "ep_microsoft_auth": {
+        "title": "Microsoft oturum açma (login.live.com)"
+      },
+      "ep_xbox_store": {
+        "title": "Microsoft Store kataloğu (lisanslar)"
+      },
+      "ep_xbox_packages": {
+        "title": "Xbox indirme hizmeti (oyun paketleri)"
+      },
+      "ep_version_db": {
+        "title": "Oyun sürüm listesi (GitHub)"
+      },
+      "ep_github": {
+        "title": "GitHub (LeviLamina ve modlar)"
+      },
+      "ep_levimc": {
+        "title": "levimc.org"
+      },
+      "ep_github_proxy": {
+        "title": "GitHub proxy'si ({{proxy}})",
+        "inactive_ok": "Kullanımda değil (yansılar kapalı), ancak erişilebilir: “Yansı kaynaklarını kullan”ı açmak bu ağda işe yarar.",
+        "inactive_fail": "Kullanımda değil ve bu ağda da erişilemiyor."
+      },
+      "ep_ll_db": {
+        "title": "LeviLamina sürüm listesi",
+        "ok": "Yüklendi ({{count}} oyun sürümü listelendi)."
+      },
+      "ll_support": {
+        "title": "Bu sürüm için LeviLamina desteği",
+        "ok": "{{version}} oyun sürümü destekleniyor (en son LeviLamina {{latest}}).",
+        "unsupported": "{{version}} oyun sürümü henüz LeviLamina'nın sürüm listesinde yok. Yeni bir oyun sürümü için destek, LeviLamina o sürüm için yayımlandıktan sonra eklenir; bekleyin veya desteklenen bir sürüm kullanın.",
+        "uwp": "LeviLamina yalnızca GDK örneklerine otomatik olarak kurulur.",
+        "db_unavailable": "LeviLamina sürüm listesi yüklenemedi.",
+        "unknown_version": "Örneğin oyun sürümü bilinmiyor."
+      },
+      "instance_files": {
+        "title": "Örnek dosyaları",
+        "ok": "Bulundu ({{type}} {{version}}).",
+        "dir_missing": "{{path}} örnek klasörü mevcut değil. Taşınmış veya silinmiş ya da veri klasörü değişmiş olabilir.",
+        "manifest_missing": "{{path}} içinde AppxManifest.xml eksik; örnek eksiksiz değil. Yeniden kurun.",
+        "exe_missing": "Oyun yürütülebilir dosyası eksik ({{path}}). Virüsten koruma yazılımı karantinaya almış veya kurulum tamamlanmamış olabilir. Karantinadan geri yükleyin veya örneği yeniden kurun."
+      },
+      "instance_path": {
+        "title": "Örnek yolu",
+        "ok": "Yol uygun.",
+        "non_ascii": "{{path}} örnek yolu İngilizce olmayan karakterler içeriyor. Bazı bileşenler ve modlar bu tür yollarda başarısız olur; örneği yeniden adlandırın veya veri klasörünü yalnızca İngilizce karakterli bir yola taşıyın.",
+        "long": "Örnek yolu çok uzun ({{path}}). Örnek adını kısaltın veya veri klasörünü sürücü köküne daha yakın bir yere taşıyın."
+      },
+      "instance_running": {
+        "title": "Çalışan oyun",
+        "ok": "Bu örnek çalışmıyor.",
+        "running": "Bu örnek çalışıyor. Yeniden başlatmadan veya dosyalarını değiştirmeden önce oyunu kapatın (veya Ayarlar > Diğer > İşlem Yöneticisi'nde sonlandırın)."
+      },
+      "registration": {
+        "title": "Windows'a kayıt",
+        "ok_this": "Bu örnek, Windows'a kayıtlı {{channel}} Minecraft uygulamasıdır.",
+        "info_none": "Windows'a kayıtlı {{channel}} Minecraft uygulaması yok. UWP örnekleri başlatıldığında otomatik olarak kaydedilir.",
+        "warn_other": "Windows'a başka bir {{channel}} Minecraft kayıtlı ({{path}}); örneğin Microsoft Store sürümü veya başka bir başlatıcının kaydettiği. Bu örneği engelleyebilir: dünyalarınızı yedekleyin, ardından Ayarlar > Uygulamalar'dan kaldırın.",
+        "info_other": "Windows'a başka bir {{channel}} Minecraft kayıtlı ({{path}}). Bu yalnızca “Sisteme Kaydet”i kullanıyorsanız önemlidir."
+      }
+    }
+  },
+  "gameaccount": {
+    "title": "Minecraft oturum açma",
+    "success": "Minecraft'ta oturum açıldı",
+    "failed": "Oyun oturum açma tamamlanmadı",
+    "expired": "Oturum açma kodunun süresi doldu",
+    "closed": "Oyun oturum açma sona erdi",
+    "waiting": "Microsoft doğrulama sayfası açık. Hesabınızı tarayıcıda onaylayın.",
+    "browser_error": "Tarayıcı açılamadı. Aşağıdaki düğmeyi deneyin.",
+    "copy_error": "Kod kopyalanamadı. Elle seçip kopyalayın.",
+    "code": "Microsoft oturum açma kodu",
+    "collapse": "Oturum açma bildirimini daralt",
+    "open": "Doğrulamayı aç",
+    "copy": "Kodu Kopyala",
+    "copied": "Kopyalandı",
+    "keep_game_open": "Doğrulama sırasında oyunu açık tutun",
+    "expires": "Kalan kod süresi",
+    "return_to_game": "Doğrulama tamamlandı. Oyununuza dönün.",
+    "retry_in_game": "Oyuna dönün ve oturum açmayı yeniden seçin."
+  },
+  "deeplink": {
+    "dialog_notice": "Bir web sitesinden veya başka bir uygulamadan gelen levilauncher:// bağlantısı bu modun kurulmasını istedi. Bir örnek seçip onaylamadıkça hiçbir şey kurulmaz.",
+    "mod_label": "Mod",
+    "compatible_only": "Yalnızca oyun sürümünü bu modun desteklediği örnekler listelenir.",
+    "no_compatible_instance": "Örneklerinizin hiçbiri bu modun desteklediği bir oyun sürümünü çalıştırmıyor; bu yüzden hepsi listeleniyor.",
+    "not_in_catalog": "Bağlantı, LeviMC'de olmayan veya aranamayan {{id}} öğesini istiyor. Hiçbir şey kurulmadı.",
+    "load_failed": "Bağlantı {{id}} öğesini istedi. Hiçbir şey kurulmadı.",
+    "version_unavailable": "Bağlantı, {{name}} modunun {{version}} sürümünü istiyor; ancak {{platform}} için yapısı yok. Hiçbir şey kurulmadı; bunun yerine aşağıdan bir sürüm seçin.",
+    "variant_unavailable": "Bağlantı, {{name}} modunun {{variant}} varyantını istiyor; ancak {{platform}} için yapısı yok. Hiçbir şey kurulmadı.",
+    "no_installable_version": "{{name}} için {{platform}} üzerinde kurulabilecek sürüm yok. Hiçbir şey kurulmadı.",
+    "no_instances": "Bağlantı bir mod kurulmasını istiyor, ancak henüz örnek yok. Bir tane oluşturun, ardından bağlantıyı yeniden açın."
+  },
+  "import": {
+    "file_filter": "İçe aktarılabilir dosyalar",
+    "choose_files": "Dosya seç…",
+    "choose_folders": "Klasör seç…",
+    "more_options": "Diğer içe aktarma seçenekleri",
+    "drop_hint": "İçe aktarmak için dünyaları, paketleri, eklentileri, modları (.mcworld .mcpack .mcaddon .mcmod .mcmodpack .zip .toml .dll) veya klasörleri bırakın",
+    "overwrite_body": "Aynı ada veya UUID'ye sahip bir öğe zaten kurulu. Üzerine yazılsın mı?",
+    "dll": {
+      "title": "DLL mod bildirimini doldurun",
+      "description": "Bir .dll'in mod olarak yüklenmesi için manifest.json gerekir. Alanları doldurun; önizleme yazılacak dosyayı gösterir.",
+      "name": "Ad",
+      "version": "Sürüm",
+      "type": "Tür",
+      "author": "Yazar",
+      "author_placeholder": "İsteğe bağlı",
+      "entry": "Giriş (.dll dosyası)",
+      "preview": "manifest.json önizlemesi",
+      "name_required": "Bir ad girin",
+      "name_invalid": "Ad / \\ : < > \" | ? * içeremez ve . veya .. olamaz",
+      "version_invalid": "1.0.0 gibi bir sürüm kullanın",
+      "type_preload_native": "Oyun başlamadan önce başlatıcı tarafından yüklenir",
+      "type_native": "LeviLamina tarafından yüklenir"
+    }
+  },
+  "packagespage": {
+    "kind": {
+      "mods": "Modlar",
+      "resource": "Kaynak Paketleri",
+      "behavior": "Davranış Paketleri",
+      "skin": "Deri Paketleri",
+      "world": "Dünyalar"
+    },
+    "count": {
+      "mods": "{{count}} mod",
+      "resource": "{{count}} kaynak paketi",
+      "behavior": "{{count}} davranış paketi",
+      "skin": "{{count}} kostüm paketi",
+      "world": "{{count}} dünya"
+    },
+    "dependency": "Bağımlılık",
+    "file_label": "Dosya {{id}}",
+    "uninstall_title": "Paketi Kaldır",
+    "uninstall_package": "Paketi Kaldır",
+    "uninstall_body": "{{name}} paketi kaldırılsın mı? Kurduğu modlar ve paketler de onunla birlikte kaldırılır.",
+    "uninstall_world_note": "Kurduğu dünyalar korunur; artık istemiyorsanız dünya listesinden silin.",
+    "uninstall_success": "{{name}} kaldırıldı",
+    "expand": "Genişlet",
+    "collapse": "Daralt",
+    "empty": "Bu örneğin hiçbir içeriği paket yöneticisi aracılığıyla kurulmadı."
+  },
+  "resource": {
+    "details_title": "Kaynak ayrıntıları",
+    "details_aria_label": "Kaynak ayrıntıları",
+    "readme": "README",
+    "size": "Boyut",
+    "modified": "Değiştirilme tarihi",
+    "installed_in": "{{instance}} içinde kurulu",
+    "manage_packages": "Paketleri yönet",
+    "members": "Kurulu içerik",
+    "local_info": "Yerel bilgi",
+    "own_name": "Kendi adı",
+    "min_engine_version": "En düşük motor sürümü",
+    "entry": "Giriş",
+    "mod_type": "Tür",
+    "path": "Konum",
+    "not_found": "Bu kaynak artık kurulu değil",
+    "package_items": "Pakette {{count}} öğe",
+    "source": {
+      "catalog": "Paket listesi",
+      "curseforge": "CurseForge",
+      "lip-local": "Yerel paket",
+      "unmanaged": "Elle içe aktarıldı"
+    },
+    "kind": {
+      "mod": "Mod",
+      "behavior": "Davranış paketi",
+      "resource": "Kaynak paketi",
+      "skin": "Kostüm paketi",
+      "world": "Dünya",
+      "mixed": "Eklenti"
+    },
+    "delete_managed": "{{name}} paketi tarafından kuruldu: bunun yerine paketi kaldırın",
+    "delete_dependency": "{{name}} başka bir paketin bağımlılığı: bunun yerine o paketi kaldırın"
+  },
+  "modpack": {
+    "export": {
+      "section_title": "Mod paketi olarak paylaş",
+      "section_body": "Bu örneği arkadaşlarınızın tek adımda içe aktarabileceği bir mod paketi olarak dışa aktarın. Oyun dosyaları asla dahil edilmez; dışarıdan gelen modlar tam sürümüyle referans verilir.",
+      "button": "Mod paketini dışa aktar",
+      "title": "Mod paketini dışa aktar",
+      "description": "Nelerin paylaşılacağını seçin. Dışarıdan kurulan paketler tam sürümüyle referans verilir ve içe aktarırken indirilir; dosyaya yalnızca başka hiçbir yerde bulunmayanlar konur.",
+      "confirm": "Dışa aktar…",
+      "save_title": "Mod paketini kaydet",
+      "file_filter": "Mod paketi (.mcmodpack)",
+      "done": "Mod paketi {{path}} konumuna kaydedildi",
+      "failed": "Dışa aktarma başarısız oldu ({{code}})",
+      "name": "Ad",
+      "version": "Sürüm",
+      "id": "Paket Kimliği",
+      "description_label": "Açıklama",
+      "id_invalid": "modpack.local/my-pack gibi bir modül yolu kullanın",
+      "version_invalid": "1.0.0 gibi bir sürüm kullanın",
+      "name_required": "Bir ad girin",
+      "kind_modpack": "LeviLamina {{leviLamina}} ile Minecraft {{game}} için mod paketi: içe aktarmak, bunlarla yeni bir örnek oluşturur.",
+      "kind_modpack_no_loader": "LeviLamina olmadan Minecraft {{game}} için mod paketi: içe aktarmak, o oyun sürümünün yeni bir örneğini oluşturur.",
+      "game_differs": "Bu örnek Minecraft {{game}} çalıştırıyor, ancak bu sürümün LeviLamina'sı içe aktarırken Minecraft {{setup}} sürümünü kurar.",
+      "player": "Oyuncunun dünyaları",
+      "contents": "İçerik",
+      "size": "Paketlenen: {{size}}",
+      "empty": "Henüz paylaşılacak bir şey yok.",
+      "required": "gerekli",
+      "progress": "{{total}} öğenin {{done}} tanesi paketleniyor",
+      "group": {
+        "dependency": "Bağımlılıklar",
+        "config": "Mod yapılandırması",
+        "mod": "Modlar",
+        "localPackage": "Yerel paketler",
+        "world": "Dünyalar",
+        "addon": "Eklentiler",
+        "behaviorPack": "Davranış Paketleri",
+        "resourcePack": "Kaynak Paketleri",
+        "skinPack": "Deri Paketleri"
+      },
+      "group_hint": {
+        "dependency": "İçe aktarırken burada kurulu olan tam sürümle indirilir.",
+        "config": "Ayarlarınız, modların varsayılanlarının üzerine uygulanır.",
+        "mod": "Dosyaya .mcmod olarak konur.",
+        "localPackage": "Yerel dosyalardan kurulduğu için dosyaya konur.",
+        "world": "Dosyaya .mcworld olarak konur.",
+        "addon": "Dosyaya .mcaddon olarak konur.",
+        "behaviorPack": "Dosyaya .mcpack olarak konur.",
+        "resourcePack": "Dosyaya .mcpack olarak konur.",
+        "skinPack": "Dosyaya .mcpack olarak konur."
+      }
+    },
+    "import": {
+      "title": "Mod paketini içe aktar",
+      "description": "Bu mod paketi, yapıldığı oyunla ve gerekiyorsa LeviLamina ile yeni bir örnek kurar, ardından modlarını, yapılandırmasını ve içeriğini kurar.",
+      "install_here": "Geçerli örneğe kur",
+      "create": "Örnek oluştur",
+      "download_and_create": "Oyunu indir ve oluştur",
+      "target": "LeviLamina {{leviLamina}} ile Minecraft {{game}}",
+      "target_game": "Minecraft {{game}}",
+      "target_no_loader": "LeviLamina olmadan Minecraft {{game}}",
+      "installer_ready": "Oyun yükleyicisi zaten indirildi ve yeniden kullanılacak.",
+      "installer_download": "Oyun yükleyicisi önce indirilecek; bittiğinde örneği oluşturmanız istenecek.",
+      "installer_missing": "Bu oyun sürümü için indirilebilecek yükleyici yok.",
+      "download_started": "Minecraft {{version}} indiriliyor. Bittiğinde örneği oluşturmanız istenecek.",
+      "failed": "Bu mod paketi içe aktarılamıyor ({{code}})"
+    }
+  },
+  "playerOptions": {
+    "section_title": "Oyun seçenekleri",
+    "section_body": "Bir oyuncunun options.txt dosyasını düzenleyin: oyunun oyuncu başına tuttuğu grafik, kontrol ve diğer ayarlar.",
+    "open": "Seçenekleri Düzenle",
+    "title": "Oyun seçenekleri (options.txt)",
+    "description": "Değerler kaydettiğinizde yazılır; önce oyunu kapatın, yoksa çıkarken üzerine yazar.",
+    "player": "Oyuncu",
+    "search": "Anahtarlarda veya değerlerde ara",
+    "empty": "Seçenek yok. Oyun bu oyuncuyla başlatıldıktan sonra görünürler.",
+    "key": "Anahtar",
+    "value": "Değer",
+    "add": "Seçenek ekle",
+    "remove": "Kaldır",
+    "save": "Kaydet",
+    "save_count": "{{count}} değişikliği kaydet",
+    "saved": "{{count}} seçenek kaydedildi",
+    "failed": "Seçenekler güncellenemedi ({{code}})",
+    "backup_hint": "Her kayıttan önceki dosya, yanında options.txt.backup olarak saklanır."
+  }
+}

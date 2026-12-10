@@ -136,7 +136,7 @@
       "launch_dependencies": "GameInput, Visual C++ 런타임 또는 Gaming Services가 없으면 LeviLauncher가 실행 전에 설치를 안내합니다.",
       "mods_card": "모드 카드는 현재 인스턴스에 활성화된 모드를 표시하며, 클릭 한 번으로 전체 모드 페이지를 엽니다.",
       "content_counts_card": "콘텐츠 카드는 월드, 리소스 팩, 행동 팩의 수를 표시하며, 각 행은 해당 페이지를 엽니다.",
-      "content_download_sources": "다운로드 카드를 사용하여 런처를 벗어나지 않고 리소스 마켓(LeviMC 및 CurseForge)을 탐색하세요.",
+      "content_download_sources": "리소스 허브 카드를 사용하여 런처를 벗어나지 않고 LeviMC와 CurseForge를 탐색하세요.",
       "settings_personalize": "설정에서 테마, 색상, 배경 및 기타 모양 옵션을 조정하여 설정에 맞게 맞춤화할 수 있습니다.",
       "settings_storage_path": "설정에서 저장 경로를 변경할 수 있습니다. 콘텐츠를 이동하기 전에 대상 디렉토리에 쓰기 권한이 있는지 확인하세요.",
       "download_mirror": "다운로드가 느린 경우, 설정에서 미러 서버 또는 관련 네트워크 옵션을 변경해 보세요.",
@@ -1093,7 +1093,7 @@
     "ERR_NOT_A_MODPACK": "모드팩이 아닙니다. .mcmodpack 파일은 lip.toml이 \"@modpack\"과 게임(github.com/LiteLDev/minecraft)에 의존하는 ZIP 압축 파일이어야 합니다.",
     "ERR_FILE_NOT_FOUND": "파일 또는 폴더를 찾을 수 없습니다.",
     "ERR_ARKE_GAME_UNSUPPORTED": "이 인스턴스의 게임 버전에 맞는 Arke 버전이 없습니다.",
-    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke에는 이 인스턴스와 다른 LeviLamina 버전이 필요합니다. 먼저 마켓의 Arke 페이지에서 Arke를 설치한 뒤 셰이더 팩을 설치하세요.",
+    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke에는 이 인스턴스와 다른 LeviLamina 버전이 필요합니다. 먼저 LeviMC의 Arke 페이지에서 Arke를 설치한 뒤 셰이더 팩을 설치하세요.",
     "ERR_PKG_INDEX_UNAVAILABLE": "모드 카탈로그(levimc.org)에 연결할 수 없습니다.",
     "ERR_MODCFG_PATH": "이 설정 파일을 열 수 없습니다.",
     "ERR_MODCFG_READ": "설정 파일을 읽을 수 없습니다.",
@@ -1229,7 +1229,7 @@
     "decline": "거부하고 종료"
   },
   "contentdownload": {
-    "title": "리소스 마켓"
+    "title": "리소스 허브"
   },
   "curseforge": {
     "title": "CurseForge",
@@ -1374,14 +1374,14 @@
     },
     "guide": {
       "open_button": "개발자 가이드",
-      "title": "리소스 마켓 개발자 가이드",
-      "description": "모드가 LeviLauncher의 리소스 마켓에 나타나도록 하려면 문서에 설명된 대로 lip.toml과 함께 게시하세요.",
+      "title": "LeviMC 개발자 가이드",
+      "description": "모드가 LeviLauncher의 LeviMC에 나타나도록 하려면 문서에 설명된 대로 lip.toml과 함께 게시하세요.",
       "manifest_hint": "LeviLauncher는 최신 버전의 lip.toml에 side = \"client\", platform = \"win-x64\"인 엔트리가 있는 모드를 표시하고, 이에 맞는 변형을 설치합니다. \"client\"가 먼저, 그다음 기본 변형 \"\", 나머지는 이름순입니다.",
       "variant_hint": "지원하는 사이드와 플랫폼마다 엔트리를 하나씩 추가하세요. 예: 서버용 엔트리 옆에 side = \"client\", platform = \"win-x64\"인 [[variants.\"\"]] 엔트리를 추가합니다. [info] tags에 \"library\"나 \"economy\" 같은 권장 태그를 넣으면 해당 필터에 모드가 표시됩니다.",
       "docs_button": "전체 사양 보기",
       "close_button": "닫기"
     },
-    "title": "리소스 마켓",
+    "title": "LeviMC",
     "sort_options": {
       "relevance": "관련도",
       "popularity": "인기",
@@ -1704,7 +1704,7 @@
     "mod_label": "모드",
     "compatible_only": "이 모드가 지원하는 게임 버전의 인스턴스만 표시됩니다.",
     "no_compatible_instance": "이 모드가 지원하는 게임 버전의 인스턴스가 없어 모든 인스턴스를 표시합니다.",
-    "not_in_catalog": "링크가 요청한 {{id}}은(는) 리소스 마켓에 없거나 조회할 수 없습니다. 아무것도 설치되지 않았습니다.",
+    "not_in_catalog": "링크가 요청한 {{id}}은(는) LeviMC에 없거나 조회할 수 없습니다. 아무것도 설치되지 않았습니다.",
     "load_failed": "링크가 요청한 것은 {{id}}입니다. 아무것도 설치되지 않았습니다.",
     "version_unavailable": "링크가 요청한 {{name}} {{version}} 버전에는 {{platform}}용 빌드가 없습니다. 아무것도 설치되지 않았습니다. 아래에서 다른 버전을 선택하세요.",
     "variant_unavailable": "링크가 요청한 {{name}}의 {{variant}} 변형에는 {{platform}}용 빌드가 없습니다. 아무것도 설치되지 않았습니다.",

@@ -136,7 +136,7 @@
       "launch_dependencies": "Jeśli brakuje GameInput, środowiska Visual C++ Runtime lub Gaming Services, LeviLauncher przeprowadzi Cię przez ich instalację przed uruchomieniem.",
       "mods_card": "Karta Mody pokazuje włączone mody bieżącej instancji i jednym kliknięciem otwiera pełną stronę modów.",
       "content_counts_card": "Karta Zawartość pokazuje liczbę światów, pakietów zasobów i pakietów zachowań, a każdy wiersz otwiera odpowiednią stronę.",
-      "content_download_sources": "Użyj karty pobierania, aby przeglądać Rynek zasobów (LeviMC i CurseForge) bez opuszczania launchera.",
+      "content_download_sources": "Użyj karty Centrum zasobów, aby przeglądać LeviMC i CurseForge bez opuszczania launchera.",
       "settings_personalize": "W Ustawieniach dostosujesz motyw, kolor, tło i inne opcje wyglądu do swoich preferencji.",
       "settings_storage_path": "Ścieżki przechowywania możesz zmienić w Ustawieniach. Przed przeniesieniem zawartości upewnij się, że katalog docelowy jest zapisywalny.",
       "download_mirror": "Jeśli pobieranie jest wolne, spróbuj zmienić serwer lustrzany lub powiązane opcje sieciowe w Ustawieniach.",
@@ -1093,7 +1093,7 @@
     "ERR_NOT_A_MODPACK": "To nie jest modpack. Plik .mcmodpack musi być archiwum ZIP, którego lip.toml zależy od \"@modpack\" i od gry (github.com/LiteLDev/minecraft).",
     "ERR_FILE_NOT_FOUND": "Nie znaleziono pliku ani folderu.",
     "ERR_ARKE_GAME_UNSUPPORTED": "Arke nie ma wersji dla wersji gry tej instancji.",
-    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke wymaga innej wersji LeviLamina niż ta instancja. Najpierw zainstaluj Arke z jego strony w Sklepie, a potem paczkę shaderów.",
+    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke wymaga innej wersji LeviLamina niż ta instancja. Najpierw zainstaluj Arke z jego strony na LeviMC, a potem paczkę shaderów.",
     "ERR_PKG_INDEX_UNAVAILABLE": "Nie można połączyć się z katalogiem modów (levimc.org).",
     "ERR_MODCFG_PATH": "Nie można otworzyć tego pliku konfiguracji.",
     "ERR_MODCFG_READ": "Nie można odczytać pliku konfiguracji.",
@@ -1229,7 +1229,7 @@
     "decline": "Odrzuć i zakończ"
   },
   "contentdownload": {
-    "title": "Rynek zasobów"
+    "title": "Centrum zasobów"
   },
   "curseforge": {
     "title": "CurseForge",
@@ -1374,14 +1374,14 @@
     },
     "guide": {
       "open_button": "Przewodnik dewelopera",
-      "title": "Przewodnik dewelopera Rynku zasobów",
-      "description": "Jeśli chcesz, aby Twój mod pojawił się na Rynku zasobów w LeviLauncher, opublikuj go z plikiem lip.toml zgodnie z dokumentacją.",
+      "title": "Przewodnik dewelopera LeviMC",
+      "description": "Jeśli chcesz, aby Twój mod pojawił się na LeviMC w LeviLauncher, opublikuj go z plikiem lip.toml zgodnie z dokumentacją.",
       "manifest_hint": "LeviLauncher wyświetla mod, gdy lip.toml jego najnowszej wersji ma wpis z side = \"client\" i platform = \"win-x64\", i instaluje wybrany dla nich wariant: najpierw \"client\", potem domyślny wariant \"\", a następnie pozostałe według nazwy.",
       "variant_hint": "Dodaj wpis dla każdej obsługiwanej strony i platformy, np. wpis [[variants.\"\"]] z side = \"client\" i platform = \"win-x64\" obok wpisu serwera. Z zalecanymi tagami, takimi jak \"library\" lub \"economy\", w [info] tags mod pojawi się w tych filtrach.",
       "docs_button": "Zobacz pełną specyfikację",
       "close_button": "Zamknij"
     },
-    "title": "Rynek zasobów",
+    "title": "LeviMC",
     "sort_options": {
       "relevance": "Trafność",
       "popularity": "Popularność",
@@ -1704,7 +1704,7 @@
     "mod_label": "Mod",
     "compatible_only": "Wyświetlane są tylko instancje z wersją gry obsługiwaną przez tego moda.",
     "no_compatible_instance": "Żadna z twoich instancji nie ma wersji gry obsługiwanej przez tego moda, więc wyświetlane są wszystkie.",
-    "not_in_catalog": "Link prosi o {{id}}, którego nie ma na Rynku zasobów lub nie udało się go sprawdzić. Nic nie zostało zainstalowane.",
+    "not_in_catalog": "Link prosi o {{id}}, którego nie ma na LeviMC lub nie udało się go sprawdzić. Nic nie zostało zainstalowane.",
     "load_failed": "Link prosił o {{id}}. Nic nie zostało zainstalowane.",
     "version_unavailable": "Link prosi o wersję {{version}} moda {{name}}, która nie ma kompilacji dla {{platform}}. Nic nie zostało zainstalowane; wybierz inną wersję poniżej.",
     "variant_unavailable": "Link prosi o wariant {{variant}} moda {{name}}, który nie ma kompilacji dla {{platform}}. Nic nie zostało zainstalowane.",

@@ -136,7 +136,7 @@
       "launch_dependencies": "Fehlen GameInput, die Visual C++ Runtime oder Gaming Services, führt dich LeviLauncher vor dem Start durch die Installation.",
       "mods_card": "Die Mods-Karte zeigt aktivierte Mods für die aktuelle Instanz an und öffnet mit einem Klick die vollständige Mods-Seite.",
       "content_counts_card": "Die Inhaltskarte zeigt die Anzahl der Welten, Ressourcenpakete und Verhaltenspakete an. Jede Zeile öffnet die entsprechende Seite.",
-      "content_download_sources": "Verwenden Sie die Download-Karte, um den Ressourcenmarkt (LeviMC und CurseForge) zu durchsuchen, ohne den Launcher zu verlassen.",
+      "content_download_sources": "Verwenden Sie die Karte Ressourcen-Hub, um LeviMC und CurseForge zu durchsuchen, ohne den Launcher zu verlassen.",
       "settings_personalize": "In den Einstellungen können Sie Design, Farbe, Hintergrund und andere Erscheinungsoptionen anpassen, um sie an Ihr Setup anzupassen.",
       "settings_storage_path": "Sie können Speicherpfade in den Einstellungen ändern. Stellen Sie sicher, dass das Zielverzeichnis beschreibbar ist, bevor Sie Inhalte verschieben.",
       "download_mirror": "Wenn Downloads langsam sind, versuchen Sie, Spiegelserver oder verwandte Netzwerkoptionen in den Einstellungen zu wechseln.",
@@ -1093,7 +1093,7 @@
     "ERR_NOT_A_MODPACK": "Kein Modpack. Eine .mcmodpack-Datei muss ein ZIP-Archiv sein, dessen lip.toml von \"@modpack\" und vom Spiel (github.com/LiteLDev/minecraft) abhängt.",
     "ERR_FILE_NOT_FOUND": "Datei oder Ordner nicht gefunden.",
     "ERR_ARKE_GAME_UNSUPPORTED": "Für die Spielversion dieser Instanz gibt es keine Arke-Version.",
-    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke benötigt eine andere LeviLamina-Version als diese Instanz. Installiere zuerst Arke über seine Seite im Marktplatz und dann das Shaderpack.",
+    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke benötigt eine andere LeviLamina-Version als diese Instanz. Installiere zuerst Arke über seine Seite auf LeviMC und dann das Shaderpack.",
     "ERR_PKG_INDEX_UNAVAILABLE": "Der Mod-Katalog (levimc.org) ist nicht erreichbar.",
     "ERR_MODCFG_PATH": "Diese Konfigurationsdatei kann nicht geöffnet werden.",
     "ERR_MODCFG_READ": "Die Konfigurationsdatei kann nicht gelesen werden.",
@@ -1229,7 +1229,7 @@
     "decline": "Ablehnen und beenden"
   },
   "contentdownload": {
-    "title": "Ressourcenmarkt"
+    "title": "Ressourcen-Hub"
   },
   "curseforge": {
     "title": "CurseForge",
@@ -1374,14 +1374,14 @@
     },
     "guide": {
       "open_button": "Entwickler-Leitfaden",
-      "title": "Entwickler-Leitfaden für den Ressourcenmarkt",
-      "description": "Damit Ihre Mod im Ressourcenmarkt von LeviLauncher erscheint, veröffentlichen Sie sie mit einer lip.toml, wie in der Dokumentation beschrieben.",
+      "title": "Entwickler-Leitfaden für LeviMC",
+      "description": "Damit Ihre Mod in LeviLauncher auf LeviMC erscheint, veröffentlichen Sie sie mit einer lip.toml, wie in der Dokumentation beschrieben.",
       "manifest_hint": "LeviLauncher listet eine Mod, wenn die lip.toml ihrer neuesten Version einen Eintrag mit side = \"client\" und platform = \"win-x64\" hat, und installiert die dafür gewählte Variante: zuerst \"client\", dann die Standardvariante \"\", dann die übrigen nach Name.",
       "variant_hint": "Fügen Sie für jede unterstützte Seite und Plattform einen Eintrag hinzu, z. B. einen [[variants.\"\"]]-Eintrag mit side = \"client\" und platform = \"win-x64\" neben dem Eintrag für den Server. Mit empfohlenen Tags wie \"library\" oder \"economy\" in [info] tags erscheint die Mod unter diesen Filtern.",
       "docs_button": "Vollständige Spezifikation anzeigen",
       "close_button": "Schließen"
     },
-    "title": "Ressourcenmarkt",
+    "title": "LeviMC",
     "sort_options": {
       "relevance": "Relevanz",
       "popularity": "Beliebtheit",
@@ -1705,7 +1705,7 @@
     "mod_label": "Mod",
     "compatible_only": "Es werden nur Instanzen mit einer Spielversion angezeigt, die diese Mod unterstützt.",
     "no_compatible_instance": "Keine deiner Instanzen hat eine Spielversion, die diese Mod unterstützt, daher werden alle angezeigt.",
-    "not_in_catalog": "Der Link verlangt {{id}}, das nicht im Ressourcenmarkt ist oder nicht abgerufen werden konnte. Es wurde nichts installiert.",
+    "not_in_catalog": "Der Link verlangt {{id}}, das nicht auf LeviMC ist oder nicht abgerufen werden konnte. Es wurde nichts installiert.",
     "load_failed": "Der Link verlangte {{id}}. Es wurde nichts installiert.",
     "version_unavailable": "Der Link verlangt Version {{version}} von {{name}}, für die es keinen Build für {{platform}} gibt. Es wurde nichts installiert; wähle unten eine andere Version.",
     "variant_unavailable": "Der Link verlangt die Variante {{variant}} von {{name}}, für die es keinen Build für {{platform}} gibt. Es wurde nichts installiert.",

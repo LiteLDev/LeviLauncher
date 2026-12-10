@@ -336,14 +336,18 @@ Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: desktopicon
 
 [Registry]
-; levilauncher:// links, such as the install buttons on levimc.org/mods. HKA is
+; levimc:// links, such as the install buttons on levimc.org/mods. HKA is
 ; HKLM here (PrivilegesRequired=admin), like the rest of the install. The
 ; launcher validates the link and only opens the mod's page, where the user
 ; picks the instance and confirms; the link never installs anything by itself.
-Root: HKA; Subkey: "Software\Classes\levilauncher"; ValueType: string; ValueName: ""; ValueData: "URL:LeviLauncher"; Flags: uninsdeletekey
-Root: HKA; Subkey: "Software\Classes\levilauncher"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
-Root: HKA; Subkey: "Software\Classes\levilauncher\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"",0"
-Root: HKA; Subkey: "Software\Classes\levilauncher\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""
+; lip registers the same scheme: the program installed last opens the links
+; and hands those of the other side (side=server here) to the other program.
+; The levilauncher scheme of earlier versions is removed.
+Root: HKA; Subkey: "Software\Classes\levilauncher"; ValueType: none; Flags: deletekey dontcreatekey
+Root: HKA; Subkey: "Software\Classes\levimc"; ValueType: string; ValueName: ""; ValueData: "URL:LeviMC"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\levimc"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\levimc\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"",0"
+Root: HKA; Subkey: "Software\Classes\levimc\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" --uri ""%1"""
 
 ; Register LeviLauncher in Open With for Minecraft content, Levi mods and
 ; Levi modpacks (.mcmodpack).

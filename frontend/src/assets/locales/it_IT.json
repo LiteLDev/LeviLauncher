@@ -1701,7 +1701,7 @@
     "resolving_download": "Recupero del link…"
   },
   "deeplink": {
-    "dialog_notice": "Un link levilauncher://, da un sito web o da un'altra app, ha chiesto di installare questa mod. Non viene installato nulla finché non scegli un'istanza e confermi.",
+    "dialog_notice": "Un link levimc://, da un sito web o da un'altra app, ha chiesto di installare questa mod. Non viene installato nulla finché non scegli un'istanza e confermi.",
     "mod_label": "Mod",
     "compatible_only": "Sono elencate solo le istanze con una versione del gioco supportata da questa mod.",
     "no_compatible_instance": "Nessuna delle tue istanze usa una versione del gioco supportata da questa mod, quindi sono elencate tutte.",
@@ -1710,7 +1710,8 @@
     "version_unavailable": "Il link chiede la versione {{version}} di {{name}}, che non ha una build per {{platform}}. Non è stato installato nulla; scegli un'altra versione qui sotto.",
     "variant_unavailable": "Il link chiede la variante {{variant}} di {{name}}, che non ha una build per {{platform}}. Non è stato installato nulla.",
     "no_installable_version": "{{name}} non ha versioni installabili su {{platform}}. Non è stato installato nulla.",
-    "no_instances": "Il link chiede di installare una mod, ma non c'è ancora nessuna istanza. Creane una, poi riapri il link."
+    "no_instances": "Il link chiede di installare una mod, ma non c'è ancora nessuna istanza. Creane una, poi riapri il link.",
+    "server_needs_lip": "Il link chiede di installare {{name}} su un server. I server si installano con lip, che non è installato: scaricalo da {{url}} e riapri il link. Non è stato installato nulla."
   },
   "import": {
     "file_filter": "File importabili",

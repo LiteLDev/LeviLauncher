@@ -1701,7 +1701,7 @@
     "resolving_download": "Wird ermittelt…"
   },
   "deeplink": {
-    "dialog_notice": "Ein levilauncher://-Link von einer Website oder einer anderen App möchte diese Mod installieren. Es wird nichts installiert, bis du eine Instanz auswählst und bestätigst.",
+    "dialog_notice": "Ein levimc://-Link von einer Website oder einer anderen App möchte diese Mod installieren. Es wird nichts installiert, bis du eine Instanz auswählst und bestätigst.",
     "mod_label": "Mod",
     "compatible_only": "Es werden nur Instanzen mit einer Spielversion angezeigt, die diese Mod unterstützt.",
     "no_compatible_instance": "Keine deiner Instanzen hat eine Spielversion, die diese Mod unterstützt, daher werden alle angezeigt.",
@@ -1710,7 +1710,8 @@
     "version_unavailable": "Der Link verlangt Version {{version}} von {{name}}, für die es keinen Build für {{platform}} gibt. Es wurde nichts installiert; wähle unten eine andere Version.",
     "variant_unavailable": "Der Link verlangt die Variante {{variant}} von {{name}}, für die es keinen Build für {{platform}} gibt. Es wurde nichts installiert.",
     "no_installable_version": "{{name}} hat keine Version, die auf {{platform}} installiert werden kann. Es wurde nichts installiert.",
-    "no_instances": "Der Link möchte eine Mod installieren, aber es gibt noch keine Instanz. Erstelle eine und öffne den Link dann erneut."
+    "no_instances": "Der Link möchte eine Mod installieren, aber es gibt noch keine Instanz. Erstelle eine und öffne den Link dann erneut.",
+    "server_needs_lip": "Der Link möchte {{name}} auf einem Server installieren. Server werden mit lip eingerichtet, das nicht installiert ist: Lade es von {{url}} herunter und öffne den Link erneut. Es wurde nichts installiert."
   },
   "import": {
     "file_filter": "Importierbare Dateien",

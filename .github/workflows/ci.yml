@@ -91,7 +91,7 @@ jobs:
         working-directory: frontend
         run: npm run test:modcatalog
 
-      - name: Test the levilauncher:// link routes
+      - name: Test the levimc:// link routes
         working-directory: frontend
         run: npm run test:deeplink
 

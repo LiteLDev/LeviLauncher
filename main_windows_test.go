@@ -33,14 +33,14 @@ func TestUpdateStartupWaitsForPreviousInstance(t *testing.T) {
 }
 
 func TestDeepLinkFromArgs(t *testing.T) {
-	link, err := deepLinkFromArgs([]string{"--debug", "levilauncher://install/github.com/LiteLDev/Arke?version=0.1.6"})
+	link, err := deepLinkFromArgs([]string{"--debug", "levimc://install/github.com/LiteLDev/Arke?version=0.1.6"})
 	if err != nil || link == nil || link.ModulePath != "github.com/LiteLDev/Arke" || link.Version != "0.1.6" {
 		t.Fatalf("deepLinkFromArgs = %+v, %v", link, err)
 	}
 	if link, err := deepLinkFromArgs([]string{"--launch=x"}); link != nil || err != nil {
 		t.Fatalf("no link: deepLinkFromArgs = %+v, %v", link, err)
 	}
-	if link, err := deepLinkFromArgs([]string{"levilauncher://install/C:/Windows"}); link != nil || err == nil {
+	if link, err := deepLinkFromArgs([]string{"levimc://install/C:/Windows"}); link != nil || err == nil {
 		t.Fatalf("invalid link: deepLinkFromArgs = %+v, %v", link, err)
 	}
 }
@@ -54,8 +54,8 @@ func TestSingleInstanceCommand(t *testing.T) {
 	}{
 		{"", nil, "focus\t1\n"},
 		{" My Instance ", nil, "launch\tMy Instance\n"},
-		{"", link, "uri\tlevilauncher://install/github.com/LiteLDev/Arke?version=0.1.6\n"},
-		{"My Instance", link, "uri\tlevilauncher://install/github.com/LiteLDev/Arke?version=0.1.6\n"},
+		{"", link, "uri\tlevimc://install/github.com/LiteLDev/Arke?version=0.1.6\n"},
+		{"My Instance", link, "uri\tlevimc://install/github.com/LiteLDev/Arke?version=0.1.6\n"},
 	} {
 		if got := singleInstanceCommand(tc.version, tc.link); got != tc.want {
 			t.Errorf("singleInstanceCommand(%q, %v) = %q, want %q", tc.version, tc.link, got, tc.want)
@@ -78,7 +78,7 @@ func TestSingleInstanceActions(t *testing.T) {
 		"launch\t" + `..\..\evil`,
 		"launch\t",
 		"uri\tlevilauncher://run/github.com/a/b",
-		"uri\tlevilauncher://install/github.com/a/../b",
+		"uri\tlevimc://install/github.com/a/../b",
 		"uri\thttps://example.com/x",
 		"uri",
 		"unknown\tx",

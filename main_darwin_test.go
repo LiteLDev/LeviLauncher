@@ -72,13 +72,25 @@ func TestHandleDarwinSecondInstanceArgs(t *testing.T) {
 	t.Run("deep link delivers and focuses", func(t *testing.T) {
 		var delivered string
 		focused := false
-		handleDarwinSecondInstanceArgs([]string{"levilauncher://mods/example"},
+		handleDarwinSecondInstanceArgs([]string{"levimc://mods/example"},
 			func(raw string) error { delivered = raw; return nil },
 			func(string) { t.Fatal("unexpected launch") },
 			func() { focused = true },
 		)
-		if delivered != "levilauncher://mods/example" || !focused {
+		if delivered != "levimc://mods/example" || !focused {
 			t.Fatalf("delivered=%q focused=%v", delivered, focused)
+		}
+	})
+
+	t.Run("--uri link from lip delivers", func(t *testing.T) {
+		var delivered string
+		handleDarwinSecondInstanceArgs([]string{"/Applications/LeviLauncher.app/Contents/MacOS/LeviLauncher", "--uri", "levimc://install/github.com/a/b?side=client"},
+			func(raw string) error { delivered = raw; return nil },
+			func(string) { t.Fatal("unexpected launch") },
+			func() {},
+		)
+		if delivered != "levimc://install/github.com/a/b?side=client" {
+			t.Fatalf("delivered=%q", delivered)
 		}
 	})
 }

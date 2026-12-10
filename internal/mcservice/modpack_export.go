@@ -15,6 +15,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/modpack"
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgfile"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/utils"
 )
@@ -33,13 +34,20 @@ var modpackLoaderDB = func() (modindex.LoaderDB, error) {
 }
 
 // modpackSource is what exporting the instance reads, for the player (""
-// picks one as installing a world does).
+// picks one as installing a world does). The game version of the instance
+// is the game dependency of the export: an instance whose game version is
+// unknown, or cannot be written as a SemVer version a.b.c
+// (pkgmodel.ClientGameVersions: 1.21.130.3 is 1.21.130), cannot be exported (ERR_MODPACK_NO_GAME_VERSION).
 func modpackSource(name, player string) (modpack.Source, types.ModpackExportPlan, string) {
 	plan := types.ModpackExportPlan{Name: name}
 	meta := GetVersionMeta(name)
 	plan.GameVersion = meta.GameVersion
 	if meta.PackageType == "uwp" {
 		return modpack.Source{}, plan, "ERR_UWP_UNSUPPORTED_FEATURE"
+	}
+	game, _, ok := pkgmodel.ClientGameVersions(meta.GameVersion)
+	if !ok {
+		return modpack.Source{}, plan, "ERR_MODPACK_NO_GAME_VERSION"
 	}
 	vdir, err := apppath.InstancesDir()
 	if err != nil || strings.TrimSpace(vdir) == "" {
@@ -63,7 +71,7 @@ func modpackSource(name, player string) (modpack.Source, types.ModpackExportPlan
 		InstanceDir:   dir,
 		Lock:          lock,
 		Platform:      modpackPlatform,
-		GameVersion:   meta.GameVersion,
+		Game:          game,
 		BehaviorPacks: roots.BehaviorPacks,
 		ResourcePacks: roots.ResourcePacks,
 		SkinPacks:     roots.SkinPacks,
@@ -75,7 +83,9 @@ func modpackSource(name, player string) (modpack.Source, types.ModpackExportPlan
 }
 
 // PlanModpackExport is what exporting the instance as a modpack shares
-// (LiteLDev/LeviLauncher#311), the worlds those of the player.
+// (LiteLDev/LeviLauncher#311), the worlds those of the player. Every export
+// is a modpack of the game version of the instance, with LeviLamina when
+// the instance has it.
 func PlanModpackExport(name, player string) types.ModpackExportPlan {
 	src, result, code := modpackSource(name, player)
 	if code != "" {
@@ -88,9 +98,9 @@ func PlanModpackExport(name, player string) types.ModpackExportPlan {
 		return result
 	}
 	result.Items = plan.Items
-	result.Modpack = plan.Modpack
+	result.Game = plan.Game
 	result.LeviLamina = plan.LeviLamina
-	if plan.Modpack {
+	if plan.LeviLamina != "" {
 		if db, err := modpackLoaderDB(); err == nil {
 			var gameRanges []string
 			if plan.Game != "" {
@@ -104,8 +114,14 @@ func PlanModpackExport(name, player string) types.ModpackExportPlan {
 	return result
 }
 
+// ModpackFileExtension is the file extension of a modpack: a ZIP archive
+// whose lip.toml depends on "@modpack".
+const ModpackFileExtension = ".mcmodpack"
+
 // ExportModpack writes the instance as a modpack to request.Output, a ZIP
-// file, through a staging file so that a failure leaves no partial file.
+// archive with the .mcmodpack extension (appended when the output has
+// another one), through a staging file so that a failure leaves no partial
+// file.
 func ExportModpack(ctx context.Context, name string, request types.ModpackExportRequest) types.ModpackExportResult {
 	result := types.ModpackExportResult{}
 	output := strings.TrimSpace(request.Output)
@@ -113,8 +129,8 @@ func ExportModpack(ctx context.Context, name string, request types.ModpackExport
 		result.ErrorCode = "ERR_MODPACK_OUTPUT"
 		return result
 	}
-	if !strings.EqualFold(filepath.Ext(output), ".zip") {
-		output += ".zip"
+	if !strings.EqualFold(filepath.Ext(output), ModpackFileExtension) {
+		output += ModpackFileExtension
 	}
 	result.Path = output
 	src, _, code := modpackSource(name, request.Player)
@@ -160,6 +176,9 @@ func ExportModpack(ctx context.Context, name string, request types.ModpackExport
 		return result
 	case errors.Is(werr, modpack.ErrInvalidMeta):
 		result.ErrorCode = "ERR_MODPACK_INVALID_METADATA"
+		return result
+	case errors.Is(werr, modpack.ErrNoGameVersion):
+		result.ErrorCode = "ERR_MODPACK_NO_GAME_VERSION"
 		return result
 	case werr != nil || cerr != nil:
 		result.ErrorCode = "ERR_MODPACK_EXPORT"

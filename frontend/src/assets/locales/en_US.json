@@ -1355,6 +1355,7 @@
     "ERR_PKG_VERSION_REQUIRED": "Package version is required",
     "ERR_PKG_LOCAL_NOT_FOUND": "Package file or folder not found.",
     "ERR_PKG_LOCAL_NOT_A_PACKAGE": "Not a LeviMC package (no lip.toml).",
+    "ERR_WORLD_EXISTS_SKIPPED": "World exists; skipped.",
     "ERR_PKG_INSTALL_FAILED": "Failed to install package",
     "ERR_PKG_UNINSTALL_FAILED": "Failed to uninstall package",
     "ERR_PKG_QUERY_FAILED": "Failed to query package state",
@@ -1441,7 +1442,8 @@
     "ERR_UPGRADE_INSTALLER_NOT_SPECIFIED": "No installer was selected.",
     "ERR_UWP_DELTA_UNAVAILABLE": "This version can't be upgraded by downloading only changes (the server or package does not support it). Download the full package instead.",
     "ERR_UWP_DELTA_DOWNLOAD": "Downloading the changed blocks failed. Check your connection and try again; the instance was not changed.",
-    "ERR_UNSUPPORTED_FILE": "Unsupported file or folder. Import .mcworld, .mcpack, .mcaddon, .mcmod, .zip, .toml, .dll or a folder.",
+    "ERR_UNSUPPORTED_FILE": "Unsupported file or folder. Import .mcworld, .mcpack, .mcaddon, .mcmod, .mcmodpack, .zip, .toml, .dll or a folder.",
+    "ERR_NOT_A_MODPACK": "Not a modpack. A .mcmodpack file must be a ZIP archive whose lip.toml depends on \"@modpack\" and on the game (github.com/LiteLDev/minecraft).",
     "ERR_FILE_NOT_FOUND": "File or folder not found.",
     "ERR_ARKE_GAME_UNSUPPORTED": "Arke has no version for this instance's game version.",
     "ERR_ARKE_NEEDS_LL_CHANGE": "Arke needs another LeviLamina version than this instance has. Install Arke from its page in the Marketplace first, then install the shader pack.",
@@ -1459,7 +1461,8 @@
     "ERR_MODPACK_NO_CLIENT_ENTRY": "This package has nothing for the Minecraft client.",
     "ERR_MODPACK_NO_GAME_DEPENDENCY": "This modpack does not say which Minecraft or LeviLamina it needs.",
     "ERR_MODPACK_LOADER_DB": "Cannot load the LeviLamina version list. Check your connection and try again.",
-    "ERR_MODPACK_NO_GAME": "No released Minecraft version satisfies what this modpack needs."
+    "ERR_MODPACK_NO_GAME": "No released Minecraft version satisfies what this modpack needs.",
+    "ERR_MODPACK_NO_GAME_VERSION": "This instance's game version is unknown or is not a version such as 1.21.130, so it cannot be exported as a modpack."
   },
   "filemanager": {
     "sort": {
@@ -2788,7 +2791,7 @@
     "choose_files": "Choose files…",
     "choose_folders": "Choose folders…",
     "more_options": "More import options",
-    "drop_hint": "Drop worlds, packs, add-ons, mods (.mcworld .mcpack .mcaddon .mcmod .zip .toml .dll) or folders to import",
+    "drop_hint": "Drop worlds, packs, add-ons, mods (.mcworld .mcpack .mcaddon .mcmod .mcmodpack .zip .toml .dll) or folders to import",
     "overwrite_body": "Something with the same name or UUID is already installed. Overwrite it?",
     "dll": {
       "title": "Fill in the DLL mod manifest",
@@ -2876,7 +2879,7 @@
       "description": "Choose what to share. Packages installed from outside are referenced by exact version and downloaded on import; only what exists nowhere else is put into the file.",
       "confirm": "Export…",
       "save_title": "Save modpack",
-      "zip_filter": "Modpack (ZIP)",
+      "file_filter": "Modpack (.mcmodpack)",
       "done": "Modpack saved to {{path}}",
       "failed": "Export failed ({{code}})",
       "name": "Name",
@@ -2886,8 +2889,8 @@
       "id_invalid": "Use a module path such as modpack.local/my-pack",
       "version_invalid": "Use a version such as 1.0.0",
       "name_required": "Enter a name",
-      "kind_modpack": "Modpack: importing it creates a new instance with LeviLamina {{leviLamina}} (built on Minecraft {{game}}).",
-      "kind_content": "Content pack: without LeviLamina it can be imported into an instance of any game version where the content works.",
+      "kind_modpack": "Modpack for Minecraft {{game}} with LeviLamina {{leviLamina}}: importing it creates a new instance with them.",
+      "kind_modpack_no_loader": "Modpack for Minecraft {{game}} without LeviLamina: importing it creates a new instance of that game version.",
       "game_differs": "This instance runs Minecraft {{game}}, but LeviLamina of this version sets up Minecraft {{setup}} on import.",
       "player": "Worlds of player",
       "contents": "Contents",
@@ -2898,9 +2901,10 @@
       "group": {
         "dependency": "Dependencies",
         "config": "Mod configuration",
-        "mod": "Mods added by hand",
+        "mod": "Mods",
         "localPackage": "Local packages",
         "world": "Worlds",
+        "addon": "Add-ons",
         "behaviorPack": "Behavior packs",
         "resourcePack": "Resource packs",
         "skinPack": "Skin packs"
@@ -2908,9 +2912,10 @@
       "group_hint": {
         "dependency": "Downloaded on import at the exact version installed here.",
         "config": "Your settings, applied over the mods' defaults.",
-        "mod": "Put into the file, as nobody can download them.",
+        "mod": "Put into the file as .mcmod.",
         "localPackage": "Put into the file, as they were installed from local files.",
         "world": "Put into the file as .mcworld.",
+        "addon": "Put into the file as .mcaddon.",
         "behaviorPack": "Put into the file as .mcpack.",
         "resourcePack": "Put into the file as .mcpack.",
         "skinPack": "Put into the file as .mcpack."
@@ -2924,6 +2929,7 @@
       "download_and_create": "Download game and create",
       "target": "Minecraft {{game}} with LeviLamina {{leviLamina}}",
       "target_game": "Minecraft {{game}}",
+      "target_no_loader": "Minecraft {{game}}, without LeviLamina",
       "installer_ready": "The game installer is already downloaded and will be reused.",
       "installer_download": "The game installer will be downloaded first; you'll be asked to create the instance when it finishes.",
       "installer_missing": "No installer for this game version is available to download.",

@@ -37,17 +37,39 @@ var _ packageEngine = (*engine.Engine)(nil)
 
 // BedrockLayoutFor is where the Bedrock content of packages of an
 // instance (an absolute workspace directory) goes: the instance's packs
-// and worlds. nil leaves the engine's server layout; mcservice sets it.
-var BedrockLayoutFor func(workDir string) *install.BedrockLayout
+// and worlds, the worlds of the player when not "" (WithPlayer). nil leaves
+// the engine's server layout; mcservice sets it.
+var BedrockLayoutFor func(workDir, player string) *install.BedrockLayout
+
+type playerKey struct{}
+
+// WithPlayer is a context whose package operations put the worlds of
+// "mcworld" assets into the worlds of the player (a folder under the Users
+// folder of the game data), instead of the player the layout picks.
+func WithPlayer(ctx context.Context, player string) context.Context {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	return context.WithValue(ctx, playerKey{}, strings.TrimSpace(player))
+}
+
+// playerOf is the player of WithPlayer, or "".
+func playerOf(ctx context.Context) string {
+	if ctx == nil {
+		return ""
+	}
+	p, _ := ctx.Value(playerKey{}).(string)
+	return p
+}
 
 // newEngine builds the engine for an absolute workspace directory (empty
 // for directory-independent calls such as CacheClean); replaced in tests.
 // It turns on the engine's temporary compatibility layer for tooth.json
 // dependencies on "X#client" (internal/pkgcore/engine/compat_legacy_variants.go).
-var newEngine = func(workDir string, r report.Reporter) packageEngine {
+var newEngine = func(ctx context.Context, workDir string, r report.Reporter) packageEngine {
 	options := engine.Options{GithubProxy: EffectiveGithubProxy(), HTTPClient: engineHTTPClient, LegacyRoleVariants: true}
 	if BedrockLayoutFor != nil && workDir != "" {
-		options.BedrockLayout = BedrockLayoutFor(workDir)
+		options.BedrockLayout = BedrockLayoutFor(workDir, playerOf(ctx))
 	}
 	if GameVersionFor != nil && workDir != "" {
 		options.GameVersion = GameVersionFor(workDir)
@@ -229,7 +251,7 @@ func callEngine(ctx context.Context, workDir string, r report.Reporter, usesCach
 			err = fmt.Errorf("package engine panic: %v", p)
 		}
 	}()
-	eng := newEngine(workDir, r)
+	eng := newEngine(ctx, workDir, r)
 	if c, ok := eng.(io.Closer); ok {
 		defer c.Close()
 	}
@@ -280,6 +302,17 @@ func runPackageTask(ctx context.Context, method string, workDir string, packages
 			} else {
 				log.Printf("pkg info: %s", message)
 			}
+		}
+		// Before an operation changes the instance, the content no package
+		// owns is recorded as the content packages it is (adoption).
+		if exclusive {
+			adoptLocked(dir, func(msg string) {
+				if tracker != nil {
+					tracker.Info(msg)
+				} else {
+					log.Printf("pkg info: %s", msg)
+				}
+			})
 		}
 		return callEngine(ctx, dir, reporter, exclusive, fn)
 	}()
@@ -541,7 +574,11 @@ func contentDirs(workDir string, layout *install.BedrockLayout, files, worlds []
 			return
 		}
 		seen[key] = true
-		out = append(out, ContentDir{Kind: kind, Path: filepath.Join(workDir, filepath.FromSlash(rel))})
+		p := filepath.FromSlash(rel)
+		if !filepath.IsAbs(p) {
+			p = filepath.Join(workDir, p) // a layout outside the instance records absolute paths
+		}
+		out = append(out, ContentDir{Kind: kind, Path: filepath.Clean(p)})
 	}
 	for _, file := range files {
 		f := strings.ReplaceAll(strings.TrimSpace(file), `\`, "/")
@@ -574,8 +611,12 @@ func modFolderOf(file string) (string, bool) {
 }
 
 // ListPackageStates returns the installed packages of workDir keyed by
-// package id (PackageKey), with the mod folders their files record.
+// package id (PackageKey), with the mod folders their files record; the
+// first call for an instance adopts its content first (AdoptContentOnce).
 func ListPackageStates(ctx context.Context, workDir string) (map[string]PackageInstallState, error) {
+	// The first time the launcher opens the instance, the content no package
+	// owns is recorded as the content packages it is.
+	AdoptContentOnce(ctx, workDir)
 	var packages []engine.InstalledPackage
 	err := runPackageTask(ctx, "List", workDir, nil, false, false, func(ctx context.Context, e packageEngine) error {
 		var err error
@@ -587,7 +628,7 @@ func ListPackageStates(ctx context.Context, workDir string) (map[string]PackageI
 	}
 	var layout *install.BedrockLayout
 	if BedrockLayoutFor != nil {
-		layout = BedrockLayoutFor(workDir)
+		layout = BedrockLayoutFor(workDir, "")
 	}
 	return buildPackageInstallStateIndexIn(workDir, layout, packages), nil
 }

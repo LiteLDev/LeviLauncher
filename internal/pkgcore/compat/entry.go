@@ -137,9 +137,6 @@ func parseEntry(e *doc.Object) (*pkgmodel.Entry, error) {
 			entry.Assets = append(entry.Assets, asset)
 		}
 	}
-	if nMcmod > 1 {
-		return nil, fmt.Errorf("Invalid package file at $.assets: has more than one asset of type \"mcmod\".")
-	}
 
 	entry.Side, _ = stringMember(e, "side")
 	if entry.Side != pkgmodel.SideServer && entry.Side != pkgmodel.SideClient {
@@ -161,6 +158,8 @@ func parseEntry(e *doc.Object) (*pkgmodel.Entry, error) {
 				entry.Modpack = true
 				continue
 			}
+			text, _ := stringMember(deps, key)
+			key = pkgmodel.ExpandBare(key) // a name without a path prefix is github.com/LiteLDev/<name>
 			r, reason, ok := ref.TryParse(key, false)
 			if !ok || r.Kind != ref.KindSpec || r.GitRef != nil {
 				detail := ""
@@ -170,12 +169,20 @@ func parseEntry(e *doc.Object) (*pkgmodel.Entry, error) {
 				return nil, fmt.Errorf("Invalid package file at $.deps[\"%s\"]: '%s' is not <package id> or"+
 					" <package id>#<variant>%s.", key, key, detail)
 			}
-			text, _ := stringMember(deps, key)
 			if _, err := semver.ParseVersionRange(text); err != nil {
 				return nil, fmt.Errorf("Invalid package file at $.deps[\"%s\"]: '%s' is not a version range.", key, text)
 			}
+			if pkgmodel.IsGameDependency(key) {
+				// Virtual: never fetched (pkgmodel.BDSID, pkgmodel.MinecraftID).
+				entry.Game = text
+				continue
+			}
 			entry.Deps = append(entry.Deps, pkgmodel.Dep{Key: key, Range: text})
 		}
+	}
+
+	if nMcmod > 1 && !entry.Modpack {
+		return nil, fmt.Errorf("Invalid package file at $.assets: has more than one asset of type \"mcmod\".")
 	}
 
 	for _, f := range []struct {

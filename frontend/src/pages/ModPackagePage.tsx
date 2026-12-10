@@ -96,6 +96,7 @@ import {
 } from "@/utils/content";
 import {
   displayIdentity,
+  displayPackageId,
   foldVariantIdentifier,
   LAUNCHER_PLATFORM,
   licenseFamily,
@@ -674,7 +675,8 @@ const ModPackagePage: React.FC = () => {
       const id = hash < 0 ? shown : shown.slice(0, hash);
       const variant = hash < 0 ? "" : shown.slice(hash);
       const ref = pkg?.detail?.dependencies[id.toLowerCase()];
-      return ref?.name ? `${ref.name}${variant}` : shown;
+      // The lookup uses the id; only what is shown drops levimc.internal.
+      return ref?.name ? `${ref.name}${variant}` : displayPackageId(shown);
     },
     [pkg?.detail],
   );
@@ -1591,10 +1593,10 @@ const ModPackagePage: React.FC = () => {
                         title={pkg.projectUrl}
                         onClick={() => Browser.OpenURL(pkg.projectUrl)}
                       >
-                        {pkg.identifier}
+                        {displayPackageId(pkg.identifier)}
                       </button>
                     ) : (
-                      pkg.identifier
+                      displayPackageId(pkg.identifier)
                     )}
                   </Chip.Label>
                 </Chip>

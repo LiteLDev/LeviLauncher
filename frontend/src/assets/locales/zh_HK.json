@@ -1322,6 +1322,7 @@
     "ERR_PKG_VERSION_REQUIRED": "必須指定套件的版本",
     "ERR_PKG_LOCAL_NOT_FOUND": "找不到套件檔案或資料夾。",
     "ERR_PKG_LOCAL_NOT_A_PACKAGE": "不是 LeviMC 套件（缺少 lip.toml）。",
+    "ERR_WORLD_EXISTS_SKIPPED": "世界已存在，已略過。",
     "ERR_PKG_INSTALL_FAILED": "安裝套件失敗",
     "ERR_PKG_UNINSTALL_FAILED": "解除安裝套件失敗",
     "ERR_PKG_QUERY_FAILED": "查詢套件狀態失敗",
@@ -1431,7 +1432,8 @@
     "ERR_UPGRADE_INSTALLER_NOT_SPECIFIED": "未選擇安裝包。",
     "ERR_UWP_DELTA_UNAVAILABLE": "這個版本無法只下載變動部分來升級（伺服器或安裝包不支援），請改為下載完整安裝包。",
     "ERR_UWP_DELTA_DOWNLOAD": "下載變動區塊失敗。請檢查網路後重試，實例沒有任何改動。",
-    "ERR_UNSUPPORTED_FILE": "不支援的檔案或資料夾。請匯入 .mcworld、.mcpack、.mcaddon、.mcmod、.zip、.toml、.dll 或資料夾。",
+    "ERR_UNSUPPORTED_FILE": "不支援的檔案或資料夾。請匯入 .mcworld、.mcpack、.mcaddon、.mcmod、.mcmodpack、.zip、.toml、.dll 或資料夾。",
+    "ERR_NOT_A_MODPACK": "不是整合包。.mcmodpack 檔案必須是 ZIP 壓縮檔，且其 lip.toml 依賴 \"@modpack\" 和遊戲（github.com/LiteLDev/minecraft）。",
     "ERR_FILE_NOT_FOUND": "找不到檔案或資料夾。",
     "ERR_ARKE_GAME_UNSUPPORTED": "Arke 沒有適用於此實例遊戲版本的版本。",
     "ERR_ARKE_NEEDS_LL_CHANGE": "Arke 需要的 LeviLamina 版本與此實例不同。請先在資源市場的 Arke 頁面安裝 Arke，再安裝光影包。",
@@ -1449,7 +1451,8 @@
     "ERR_MODPACK_NO_CLIENT_ENTRY": "此套件沒有適用於 Minecraft 用戶端的內容。",
     "ERR_MODPACK_NO_GAME_DEPENDENCY": "此整合包沒有聲明所需的 Minecraft 或 LeviLamina。",
     "ERR_MODPACK_LOADER_DB": "無法載入 LeviLamina 版本列表，請檢查網絡後重試。",
-    "ERR_MODPACK_NO_GAME": "沒有符合此整合包要求的正式版 Minecraft。"
+    "ERR_MODPACK_NO_GAME": "沒有符合此整合包要求的正式版 Minecraft。",
+    "ERR_MODPACK_NO_GAME_VERSION": "此實例的遊戲版本未知，或不是 1.21.130 這樣的版本號，無法匯出為整合包。"
   },
   "filemanager": {
     "sort": {
@@ -2784,7 +2787,7 @@
     "choose_files": "選擇檔案…",
     "choose_folders": "選擇資料夾…",
     "more_options": "更多匯入方式",
-    "drop_hint": "拖入地圖、資源包、附加包、模組（.mcworld .mcpack .mcaddon .mcmod .zip .toml .dll）或資料夾以匯入",
+    "drop_hint": "拖入地圖、資源包、附加包、模組（.mcworld .mcpack .mcaddon .mcmod .mcmodpack .zip .toml .dll）或資料夾以匯入",
     "overwrite_body": "已安裝同名或同 UUID 的內容，是否覆蓋？",
     "dll": {
       "title": "填寫 DLL 模組清單",
@@ -2872,7 +2875,7 @@
       "description": "選擇要分享的內容。從外部安裝的套件以精確版本引用，匯入時再下載；只有別處沒有的內容才會打包進檔案。",
       "confirm": "匯出…",
       "save_title": "儲存整合包",
-      "zip_filter": "整合包 (ZIP)",
+      "file_filter": "整合包 (.mcmodpack)",
       "done": "整合包已儲存到 {{path}}",
       "failed": "匯出失敗（{{code}}）",
       "name": "名稱",
@@ -2882,8 +2885,8 @@
       "id_invalid": "請使用模組路徑，例如 modpack.local/my-pack",
       "version_invalid": "請使用 1.0.0 這樣的版本號",
       "name_required": "請輸入名稱",
-      "kind_modpack": "整合包：匯入時會建立一個裝有 LeviLamina {{leviLamina}} 的新實例（基於 Minecraft {{game}}）。",
-      "kind_content": "內容包：不含 LeviLamina，可匯入到內容相容的任何遊戲版本的實例中。",
+      "kind_modpack": "適用於 Minecraft {{game}} 並帶有 LeviLamina {{leviLamina}} 的整合包：匯入時會以它們建立一個新實例。",
+      "kind_modpack_no_loader": "適用於 Minecraft {{game}}、不含 LeviLamina 的整合包：匯入時會建立一個該遊戲版本的新實例。",
       "game_differs": "本實例執行的是 Minecraft {{game}}，但匯入時該版本的 LeviLamina 會安裝 Minecraft {{setup}}。",
       "player": "世界所屬玩家",
       "contents": "內容",
@@ -2894,9 +2897,10 @@
       "group": {
         "dependency": "依賴",
         "config": "模組設定",
-        "mod": "手動加入的模組",
+        "mod": "模組",
         "localPackage": "本地套件",
         "world": "世界",
+        "addon": "附加包",
         "behaviorPack": "行為包",
         "resourcePack": "資源包",
         "skinPack": "皮膚包"
@@ -2904,9 +2908,10 @@
       "group_hint": {
         "dependency": "匯入時按此處安裝的精確版本下載。",
         "config": "你的設定，會覆蓋模組的預設設定。",
-        "mod": "打包進檔案，因為別處無法下載。",
+        "mod": "以 .mcmod 打包進檔案。",
         "localPackage": "打包進檔案，因為它們來自本地檔案。",
         "world": "以 .mcworld 打包進檔案。",
+        "addon": "以 .mcaddon 打包進檔案。",
         "behaviorPack": "以 .mcpack 打包進檔案。",
         "resourcePack": "以 .mcpack 打包進檔案。",
         "skinPack": "以 .mcpack 打包進檔案。"
@@ -2920,6 +2925,7 @@
       "download_and_create": "下載遊戲並建立",
       "target": "Minecraft {{game}} + LeviLamina {{leviLamina}}",
       "target_game": "Minecraft {{game}}",
+      "target_no_loader": "Minecraft {{game}}（不含 LeviLamina）",
       "installer_ready": "遊戲安裝檔已下載，將直接重用。",
       "installer_download": "將先下載遊戲安裝檔，下載完成後會提示你建立實例。",
       "installer_missing": "沒有可下載的該遊戲版本安裝檔。",

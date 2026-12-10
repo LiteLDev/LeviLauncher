@@ -29,8 +29,11 @@ const (
 var uuidPattern = regexp.MustCompile(`^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$`)
 
 // BedrockLayout is where Bedrock content goes in a workspace: directories
-// relative to the workspace root, '/'-separated, without a trailing '/'. The
-// zero value is not usable; ServerLayout is the layout of a server workspace.
+// relative to the workspace root, '/'-separated, without a trailing '/'. A
+// launcher whose game keeps its data outside the instance (a shared
+// games/com.mojang) gives absolute '/'-separated directories instead: the
+// files written below them are recorded by their absolute paths. The zero
+// value is not usable; ServerLayout is the layout of a server workspace.
 type BedrockLayout struct {
 	BehaviorPacks string
 	ResourcePacks string
@@ -41,7 +44,8 @@ type BedrockLayout struct {
 	// WorldsUnavailable says why an "mcworld" asset cannot be installed.
 	Worlds            string
 	WorldsUnavailable string
-	// TargetWorlds are the world directories (workspace-relative) whose pack
+	// TargetWorlds are the world directories (workspace-relative, or
+	// absolute below an absolute Worlds) whose pack
 	// lists activating packs changes, besides the worlds of the "mcworld"
 	// assets of the operation. root is the absolute workspace root.
 	TargetWorlds func(root string) ([]string, error)
@@ -570,4 +574,71 @@ func stripJSONExtensions(data []byte) []byte {
 		}
 	}
 	return out
+}
+
+// PackHeader is what the manifest.json of a pack says: its pack id (the
+// lowercase header.uuid), its header.version, and its kinds.
+type PackHeader struct {
+	ID                       string
+	Version                  any
+	Behavior, Resource, Skin bool
+}
+
+// FindPack is the pack of an "mcpack" archive (or a pack directory): the
+// directory of its manifest.json with the fewest segments ("" for the root)
+// and what it says; nil when that is no pack.
+func FindPack(src archive.Source) (string, *PackHeader, error) {
+	keys, err := archive.ListKeys(src)
+	if err != nil {
+		return "", nil, err
+	}
+	files := make([]assetFile, len(keys))
+	for i, k := range keys {
+		files[i] = assetFile{path: k}
+	}
+	dir, pack, err := findPack(src, files)
+	if err != nil || pack == nil {
+		return dir, nil, err
+	}
+	return dir, &PackHeader{ID: pack.id, Version: pack.version, Behavior: pack.behavior, Resource: pack.resource,
+		Skin: pack.skin}, nil
+}
+
+// FindWorld is the world of an "mcworld" archive (or a world directory): the
+// directory of its level.dat with the fewest segments ("" for the root) and
+// the first line of its levelname.txt ("" when it has none); false when it
+// has no level.dat.
+func FindWorld(src archive.Source) (dir, levelName string, ok bool, err error) {
+	keys, err := archive.ListKeys(src)
+	if err != nil {
+		return "", "", false, err
+	}
+	for _, k := range keys {
+		if k != levelDatFileName && !strings.HasSuffix(k, "/"+levelDatFileName) {
+			continue
+		}
+		d := parentOf(k)
+		if !ok || depth(d) < depth(dir) || (depth(d) == depth(dir) && d < dir) {
+			dir, ok = d, true
+		}
+	}
+	if !ok {
+		return "", "", false, nil
+	}
+	name := levelNameFile
+	if dir != "" {
+		name = dir + "/" + levelNameFile
+	}
+	for _, k := range keys {
+		if k == name {
+			content, err := readAll(src, k)
+			if err != nil {
+				return "", "", false, err
+			}
+			line, _ := bufio.NewReader(bytes.NewReader(content)).ReadString('\n')
+			levelName = strings.TrimSpace(strings.TrimPrefix(line, "\uFEFF"))
+			break
+		}
+	}
+	return dir, levelName, true, nil
 }

@@ -220,9 +220,6 @@ func parseEntryAt(element any, path string) (pkgmodel.Entry, error) {
 			mcmods++
 		}
 	}
-	if mcmods > 1 {
-		return e, invalid(path+".assets", "has more than one asset of type \"mcmod\"", nil)
-	}
 
 	if e.Side, err = readRequired(obj, "side", path, readSide); err != nil {
 		return e, err
@@ -234,7 +231,13 @@ func parseEntryAt(element any, path string) (pkgmodel.Entry, error) {
 	if err != nil {
 		return e, err
 	}
-	e.Deps, e.Modpack = deps.deps, deps.modpack
+	e.Deps, e.Modpack, e.Game = deps.deps, deps.modpack, deps.game
+	// Only the entry of a modpack may have several mods
+	// (lip.toml(5), "Assets").
+	if mcmods > 1 && !e.Modpack {
+		return e, invalid(path+".assets", "has more than one asset of type \"mcmod\", which only the"+
+			" entry of a modpack (\""+pkgmodel.ModpackKey+"\") may have", nil)
+	}
 	if e.Preserve, err = readOptional(obj, "preserve", path, arrayOf(readGlob)); err != nil {
 		return e, err
 	}
@@ -314,11 +317,13 @@ func readPlatform(element any, path string) (string, error) {
 	return platform, nil
 }
 
-// dependencies are the dependencies of "deps", and whether it has the virtual
-// dependency "@modpack".
+// dependencies are the dependencies of "deps", whether it has the virtual
+// dependency "@modpack", and the range of its game dependency
+// (pkgmodel.MinecraftID), which is not one of deps.
 type dependencies struct {
 	deps    []pkgmodel.Dep
 	modpack bool
+	game    string
 }
 
 func readDependencies(element any, path string) (dependencies, error) {
@@ -341,6 +346,8 @@ func readDependencies(element any, path string) (dependencies, error) {
 			deps.modpack = true
 			continue
 		}
+		// A name without a path prefix is github.com/LiteLDev/<name>.
+		name = pkgmodel.ExpandBare(name)
 		source, reason, ok := ref.TryParse(name, false)
 		if !ok || source.Kind != ref.KindSpec || source.GitRef != nil {
 			suffix := ""
@@ -356,6 +363,21 @@ func readDependencies(element any, path string) (dependencies, error) {
 		}
 		if _, err := semver.ParseVersionRange(text); err != nil {
 			return dependencies{}, invalid(memberPath, fmt.Sprintf("'%s' is not a version range", text), err)
+		}
+		if pkgmodel.IsGameDependency(name) {
+			if deps.game != "" {
+				return dependencies{}, invalid(memberPath,
+					fmt.Sprintf("'%s' is the game dependency, which appears more than once", name), nil)
+			}
+			deps.game = text
+			continue
+		}
+		for _, d := range deps.deps {
+			if ref.NamesEqual(d.Key, name) {
+				return dependencies{}, invalid(memberPath,
+					fmt.Sprintf("'%s' appears more than once (a name without a path prefix is %s<name>)",
+						name, pkgmodel.BarePrefix), nil)
+			}
 		}
 		deps.deps = append(deps.deps, pkgmodel.Dep{Key: name, Range: text})
 	}

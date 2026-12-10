@@ -84,6 +84,8 @@ export interface PackageEntry {
   deps: Record<string, string>;
   /** Whether `deps` has the virtual dependency `@modpack`: the entry is that of a modpack. */
   modpack: boolean;
+  /** The range of its dependency on the client game (`github.com/LiteLDev/minecraft`), which is not in `deps`. */
+  game?: string;
 }
 
 /** A version of a mod's detail (`versions[]`, newest first). */
@@ -171,14 +173,27 @@ export const MODPACK_RANGE = "*";
 /** Whether a key of `deps` is a virtual dependency: it starts with `@` and names no package. */
 export const isVirtualDependency = (key: string): boolean => key.trim().startsWith("@");
 
-/** The dependencies of `deps`, without the virtual ones. */
+/** A key of `deps` without a path prefix ("bds", "LeviLamina#client") is `github.com/LiteLDev/<name>`. */
+export const expandBare = (key: string): string => {
+  const k = key.trim();
+  return /^[^/#@]+([#@]|$)/.test(k) ? `github.com/LiteLDev/${k}` : k;
+};
+
+/** Whether a key of `deps` is a game dependency (the client or the server), a virtual package never fetched. */
+export const isGameDependency = (key: string): boolean =>
+  /^github\.com\/liteldev\/(minecraft|bds)$/i.test(expandBare(key));
+
+/** A package id or identity as the user sees it: without `levimc.internal/`. Never a key to look a package up by. */
+export const displayPackageId = (id: string): string => (id || "").replace(/^levimc\.internal\//i, "");
+
+/** The dependencies of `deps`, written in full, without the virtual ones and the game dependencies. */
 const rangeMap = (value: unknown): Record<string, string> => {
   const out: Record<string, string> = {};
   if (!isRecord(value)) return out;
   for (const [key, range] of Object.entries(value)) {
-    const k = key.trim();
+    const k = expandBare(key);
     const r = str(range);
-    if (k && r && !isVirtualDependency(k)) out[k] = r;
+    if (k && r && !isVirtualDependency(k) && !isGameDependency(k)) out[k] = r;
   }
   return out;
 };
@@ -270,7 +285,15 @@ const parseEntry = (value: unknown): PackageEntry | null => {
   const platform = str(value.platform);
   if (!isSide(side) || !platform) return null;
   const modpack = isRecord(value.deps) && str(value.deps[MODPACK_KEY]) === MODPACK_RANGE;
-  return { side, platform, deps: rangeMap(value.deps), modpack };
+  // The game dependency of a client entry is no package: rangeMap leaves it
+  // out, and it is kept apart as the range of the client game.
+  let game = "";
+  if (isRecord(value.deps)) {
+    for (const [key, range] of Object.entries(value.deps)) {
+      if (isGameDependency(key) && isClientGameKey(expandBare(key))) game = str(range);
+    }
+  }
+  return { side, platform, deps: rangeMap(value.deps), modpack, ...(game ? { game } : {}) };
 };
 
 const parseVariants = (value: unknown): Record<string, PackageEntry[]> => {
@@ -523,6 +546,7 @@ export function variantFiles(detail: Pick<CatalogModDetail, "versions">, variant
     const llRanges: string[] = [];
     const gameRanges: string[] = [];
     for (const e of entries) {
+      if (e.game && !gameRanges.includes(e.game)) gameRanges.push(e.game);
       for (const [key, range] of Object.entries(e.deps)) {
         deps[key] = range;
         if (isLeviLaminaKey(key)) {

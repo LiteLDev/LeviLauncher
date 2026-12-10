@@ -2,6 +2,7 @@ package mcservice
 
 import (
 	"context"
+	"path/filepath"
 	"strings"
 
 	"github.com/liteldev/LeviLauncher/internal/apppath"
@@ -34,8 +35,10 @@ var modpackDownloadedInstaller = func(game string) string {
 // of a dependency on the client game); with a dependency on the client game
 // alone, the newest release GDK build that satisfies it, without LeviLamina
 // (modindex.GameSetupTarget). It also tells whether the installer is
-// downloaded already. A package that is no modpack has no game set up: it is
-// imported into an instance the user picks.
+// downloaded already. Only the client entry is read. A .mcmodpack file must
+// be a modpack with a game dependency (ERR_NOT_A_MODPACK). A package that is
+// no modpack has no game set up: it is imported into an instance the user
+// picks.
 func PrepareModpackImport(path string) types.ModpackImportInfo {
 	info := types.ModpackImportInfo{Path: strings.TrimSpace(path)}
 	d, err := resimport.ReadPackage(info.Path)
@@ -57,7 +60,15 @@ func PrepareModpackImport(path string) types.ModpackImportInfo {
 		return info
 	}
 	info.Modpack = entry.Modpack
+	if strings.EqualFold(filepath.Ext(info.Path), ModpackFileExtension) && (!entry.Modpack || entry.Game == "") {
+		info.ErrorCode = resimport.ErrNotAModpack
+		return info
+	}
+	// The game dependency (pkgmodel.MinecraftID) is Game, not one of Deps.
 	var ranges, gameRanges []string
+	if entry.Game != "" {
+		gameRanges = append(gameRanges, entry.Game)
+	}
 	for _, dep := range entry.Deps {
 		switch {
 		case strings.EqualFold(strings.SplitN(dep.Key, "#", 2)[0], modpack.LeviLaminaID):

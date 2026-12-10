@@ -345,7 +345,8 @@ Root: HKA; Subkey: "Software\Classes\levilauncher"; ValueType: string; ValueName
 Root: HKA; Subkey: "Software\Classes\levilauncher\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"",0"
 Root: HKA; Subkey: "Software\Classes\levilauncher\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""
 
-; Register LeviLauncher in Open With for Minecraft content and Levi mods.
+; Register LeviLauncher in Open With for Minecraft content, Levi mods and
+; Levi modpacks (.mcmodpack).
 Root: HKA; Subkey: "Software\Classes\.mcpack\OpenWithProgids"; ValueType: string; ValueName: "LeviLauncher.mcpack"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKA; Subkey: "Software\Classes\LeviLauncher.mcpack"; ValueType: string; ValueName: ""; ValueData: "Minecraft Pack"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\LeviLauncher.mcpack\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""
@@ -358,6 +359,9 @@ Root: HKA; Subkey: "Software\Classes\LeviLauncher.mcworld\shell\open\command"; V
 Root: HKA; Subkey: "Software\Classes\.mcmod\OpenWithProgids"; ValueType: string; ValueName: "LeviLauncher.mcmod"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKA; Subkey: "Software\Classes\LeviLauncher.mcmod"; ValueType: string; ValueName: ""; ValueData: "Levi Mod Package"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\LeviLauncher.mcmod\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""
+Root: HKA; Subkey: "Software\Classes\.mcmodpack\OpenWithProgids"; ValueType: string; ValueName: "LeviLauncher.mcmodpack"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\LeviLauncher.mcmodpack"; ValueType: string; ValueName: ""; ValueData: "Levi Modpack"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\LeviLauncher.mcmodpack\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""
 
 ; The shell names Open With entries from the executable's FileDescription when
 ; no FriendlyAppName is registered; that description is "A Minecraft Launcher".
@@ -370,6 +374,7 @@ Root: HKA; Subkey: "Software\LeviLauncher\Capabilities\FileAssociations"; ValueT
 Root: HKA; Subkey: "Software\LeviLauncher\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mcaddon"; ValueData: "LeviLauncher.mcaddon"
 Root: HKA; Subkey: "Software\LeviLauncher\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mcworld"; ValueData: "LeviLauncher.mcworld"
 Root: HKA; Subkey: "Software\LeviLauncher\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mcmod"; ValueData: "LeviLauncher.mcmod"
+Root: HKA; Subkey: "Software\LeviLauncher\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mcmodpack"; ValueData: "LeviLauncher.mcmodpack"
 
 [Run]
 ; runasoriginaluser keeps the launcher out of the elevated setup session, so it

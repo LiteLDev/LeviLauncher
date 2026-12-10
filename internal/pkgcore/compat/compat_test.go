@@ -478,9 +478,10 @@ func TestDeriveV2MapsAssetURLRemoveFilesAndScripts(t *testing.T) {
 		t.Errorf("version = %s", d.Version)
 	}
 	e := single(t, d, "")
-	eq(t, "deps", depKeys(e), []string{"github.com/LiteLDev/bds"})
-	if !semver.MustParseVersionRange(e.Deps[0].Range).Contains(semver.MustParse("1.21.60")) {
-		t.Errorf("range = %s", e.Deps[0].Range)
+	// The server is a virtual package: the game dependency, never fetched.
+	eq(t, "deps", depKeys(e), []string{})
+	if !semver.MustParseVersionRange(e.Game).Contains(semver.MustParse("1.21.60")) {
+		t.Errorf("game range = %s", e.Game)
 	}
 	if len(e.Assets) != 1 || e.Assets[0].Type != pkgmodel.AssetZip {
 		t.Fatalf("assets = %+v", e.Assets)

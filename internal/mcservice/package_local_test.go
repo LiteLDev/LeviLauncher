@@ -53,6 +53,29 @@ func TestLocalPackageArgument(t *testing.T) {
 	os.WriteFile(filepath.Join(legacyDir, "tooth.json"), []byte("{}"), 0o644)
 	plainDir := filepath.Join(dir, "plain")
 	os.MkdirAll(plainDir, 0o755)
+	// lip.toml named the way some archivers write it is still at the root.
+	dotZip := filepath.Join(dir, "dot.zip")
+	writeZip(t, dotZip, map[string]string{"./lip.toml": "format = 4"})
+	// A .mcmod LeviMC package installs like a .zip one; a .mcmod mod is no
+	// package.
+	pkgMcmod := filepath.Join(dir, "pkg.MCMOD")
+	writeZip(t, pkgMcmod, map[string]string{"lip.toml": "format = 4", "a.dll": "x"})
+	modMcmod := filepath.Join(dir, "mod.mcmod")
+	writeZip(t, modMcmod, map[string]string{"manifest.json": "{}"})
+	// A .mcmodpack must be a modpack.
+	modpackToml := "format = 4\nid = \"modpack.local/p\"\nversion = \"1.0.0\"\n" +
+		"[[variants.\"\"]]\nside = \"client\"\nplatform = \"win-x64\"\n" +
+		"[variants.\"\".deps]\n\"@modpack\" = \"*\"\n\"github.com/LiteLDev/minecraft\" = \"1.21.130\"\n"
+	modpack := filepath.Join(dir, "pack.mcmodpack")
+	writeZip(t, modpack, map[string]string{"lip.toml": modpackToml})
+	legacyModpack := filepath.Join(dir, "legacy.mcmodpack")
+	writeZip(t, legacyModpack, map[string]string{"lip.toml": strings.Replace(modpackToml, "\"github.com/LiteLDev/minecraft\" = \"1.21.130\"\n", "", 1)})
+	notModpack := filepath.Join(dir, "plain.mcmodpack")
+	writeZip(t, notModpack, map[string]string{"lip.toml": "format = 4"})
+	noLipModpack := filepath.Join(dir, "nolip.mcmodpack")
+	writeZip(t, noLipModpack, map[string]string{"manifest.json": "{}"})
+	notZipModpack := filepath.Join(dir, "text.mcmodpack")
+	os.WriteFile(notZipModpack, []byte("not a zip"), 0o644)
 
 	for _, tc := range []struct{ in, want, code string }{
 		{pkgZip, pkgZip, ""},
@@ -64,6 +87,15 @@ func TestLocalPackageArgument(t *testing.T) {
 		{modZip, "", "ERR_PKG_LOCAL_NOT_A_PACKAGE"},
 		{nestedZip, "", "ERR_PKG_LOCAL_NOT_A_PACKAGE"},
 		{plainDir, "", "ERR_PKG_LOCAL_NOT_A_PACKAGE"},
+		{dotZip, dotZip, ""},
+		{pkgMcmod, pkgMcmod, ""},
+		{modMcmod, "", "ERR_PKG_LOCAL_NOT_A_PACKAGE"},
+		{modpack, modpack, ""},
+		{notModpack, "", "ERR_NOT_A_MODPACK"},
+		{legacyModpack, "", "ERR_NOT_A_MODPACK"},
+		{noLipModpack, "", "ERR_NOT_A_MODPACK"},
+		{notZipModpack, "", "ERR_NOT_A_MODPACK"},
+		{filepath.Join(dir, "missing.mcmodpack"), "", "ERR_PKG_LOCAL_NOT_FOUND"},
 		{filepath.Join(dir, "missing.zip"), "", "ERR_PKG_LOCAL_NOT_FOUND"},
 		{"  ", "", "ERR_PKG_LOCAL_NOT_FOUND"},
 	} {
@@ -195,6 +227,37 @@ func TestLocalPackageDeleteAndReinstall(t *testing.T) {
 	}
 	if _, err := os.Stat(modfile); err != nil {
 		t.Fatalf("reinstall: %v", err)
+	}
+}
+
+func TestInstallLocalPackageFromMcmod(t *testing.T) {
+	// A LeviMC package shipped as .mcmod used to fail with
+	// ERR_PKG_LOCAL_NOT_A_PACKAGE.
+	restoreLeviLaminaTestDeps(t)
+	versions := setupLeviLaminaTestVersionsDir(t)
+	if err := os.MkdirAll(filepath.Join(versions, "Demo"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	pkgResolveTargetDir = func(string) (string, string) { return filepath.Join(versions, "Demo"), "" }
+	archive := filepath.Join(t.TempDir(), "LocalMod.mcmod")
+	writeZip(t, archive, map[string]string{
+		"lip.toml": `format = 4
+					 id = "github.com/example/localmod"
+					 version = "1.0.0"
+					 [[variants.""]]
+					 side = "client"
+					 platform = "win-x64"
+					 [[variants."".assets]]
+					 type = "self"
+					 place = [{ src = "LocalMod/", dest = "mods/LocalMod/" }]`,
+		"LocalMod/manifest.json": `{"name":"LocalMod","entry":"mod.dll","version":"1.0.0","type":"native"}`,
+		"LocalMod/mod.dll":       "test",
+	})
+	if code := InstallLocalPackage(context.Background(), "Demo", archive); code != "" {
+		t.Fatalf("install: %s", code)
+	}
+	if _, err := os.Stat(filepath.Join(versions, "Demo", "mods", "LocalMod", "mod.dll")); err != nil {
+		t.Fatalf("install: %v", err)
 	}
 }
 

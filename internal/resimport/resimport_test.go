@@ -156,3 +156,77 @@ func TestClassifyModpack(t *testing.T) {
 		t.Errorf("package: %+v", item)
 	}
 }
+
+func TestClassifyMcmodpack(t *testing.T) {
+	dir := t.TempDir()
+	entry := "[[variants.\"\"]]\nside = \"client\"\nplatform = \"win-x64\"\n"
+	head := "format = 4\nid = \"modpack.local/p\"\nversion = \"1.0.0\"\n"
+	modpackToml := head + entry + "[variants.\"\".deps]\n\"@modpack\" = \"*\"\n\"github.com/LiteLDev/minecraft\" = \"1.21.130\"\n"
+
+	// A modpack, with lip.toml written the way some archivers name it.
+	pack := writeZip(t, filepath.Join(dir, "pack.mcmodpack"), map[string]string{"./lip.toml": modpackToml})
+	if item := Classify(pack); item.Kind != types.ImportKindLeviMC || !item.Modpack || item.Err != "" {
+		t.Errorf("modpack: %+v", item)
+	}
+	upper := writeZip(t, filepath.Join(dir, "PACK.McModPack"), map[string]string{"lip.toml": modpackToml})
+	if item := Classify(upper); item.Kind != types.ImportKindLeviMC || !item.Modpack || item.Err != "" {
+		t.Errorf("modpack, upper-case extension: %+v", item)
+	}
+
+	// A modpack without LeviLamina but with a server entry, which is
+	// ignored.
+	dual := writeZip(t, filepath.Join(dir, "dual.mcmodpack"), map[string]string{"lip.toml": head +
+		"[[variants.\"\"]]\nside = \"server\"\nplatform = \"win-x64\"\n" +
+		"[variants.\"\".deps]\n\"github.com/LiteLDev/bds\" = \"1.21.130\"\n\"github.com/LiteLDev/LeviLamina\" = \"1.7.0\"\n" +
+		"[[variants.\"\"]]\nside = \"client\"\nplatform = \"win-x64\"\n" +
+		"[variants.\"\".deps]\n\"@modpack\" = \"*\"\n\"github.com/LiteLDev/minecraft\" = \"1.21.130\"\n" +
+		"\"github.com/LiteLDev/LeviLamina#client\" = \"1.7.0\"\n"})
+	if item := Classify(dual); item.Kind != types.ImportKindLeviMC || !item.Modpack || item.Err != "" {
+		t.Errorf("dual: %+v", item)
+	}
+
+	// A LeviMC package that is no modpack, and a modpack without the game
+	// dependency (a legacy .zip modpack), are rejected, not installed as a
+	// package.
+	plain := writeZip(t, filepath.Join(dir, "plain.mcmodpack"), map[string]string{"lip.toml": head + entry})
+	if item := Classify(plain); item.Err != ErrNotAModpack || item.Modpack {
+		t.Errorf("package: %+v", item)
+	}
+	legacy := writeZip(t, filepath.Join(dir, "legacy.mcmodpack"), map[string]string{"lip.toml": head + entry +
+		"[variants.\"\".deps]\n\"@modpack\" = \"*\"\n\"github.com/LiteLDev/LeviLamina\" = \"1.9.3\"\n"})
+	if item := Classify(legacy); item.Err != ErrNotAModpack || item.Modpack {
+		t.Errorf("legacy modpack: %+v", item)
+	}
+	// The same legacy modpack as a .zip is still a modpack.
+	legacyZip := writeZip(t, filepath.Join(dir, "legacy.zip"), map[string]string{"lip.toml": head + entry +
+		"[variants.\"\".deps]\n\"@modpack\" = \"*\"\n\"github.com/LiteLDev/LeviLamina\" = \"1.9.3\"\n"})
+	if item := Classify(legacyZip); item.Kind != types.ImportKindLeviMC || !item.Modpack {
+		t.Errorf("legacy .zip modpack: %+v", item)
+	}
+
+	// An archive without lip.toml is rejected, even when it holds content
+	// or a mod.
+	for name, files := range map[string]map[string]string{
+		"world.mcmodpack":  {"level.dat": "x"},
+		"mod.mcmodpack":    {"manifest.json": modManifest, "Tweaks.dll": "x"},
+		"nested.mcmodpack": {"sub/lip.toml": modpackToml},
+	} {
+		p := writeZip(t, filepath.Join(dir, name), files)
+		if item := Classify(p); item.Err != ErrNotAModpack || item.Modpack {
+			t.Errorf("%s: %+v", name, item)
+		}
+	}
+
+	// A file that is no ZIP archive cannot be opened.
+	broken := filepath.Join(dir, "broken.mcmodpack")
+	if err := os.WriteFile(broken, []byte("not a zip"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if item := Classify(broken); item.Err != "ERR_OPEN_ZIP" || item.Modpack {
+		t.Errorf("broken: %+v", item)
+	}
+
+	if !IsImportExtension("x.MCMODPACK") {
+		t.Error("IsImportExtension(.mcmodpack) = false")
+	}
+}

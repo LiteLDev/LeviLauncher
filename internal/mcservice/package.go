@@ -13,6 +13,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/mods"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 	pkgref "github.com/liteldev/LeviLauncher/internal/pkgcore/ref"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/types"
@@ -145,6 +146,12 @@ func buildPackageRequest(identifier string) (packageRequest, bool) {
 		// Its packages have only the variant "".
 		id := "curseforge.com/" + parts.base[len("curseforge.com/"):]
 		return packageRequest{identifier: id, packageID: id, requestRef: id, named: true}, parts.variant == ""
+	}
+	if pkgmodel.ContentType(parts.base) != "" {
+		// A content package of levimc.internal is named by its full id; it
+		// has only the variant "".
+		return packageRequest{identifier: parts.base, packageID: parts.base, requestRef: parts.base, named: true},
+			parts.variant == ""
 	}
 	if !pkgIdentifierPattern.MatchString(parts.base) || strings.HasPrefix(strings.ToLower(parts.base), "curseforge.com/") {
 		return packageRequest{}, false

@@ -61,7 +61,7 @@ async function run(label, check) {
     await page.waitForFunction(() => window.__audit.calls.some(call => call.name === 'OpenImportFiles'));
     const [options] = await page.evaluate(() => window.__audit.calls.find(call => call.name === 'OpenImportFiles').args);
     assert.deepEqual(options.Filters, [
-      { DisplayName: translations.import.file_filter, Pattern: '*.mcworld;*.mcpack;*.mcaddon;*.mcmod;*.zip;*.toml;*.dll' },
+      { DisplayName: translations.import.file_filter, Pattern: '*.mcworld;*.mcpack;*.mcaddon;*.mcmod;*.mcmodpack;*.zip;*.toml;*.dll' },
       { DisplayName: translations.mods.file_filter_all, Pattern: '*.*' },
     ]);
   });

@@ -138,9 +138,10 @@
     if (name === 'ClassifyImportPaths') return (args[0] || []).map(path => {
       const fileName = String(path).split(/[\\/]/).pop();
       const ext = (fileName.match(/\.([^.]+)$/) || [])[1]?.toLowerCase() || '';
-      const kinds = { mcworld: 'world', mcpack: 'pack', mcaddon: 'addon', mcmod: 'mod', zip: 'mod', toml: 'levimc', dll: 'dll' };
+      // A .mcmodpack is always a modpack (a LeviMC package).
+      const kinds = { mcworld: 'world', mcpack: 'pack', mcaddon: 'addon', mcmod: 'mod', mcmodpack: 'levimc', zip: 'mod', toml: 'levimc', dll: 'dll' };
       const kind = kinds[ext] || (ext ? 'unsupported' : 'pack');
-      return { path, name: fileName, kind, skin: fileName.endsWith('skin.mcpack'), err: kind === 'unsupported' ? 'ERR_UNSUPPORTED_FILE' : '' };
+      return { path, name: fileName, kind, modpack: ext === 'mcmodpack', skin: fileName.endsWith('skin.mcpack'), err: kind === 'unsupported' ? 'ERR_UNSUPPORTED_FILE' : '' };
     });
     if (name === 'TakeSponsorPrompt') {
       const count = Number(sponsorParams.get('count') || '100');

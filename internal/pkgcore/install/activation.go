@@ -134,7 +134,7 @@ func activate(tx *txn.Transaction, root, world string, behavior bool, installs, 
 		name = behaviorPackList
 	}
 	rel := world + "/" + name
-	full := filepath.Join(root, filepath.FromSlash(rel))
+	full := fullPath(root, rel) // a world may be outside the workspace (BedrockLayout)
 	var list []any
 	exists := false
 	if data, err := os.ReadFile(full); err == nil {

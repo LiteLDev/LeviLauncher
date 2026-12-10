@@ -104,6 +104,17 @@ func TestParseArgumentExistingFileNotEndingInZip(t *testing.T) {
 	}
 }
 
+func TestParseArgumentExistingMcmodpackFile(t *testing.T) {
+	// A .mcmodpack file is a local path because it exists, not because of
+	// its extension.
+	ws := newWorkspace(t, "pack.mcmodpack")
+	r, err := ParsePackageArgument("pack.mcmodpack", ws)
+	lp, _ := r.LocalPath()
+	if err != nil || r.Kind != KindFile || lp != filepath.Join(ws, "pack.mcmodpack") {
+		t.Errorf("= %+v (%q), %v", r, lp, err)
+	}
+}
+
 func TestParseArgumentMissingMcmodFileIsNotALocalPath(t *testing.T) {
 	// ".mcmod" is no local-path extension, so this is a remote repository.
 	r, err := ParsePackageArgument("example.com/x.mcmod", newWorkspace(t))

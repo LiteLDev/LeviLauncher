@@ -27,7 +27,7 @@ func newClientGameHarness(t *testing.T, game string) *harness {
 // the range gameRange.
 func (h *harness) addGameMod(version, gameRange string) {
 	h.addTag(gameModID, version, "lip.toml", pkgJSONFor(gameModID, version, pkgmodel.SideClient,
-		`"deps": { "`+pkgmodel.ClientGameID+`": "`+gameRange+`" }, `+selfAsset("m.txt", "mods/m.txt")),
+		`"deps": { "`+pkgmodel.MinecraftID+`": "`+gameRange+`" }, `+selfAsset("m.txt", "mods/m.txt")),
 		"m.txt", "mod "+version)
 }
 

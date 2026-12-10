@@ -58,18 +58,22 @@ document_types = {
     'mcaddon': 'Minecraft Add-On',
     'mcworld': 'Minecraft World',
     'mcmod': 'Levi Mod Package',
+    'mcmodpack': 'Levi Modpack',
 }
+# The extensions LeviLauncher defines (and owns) itself; the others are
+# Minecraft's.
+levi_types = {'mcmod', 'mcmodpack'}
 info['CFBundleDocumentTypes'] = [
     {
         'CFBundleTypeName': name,
         'CFBundleTypeRole': 'Editor',
-        'LSHandlerRank': 'Owner' if ext == 'mcmod' else 'Alternate',
+        'LSHandlerRank': 'Owner' if ext in levi_types else 'Alternate',
         'LSItemContentTypes': [f'org.levimc.levilauncher.{ext}'],
     }
     for ext, name in document_types.items()
 ]
 for ext, name in document_types.items():
-    key = 'UTExportedTypeDeclarations' if ext == 'mcmod' else 'UTImportedTypeDeclarations'
+    key = 'UTExportedTypeDeclarations' if ext in levi_types else 'UTImportedTypeDeclarations'
     info.setdefault(key, []).append({
         'UTTypeIdentifier': f'org.levimc.levilauncher.{ext}',
         'UTTypeDescription': name,

@@ -42,3 +42,51 @@ func TestSelectEntry(t *testing.T) {
 		t.Error("EntriesOf(lua)")
 	}
 }
+
+func TestExpandBare(t *testing.T) {
+	for in, want := range map[string]string{
+		"bds":                            "github.com/LiteLDev/bds",
+		"minecraft":                      "github.com/LiteLDev/minecraft",
+		"LeviLamina#client":              "github.com/LiteLDev/LeviLamina#client",
+		"github.com/LiteLDev/LeviLamina": "github.com/LiteLDev/LeviLamina",
+		"example.com/x":                  "example.com/x",
+		"@modpack":                       "@modpack",
+		"":                               "",
+	} {
+		if got := ExpandBare(in); got != want {
+			t.Errorf("ExpandBare(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestGameDependencies(t *testing.T) {
+	for key, want := range map[string]bool{
+		MinecraftID: true, BDSID: true, "github.com/liteldev/BDS": true,
+		"github.com/LiteLDev/bds#x": false, "github.com/LiteLDev/LeviLamina": false,
+	} {
+		if IsGameDependency(key) != want {
+			t.Errorf("IsGameDependency(%q) != %v", key, want)
+		}
+	}
+}
+
+func TestContentPackageIDs(t *testing.T) {
+	id := ContentPackageID(AssetMcpack, "0d6f8c2a-91b4-4c5e-a1f0-3b2c9d8e7f61")
+	if id != "levimc.internal/mcpack/0d6f8c2a-91b4-4c5e-a1f0-3b2c9d8e7f61" || ContentType(id) != AssetMcpack {
+		t.Fatalf("%q %q", id, ContentType(id))
+	}
+	for in, want := range map[string]string{
+		id:                                 "mcpack/0d6f8c2a-91b4-4c5e-a1f0-3b2c9d8e7f61",
+		"LEVIMC.internal/mcmod/Foo#client": "mcmod/Foo#client",
+		"github.com/LiteLDev/LeviLamina":   "github.com/LiteLDev/LeviLamina",
+		"levimc.internals/x":               "levimc.internals/x",
+	} {
+		if got := DisplayID(in); got != want {
+			t.Errorf("DisplayID(%q) = %q, want %q", in, got, want)
+		}
+	}
+	if ContentType("levimc.internal/other/x") != "" || ContentType("github.com/a/b") != "" ||
+		ContentType("levimc.internal/mcworld/") != "" || !IsInternalID("levimc.internal/x") {
+		t.Error("ContentType of other ids")
+	}
+}

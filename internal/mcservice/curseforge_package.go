@@ -27,7 +27,7 @@ func CurseForgeInstallsAsPackage(targetName, fileName string) bool {
 	if errCode != "" {
 		return false
 	}
-	return curseForgeLayoutPlaces(pkgBedrockLayout(targetDir), fileName)
+	return curseForgeLayoutPlaces(pkgBedrockLayout(targetDir, ""), fileName)
 }
 
 // curseForgeLayoutPlaces reports whether the package engine places the

@@ -22,6 +22,7 @@ export const IMPORT_EXTENSIONS = [
   "mcpack",
   "mcaddon",
   "mcmod",
+  "mcmodpack",
   "zip",
   "toml",
   "dll",

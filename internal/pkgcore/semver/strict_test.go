@@ -232,3 +232,41 @@ func TestVersionTagOrder(t *testing.T) {
 		t.Errorf("first version = %q, want 2.0.0+b", tags[0].Version)
 	}
 }
+
+func TestFromGameVersion(t *testing.T) {
+	for game, want := range map[string]string{
+		"1.21.130.3": "1.21.130",
+		"1.21.130":   "1.21.130",
+		"1.21.50.07": "1.21.50",
+		" 1.20.0.1 ": "1.20.0",
+		"01.021.00":  "1.21.0",
+	} {
+		v, ok := FromGameVersion(game)
+		if !ok || v.String() != want {
+			t.Errorf("FromGameVersion(%q) = %v, %v; want %s", game, v, ok, want)
+		}
+	}
+	for _, game := range []string{"", "1.21", "1.21.x", "1.21.130-beta", "latest", "1..1"} {
+		if v, ok := FromGameVersion(game); ok {
+			t.Errorf("FromGameVersion(%q) = %v", game, v)
+		}
+	}
+}
+
+func TestGameSatisfies(t *testing.T) {
+	for _, tc := range []struct {
+		game, rng string
+		want      bool
+	}{
+		{"1.21.130.3", "1.21.130", true},
+		{"1.21.131.1", "1.21.130", false},
+		{"1.21.131.1", ">=1.21.130 <1.22.0", true},
+		{"1.21.130.3", "*", true},
+		{"", "*", false},
+		{"1.21.130.3", "not a range", false},
+	} {
+		if got := GameSatisfies(tc.game, tc.rng); got != tc.want {
+			t.Errorf("GameSatisfies(%q, %q) = %v", tc.game, tc.rng, got)
+		}
+	}
+}

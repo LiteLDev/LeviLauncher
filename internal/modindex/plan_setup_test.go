@@ -92,3 +92,62 @@ func TestGameCompatible(t *testing.T) {
 		}
 	}
 }
+
+// A modpack with a game dependency is set up as lip-install(1) "Setting up"
+// does with its range as the range of the game: SetupTarget among the
+// release games with LeviLamina, GameSetupTarget without it.
+func TestSetupTargetOfAGameDependency(t *testing.T) {
+	db := NormalizeLoaderDB(map[string][]string{
+		"1.21.130.3": {"1.7.0", "1.7.1-rc.1"},
+		"1.21.124.2": {"1.6.2", "1.6.1"},
+		"1.21.120.4": {"1.6.1"},
+		"1.26.60.2":  {"26.60.2-rc.1"},
+	})
+	releases := []string{"1.21.120.4", "1.21.130.3", "1.21.124.2", "1.21.131.1"}
+	setup := func(loaders []string, gameRange string, releases []string) (string, string, bool) {
+		if len(loaders) == 0 {
+			game, ok := GameSetupTarget([]string{gameRange}, releases)
+			return game, "", ok
+		}
+		var available func(string) bool
+		if releases != nil {
+			available = func(g string) bool {
+				for _, r := range releases {
+					if VersionEqual(r, g) {
+						return true
+					}
+				}
+				return false
+			}
+		}
+		return SetupTarget(loaders, []string{gameRange}, db, available)
+	}
+	cases := []struct {
+		name         string
+		loaders      []string
+		game         string
+		releases     []string
+		want, loader string
+		ok           bool
+	}{
+		{"exact game with its loader", []string{">=1.6.0"}, "1.21.124", releases, "1.21.124.2", "1.6.2", true},
+		{"loader order decides before the game", []string{">=1.6.0"}, ">=1.21.120", releases, "1.21.130.3", "1.7.0", true},
+		{"next loader when the first supports no game in range", []string{"1.6.*"}, "1.21.120", releases, "1.21.120.4", "1.6.1", true},
+		{"only releases", []string{"1.6.1"}, "*", []string{"1.21.120.4"}, "1.21.120.4", "1.6.1", true},
+		{"every game of the database without releases", []string{"1.6.1"}, "*", nil, "1.21.124.2", "1.6.1", true},
+		{"no loader supports a game in range", []string{"1.7.0"}, "1.21.124", releases, "", "", false},
+		{"no game in range", []string{">=1.6.0"}, ">=2.0.0", releases, "", "", false},
+		{"without a loader, the newest release in range", nil, ">=1.21.120 <1.21.131", releases, "1.21.130.3", "", true},
+		{"without a loader, a release the database does not list", nil, "1.21.131", releases, "1.21.131.1", "", true},
+		{"without a loader and releases", nil, "*", nil, "", "", false},
+		{"without a loader, no release in range", nil, "1.22.0", releases, "", "", false},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			game, loader, ok := setup(c.loaders, c.game, c.releases)
+			if game != c.want || loader != c.loader || ok != c.ok {
+				t.Fatalf("setup(%v, %q) = %q, %q, %v; want %q, %q, %v", c.loaders, c.game, game, loader, ok, c.want, c.loader, c.ok)
+			}
+		})
+	}
+}

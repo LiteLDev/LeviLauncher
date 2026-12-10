@@ -41,14 +41,17 @@ always share it). Installing a GDK build needs a signed-in Microsoft account
 that owns Minecraft ('account login').
 
 With --modpack and no <version|file>, the release GDK build and the
-LeviLamina version are those the modpack needs, as lip sets up a pack; the
-instance is named after the modpack unless --name is given, and the modpack
-is installed into it last.`,
+LeviLamina version are those the modpack needs, as lip sets up a pack: the
+newest release in the range of its game dependency (github.com/LiteLDev/minecraft)
+that a LeviLamina it accepts supports, or, for a modpack without LeviLamina,
+the newest release in that range and no LeviLamina. A .mcmodpack must have
+the game dependency. The instance is named after the modpack unless --name
+is given, and the modpack is installed into it last.`,
 		Examples: []string{
 			"install latest --loader --use",
 			"instance create 1.21.50 --name Survival --copy-data-from system",
 			`install D:\Downloads\Minecraft-UWP-Release-1.21.114.1.appx --shared-data`,
-			"instance create --modpack survival.zip --name Survival",
+			"instance create --modpack survival.mcmodpack --name Survival",
 		},
 		Flags: []*Flag{
 			StringFlag("name", "", "<name>", "instance name (default: the game version)"),
@@ -60,7 +63,7 @@ is installed into it last.`,
 			StringFlag("loader-version", "", "<version>", "LeviLamina version (implies --loader; default: newest stable)"),
 			StringFlag("mirror", "", "<auto|url>", "GDK download mirror (default auto: the fastest)"),
 			BoolFlag("use", "", "make the new instance the default instance"),
-			StringFlag("modpack", "", "<file>", "set the instance up for a modpack ('instance export') and install it; the modpack picks the game and LeviLamina"),
+			StringFlag("modpack", "", "<file>", "set the instance up for a modpack ('instance export') and install it; the modpack picks the game and, when it uses it, LeviLamina"),
 		},
 		MaxArgs: 1,
 		Run:     runInstanceCreate,

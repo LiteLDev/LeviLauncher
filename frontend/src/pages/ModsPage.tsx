@@ -62,6 +62,7 @@ import type { ModInfo } from "bindings/github.com/liteldev/LeviLauncher/internal
 import { PageContainer } from "@/components/PageContainer";
 import { LAYOUT } from "@/constants/layout";
 import { cn } from "@/utils/cn";
+import { displayPackageId } from "@/utils/modCatalog";
 import { COMPONENT_STYLES } from "@/constants/componentStyles";
 
 import { AdaptiveDropdownPopover } from "@/components/AdaptivePopover";
@@ -705,7 +706,7 @@ export const ModsPage: React.FC = () => {
                   }
                   footer={
                     <div className="text-xs text-muted dark:text-zinc-400 truncate">
-                      <span className="font-mono">{pkgItem.displayIdentifier}</span>
+                      <span className="font-mono">{displayPackageId(pkgItem.displayIdentifier)}</span>
                       {childrenSummary ? <span> · {childrenSummary}</span> : null}
                     </div>
                   }
@@ -810,9 +811,7 @@ export const ModsPage: React.FC = () => {
                               id={"openPackage"}
                               textValue={t("mods.pkg_open_package")}
                               onAction={() =>
-                                mp.openPackageDetails(
-                                  pkgItem.displayIdentifier || pkgItem.identifier,
-                                )
+                                mp.openPackageDetails(pkgItem.identifier)
                               }
                             >
                               {<FaInfoCircle />}

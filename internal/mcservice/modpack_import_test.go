@@ -12,7 +12,12 @@ import (
 
 func writeModpackZip(t *testing.T, toml string) string {
 	t.Helper()
-	p := filepath.Join(t.TempDir(), "pack.zip")
+	return writeModpackFile(t, "pack.zip", toml)
+}
+
+func writeModpackFile(t *testing.T, name, toml string) string {
+	t.Helper()
+	p := filepath.Join(t.TempDir(), name)
 	f, err := os.Create(p)
 	if err != nil {
 		t.Fatal(err)
@@ -120,4 +125,80 @@ platform = "win-x64"
 [variants."".deps]
 "@modpack" = "*"
 ` + deps + "\n"
+}
+
+func TestPrepareModpackImportWithGameDependency(t *testing.T) {
+	oldDB, oldBuilds, oldInstaller := modpackLoaderDB, modpackReleaseBuilds, modpackDownloadedInstaller
+	t.Cleanup(func() {
+		modpackLoaderDB, modpackReleaseBuilds, modpackDownloadedInstaller = oldDB, oldBuilds, oldInstaller
+	})
+	dbReads := 0
+	modpackLoaderDB = func() (modindex.LoaderDB, error) {
+		dbReads++
+		return modindex.NormalizeLoaderDB(map[string][]string{
+			"1.21.120.4": {"1.9.3"}, "1.21.124.2": {"1.9.3"}, "1.21.130.3": {"1.10.0"}}), nil
+	}
+	modpackReleaseBuilds = func() []gdkversions.Version {
+		return []gdkversions.Version{
+			{Version: "Release 1.21.120.4", URLs: []string{"https://x/120.msixvc"}, MD5: "a"},
+			{Version: "Release 1.21.124.2", URLs: []string{"https://x/124.msixvc"}, MD5: "b"},
+			{Version: "Release 1.21.130.3", URLs: []string{"https://x/130.msixvc"}, MD5: "c"},
+		}
+	}
+	modpackDownloadedInstaller = func(game string) string {
+		if game == "1.21.124.2" {
+			return `C:\Installers\Release 1.21.124.2.msixvc`
+		}
+		return ""
+	}
+	head := "format = 4\nid = \"modpack.local/pack\"\nversion = \"1.0.0\"\n"
+	client := "[[variants.\"\"]]\nside = \"client\"\nplatform = \"win-x64\"\n[variants.\"\".deps]\n\"@modpack\" = \"*\"\n"
+
+	// With LeviLamina: the newest release in the game range that it supports.
+	withLoader := PrepareModpackImport(writeModpackFile(t, "pack.mcmodpack", head+client+
+		"\"github.com/LiteLDev/minecraft\" = \">=1.21.120 <1.21.130\"\n\"github.com/LiteLDev/LeviLamina#client\" = \"1.9.3\"\n"))
+	if withLoader.ErrorCode != "" || withLoader.GameVersion != "1.21.124.2" || withLoader.LeviLamina != "1.9.3" ||
+		withLoader.GameRange != ">=1.21.120 <1.21.130" || withLoader.InstallerPath == "" || withLoader.MD5 != "b" {
+		t.Errorf("with LeviLamina %+v", withLoader)
+	}
+
+	// Without LeviLamina: the newest release in the game range, no loader,
+	// and the LeviLamina database is not needed.
+	dbReads = 0
+	noLoader := PrepareModpackImport(writeModpackFile(t, "pack.mcmodpack", head+client+
+		"\"github.com/LiteLDev/minecraft\" = \"1.21.130\"\n"))
+	if noLoader.ErrorCode != "" || noLoader.GameVersion != "1.21.130.3" || noLoader.LeviLamina != "" ||
+		len(noLoader.DownloadURLs) != 1 || noLoader.DownloadURLs[0] != "https://x/130.msixvc" || dbReads != 0 {
+		t.Errorf("without LeviLamina %+v (database read %d times)", noLoader, dbReads)
+	}
+
+	// No release in the range, and no pair of a loader and a game.
+	if got := PrepareModpackImport(writeModpackFile(t, "pack.mcmodpack", head+client+
+		"\"github.com/LiteLDev/minecraft\" = \"1.22.0\"\n")).ErrorCode; got != "ERR_MODPACK_NO_GAME" {
+		t.Errorf("no game: %q", got)
+	}
+	if got := PrepareModpackImport(writeModpackFile(t, "pack.mcmodpack", head+client+
+		"\"github.com/LiteLDev/minecraft\" = \"1.21.130\"\n\"github.com/LiteLDev/LeviLamina#client\" = \"1.9.3\"\n")).ErrorCode; got != "ERR_MODPACK_NO_GAME" {
+		t.Errorf("no loader for the game: %q", got)
+	}
+
+	// A legacy modpack (no game dependency) is set up for its LeviLamina as
+	// a .zip and rejected as a .mcmodpack.
+	legacy := head + client + "\"github.com/LiteLDev/LeviLamina#client\" = \"1.9.3\"\n"
+	if info := PrepareModpackImport(writeModpackFile(t, "pack.zip", legacy)); info.ErrorCode != "" ||
+		info.GameVersion != "1.21.124.2" || info.LeviLamina != "1.9.3" {
+		t.Errorf("legacy .zip %+v", info)
+	}
+	if got := PrepareModpackImport(writeModpackFile(t, "pack.mcmodpack", legacy)).ErrorCode; got != "ERR_NOT_A_MODPACK" {
+		t.Errorf("legacy .mcmodpack: %q", got)
+	}
+
+	// A package for both sides: only the client entry counts.
+	dual := PrepareModpackImport(writeModpackFile(t, "dual.mcmodpack", head+
+		"[[variants.\"\"]]\nside = \"server\"\nplatform = \"win-x64\"\n[variants.\"\".deps]\n"+
+		"\"github.com/LiteLDev/bds\" = \"1.21.120\"\n\"github.com/LiteLDev/LeviLamina\" = \"1.9.3\"\n"+
+		client+"\"github.com/LiteLDev/minecraft\" = \"1.21.130\"\n"))
+	if dual.ErrorCode != "" || dual.GameVersion != "1.21.130.3" || dual.LeviLamina != "" || dual.LeviLaminaRange != "" {
+		t.Errorf("dual %+v", dual)
+	}
 }

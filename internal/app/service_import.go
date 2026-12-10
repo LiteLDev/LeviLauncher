@@ -16,16 +16,11 @@ import (
 // LeviMC packages, mods, worlds, packs and add-ons, from files or
 // directories.
 type ImportService struct {
-	mc      *Minecraft
-	content contentService
+	mc *Minecraft
 }
 
 func NewImportService(mc *Minecraft) *ImportService {
-	s := &ImportService{mc: mc}
-	if mc != nil {
-		s.content = mc.contentManager
-	}
-	return s
+	return &ImportService{mc: mc}
 }
 
 // ClassifyImportPaths recognises what each path is, without importing it.
@@ -33,9 +28,14 @@ func (s *ImportService) ClassifyImportPaths(paths []string) []types.ImportItem {
 	return resimport.ClassifyAll(paths)
 }
 
-// ImportResource imports one file or directory into an instance. The player
-// is the one whose worlds or skin packs it goes to; blank for content shared
-// by every player. A .dll is not imported here: it needs ImportDllMod.
+// ImportResource imports one file or directory into an instance. A LeviMC
+// package is installed as it is; a mod, world, pack or add-on is installed
+// through the package engine as its content package of levimc.internal
+// (mcservice.InstallLocalPackageFor), which replaces an earlier import of the
+// same content. The player is the one whose worlds it goes to; blank for the
+// player the instance's layout picks. A .dll is not imported here: it needs
+// ImportDllMod. A world whose name is taken is left as it is and reported
+// as mcservice.ErrWorldExistsSkipped.
 func (s *ImportService) ImportResource(name string, player string, path string, overwrite bool) string {
 	item := resimport.Classify(path)
 	if item.Err != "" {
@@ -46,38 +46,11 @@ func (s *ImportService) ImportResource(name string, player string, path string, 
 		return mcservice.InstallLocalPackage(s.ctx(), name, item.Path)
 	case types.ImportKindDll:
 		return "ERR_DLL_NEEDS_MANIFEST"
-	case types.ImportKindUnsupported:
+	}
+	if !mcservice.IsLocalContentKind(item.Kind) {
 		return resimport.ErrUnsupported
 	}
-	data, err := resimport.Load(item.Path)
-	if err != nil {
-		if item.Kind == types.ImportKindMod {
-			return "ERR_OPEN_MOD_PACKAGE"
-		}
-		return "ERR_OPEN_ZIP"
-	}
-	if item.Kind == types.ImportKindMod {
-		return mods.ImportZipToMods(name, data, overwrite)
-	}
-	if s.content == nil {
-		return "ERR_ACCESS_VERSIONS_DIR"
-	}
-	player = strings.TrimSpace(player)
-	switch item.Kind {
-	case types.ImportKindWorld:
-		return s.content.ImportMcworld(name, player, item.Name, data, overwrite)
-	case types.ImportKindPack:
-		if player != "" {
-			return s.content.ImportMcpackWithPlayer(name, player, item.Name, data, overwrite)
-		}
-		return s.content.ImportMcpack(name, data, overwrite)
-	case types.ImportKindAddon:
-		if player != "" {
-			return s.content.ImportMcaddonWithPlayer(name, player, data, overwrite)
-		}
-		return s.content.ImportMcaddon(name, data, overwrite)
-	}
-	return resimport.ErrUnsupported
+	return mcservice.InstallLocalPackageFor(s.ctx(), name, strings.TrimSpace(player), item.Path)
 }
 
 // PrepareModpackImport reads a modpack and works out the new instance an

@@ -21,8 +21,13 @@ func TestImportContentFromFilesAndFolders(t *testing.T) {
 		"RP/manifest.json": packManifest("uuid-a", "A", "resources"), "BP/manifest.json": packManifest("uuid-b", "B", "data")})
 
 	code, out, errs := h.run("import", packDir, world, addon)
-	if code != 0 || !strings.Contains(out, "imported Faithful") || !strings.Contains(out, "imported Sky.zip") || !strings.Contains(out, "imported Pack.mcaddon") {
+	if code != 0 || !strings.Contains(out, "installed Faithful") || !strings.Contains(out, "installed Sky.zip") || !strings.Contains(out, "installed Pack.mcaddon") {
 		t.Fatalf("import: %d %q %s", code, out, errs)
+	}
+	// Each goes through the package engine as its content package; the
+	// world to the only player.
+	if want := []string{"Survival Faithful player=", "Survival Sky.zip player=111", "Survival Pack.mcaddon player=111"}; strings.Join(h.contentCalls, "|") != strings.Join(want, "|") {
+		t.Fatalf("content calls %q", h.contentCalls)
 	}
 	if entries, _ := os.ReadDir(r.ResourcePacks); len(entries) != 2 {
 		t.Fatalf("resource packs: %v", entries)
@@ -31,13 +36,10 @@ func TestImportContentFromFilesAndFolders(t *testing.T) {
 		t.Fatalf("worlds: %v", entries)
 	}
 
-	code, _, errs = h.run("import", packDir)
-	if code != ExitConflict {
-		t.Fatalf("duplicate: %d %s", code, errs)
-	}
-	code, out, _ = h.run("import", packDir, "--overwrite")
-	if code != 0 || !strings.Contains(out, "overwritten Faithful") {
-		t.Fatalf("overwrite: %d %q", code, out)
+	// Importing it again replaces it (the package of its UUID).
+	code, out, errs = h.run("import", packDir)
+	if code != 0 || !strings.Contains(out, "installed Faithful") {
+		t.Fatalf("again: %d %q %s", code, out, errs)
 	}
 
 	tooth := filepath.Join(files, "legacy")
@@ -68,10 +70,10 @@ func TestImportModsAndPackages(t *testing.T) {
 
 	n := len(w.calls)
 	code, out, errs := w.h.run("import", pkg, mod)
-	if code != 0 || !strings.Contains(out, "installed plugin.zip") || !strings.Contains(out, "imported mod.zip") {
+	if code != 0 || !strings.Contains(out, "installed plugin.zip") || !strings.Contains(out, "installed mod.zip") {
 		t.Fatalf("import: %d %q %s", code, out, errs)
 	}
-	if got := w.calls[n:]; len(got) != 2 || got[0] != "local Survival plugin.zip" || !strings.HasPrefix(got[1], "zip Survival ") {
+	if got := w.calls[n:]; len(got) != 2 || got[0] != "local Survival plugin.zip" || got[1] != "content Survival mod.zip player=" {
 		t.Fatalf("calls: %q", got)
 	}
 	code, _, errs = w.h.run("import", dll, "--author", "Steve", "--mod-version", "1.2.0")

@@ -21,6 +21,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
 	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/mods"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/utils"
@@ -45,10 +46,13 @@ type modBackend struct {
 	disable          func(inst Instance, folder string) string
 	remove           func(inst Instance, folder string) string
 	setManifest      func(inst Instance, folder, name, version, typ, entry, author string) string
-	importZip        func(inst Instance, data []byte, overwrite bool) string
-	importDll        func(inst Instance, fileName string, data []byte, name, typ, version string, overwrite bool) string
-	importDllWith    func(inst Instance, fileName string, data []byte, manifest types.ModManifestJson, overwrite bool) string
-	openFolder       func(dir string) error
+	// installContent installs a mod, pack, add-on or world file or folder
+	// as its content package (mcservice.InstallLocalPackageFor), its worlds
+	// going to player ("" for the instance's layout's).
+	installContent func(ctx context.Context, inst Instance, player, path string) string
+	importDll      func(inst Instance, fileName string, data []byte, name, typ, version string, overwrite bool) string
+	importDllWith  func(inst Instance, fileName string, data []byte, manifest types.ModManifestJson, overwrite bool) string
+	openFolder     func(dir string) error
 }
 
 // catalogMaxAge is how long the cached catalogue is used before it is
@@ -97,8 +101,8 @@ func defaultModBackend() modBackend {
 		setManifest: func(inst Instance, folder, name, version, typ, entry, author string) string {
 			return mods.UpdateModManifest(inst.Name, folder, name, version, typ, entry, author)
 		},
-		importZip: func(inst Instance, data []byte, overwrite bool) string {
-			return mods.ImportZipToMods(inst.Name, data, overwrite)
+		installContent: func(ctx context.Context, inst Instance, player, path string) string {
+			return mcservice.InstallLocalPackageFor(ctx, inst.Name, player, path)
 		},
 		importDll: func(inst Instance, fileName string, data []byte, name, typ, version string, overwrite bool) string {
 			return mods.ImportDllToMods(inst.Name, fileName, data, name, typ, version, overwrite)
@@ -118,6 +122,8 @@ func init() {
 			Hint: "check the network connection and run the command again"},
 		"ERR_PKG_NOT_FOUND": {Exit: ExitNotFound, Message: "the mod catalogue has no such mod",
 			Hint: ProgramName + " mod search <words>"},
+		"ERR_NOT_A_MODPACK": {Exit: ExitUsage, Message: "not a modpack",
+			Hint: `a .mcmodpack is a ZIP archive whose lip.toml depends on "@modpack"`},
 	})
 }
 
@@ -131,8 +137,9 @@ var modErrors = map[string]BackendError{
 		Hint: "use owner/repo, for example LiteLDev/LegacyMoney"},
 	"ERR_PKG_VERSION_REQUIRED": {Exit: ExitUsage, Message: "a version is needed"},
 	"ERR_PKG_LOCAL_NOT_FOUND":  {Exit: ExitNotFound, Message: "no such file or folder"},
+	"ERR_WORLD_EXISTS_SKIPPED": {Exit: ExitConflict, Message: "a world of that name already exists; it was kept"},
 	"ERR_PKG_LOCAL_NOT_A_PACKAGE": {Exit: ExitUsage, Message: "not a LeviMC package",
-		Hint: "a package is a .zip with lip.toml at its root, a lip.toml, or a folder with one"},
+		Hint: "a package is a .zip, .mcmod or .mcmodpack with lip.toml at its root, a lip.toml, or a folder with one"},
 	"ERR_PKG_INSTALL_FAILED": {Exit: ExitFailure, Message: "the package manager could not install the mod",
 		Hint: "run the command again with -v to see the package manager's log"},
 	"ERR_PKG_UNINSTALL_FAILED": {Exit: ExitFailure, Message: "the package manager could not remove the mod",
@@ -198,9 +205,10 @@ func modCatalogError(err error) *Error {
 }
 
 // shortPackageID is a catalogue id without the "github.com/" prefix, as users
-// type it.
+// type it, and a content package without the domain levimc.internal
+// (pkgmodel.DisplayID). Only for showing.
 func shortPackageID(id string) string {
-	id = strings.TrimSpace(id)
+	id = pkgmodel.DisplayID(strings.TrimSpace(id))
 	if l := strings.ToLower(id); strings.HasPrefix(l, "github.com/") {
 		return id[len("github.com/"):]
 	}

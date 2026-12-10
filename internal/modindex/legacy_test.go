@@ -25,6 +25,9 @@ func TestLegacyClientNames(t *testing.T) {
 		"github.com/a/b#lua":        "github.com/a/b#lua",
 		"github.com/a/b":            "github.com/a/b",
 		"github.com/a/b#":           "github.com/a/b#",
+		// levimc.internal is never shown.
+		"levimc.internal/mcpack/0d6f8c2a": "mcpack/0d6f8c2a",
+		"levimc.internal/mcmod/Chat":      "mcmod/Chat",
 	} {
 		if got := DisplayIdentity(identity); got != want {
 			t.Errorf("DisplayIdentity(%q) = %q, want %q", identity, got, want)
@@ -69,7 +72,7 @@ func TestFoldLegacyClientVariants(t *testing.T) {
 		t.Fatalf("tooth.json variants = %q (a client variant without a client entry stays)", got)
 	}
 	def := v.Variants[""]
-	if len(def) != 2 || def[0].Side != SideServer || def[1].Side != SideClient || def[1].Deps["y"] != "1" {
+	if len(def) != 2 || def[0].Side != SideServer || def[1].Side != SideClient || def[1].Deps["github.com/LiteLDev/y"] != "1" { // a bare name is github.com/LiteLDev/<name>
 		t.Fatalf("\"\" = %+v (client's client entry in place of its own)", def)
 	}
 	if lua := v.Variants["lua"]; len(lua) != 2 || lua[1].Side != SideClient {

@@ -11,6 +11,7 @@ import {
   useOpenResource,
 } from "@/components/resource/ResourceItemCard";
 import { resourceFromPackage } from "@/utils/resourceItem";
+import { displayPackageId } from "@/utils/modCatalog";
 import {
   type InstalledPackageInfo,
   type ResourceContentKind,
@@ -144,7 +145,7 @@ export const PackagesSection: React.FC<{
                           onClick={() => toggle(pkg.identifier)}
                         >
                           {open ? <LuChevronDown /> : <LuChevronRight />}
-                          <span className="font-mono">{pkg.identifier}</span>
+                          <span className="font-mono">{displayPackageId(pkg.identifier)}</span>
                           {counts ? <span>· {counts}</span> : null}
                         </button>
                         {open && (
@@ -164,7 +165,7 @@ export const PackagesSection: React.FC<{
                         )}
                       </div>
                     ) : (
-                      <div className="text-xs text-muted font-mono truncate">{pkg.identifier}</div>
+                      <div className="text-xs text-muted font-mono truncate">{displayPackageId(pkg.identifier)}</div>
                     )
                   }
                 />

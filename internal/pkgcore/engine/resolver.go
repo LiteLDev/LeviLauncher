@@ -17,10 +17,14 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/semver"
 )
 
-// environment is PackageEnvironment: the (side, platform) of a workspace.
+// environment is PackageEnvironment: the (side, platform) of a workspace,
+// and, for a client workspace, the game version of the instance, which
+// satisfies the game dependency of an entry (pkgmodel.MinecraftID); "" when
+// unknown.
 type environment struct {
-	Side     string
-	Platform string
+	Side        string
+	Platform    string
+	GameVersion string
 }
 
 // versionRange is a VersionRange as a constraint of the solver: its text, as
@@ -67,6 +71,10 @@ type candidate struct {
 	// compat, fromTooth, installed and origin: compat_legacy_variants.go.
 	compat, fromTooth, installed bool
 	origin                       *lazyOrigin
+	// recordRef is, for a content package of levimc.internal resolved for
+	// its id, the source the state file keeps recording: the local path of
+	// its archive (internal.go); "" records source.
+	recordRef string
 }
 
 type modState struct {
@@ -81,7 +89,12 @@ func (c *candidate) withSource(r *resolver, source ref.Ref) *candidate {
 	copied := &candidate{id: c.id, variant: c.variant, version: c.version, entry: c.entry,
 		manifest: c.manifest, archive: c.archive, source: source, gsource: r.graphRef(source),
 		assets: c.assets, deps: c.deps, mod: c.mod,
-		compat: c.compat, fromTooth: c.fromTooth, installed: c.installed, origin: c.origin} // compat_legacy_variants.go: from compat on
+		compat: c.compat, fromTooth: c.fromTooth, installed: c.installed, origin: c.origin, // compat_legacy_variants.go: from compat on
+		recordRef: c.recordRef}
+	if copied.recordRef == "" && c.source.Kind == ref.KindFile && source.Kind == ref.KindSpec &&
+		pkgmodel.IsInternalID(source.Target) {
+		copied.recordRef = c.source.String() // internal.go
+	}
 	return copied
 }
 
@@ -176,7 +189,7 @@ func (r *resolver) newCandidate(id, variant string, version semver.Version, entr
 		c.assets = append(c.assets, h)
 	}
 	for _, d := range entry.Deps {
-		// The client game is a virtual package (clientGameProblem): the game
+		// The client game is a virtual package (gameProblem): the game
 		// of the instance satisfies it, and the solver never resolves it.
 		if pkgmodel.IsClientGame(d.Key) {
 			continue
@@ -233,9 +246,10 @@ type resolver struct {
 	// speculation: speculation.go.
 	spec speculation
 
-	// game is the game version of the instance (Options.GameVersion), which
-	// satisfies or rejects dependencies on the client game; "" when unknown.
-	game string
+	// installedLocal gives the sources (local paths) of the installed
+	// packages of a package id, from which the content packages of
+	// levimc.internal resolve (internal.go); nil knows none.
+	installedLocal func(id string) []ref.Ref
 }
 
 func newResolver(ctx context.Context, p archiveProvider, env environment, onWarning func(string)) *resolver {
@@ -444,6 +458,13 @@ func (s *sequence) nextCandidate(ctx context.Context) (*candidate, error) {
 				return nil, nil
 			}
 			return r.resolveArchive(w, a, nil)
+		}
+		// A content package of levimc.internal is defined by the launcher
+		// from a local file and resolves only to the installed copy, never
+		// from the network (internal.go).
+		if pkgmodel.IsInternalID(source.Target) {
+			s.done = true
+			return r.resolveInternal(w)
 		}
 		// A version of a package of CurseForge is one of the versions the
 		// project lists (curseforge.go).
@@ -669,7 +690,9 @@ func (r *resolver) resolveArchive(w *walk, a *archiveHandle, tagVersion *semver.
 		return nil, nil
 	}
 
-	if problem := r.clientGameProblem(entry); problem != "" {
+	// The game dependency is never resolved as a package: the game of the
+	// instance satisfies it or the version is no candidate.
+	if problem := r.gameProblem(entry); problem != "" {
 		w.report(a.Key, problem, nil)
 		return nil, nil
 	}
@@ -678,32 +701,38 @@ func (r *resolver) resolveArchive(w *walk, a *archiveHandle, tagVersion *semver.
 	return r.newCandidate(pf.ID, variant, version, entry, r.recordedManifest(d, pf), a, source, d.isLegacy()), nil
 }
 
-// clientGameProblem is why the game of the instance does not satisfy the
-// dependencies of an entry on the client game (lip-package(7), "The client
-// game"), or "" when it does. The launcher defines the packages of the client
-// game, of the default variant only, and satisfies a dependency on it with
-// the game of the instance instead of installing an archive; an instance
-// whose game version is unknown satisfies every one.
-func (r *resolver) clientGameProblem(entry *pkgmodel.Entry) string {
+// gameProblem is why the game of the instance does not satisfy the game
+// dependency of a client entry (pkgmodel.MinecraftID, lip-package(7), "The
+// client game"), or "" when it does or the entry has none. The launcher
+// defines the packages of the client game, of the default variant only, and
+// satisfies a dependency on it with the game of the instance instead of
+// installing an archive; an instance whose game version is unknown
+// satisfies every one.
+func (r *resolver) gameProblem(entry *pkgmodel.Entry) string {
+	// A dependency on a variant of the client game is no game dependency
+	// (it stays in Deps), and there is no such variant.
 	for _, d := range entry.Deps {
 		if !pkgmodel.IsClientGame(d.Key) {
 			continue
 		}
 		if source, err := ref.Parse(d.Key, false); err == nil && source.Variant != "" {
 			return fmt.Sprintf("it depends on the variant \"%s\" of %s, the client game, which has only the default"+
-				" variant", source.Variant, pkgmodel.ClientGameID)
+				" variant", source.Variant, pkgmodel.MinecraftID)
 		}
-		game := strings.TrimSpace(r.game)
-		if game == "" {
-			continue
+	}
+	if entry.Game == "" || r.env.Side != pkgmodel.SideClient {
+		return ""
+	}
+	game := strings.TrimSpace(r.env.GameVersion)
+	if game == "" {
+		return ""
+	}
+	if !pkgmodel.ClientGameSatisfies(game, entry.Game, semverContains) {
+		release, _, _ := pkgmodel.ClientGameVersions(game)
+		if release == "" {
+			release = game
 		}
-		if !pkgmodel.ClientGameSatisfies(game, d.Range, semverContains) {
-			release, _, _ := pkgmodel.ClientGameVersions(game)
-			if release == "" {
-				release = game
-			}
-			return fmt.Sprintf("it needs Minecraft %s, and the instance has Minecraft %s", d.Range, release)
-		}
+		return fmt.Sprintf("it needs Minecraft %s, and the instance has Minecraft %s", entry.Game, release)
 	}
 	return ""
 }

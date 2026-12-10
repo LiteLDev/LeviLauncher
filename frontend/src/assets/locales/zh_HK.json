@@ -1447,9 +1447,9 @@
     "ERR_MODPACK_OUTPUT": "無法將整合包儲存到該位置。",
     "ERR_MODPACK_READ": "無法讀取整合包：其中沒有有效的 lip.toml。",
     "ERR_MODPACK_NO_CLIENT_ENTRY": "此套件沒有適用於 Minecraft 用戶端的內容。",
-    "ERR_MODPACK_NO_LEVILAMINA": "此整合包沒有聲明所需的 LeviLamina。",
+    "ERR_MODPACK_NO_GAME_DEPENDENCY": "此整合包沒有聲明所需的 Minecraft 或 LeviLamina。",
     "ERR_MODPACK_LOADER_DB": "無法載入 LeviLamina 版本列表，請檢查網絡後重試。",
-    "ERR_MODPACK_NO_GAME": "沒有能執行此整合包所需 LeviLamina 的正式版 Minecraft。"
+    "ERR_MODPACK_NO_GAME": "沒有符合此整合包要求的正式版 Minecraft。"
   },
   "filemanager": {
     "sort": {
@@ -1709,6 +1709,7 @@
       "released_on": "發布於 {{date}}",
       "no_client_variant": "此模組沒有可在 {{platform}} 用戶端上安裝的變體，LeviLauncher 無法安裝。",
       "new_instance_hint": "版本 {{version}} 可在 Minecraft {{gameVersion}} + LeviLamina {{llVersion}} 上執行，可以為它新建一個該遊戲版本的實例。",
+      "new_instance_hint_game": "版本 {{version}} 可在 Minecraft {{gameVersion}} 上執行，可以為它新建一個該遊戲版本的實例。",
       "new_instance_button": "新建 Minecraft {{gameVersion}} 實例"
     },
     "guide": {
@@ -2913,11 +2914,12 @@
     },
     "import": {
       "title": "匯入整合包",
-      "description": "此整合包會以它所針對的遊戲和 LeviLamina 建立一個新實例，然後安裝其中的模組、設定和內容。",
+      "description": "此整合包會以它所針對的遊戲（以及它需要的 LeviLamina）建立一個新實例，然後安裝其中的模組、設定和內容。",
       "install_here": "裝入目前實例",
       "create": "建立實例",
       "download_and_create": "下載遊戲並建立",
       "target": "Minecraft {{game}} + LeviLamina {{leviLamina}}",
+      "target_game": "Minecraft {{game}}",
       "installer_ready": "遊戲安裝檔已下載，將直接重用。",
       "installer_download": "將先下載遊戲安裝檔，下載完成後會提示你建立實例。",
       "installer_missing": "沒有可下載的該遊戲版本安裝檔。",

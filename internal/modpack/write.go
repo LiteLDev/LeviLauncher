@@ -89,13 +89,16 @@ func (p *Plan) chosen(sel Selection) []entry {
 
 // Manifest is the lip.toml of the export of the plan.
 func (p *Plan) Manifest(sel Selection, meta Meta, platform string) ([]byte, error) {
-	return manifest(p.chosen(sel), meta, platform, p.Modpack)
+	return manifest(p.chosen(sel), meta, platform, p.Modpack, p.Game)
 }
 
-func manifest(chosen []entry, meta Meta, platform string, modpack bool) ([]byte, error) {
+func manifest(chosen []entry, meta Meta, platform string, modpack bool, game string) ([]byte, error) {
 	deps := doc.NewObject()
 	if modpack {
 		deps.Set(pkgmodel.ModpackKey, pkgmodel.ModpackRange)
+		if game != "" {
+			deps.Set(ClientGameID, game)
+		}
 	}
 	var assets []any
 	var preserve []any
@@ -223,7 +226,7 @@ type Progress func(done, total int64)
 // Write writes the export of the plan as a ZIP archive to out.
 func (p *Plan) Write(ctx context.Context, src Source, sel Selection, meta Meta, out io.Writer, progress Progress) error {
 	chosen := p.chosen(sel)
-	data, err := manifest(chosen, meta, src.Platform, p.Modpack)
+	data, err := manifest(chosen, meta, src.Platform, p.Modpack, p.Game)
 	if err != nil {
 		return err
 	}

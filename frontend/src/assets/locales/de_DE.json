@@ -1104,9 +1104,9 @@
     "ERR_MODPACK_OUTPUT": "Das Modpack kann an diesem Ort nicht gespeichert werden.",
     "ERR_MODPACK_READ": "Das Modpack kann nicht gelesen werden: Es enthält keine gültige lip.toml.",
     "ERR_MODPACK_NO_CLIENT_ENTRY": "Dieses Paket enthält nichts für den Minecraft-Client.",
-    "ERR_MODPACK_NO_LEVILAMINA": "Dieses Modpack gibt nicht an, welches LeviLamina es braucht.",
+    "ERR_MODPACK_NO_GAME_DEPENDENCY": "Dieses Modpack gibt nicht an, welches Minecraft oder LeviLamina es braucht.",
     "ERR_MODPACK_LOADER_DB": "Die LeviLamina-Versionsliste kann nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
-    "ERR_MODPACK_NO_GAME": "Keine veröffentlichte Minecraft-Version unterstützt das von diesem Modpack benötigte LeviLamina."
+    "ERR_MODPACK_NO_GAME": "Keine veröffentlichte Minecraft-Version erfüllt, was dieses Modpack braucht."
   },
   "filemanager": {
     "sort": {
@@ -1366,6 +1366,7 @@
       "released_on": "Veröffentlicht am {{date}}",
       "no_client_variant": "Diese Mod hat keine Variante für den Client unter {{platform}}, daher kann LeviLauncher sie nicht installieren.",
       "new_instance_hint": "Version {{version}} läuft auf Minecraft {{gameVersion}} mit LeviLamina {{llVersion}}. Eine neue Instanz dieses Spiels kann sie ausführen.",
+      "new_instance_hint_game": "Version {{version}} läuft auf Minecraft {{gameVersion}}. Eine neue Instanz dieses Spiels kann sie ausführen.",
       "new_instance_button": "Neue Instanz für Minecraft {{gameVersion}}"
     },
     "guide": {
@@ -1843,11 +1844,12 @@
     },
     "import": {
       "title": "Modpack importieren",
-      "description": "Dieses Modpack richtet eine neue Instanz mit dem Spiel und LeviLamina ein, für die es erstellt wurde, und installiert dann Mods, Konfiguration und Inhalte.",
+      "description": "Dieses Modpack richtet eine neue Instanz mit dem Spiel ein, für das es erstellt wurde, und mit LeviLamina, falls es das braucht, und installiert dann Mods, Konfiguration und Inhalte.",
       "install_here": "In aktuelle Instanz installieren",
       "create": "Instanz erstellen",
       "download_and_create": "Spiel herunterladen und erstellen",
       "target": "Minecraft {{game}} mit LeviLamina {{leviLamina}}",
+      "target_game": "Minecraft {{game}}",
       "installer_ready": "Der Spiel-Installer ist bereits heruntergeladen und wird wiederverwendet.",
       "installer_download": "Zuerst wird der Spiel-Installer heruntergeladen; danach wirst du gefragt, ob die Instanz erstellt werden soll.",
       "installer_missing": "Für diese Spielversion ist kein Installer zum Herunterladen verfügbar.",

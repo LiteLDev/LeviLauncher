@@ -63,7 +63,10 @@ type Options struct {
 	// nil means they cannot be read.
 	ReadCurseForge CurseForgeReader
 	// GameVersion is the game version of the instance (e.g. "1.21.130.3"),
-	// which selects the files of CurseForge made for it; "" selects all.
+	// which selects the files of CurseForge made for it and satisfies or
+	// rejects the dependencies on the client game (github.com/LiteLDev/minecraft,
+	// never read from a repository); "" selects all files and satisfies
+	// every such dependency.
 	GameVersion string
 }
 
@@ -681,6 +684,7 @@ func (e *Engine) openWorkspace(ctx context.Context) (*workspace, error) {
 		lf = &pkgmodel.LockFile{Format: pkgmodel.Format, Side: env.Side, Platform: env.Platform}
 	}
 	res := newResolver(ctx, p, env, e.warning)
+	res.game = e.opts.GameVersion
 	res.compat = e.legacyVariantsOn(env) // compat_legacy_variants.go
 	for i := range lf.Packages {
 		pkg := &lf.Packages[i]

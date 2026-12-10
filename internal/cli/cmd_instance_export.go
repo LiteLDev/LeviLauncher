@@ -8,7 +8,9 @@ import (
 	"strings"
 
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
+	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/modpack"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 	"github.com/liteldev/LeviLauncher/internal/resimport"
 	"github.com/liteldev/LeviLauncher/internal/types"
 )
@@ -185,7 +187,9 @@ func runInstanceExport(c *Ctx) error {
 var ciInstallLocal = mcservice.InstallLocalPackage
 
 // planModpack reads the modpack of instance create --modpack and returns
-// the game version to install, choosing LeviLamina as lip sets up a pack.
+// the game version to install, as lip sets up a pack from its game
+// dependency: with a dependency on LeviLamina, it chooses LeviLamina too;
+// with one on the client game alone, it installs no LeviLamina unless asked.
 func (g *giCreate) planModpack(path string) (string, error) {
 	c := g.c
 	abs, err := filepath.Abs(path)
@@ -201,28 +205,40 @@ func (g *giCreate) planModpack(path string) (string, error) {
 		return "", UsageError("%s is not a modpack: it sets up no game", filepath.Base(abs)).
 			WithHint("install it into an instance: %s mod install %s", ProgramName, quoteArg(abs))
 	}
-	var ranges []string
+	var ranges, gameRanges []string
 	for _, dep := range entry.Deps {
-		if strings.EqualFold(strings.SplitN(dep.Key, "#", 2)[0], modpack.LeviLaminaID) {
+		switch {
+		case strings.EqualFold(strings.SplitN(dep.Key, "#", 2)[0], modpack.LeviLaminaID):
 			ranges = append(ranges, dep.Range)
+		case pkgmodel.IsClientGame(dep.Key):
+			gameRanges = append(gameRanges, dep.Range)
 		}
 	}
-	if len(ranges) == 0 {
-		return "", Backend("ERR_MODPACK_NO_LEVILAMINA")
+	if len(ranges) == 0 && len(gameRanges) == 0 {
+		return "", Backend("ERR_MODPACK_NO_GAME_DEPENDENCY")
 	}
-	db, err := giLoaderDB(c)
-	if err != nil {
-		return "", err
+	var db modindex.LoaderDB
+	if len(ranges) > 0 {
+		if db, err = giLoaderDB(c); err != nil {
+			return "", err
+		}
 	}
-	game, loader, ok := modSetupTarget(c, ranges, db)
+	game, loader, ok := modSetupTarget(c, ranges, gameRanges, db)
 	if !ok {
 		return "", Backend("ERR_MODPACK_NO_GAME")
 	}
-	g.modpack, g.loader, g.loaderWant = abs, true, loader
+	g.modpack = abs
+	if loader != "" {
+		g.loader, g.loaderWant = true, loader
+	}
 	if d.Info != nil && strings.TrimSpace(d.Info.Name) != "" {
 		g.packName = strings.TrimSpace(d.Info.Name)
 	}
-	c.Notice("The modpack %s %s needs Minecraft %s with LeviLamina %s.", d.ID, d.Version, game, loader)
+	if loader != "" {
+		c.Notice("The modpack %s %s needs Minecraft %s with LeviLamina %s.", d.ID, d.Version, game, loader)
+	} else {
+		c.Notice("The modpack %s %s needs Minecraft %s.", d.ID, d.Version, game)
+	}
 	return game, nil
 }
 

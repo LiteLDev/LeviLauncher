@@ -1457,9 +1457,9 @@
     "ERR_MODPACK_OUTPUT": "Cannot save the modpack to that location.",
     "ERR_MODPACK_READ": "Cannot read the modpack: it has no valid lip.toml.",
     "ERR_MODPACK_NO_CLIENT_ENTRY": "This package has nothing for the Minecraft client.",
-    "ERR_MODPACK_NO_LEVILAMINA": "This modpack does not say which LeviLamina it needs.",
+    "ERR_MODPACK_NO_GAME_DEPENDENCY": "This modpack does not say which Minecraft or LeviLamina it needs.",
     "ERR_MODPACK_LOADER_DB": "Cannot load the LeviLamina version list. Check your connection and try again.",
-    "ERR_MODPACK_NO_GAME": "No released Minecraft version runs the LeviLamina this modpack needs."
+    "ERR_MODPACK_NO_GAME": "No released Minecraft version satisfies what this modpack needs."
   },
   "filemanager": {
     "sort": {
@@ -1719,6 +1719,7 @@
       "released_on": "Released {{date}}",
       "no_client_variant": "This mod has no variant for the client on {{platform}}, so LeviLauncher cannot install it.",
       "new_instance_hint": "Version {{version}} runs on Minecraft {{gameVersion}} with LeviLamina {{llVersion}}. A new instance of that game can run it.",
+      "new_instance_hint_game": "Version {{version}} runs on Minecraft {{gameVersion}}. A new instance of that game can run it.",
       "new_instance_button": "New instance for Minecraft {{gameVersion}}"
     },
     "guide": {
@@ -2917,11 +2918,12 @@
     },
     "import": {
       "title": "Import modpack",
-      "description": "This modpack sets up a new instance with the game and LeviLamina it was made for, then installs its mods, configuration and content.",
+      "description": "This modpack sets up a new instance with the game it was made for, and LeviLamina if it needs it, then installs its mods, configuration and content.",
       "install_here": "Install into current instance",
       "create": "Create instance",
       "download_and_create": "Download game and create",
       "target": "Minecraft {{game}} with LeviLamina {{leviLamina}}",
+      "target_game": "Minecraft {{game}}",
       "installer_ready": "The game installer is already downloaded and will be reused.",
       "installer_download": "The game installer will be downloaded first; you'll be asked to create the instance when it finishes.",
       "installer_missing": "No installer for this game version is available to download.",

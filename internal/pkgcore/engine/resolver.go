@@ -176,6 +176,11 @@ func (r *resolver) newCandidate(id, variant string, version semver.Version, entr
 		c.assets = append(c.assets, h)
 	}
 	for _, d := range entry.Deps {
+		// The client game is a virtual package (clientGameProblem): the game
+		// of the instance satisfies it, and the solver never resolves it.
+		if pkgmodel.IsClientGame(d.Key) {
+			continue
+		}
 		dep, err := ref.Parse(d.Key, false)
 		if err != nil {
 			continue // the package file parser accepts only valid keys
@@ -227,6 +232,10 @@ type resolver struct {
 
 	// speculation: speculation.go.
 	spec speculation
+
+	// game is the game version of the instance (Options.GameVersion), which
+	// satisfies or rejects dependencies on the client game; "" when unknown.
+	game string
 }
 
 func newResolver(ctx context.Context, p archiveProvider, env environment, onWarning func(string)) *resolver {
@@ -409,6 +418,14 @@ func (s *sequence) nextCandidate(ctx context.Context) (*candidate, error) {
 	source := w.source
 	if !s.started {
 		s.started = true
+		// The client game names no git repository and no archive: the
+		// launcher sets it up, and no package of it is installed.
+		if source.Kind == ref.KindSpec && pkgmodel.IsClientGame(source.Target) {
+			s.done = true
+			w.report(source.String(), "it is the client game, a virtual package: LeviLauncher sets up the game of"+
+				" an instance, which satisfies the dependencies on it, and it is never installed as a package", nil)
+			return nil, nil
+		}
 		// Step 1: the archives the source names.
 		if source.Kind != ref.KindSpec {
 			s.done = true
@@ -652,8 +669,53 @@ func (r *resolver) resolveArchive(w *walk, a *archiveHandle, tagVersion *semver.
 		return nil, nil
 	}
 
+	if problem := r.clientGameProblem(entry); problem != "" {
+		w.report(a.Key, problem, nil)
+		return nil, nil
+	}
+
 	// compat_legacy_variants.go: pf.Raw and no fromTooth without it.
 	return r.newCandidate(pf.ID, variant, version, entry, r.recordedManifest(d, pf), a, source, d.isLegacy()), nil
+}
+
+// clientGameProblem is why the game of the instance does not satisfy the
+// dependencies of an entry on the client game (lip-package(7), "The client
+// game"), or "" when it does. The launcher defines the packages of the client
+// game, of the default variant only, and satisfies a dependency on it with
+// the game of the instance instead of installing an archive; an instance
+// whose game version is unknown satisfies every one.
+func (r *resolver) clientGameProblem(entry *pkgmodel.Entry) string {
+	for _, d := range entry.Deps {
+		if !pkgmodel.IsClientGame(d.Key) {
+			continue
+		}
+		if source, err := ref.Parse(d.Key, false); err == nil && source.Variant != "" {
+			return fmt.Sprintf("it depends on the variant \"%s\" of %s, the client game, which has only the default"+
+				" variant", source.Variant, pkgmodel.ClientGameID)
+		}
+		game := strings.TrimSpace(r.game)
+		if game == "" {
+			continue
+		}
+		if !pkgmodel.ClientGameSatisfies(game, d.Range, semverContains) {
+			release, _, _ := pkgmodel.ClientGameVersions(game)
+			if release == "" {
+				release = game
+			}
+			return fmt.Sprintf("it needs Minecraft %s, and the instance has Minecraft %s", d.Range, release)
+		}
+	}
+	return ""
+}
+
+// semverContains reports whether a version satisfies a version range.
+func semverContains(version, rng string) bool {
+	v, err := semver.ParseStrict(version)
+	if err != nil {
+		return false
+	}
+	r, err := semver.ParseVersionRange(rng)
+	return err == nil && r.Contains(v)
 }
 
 func (r *resolver) warnOnce(key string) bool {

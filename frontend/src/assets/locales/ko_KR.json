@@ -1104,9 +1104,9 @@
     "ERR_MODPACK_OUTPUT": "해당 위치에 모드팩을 저장할 수 없습니다.",
     "ERR_MODPACK_READ": "모드팩을 읽을 수 없습니다: 올바른 lip.toml이 없습니다.",
     "ERR_MODPACK_NO_CLIENT_ENTRY": "이 패키지에는 Minecraft 클라이언트용 항목이 없습니다.",
-    "ERR_MODPACK_NO_LEVILAMINA": "이 모드팩은 필요한 LeviLamina를 명시하지 않습니다.",
+    "ERR_MODPACK_NO_GAME_DEPENDENCY": "이 모드팩은 필요한 Minecraft 또는 LeviLamina를 명시하지 않습니다.",
     "ERR_MODPACK_LOADER_DB": "LeviLamina 버전 목록을 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요.",
-    "ERR_MODPACK_NO_GAME": "이 모드팩에 필요한 LeviLamina를 실행하는 정식 Minecraft 버전이 없습니다."
+    "ERR_MODPACK_NO_GAME": "이 모드팩의 요구 사항을 충족하는 정식 Minecraft 버전이 없습니다."
   },
   "filemanager": {
     "sort": {
@@ -1366,6 +1366,7 @@
       "released_on": "{{date}} 출시",
       "no_client_variant": "이 모드에는 {{platform}} 클라이언트용 변형이 없어 LeviLauncher에서 설치할 수 없습니다.",
       "new_instance_hint": "버전 {{version}}은(는) Minecraft {{gameVersion}} 및 LeviLamina {{llVersion}}에서 실행됩니다. 해당 게임의 새 인스턴스에서 실행할 수 있습니다.",
+      "new_instance_hint_game": "버전 {{version}}은(는) Minecraft {{gameVersion}}에서 실행됩니다. 해당 게임의 새 인스턴스에서 실행할 수 있습니다.",
       "new_instance_button": "Minecraft {{gameVersion}} 새 인스턴스"
     },
     "guide": {
@@ -1842,11 +1843,12 @@
     },
     "import": {
       "title": "모드팩 가져오기",
-      "description": "이 모드팩은 만들어진 게임과 LeviLamina로 새 인스턴스를 설정한 뒤 모드, 설정, 콘텐츠를 설치합니다.",
+      "description": "이 모드팩은 만들어진 게임(필요하면 LeviLamina도)으로 새 인스턴스를 설정한 뒤 모드, 설정, 콘텐츠를 설치합니다.",
       "install_here": "현재 인스턴스에 설치",
       "create": "인스턴스 만들기",
       "download_and_create": "게임 다운로드 후 만들기",
       "target": "Minecraft {{game}} + LeviLamina {{leviLamina}}",
+      "target_game": "Minecraft {{game}}",
       "installer_ready": "게임 설치 파일이 이미 다운로드되어 있어 재사용합니다.",
       "installer_download": "먼저 게임 설치 파일을 다운로드합니다. 완료되면 인스턴스를 만들지 묻습니다.",
       "installer_missing": "이 게임 버전의 설치 파일을 다운로드할 수 없습니다.",

@@ -665,6 +665,10 @@
         "preset_custom": "自訂",
         "save_success": "GitHub 代理已儲存",
         "save_failed": "儲存 GitHub 代理失敗"
+      },
+      "run_hooks": {
+        "title": "執行鉤子命令",
+        "desc": "執行套件在安裝或解除安裝時執行的命令（lip 的 run_hooks）。新的或有變更的命令會先列出，由你確認。"
       }
     },
     "mirror_source": {
@@ -2932,6 +2936,16 @@
       "installer_missing": "沒有可下載的該遊戲版本安裝檔。",
       "download_started": "正在下載 Minecraft {{version}}，完成後會提示你建立實例。",
       "failed": "無法匯入此整合包（{{code}}）"
+    }
+  },
+  "packages": {
+    "hooks_confirm": {
+      "title": "要執行這些套件的命令嗎？",
+      "body": "這些套件在安裝或解除安裝時會在這部電腦上執行命令。請只在信任這些套件時執行。",
+      "run": "執行命令",
+      "skip": "略過命令",
+      "uninstall": "解除安裝",
+      "hint": "略過時套件仍會安裝，但不執行其命令。命令有變更時會再次詢問。可在 設定 → 套件 中關閉鉤子命令。"
     }
   }
 }

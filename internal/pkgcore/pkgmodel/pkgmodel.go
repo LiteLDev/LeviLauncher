@@ -413,6 +413,10 @@ type LockedPackage struct {
 	// when empty). A world is not owned: uninstalling the package keeps it;
 	// they only say which worlds came from it.
 	Worlds []string
+	// HooksConfirmed is the hooks hash (HooksHash) of the package whose hook
+	// commands the user let run (the state file's "hooks_confirmed", as lip
+	// writes it); "" when none.
+	HooksConfirmed string
 }
 
 // FileOverride is one file of another installed package that a package

@@ -404,6 +404,10 @@
         "preset_custom": "Personalizzato",
         "save_success": "Proxy GitHub salvato",
         "save_failed": "Impossibile salvare il proxy GitHub"
+      },
+      "run_hooks": {
+        "title": "Run hook commands",
+        "desc": "Run the commands that packages run when they are installed or uninstalled (lip's run_hooks). New or changed commands are shown for you to confirm first."
       }
     },
     "mirror_source": {
@@ -1862,6 +1866,16 @@
       "installer_missing": "Nessun programma di installazione disponibile per questa versione del gioco.",
       "download_started": "Download di Minecraft {{version}} in corso. Al termine ti verrà chiesto di creare l’istanza.",
       "failed": "Impossibile importare questo modpack ({{code}})"
+    }
+  },
+  "packages": {
+    "hooks_confirm": {
+      "title": "Run the commands of these packages?",
+      "body": "These packages run commands on this computer when they are installed or uninstalled. Run them only if you trust the packages.",
+      "run": "Run commands",
+      "skip": "Skip commands",
+      "uninstall": "uninstall",
+      "hint": "Skipping installs the packages without their commands. You are asked again for commands that change. Settings → Packages turns hook commands off."
     }
   }
 }

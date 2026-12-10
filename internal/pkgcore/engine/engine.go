@@ -68,6 +68,26 @@ type Options struct {
 	// never read from a repository) of a client entry; "" selects all files
 	// and satisfies every such dependency.
 	GameVersion string
+	// ConfirmHooks asks the user, once for all of them, whether to run the
+	// hook commands of the packages that need a confirmation (lip's
+	// protocol/lip-workspace.md, "Confirming hook commands"); false skips
+	// their hook commands and the operation goes on. nil answers yes, as lip
+	// does without a terminal. It is never called in a dry run or when the
+	// operation runs no hooks (ignoreScripts).
+	ConfirmHooks func(ctx context.Context, packages []HookConfirmation) (bool, error)
+}
+
+// HookConfirmation is a package whose hook commands need a confirmation:
+// installed with hook commands not confirmed before, or uninstalled with
+// uninstall hook commands not confirmed before.
+type HookConfirmation struct {
+	// Identity is the package id, then '#' and the variant when not "".
+	Identity string `json:"identity"`
+	Version  string `json:"version"`
+	// Uninstall is true for a package that the operation uninstalls.
+	Uninstall bool `json:"uninstall"`
+	// Commands are the hook commands that would run, as "<stage>: <command>".
+	Commands []string `json:"commands"`
 }
 
 // InstalledPackage is a package of the state file.
@@ -1481,9 +1501,14 @@ func (e *Engine) execute(ctx context.Context, ws *workspace, op operation, cs ch
 			IgnoreScripts: op.ignoreScripts, OverridableOwners: overridable}
 	}
 
+	hooks, err := e.confirmHooks(ctx, ws, op, cs)
+	if err != nil {
+		return err
+	}
+
 	var plans []plannedChange
 	installs := map[*install.Plan]bool{}
-	for _, c := range cs.changes {
+	for ci, c := range cs.changes {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
@@ -1498,7 +1523,9 @@ func (e *Engine) execute(ctx context.Context, ws *workspace, op operation, cs ch
 			if err != nil {
 				return err
 			}
-			pl, err := e.inst.PlanUninstall(ctx, view, options(nil), &pkg, entry)
+			opts := options(nil)
+			opts.SkipHooks = hooks.skip[ci]
+			pl, err := e.inst.PlanUninstall(ctx, view, opts, &pkg, entry)
 			if err != nil {
 				return err
 			}
@@ -1516,7 +1543,9 @@ func (e *Engine) execute(ctx context.Context, ws *workspace, op operation, cs ch
 			if op.dryRun {
 				e.info("Dry run: would install" + what)
 			}
-			pl, err := e.inst.PlanInstall(ctx, view, options(c.overridable), cand.installPackage())
+			opts := options(c.overridable)
+			opts.SkipHooks = hooks.skip[ci]
+			pl, err := e.inst.PlanInstall(ctx, view, opts, cand.installPackage())
 			if err != nil {
 				return err
 			}
@@ -1525,6 +1554,7 @@ func (e *Engine) execute(ctx context.Context, ws *workspace, op operation, cs ch
 			installs[pl] = true
 			pkg := locked(cand, c.explicit, pl.OwnedFiles)
 			pkg.Worlds = slices.Clone(pl.Worlds)
+			pkg.HooksConfirmed = hooks.confirmed[ci]
 			remaining = append(remaining, remainingPackage{pkg: pkg, origin: -1})
 		case markExplicitChange:
 			pkg := ws.lock.Packages[c.origin]
@@ -1995,4 +2025,120 @@ func containsIdentity(list []string, identity string) bool {
 		}
 	}
 	return false
+}
+
+// hookDecisions are the answers of confirmHooks, by index of the change.
+type hookDecisions struct {
+	// skip marks the changes whose hook commands do not run.
+	skip map[int]bool
+	// confirmed is the hooks hash that an install change records as
+	// confirmed ("" for none).
+	confirmed map[int]string
+}
+
+// confirmHooks decides which hook commands of the changes run (lip's
+// protocol/lip-workspace.md, "Confirming hook commands"): a package that is
+// installed with hook commands, or uninstalled with uninstall hook commands,
+// needs a confirmation unless the state file records its hooks hash as
+// confirmed for the installed package of the same identity. Those are asked
+// about once (Options.ConfirmHooks); a dry run names their commands instead.
+func (e *Engine) confirmHooks(ctx context.Context, ws *workspace, op operation, cs changeSet) (hookDecisions, error) {
+	d := hookDecisions{skip: map[int]bool{}, confirmed: map[int]string{}}
+	before := map[string]string{}
+	for i := range ws.lock.Packages {
+		p := &ws.lock.Packages[i]
+		if p.HooksConfirmed != "" {
+			before[ref.Fold(install.LockedIdentity(p))] = p.HooksConfirmed
+		}
+	}
+	type pending struct {
+		index int
+		hash  string
+	}
+	var need []pending
+	var ask []HookConfirmation
+	for ci, c := range cs.changes {
+		var identity, version string
+		var hooks pkgmodel.Hooks
+		uninstall := false
+		switch c.kind {
+		case installChange:
+			if c.candidate.entry == nil {
+				continue
+			}
+			identity, version = c.candidate.Identity(), c.candidate.version.String()
+			hooks = c.candidate.entry.Hooks
+			if !hooks.HasCommands() {
+				continue
+			}
+		case uninstallChange:
+			pkg := ws.lock.Packages[c.origin]
+			entry, err := lockedEntry(&pkg, ws.env)
+			if err != nil {
+				return d, err
+			}
+			identity, version = install.LockedIdentity(&pkg), install.LockedVersion(&pkg)
+			hooks, uninstall = entry.Hooks, true
+			if !hooks.HasUninstallCommands() {
+				continue
+			}
+		default:
+			continue
+		}
+		hash := pkgmodel.HooksHash(hooks)
+		known := before[ref.Fold(identity)] == hash
+		if c.kind == installChange && known {
+			d.confirmed[ci] = hash
+		}
+		if op.ignoreScripts || known {
+			continue
+		}
+		need = append(need, pending{ci, hash})
+		var commands []string
+		add := func(stage string, list []string) {
+			for _, cmd := range list {
+				commands = append(commands, stage+": "+cmd)
+			}
+		}
+		if uninstall {
+			add("pre_uninstall", hooks.PreUninstall)
+			add("post_uninstall", hooks.PostUninstall)
+		} else {
+			add("pre_install", hooks.PreInstall)
+			add("post_install", hooks.PostInstall)
+			add("pre_uninstall", hooks.PreUninstall)
+			add("post_uninstall", hooks.PostUninstall)
+		}
+		ask = append(ask, HookConfirmation{Identity: identity, Version: version, Uninstall: uninstall, Commands: commands})
+	}
+	if len(need) == 0 {
+		return d, nil
+	}
+	if op.dryRun {
+		for _, a := range ask {
+			e.info(fmt.Sprintf("Dry run: would ask whether to run the hook commands of package '%s' version %s: %s",
+				a.Identity, a.Version, strings.Join(a.Commands, "; ")))
+		}
+		return d, nil
+	}
+	yes := true
+	if e.opts.ConfirmHooks != nil {
+		var err error
+		if yes, err = e.opts.ConfirmHooks(ctx, ask); err != nil {
+			return d, err
+		}
+	}
+	for _, n := range need {
+		if yes {
+			if cs.changes[n.index].kind == installChange {
+				d.confirmed[n.index] = n.hash
+			}
+		} else {
+			d.skip[n.index] = true
+		}
+	}
+	if !yes {
+		e.warning("The hook commands that were not confirmed are skipped.")
+	}
+	return d, nil
 }

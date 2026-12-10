@@ -64,11 +64,12 @@ func TestExportModpackOfAnInstance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer zr.Close()
 	var names []string
 	for _, f := range zr.File {
 		names = append(names, f.Name)
 	}
+	// Closed before exporting over it again: Windows cannot replace an open file.
+	zr.Close()
 	slices.Sort(names)
 	// A mod added by hand is an asset of type "mcmod".
 	if !slices.Equal(names, []string{"content/mods/Raw.mcmod", "content/worlds/Home.mcworld", "lip.toml"}) {

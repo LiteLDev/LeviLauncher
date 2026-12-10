@@ -36,6 +36,45 @@ std::filesystem::path resolve_mod_entry(const std::filesystem::path &directory,
   return resolved;
 }
 
+namespace {
+// Reorders directories (sorted by name) by mods/.load_order.json, which the
+// launcher writes before each launch: dependencies before their dependents.
+// Folders the file does not list keep name order after the listed ones. A
+// missing or invalid file leaves name order.
+void order_mod_directories(const std::filesystem::path &mods,
+                           std::vector<std::filesystem::path> &directories) {
+  std::ifstream input(mods / L".load_order.json");
+  if (!input)
+    return;
+  try {
+    const auto file = nlohmann::json::parse(input);
+    if (!file.is_object() || !file.contains("order") || !file.at("order").is_array())
+      return;
+    std::vector<std::filesystem::path> ordered;
+    std::vector<bool> taken(directories.size(), false);
+    for (const auto &item : file.at("order")) {
+      if (!item.is_string())
+        continue;
+      const auto name = from_utf8(item.get<std::string>());
+      for (size_t i = 0; i < directories.size(); ++i) {
+        if (!taken[i] && _wcsicmp(directories[i].filename().c_str(), name.c_str()) == 0) {
+          taken[i] = true;
+          ordered.push_back(directories[i]);
+          break;
+        }
+      }
+    }
+    for (size_t i = 0; i < directories.size(); ++i) {
+      if (!taken[i])
+        ordered.push_back(directories[i]);
+    }
+    directories = std::move(ordered);
+  } catch (const std::exception &e) {
+    log(LogLevel::warning, "Ignoring invalid Mod load order: {}", e.what());
+  }
+}
+} // namespace
+
 ModLoadResult load_native_mods(const std::filesystem::path &loader_directory) noexcept {
   ModLoadResult result;
   try {
@@ -53,6 +92,7 @@ ModLoadResult load_native_mods(const std::filesystem::path &loader_directory) no
         directories.push_back(entry.path());
     }
     std::sort(directories.begin(), directories.end());
+    order_mod_directories(mods, directories);
     std::set<std::filesystem::path> loaded;
     for (const auto &directory : directories) {
       try {

@@ -26,7 +26,7 @@ import (
 
 // Extensions are the file extensions an import accepts; directories are
 // accepted too.
-var Extensions = []string{".mcworld", ".mcpack", ".mcaddon", ".mcmod", ".mcmodpack", ".zip", ".toml", ".dll"}
+var Extensions = []string{".mcworld", ".mctemplate", ".mcpack", ".mcaddon", ".mcmod", ".mcmodpack", ".zip", ".toml", ".dll"}
 
 // ErrUnsupported is the error code of a file or directory that is none of
 // the importable kinds.
@@ -84,7 +84,8 @@ func Classify(p string) types.ImportItem {
 		item.Modpack = IsModpack(p)
 	case ".dll":
 		item.Kind = types.ImportKindDll
-	case ".mcworld":
+	case ".mcworld", ".mctemplate":
+		// A world template imports as a world (Android does the same).
 		item.Kind = types.ImportKindWorld
 	case ".mcpack", ".mcaddon":
 		item.Kind = types.ImportKindPack

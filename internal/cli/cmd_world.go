@@ -326,8 +326,8 @@ func runWorldList(c *Ctx) error {
 
 func runWorldImport(c *Ctx) error {
 	for _, f := range c.Args {
-		if contentFileExt(f) != ".mcworld" {
-			return contentWrongFileError(f, "a .mcworld file")
+		if ext := contentFileExt(f); ext != ".mcworld" && ext != ".mctemplate" {
+			return contentWrongFileError(f, "a .mcworld or .mctemplate file")
 		}
 		if err := contentCheckFile(f); err != nil {
 			return err

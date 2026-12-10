@@ -1851,8 +1851,8 @@ export const useInstanceSettings = () => {
         Title: t("versions.edit.backup.restore.file_picker_title"),
         Filters: [
           {
-            DisplayName: "Zip Archives",
-            Pattern: "*.zip",
+            DisplayName: "LeviLauncher Backups",
+            Pattern: "*.levibackup;*.zip",
           },
         ],
         AllowsMultipleSelection: false,

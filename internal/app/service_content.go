@@ -23,6 +23,18 @@ func (s *ContentService) GetContentRoots(name string) types.ContentRoots {
 	return mcservice.GetContentRoots(name)
 }
 
+// GetPlayerOptions reads the options.txt of a player of an instance (UWP:
+// player is ignored).
+func (s *ContentService) GetPlayerOptions(name, player string) types.PlayerOptions {
+	return mcservice.GetPlayerOptions(name, player)
+}
+
+// SetPlayerOptions sets values in the options.txt of a player, saving the
+// previous file to options.txt.backup first; it returns an error code.
+func (s *ContentService) SetPlayerOptions(name, player string, values map[string]string) string {
+	return mcservice.SetPlayerOptions(name, player, values)
+}
+
 func (s *ContentService) GetSkinPackDirectories(versionName, player string) []string {
 	return contentmgr.SkinPackDirectories(mcservice.GetContentRoots(versionName), player)
 }

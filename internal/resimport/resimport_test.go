@@ -105,6 +105,7 @@ func TestClassifyByExtension(t *testing.T) {
 		err  string
 	}{
 		{"w.MCWORLD", zipBytes(t, map[string]string{"level.dat": "x"}), types.ImportKindWorld, false, ""},
+		{"t.mctemplate", zipBytes(t, map[string]string{"level.dat": "x", "manifest.json": `{"modules":[{"type":"world_template"}]}`}), types.ImportKindWorld, false, ""},
 		{"s.mcpack", zipBytes(t, map[string]string{"manifest.json": skinManifest}), types.ImportKindPack, true, ""},
 		{"a.mcaddon", zipBytes(t, map[string]string{"RP/manifest.json": rpManifest}), types.ImportKindAddon, false, ""},
 		{"m.mcmod", zipBytes(t, map[string]string{"manifest.json": modManifest, "Tweaks.dll": "x"}), types.ImportKindMod, false, ""},

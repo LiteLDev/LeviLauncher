@@ -50,11 +50,13 @@ func init() {
 		Path:    "backup create",
 		Summary: "back up an instance's game data and mods",
 		Args:    "[<instance>]",
-		Description: `Writes a .zip archive to the launcher's backups folder and prints its path.
+		Description: `Writes a .levibackup archive to the launcher's backups folder and prints its path.
 By default every scope that exists is backed up: game-data (worlds, packs and
 settings; --full for all game data) and, on GDK instances, mods. Mods
 installed from the mod catalogue are recorded by name and version, so a
-restore reinstalls them; other mods are stored as folders.`,
+restore reinstalls them, with their configuration files; other mods are stored
+as folders. Worlds, packs, mod configurations and catalogue packages also
+restore in LeviLauncher-Android; the rest is Windows-only.`,
 		Examples: []string{"backup create", "backup create Survival --scope game-data --full", "backup create -i Survival --json"},
 		Flags: []*Flag{
 			EnumsFlag("scope", "", []string{bkScopeGameData, bkScopeMods}, "what to back up (default: everything that exists)"),
@@ -77,20 +79,22 @@ it lists the backups of every instance, including removed ones.`,
 	Register(&Command{
 		Path:    "backup restore",
 		Summary: "restore an instance backup",
-		Args:    "[<instance>] <archive.zip>",
+		Args:    "[<instance>] <archive>",
 		Description: `Restores the scopes of an archive (default: all it holds) into an instance
 (default: the instance the archive was made from). Where the archive and the
 instance both have a world, pack, mod or file, keep one of them: --prefer
 decides for all, --resolve for one conflict (IDs from --dry-run), and on a
 console the others are asked. Restoring mods reinstalls the recorded catalogue
-packages, which needs the network.
+packages, which needs the network. Reads .levibackup archives (also from
+LeviLauncher-Android, whose Android-only data is skipped) and the .zip
+archives of older versions.
 
 Exit status: 0 restored, 7 partly restored, 4 the game is running or the
 archive is for another kind of instance (GDK/UWP).`,
 		Examples: []string{
-			"backup restore Survival_20260101-120000.zip --dry-run",
-			"backup restore Survival Survival_20260101-120000.zip --prefer backup --yes",
-			"backup restore Survival_20260101-120000.zip --prefer backup --resolve mods::mod_folder::LegacyMoney::LegacyMoney=current -y",
+			"backup restore Survival_20260101-120000.levibackup --dry-run",
+			"backup restore Survival Survival_20260101-120000.levibackup --prefer backup --yes",
+			"backup restore Survival_20260101-120000.levibackup --prefer backup --resolve mods::mod_folder::LegacyMoney::LegacyMoney=current -y",
 		},
 		Flags: []*Flag{
 			EnumsFlag("scope", "", []string{bkScopeGameData, bkScopeMods}, "what to restore (default: everything in the archive)"),
@@ -364,7 +368,9 @@ func listInstanceBackups(filter string) []backupItem {
 			continue
 		}
 		for _, f := range files {
-			if f.IsDir() || !strings.EqualFold(filepath.Ext(f.Name()), ".zip") {
+			// .levibackup, and .zip for backups made before it.
+			ext := filepath.Ext(f.Name())
+			if f.IsDir() || !(strings.EqualFold(ext, ".levibackup") || strings.EqualFold(ext, ".zip")) {
 				continue
 			}
 			p := filepath.Join(root, d.Name(), f.Name())
@@ -603,7 +609,7 @@ func restoreTarget(c *Ctx, named string, info types.InstanceBackupArchiveInfo) (
 			return inst, nil
 		}
 		return Instance{}, UsageError("the backup's instance %q is not installed", n).
-			WithHint("name the instance to restore into: %s backup restore <instance> <archive.zip>", ProgramName).
+			WithHint("name the instance to restore into: %s backup restore <instance> <archive>", ProgramName).
 			withCode("ERR_INSTANCE_REQUIRED")
 	}
 	return c.ResolveInstance("")

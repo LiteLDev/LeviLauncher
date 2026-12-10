@@ -18,6 +18,12 @@ const localeLoaders = {
   pt_PT: () => import("@/assets/locales/pt_PT.json"),
   pl_PL: () => import("@/assets/locales/pl_PL.json"),
   th_TH: () => import("@/assets/locales/th_TH.json"),
+  ar_SA: () => import("@/assets/locales/ar_SA.json"),
+  bn_BD: () => import("@/assets/locales/bn_BD.json"),
+  hi_IN: () => import("@/assets/locales/hi_IN.json"),
+  id_ID: () => import("@/assets/locales/id_ID.json"),
+  tr_TR: () => import("@/assets/locales/tr_TR.json"),
+  vi_VN: () => import("@/assets/locales/vi_VN.json"),
 } as const;
 
 type SupportedLocale = keyof typeof localeLoaders;
@@ -62,6 +68,25 @@ const supportedLngs = [
   "th_TH",
   "th-TH",
   "th",
+  "ar_SA",
+  "ar-SA",
+  "ar",
+  "bn_BD",
+  "bn-BD",
+  "bn",
+  "hi_IN",
+  "hi-IN",
+  "hi",
+  "id_ID",
+  "id-ID",
+  "id",
+  "in",
+  "tr_TR",
+  "tr-TR",
+  "tr",
+  "vi_VN",
+  "vi-VN",
+  "vi",
 ] as const;
 
 const resolveLocale = (language: string): SupportedLocale => {

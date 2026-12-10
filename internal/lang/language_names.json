@@ -11,5 +11,11 @@
   ["pt_PT", "Português"],
   ["it_IT", "Italiano"],
   ["pl_PL", "Polski"],
-  ["th_TH", "ภาษาไทย"]
+  ["th_TH", "ภาษาไทย"],
+  ["ar_SA", "العربية"],
+  ["bn_BD", "বাংলা"],
+  ["hi_IN", "हिन्दी"],
+  ["id_ID", "Bahasa Indonesia"],
+  ["tr_TR", "Türkçe"],
+  ["vi_VN", "Tiếng Việt"]
 ]

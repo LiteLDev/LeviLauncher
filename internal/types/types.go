@@ -484,3 +484,16 @@ type ModpackExportProgress struct {
 	Done  int64  `json:"done"`
 	Total int64  `json:"total"`
 }
+
+// GameOption is one "key:value" line of a player's options.txt.
+type GameOption struct {
+	Key   string `json:"key"`
+	Value string `json:"value"`
+}
+
+// PlayerOptions is the options.txt of a player of an instance.
+type PlayerOptions struct {
+	Path      string       `json:"path"`
+	Options   []GameOption `json:"options"`
+	ErrorCode string       `json:"errorCode"`
+}

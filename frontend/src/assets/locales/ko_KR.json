@@ -1046,6 +1046,7 @@
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED": "일부 관리 패키지를 설치하지 못했습니다",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING": "일부 관리 패키지가 복원되지 않았습니다",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "일부 관리 패키지 버전이 백업과 일치하지 않습니다",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFIG_MOD_MISSING": "해당 모드가 설치되어 있지 않아 일부 모드 설정을 복원하지 못했습니다",
     "ERR_AUTH_FAILED": "현재 계정의 다운로드를 인증할 수 없습니다. 연결을 확인하고 런처 아바타에서 계정을 새로 고친 후 다시 시도하세요.",
     "ERR_AUTH_TIMEOUT": "로그인 시간이 초과되었습니다. 다시 시도하세요.",
     "ERR_AUTH_DEVICE_CACHE": "장치 인증 캐시를 읽을 수 없습니다. 현재 Windows 사용자와 파일 권한을 확인하세요.",
@@ -1113,7 +1114,10 @@
     "ERR_MODPACK_NO_GAME_DEPENDENCY": "이 모드팩은 필요한 Minecraft 또는 LeviLamina를 명시하지 않습니다.",
     "ERR_MODPACK_LOADER_DB": "LeviLamina 버전 목록을 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요.",
     "ERR_MODPACK_NO_GAME": "이 모드팩의 요구 사항을 충족하는 정식 Minecraft 버전이 없습니다.",
-    "ERR_MODPACK_NO_GAME_VERSION": "이 인스턴스의 게임 버전을 알 수 없거나 1.21.130 같은 형식이 아니어서 모드팩으로 내보낼 수 없습니다."
+    "ERR_MODPACK_NO_GAME_VERSION": "이 인스턴스의 게임 버전을 알 수 없거나 1.21.130 같은 형식이 아니어서 모드팩으로 내보낼 수 없습니다.",
+    "ERR_OPTIONS_NOT_FOUND": "이 플레이어에게는 아직 options.txt가 없습니다. 먼저 이 플레이어로 게임을 실행하세요.",
+    "ERR_OPTIONS_INVALID": "키에는 ':'를, 값에는 줄바꿈을 넣을 수 없습니다.",
+    "ERR_OPTIONS_NO_PLAYER": "이 인스턴스에는 아직 플레이어 프로필이 없습니다. 게임을 실행하고 로그인하세요."
   },
   "filemanager": {
     "sort": {
@@ -1876,5 +1880,24 @@
       "uninstall": "uninstall",
       "hint": "Skipping installs the packages without their commands. You are asked again for commands that change. Settings → Packages turns hook commands off."
     }
+  },
+  "playerOptions": {
+    "section_title": "게임 옵션",
+    "section_body": "플레이어의 options.txt를 편집합니다: 그래픽, 조작 등 플레이어별로 저장되는 설정입니다.",
+    "open": "옵션 편집",
+    "title": "게임 옵션 (options.txt)",
+    "description": "저장할 때 기록됩니다. 먼저 게임을 종료하세요. 그렇지 않으면 게임이 종료될 때 덮어씁니다.",
+    "player": "플레이어",
+    "search": "키 또는 값 검색",
+    "empty": "옵션이 없습니다. 이 플레이어로 게임을 실행하면 나타납니다.",
+    "key": "키",
+    "value": "값",
+    "add": "옵션 추가",
+    "remove": "제거",
+    "save": "저장",
+    "save_count": "변경 사항 {{count}}개 저장",
+    "saved": "옵션 {{count}}개를 저장했습니다",
+    "failed": "옵션을 업데이트할 수 없습니다 ({{code}})",
+    "backup_hint": "저장 전 파일은 같은 위치에 options.txt.backup으로 보관됩니다."
   }
 }

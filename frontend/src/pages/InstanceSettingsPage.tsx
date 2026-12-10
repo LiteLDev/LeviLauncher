@@ -55,6 +55,7 @@ import { WineBridgeLoaderRow } from "@/components/WineBridgeLoaderRow";
 import { AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 import { BalancedTabList } from "@/components/BalancedTabList";
 import { ModpackExportModal } from "@/components/ModpackExportModal";
+import { PlayerOptionsModal } from "@/components/PlayerOptionsModal";
 type RestoreConflictDiffField = {
   key: string;
   label: string;
@@ -216,6 +217,7 @@ export default function InstanceSettingsPage() {
   const { t } = useTranslation();
   const vs = useInstanceSettings();
   const [modpackExportOpen, setModpackExportOpen] = useState(false);
+  const [playerOptionsOpen, setPlayerOptionsOpen] = useState(false);
   const pkgProgress = usePackageTaskProgress();
   const currentLLVersionText =
     vs.currentLLVersion ||
@@ -826,6 +828,33 @@ export default function InstanceSettingsPage() {
               )}
               {vs.selectedTab === "manage" && (
                 <div className="flex flex-col gap-6">
+                  <section className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                    <div className="flex flex-col gap-1 max-w-2xl">
+                      <p className="font-medium text-foreground dark:text-zinc-200">
+                        {t("playerOptions.section_title")}
+                      </p>
+                      <p className="text-sm text-foreground dark:text-zinc-300 leading-7">
+                        {t("playerOptions.section_body")}
+                      </p>
+                    </div>
+                    <Button
+                      isDisabled={!vs.targetName || vs.loading}
+                      onPress={() => setPlayerOptionsOpen(true)}
+                      variant={"secondary"}
+                      className={cn("rounded-full", "font-medium", "shrink-0")}
+                    >
+                      {t("playerOptions.open")}
+                    </Button>
+                  </section>
+                  <PlayerOptionsModal
+                    isOpen={playerOptionsOpen}
+                    instanceName={vs.targetName}
+                    isUWP={vs.isUWP}
+                    onClose={() => setPlayerOptionsOpen(false)}
+                  />
+
+                  <Separator className="bg-surface-tertiary/50" />
+
                   {vs.isUWP && (
                     <>
                       <InstanceUpgradeSection

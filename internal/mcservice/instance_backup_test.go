@@ -1073,6 +1073,10 @@ func TestRestoreInstanceBackupModsTreatsLegacyThreePartVersionAsUnsupported(t *t
 
 func setupInstanceBackupEnv(t *testing.T) (string, string, string) {
 	t.Helper()
+	// These tests cover the older archive format, which must stay readable;
+	// levibackup_test.go covers .levibackup.
+	instanceBackupWriteLegacyFormat = true
+	t.Cleanup(func() { instanceBackupWriteLegacyFormat = false })
 	root := t.TempDir()
 	baseRoot := filepath.Join(root, "base")
 	appDataDir := filepath.Join(root, "appdata")

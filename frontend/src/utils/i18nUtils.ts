@@ -37,6 +37,20 @@ export const normalizeLanguage = (lng: string): string => {
     "pl-pl": "pl_PL",
     th: "th_TH",
     "th-th": "th_TH",
+    ar: "ar_SA",
+    "ar-sa": "ar_SA",
+    bn: "bn_BD",
+    "bn-bd": "bn_BD",
+    "bn-in": "bn_BD",
+    hi: "hi_IN",
+    "hi-in": "hi_IN",
+    id: "id_ID",
+    in: "id_ID",
+    "id-id": "id_ID",
+    tr: "tr_TR",
+    "tr-tr": "tr_TR",
+    vi: "vi_VN",
+    "vi-vn": "vi_VN",
   };
 
   return aliases[normalized] || aliases[normalized.split("-")[0]] || "en_US";

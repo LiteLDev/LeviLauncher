@@ -3,12 +3,11 @@
 package versionlaunch
 
 import (
-	"bytes"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"github.com/liteldev/LeviLauncher/internal/fsx"
+	"github.com/liteldev/LeviLauncher/internal/gameoptions"
 	"github.com/liteldev/LeviLauncher/internal/gameruntime"
 )
 
@@ -41,12 +40,7 @@ func optionsFiles(versionDir string) []string {
 	return paths
 }
 
-func isHealthyOptionsData(data []byte) bool {
-	if len(data) < 128 {
-		return false
-	}
-	return bytes.Contains(data, []byte("gfx_")) && bytes.Contains(data, []byte(":"))
-}
+func isHealthyOptionsData(data []byte) bool { return gameoptions.IsHealthy(data) }
 
 // prepareOptionsBackup repairs any truncated options.txt from a previous crash,
 // then saves a fresh backup of each healthy options.txt before launch.
@@ -125,44 +119,12 @@ func rewriteOptionsLaunchOverrides(original []byte, vsync string, maxFPS int, en
 			changes["gfx_vsync"] = "1"
 		}
 	}
+	updated, changed := gameoptions.Update(original, changes, false)
 	if enableUpscaling {
-		changes["gfx_upscaling"] = "1"
+		// gfx_upscaling is added when missing; the pacing keys are not.
+		var added bool
+		updated, added = gameoptions.Update(updated, map[string]string{"gfx_upscaling": "1"}, true)
+		changed = changed || added
 	}
-
-	newline := "\n"
-	if bytes.Contains(original, []byte("\r\n")) {
-		newline = "\r\n"
-	}
-	text := strings.ReplaceAll(string(original), "\r\n", "\n")
-	lines := strings.Split(text, "\n")
-	changed := false
-	foundUpscaling := false
-	for i, line := range lines {
-		key, val, ok := strings.Cut(line, ":")
-		if !ok {
-			continue
-		}
-		if key == "gfx_upscaling" {
-			foundUpscaling = true
-		}
-		want, exists := changes[key]
-		if !exists || val == want {
-			continue
-		}
-		lines[i] = key + ":" + want
-		changed = true
-	}
-	if enableUpscaling && !foundUpscaling {
-		if len(lines) > 0 && lines[len(lines)-1] == "" {
-			lines[len(lines)-1] = "gfx_upscaling:1"
-			lines = append(lines, "")
-		} else {
-			lines = append(lines, "gfx_upscaling:1")
-		}
-		changed = true
-	}
-	if !changed {
-		return original, false
-	}
-	return []byte(strings.Join(lines, newline)), true
+	return updated, changed
 }

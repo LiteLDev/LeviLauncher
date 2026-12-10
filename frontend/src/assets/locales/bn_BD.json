@@ -1,0 +1,2978 @@
+{
+  "file_open": {
+    "target": "টার্গেট ইনস্ট্যান্স",
+    "isolated": "কনটেন্ট এই ইনস্ট্যান্সের আলাদা গেম ডেটায় ইম্পোর্ট করা হবে।",
+    "shared": "কনটেন্ট সামঞ্জস্যপূর্ণ ইনস্ট্যান্সগুলোর শেয়ার করা গেম ডেটায় ইম্পোর্ট করা হবে।",
+    "target_missing": "নির্বাচিত ইনস্ট্যান্সটি আর পাওয়া যাচ্ছে না।"
+  },
+  "app": {
+    "administrator": "অ্যাডমিনিস্ট্রেটর",
+    "administrator_description": "অ্যাডমিনিস্ট্রেটর হিসেবে চলছে। সাইন-ইন সরাসরি Windows অথেনটিকেশন ব্যবহার করে; অ্যাকাউন্ট বেছে নিতে অ্যাডমিনিস্ট্রেটর অধিকার ছাড়া আবার চালু করুন।",
+    "settings": "সেটিংস"
+  },
+  "nav": {
+    "versions": "ইনস্ট্যান্স",
+    "more": "আরও",
+    "about": "পরিচিতি",
+    "back": "ফিরে যান",
+    "forward": "সামনে যান",
+    "breadcrumb": "ব্রেডক্রাম্ব",
+    "home": "হোম",
+    "local_install": "লোকাল ইনস্টল",
+    "mods": "মড",
+    "updating": "লঞ্চার আপডেট"
+  },
+  "theme": {
+    "toggle": "থিম বদলান"
+  },
+  "launcherpage": {
+    "launch_button": "গেম চালু করুন",
+    "content_manage": "রিসোর্স ম্যানেজমেন্ট",
+    "go_version_settings": "ইনস্ট্যান্স সেটিংস",
+    "manage_versions": "ইনস্ট্যান্স",
+    "search_versions": "ইনস্ট্যান্সের নাম বা গেম ভার্সন দিয়ে খুঁজুন",
+    "open_exe_dir": "গেম ইনস্টলেশন ডিরেক্টরি খুলুন",
+    "register_system_button": "সিস্টেমে রেজিস্টার করুন",
+    "registered_tip": "রেজিস্টার করা হয়েছে",
+    "levilamina_update_available": "আপডেট উপলব্ধ",
+    "register": {
+      "installing": {
+        "title": "সিস্টেমে রেজিস্টার হচ্ছে",
+        "body": "সিস্টেমে রেজিস্টার হচ্ছে। অনুগ্রহ করে অপেক্ষা করুন…"
+      },
+      "success": {
+        "title": "রেজিস্ট্রেশন সম্পন্ন",
+        "body": "ইনস্ট্যান্স রেজিস্টার করা হয়েছে। আপনি সিস্টেম অ্যাপের তালিকা থেকে চালু করতে পারবেন।"
+      },
+      "failed": {
+        "title": "রেজিস্ট্রেশন ব্যর্থ",
+        "body": "রেজিস্ট্রেশনের সময় একটি ত্রুটি ঘটেছে। আবার চেষ্টা করুন বা এনভায়রনমেন্ট পরীক্ষা করুন।"
+      }
+    },
+    "delete": {
+      "complete": {
+        "title": "মুছে ফেলা সম্পন্ন",
+        "content": "নির্বাচিত ইনস্ট্যান্স সফলভাবে মুছে ফেলা হয়েছে!",
+        "close_button": "বন্ধ করুন"
+      },
+      "confirm": {
+        "title": "মুছে ফেলা নিশ্চিত করুন",
+        "content": "আপনি কি নিশ্চিত যে এই ইনস্ট্যান্স মুছে ফেলতে চান? এই কাজ আর ফেরানো যাবে না।"
+      }
+    },
+    "launch": {
+      "failed": {
+        "title": "চালু করতে ত্রুটি",
+        "content": "ইনস্ট্যান্সের ফাইল ও প্রয়োজনীয় রানটাইম সম্পূর্ণ আছে কি না দেখুন, বেমানান মড, অ্যাড-অন বা রিসোর্স প্যাক সরিয়ে আবার চেষ্টা করুন।",
+        "close_button": "বন্ধ করুন"
+      },
+      "force_run_button": "জোর করে চালু করুন"
+    },
+    "currentVersion": "বর্তমান ইনস্ট্যান্স",
+    "vcruntime": {
+      "completing": {
+        "title": "গেম ফাইল মেরামত হচ্ছে",
+        "body": "একটি অনুপস্থিত রানটাইম ফাইল ডাউনলোড হচ্ছে। অনুগ্রহ করে অপেক্ষা করুন…"
+      },
+      "installing": {
+        "title": "Visual C++ রানটাইম ইনস্টল হচ্ছে",
+        "body": "Microsoft Visual C++ রানটাইম ডাউনলোড ও ইনস্টল হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন…",
+        "preparing": "ডাউনলোডের প্রস্তুতি চলছে…"
+      },
+      "missing": {
+        "title": "Visual C++ রানটাইম নেই",
+        "body": "গেম চালাতে Microsoft Visual C++ 2015-2022 Redistributable (x64) প্রয়োজন। এখনই ইনস্টল করবেন?",
+        "install_now": "এখনই ইনস্টল করুন"
+      }
+    },
+    "loader_migration": {
+      "title": "লোডার আপডেট হচ্ছে",
+      "body": "আপনার ইনস্টল করা ইনস্ট্যান্সগুলো নতুন LeviLauncher লোডারের সাথে চলার জন্য আপডেট করা হচ্ছে। এটি শুধু একবারই চলবে। অনুগ্রহ করে অপেক্ষা করুন…",
+      "preparing": "আপডেটের প্রস্তুতি চলছে…",
+      "failed": "আপনার ইনস্ট্যান্সগুলোকে নতুন মড লোডার সেটআপে নেওয়ার একবারের কাজটি ব্যর্থ হয়েছে। আপনার ইনস্ট্যান্সে কোনো পরিবর্তন হয়নি।"
+    },
+    "mclaunch": {
+      "preparing": {
+        "title": "Minecraft প্রস্তুত হচ্ছে",
+        "vcruntime": "Visual C++ রানটাইম ইনস্টল হচ্ছে…",
+        "gameinput": "GameInput ইনস্টল হচ্ছে…",
+        "runtime": "Wine কম্প্যাটিবিলিটি কম্পোনেন্ট প্রস্তুত হচ্ছে…"
+      },
+      "loading": {
+        "title": "Minecraft চালু হচ্ছে",
+        "body": "গেম উইন্ডো আসার জন্য অপেক্ষা করা হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন…"
+      }
+    },
+    "shortcut": {
+      "create_button": "ডেস্কটপ শর্টকাট তৈরি করুন",
+      "success": {
+        "title": "শর্টকাট তৈরি হয়েছে",
+        "body": "এই ইনস্ট্যান্সের জন্য একটি ডেস্কটপ শর্টকাট তৈরি করা হয়েছে।"
+      }
+    },
+    "gameinput": {
+      "installing": {
+        "title": "GameInput ইনস্টল হচ্ছে",
+        "body": "ইনস্টলার ডাউনলোড করে চালু করা হচ্ছে। সম্পূর্ণ করতে সিস্টেমের নির্দেশনা অনুসরণ করুন।",
+        "preparing": "ডাউনলোডের প্রস্তুতি চলছে…"
+      },
+      "missing": {
+        "title": "GameInput কম্পোনেন্ট নেই",
+        "body": "গেম চালাতে Microsoft GameInput প্রয়োজন। এখনই ইনস্টল করবেন?",
+        "install_now": "এখনই ইনস্টল করুন"
+      }
+    },
+    "gs": {
+      "missing": {
+        "title": "Microsoft Gaming Services নেই",
+        "body": "Microsoft Gaming Services পাওয়া যায়নি। Minecraft চালাতে এই কম্পোনেন্ট প্রয়োজন।",
+        "open_store": "ইনস্টল করতে স্টোর খুলুন",
+        "ignore_forever": "উপেক্ষা করুন, আর মনে করাবেন না"
+      }
+    },
+    "install_confirm": {
+      "title": "ইনস্টলেশন সম্পন্ন হয়েছে?",
+      "body": "ইনস্টলার শেষ হলে \"সম্পন্ন, আবার পরীক্ষা করুন\" বেছে নিন। এখনও চলতে থাকলে ইনস্টল চালিয়ে যান।",
+      "continue": "ইনস্টল চালিয়ে যান",
+      "done_and_check": "সম্পন্ন, আবার পরীক্ষা করুন"
+    },
+    "currentVersion_none": "কোনোটি নয়",
+    "version_select": {
+      "title": "ইনস্ট্যান্স বেছে নিন",
+      "unknown": "অজানা"
+    },
+    "tip": {
+      "version_selector": "ইনস্ট্যান্স ড্রপডাউন দিয়ে দ্রুত বর্তমান ইনস্ট্যান্স বদলান।",
+      "version_search": "ড্রপডাউন তালিকা থেকে বেছে নেওয়ার আগে ইনস্ট্যান্সের নাম বা গেম ভার্সন দিয়ে খুঁজুন।",
+      "manage_versions": "ইনস্ট্যান্স ইনস্টল, ইম্পোর্ট বা গুছিয়ে রাখতে ড্রপডাউন প্যানেলে \"ইনস্ট্যান্স\" বেছে নিন।",
+      "quick_actions_menu": "চালু করার বোতামের পাশের মেনুতে ইনস্ট্যান্স সেটিংস, ডেস্কটপ শর্টকাট, গেম ফোল্ডার ও সিস্টেম রেজিস্ট্রেশনের অ্যাকশন আছে।",
+      "launch_dependencies": "GameInput, Visual C++ রানটাইম বা Gaming Services না থাকলে, চালু করার আগে LeviLauncher আপনাকে সেগুলো ইনস্টল করতে সাহায্য করে।",
+      "mods_card": "মড কার্ডে বর্তমান ইনস্ট্যান্সের চালু থাকা মড দেখা যায় এবং এক ক্লিকে পূর্ণ মড পেজ খোলে।",
+      "content_counts_card": "কনটেন্ট কার্ডে ওয়ার্ল্ড, রিসোর্স প্যাক ও বিহেভিয়ার প্যাকের সংখ্যা দেখা যায়, এবং প্রতিটি সারি সংশ্লিষ্ট পেজ খোলে।",
+      "content_download_sources": "লঞ্চার না ছেড়েই LeviMC ও CurseForge ব্রাউজ করতে রিসোর্স হাব কার্ড ব্যবহার করুন।",
+      "settings_personalize": "সেটিংসে থিম, রং, ব্যাকগ্রাউন্ড ও অন্যান্য অ্যাপিয়ারেন্স অপশন নিজের পছন্দমতো বদলাতে পারবেন।",
+      "settings_storage_path": "সেটিংসে স্টোরেজ পাথ বদলানো যায়। কনটেন্ট সরানোর আগে নিশ্চিত করুন গন্তব্য ডিরেক্টরিতে লেখা যায়।",
+      "download_mirror": "ডাউনলোড ধীর হলে সেটিংসে মিরর বা সংশ্লিষ্ট নেটওয়ার্ক অপশন বদলে দেখুন।",
+      "open_source": "LeviLauncher ওপেন সোর্স। লঞ্চারের সমস্যা জানাতে বা উন্নতির পরামর্শ দিতে GitHub issues ব্যবহার করুন।",
+      "backup_worlds": "নতুন রিসোর্স প্যাক, বিহেভিয়ার প্যাক বা মড পরীক্ষা করার আগে গুরুত্বপূর্ণ ওয়ার্ল্ডের নিয়মিত ব্যাকআপ নিন।"
+    },
+    "edition": "বেডরক এডিশন"
+  },
+  "moddedcard": {
+    "title": "মড",
+    "content": {
+      "none": "কোনো মড ইনস্টল নেই"
+    },
+    "manage": "মড পরিচালনা",
+    "by_author": "{{author}}-এর তৈরি"
+  },
+  "download_manager": {
+    "install_prompt": {
+      "title": "ডাউনলোড সম্পন্ন",
+      "description": "“{{name}}” ডাউনলোড শেষ হয়েছে। এখনই ইনস্টল করতে চান?",
+      "confirm": "এখনই ইনস্টল করুন",
+      "later": "পরে"
+    },
+    "title": "ডাউনলোড ম্যানেজার",
+    "description": "চলমান ডাউনলোড টাস্ক দেখুন ও পরিচালনা করুন",
+    "no_downloads": "কোনো সক্রিয় ডাউনলোড টাস্ক নেই",
+    "unknown_file": "অজানা ফাইল",
+    "actions": {
+      "retry": "আবার চেষ্টা করুন"
+    },
+    "queue": {
+      "added": "ডাউনলোড কিউতে যোগ করা হয়েছে",
+      "queued": "কিউতে রয়েছে",
+      "paused": "বিরতি দেওয়া হয়েছে",
+      "pause": "বিরতি",
+      "resume": "আবার শুরু করুন"
+    },
+    "upgrade_prompt": {
+      "title": "ডাউনলোড সম্পন্ন",
+      "confirm": "ইনস্ট্যান্স আপগ্রেড করুন",
+      "description": "{{version}} ডাউনলোড হয়েছে। এখনই {{name}} এতে আপগ্রেড করবেন?"
+    },
+    "indicator": {
+      "tooltip": "ডাউনলোড: {{active}}টি চলছে, {{queued}}টি অপেক্ষায়, {{paused}}টি বিরতিতে"
+    }
+  },
+  "updating": {
+    "title": "LeviLauncher আপডেট হচ্ছে",
+    "body": "অ্যাডমিনিস্ট্রেটর অনুমতি চাওয়া হচ্ছে ও আপডেট চলছে। আপডেটের সময় এই উইন্ডো বন্ধ করবেন না।",
+    "body_mac": "macOS ইনস্টলার ডিস্ক ইমেজ ডাউনলোড হচ্ছে। খোলা হলে লঞ্চার বন্ধ করে LeviLauncher-কে Applications-এ টেনে আনুন।",
+    "mac_installer_opened": "ইনস্টলার ডিস্ক ইমেজ Finder-এ খোলা হয়েছে। আপডেট শেষ করতে LeviLauncher বন্ধ করে নতুন অ্যাপটি Applications-এ টেনে আনুন।",
+    "failed_title": "আপডেট ব্যর্থ",
+    "phase": {
+      "download": "আপডেট প্যাকেজ ডাউনলোড",
+      "install": "আপডেট ইনস্টল"
+    },
+    "status": {
+      "checking": "আপডেট খোঁজা হচ্ছে",
+      "verifying": "প্যাকেজের অখণ্ডতা যাচাই হচ্ছে",
+      "elevating": "অ্যাডমিনিস্ট্রেটর অনুমতি চাওয়া হচ্ছে",
+      "restarting": "লঞ্চার আবার চালু হচ্ছে"
+    },
+    "errors": {
+      "generic": "আপডেট সম্পন্ন করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
+      "update_admin_required": "আপডেট চালিয়ে যেতে অ্যাডমিনিস্ট্রেটর অনুমতি প্রয়োজন।",
+      "update_asset_missing": "আপডেট প্যাকেজ নেই বা এর নাম অপ্রত্যাশিত।",
+      "update_release_unavailable": "আপডেটের তথ্য এখন পাওয়া যাচ্ছে না। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
+      "update_verify_failed": "আপডেট প্যাকেজ যাচাই ব্যর্থ হয়েছে।",
+      "update_download_failed": "আপডেট প্যাকেজ ডাউনলোড করা যায়নি।",
+      "update_install_failed": "আপডেট প্যাকেজ ইনস্টল করা যায়নি।",
+      "update_restart_failed": "আপডেট হওয়া লঞ্চার নিজে থেকে আবার চালু হয়নি।"
+    }
+  },
+  "downloadpage": {
+    "error": {
+      "already_downloading": "এই ফাইল ইতিমধ্যে ডাউনলোড হচ্ছে"
+    },
+    "changelog": {
+      "title": "সর্বশেষ চেঞ্জলগ"
+    },
+    "status": {
+      "downloaded": "ডাউনলোড করা হয়েছে",
+      "not_downloaded": "ডাউনলোড করা হয়নি",
+      "checking": "পরীক্ষা হচ্ছে…"
+    },
+    "table": {
+      "aria_label": "ভার্সন টেবিল",
+      "empty": "ডেটা নেই",
+      "header": {
+        "version": "সংস্করণ",
+        "type": "ধরন",
+        "status": "অবস্থা",
+        "loader": "লোডার",
+        "actions": "অ্যাকশন"
+      },
+      "type": {
+        "release": "রিলিজ",
+        "preview": "পূর্বরূপ"
+      }
+    },
+    "topcontent": {
+      "types": "ধরন",
+      "types_all": "সব",
+      "status": "অবস্থা",
+      "status_all": "সব",
+      "status_downloaded": "ডাউনলোড করা হয়েছে",
+      "status_not_downloaded": "ডাউনলোড করা হয়নি",
+      "loader": "লোডার",
+      "input": {
+        "placeholder": "সংস্করণ দিয়ে খুঁজুন…"
+      }
+    },
+    "actions": {
+      "delete_installer": "ইনস্টলার মুছুন"
+    },
+    "bottomcontent": {
+      "total": "মোট {{count}}টি ভার্সন"
+    },
+    "install_folder": {
+      "confirm_title": "ইনস্ট্যান্স ইনস্টল করুন",
+      "name_label": "ইনস্ট্যান্সের নাম",
+      "default_name": "আমার {{version}} ইনস্ট্যান্স",
+      "placeholder_name": "ইনস্ট্যান্সের নাম লিখুন",
+      "enable_isolation": "ইনস্ট্যান্স আইসোলেশন",
+      "enable_isolation_desc": "সিস্টেম-জুড়ে শেয়ার করা Minecraft ডেটার বদলে এই ইনস্ট্যান্সের গেম ডেটা (ওয়ার্ল্ড, সেটিংস ও ক্যাশ) তার নিজস্ব ফোল্ডারে রাখুন।",
+      "inherit_label": "যা থেকে নেবেন",
+      "inherit_hint": "একই ধরনের অন্য একটি আলাদা ইনস্ট্যান্স থেকে ডেটা কপি করুন",
+      "inherit_none": "কিছু নেবেন না",
+      "inherit_gdk": "শেয়ার করা গেম ডেটা থেকে নিন"
+    },
+    "mirror": {
+      "no_recommended": "কোনো প্রস্তাবিত মিরর নেই",
+      "download_started": "ডাউনলোড শুরু হয়েছে…",
+      "title": "ডাউনলোড মিরর বেছে নিন",
+      "target": "ডাউনলোডের লক্ষ্য",
+      "testing": "পরীক্ষা চলছে…",
+      "unselected": "বাছাই করা হয়নি",
+      "copy_link": "লিংক কপি করুন",
+      "recommended": "প্রস্তাবিত মিরর",
+      "auto_testing": "স্বয়ংক্রিয় পরীক্ষা চলছে…",
+      "others": "অন্যান্য মিরর",
+      "no_mirrors": "এই ভার্সনের জন্য কোনো মিরর উপলব্ধ নেই।",
+      "filename_fallback": "(ফাইল)",
+      "retest": "আবার পরীক্ষা",
+      "download_selected": "বাছাই করা মিরর থেকে ডাউনলোড",
+      "install_button": "ইনস্টল",
+      "install_selected": "বাছাই করা মিরর থেকে ইনস্টল"
+    },
+    "progress": {
+      "unknown_error": "অজানা ত্রুটি"
+    },
+    "download": {
+      "success_body": "ফাইল ডাউনলোড হয়েছে: "
+    },
+    "delete": {
+      "title": "ইনস্টলার মুছবেন?",
+      "body": "এটি এই ইনস্টলার মুছে ফেলবে: ",
+      "warning": "এই কাজ ফেরানো যাবে না।",
+      "success_body": "ইনস্টলার মুছে ফেলা হয়েছে: "
+    },
+    "install": {
+      "levilamina_label": "LeviLamina ইনস্টল করুন",
+      "levilamina_desc": "LeviLamina লোডার স্বয়ংক্রিয়ভাবে ইনস্টল করুন",
+      "version_label": "সংস্করণ",
+      "ll_version_label": "LeviLamina সংস্করণ",
+      "ll_version_placeholder": "একটি LeviLamina ভার্সন বেছে নিন",
+      "estimated_size": "ইনস্টলের আকার (আনুমানিক)",
+      "target": "ইনস্টলের লক্ষ্য",
+      "success_title": "ইনস্টল সম্পন্ন",
+      "success": "ইনস্টল সম্পন্ন",
+      "progress": "ইনস্টলেশনের অগ্রগতি",
+      "custom_installer": {
+        "label": "লোকাল ইনস্টলার বেছে নিন (.msixvc)",
+        "hint": "ডিফল্টভাবে LeviLauncher আপনার installers ফোল্ডারের ফাইলই ব্যবহার করে"
+      },
+      "levilamina_unsupported": "এই গেম সংস্করণে LeviLamina সমর্থিত নয়।",
+      "title": "ইনস্টল",
+      "wine_bridge_label": "LeviWineBridge ইনস্টল করুন",
+      "wine_bridge_recommended": "প্রস্তাবিত",
+      "wine_bridge_desc": "macOS-এ Minecraft-এর উন্নতি করে: লঞ্চারের ভেতরেই Xbox সাইন-ইন, Wine ইনপুট ও Cmd শর্টকাট ফিক্স, নেটিভ টার্মিনাল কনসোল এবং CJK ফলব্যাক ফন্ট।",
+      "wine_bridge_checking": "LeviWineBridge-এর সামঞ্জস্য পরীক্ষা হচ্ছে…",
+      "wine_bridge_incompatible": "নির্বাচিত LeviLamina ভার্সনের সাথে মেলে এমন কোনো LeviWineBridge রিলিজ এখনও নেই।",
+      "wine_bridge_unavailable": "LeviWineBridge পাওয়া যাচ্ছে কি না পরীক্ষা করা যায়নি। আবার চেষ্টা করুন বা পরে মড ক্যাটালগ থেকে ইনস্টল করুন।",
+      "wine_bridge_installing": "LeviWineBridge ইনস্টল হচ্ছে…",
+      "wine_bridge_failed_toast": "গেম ও LeviLamina ইনস্টল হয়েছে, কিন্তু LeviWineBridge ইনস্টল করা যায়নি।",
+      "wine_bridge_failed_title": "LeviWineBridge ইনস্টল হয়নি",
+      "wine_bridge_failed_body": "Minecraft ও LeviLamina খেলার জন্য প্রস্তুত। LeviWineBridge পরে মড ক্যাটালগ থেকে ইনস্টল করতে পারবেন।",
+      "wine_bridge_open_catalog": "LeviWineBridge ইনস্টল করুন",
+      "pending_mod_hint": "ইনস্ট্যান্স তৈরি হলে {{name}} {{version}} ইনস্টল করা হবে।",
+      "pending_mod_installing": "{{name}} ইনস্টল হচ্ছে…",
+      "pending_mod_failed_title": "ইনস্ট্যান্স তৈরি হয়েছে, কিন্তু {{name}} ইনস্টল করা যায়নি"
+    },
+    "customappx": {
+      "modal": {
+        "1": {
+          "header": "ভার্সনের তথ্য",
+          "body": {
+            "select": {
+              "item1": "রিলিজ",
+              "item2": "পূর্বরূপ"
+            }
+          },
+          "footer": {
+            "install_button": "ইনস্টল"
+          }
+        }
+      }
+    }
+  },
+  "onboarding": {
+    "title": "প্রথমবার চালুর সেটআপ",
+    "subtitle": "অনুগ্রহ করে আগে কনটেন্ট পাথ ও ভাষা ঠিক করুন",
+    "unsaved": {
+      "title": "সেভ না করা পরিবর্তন",
+      "body": "কনটেন্ট পাথে আপনার অসংরক্ষিত পরিবর্তন আছে। শেষ করার আগে সংরক্ষণ করতে চান?",
+      "save": "সংরক্ষণ করে শেষ করুন"
+    }
+  },
+  "settings": {
+    "wine": {
+      "runtime": "Wine রানটাইম",
+      "configuration": "গ্রাফিক্স ও ডিসপ্লে",
+      "advanced": "অ্যাডভান্সড ও রক্ষণাবেক্ষণ",
+      "advanced_desc": "কম্প্যাটিবিলিটি, CPU শিডিউলিং, শেডার ক্যাশ ও ম্যানুয়াল পাথ",
+      "manual_paths": "ম্যানুয়াল পাথ",
+      "backend_options": "ফ্রেম রেট লিমিট ও MetalFX, Mullion, D3DMetal এবং VKD3D-Proton-এর সাথে পাওয়া যায়।",
+      "metalsharp_options": "ফ্রেম রেট লিমিট, MetalFX ও Metal HUD-এর জন্য MetalSharp Wine প্রয়োজন।",
+      "download_source": "ডাউনলোডের উৎস",
+      "proxy_preset": "প্রক্সি প্রিসেট",
+      "in_use": "ব্যবহৃত হচ্ছে",
+      "unsupported": "সমর্থিত নয়",
+      "managed": {
+        "run_in_background": "ব্যাকগ্রাউন্ডে চালান",
+        "show_progress": "ইনস্টলেশনের অগ্রগতি দেখুন",
+        "show_result": "ইনস্টলেশনের ফলাফল দেখুন",
+        "continue_install": "ইনস্টলেশন চালিয়ে যান",
+        "not_configured": "Wine কনফিগার করা নেই",
+        "install": "MetalSharp Wine ইনস্টল করুন",
+        "retry": "Wine সেটআপ আবার চেষ্টা করুন",
+        "failed": "Wine সেটআপ ব্যর্থ হয়েছে",
+        "ready": "Wine প্রস্তুত ও নির্বাচিত",
+        "progress": "Wine প্রস্তুত হচ্ছে",
+        "required": "Minecraft ইনস্টলের আগে Wine সেট আপ করুন।",
+        "open_settings": "Wine সেটিংস খুলুন",
+        "mirror_desc": "Wine ডাউনলোডের জন্য GitHub মিরর ব্যবহার করুন। ব্যর্থ হলে LeviLauncher সরাসরি GitHub থেকে চেষ্টা করে।",
+        "rosetta_title": "Rosetta ইনস্টল করুন",
+        "rosetta_body": "Apple Silicon-এ Windows গেম চালাতে Wine-এর Rosetta প্রয়োজন। \"সম্মত ও ইনস্টল\" বেছে নিলে আপনি Apple-এর Rosetta সফটওয়্যার লাইসেন্সে সম্মত হচ্ছেন। ইনস্টলের পর LeviLauncher স্বয়ংক্রিয়ভাবে চালিয়ে যায়।",
+        "rosetta_info": "Apple-এর Rosetta ইনস্টলেশনের তথ্য পড়ুন",
+        "rosetta_confirm": "সম্মত ও ইনস্টল",
+        "stage": {
+          "rosetta": "Rosetta পরীক্ষা",
+          "runtime": "MetalSharp Wine ডাউনলোড ও যাচাই",
+          "extract": "স্বাক্ষরিত রানটাইম এক্সট্র্যাক্ট",
+          "initialize": "Wine prefix ইনিশিয়ালাইজ",
+          "select": "Wine যাচাই ও নির্বাচন"
+        },
+        "status": {
+          "working": "চলছে",
+          "installing": "Rosetta ইনস্টল হচ্ছে। macOS জিজ্ঞেস করলে নিশ্চিত করুন।",
+          "downloading": "ডাউনলোড হচ্ছে",
+          "verifying": "SHA-256 পরীক্ষা হচ্ছে",
+          "fallback": "মিরর ব্যর্থ হয়েছে। সরাসরি GitHub থেকে চেষ্টা করা হচ্ছে।",
+          "done": "সম্পন্ন",
+          "dependencies": "Minecraft-এর ডিপেন্ডেন্সি ইনস্টল হচ্ছে",
+          "skipped": "বাদ দেওয়া হয়েছে"
+        },
+        "upgrade": "MetalSharp Wine-এ আপগ্রেড করুন",
+        "legacy": "Sikarugir নির্বাচিত আছে। আপগ্রেড করলে আলাদা একটি MetalSharp Wine prefix তৈরি হয় এবং পুরোনো রানটাইম থেকে যায়।",
+        "cleanup_legacy": "পুরোনো রানটাইম সরান",
+        "cleanup_legacy_desc": "একটি অব্যবহৃত Sikarugir রানটাইম এখনও ডিস্কে আছে ({{size}})। জায়গা খালি করতে এটি সরাতে পারেন, এতে আপনার ওয়ার্ল্ড বা মডে প্রভাব পড়বে না।",
+        "cleanup_legacy_done": "পুরোনো Sikarugir রানটাইম সরানো হয়েছে।",
+        "update_to": "{{version}}-এ আপডেট করুন",
+        "version_label": "উপলব্ধ রিলিজ",
+        "version_latest": "সর্বশেষ",
+        "version_installed": "ইনস্টল করা হয়েছে",
+        "version_desc": "একটি নির্দিষ্ট MetalSharp Wine রিলিজে বদলান বা আবার ইনস্টল করুন। আপনার Wine prefix, ওয়ার্ল্ড ও সাইন-ইন অবস্থা অক্ষত থাকবে।",
+        "update_available_desc": "ভার্সন {{latest}} উপলব্ধ (ইনস্টল করা: {{current}})। আপডেট করলে রানটাইম নতুন হয়, আপনার prefix ও সাইন-ইন অবস্থা থেকে যায়।",
+        "refresh_versions": "রিফ্রেশ",
+        "switch_version": "ভার্সন বদলান",
+        "install_version": "ভার্সন ইনস্টল করুন",
+        "installed_versions": "ইনস্টল করা ভার্সন",
+        "installed_total": "{{count}}টি ভার্সন · {{size}}",
+        "delete_version": "মুছুন",
+        "delete_confirm_title": "MetalSharp Wine ভার্সন মুছবেন?",
+        "delete_confirm_body": "এতে MetalSharp Wine {{version}} ({{size}}) সরে যাবে এবং ডিস্কের জায়গা খালি হবে। আপনার শেয়ার করা Wine prefix, ওয়ার্ল্ড ও সাইন-ইন অবস্থায় প্রভাব পড়বে না।",
+        "version_switched": "MetalSharp Wine {{version}}-এ বদলানো হয়েছে।",
+        "version_removed": "MetalSharp Wine {{version}} মুছে ফেলা হয়েছে।",
+        "version_manager": "ভার্সন ব্যবস্থাপনা",
+        "summary_update": "আপডেট {{latest}} উপলব্ধ",
+        "summary_cleanup": "পুরোনো ভার্সন সরানো যাবে",
+        "summary_up_to_date": "হালনাগাদ আছে"
+      },
+      "errors": {
+        "ERR_WINE_DOWNLOAD_STALLED": "ডাউনলোডের অগ্রগতি থেমে গেছে। আবার চেষ্টা করে চালিয়ে নিন।",
+        "ERR_WINE_INVALID_GITHUB_PROXY": "একটি বৈধ HTTP বা HTTPS প্রক্সি URL দিন।",
+        "ERR_WINE_ROSETTA_INSTALL": "Rosetta ইনস্টল করা যায়নি। আপনার নেটওয়ার্ক বা macOS অনুমতি পরীক্ষা করে আবার চেষ্টা করুন।",
+        "ERR_WINE_INSTALL_BUSY": "Wine সেটআপ ইতিমধ্যে চলছে।",
+        "ERR_WINE_ASSET_CHECKSUM": "ডাউনলোড করা ফাইলের যাচাই ব্যর্থ হয়েছে। আবার ডাউনলোড করুন।",
+        "ERR_WINE_CONTAINER_INIT": "Wine ইনিশিয়ালাইজ শেষ করেনি। সেটআপ আবার চেষ্টা করুন।",
+        "ERR_WINE_UNSUPPORTED_ARCH": "MetalSharp Wine-এর জন্য Apple Silicon প্রয়োজন।",
+        "ERR_WINE_UNSUPPORTED_OS": "MetalSharp Wine-এর জন্য macOS 15 বা তার পরের ভার্সন প্রয়োজন।",
+        "ERR_WINE_GRAPHICS_BACKEND_UNAVAILABLE": "নির্বাচিত গ্রাফিক্স ব্যাকএন্ড উপলব্ধ নেই।",
+        "ERR_WINE_RUNTIME_SIGNATURE": "MetalSharp Wine-এর স্বাক্ষর যাচাই করা যায়নি।",
+        "ERR_WINE_ACCOUNT_MIGRATION": "আগের Wine অ্যাকাউন্ট ক্যাশ কপি করা যায়নি।",
+        "ERR_WINE_LEGACY_SETTINGS": "Levi সক্রিয় Wine কনফিগারেশন পড়তে পারেনি। পুরোনো রানটাইম রেখে দেওয়া হয়েছে।",
+        "ERR_WINE_LEGACY_IN_USE": "পুরোনো Sikarugir রানটাইম সরানোর আগে অন্য রানটাইমে বদলান।",
+        "ERR_WINE_RELEASE_NOT_FOUND": "নির্বাচিত MetalSharp Wine রিলিজ খুঁজে পাওয়া যায়নি।",
+        "ERR_WINE_VERSION_IN_USE": "সক্রিয় MetalSharp Wine রানটাইম মোছার আগে অন্য ভার্সনে বদলান।",
+        "ERR_WINE_VERSION_INVALID": "নির্বাচিত MetalSharp Wine পাথ অবৈধ।"
+      },
+      "setup": {
+        "next": "পরের",
+        "back_to_list": "Wine তালিকায় ফিরুন",
+        "title": "Wine সেট আপ করুন",
+        "ready": "Wine প্রস্তুত",
+        "change": "Wine বদলান",
+        "keep_current": "বর্তমান Wine রাখুন",
+        "choose_or_install": "Minecraft চালাতে একটি Wine এনভায়রনমেন্ট বেছে নিন বা Wine ইনস্টল করুন।",
+        "rescan": "আবার স্ক্যান করুন",
+        "manual": "পাথ বেছে নিন…",
+        "needs_prefix": "Prefix ইনিশিয়ালাইজ করা হয়নি",
+        "use": "এই Wine ব্যবহার করুন",
+        "install_help": "Wine সেটিংসে MetalSharp Wine ইনস্টল করুন।",
+        "install_next": "ইনস্টলেশন শেষ হলে নতুন রানটাইম নির্বাচন করুন।",
+        "terminal_started": "ইনস্টলেশন শেষ হলে নতুন রানটাইম নির্বাচন করুন।",
+        "skip": "পরে সেট আপ করুন",
+        "save_next": "সংরক্ষণ করে চালিয়ে যান"
+      },
+      "scan": "এই Mac / PC স্ক্যান করুন",
+      "install": "Wine ইনস্টল করুন…",
+      "found": "{{count}}টি Wine ইনস্টলেশন পাওয়া গেছে",
+      "empty": "কোনো Wine ইনস্টলেশন পাওয়া যায়নি।",
+      "use": "বেছে নিন",
+      "install_terminal": "Terminal-এ ইনস্টল করুন",
+      "install_instructions": "অফিসিয়াল ইনস্টলেশন নির্দেশনা",
+      "install_help": "Wine সেটিংসে MetalSharp Wine ইনস্টল করুন।",
+      "install_manual": "অফিসিয়াল ইনস্টলেশন নির্দেশনা খুলুন।",
+      "installer_started": "ইনস্টলার Terminal-এ খোলা হয়েছে।",
+      "title": "Wine",
+      "app": "Wine অ্যাপ বান্ডল (ঐচ্ছিক)",
+      "executable": "Wine এক্সিকিউটেবল",
+      "prefix": "Wine prefix",
+      "choose": "বেছে নিন…",
+      "choose_path": "{{field}} বেছে নিন",
+      "graphics": "গ্রাফিক্স ব্যাকএন্ড",
+      "graphics_auto": "রানটাইম ডিফল্ট",
+      "graphics_auto_mullion": "স্বয়ংক্রিয় (Mullion)",
+      "graphics_auto_metalsharp": "স্বয়ংক্রিয় (D3DMetal)",
+      "graphics_d3dmetal": "D3DMetal",
+      "graphics_wined3d": "WineD3D (OpenGL)",
+      "sync": "সিঙ্ক্রোনাইজেশন",
+      "sync_auto": "রানটাইম ডিফল্ট",
+      "sync_msync": "MSync",
+      "sync_esync": "ESync",
+      "sync_none": "বন্ধ",
+      "left_command_is_ctrl": "বাম Command-কে Ctrl-এ ম্যাপ করুন",
+      "left_command_is_ctrl_desc": "গেমে বাম Command-কে Ctrl-এ ম্যাপ করে (Cmd+C/V, স্প্রিন্ট এবং বের না হয়ে Cmd+Q দিয়ে স্ট্যাক ফেলা চালু হয়; বাম Option-কে Alt-এ ম্যাপ করে)।",
+      "save": "সেভ করুন",
+      "check": "ভার্সন পরীক্ষা করুন",
+      "reload": "রিলোড",
+      "working": "Wine সেটিংস পরীক্ষা হচ্ছে",
+      "saved": "সংরক্ষিত।",
+      "checked": "{{version}}",
+      "graphics_mullion": "Mullion (Metal)",
+      "graphics_vkd3d": "VKD3D-Proton (Vulkan)",
+      "d3dmetal_version": "D3DMetal ভার্সন",
+      "d3dmetal_version_auto": "স্বয়ংক্রিয় (প্রস্তাবিত)",
+      "d3dmetal_version_gptk4": "GPTK 4 (বিটা)",
+      "d3dmetal_version_gptk3": "GPTK 3 (স্থিতিশীল)",
+      "group_rendering": "রেন্ডারিং ও ফ্রেম রেট",
+      "group_scheduling": "CPU শিডিউলিং ও কম্প্যাটিবিলিটি",
+      "group_maintenance": "ডায়াগনস্টিক্স ও রক্ষণাবেক্ষণ",
+      "metal3_mode": "Metal 3 কম্প্যাটিবিলিটি মোড",
+      "metal3_mode_desc": "macOS 27+ এ আরও স্থিতিশীল Metal 3 পথ পছন্দ করুন; শুধু Metal 4 পরীক্ষার জন্য বন্ধ করুন।",
+      "retina_mode": "Retina রেজোলিউশন",
+      "retina_mode_desc": "ফিজিক্যাল রেজোলিউশনের 2× এ রেন্ডার করে; চালু করলে আপস্কেলিং ও প্যানেল পিক্সেল লিমিটিংয়ের সাথে স্বয়ংক্রিয়ভাবে জোড়া লাগে।",
+      "retina_d3dmetal_warn": "Retina 4× পিক্সেল রেন্ডার করে। স্থিতিশীল ফ্রেম পেসিংয়ের জন্য MetalFX Performance (2.0×) এর সাথে ব্যবহার করুন (D3DMetal-এ LeviWineBridge প্রয়োজন) বা Retina বন্ধ করুন।",
+      "retina_quality_warn": "Quality (1.33×) সহ Retina 2× এখনও প্রায় ২.৩×–২.৪× পিক্সেল রেন্ডার করে, যা GPU-তে অতিরিক্ত চাপ ফেলে VSync ফ্রেম-টাইম স্পাইক ঘটাতে পারে।",
+      "retina_off_warn": "MetalFX ছাড়া Retina 2× 4× পিক্সেল রেন্ডার করে এবং তীব্র ফ্রেম ড্রপ ঘটাতে পারে।",
+      "retina_no_upscale_warn": "MetalFX আপস্কেলিং ছাড়া Retina 2× 4× পিক্সেল রেন্ডার করে এবং ফ্রেম-রেটের স্থিতিশীলতা কমাতে পারে।",
+      "retina_performance_tip": "প্রস্তাবিত Retina জোড়: অভ্যন্তরীণ রেন্ডারিং 1× লজিক্যাল পিক্সেলের কাছাকাছি থাকে, আর MetalFX পরিষ্কারভাবে 2× Retina আউটপুটে আপস্কেল করে।",
+      "retina_balanced_tip": "Balanced (1.5×) সহ Retina 2× প্রায় 1.8× পিক্সেল রেন্ডার করে। শেডারে ফ্রেম টাইম ওঠানামা করলে Performance (2.0×) এ বদলান বা Retina বন্ধ করুন।",
+      "standard_performance_tip": "স্ট্যান্ডার্ড 1× রেজোলিউশনে Performance (2.0×) এক-চতুর্থাংশ পিক্সেলে রেন্ডার করে এবং ঝাপসা দেখাতে পারে; Retina চালু না থাকলে Off বা Quality (1.33×) প্রস্তাবিত।",
+      "d3dmetal4_metalfx_unavailable": "D3DMetal-এর সাথে লঞ্চারের MetalFX স্কেলিং ব্যবহার করতে Metal 3 কম্প্যাটিবিলিটি মোডে বদলান।",
+      "d3dmetal_metalfx_tip": "D3DMetal নেটিভ MetalFX স্প্যাশিয়াল স্কেলার ব্যবহার করে। কাস্টম অনুপাত ব্যবহার করতে LeviWineBridge ইনস্টল করুন। Retina ডিসপ্লেতে Retina চালু থাকলে 2.0× ব্রিজ ছাড়াই কাজ করে।",
+      "action_use_performance": "Performance (2.0×) ব্যবহার করুন",
+      "action_disable_retina": "Retina বন্ধ করুন",
+      "action_enable_metal3": "Metal 3 মোড চালু করুন",
+      "metal_fx": "MetalFX স্প্যাশিয়াল আপস্কেলিং",
+      "metal_fx_desc": "Mullion, D3DMetal বা VKD3D-Proton-এর সাথে MetalFX স্প্যাশিয়াল আপস্কেলিং ব্যবহার করুন।",
+      "metal_fx_off": "বন্ধ",
+      "metal_fx_quality": "Quality (1.33×)",
+      "metal_fx_balanced": "Balanced (1.5×)",
+      "metal_fx_performance": "Performance (2.0×)",
+      "metal_fx_ultra_performance": "Ultra Performance (2.5×)",
+      "metal_fx_extreme": "Extreme (3.0×)",
+      "metal_fx_max": "Maximum (4.0×)",
+      "metal_fx_sharpness": "MetalFX শার্পনিং",
+      "metal_fx_panel_limit": "MetalFX আউটপুট ডিসপ্লে পিক্সেলে সীমিত করুন",
+      "metal_fx_panel_limit_desc": "macOS বড় Retina ব্যাকিং বাফার ব্যবহার করলে, সম্ভব হলে আউটপুট উইন্ডোর ফিজিক্যাল পিক্সেল আকারে স্কেল করুন। পরের বার চালুতে কার্যকর হবে।",
+      "metal_fx_sharpness_auto": "স্বয়ংক্রিয় (স্কেল অনুযায়ী)",
+      "metal_fx_sharpness_0": "বন্ধ (0%)",
+      "metal_fx_sharpness_10": "হালকা (10%)",
+      "metal_fx_sharpness_15": "মাঝারি (15%)",
+      "metal_fx_sharpness_25": "জোরালো (25%)",
+      "metal_fx_sharpness_35": "খুব জোরালো (35%)",
+      "metal_hud": "Metal পারফরম্যান্স HUD",
+      "metal_hud_desc": "সমর্থিত গেমে Metal পারফরম্যান্স ওভারলে দেখান।",
+      "max_fps": "ফ্রেম রেট লিমিট",
+      "default_fps": "গেমের ডিফল্ট",
+      "unlimited_fps": "সীমাহীন",
+      "vsync": "ভার্টিকাল সিঙ্ক (VSync)",
+      "vsync_auto": "গেমের ডিফল্ট",
+      "vsync_on": "জোর করে চালু",
+      "vsync_off": "জোর করে বন্ধ",
+      "frame_pacing_tip": "Metal প্রেজেন্টেশন লেয়ারে (CAMetalLayer) নেটিভভাবে প্রয়োগ হয়, Minecraft-এর 60 FPS স্লাইডার রিসেট এড়িয়ে।",
+      "vsync_off_tip": "নেটিভ Metal VSync জোর করে বন্ধ করা আছে। স্থির ফ্রেম ব্যবধান পেতে ও অপ্রয়োজনীয় GPU ব্যবহার এড়াতে ফ্রেম রেট লিমিটের (যেমন 60 বা 120 FPS) সাথে ব্যবহার করুন।",
+      "thread_qos": "CPU থ্রেড শিডিউলিং",
+      "thread_qos_desc": "Wine থ্রেডের জন্য macOS QoS অগ্রাধিকার নিয়ন্ত্রণ করে। Balanced বেশিরভাগ Mac-এর জন্য উপযুক্ত; সিস্টেম ডিফল্ট ফ্যানহীন MacBook Air-এ তাপ কমায়।",
+      "thread_qos_balanced": "Balanced (প্রস্তাবিত)",
+      "thread_qos_aggressive": "আক্রমণাত্মক (সক্রিয় কুলিং)",
+      "thread_qos_default": "সিস্টেম ডিফল্ট (কম তাপ)",
+      "rosetta_avx": "Rosetta AVX/AVX2 অ্যাক্সিলারেশন",
+      "rosetta_avx_desc": "Rosetta 2-এর অধীনে Minecraft-কে অনূদিত AVX/AVX2 ইনস্ট্রাকশন জানান। কোনো নির্দিষ্ট ভার্সন বা মড ক্র্যাশ করলে বন্ধ করুন।",
+      "compat_debug_log": "কম্প্যাটিবিলিটি ডিবাগ লগিং",
+      "compat_debug_log_desc": "বিস্তারিত xgameruntime ও WinRT কল ট্রেস C:\\xgr.log ও C:\\mcwinrt.log-এ লেখে। স্বাভাবিক খেলার সময় বন্ধ রাখুন।",
+      "shader_cache": "শেডার ক্যাশ",
+      "shader_cache_size": "ডিস্কে {{size}} ব্যবহৃত হচ্ছে। আপডেটের পর গ্রাফিক্সে গোলমাল হলে মুছে ফেলুন।",
+      "shader_cache_empty": "শেডার ক্যাশ এখন খালি।",
+      "shader_cache_clear": "ক্যাশ মুছুন",
+      "shader_cache_cleared": "Wine শেডার ক্যাশ মুছে ফেলা হয়েছে।",
+      "kill_wine": "ব্যাকগ্রাউন্ড Wine প্রসেস",
+      "kill_wine_desc": "গেম হ্যাং হলে সক্রিয় prefix-এর আটকে থাকা wineserver ও Wine প্রসেস জোর করে বন্ধ করুন।",
+      "kill_wine_action": "প্রসেস বন্ধ করুন",
+      "kill_wine_done": "Wine ব্যাকগ্রাউন্ড প্রসেস বন্ধ করা হয়েছে।",
+      "ray_tracing": "রে ট্রেসিং (RTX / DXR)",
+      "ray_tracing_desc": "DirectX Raytracing চালু করুন (গেমে RTX PBR প্যাক প্রয়োজন) এবং স্বয়ংক্রিয়ভাবে MetalFX টেম্পোরাল আপস্কেলিংয়ের সাথে জোড়া লাগান।",
+      "ray_tracing_gptk4_desc": "GPTK 4 রে ট্রেসিংয়ের জন্য আপডেট করা LeviWineBridge মড প্রয়োজন; নইলে স্বয়ংক্রিয় বা GPTK 3 ব্যবহার করুন।",
+      "dlss": "MetalFX টেম্পোরাল আপস্কেলিং",
+      "dlss_desc": "Apple MetalFX টেম্পোরাল দিয়ে RTX ফ্রেম আপস্কেল করুন; স্প্যাশিয়াল আপস্কেলিংয়ে ফিরতে বন্ধ করুন।",
+      "dlss_quality": "MetalFX টেম্পোরাল কোয়ালিটি",
+      "dlss_quality_ultra_performance": "Ultra Performance (33%)",
+      "dlss_quality_performance": "Performance (50%)",
+      "dlss_quality_balanced": "Balanced (58%)",
+      "dlss_quality_quality": "Quality (67%)",
+      "dlss_quality_dlaa": "Native AA / DLAA (100%)",
+      "dlss_quality_auto": "গেমের ডিফল্ট",
+      "dlss_supersedes_metalfx_tip": "MetalFX টেম্পোরাল আপস্কেলিং সক্রিয়; দ্বিগুণ স্কেলিং এড়াতে MetalFX স্প্যাশিয়াল স্কেলিং বিরতিতে আছে। CAS শার্পনিং আলাদাভাবে সমন্বয় করা যায়।",
+      "dlss_d3dmetal_bridge_tip": "D3DMetal-এ Quality ছাড়া অন্য MetalFX টেম্পোরাল প্রিসেটের জন্য LeviWineBridge প্রয়োজন (নইলে Apple GPTK Quality 67%-এ থাকে)। সক্রিয় থাকাকালীন MetalFX স্প্যাশিয়াল স্কেলিং বিরতিতে থাকে।",
+      "dlss_panel_limit_desc": "macOS-এর অতিরিক্ত বড় 2× ভার্চুয়াল ব্যাকিং স্টোরের বদলে Retina MetalFX টেম্পোরাল আউটপুট (এবং অভ্যন্তরীণ RTX রে-ট্রেসিং রেজোলিউশন) ডিসপ্লের ফিজিক্যাল প্যানেল পিক্সেলে সীমিত করুন। LeviWineBridge প্রয়োজন; পরের বার চালুতে কার্যকর হবে।"
+    },
+    "layout": {
+      "title_navbar": "উপরের নেভিগেশন বার ব্যবহার করুন",
+      "desc_navbar": "ডিফল্ট উল্লম্ব সাইডবারের বদলে উপরের নেভিগেশন বার ব্যবহার করতে চালু করুন"
+    },
+    "tabs": {
+      "wine": "Wine",
+      "general": "মৌলিক সেটিংস",
+      "personalization": "ব্যক্তিগতকরণ",
+      "components": "প্যাকেজ পরিচালনা",
+      "others": "অন্যান্য",
+      "updates": "আপডেট",
+      "about": "পরিচিতি",
+      "privacy": "গোপনীয়তা"
+    },
+    "unsaved": {
+      "title": "সেভ না করা পরিবর্তন",
+      "body": "আপনি কনটেন্ট পাথ বদলেছেন কিন্তু সংরক্ষণ করেননি। সংরক্ষণ করে বের হবেন?",
+      "cancel": "বাতিল",
+      "save": "সংরক্ষণ করে বের হন"
+    },
+    "lang": {
+      "changed": "ভাষা বদলানো হয়েছে"
+    },
+    "discord_rpc": {
+      "title": "Discord Rich Presence",
+      "desc": "Discord-এ আপনার গেমের অবস্থা দেখান"
+    },
+    "beta_updates": {
+      "title": "বিটা আপডেট পান",
+      "desc": "প্রি-রিলিজ আপডেট পেতে চালু করুন"
+    },
+    "experimental": {
+      "title": "পরীক্ষামূলক ফিচার",
+      "desc": "এখানে অসম্পূর্ণ ফিচার চেষ্টা করুন। এই ফিচারগুলো না জানিয়েই বদলাতে, ভেঙে যেতে বা বাদ পড়তে পারে।",
+      "instance_backup": {
+        "title": "ইনস্ট্যান্স ব্যাকআপ (পরীক্ষামূলক)",
+        "desc": "ইনস্ট্যান্স সেটিংসে ব্যাকআপ ও রিস্টোর অ্যাকশন চালু করুন। এই ফিচার এখনও পরীক্ষামূলক।",
+        "warning": {
+          "title": "পরীক্ষামূলক ইনস্ট্যান্স ব্যাকআপ চালু করবেন?",
+          "body_1": "এই ফিচার ডেভেলপার ও টেস্টারদের জন্য। হারালে ক্ষতি হবে এমন ডেটার সাথে এটি ব্যবহার করবেন না।",
+          "body_2": "ভবিষ্যৎ বিল্ডে ব্যাকআপের ফরম্যাট, অন্তর্ভুক্ত পরিসর ও রিস্টোর কম্প্যাটিবিলিটি বদলাতে পারে, এবং সামনের দিকের সামঞ্জস্যের নিশ্চয়তা নেই।",
+          "body_3": "সিদ্ধান্ত নেওয়ার আগে এই সতর্কতা পুরোটা পড়ুন। নিশ্চিত করার বোতাম ১০ সেকেন্ড পরে চালু হবে।",
+          "confirm": "আমি ঝুঁকি বুঝেছি"
+        }
+      }
+    },
+    "reset": {
+      "confirm": {
+        "title": "ডিফল্ট পাথ ফিরিয়ে আনবেন?",
+        "body": "এতে কনটেন্ট পাথ ডিফল্ট অবস্থানে রিসেট হবে। আপনি কি নিশ্চিত?"
+      }
+    },
+    "packages": {
+      "title": "ক্যাশ মুছুন",
+      "desc": "প্যাকেজ ডাউনলোড ব্যর্থ হলে প্যাকেজ ম্যানেজারের ক্যাশ মুছুন।",
+      "cache_clean_button": "ক্যাশ পরিষ্কার",
+      "cache_cleaning": "ক্যাশ পরিষ্কার হচ্ছে…",
+      "cache_clean_success": "ক্যাশ পরিষ্কার হয়েছে",
+      "github_proxy": {
+        "title": "GitHub প্রক্সি",
+        "desc": "প্যাকেজ ডাউনলোডের সময় ব্যবহৃত GitHub প্রক্সি। ডিফল্ট ফেরাতে খালি রাখুন।",
+        "preset_custom": "কাস্টম",
+        "save_success": "GitHub প্রক্সি সেভ হয়েছে",
+        "save_failed": "GitHub প্রক্সি সেভ ব্যর্থ"
+      },
+      "run_hooks": {
+        "title": "হুক কমান্ড চালান",
+        "desc": "প্যাকেজ ইনস্টল বা আনইনস্টল করার সময় সেগুলোর কমান্ড চালান (lip-এর run_hooks)। নতুন বা পরিবর্তিত কমান্ড আগে আপনাকে নিশ্চিত করার জন্য দেখানো হয়।"
+      }
+    },
+    "mirror_source": {
+      "title": "মিরর উৎস ব্যবহার",
+      "desc": "লঞ্চার আপডেট, প্যাকেজ ও ভার্সন ক্যাটালগের জন্য মূল ভূখণ্ড চীনে হোস্ট করা মিরর ব্যবহার করুন। মূল ভূখণ্ড চীনের ব্যবহারকারীদের জন্য ডিফল্টভাবে চালু।"
+    },
+    "header": {
+      "title": "সেটিংস",
+      "content": "লঞ্চারের সাধারণ অপশন কনফিগার করুন"
+    },
+    "body": {
+      "version": {
+        "name": "বর্তমান সংস্করণ",
+        "hasnew": "নতুন ভার্সন উপলব্ধ! ",
+        "button": "আপডেট পরীক্ষা করুন",
+        "ignore": "এই সংস্করণ এড়িয়ে যান"
+      },
+      "paths": {
+        "title": "কনটেন্ট পাথ",
+        "subtitle": "গেম ডেটা সংরক্ষণের অবস্থান পরিচালনা করুন",
+        "base_root": "বেস রুট",
+        "apply": "প্রয়োগ করুন",
+        "reset": "রিসেট",
+        "installer": "ইনস্টলার",
+        "versions": "সংস্করণসমূহ",
+        "unsaved": "পরিবর্তন সংরক্ষিত হয়নি",
+        "not_writable": "ডিরেক্টরিতে লেখা যায় না"
+      },
+      "language": {
+        "name": "ভাষা",
+        "button": "বদলান"
+      }
+    },
+    "process": {
+      "title": "প্রসেস ম্যানেজার",
+      "desc": "চলমান Minecraft প্রসেস পরিচালনা করুন",
+      "scan": "প্রসেস স্ক্যান করুন",
+      "kill_all": "সব প্রসেস বন্ধ করুন",
+      "kill": "টাস্ক বন্ধ করুন",
+      "no_process": "কোনো চলমান Minecraft প্রসেস পাওয়া যায়নি"
+    },
+    "modal": {
+      "2": {
+        "footer": {
+          "download_button": "আপডেট"
+        }
+      }
+    },
+    "appearance": {
+      "mode_config": "মোড অনুযায়ী সেটিংস",
+      "edit_mode_desc": "পার্সোনালাইজেশন সেটিংস (রং, অপাসিটি ইত্যাদি) লাইট ও ডার্ক মোডের জন্য আলাদাভাবে সংরক্ষিত হয়। প্রতিটি মোড কনফিগার করতে ডানদিকের ট্যাব বদলান।",
+      "theme_mode": "থিম মোড",
+      "theme_mode_desc": "অ্যাপের থিম বেছে নিন।",
+      "theme_system": "সিস্টেম অনুসরণ করুন",
+      "theme_light": "লাইট মোড",
+      "theme_dark": "ডার্ক মোড",
+      "theme_schedule": "ম্যানুয়াল সময়সূচি",
+      "theme_auto": "সূর্যোদয়/সূর্যাস্ত",
+      "theme_start_time": "ডার্ক মোড শুরুর সময়",
+      "theme_end_time": "ডার্ক মোড শেষের সময়",
+      "theme_schedule_desc": "নির্দিষ্ট সময়ে স্বয়ংক্রিয়ভাবে ডার্ক মোডে বদলান।",
+      "theme_auto_desc": "স্থানীয় সূর্যোদয় ও সূর্যাস্তের সময় অনুযায়ী স্বয়ংক্রিয়ভাবে থিম বদলান।",
+      "theme_system_desc": "Windows সিস্টেম সেটিংস অনুসরণ করুন",
+      "theme_color": "থিমের রং",
+      "theme_color_desc": "অ্যাপের প্রধান অ্যাকসেন্ট রং",
+      "theme_standard": "প্রিসেট রং",
+      "theme_generated": "আরও রং",
+      "custom_color": "কাস্টম রং",
+      "background_image": "পটভূমির ছবি",
+      "background_image_desc": "ব্যাকগ্রাউন্ডের ছবি বাছাই করতে একটি ফোল্ডার নির্বাচন করুন",
+      "background_play_order": "চালানোর ক্রম",
+      "background_play_random": "এলোমেলো",
+      "background_play_sequential": "ক্রমিক",
+      "background_fit_mode": "ফিট মোড",
+      "background_fit_smart": "স্মার্ট",
+      "background_fit_center": "মাঝখানে",
+      "background_fit_fit": "ফিট",
+      "background_fit_stretch": "স্ট্রেচ",
+      "background_fit_tile": "টাইল",
+      "background_fit_top_left": "উপরে বাঁয়ে",
+      "background_fit_top_right": "উপরে ডানে",
+      "no_image_selected": "কোনো ফোল্ডার বাছাই করা হয়নি",
+      "select_image": "ফোল্ডার নির্বাচন করুন",
+      "clear_image": "ফোল্ডার সরান",
+      "background_blur": "ব্যাকগ্রাউন্ড ব্লার",
+      "background_brightness": "ব্যাকগ্রাউন্ডের উজ্জ্বলতা",
+      "background_opacity": "ব্যাকগ্রাউন্ড অপাসিটি",
+      "background_base_mode": "বেস মোড",
+      "background_base_mode_desc": "কনট্রাস্ট বাড়াতে ব্যাকগ্রাউন্ড ছবির নিচে একরঙা মাস্ক যোগ করুন",
+      "background_base_none": "কোনোটি নয়",
+      "background_base_theme": "থিমের রং অনুসরণ করুন",
+      "background_base_color": "কাস্টম রং",
+      "background_base_color_pick": "বেস রং",
+      "background_base_opacity": "বেসের অস্বচ্ছতা",
+      "disable_animations": "অ্যানিমেশন বন্ধ করুন",
+      "disable_animations_desc": "পারফরম্যান্স বাড়াতে ইন্টারফেসের ট্রানজিশন অ্যানিমেশন বন্ধ করুন",
+      "calculating": "হিসাব চলছে…",
+      "sunrise_time": "আজ সূর্যোদয়",
+      "sunset_time": "আজ সূর্যাস্ত",
+      "sun_fetch_failed": "সূর্যোদয়/সূর্যাস্তের সময় আনা যায়নি",
+      "material": {
+        "title": "ইন্টারফেস ম্যাটেরিয়াল",
+        "description": "নেভিগেশন, কার্ড, ট্যাব, কন্ট্রোল ও পপআপের জন্য একটিই ম্যাটেরিয়াল সিস্টেম। লাইট ও ডার্ক প্রোফাইল আলাদাভাবে সংরক্ষিত হয় এবং থিম অনুসরণ করে।",
+        "edit_mode": "থিমের জন্য ম্যাটেরিয়াল সম্পাদনা",
+        "preview": "লাইভ প্রিভিউ",
+        "preview_label": "নির্বাচিত থিমের ওয়ালপেপার, টেক্সট ও কার্ড ম্যাটেরিয়ালের প্রিভিউ",
+        "preview_action": "গেম চালু করুন",
+        "preview_text": "টেক্সট ও কন্ট্রোল সামনে থাকে; আপনার ওয়ালপেপার পরিবেশ তৈরি করে।",
+        "no_image": "প্রভাব দেখতে একটি ছবির ফোল্ডার বেছে নিন এবং ছবির অপাসিটি 0-এর বেশি করুন। যেভাবেই হোক, আপনার ম্যাটেরিয়াল সেটিংস থেকে যায়।",
+        "presets": "ম্যাটেরিয়াল প্রিসেট",
+        "balanced": "ভারসাম্যপূর্ণ",
+        "balanced_desc": "নরম কাচ, পড়ার উপযোগী কনটেন্ট",
+        "clear": "মুছুন",
+        "clear_desc": "ওয়ালপেপার বেশি, টেক্সট সুরক্ষা কম",
+        "solid": "নিরেট",
+        "solid_desc": "অস্বচ্ছ প্যানেল, ব্লার নেই",
+        "opacity": "ইন্টারফেস অপাসিটি",
+        "blur": "ইন্টারফেস ব্লার",
+        "overlay": "ওয়ালপেপার ওভারলে",
+        "readability": "পাঠযোগ্যতা সুরক্ষা",
+        "readability_desc": "থিম, ছবির উজ্জ্বলতা ও ব্লার অনুযায়ী সর্বনিম্ন সারফেস টিন্ট ঠিক করে এবং গৌণ টেক্সট জোরালো করে টেক্সট পাঠযোগ্য রাখে। কন্ট্রোল ও পপআপও একই ম্যাটেরিয়াল অনুসরণ করে।",
+        "protected_opacity": "সুরক্ষা সক্রিয়: কার্যকর ইন্টারফেস অপাসিটি {{value}}%।",
+        "protected": "পাঠযোগ্যতা সুরক্ষা চালু আছে।",
+        "unprotected": "সুরক্ষা বন্ধ। জটিল ছবিতে টেক্সট পড়া কঠিন হতে পারে।",
+        "reset": "এই থিম রিসেট করুন",
+        "next_image": "পরের ছবি"
+      }
+    },
+    "privacy": {
+      "analytics": {
+        "title": "ব্যবহার অ্যানালিটিক্স (Google Analytics)",
+        "desc": "চালু থাকলে এটি আমাদের ফিচার ও UI উন্নত করতে সাহায্য করে। আপনি যেকোনো সময় বন্ধ করতে পারেন।"
+      },
+      "links": {
+        "google_analytics_terms": "Google Analytics শর্তাবলি",
+        "google_privacy": "Google গোপনীয়তা নীতি"
+      }
+    },
+    "game_behavior": {
+      "on_launch_title": "গেম চালুর সময়",
+      "on_launch_desc": "Minecraft শুরু হলে লঞ্চার যে কাজ করবে",
+      "on_launch_minimize": "লঞ্চার মিনিমাইজ করুন",
+      "on_launch_hide": "সিস্টেম ট্রেতে লুকান",
+      "on_launch_close": "লঞ্চার বন্ধ করুন",
+      "on_launch_keep": "লঞ্চার খোলা রাখুন",
+      "on_exit_title": "গেম বন্ধের সময়",
+      "on_exit_desc": "Minecraft বন্ধ হলে লঞ্চার যে কাজ করবে",
+      "on_exit_reopen": "লঞ্চার আবার খুলুন",
+      "on_exit_keep": "কিছু করবেন না",
+      "on_exit_close": "লঞ্চার বন্ধ করুন",
+      "minimize_to_tray": "বন্ধ করলে ট্রেতে লুকান",
+      "minimize_to_tray_desc": "বন্ধ করার বোতামে ক্লিক করলে লঞ্চার বের না হয়ে সিস্টেম ট্রেতে লুকিয়ে যায়; মিনিমাইজ বোতাম এখনও টাস্কবারে মিনিমাইজ করে"
+    },
+    "troubleshoot": {
+      "title": "ট্রাবলশুটিং",
+      "desc": "লঞ্চার যেসব রানটাইম, Windows সেটিংস, নেটওয়ার্ক, প্রক্সি ও অ্যাকাউন্ট লাইসেন্সের উপর নির্ভর করে সেগুলো পরীক্ষা করুন। এক মিনিট পর্যন্ত লাগতে পারে এবং কিছুই বদলায় না।",
+      "mac_desc": "Wine, Rosetta, গেম রানটাইম, নেটওয়ার্ক অ্যাক্সেস ও অ্যাকাউন্ট লাইসেন্স পরীক্ষা করুন। এটি আপনার সেটিংস না বদলেই চলে।",
+      "run": "ডায়াগনস্টিক্স চালান"
+    }
+  },
+  "downloadmodal": {
+    "download_button": "ডাউনলোড",
+    "installing": {
+      "title": "ইনস্টল হচ্ছে"
+    },
+    "open_folder": "ফোল্ডার খুলুন"
+  },
+  "aboutcard": {
+    "title": "পরিচিতি",
+    "description": "© 2024-2026 {{name}} সর্বস্বত্ব সংরক্ষিত",
+    "font": "এই সফটওয়্যার {{name}} ফন্ট ব্যবহার করে"
+  },
+  "sponsor_prompt": {
+    "title": "আমাদের সাথে থাকার জন্য ধন্যবাদ",
+    "body": "আপনি LeviLauncher {{count}} বার চালু করেছেন! এটি যদি আপনার Minecraft খেলা একটু সহজ করে, তবে এর উন্নয়নে স্পনসর করবেন কি?",
+    "dismiss": "এখন নয়",
+    "open_error": "স্পনসরশিপ লিংক খোলা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।"
+  },
+  "about": {
+    "description": "LeviLauncher - আধুনিক Minecraft Bedrock লঞ্চার",
+    "authors": "নির্মাতা ও রক্ষণাবেক্ষণকারী",
+    "author": "নির্মাতা",
+    "ll_authors": "LeviLauncher নির্মাতা",
+    "source": "সোর্স কোড ও ওপেন সোর্স",
+    "thanks": "বিশেষ ধন্যবাদ",
+    "thanks.desc": "LeviLauncher-কে সমর্থনকারী ব্যক্তি ও প্রজেক্টকে বিশেষ ধন্যবাদ।",
+    "sponsors": "সমর্থক (স্পনসর)",
+    "sponsors.desc": "প্রজেক্টের উন্নয়নে সব স্পনসর ও সমর্থককে ধন্যবাদ!",
+    "contribute": "অবদান রাখুন",
+    "contribute.desc": "LeviLauncher উন্নত করতে Issues বা Pull Requests-এর মাধ্যমে অবদান স্বাগত।",
+    "afdian": "Afdian",
+    "patreon": "Patreon",
+    "github_repo": "GitHub · LeviLauncher",
+    "github_org": "LiteLDev সংস্থা",
+    "license.tip": "LeviLauncher GPL-3.0-only লাইসেন্সে প্রকাশিত। পূর্ণ লাইসেন্সের জন্য রিপোজিটরির COPYING দেখুন।",
+    "third_party": "এই সফটওয়্যার MiSans ফন্ট ব্যবহার করে এবং থার্ড-পার্টি কম্পোনেন্ট তাদের নিজস্ব লাইসেন্সে অন্তর্ভুক্ত করে; THIRD_PARTY_NOTICES দেখুন।",
+    "website": "ওয়েবসাইট",
+    "issue": "ইস্যু",
+    "star_fork": "স্টার / ফর্ক",
+    "rhymc_name": "RhyMC"
+  },
+  "common": {
+    "retry": "আবার চেষ্টা করুন",
+    "completed": "সম্পন্ন",
+    "downloading": "ডাউনলোড হচ্ছে",
+    "ok": "ঠিক আছে",
+    "continue": "চালিয়ে যান",
+    "cancel": "বাতিল",
+    "cancelled": "বাতিল হয়েছে",
+    "error": "ত্রুটি",
+    "refresh": "রিফ্রেশ",
+    "quit_launcher": "লঞ্চার থেকে বের হন",
+    "show_launcher": "লঞ্চার দেখান",
+    "confirm": "নিশ্চিত করুন",
+    "success": "সফল",
+    "delete": "মুছুন",
+    "search": "খুঁজুন",
+    "search_placeholder": "খুঁজুন…",
+    "open": "খুলুন",
+    "select_mode": "মোড বেছে নিন",
+    "select_all": "সব বেছে নিন",
+    "selected_count": "{{count}}টি নির্বাচিত",
+    "preview": "পূর্বরূপ",
+    "release": "রিলিজ",
+    "back": "ফিরে যান",
+    "loading": "লোড হচ্ছে",
+    "yes": "হ্যাঁ",
+    "no": "না",
+    "close": "বন্ধ করুন",
+    "empty": "ডেটা নেই",
+    "browse": "ব্রাউজ…",
+    "processing": "প্রক্রিয়াকরণ চলছে…",
+    "done": "সম্পন্ন",
+    "wait": "অনুগ্রহ করে অপেক্ষা করুন…",
+    "updating": "আপডেট হচ্ছে",
+    "expand": "প্রসারিত করুন",
+    "collapse": "সংকুচিত করুন",
+    "save": "সেভ করুন",
+    "add": "যোগ করুন",
+    "save_failed": "সেভ করা ব্যর্থ",
+    "load_failed": "লোড ব্যর্থ",
+    "view_all": "সব দেখুন",
+    "confirm_delete": "মুছে ফেলা নিশ্চিত করুন",
+    "no_results": "কোনো ফলাফল পাওয়া যায়নি",
+    "edit": "সম্পাদনা",
+    "backup": "ব্যাকআপ",
+    "date": "তারিখ",
+    "version": "সংস্করণ",
+    "details": "বিবরণ",
+    "disable": "বন্ধ করুন",
+    "enable": "চালু করুন",
+    "open_folder": "ফোল্ডার খুলুন",
+    "open_folder_failed": "ফোল্ডার খোলা যায়নি",
+    "remove": "সরান",
+    "tip": "টিপ",
+    "feature_unavailable": "এই ফিচার সাময়িকভাবে উপলব্ধ নেই",
+    "unknown": "অজানা",
+    "import_resources": "ইমপোর্ট"
+  },
+  "useravatar": {
+    "xbox_live": "Xbox Live",
+    "refresh_session_aria": "Xbox সেশন রিফ্রেশ করুন",
+    "xuid": "XUID: {{xuid}}",
+    "authorization": {
+      "title": "গেম লাইসেন্স",
+      "checking": "পরীক্ষা চলছে",
+      "authorized": "অনুমোদিত",
+      "trial": "শুধু ট্রায়াল",
+      "not_entitled": "অনুমোদিত নয়",
+      "error": "পরীক্ষা ব্যর্থ",
+      "description": "সাইন-ইনের পর Release ও Preview লাইসেন্স পরীক্ষা করা হয়। আবার পরীক্ষা করতে রিফ্রেশ বেছে নিন।"
+    },
+    "sign_out": "সাইন আউট",
+    "signout_failed": "সাইন-আউট করা যায়নি",
+    "sign_in": "Microsoft দিয়ে সাইন ইন করুন",
+    "switch_account": "অ্যাকাউন্ট বদলান",
+    "signin_failed": "Microsoft সাইন-ইন ব্যর্থ হয়েছে"
+  },
+  "content": {
+    "count": {
+      "worlds": "ওয়ার্ল্ড",
+      "resource_packs": "রিসোর্স প্যাক",
+      "behavior_packs": "বিহেভিয়ার প্যাক"
+    }
+  },
+  "contentpage": {
+    "current_version": "বর্তমান ইনস্ট্যান্স",
+    "none": "কোনোটি নয়",
+    "isolation": "ইনস্ট্যান্স আইসোলেশন",
+    "worlds": "ওয়ার্ল্ড",
+    "worlds_list": "ওয়ার্ল্ড তালিকা",
+    "select_player": "প্লেয়ার বেছে নিন",
+    "no_players": "কোনো প্লেয়ার নেই",
+    "backup_success": "ব্যাকআপ সফল হয়েছে",
+    "backup_failed": "ব্যাকআপ ব্যর্থ",
+    "resource_packs": "রিসোর্স প্যাক",
+    "no_resource_packs": "কোনো রিসোর্স প্যাক নেই",
+    "behavior_packs": "বিহেভিয়ার প্যাক",
+    "no_behavior_packs": "কোনো বিহেভিয়ার প্যাক নেই",
+    "skin_packs": "স্কিন প্যাক",
+    "no_skin_packs": "কোনো স্কিন প্যাক নেই",
+    "servers": "সার্ভার",
+    "error_resolve_paths": "কনটেন্ট ফোল্ডার খুঁজে পাওয়া যায়নি।",
+    "open_users_dir": "স্টোরেজ ডিরেক্টরি খুলুন",
+    "players_aria": "প্লেয়ার",
+    "sort_time": "সময়",
+    "sort_asc": "আরোহী",
+    "sort_desc": "অবরোহী",
+    "transfer_resources_button": "কনটেন্ট স্থানান্তর",
+    "transfer_resources_title": "অন্য ইনস্ট্যান্সে কনটেন্ট স্থানান্তর করুন",
+    "transfer_resources_body_overview": "বর্তমান ইনস্ট্যান্সের সব রিসোর্স প্যাক, বিহেভিয়ার প্যাক, স্কিন প্যাক ও ওয়ার্ল্ড টার্গেট ইনস্ট্যান্সে কপি করা হবে। একটি টার্গেট ইনস্ট্যান্স বেছে নিন।",
+    "transfer_resources_body_simple": "অনুগ্রহ করে স্থানান্তরের জন্য একটি টার্গেট ইনস্ট্যান্স বেছে নিন।",
+    "transfer_no_targets": "অন্য কোনো আইসোলেটেড ইনস্ট্যান্স নেই",
+    "transfer_target_placeholder": "লক্ষ্য ইনস্ট্যান্স বেছে নিন",
+    "transfer_progress_title": "কনটেন্ট স্থানান্তর হচ্ছে…",
+    "transfer_progress_body": "আপনার কনটেন্ট নির্বাচিত ইনস্ট্যান্সে স্থানান্তরিত হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন।",
+    "require_player_for_world_import": "ওয়ার্ল্ড (.mcworld) ইম্পোর্টের আগে একজন প্লেয়ার বেছে নিন",
+    "no_player_selected": "কোনো প্লেয়ার নির্বাচিত নয়",
+    "world_leveldat_editor": "ওয়ার্ল্ডের প্রপার্টি",
+    "version": "সংস্করণ",
+    "add_field": "ফিল্ড যোগ করুন",
+    "field_name": "নাম",
+    "initial_value": "প্রারম্ভিক মান",
+    "select_player_title": "প্লেয়ার বেছে নিন",
+    "select_player_for_import": "যে প্লেয়ারের জন্য ইম্পোর্ট করবেন তাকে বেছে নিন",
+    "no_items": "কোনো আইটেম পাওয়া যায়নি",
+    "delete_pack_confirm": "আপনি কি নিশ্চিত যে {{name}} মুছে ফেলতে চান?",
+    "delete_warning": "এই কাজ আর ফেরানো যাবে না!",
+    "delete_selected_confirm": "আপনি কি নিশ্চিত যে নির্বাচিত {{count}}টি আইটেম মুছে ফেলতে চান?",
+    "deleted_name": "{{name}} মুছে ফেলা হয়েছে",
+    "delete_world_confirm": "আপনি কি নিশ্চিত যে {{name}} ওয়ার্ল্ড মুছে ফেলতে চান?",
+    "basic_info": "মৌলিক তথ্য",
+    "level_name": "লেভেলের নাম",
+    "screenshots": "স্ক্রিনশট",
+    "no_screenshots": "কোনো স্ক্রিনশট নেই",
+    "delete_screenshot_confirm": "আপনি কি নিশ্চিত যে {{name}} স্ক্রিনশট মুছে ফেলতে চান?",
+    "preview_screenshot": "বড় করে দেখুন",
+    "screenshot_viewer_hint": "বড় প্রিভিউ",
+    "screenshot_viewer_nav_hint": "স্ক্রিনশট বদলাতে ← / → কী বা বোতাম ব্যবহার করুন",
+    "editor_unsaved": "সেভ না করা পরিবর্তন",
+    "editor_unsaved_body": "চালিয়ে যাওয়ার আগে পরিবর্তন সংরক্ষণ করুন, অথবা সংরক্ষিত ওয়ার্ল্ড ডেটা ব্যবহার করতে বাতিল করুন।",
+    "editor_continue": "সম্পাদনা চালিয়ে যান",
+    "editor_discard": "পরিবর্তন বাতিল করুন",
+    "editor_save_refresh": "সংরক্ষণ করে রিফ্রেশ করুন",
+    "editor_save_leave": "সংরক্ষণ করে বের হন",
+    "selected_outside_filter": "এই ফিল্টারের বাইরের {{count}}টি অন্তর্ভুক্ত",
+    "delete_result": "{{success}}টি মোছা হয়েছে; {{failed}}টি ব্যর্থ",
+    "delete_retry_failed": "ব্যর্থ আইটেমগুলো নির্বাচিত আছে। নিচের কারণগুলো দেখে আবার চেষ্টা করুন।",
+    "delete_scope": "ইনস্ট্যান্স: {{instance}} · প্লেয়ার: {{player}}",
+    "screenshot_load_failed": "স্ক্রিনশট লোড করা যায়নি",
+    "screenshot_image_failed": "{{name}} পড়া যায়নি",
+    "screenshot_select_player": "স্ক্রিনশট দেখার আগে কনটেন্টে একজন প্লেয়ার বেছে নিন।",
+    "screenshot_no_instance": "স্ক্রিনশট দেখার আগে একটি ইনস্ট্যান্স বেছে নিন।",
+    "select_item": "{{name}} বেছে নিন",
+    "servers_read_only": "গেমে যোগ করা সার্ভার এখানে দেখানো হয়।",
+    "sort_old_new": "পুরোনো আগে",
+    "sort_new_old": "নতুন আগে",
+    "previous_screenshot": "আগের স্ক্রিনশট",
+    "next_screenshot": "পরের স্ক্রিনশট",
+    "packages": "সব প্যাকেজ"
+  },
+  "versions": {
+    "info": {
+      "name": "নাম"
+    },
+    "edit": {
+      "tabs": {
+        "general": "সাধারণ",
+        "launch": "লঞ্চ অপশন",
+        "features": "ফিচার",
+        "manage": "পরিচালনা",
+        "loader": "লোডার"
+      },
+      "title": "ইনস্ট্যান্স সেটিংস",
+      "mc_version": "গেম সংস্করণ",
+      "new_name": "নতুন নাম",
+      "placeholder": "নতুন নাম লিখুন",
+      "hint": "শুধু ইনস্ট্যান্সের ফোল্ডারের নাম বদলায়। গেমের ভার্সন ও ধরন একই থাকে।",
+      "enable_isolation": "আইসোলেশন চালু করুন",
+      "enable_console": "কনসোল চালু করুন",
+      "enable_editor_mode": "এডিটর মোড চালু করুন",
+      "editor_min_version": "এই চ্যানেলের জন্য {{version}} বা তার পরের ভার্সন প্রয়োজন। অচেনা ভার্সনে এডিটর মোড চালু করা যায় না।",
+      "launch_args": "লঞ্চ আর্গুমেন্ট",
+      "launch_args_placeholder": "লঞ্চ আর্গুমেন্ট (যেমন -Editor true)",
+      "launch_args_hint": "গেম চালুর আর্গুমেন্ট ঠিক করুন।",
+      "env_vars": "এনভায়রনমেন্ট ভ্যারিয়েবল",
+      "env_vars_placeholder": "এনভায়রনমেন্ট ভ্যারিয়েবল (KEY=VALUE), প্রতি লাইনে একটি",
+      "env_vars_hint": "চালুর সময়ের এনভায়রনমেন্ট ভ্যারিয়েবল ঠিক করুন।",
+      "delete_hint": "ওয়ার্ল্ড, কনফিগ ও ইনস্টল করা কনটেন্টসহ এই ইনস্ট্যান্স আপনার ডিভাইস থেকে স্থায়ীভাবে মুছে ফেলে। এই কাজ আর ফেরানো যাবে না।",
+      "danger_title": "ঝুঁকিপূর্ণ অংশ",
+      "danger_hint": "এই কাজগুলো ইনস্ট্যান্স রেজিস্ট্রেশন বা লোকাল ফাইলকে প্রভাবিত করে। চালিয়ে যাওয়ার আগে যাচাই করুন।",
+      "backup": {
+        "title": "ইনস্ট্যান্স ব্যাকআপ",
+        "hint": "সেটিংস বদলানো, মড ইনস্টল বা নতুন কিছু চেষ্টা করার আগে এই ইনস্ট্যান্সের একটি ব্যাকআপ তৈরি করুন",
+        "section_body": "ব্যাকআপে শুধু আপনার নির্বাচিত গেম কনটেন্ট ও মড অন্তর্ভুক্ত হয়",
+        "experimental_badge": "পরীক্ষামূলক",
+        "experimental_disabled": "ইনস্ট্যান্স ব্যাকআপ ও রিস্টোর ব্যবহারের আগে {{settingsPath}}-এ এটি চালু করুন।",
+        "button": "ইনস্ট্যান্স ব্যাকআপ করুন",
+        "dialog_title": "কী কী ব্যাকআপ হবে বেছে নিন",
+        "dialog_body": "এই ব্যাকআপে যা রাখতে চান তা বেছে নিন",
+        "path_label": "অবস্থান",
+        "size_label": "আনুমানিক আকার",
+        "shared_tag": "শেয়ার করা কনটেন্ট",
+        "missing_tag": "পাওয়া যায়নি",
+        "empty_tag": "বর্তমানে খালি",
+        "shared_warning": "এই ইনস্ট্যান্স আইসোলেশন ব্যবহার করে না, তাই গেম ডেটা অন্তর্ভুক্ত করলে সিস্টেম-জুড়ে শেয়ার করা গেম ডেটাও ব্যাকআপ হবে",
+        "no_scope_selected": "অনুগ্রহ করে ব্যাকআপের জন্য অন্তত একটি আইটেম বেছে নিন",
+        "confirm": "ব্যাকআপ শুরু করুন",
+        "progress_title": "ইনস্ট্যান্স ব্যাকআপ হচ্ছে",
+        "progress_body": "নির্বাচিত অংশগুলো প্যাকেজ করা হচ্ছে। অনুগ্রহ করে অপেক্ষা করুন…",
+        "progress_scanning": "ব্যাকআপের ফাইলের আকার মাপা হচ্ছে…",
+        "progress_files_bytes": "{{files}} / {{totalFiles}}টি ফাইল · {{bytes}} / {{totalBytes}}",
+        "progress_bytes": "{{current}} / {{total}} প্রক্রিয়াকৃত",
+        "progress_files": "{{current}} / {{total}}টি ফাইল",
+        "progress_packages": "{{current}} / {{total}}টি প্যাকেজ",
+        "success_title": "ইনস্ট্যান্স ব্যাকআপ সম্পন্ন",
+        "success_body": "আপনার ব্যাকআপ ফাইল প্রস্তুত",
+        "archive_label": "ব্যাকআপ ফাইল",
+        "location_label": "সংরক্ষিত আছে",
+        "open_dir": "ফোল্ডার খুলুন",
+        "pkg_summary": "{{count}}টি ম্যানেজড প্যাকেজ পাওয়া গেছে: {{summary}}",
+        "mode": {
+          "safe": {
+            "label": "নিরাপদ মোড"
+          },
+          "full": {
+            "label": "সম্পূর্ণ মোড",
+            "warning": "সম্পূর্ণ ব্যাকআপে Users হোয়াইটলিস্টের বাইরের কনটেন্ট অন্তর্ভুক্ত হয় এবং এতে অ্যাকাউন্ট ক্যাশ, গোপনীয়তা-সংবেদনশীল ডেটা বা শেয়ার করা উচিত নয় এমন অন্য ফাইল থাকতে পারে।"
+          }
+        },
+        "restore": {
+          "button": "ব্যাকআপ রিস্টোর",
+          "file_picker_title": "একটি ইনস্ট্যান্স ব্যাকআপ আর্কাইভ বেছে নিন",
+          "dialog_title": "ইনস্ট্যান্স ব্যাকআপ রিস্টোর নিশ্চিত করুন",
+          "dialog_body": "এই ব্যাকআপ থেকে কী রিস্টোর করবেন তা বেছে নিন। কোনো সংঘাত পাওয়া গেলে রিস্টোরের আগে তা তালিকাভুক্ত করা হবে, যাতে আপনি প্রতিটির সমাধান বেছে নিতে পারেন।",
+          "confirm": "রিস্টোর শুরু করুন",
+          "scope_section_title": "রিস্টোরের পরিসর",
+          "created_at": "তৈরির সময়",
+          "pkg_summary": "{{count}}টি ম্যানেজড প্যাকেজ পাওয়া গেছে। রিস্টোর সেগুলো স্বয়ংক্রিয়ভাবে আবার ইনস্টল করার চেষ্টা করবে।",
+          "conflict_loading": "রিস্টোরের সংঘাত স্ক্যান হচ্ছে। অনুগ্রহ করে অপেক্ষা করুন…",
+          "conflict_summary": "বর্তমান ইনস্ট্যান্সের সাথে {{count}}টি সংঘাত পাওয়া গেছে। প্রতিটি আইটেমের জন্য ব্যাকআপ ভার্সন নাকি বর্তমান ভার্সন রাখবেন তা বেছে নিন।",
+          "conflict_empty": "নির্বাচিত অংশগুলোতে কোনো সংঘাত পাওয়া যায়নি। আপনি সরাসরি রিস্টোর করতে পারেন।",
+          "conflict_choice_placeholder": "এই সংঘাত কীভাবে মেটাবেন বেছে নিন",
+          "conflict_choice_backup": "ব্যাকআপ ভার্সন ব্যবহার করুন",
+          "conflict_choice_current": "বর্তমান ভার্সন রাখুন",
+          "conflict_choice_pending": "বাছাই প্রয়োজন",
+          "conflict_group_count": "{{count}}টি সংঘাত",
+          "conflict_group_unresolved": "{{count}}টি বাছাই বাকি",
+          "conflict_group_resolved": "বাছাই সম্পন্ন",
+          "conflict_group_apply_backup": "গ্রুপের জন্য ব্যাকআপ ব্যবহার করুন",
+          "conflict_group_apply_current": "গ্রুপের জন্য বর্তমান রাখুন",
+          "conflict_unresolved": "রিস্টোরের আগে প্রতিটি সংঘাত কীভাবে মেটাবেন তা বেছে নিন।",
+          "conflict_details_toggle": "পাথ ও বিস্তারিত পার্থক্য দেখুন",
+          "conflict_item_fallback": "নামহীন কনটেন্ট",
+          "identity_key_label": "যার ভিত্তিতে মিলেছে",
+          "backup_side_label": "ব্যাকআপ ভার্সন",
+          "current_side_label": "বর্তমান সংস্করণ",
+          "backup_path_label": "ব্যাকআপ পাথ",
+          "current_path_label": "বর্তমান পাথ",
+          "conflict_category": {
+            "mods": "মড",
+            "skin_packs": "স্কিন প্যাক",
+            "behavior_packs": "বিহেভিয়ার প্যাক",
+            "resource_packs": "রিসোর্স প্যাক",
+            "worlds": "ওয়ার্ল্ড",
+            "dev_behavior_packs": "ডেভেলপমেন্ট বিহেভিয়ার প্যাক",
+            "dev_resource_packs": "ডেভেলপমেন্ট রিসোর্স প্যাক",
+            "templates": "ওয়ার্ল্ড টেমপ্লেট",
+            "files": "অন্যান্য ফাইল",
+            "other": "অন্যান্য কনটেন্ট"
+          },
+          "identity_kind": {
+            "pack_uuid": "প্যাক",
+            "world_folder": "ওয়ার্ল্ড ফোল্ডার",
+            "mod_folder": "মড ফোল্ডার",
+            "file_path": "ফাইল পাথ"
+          },
+          "conflict_type": {
+            "file": "ফাইল",
+            "dir": "ডিরেক্টরি"
+          },
+          "diff_field": {
+            "folder": "ফোল্ডার",
+            "uuid": "UUID",
+            "name": "নাম",
+            "version": "সংস্করণ",
+            "min_engine_version": "সর্বনিম্ন ইঞ্জিন ভার্সন",
+            "level_name": "ওয়ার্ল্ডের নাম",
+            "entry": "এন্ট্রি",
+            "type": "ধরন"
+          },
+          "progress_title": "ইনস্ট্যান্স ব্যাকআপ রিস্টোর হচ্ছে",
+          "progress_body": "ব্যাকআপের কনটেন্ট প্রয়োগ হচ্ছে। অনুগ্রহ করে অপেক্ষা করুন…",
+          "progress_preparing": "রিস্টোরের কনটেন্ট প্রস্তুত হচ্ছে…",
+          "progress_extracting": "ব্যাকআপের কনটেন্ট এক্সট্র্যাক্ট হচ্ছে…",
+          "progress_scope": "{{scope}} রিস্টোর হচ্ছে…",
+          "progress_finalizing": "রিস্টোরের ফলাফল চূড়ান্ত হচ্ছে…",
+          "progress_step": "ধাপ {{current}} / {{total}}",
+          "success_title": "ইনস্ট্যান্স রিস্টোর সম্পন্ন",
+          "partial_title": "ইনস্ট্যান্স রিস্টোর আংশিক সম্পন্ন",
+          "failed_title": "ইনস্ট্যান্স রিস্টোর ব্যর্থ",
+          "success_body": "নির্বাচিত কনটেন্ট রিস্টোর করা হয়েছে।",
+          "partial_body": "কিছু কনটেন্ট রিস্টোর হয়েছে, কিন্তু কয়েকটি আইটেমে এখনও হাতে-কলমে মনোযোগ দরকার।",
+          "failed_body": "এই রিস্টোর সম্পন্ন হয়নি। নিচের ফলাফল দেখুন।",
+          "status": {
+            "success": "সফল",
+            "partial": "আংশিক",
+            "failed": "ব্যর্থ"
+          }
+        }
+      },
+      "unregister_button": "রেজিস্ট্রেশন বাতিল",
+      "unregister_hint": "এই ইনস্ট্যান্স সিস্টেম থেকে আনরেজিস্টার করুন, যাতে এটি আর সিস্টেম অ্যাপ তালিকায় না দেখায়। এতে কোনো ফাইল মুছবে না।",
+      "unregister_progress": {
+        "title": "রেজিস্ট্রেশন বাতিল হচ্ছে",
+        "body": "সিস্টেম আনরেজিস্টার চলছে। অনুগ্রহ করে অপেক্ষা করুন…"
+      },
+      "unregister_success": {
+        "title": "রেজিস্ট্রেশন বাতিল সফল",
+        "body": "সফলভাবে আনরেজিস্টার হয়েছে। এখন এই ভার্সন মুছে ফেলতে পারেন।"
+      },
+      "loader": {
+        "ll_not_installed": "ইনস্টল করা হয়নি",
+        "ll_select_version": "LeviLamina সংস্করণ",
+        "ll_select_placeholder": "একটি LeviLamina ভার্সন বেছে নিন",
+        "ll_select_guidance": "যে LeviLamina ভার্সন ইনস্টল, আপগ্রেড, ডাউনগ্রেড বা আবার ইনস্টল করতে চান তা বেছে নিন।",
+        "ll_remove_confirm_title": "LeviLamina সরানো নিশ্চিত করুন",
+        "ll_remove_confirm_body": "এই ইনস্ট্যান্স থেকে LeviLamina সরানো হবে।",
+        "ll_remove_confirm_warning": "এই কাজ ফেরানো যাবে না।",
+        "wine_bridge_status_enabled": "চালু",
+        "wine_bridge_status_disabled": "বন্ধ",
+        "wine_bridge_status_not_installed": "ইনস্টল করা হয়নি",
+        "wine_bridge_requires_ll": "LeviWineBridge ইনস্টলের আগে LeviLamina ইনস্টল করুন।",
+        "wine_bridge_view_details": "বিস্তারিত দেখুন",
+        "wine_bridge_install": "ইনস্টল",
+        "wine_bridge_install_success": "LeviWineBridge ইনস্টল হয়েছে।",
+        "wine_bridge_update_success": "LeviWineBridge আপডেট হয়েছে।",
+        "wine_bridge_install_failed": "LeviWineBridge ইনস্টল করা যায়নি।",
+        "wine_bridge_enable_success": "LeviWineBridge চালু হয়েছে।",
+        "wine_bridge_enable_failed": "LeviWineBridge চালু করা যায়নি।"
+      },
+      "upgrade": {
+        "title": "গেম ভার্সন বদলান",
+        "hint": "এই ইনস্ট্যান্সের গেম ফাইল একই চ্যানেলের অন্য বিল্ডে বদলান। ওয়ার্ল্ড, প্যাক, মড ও সেটিংস ইনস্ট্যান্সেই থাকে।",
+        "section_body": "বর্তমানে {{version}}। নতুন ইনস্ট্যান্স তৈরি ও সেট আপ না করে একটি নতুন বা পুরোনো বিল্ড বেছে নিন।",
+        "button": "সংস্করণ বদলান",
+        "modal_title": "{{name}}-এর ভার্সন বদলান",
+        "modal_body": "বর্তমান ভার্সন: {{version}}। যে বিল্ডে যেতে চান তা বেছে নিন। এখনও ডাউনলোড না হওয়া বিল্ড ব্যাকগ্রাউন্ডে ডাউনলোড হয়; এর মধ্যে আপনি লঞ্চার ব্যবহার করতে পারেন।",
+        "search": "ভার্সন খুঁজুন",
+        "list_label": "উপলব্ধ ভার্সন",
+        "loading": "ভার্সন লোড হচ্ছে…",
+        "empty": "এই চ্যানেলের আর কোনো ভার্সন উপলব্ধ নেই।",
+        "downloaded": "ডাউনলোড করা হয়েছে",
+        "downloading": "ডাউনলোড হচ্ছে",
+        "download": "ব্যাকগ্রাউন্ডে ডাউনলোড করুন",
+        "download_hint": "এই বিল্ড এখনও ডাউনলোড হয়নি। ব্যাকগ্রাউন্ডে ডাউনলোড করুন, তারপর আপগ্রেড করতে এখানে ফিরে আসুন (বা শেষ হলে দেখানো প্রম্পট ব্যবহার করুন)।",
+        "newer": "নতুন",
+        "older": "পুরোনো",
+        "confirm": "এখনই আপগ্রেড করুন",
+        "confirm_downgrade": "এখনই ডাউনগ্রেড করুন",
+        "downgrade_warning": "এটি একটি পুরোনো ভার্সন। নতুন ভার্সনে খোলা ওয়ার্ল্ড পুরোনো ভার্সনে লোড না-ও হতে পারে বা ক্ষতিগ্রস্ত হতে পারে। ব্যাকআপ অপশন চালু রাখুন।",
+        "backup_first": "আগে পুরো ইনস্ট্যান্সের ব্যাকআপ নিন",
+        "backup_hint": "কিছু বদলানোর আগে ইনস্ট্যান্সের আইসোলেটেড গেম ডেটা ও মড Backups\\Instances-এ জিপ হিসেবে সংরক্ষণ করে।",
+        "progress_label": "আপগ্রেড হচ্ছে",
+        "phase_backup": "ইনস্ট্যান্স ব্যাকআপ হচ্ছে…",
+        "phase_prepare": "প্রস্তুত হচ্ছে…",
+        "phase_extract": "{{version}} ইনস্টল হচ্ছে…",
+        "success_title": "ভার্সন বদলানো হয়েছে",
+        "success_body": "{{name}} এখন {{to}} চালাচ্ছে (আগে ছিল {{from}})। এর ডেটা, মড ও সেটিংস রাখা হয়েছে।",
+        "backup_saved": "ব্যাকআপ: {{path}}",
+        "delta_confirm": "আপগ্রেড করুন, শুধু পরিবর্তন ডাউনলোড করে",
+        "download_full": "পূর্ণ প্যাকেজ ডাউনলোড করুন",
+        "delta_hint": "এই বিল্ড ডাউনলোড করা নেই। লঞ্চার এই ইনস্ট্যান্সের বর্তমান ফাইল থেকে এটি তৈরি করতে পারে এবং শুধু বদলে যাওয়া ব্লকগুলো ডাউনলোড করে (সাধারণত পূর্ণ প্যাকেজের একটি ছোট অংশ), যা Microsoft-এর প্যাকেজ স্বাক্ষরের সাথে যাচাই করা হয়। অথবা ব্যাকগ্রাউন্ডে পূর্ণ প্যাকেজ ডাউনলোড করুন।",
+        "delta_phase_verify": "{{version}}-এর প্যাকেজ স্বাক্ষর পরীক্ষা হচ্ছে…",
+        "delta_phase_compare": "ইনস্ট্যান্সের বর্তমান ফাইলের সাথে তুলনা হচ্ছে…",
+        "delta_phase_download": "{{version}}-এর বদলে যাওয়া ব্লক ডাউনলোড হচ্ছে…",
+        "delta_phase_finish": "ইনস্টলেশন শেষ হচ্ছে…",
+        "delta_detail": "{{total}}-এর মধ্যে {{reused}}টি পুনর্ব্যবহৃত · {{toDownload}}-এর মধ্যে {{downloaded}}টি ডাউনলোড হয়েছে"
+      }
+    },
+    "logo": {
+      "title": "কাস্টম আইকন (বর্গাকার হতে হবে)",
+      "change": "বদলাতে ক্লিক করুন",
+      "clear": "মুছুন",
+      "hint": "ইনস্ট্যান্স ফোল্ডারে সংরক্ষিত। বদলাতে আইকনটি বেছে নিন।"
+    },
+    "unsaved": {
+      "body": "ইনস্ট্যান্স সেটিংসে আপনার অসংরক্ষিত পরিবর্তন আছে। বের হওয়ার আগে সংরক্ষণ করতে চান?"
+    },
+    "sort": {
+      "name": "নাম (A-Z)",
+      "name_za": "নাম (Z-A)",
+      "version": "সংস্করণ (নতুনতম)",
+      "version_old_new": "ভার্সন (পুরোনো আগে)"
+    },
+    "tab": {
+      "all": "সব",
+      "preview": "পূর্বরূপ",
+      "release": "রিলিজ"
+    }
+  },
+  "mirror": {
+    "target": "টার্গেট ইনস্ট্যান্স"
+  },
+  "errorDetail": {
+    "causes_title": "এর সম্ভাব্য অর্থ",
+    "technical_title": "প্রযুক্তিগত বিবরণ",
+    "copy": "বিবরণ কপি করুন",
+    "copied": "বিবরণ কপি হয়েছে",
+    "copy_failed": "বিবরণ কপি করা যায়নি",
+    "open_logs": "লগ ফোল্ডার খুলুন",
+    "log_hint": "পূর্ণ লগ লঞ্চারের লগ ফোল্ডারে সংরক্ষিত আছে।"
+  },
+  "errors": {
+    "explain": {
+      "game_exited_early": "গেম প্রসেস শুরু হয়ে সঙ্গে সঙ্গেই আবার বন্ধ হয়ে গেছে। সাধারণত নষ্ট মড, অ্যাড-অন বা রিসোর্স প্যাক, অথবা ক্ষতিগ্রস্ত গেম ফাইল এর কারণ।",
+      "game_no_window": "গেম প্রসেস চলছে কিন্তু কোনো উইন্ডো খোলেনি। এটি কোনো মড লোড করতে গিয়ে আটকে থাকতে পারে, বা অনুপস্থিত রানটাইম বা গ্রাফিক্স ড্রাইভারের অপেক্ষায় থাকতে পারে।",
+      "loader_activation": "এই ইনস্ট্যান্সের জন্য মড লোডার প্রস্তুত করা যায়নি। ইনস্ট্যান্স ফোল্ডার সম্পূর্ণ ও লেখার যোগ্য কি না দেখুন, তারপর ইনস্ট্যান্স সেটিংস থেকে LeviLamina আবার ইনস্টল করুন।",
+      "bad_executable": "গেমের এক্সিকিউটেবল এই সিস্টেমের সাথে মেলে না বা ক্ষতিগ্রস্ত। ইনস্ট্যান্স আবার ইনস্টল করুন বা আপনার প্ল্যাটফর্মের জন্য একটি বিল্ড বেছে নিন।",
+      "access_denied": "Windows একটি ফাইল বা ফোল্ডারে অ্যাক্সেস দেয়নি। যেসব প্রোগ্রাম এটি ব্যবহার করছে (অ্যান্টিভাইরাসসহ) সেগুলো বন্ধ করুন, ইনস্ট্যান্স ফোল্ডারে লেখা যায় কি না নিশ্চিত করুন, বা লঞ্চার অ্যাডমিনিস্ট্রেটর হিসেবে চালান।",
+      "file_in_use": "একটি ফাইল অন্য প্রোগ্রাম ব্যবহার করছে, সাধারণত গেম নিজে বা অ্যান্টিভাইরাস স্ক্যানার। গেম এবং ইনস্ট্যান্স ফোল্ডার ছুঁয়ে থাকা যেকোনো প্রোগ্রাম বন্ধ করে আবার চেষ্টা করুন।",
+      "disk_full": "ডিস্কে যথেষ্ট খালি জায়গা নেই। কিছু জায়গা খালি করুন বা ইনস্ট্যান্স অন্য ড্রাইভে সরান।",
+      "path_too_long": "Windows-এর জন্য একটি ফাইল পাথ খুব লম্বা। ইনস্ট্যান্স ছোট ফোল্ডার পাথে সরান, বা ইনস্ট্যান্সের নাম ছোট করুন।",
+      "not_found": "প্রয়োজনীয় একটি ফাইল বা ফোল্ডার নেই। ইনস্ট্যান্সটি সরানো, মোছা বা আংশিক ইনস্টল হয়ে থাকতে পারে; মেরামত বা আবার ইনস্টল করে দেখুন।",
+      "developer_mode": "এই কাজের জন্য Windows-এ ডেভেলপার মোড চালু থাকা দরকার। Settings > System > For developers থেকে চালু করে আবার চেষ্টা করুন।",
+      "dns": "সার্ভারের নাম রিজলভ করা যায়নি। ইন্টারনেট সংযোগ, DNS বা প্রক্সি সেটিংস পরীক্ষা করুন।",
+      "tls": "নিরাপদ সংযোগ স্থাপন করা যায়নি। আপনার সিস্টেমের তারিখ ও সময় সঠিক কি না এবং কোনো প্রক্সি বা সিকিউরিটি সফটওয়্যার সংযোগে বাধা দিচ্ছে কি না দেখুন।",
+      "timeout": "সার্ভার উত্তর দিতে অনেক সময় নিয়েছে। আপনার সংযোগ পরীক্ষা করুন, অথবা পরে আবার বা সেটিংসে মিরর/প্রক্সি চালু করে চেষ্টা করুন।",
+      "connection": "সার্ভারের সংযোগ প্রত্যাখ্যাত বা বিচ্ছিন্ন হয়েছে। আপনার নেটওয়ার্ক, ফায়ারওয়াল ও প্রক্সি সেটিংস দেখে আবার চেষ্টা করুন।",
+      "http_403": "সার্ভার অনুরোধ প্রত্যাখ্যান করেছে (HTTP 403)। পরিষেবাটি আপনার নেটওয়ার্ক অঞ্চল ব্লক করতে পারে; সেটিংসে মিরর বা প্রক্সি চালু করে দেখুন।",
+      "http_404": "সার্ভারে ফাইল পাওয়া যায়নি (HTTP 404)। সরানো বা নাম বদলানো হয়ে থাকতে পারে; তালিকা রিফ্রেশ করে আবার চেষ্টা করুন।",
+      "http_429": "সার্ভার অনুরোধ সীমিত করছে (HTTP 429)। কয়েক মিনিট পর আবার চেষ্টা করুন।",
+      "http_5xx": "সার্ভার অভ্যন্তরীণ ত্রুটি জানিয়েছে। এটি সার্ভারের সমস্যা; পরে আবার চেষ্টা করুন।",
+      "pkg_no_package": "আপনার প্ল্যাটফর্মের জন্য এই ভার্সনের সাথে মেলে এমন কোনো প্যাকেজ নেই। মডটি হয়তো এখনও এই গেম ভার্সন সমর্থন করে না।",
+      "pkg_already_installed": "এই প্যাকেজ ইতিমধ্যে ইনস্টল করা আছে। ইনস্টলের বদলে আপডেট ব্যবহার করুন।",
+      "pkg_conflict": "সংস্করণের শর্ত পরস্পরবিরোধী হওয়ায় প্যাকেজ একসঙ্গে ইনস্টল করা যায় না। বিরোধী মড সরিয়ে বা আপডেট করে আবার চেষ্টা করুন।",
+      "corrupt_download": "ডাউনলোড করা ফাইল ক্ষতিগ্রস্ত বা অসম্পূর্ণ। সেটিংসে ডাউনলোড ক্যাশ মুছে আবার চেষ্টা করুন।"
+    },
+    "ERR_GAME_ALREADY_RUNNING": "Minecraft-এর বর্তমান ইনস্ট্যান্স ইতিমধ্যে চলছে বলে শনাক্ত হয়েছে। চালু করার আগে এটি বন্ধ করুন বা অন্য ইনস্ট্যান্সে বদলান।",
+    "ERR_TARGET_DIR_NOT_SPECIFIED": "টার্গেট ডিরেক্টরি নির্দিষ্ট করা হয়নি",
+    "ERR_CREATE_TARGET_DIR": "টার্গেট ডিরেক্টরি তৈরি করা যায়নি",
+    "ERR_NOT_FOUND_GAME_DIR": "গেম ফাইল পাওয়া যায়নি",
+    "ERR_NOT_FOUND_EXE": "গেমের এক্সিকিউটেবল পাওয়া যায়নি",
+    "ERR_WRITE_TARGET": "ইনস্ট্যান্স ফোল্ডারে লেখা যায়নি",
+    "ERR_LAUNCH_GAME": "গেম ঠিকভাবে চালু হয়নি",
+    "ERR_GAME_CRASH_DURING_LAUNCH": "চালুর সময় গেম ক্র্যাশ করেছে",
+    "ERR_WAIT_KERNEL_TIMEOUT": "গেম চালুর অপেক্ষায় সময় শেষ হয়ে গেছে",
+    "ERR_COPY_WALK": "কপি করার ফাইলগুলো পড়া যায়নি",
+    "ERR_COPY_FAILED": "কপি ব্যর্থ হয়েছে",
+    "ERR_NAME_REQUIRED": "নাম আবশ্যক",
+    "ERR_NAME_TOO_LONG": "নাম খুব লম্বা",
+    "ERR_NAME_TRAILING_DOT_SPACE": "নাম ডট বা স্পেস দিয়ে শেষ হতে পারবে না",
+    "ERR_NAME_INVALID_CHAR": "নামে অবৈধ অক্ষর আছে: <>:\"/\\|?*",
+    "ERR_NAME_CONTROL_CHAR": "নামে কন্ট্রোল ক্যারেক্টার আছে",
+    "ERR_NAME_RESERVED": "এই নামটি Windows-এর জন্য সংরক্ষিত (যেমন CON, PRN বা NUL)। অন্য নাম বেছে নিন।",
+    "ERR_ACCESS_VERSIONS_DIR": "ইনস্ট্যান্স ফোল্ডার অ্যাক্সেস করা যায়নি।",
+    "ERR_ACCESS_INSTALLERS_DIR": "installers ফোল্ডারে অ্যাক্সেস করা যাচ্ছে না",
+    "ERR_READ_VERSIONS_DIR": "ইনস্ট্যান্স ফোল্ডার পড়া যায়নি",
+    "ERR_LL_VERSION_UNSUPPORTED": "বাছাই করা LeviLamina সংস্করণ এই গেম সংস্করণে সমর্থিত নয়।",
+    "ERR_LL_NOT_SUPPORTED": "এই গেম সংস্করণে LeviLamina সমর্থিত নয়।",
+    "ERR_FETCH_LL_DB": "LeviLamina সংস্করণ ডেটাবেস আনা ব্যর্থ",
+    "ERR_INVALID_VERSION_FORMAT": "অবৈধ গেম সংস্করণ ফরম্যাট",
+    "ERR_LEVILAMINA_INSTALL_FAILED": "LeviLamina ইনস্টল করা যায়নি",
+    "ERR_NAME_EXISTS": "নামটি আগে থেকেই আছে",
+    "ERR_INVALID_NAME": "অবৈধ নাম",
+    "ERR_ICON_DECODE": "আইকন ডিকোড ব্যর্থ হয়েছে",
+    "ERR_ICON_NOT_SQUARE": "আইকন বর্গাকার হতে হবে",
+    "ERR_NOT_FOUND_OLD": "মূল ডিরেক্টরি পাওয়া যায়নি",
+    "ERR_RENAME_FAILED": "নাম বদল ব্যর্থ, সম্ভবত ব্যবহৃত হচ্ছে বা অনুমতি নেই",
+    "ERR_MSIXVC_NOT_SPECIFIED": "ইনস্টলার প্যাকেজ নির্দিষ্ট করা হয়নি",
+    "ERR_MSIXVC_NOT_FOUND": "ইনস্টলার প্যাকেজ পাওয়া যায়নি",
+    "ERR_APPX_UNINSTALL_FAILED": "বিদ্যমান গেম আনইনস্টল করা যায়নি",
+    "ERR_APPX_INSTALL_FAILED": "ইনস্টল ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+    "ERR_MC_NOT_AUTHORIZED": "এই অ্যাকাউন্টের {{typeLabel}} Minecraft নেই। যে অ্যাকাউন্টে এটি আছে সেটি দিয়ে সাইন ইন করুন, বা গেমটি কিনে আবার চেষ্টা করুন।",
+    "ERR_INHERIT_SOURCE_NOT_FOUND": "যে ইনস্ট্যান্স থেকে নেওয়ার কথা তা পাওয়া যায়নি",
+    "ERR_DELETE_FAILED": "মুছে ফেলা ব্যর্থ, সম্ভবত ব্যবহৃত হচ্ছে বা অনুমতি নেই",
+    "ERR_INHERIT_TARGET_NOT_FOUND": "লক্ষ্য ইনস্ট্যান্স পাওয়া যায়নি।",
+    "ERR_INHERIT_TYPE_MISMATCH": "ইনস্ট্যান্সগুলো ভিন্ন ধরনের, তাই ডেটা নেওয়া যাবে না",
+    "ERR_INHERIT_COPY_FAILED": "নেওয়া ডেটা কপি করা যায়নি",
+    "ERR_NO_GAME_DATA": "নির্বাচিত উৎসে কোনো গেম ডেটা পাওয়া যায়নি",
+    "ERR_GAMEINPUT_INSTALL": "নির্বাচিত Wine এনভায়রনমেন্টে GameInput ইনস্টল করা যায়নি।",
+    "ERR_VCRUNTIME_MISSING": "একটি প্রয়োজনীয় রানটাইম নেই। Microsoft Visual C++ রানটাইম ইনস্টল করে আবার চেষ্টা করুন।",
+    "ERR_SHORTCUT_CREATE_FAILED": "ডেস্কটপ শর্টকাট তৈরি করা যায়নি",
+    "ERR_UNREGISTER_FAILED": "রেজিস্ট্রেশন বাতিল ব্যর্থ হয়েছে",
+    "ERR_NOT_REGISTERED_THIS_VERSION": "এই ইনস্ট্যান্স সিস্টেমে রেজিস্টার করা নেই",
+    "ERR_DEV_MODE_REQUIRED": "ডেভেলপার মোড চালু নেই এবং স্বয়ংক্রিয়ভাবে চালু করা যায়নি। অনুগ্রহ করে ডেভেলপার মোড নিজে চালু করে আবার চেষ্টা করুন।",
+    "ERR_PKG_INVALID_IDENTIFIER": "অবৈধ প্যাকেজ শনাক্তকারী",
+    "ERR_PKG_VERSION_REQUIRED": "প্যাকেজ ভার্সন আবশ্যক",
+    "ERR_PKG_LOCAL_NOT_FOUND": "প্যাকেজ ফাইল বা ফোল্ডার পাওয়া যায়নি।",
+    "ERR_PKG_LOCAL_NOT_A_PACKAGE": "এটি LeviMC প্যাকেজ নয় (lip.toml নেই)।",
+    "ERR_WORLD_EXISTS_SKIPPED": "ওয়ার্ল্ড আগে থেকেই আছে; বাদ দেওয়া হয়েছে।",
+    "ERR_PKG_INSTALL_FAILED": "প্যাকেজ ইনস্টল ব্যর্থ",
+    "ERR_PKG_UNINSTALL_FAILED": "প্যাকেজ আনইনস্টল ব্যর্থ",
+    "ERR_PKG_QUERY_FAILED": "প্যাকেজ স্টেট অনুসন্ধান ব্যর্থ",
+    "ERR_PKG_CACHE_CLEAN_FAILED": "ক্যাশ পরিষ্কার করা যায়নি",
+    "ERR_PKG_REQUIRED_BY_DEPENDENTS": "অন্য ইনস্টল করা মডের এই প্যাকেজ প্রয়োজন, তাই এখন আনইনস্টল করা যাবে না।",
+    "ERR_PKG_DEMOTED_TO_DEPENDENCY": "অন্য ইনস্টল করা মডের এখনো এই প্যাকেজ প্রয়োজন, তাই পুরোপুরি আনইনস্টল করা যাবে না। এখন শুধু ডিপেন্ডেন্সি হিসেবে থাকবে; আর প্রয়োজন না হলে সরানো হবে।",
+    "ERR_LL_MANAGED_IN_VERSION_SETTINGS": "LeviLamina শুধু ইনস্ট্যান্স সেটিংসে পরিচালনা করা যায়।",
+    "ERR_INSTANCE_BACKUP_INSTANCE_NOT_FOUND": "যে ইনস্ট্যান্সের ব্যাকআপ নেওয়ার কথা তা পাওয়া যায়নি",
+    "ERR_INSTANCE_BACKUP_NO_SCOPE": "অনুগ্রহ করে অন্তত একটি ব্যাকআপ পরিসর বেছে নিন",
+    "ERR_INSTANCE_BACKUP_INVALID_SCOPE": "অনুরোধে একটি অবৈধ ব্যাকআপ পরিসর আছে",
+    "ERR_INSTANCE_BACKUP_INVALID_SCOPE_MODE": "নির্বাচিত ব্যাকআপ মোড অবৈধ",
+    "ERR_INSTANCE_BACKUP_GAME_DATA_NOT_FOUND": "Minecraft Bedrock ডেটা ডিরেক্টরি পাওয়া যায়নি",
+    "ERR_INSTANCE_BACKUP_CREATE_DIR": "ইনস্ট্যান্স ব্যাকআপ ডিরেক্টরি তৈরি করা যায়নি",
+    "ERR_INSTANCE_BACKUP_CREATE_ARCHIVE": "ইনস্ট্যান্স ব্যাকআপ আর্কাইভ তৈরি করা যায়নি",
+    "ERR_INSTANCE_BACKUP_READ_SOURCE": "ব্যাকআপের উৎস ডিরেক্টরি পড়া যায়নি",
+    "ERR_INSTANCE_BACKUP_WRITE_ARCHIVE": "ইনস্ট্যান্স ব্যাকআপ আর্কাইভে লেখা যায়নি",
+    "ERR_INSTANCE_BACKUP_ARCHIVE_OPEN": "ইনস্ট্যান্স ব্যাকআপ আর্কাইভ খোলা যায়নি",
+    "ERR_INSTANCE_BACKUP_INVALID_ARCHIVE": "ইনস্ট্যান্স ব্যাকআপ আর্কাইভের ফরম্যাট অবৈধ",
+    "ERR_INSTANCE_BACKUP_MODS_STATE_UNAVAILABLE": "মডের তালিকা যাচাই করা যায়নি। ইনস্ট্যান্স রিফ্রেশ করে আবার ব্যাকআপ নেওয়ার চেষ্টা করুন।",
+    "ERR_INSTANCE_BACKUP_RESTORE_EXTRACT_ARCHIVE": "ইনস্ট্যান্স ব্যাকআপ আর্কাইভ এক্সট্র্যাক্ট করা যায়নি",
+    "ERR_INSTANCE_BACKUP_RESTORE_WRITE_TARGET": "টার্গেট ইনস্ট্যান্সে ব্যাকআপের কনটেন্ট রিস্টোর করা যায়নি",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFLICT_UNRESOLVED": "কিছু রিস্টোর সংঘাত এখনও মেটানো হয়নি। আগে প্রতিটি সংঘাতের সমাধান বেছে নিন।",
+    "ERR_INSTANCE_BACKUP_RESTORE_INVALID_CONFLICT_RESOLUTION": "নির্বাচিত রিস্টোর সংঘাত সমাধান অবৈধ। অনুগ্রহ করে আপনার বাছাই দেখে নিন।",
+    "ERR_INSTANCE_BACKUP_RESTORE_FULL_REQUIRES_EMPTY_TARGET": "সম্পূর্ণ Minecraft Bedrock ব্যাকআপ শুধু খালি টার্গেট ডিরেক্টরিতে রিস্টোর করা যায়",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED": "কিছু ম্যানেজড প্যাকেজ ইনস্টল করা যায়নি",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING": "কিছু ম্যানেজড প্যাকেজ রিস্টোর হয়নি",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "কিছু ম্যানেজড প্যাকেজের ভার্সন ব্যাকআপের সাথে মেলে না",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFIG_MOD_MISSING": "কিছু মডের কনফিগারেশন রিস্টোর হয়নি কারণ সেই মডগুলো ইনস্টল করা নেই",
+    "ERR_AUTH_FAILED": "Microsoft সাইন-ইন বা অনুমোদন ব্যর্থ হয়েছে। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+    "ERR_AUTH_BROWSER_STORE_UNAVAILABLE": "Microsoft Store ইনস্টলেশন অনুমোদন উপলব্ধ নেই। যে Microsoft অ্যাকাউন্টে গেমটি আছে তা দিয়ে আবার সাইন ইন করে চেষ্টা করুন।",
+    "ERR_AUTH_TIMEOUT": "সাইন-ইনের সময় শেষ হয়ে গেছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+    "ERR_AUTH_DEVICE_CACHE": "ডিভাইস অনুমোদনের ক্যাশ পড়া যায়নি। Windows ব্যবহারকারী ও ফাইলের অনুমতি পরীক্ষা করুন।",
+    "ERR_AUTH_DEVICE_BUSY": "অ্যাকাউন্টটি অন্য একটি কাজে ব্যবহৃত হচ্ছে। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
+    "ERR_AUTH_DEVICE_PROVISION": "ডিভাইস অনুমোদন ব্যর্থ হয়েছে। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+    "ERR_AUTH_DEVICE_TOKEN": "Microsoft ডিভাইস লাইসেন্স টোকেন দেয়নি। কোনো প্রক্সি বা নেটওয়ার্ক অ্যাক্সিলারেটর থাকলে বন্ধ করুন, সিস্টেম ঘড়ি সঠিক কি না দেখুন এবং আবার চেষ্টা করুন।",
+    "ERR_AUTH_ACCOUNT_CHANGED": "Microsoft অ্যাকাউন্ট বদলে গেছে। লঞ্চারের অ্যাভাটার দিয়ে আপনার অ্যাকাউন্ট রিফ্রেশ করে আবার চেষ্টা করুন।",
+    "ERR_AUTH_INTERACTION_REQUIRED": "লঞ্চারের অ্যাভাটার দিয়ে যে Microsoft অ্যাকাউন্টে এই গেম আছে তাতে সাইন ইন করুন, তারপর আবার চেষ্টা করুন।",
+    "ERR_LICENSE_NOT_ENTITLED": "এই অ্যাকাউন্টের এই ভার্সন নেই।",
+    "ERR_LICENSE_FULL_REQUIRED": "Microsoft শুধু একটি ট্রায়াল লাইসেন্স ফেরত দিয়েছে। লঞ্চারের অ্যাভাটার দিয়ে গেমের মালিক অ্যাকাউন্ট বেছে নিয়ে আবার চেষ্টা করুন।",
+    "ERR_LICENSE_HTTP": "Microsoft কনটেন্ট লাইসেন্স পাওয়া যায়নি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+    "ERR_LICENSE_MISSING_KEY": "Microsoft-এর লাইসেন্স এই প্যাকেজ কভার করে না।",
+    "ERR_LICENSE_UNSUPPORTED": "Microsoft একটি অসমর্থিত লাইসেন্স ধরন ফেরত দিয়েছে।",
+    "ERR_MSIXVC_UNSUPPORTED_FORMAT": "প্যাকেজের ফরম্যাট সমর্থিত নয়। একটি সম্পূর্ণ Windows x64 প্যাকেজ ব্যবহার করুন।",
+    "ERR_NATIVE_MSIXVC": "প্যাকেজ যাচাই বা এক্সট্র্যাক্ট ব্যর্থ হয়েছে।",
+    "ERR_TARGET_EXISTS": "এই নামে একটি ইনস্ট্যান্স ফোল্ডার আগে থেকেই আছে। অন্য নাম বেছে নিন।",
+    "ERR_INVALID_FOLDER_NAME": "ইনস্ট্যান্স ফোল্ডারের নাম অবৈধ।",
+    "ERR_CANCELED": "কাজ বাতিল করা হয়েছে।",
+    "ERR_AUTH_ACCOUNT_SELECTION": "নির্বাচিত Microsoft অ্যাকাউন্ট পুনরুদ্ধার করা যায়নি। বর্তমান Windows ব্যবহারকারী এবং অ্যাকাউন্ট পছন্দের ফাইলে অ্যাক্সেস পরীক্ষা করুন।",
+    "ERR_UWP_NOT_SPECIFIED": "একটি UWP ইনস্টলার বেছে নিন বা আগে এই ভার্সন ডাউনলোড করুন।",
+    "ERR_INSTANCE_BACKUP_PACKAGE_TYPE_MISMATCH": "ব্যাকআপ ও টার্গেট ইনস্ট্যান্স বেমানান প্যাকেজ ধরন ব্যবহার করে। একই প্যাকেজ ধরনের একটি ইনস্ট্যান্স বেছে নিন।",
+    "ERR_UWP_UNSUPPORTED_FEATURE": "Microsoft Store (UWP) ইনস্ট্যান্সের জন্য এই ফিচার উপলব্ধ নেই।",
+    "ERR_UWP_INVALID_VERSION": "UWP ভার্সনের তথ্য অবৈধ। ভার্সন তালিকা রিফ্রেশ করে আবার চেষ্টা করুন।",
+    "ERR_UWP_DOWNLOAD_URL": "Windows Update থেকে UWP ডাউনলোড URL পাওয়া যায়নি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+    "ERR_UWP_QUERY": "Windows অ্যাপ রেজিস্ট্রেশন পড়া যায়নি। ত্রুটির বিবরণ দেখে আবার চেষ্টা করুন।",
+    "ERR_UWP_DEPENDENCY": "এই ইনস্টলারের জন্য প্রয়োজনীয় একটি Windows ফ্রেমওয়ার্ক প্যাকেজ নেই। আপনার সিস্টেমের জন্য Microsoft.VCLibs-এর মতো ডিপেন্ডেন্সির সঠিক ভার্সন ইনস্টল করে আবার চেষ্টা করুন। ডেস্কটপ Visual C++ রানটাইম আলাদা কম্পোনেন্ট এবং এর বিকল্প নয়।",
+    "ERR_UWP_SYSTEM_VERSION": "এই UWP প্যাকেজের জন্য Windows-এর নতুন ভার্সন প্রয়োজন। Windows আপডেট করুন বা সামঞ্জস্যপূর্ণ গেম ভার্সন বেছে নিন।",
+    "ERR_UWP_DEVELOPER_MODE": "Windows ডেভেলপমেন্ট প্যাকেজ রেজিস্ট্রেশন আটকে দিয়েছে। Windows Settings-এ ডেভেলপার মোড চালু করে আবার চেষ্টা করুন।",
+    "ERR_UWP_PACKAGE_CONFLICT": "একটি সংঘাতপূর্ণ Minecraft অ্যাপ রেজিস্ট্রেশন আগে থেকেই আছে। লঞ্চার Store ও বাইরে থেকে ইনস্টল করা রেজিস্ট্রেশন অক্ষত রাখে। আপনার গেম কনটেন্টের ব্যাকআপ নিন, Windows Settings দিয়ে সংঘাত মিটিয়ে আবার চেষ্টা করুন।",
+    "ERR_UWP_REGISTER": "UWP গেম প্যাকেজ রেজিস্ট্রেশন ব্যর্থ হয়েছে। Windows-এর ত্রুটির বিবরণ দেখে আবার চেষ্টা করুন।",
+    "ERR_UWP_UNREGISTER": "UWP গেম প্যাকেজের রেজিস্ট্রেশন বাতিল ব্যর্থ হয়েছে। Windows-এর ত্রুটির বিবরণ দেখে আবার চেষ্টা করুন।",
+    "ERR_UWP_REGISTER_ROLLBACK": "রেজিস্ট্রেশন ব্যর্থ হয়েছে এবং আগের রেজিস্ট্রেশন ফিরিয়ে আনা যায়নি। গেম ফাইল যথাস্থানে আছে। ত্রুটির বিবরণ দেখে Windows Settings দিয়ে রেজিস্ট্রেশন মেরামত করুন।",
+    "ERR_UWP_LAUNCH": "Windows অ্যাপ অ্যাক্টিভেশন UWP গেম চালু করতে পারেনি। এর প্যাকেজ রেজিস্ট্রেশন ও ত্রুটির বিবরণ দেখুন।",
+    "ERR_UWP_MANIFEST": "UWP প্যাকেজের ম্যানিফেস্ট নেই বা অবৈধ। একটি সম্পূর্ণ Minecraft ইনস্টলার বেছে নিন।",
+    "ERR_UWP_UNSAFE_ARCHIVE": "UWP আর্কাইভে অনিরাপদ বা সংঘাতপূর্ণ ফাইল পাথ আছে। ইনস্টলেশন থামানো হয়েছে।",
+    "ERR_UWP_ARCHITECTURE": "এই UWP ইনস্টলারে বর্তমান সিস্টেম আর্কিটেকচারের সাথে সামঞ্জস্যপূর্ণ কোনো অ্যাপ্লিকেশন নেই।",
+    "ERR_UWP_ARCHIVE": "UWP আর্কাইভ ক্ষতিগ্রস্ত বা এক্সট্র্যাকশনের সীমা ছাড়িয়েছে। একটি সম্পূর্ণ ইনস্টলার আবার ডাউনলোড করুন।",
+    "ERR_UWP_INSTALL": "UWP ইনস্টলেশন ব্যর্থ হয়েছে। ত্রুটির বিবরণ দেখে আবার চেষ্টা করুন।",
+    "ERR_UWP_NOT_MINECRAFT": "অ্যাপ্লিকেশনের পরিচয় বা প্রকাশক সমর্থিত Minecraft UWP প্যাকেজের সাথে মেলে না।",
+    "ERR_UWP_PACKAGE_NOT_FOUND": "UWP ইনস্টলার পাওয়া যায়নি। ভার্সন তালিকা রিফ্রেশ করুন বা আবার ডাউনলোড করুন।",
+    "ERR_UWP_PACKAGE_NOT_SPECIFIED": "একটি UWP ইনস্টলার বেছে নিন বা আগে এই ভার্সন ডাউনলোড করুন।",
+    "ERR_UWP_CHANNEL": "UWP প্যাকেজ নির্বাচিত চ্যানেলের সাথে মেলে না। মিল থাকা চ্যানেল বেছে নিন বা লোকাল ইনস্টলার আবার ইম্পোর্ট করুন।",
+    "ERR_UWP_RESOURCE_BUNDLE": "এই ইনস্টলারে আলাদা রিসোর্স প্যাকেজ বান্ডল করা আছে, যা সমর্থিত নয়। এর বদলে একটি স্বয়ংসম্পূর্ণ ইনস্টলার বেছে নিন।",
+    "ERR_UWP_INTEGRITY": "ইনস্টলার অখণ্ডতা পরীক্ষায় ব্যর্থ হয়েছে। আবার ডাউনলোড করুন।",
+    "ERR_UWP_NOT_REGISTERED": "এই ইনস্ট্যান্স Windows-এ রেজিস্টার করা নেই। আগে রেজিস্টার বেছে নিন, রেজিস্ট্রেশন সফল হলে চালু করুন।",
+    "ERR_UWP_PREPARE": "Windows-এ রেজিস্ট্রেশনের জন্য এই ইনস্ট্যান্স প্রস্তুত করা যায়নি। ইনস্ট্যান্স ফোল্ডারের অনুমতি পরীক্ষা করে আবার চেষ্টা করুন।",
+    "ERR_PKG_INVALID_GITHUB_PROXY": "বৈধ HTTP(S) URL লিখুন।",
+    "ERR_UPGRADE_IN_USE": "ইনস্ট্যান্সের ফাইল ব্যবহৃত হচ্ছে। Minecraft এবং ইনস্ট্যান্স ফোল্ডার ব্যবহার করা যেকোনো উইন্ডো বা প্রোগ্রাম বন্ধ করে আবার চেষ্টা করুন। কিছুই বদলায়নি।",
+    "ERR_UPGRADE_SWAP_FAILED": "গেম ফাইল বদলানো যায়নি। ইনস্ট্যান্স আগের ভার্সনে ফিরিয়ে আনা হয়েছে।",
+    "ERR_UPGRADE_PACKAGE_MISMATCH": "এই ইনস্টলার ইনস্ট্যান্সের চেয়ে ভিন্ন প্যাকেজ ধরনের (GDK/UWP)।",
+    "ERR_UPGRADE_UWP_ONLY": "শুধু UWP ইনস্ট্যান্সের ভার্সন সরাসরি বদলানো যায়। GDK ইনস্ট্যান্সের জন্য নতুন ভার্সন নতুন ইনস্ট্যান্স হিসেবে ইনস্টল করে এই ইনস্ট্যান্সের ডেটা ইম্পোর্ট করুন।",
+    "ERR_UPGRADE_CHANNEL_MISMATCH": "এই ইনস্টলার ইনস্ট্যান্সের চেয়ে ভিন্ন চ্যানেলের (Release/Preview)।",
+    "ERR_UPGRADE_SAME_VERSION": "ইনস্ট্যান্স ইতিমধ্যে এই ভার্সন চালাচ্ছে।",
+    "ERR_UPGRADE_INSTANCE_NOT_FOUND": "ইনস্ট্যান্স পাওয়া যায়নি।",
+    "ERR_UPGRADE_INSTALLER_NOT_FOUND": "ডাউনলোড করা ইনস্টলার পাওয়া যায়নি। আবার ডাউনলোড করুন।",
+    "ERR_UPGRADE_INSTALLER_NOT_SPECIFIED": "কোনো ইনস্টলার বেছে নেওয়া হয়নি।",
+    "ERR_UWP_DELTA_UNAVAILABLE": "শুধু পরিবর্তন ডাউনলোড করে এই ভার্সন আপগ্রেড করা যাচ্ছে না (সার্ভার বা প্যাকেজ এটি সমর্থন করে না)। এর বদলে পূর্ণ প্যাকেজ ডাউনলোড করুন।",
+    "ERR_UWP_DELTA_DOWNLOAD": "বদলে যাওয়া ব্লক ডাউনলোড ব্যর্থ হয়েছে। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন; ইনস্ট্যান্স বদলায়নি।",
+    "ERR_UNSUPPORTED_FILE": "ফাইল বা ফোল্ডার সমর্থিত নয়। .mcworld, .mcpack, .mcaddon, .mcmod, .mcmodpack, .zip, .toml, .dll বা একটি ফোল্ডার ইম্পোর্ট করুন।",
+    "ERR_NOT_A_MODPACK": "এটি মডপ্যাক নয়। একটি .mcmodpack ফাইল অবশ্যই ZIP আর্কাইভ হতে হবে, যার lip.toml \"@modpack\" ও গেমের (github.com/LiteLDev/minecraft) উপর নির্ভরশীল।",
+    "ERR_FILE_NOT_FOUND": "ফাইল বা ফোল্ডার পাওয়া যায়নি।",
+    "ERR_ARKE_GAME_UNSUPPORTED": "এই ইনস্ট্যান্সের গেম ভার্সনের জন্য Arke-এর কোনো ভার্সন নেই।",
+    "ERR_ARKE_NEEDS_LL_CHANGE": "এই ইনস্ট্যান্সে যা আছে Arke-এর জন্য তার চেয়ে ভিন্ন LeviLamina ভার্সন প্রয়োজন। আগে LeviMC-তে Arke-এর পেজ থেকে Arke ইনস্টল করুন, তারপর শেডার প্যাক ইনস্টল করুন।",
+    "ERR_PKG_INDEX_UNAVAILABLE": "মড ক্যাটালগে (levimc.org) পৌঁছানো যাচ্ছে না।",
+    "ERR_MODCFG_PATH": "এই কনফিগারেশন ফাইল খোলা যাচ্ছে না।",
+    "ERR_MODCFG_READ": "কনফিগারেশন ফাইল পড়া যাচ্ছে না।",
+    "ERR_MODCFG_PARSE": "কনফিগারেশন ফাইল বৈধ JSON বা TOML নয়, তাই সম্পাদনা করা যাবে না।",
+    "ERR_MODCFG_VALUE": "এই মান ফাইলে লেখা যাবে না।",
+    "ERR_MODCFG_WRITE": "কনফিগারেশন ফাইলে লেখা যাচ্ছে না।",
+    "ERR_MODPACK_PACKAGE_STATE": "এই ইনস্ট্যান্সে ইনস্টল করা প্যাকেজ পড়া যাচ্ছে না।",
+    "ERR_MODPACK_EXPORT": "মডপ্যাক লেখা যাচ্ছে না।",
+    "ERR_MODPACK_INVALID_METADATA": "মডপ্যাকের নাম, ID বা ভার্সন বৈধ নয়।",
+    "ERR_MODPACK_OUTPUT": "মডপ্যাক ওই অবস্থানে সংরক্ষণ করা যাচ্ছে না।",
+    "ERR_MODPACK_READ": "মডপ্যাক পড়া যাচ্ছে না: এতে কোনো বৈধ lip.toml নেই।",
+    "ERR_MODPACK_NO_CLIENT_ENTRY": "এই প্যাকেজে Minecraft ক্লায়েন্টের জন্য কিছু নেই।",
+    "ERR_MODPACK_NO_GAME_DEPENDENCY": "এই মডপ্যাক কোন Minecraft বা LeviLamina প্রয়োজন তা জানায় না।",
+    "ERR_MODPACK_LOADER_DB": "LeviLamina ভার্সন তালিকা লোড করা যাচ্ছে না। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+    "ERR_MODPACK_NO_GAME": "এই মডপ্যাকের চাহিদা মেটায় এমন কোনো রিলিজ করা Minecraft ভার্সন নেই।",
+    "ERR_MODPACK_NO_GAME_VERSION": "এই ইনস্ট্যান্সের গেম ভার্সন অজানা বা 1.21.130-এর মতো কোনো ভার্সন নয়, তাই এটি মডপ্যাক হিসেবে এক্সপোর্ট করা যাবে না।",
+    "ERR_OPTIONS_NOT_FOUND": "এই প্লেয়ারের এখনও কোনো options.txt নেই। আগে এই প্লেয়ার দিয়ে গেম চালু করুন।",
+    "ERR_OPTIONS_INVALID": "কোনো কী-তে ':' থাকতে পারবে না এবং কোনো মানে লাইন ব্রেক থাকতে পারবে না।",
+    "ERR_OPTIONS_NO_PLAYER": "এই ইনস্ট্যান্সে এখনও কোনো প্লেয়ার প্রোফাইল নেই। আগে গেম চালু করে সাইন ইন করুন।"
+  },
+  "filemanager": {
+    "sort": {
+      "name": "নাম"
+    }
+  },
+  "file": {
+    "types": {
+      "folder": "ফোল্ডার",
+      "executable": "এক্সিকিউটেবল",
+      "library": "লাইব্রেরি",
+      "archive": "আর্কাইভ",
+      "image": "ছবি",
+      "text": "টেক্সট",
+      "json": "JSON",
+      "jar": "JAR",
+      "mcpack": "MC প্যাক",
+      "mcaddon": "MC অ্যাড-অন",
+      "file": "ফাইল"
+    }
+  },
+  "mods": {
+    "file_filter_all": "সব ফাইল (*.*)",
+    "importing_title": "ইমপোর্ট হচ্ছে…",
+    "importing_body": "নির্বাচিত ফাইল প্রক্রিয়া করা হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন।",
+    "importing_count": "{{total}}টির মধ্যে {{done}}টি ফাইল প্রক্রিয়া হয়েছে",
+    "summary_title_done": "ইম্পোর্ট সম্পন্ন",
+    "summary_title_partial": "ইম্পোর্ট সম্পন্ন (আংশিক ব্যর্থতাসহ)",
+    "summary_success": "সফল",
+    "summary_failed": "ব্যর্থ",
+    "details_title": "মডের বিবরণ",
+    "field_name": "নাম",
+    "field_version": "সংস্করণ",
+    "field_type": "ধরন",
+    "field_entry": "এন্ট্রি",
+    "field_author": "নির্মাতা",
+    "confirm_delete_body": "আপনি কি নিশ্চিত যে এই {{type}} মুছে ফেলতে চান? এই কাজ আর ফেরানো যাবে না।",
+    "err_invalid_name": "ইনস্ট্যান্স বা মডের নাম অবৈধ",
+    "err_access_versions_dir": "ইনস্ট্যান্স ফোল্ডার অ্যাক্সেস করা যায়নি।",
+    "err_create_target_dir": "টার্গেট ডিরেক্টরি তৈরি করা যায়নি",
+    "err_open_zip": "ZIP ফাইল খোলা যাচ্ছে না",
+    "err_open_package": "মড প্যাকেজ খোলা যাচ্ছে না। একটি বৈধ .mcmod ফাইল বেছে নিন",
+    "err_unsupported_file": "ফাইলের ধরন সমর্থিত নয়। একটি .mcmod ফাইল বেছে নিন",
+    "err_manifest_not_found": "এই আর্কাইভে manifest.json নেই, তাই এটি বৈধ মড প্যাকেজ নয়",
+    "err_invalid_manifest": "এই আর্কাইভের manifest.json অবৈধ বা প্রয়োজনীয় ফিল্ড নেই",
+    "err_manifest_entry_not_found": "manifest.json-এ উল্লেখ করা এন্ট্রি ফাইল পাওয়া যায়নি",
+    "err_invalid_package": "এই আর্কাইভ বৈধ মড প্যাকেজ নয়",
+    "err_duplicate_folder": "এই নামে একটি মড ফোল্ডার আগে থেকেই আছে",
+    "err_read_zip_entry": "আর্কাইভের ভেতরের একটি ফাইল পড়া যায়নি",
+    "err_write_file": "ফাইলে লেখা যায়নি",
+    "err_unknown": "অজানা ত্রুটি",
+    "overwrite_modal_title": "ডুপ্লিকেট শনাক্ত হয়েছে",
+    "overwrite_modal_body": "এই নামের একটি মড আগে থেকেই ইনস্টল করা আছে। ওভাররাইট করবেন?",
+    "toggle_label": "মড চালু করুন",
+    "toggle_on": "চালু",
+    "toggle_off": "বন্ধ",
+    "toggle_desc_on": "মড চালু আছে এবং গেম শুরুর সময় লোড হবে।",
+    "toggle_desc_off": "মড বন্ধ আছে এবং গেম শুরুর সময় লোড হবে না।",
+    "only_enabled": "শুধু চালু মড দেখান",
+    "err_pkg_install_failed_suggestion": "ইনস্টল ব্যর্থ। ইনস্ট্যান্স ও LeviLamina ঠিকভাবে ইনস্টল হয়েছে কি না পরীক্ষা করে আবার চেষ্টা করুন।",
+    "rc_warning": {
+      "title": "পরীক্ষামূলক সংস্করণের সতর্কতা",
+      "body_1": "আপনি যে LeviLamina ভার্সন ({{version}}) ইনস্টল করতে যাচ্ছেন তা একটি রিলিজ ক্যান্ডিডেট (RC)।",
+      "body_2": "এটি একটি পরীক্ষামূলক ভার্সন যা অস্থিতিশীল হতে পারে। শুধু ডেভেলপার বা অভিজ্ঞ ব্যবহারকারীদের জন্য প্রস্তাবিত।",
+      "body_3": "আপনি কি চালিয়ে যেতে চান?"
+    },
+    "action_update": "আপডেট",
+    "action_uninstall": "আনইনস্টল",
+    "action_configure": "কনফিগার করুন",
+    "config_rejected": "পরিবর্তন প্রয়োগ হয়নি",
+    "config_no_null": "TOML-এ null মান নেই।",
+    "config_discard": "বাতিল করে বন্ধ করুন",
+    "config_unsaved": "{{n}}টি ফাইলে অসংরক্ষিত পরিবর্তন আছে। বন্ধ করলে সেগুলো বাতিল হবে।",
+    "config_none": "এই মডের কোনো কনফিগারেশন ফাইল নেই।",
+    "config_schema_used": "স্কিমা: {{ref}}",
+    "config_schema_unused": "স্কিমা ব্যবহার করা হয়নি: {{reason}}",
+    "config_json_note": "JSON ফাইল সংরক্ষণ করলে এর কমেন্ট মুছে যায়।",
+    "config_invalid": "অবৈধ",
+    "config_remove": "{{name}} সরান",
+    "config_number": "সংখ্যা",
+    "config_set_value": "একটি মান দিন",
+    "config_new_key": "নতুন কী",
+    "config_add": "যোগ করুন",
+    "config_type_string": "টেক্সট",
+    "config_type_number": "সংখ্যা",
+    "config_type_boolean": "বুলিয়ান",
+    "config_type_object": "অবজেক্ট",
+    "config_type_array": "অ্যারে",
+    "config_type_null": "নাল",
+    "action_promote_install": "ম্যানুয়ালি ইনস্টল করা হিসেবে চিহ্নিত করুন",
+    "action_promote_install_success": "{{name}} এখন ম্যানুয়ালি ইনস্টল করা হিসেবে চিহ্নিত এবং স্বয়ংক্রিয়ভাবে সরানো হবে না",
+    "action_promote_install_failed_no_version": "এই প্যাকেজের কোনো ইনস্টল করা ভার্সন পাওয়া যায়নি",
+    "batch_update_title": "মড ব্যাচ আপডেট",
+    "batch_update_body": "{{selected}}টি মড নির্বাচিত, এর মধ্যে {{updatable}}টি আপডেট করা যাবে। চালিয়ে যাবেন?",
+    "batch_uninstall_title": "মড ব্যাচ আনইনস্টল",
+    "batch_uninstall_body": "আপনি {{count}}টি মড আনইনস্টল করতে যাচ্ছেন। চালিয়ে যাবেন?",
+    "update_available": "{{version}}-এ আপডেট করুন",
+    "update_latest": "ইতিমধ্যে সর্বশেষ",
+    "no_update_source": "আপডেটের উৎস নেই",
+    "err_ll_managed_in_version_settings": "LeviLamina শুধু ইনস্ট্যান্স সেটিংসে পরিচালনা করা যায়।",
+    "action_result_title_done": "অপারেশন সম্পন্ন",
+    "action_result_title_partial": "অপারেশন সম্পন্ন (কিছু ব্যর্থ)",
+    "action_result_title_failed": "অপারেশন ব্যর্থ",
+    "tab_all": "সব",
+    "tab_normal": "সাধারণ মড",
+    "tab_packages": "প্যাকেজ মড",
+    "pkg_children_summary": "অন্তর্ভুক্ত: {{children}} (+{{count}})",
+    "pkg_open_package": "প্যাকেজ খুলুন",
+    "pkg_sync_loading": "লোকাল মড প্রস্তুত। অনলাইন বিবরণ লোড হচ্ছে…",
+    "pkg_sync_error": "অনলাইন বিবরণ সাময়িকভাবে পাওয়া যাচ্ছে না। শুধু লোকাল মড দেখানো হচ্ছে।",
+    "overwrite_and_import": "ওভাররাইট করে ইম্পোর্ট করুন"
+  },
+  "terms": {
+    "title": "LeviLauncher লাইসেন্স চুক্তি",
+    "body": "LeviLauncher-এ স্বাগতম\n\nএই সফটওয়্যার ব্যবহার করে আপনি সম্মত হচ্ছেন যে:\n• এটি একটি অনানুষ্ঠানিক Minecraft লঞ্চার\n• আপনার বৈধ লাইসেন্সপ্রাপ্ত Minecraft কপি থাকতে হবে; নইলে গেম ট্রায়াল মোডে চলে\n• যেকোনো ধরনের পাইরেসি বা চিটিং নিষিদ্ধ\n• মড ও রিসোর্স প্যাক ব্যবহারের ঝুঁকি আপনার নিজের\n• LeviLauncher Mojang বা Microsoft-এর সাথে যুক্ত নয়\n\nএই সফটওয়্যার ব্যবহার চালিয়ে গেলে এই শর্তাবলিতে সম্মতি বোঝায়",
+    "agree": "সম্মত হয়ে চালিয়ে যান",
+    "decline": "প্রত্যাখ্যান করে বের হন"
+  },
+  "contentdownload": {
+    "title": "রিসোর্স হাব"
+  },
+  "curseforge": {
+    "title": "CurseForge",
+    "search_placeholder": "গেম রিসোর্স খুঁজুন…",
+    "search": "খুঁজুন",
+    "minecraft_version": "Minecraft ভার্সন",
+    "select_version": "ভার্সন বেছে নিন",
+    "all_versions": "সব সংস্করণ",
+    "load_error": "ডেটা লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+    "search_error": "অনুসন্ধান ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+    "class": "শ্রেণি",
+    "select_class": "শ্রেণি বেছে নিন",
+    "all_classes": "সব শ্রেণি",
+    "category": "বিভাগ",
+    "select_category": "ক্যাটাগরি বেছে নিন",
+    "sort_by": "সাজানোর ভিত্তি",
+    "select_sort": "সাজানোর ধরন বেছে নিন",
+    "by_author": "{{author}}-এর তৈরি",
+    "downloads": "ডাউনলোডসমূহ",
+    "updated": "আপডেট হয়েছে",
+    "created": "তৈরির তারিখ",
+    "size": "আকার",
+    "game_version": "Minecraft ভার্সন",
+    "mod_not_found": "মড পাওয়া যায়নি",
+    "go_back": "ফিরে যান",
+    "by": "নির্মাতা",
+    "install_action": "ইনস্টল",
+    "website": "ওয়েবসাইট",
+    "source": "উৎস",
+    "issues": "ইস্যু",
+    "no_download_url": "কোনো ডাউনলোড লিংক নেই",
+    "no_files_found": "ফাইল পাওয়া যায়নি",
+    "sort": {
+      "featured": "বিশেষ",
+      "popularity": "জনপ্রিয়তা",
+      "last_updated": "শেষ আপডেট",
+      "creation_date": "তৈরির তারিখ",
+      "total_downloads": "মোট ডাউনলোড"
+    },
+    "install": {
+      "downloading_title": "কনটেন্ট ডাউনলোড হচ্ছে",
+      "select_version_title": "গেম ইনস্ট্যান্স বেছে নিন",
+      "select_player_title": "প্লেয়ার বেছে নিন",
+      "importing_title": "কনটেন্ট ইম্পোর্ট হচ্ছে",
+      "success_title": "সফল",
+      "error_title": "ত্রুটি",
+      "downloading_body": "ফাইল ডাউনলোড হচ্ছে…",
+      "select_version_body": "যে গেম ইনস্ট্যান্সে ইম্পোর্ট করবেন তা বেছে নিন:",
+      "local_installation": "লোকাল ইনস্ট্যান্স",
+      "select_version_placeholder": "একটি ইনস্ট্যান্স বেছে নিন",
+      "registered": "রেজিস্টার করা",
+      "select_player_body": "এই কনটেন্টের জন্য একজন প্লেয়ার বেছে নিতে হবে:",
+      "player_label": "প্লেয়ার",
+      "select_player_placeholder": "একজন প্লেয়ার বেছে নিন",
+      "importing_body": "কনটেন্ট ইমপোর্ট হচ্ছে…",
+      "success_msg": "ইম্পোর্ট সফল",
+      "success_desc": "কনটেন্ট নির্বাচিত ইনস্ট্যান্সে সফলভাবে ইম্পোর্ট করা হয়েছে।",
+      "failed_msg": "ইমপোর্ট ব্যর্থ",
+      "next": "পরের",
+      "close": "বন্ধ করুন",
+      "installing_title": "প্যাকেজ ইনস্টল হচ্ছে",
+      "installing_body": "প্যাকেজ ম্যানেজারের মাধ্যমে ফাইল ইনস্টল হচ্ছে…",
+      "package_success_msg": "ইনস্টল করা হয়েছে",
+      "package_success_desc": "কনটেন্ট প্যাকেজ হিসেবে ইনস্টল হয়েছে, তাই প্যাকেজ ম্যানেজার এটি ট্র্যাক করে এবং আপডেট বা আনইনস্টল করতে পারে।",
+      "also_installs": "এর সাথে প্রকাশিত অপর অংশও ইনস্টল হবে: {{files}}",
+      "arke_check": "Arke পরীক্ষা হচ্ছে",
+      "arke_installing_body": "শেডার প্যাক চালায় এমন Arke আছে কি না দেখা হচ্ছে, দরকার হলে ইনস্টল করা হবে…",
+      "shader_success_desc": "শেডার প্যাক প্যাকেজ হিসেবে Arke-এর shaderpacks ফোল্ডারে ইনস্টল হয়েছে; প্যাকেজ ম্যানেজার এটি ট্র্যাক করে। গেমে Arke-এর সেটিংস (উপরে বাঁয়ের বোতাম) খুলে এটি বেছে নিন।"
+    },
+    "loading_description": "বিবরণ লোড হচ্ছে…",
+    "mod_tabs": {
+      "description": "বিবরণ",
+      "files": "ফাইল"
+    },
+    "mod_files": {
+      "title": "সব ফাইল",
+      "table_aria_label": "মড ফাইল টেবিল",
+      "columns": {
+        "type": "ধরন",
+        "name": "নাম",
+        "uploaded": "আপলোড হয়েছে",
+        "size": "আকার",
+        "downloads": "ডাউনলোডসমূহ",
+        "actions": "কাজ"
+      }
+    },
+    "shaders_class": "শেডার (Arke)"
+  },
+  "catalog": {
+    "search_placeholder": "মড খুঁজুন…",
+    "sort_by": "সাজানোর ভিত্তি",
+    "select_sort": "সাজানোর ধরন বেছে নিন",
+    "no_description": "বিবরণ নেই",
+    "no_results": "কোনো ফলাফল পাওয়া যায়নি",
+    "ll_version_label": "LeviLamina সংস্করণ",
+    "ll_version_placeholder": "LeviLamina ভার্সন বেছে নিন",
+    "ll_all_versions": "সব LeviLamina সংস্করণ",
+    "game_version_label": "গেম সংস্করণ",
+    "game_version_placeholder": "গেম সংস্করণ বেছে নিন",
+    "game_all_versions": "সব গেম সংস্করণ",
+    "mapping_unavailable_hint": "LeviLamina সংস্করণের তথ্য উপলভ্য নয়, তাই ভুল ফল এড়াতে LeviLamina সংস্করণ ফিল্টার বন্ধ করা হয়েছে।",
+    "files": {
+      "game_versions_unknown": "মিলে যাওয়া গেম সংস্করণ নেই",
+      "version_count": "{{count}}টি ভার্সন",
+      "game_versions_label": "গেম ভার্সন",
+      "game_versions_unrestricted": "গেম সংস্করণের সীমাবদ্ধতা নেই",
+      "game_versions_unavailable": "সামঞ্জস্য অজানা",
+      "dependencies_count": "{{count}}টি ডিপেন্ডেন্সি",
+      "install": "ইনস্টল",
+      "upgrade": "আপগ্রেড",
+      "downgrade": "ডাউনগ্রেড",
+      "reinstall": "পুনরায় ইনস্টল",
+      "redirect": "লোডারে যান",
+      "instance_game_version_label": "গেম সংস্করণ",
+      "select_instance_title": "লক্ষ্য ইনস্ট্যান্স বেছে নিন",
+      "installing_version_label": "ইনস্টল করার প্যাকেজ সংস্করণ",
+      "variant_label": "ভ্যারিয়েন্ট",
+      "variant_hint_keep_default": "বেশিরভাগ প্যাকেজের একটি ভ্যারিয়েন্ট থাকে। নির্মাতা অন্য কিছু না বললে ডিফল্ট রাখুন।",
+      "variant_placeholder": "একটি ভ্যারিয়েন্ট বেছে নিন",
+      "select_version_incompatible_hint": "ভার্সন {{version}} গেম ভার্সন {{gameVersion}}-এর সাথে সামঞ্জস্যপূর্ণ নয়।",
+      "checking_ll_state": "LeviLamina স্ট্যাটাস পরীক্ষা হচ্ছে…",
+      "mapping_unavailable_blocked_hint": "LeviLamina ও এই গেম সংস্করণের সামঞ্জস্যের তথ্য নেই, তাই ভুল প্যাকেজ ইনস্টল এড়াতে ইনস্টলেশন ব্লক করা হয়েছে।",
+      "ll_missing_redirect_hint": "এই ইনস্ট্যান্সে LeviLamina ইনস্টল করা নেই। \"লোডারে যান\"-এ ক্লিক করলে ইনস্ট্যান্স সেটিংসের লোডার ট্যাব খুলবে, যাতে আপনি আগে এটি নিজে ইনস্টল করতে পারেন।",
+      "ll_missing_redirect_to_loader": "LeviLamina ইনস্টল করা নেই। ইনস্ট্যান্স সেটিংসের লোডার ট্যাবে নিয়ে যাওয়া হচ্ছে।",
+      "ll_installed_incompatible_hint": "ইনস্টল করা LeviLamina ভার্সন {{installedVersion}} এই প্যাকেজের সাথে বেমানান। অনুগ্রহ করে আগে LeviLamina নিজে ঠিক করুন।",
+      "action_failed": "কাজ ব্যর্থ হয়েছে: {{error}}",
+      "tab_label": "সংস্করণসমূহ",
+      "table_aria_label": "প্যাকেজ ফাইল টেবিল",
+      "install_success": "ইনস্টল সম্পন্ন",
+      "upgrade_success": "আপগ্রেড সম্পন্ন",
+      "downgrade_success": "ডাউনগ্রেড সম্পন্ন",
+      "reinstall_success": "পুনরায় ইনস্টল সম্পন্ন",
+      "current_installed_version_label": "বর্তমানে ইনস্টল করা সংস্করণ",
+      "checking_current_installed_version": "বর্তমানে ইনস্টল করা সংস্করণ পরীক্ষা হচ্ছে…",
+      "prerelease": "প্রি-রিলিজ",
+      "modpack": "মডপ্যাক",
+      "released_on": "{{date}} তারিখে প্রকাশিত",
+      "no_client_variant": "এই মডের {{platform}}-এ ক্লায়েন্টের জন্য কোনো ভ্যারিয়েন্ট নেই, তাই LeviLauncher এটি ইনস্টল করতে পারে না।",
+      "new_instance_hint": "ভার্সন {{version}} Minecraft {{gameVersion}}-এ LeviLamina {{llVersion}} সহ চলে। ওই গেমের একটি নতুন ইনস্ট্যান্স এটি চালাতে পারে।",
+      "new_instance_hint_game": "ভার্সন {{version}} Minecraft {{gameVersion}}-এ চলে। ওই গেমের একটি নতুন ইনস্ট্যান্স এটি চালাতে পারে।",
+      "new_instance_button": "Minecraft {{gameVersion}}-এর জন্য নতুন ইনস্ট্যান্স"
+    },
+    "guide": {
+      "open_button": "ডেভেলপার গাইড",
+      "title": "LeviMC মড ডেভেলপার গাইড",
+      "description": "আপনার মড LeviLauncher-এর LeviMC-তে দেখাতে চাইলে ডকুমেন্টেশনে বর্ণিত পদ্ধতিতে lip.toml সহ প্রকাশ করুন।",
+      "manifest_hint": "কোনো মডের সর্বশেষ ভার্সনের lip.toml-এ side = \"client\" ও platform = \"win-x64\" সহ একটি এন্ট্রি থাকলে LeviLauncher সেটি তালিকাভুক্ত করে, এবং সেগুলোর জন্য বাছাই করা ভ্যারিয়েন্ট ইনস্টল করে: আগে \"client\", তারপর ডিফল্ট ভ্যারিয়েন্ট \"\", তারপর বাকিগুলো নাম অনুযায়ী।",
+      "variant_hint": "মড যে প্রতিটি side ও platform সমর্থন করে তার জন্য একটি করে এন্ট্রি যোগ করুন, যেমন সার্ভারের এন্ট্রির পাশে side = \"client\" ও platform = \"win-x64\" সহ একটি [[variants.\"\"]] এন্ট্রি। [info] tags-এ \"library\" বা \"economy\"-র মতো প্রস্তাবিত ট্যাগ থাকলে মডটি সেই ফিল্টারগুলোতে দেখা যায়।",
+      "docs_button": "সম্পূর্ণ স্পেসিফিকেশন দেখুন",
+      "close_button": "বন্ধ করুন"
+    },
+    "title": "প্যাকেজ তালিকা",
+    "sort_options": {
+      "relevance": "প্রাসঙ্গিকতা",
+      "popularity": "জনপ্রিয়তা",
+      "updated": "আপডেট হয়েছে",
+      "newest": "নতুনতম"
+    },
+    "filters": {
+      "title": "ফিল্টার",
+      "title_count": "ফিল্টার ({{count}})",
+      "clear": "সব ফিল্টার মুছুন",
+      "active": "সক্রিয় ফিল্টার",
+      "category": "বিভাগ",
+      "tags": "ট্যাগ",
+      "other_tags": "অন্য ট্যাগ",
+      "license": "লাইসেন্স",
+      "dependencies": "ডিপেন্ডেন্সি",
+      "exclude": "{{label}} বাদ দিন",
+      "not_label": "{{label}} নয়",
+      "remove": "ফিল্টার সরান: {{label}}",
+      "show_more": "আরও {{count}}টি দেখান",
+      "show_fewer": "কম দেখান",
+      "search_tags": "ট্যাগ খুঁজুন…",
+      "license_ids": "{{family}} লাইসেন্স",
+      "depends_on": "{{name}}-এর উপর নির্ভরশীল",
+      "more_by_owner": "{{owner}}-এর আরও",
+      "more_tags": "আরও {{count}}টি"
+    },
+    "category": {
+      "mod": "মড",
+      "modpack": "মডপ্যাক",
+      "addon": "অ্যাড-অন",
+      "world": "ওয়ার্ল্ড"
+    },
+    "tags": {
+      "adventure": "অ্যাডভেঞ্চার",
+      "cursed": "অভিশপ্ত",
+      "decoration": "সাজসজ্জা",
+      "economy": "অর্থনীতি",
+      "equipment": "সরঞ্জাম",
+      "food": "খাবার",
+      "game-mechanics": "গেম মেকানিক্স",
+      "library": "লাইব্রেরি",
+      "magic": "জাদু",
+      "management": "পরিচালনা",
+      "minigame": "মিনিগেম",
+      "mobs": "মব",
+      "optimization": "অপটিমাইজেশন",
+      "social": "সামাজিক",
+      "storage": "স্টোরেজ",
+      "technology": "প্রযুক্তি",
+      "transportation": "পরিবহন",
+      "utility": "ইউটিলিটি",
+      "worldgen": "ওয়ার্ল্ড জেনারেশন"
+    },
+    "license": {
+      "permissive": "পারমিসিভ",
+      "weak-copyleft": "দুর্বল কপিলেফট",
+      "copyleft": "কপিলেফট",
+      "other": "অন্যান্য",
+      "none": "লাইসেন্স নেই"
+    },
+    "variant_default": "ডিফল্ট",
+    "mod_id": "রিসোর্স ID",
+    "by_author_inline": "{{author}}-এর তৈরি",
+    "downloads_count_one": "{{value}}টি ডাউনলোড",
+    "downloads_count": "{{value}}টি ডাউনলোড",
+    "updated_date": "{{date}} তারিখে আপডেট হয়েছে",
+    "task_console": {
+      "title_install": "ইনস্টল হচ্ছে",
+      "title_upgrade": "আপগ্রেড হচ্ছে",
+      "title_downgrade": "ডাউনগ্রেড হচ্ছে",
+      "title_reinstall": "পুনরায় ইনস্টল হচ্ছে",
+      "title_update": "আপডেট হচ্ছে",
+      "title_uninstall": "আনইনস্টল হচ্ছে",
+      "title_generic": "প্যাকেজ টাস্ক",
+      "status_running": "চলছে",
+      "status_success": "সফল",
+      "status_failed": "ব্যর্থ",
+      "target_label": "লক্ষ্য",
+      "progress_label": "অগ্রগতি",
+      "log_title": "লগ আউটপুট",
+      "no_output": "এখনো আউটপুট নেই",
+      "waiting_start": "প্যাকেজ ম্যানেজারের অপেক্ষায়…",
+      "copy_logs": "লগ কপি করুন",
+      "copy_success": "লগ কপি হয়েছে",
+      "close": "বন্ধ করুন",
+      "stage_install_pkg": "লক্ষ্য প্যাকেজ ইনস্টল হচ্ছে",
+      "stage_fallback_delete": "প্যাকেজ আনইনস্টল উপলব্ধ নেই; এর বদলে ফোল্ডার সরানো হচ্ছে"
+    },
+    "task_progress": {
+      "stage_task": "প্যাকেজ প্রয়োগ হচ্ছে",
+      "stage_resolve": "প্যাকেজ রিজলভ হচ্ছে",
+      "stage_solve": "ডিপেন্ডেন্সি সমাধান হচ্ছে",
+      "stage_git_fetch": "Git থেকে আনা হচ্ছে",
+      "stage_download": "ডাউনলোড হচ্ছে",
+      "stage_extract": "এক্সট্র্যাক্ট হচ্ছে",
+      "stage_place": "ফাইল কপি হচ্ছে",
+      "stage_scripts": "স্ক্রিপ্ট চলছে",
+      "stage_remove": "ফাইল সরানো হচ্ছে",
+      "stage_cache_clean": "ক্যাশ মোছা হচ্ছে",
+      "stage_generic": "কাজ চলছে",
+      "unit_files": "ফাইল",
+      "unit_objects": "অবজেক্ট",
+      "unit_blobs": "ব্লব",
+      "unit_packages": "প্যাকেজ",
+      "unit_commands": "কমান্ড",
+      "unit_manifests": "পড়া ম্যানিফেস্ট",
+      "amount": "{{unit}}: {{current}} / {{total}}",
+      "amount_unknown": "{{unit}}: {{current}}",
+      "outer": "{{total}}টির মধ্যে {{current}} নম্বর আইটেম",
+      "show_log": "লগ দেখান",
+      "hide_log": "লগ লুকান"
+    },
+    "package": {
+      "confirm_install_title": "ইনস্টল নিশ্চিত করুন",
+      "confirm_install_body": "আপনি কি নিশ্চিত যে {{instance}}-এর জন্য {{package}} {{version}} {{action}} করতে চান?"
+    }
+  },
+  "server": {
+    "offline": "অফলাইন বা অ্যাক্সেসযোগ্য নয়",
+    "players": "অনলাইন প্লেয়ার",
+    "delay": "লেটেন্সি",
+    "online": "অনলাইন",
+    "version": "সংস্করণ"
+  },
+  "installpage": {
+    "error": {
+      "dll_dependency_missing": "Visual C++ রানটাইম নেই",
+      "name_required": "নাম আবশ্যক",
+      "msixvc_not_specified": "ইনস্টলার প্যাকেজ নির্দিষ্ট করা হয়নি",
+      "unknown": "অজানা ত্রুটি",
+      "nh_err_unknown": "অজানা ত্রুটি",
+      "nh_err_exception": "ইনস্টলার অপ্রত্যাশিতভাবে থেমে গেছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+      "nh_err_invalid_params": "ইনস্টলার অবৈধ সেটিংস পেয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+      "nh_err_key_not_found": "গেম ইনস্টলার প্যাকেজের যাচাই ব্যর্থ হয়েছে। ইনস্টলার মুছে আবার চেষ্টা করুন।",
+      "nh_err_unauthorized_caller": "নিশ্চিত করুন লঞ্চারের exe-র নাম বদলানো হয়নি (LeviLauncher.exe)",
+      "nh_err_pipe_open_failed": "ইনস্টলেশনের অগ্রগতি ট্র্যাক করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+      "nh_err_input_not_found": "ইনস্টলার ফাইল পাওয়া যায়নি। আবার ডাউনলোড করুন।",
+      "nh_err_output_dir_invalid": "ইনস্টলের অবস্থানটি ব্যবহার করা যাবে না। অন্য ফোল্ডার বেছে নিন।",
+      "nh_err_parse_failed": "ইনস্টলার ফাইল পড়া যায়নি। আবার ডাউনলোড করুন।",
+      "nh_err_extract_failed": "ইনস্টলার ফাইল এক্সট্র্যাক্ট করা যায়নি। আবার ডাউনলোড করুন।"
+    }
+  },
+  "analytics": {
+    "prompt": {
+      "title": "LeviLauncher উন্নত করতে সাহায্য করবেন?",
+      "body": "আপনার অনুমতি নিয়ে LeviLauncher ফিচার ও UI উন্নত করতে লঞ্চার পেজ ভিজিট ও মৌলিক ডিভাইস তথ্য মাপার জন্য Google Analytics ব্যবহার করে। Google Analytics ভিজিট শনাক্ত করতে কুকি ব্যবহার করে। আমরা অ্যাকাউন্টের তথ্য, গেম ডেটা বা লোকাল ফাইল পাথ পাঠাই না। আপনি যেকোনো সময় Settings > Privacy থেকে এটি বন্ধ করতে পারেন।",
+      "enable": "অনুমতি দিয়ে চালু করুন",
+      "disable": "এখন নয়",
+      "google_analytics_terms": "Google Analytics শর্তাবলি",
+      "google_privacy": "Google গোপনীয়তা নীতি"
+    }
+  },
+  "audit": {
+    "primary": {
+      "local_install": "লোকাল ইনস্টল",
+      "download_minecraft": "Minecraft ডাউনলোড করুন",
+      "select_instance_first": "এই অ্যাকশনগুলো ব্যবহার করতে একটি ইনস্ট্যান্স বেছে নিন।",
+      "clear_filters": "অনুসন্ধান ও ফিল্টার মুছুন",
+      "download": {
+        "verifying": "প্যাকেজের অখণ্ডতা যাচাই হচ্ছে",
+        "cancel": "ডাউনলোড বাতিল করুন",
+        "remove": "রেকর্ড সরান",
+        "remove_hint": "রেকর্ড সরান; ডাউনলোড করা ফাইল থেকে যাবে",
+        "progress": "{{name}}-এর ডাউনলোড অগ্রগতি",
+        "failed": "ভার্সন লোড করা যায়নি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+        "stale": "সংস্করণ রিফ্রেশ করা যায়নি। সেভ করা তালিকা দেখানো হচ্ছে।",
+        "no_matches": "আপনার অনুসন্ধান বা ফিল্টারের সাথে মেলে এমন কোনো ভার্সন নেই।"
+      },
+      "instances": {
+        "failed": "ইনস্ট্যান্স লোড করা যায়নি। আবার চেষ্টা করুন।",
+        "empty": "এখনও কোনো ইনস্ট্যান্স ইনস্টল করা হয়নি",
+        "empty_description": "আপনার প্রথম ইনস্ট্যান্স তৈরি করতে Minecraft ডাউনলোড করুন বা একটি লোকাল ইনস্টলার ইম্পোর্ট করুন।",
+        "no_matches": "আপনার অনুসন্ধান বা ফিল্টারের সাথে মেলে এমন কোনো ইনস্ট্যান্স নেই।",
+        "settings": "{{name}}-এর সেটিংস"
+      },
+      "install": {
+        "failed": "ইনস্টলেশন ব্যর্থ হয়েছে",
+        "copy_details": "ত্রুটির বিবরণ কপি করুন",
+        "copied": "ত্রুটির বিবরণ কপি হয়েছে",
+        "copy_failed": "কপি করা যায়নি। উপরের ত্রুটির টেক্সট নির্বাচন করে কপি করুন।",
+        "go_launch": "বেছে নিয়ে চালুর পেজে যান"
+      },
+      "onboarding": {
+        "keep_current": "বর্তমান ডিরেক্টরি নিয়ে চালিয়ে যান"
+      },
+      "clear_search": "অনুসন্ধান মুছুন"
+    },
+    "mods": {
+      "name_required": "ইম্পোর্টের আগে মডের নাম লিখুন।",
+      "clear_search": "অনুসন্ধান মুছুন",
+      "clear_filters": "ফিল্টার মুছুন",
+      "no_filtered_results": "বর্তমান অনুসন্ধান বা ফিল্টারের সাথে মেলে এমন কোনো ইনস্টল করা মড নেই।",
+      "more_actions": "{{name}}-এর আরও অ্যাকশন",
+      "view_details": "{{name}}-এর বিবরণ দেখুন",
+      "copy_project_link": "প্রজেক্ট লিংক কপি করুন",
+      "link_copied": "প্রজেক্ট লিংক কপি হয়েছে",
+      "copy_failed": "লিংক কপি করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+      "project_page": "প্রজেক্ট পেজ খুলুন",
+      "detail_load_failed": "এই প্রজেক্ট লোড করা যায়নি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+      "description_load_failed": "বিবরণ লোড করা যায়নি। প্রজেক্ট ও ফাইল এখনও পাওয়া যাচ্ছে।",
+      "files_load_failed": "ফাইল লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+      "catalog_load_failed": "প্যাকেজ তালিকা লোড করা যায়নি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+      "install_file": "{{name}} ইনস্টল করুন",
+      "path_save_success": "স্টোরেজ পাথ সংরক্ষিত হয়েছে",
+      "path_reset_success": "ডিফল্ট স্টোরেজ পাথ ফিরিয়ে আনা হয়েছে",
+      "path_save_failed": "স্টোরেজ পাথ আপডেট করা যায়নি: {{message}}",
+      "close_update_window": "আপডেট উইন্ডো বন্ধ করুন",
+      "update_recovery": "এই আপডেট উইন্ডো বন্ধ করুন, তারপর LeviLauncher আবার খুলে আপডেট পরীক্ষা করুন। সমস্যা থাকলে অফিসিয়াল প্রজেক্ট পেজ থেকে সর্বশেষ ইনস্টলার ডাউনলোড করুন।",
+      "theme_color": "{{name}} ({{hex}})",
+      "custom_color": "কাস্টম থিম রং",
+      "github": "GitHub-এ LiteLDev খুলুন",
+      "discord": "Discord কমিউনিটিতে যোগ দিন",
+      "colors": {
+        "emerald": "পান্না সবুজ",
+        "blue": "নীল",
+        "violet": "বেগুনি",
+        "amber": "অ্যাম্বার",
+        "pink": "গোলাপি",
+        "cyan": "সায়ান",
+        "win_yellow": "Windows হলুদ",
+        "win_orange": "Windows কমলা",
+        "win_red": "Windows লাল",
+        "win_blue": "Windows নীল",
+        "win_green": "Windows সবুজ",
+        "win_purple": "Windows বেগুনি",
+        "win_teal": "Windows টিল",
+        "win_pink_red": "Windows গোলাপি লাল",
+        "win_light_orange": "হালকা কমলা",
+        "win_orange_red": "কমলা লাল",
+        "win_red_orange": "লালচে কমলা",
+        "win_light_red": "হালকা লাল",
+        "win_bright_red": "উজ্জ্বল লাল",
+        "win_deep_red": "গাঢ় লাল",
+        "win_rose": "গোলাপ",
+        "win_dark_rose": "গাঢ় গোলাপ",
+        "win_magenta": "ম্যাজেন্টা",
+        "win_dark_magenta": "গাঢ় ম্যাজেন্টা",
+        "win_orchid": "অর্কিড",
+        "win_dark_orchid": "গাঢ় অর্কিড",
+        "win_dark_blue": "গাঢ় নীল",
+        "win_light_purple": "হালকা বেগুনি",
+        "win_medium_purple": "মাঝারি বেগুনি",
+        "win_dark_purple": "গাঢ় বেগুনি",
+        "win_light_magenta": "হালকা ম্যাজেন্টা",
+        "win_deep_purple": "গভীর বেগুনি",
+        "win_dark_teal": "গাঢ় টিল",
+        "win_cyan": "Windows সায়ান",
+        "win_dark_cyan": "গাঢ় সায়ান",
+        "win_green_blue": "সবুজাভ নীল",
+        "win_dark_green_blue": "গাঢ় সবুজাভ নীল",
+        "win_light_green": "হালকা সবুজ",
+        "win_gray": "ধূসর",
+        "win_dark_gray": "গাঢ় ধূসর",
+        "win_blue_gray": "নীলচে ধূসর",
+        "win_dark_blue_gray": "গাঢ় নীলচে ধূসর",
+        "win_green_gray": "সবুজাভ ধূসর",
+        "win_dark_green_gray": "গাঢ় সবুজাভ ধূসর",
+        "win_olive": "জলপাই",
+        "win_dark_green": "গাঢ় সবুজ",
+        "win_medium_gray": "মাঝারি ধূসর",
+        "win_darker_gray": "কয়লা ধূসর",
+        "win_slate_gray": "স্লেট ধূসর"
+      },
+      "color_preview": "রঙের প্রিভিউ: {{hex}}",
+      "invalid_hex": "ছয়টি হেক্সাডেসিমাল অঙ্ক লিখুন, যেমন #10B981।",
+      "invalid_rgb": "0 থেকে 255-এর মধ্যে একটি পূর্ণসংখ্যা লিখুন।",
+      "rgb_red": "লাল (R)",
+      "rgb_green": "সবুজ (G)",
+      "rgb_blue": "নীল (B)"
+    },
+    "usability": {
+      "process_all": "সব {{count}}টি Minecraft প্রসেস",
+      "process_confirm": "Minecraft প্রসেস বন্ধ করবেন?",
+      "process_warning": "এটি জোর করে {{target}} বন্ধ করবে। গেমের অসংরক্ষিত অগ্রগতি হারিয়ে যেতে পারে। চালিয়ে যাবেন?",
+      "process_success": "Minecraft প্রসেস বন্ধ করা হয়েছে।",
+      "process_failed": "প্রসেসের কাজ সম্পন্ন করা যায়নি: {{message}}",
+      "continue_editing": "সম্পাদনা চালিয়ে যান",
+      "discard_leave": "বাতিল করে বের হন",
+      "start_using": "LeviLauncher ব্যবহার শুরু করুন",
+      "root_load_failed": "বর্তমান কনটেন্ট ফোল্ডার যাচাই করা যায়নি। আবার চেষ্টা করুন, অথবা লেখার যোগ্য একটি ফোল্ডার বেছে নিয়ে প্রয়োগ করে তারপর চালিয়ে যান।",
+      "content_load_failed": "এই কনটেন্ট লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+      "worlds_partial": "{{count}}টি ওয়ার্ল্ডের তথ্য পড়া যায়নি। এই ফোল্ডারগুলো তালিকায় নেই:",
+      "choose_player": "আগে একজন প্লেয়ার বেছে নিন। কেউ না থাকলে গেমে একটি প্লেয়ার প্রোফাইল তৈরি করুন বা সাইন ইন করুন।",
+      "appearance_theme": "থিম ও রং",
+      "appearance_layout": "লেআউট ও গতি",
+      "appearance_wallpaper": "ওয়ালপেপার",
+      "appearance_material": "ম্যাটেরিয়াল ও পাঠযোগ্যতা",
+      "search_settings": "সেটিংস খুঁজুন",
+      "search_count": "{{count}}টি সেটিংস বিভাগ পাওয়া গেছে",
+      "browse_downloads": "ডাউনলোড ব্রাউজ করুন",
+      "download_filters": "ডাউনলোড টাস্ক ফিল্টার করুন",
+      "download_all": "সব টাস্ক",
+      "download_active": "চলমান",
+      "download_done": "সম্পন্ন",
+      "download_failed": "ব্যর্থ / বাতিল",
+      "install_download": "এই ভার্সন ইনস্টল করুন",
+      "main_nav": "প্রধান নেভিগেশন",
+      "browse_content": "কনটেন্ট ব্রাউজ করুন"
+    }
+  },
+  "uwp": {
+    "register_button": "রেজিস্টার",
+    "registering": "রেজিস্টার হচ্ছে…",
+    "unregistering": "রেজিস্ট্রেশন বাতিল হচ্ছে…",
+    "launching": "চালু হচ্ছে…",
+    "local_installer": "একটি লোকাল ইনস্টলার বেছে নিন",
+    "package_type": "গেম প্যাকেজের ধরন",
+    "beta": "বিটা",
+    "install_description": "Microsoft Store (UWP) গেম প্যাকেজ ইনস্টল করে Windows অ্যাপ রেজিস্ট্রেশনের মাধ্যমে চালু করে। ইনস্ট্যান্স আইসোলেশন, কনসোল ও সামঞ্জস্যপূর্ণ নেটিভ DLL মড সমর্থিত।",
+    "isolation_min_version": "UWP ইনস্ট্যান্স আইসোলেশনের জন্য ভার্সন {{version}} বা তার পরের ভার্সন প্রয়োজন।",
+    "launch_options_description": "UWP x64 ইনস্ট্যান্স আইসোলেশন ও কনসোল সমর্থন করে। আইসোলেশন লোকাল গেম ডেটা ইনস্ট্যান্স ফোল্ডারে রাখে; বিদ্যমান শেয়ার করা ডেটা স্বয়ংক্রিয়ভাবে কপি হয় না। গেম এখনও Windows অ্যাপ অ্যাক্টিভেশনের মাধ্যমে চালু হয়; লঞ্চ আর্গুমেন্ট ও এনভায়রনমেন্ট ভ্যারিয়েবল উপলব্ধ নেই।",
+    "loader_description": "UWP x64 নির্বাচিত গেম ভার্সনের সাথে সামঞ্জস্যপূর্ণ preload-native DLL মড লোড করতে পারে। সেগুলো মড ম্যানেজমেন্টে ইম্পোর্ট করুন বা ইনস্ট্যান্সের mods ফোল্ডারে রাখুন। স্বয়ংক্রিয় LeviLamina ইনস্টলেশন এখন শুধু সমর্থিত GDK ভার্সনের জন্য উপলব্ধ।",
+    "shared_content": "আইসোলেটেড নয় এমন UWP ইনস্ট্যান্স একই Windows অ্যাপের জন্য গেম কনটেন্ট শেয়ার করে",
+    "open_content_dir": "UWP কনটেন্ট ফোল্ডার খুলুন",
+    "not_specified": "একটি UWP ইনস্টলার বেছে নিন বা আগে এই ভার্সন ডাউনলোড করুন।",
+    "resolving_download": "সমাধান হচ্ছে…"
+  },
+  "troubleshoot": {
+    "causes_title": "সম্ভাব্য কারণ",
+    "steps_title": "কীভাবে ঠিক করবেন",
+    "open_faq": "FAQ-তে আরও পড়ুন",
+    "open_faq_index": "FAQ ব্রাউজ করুন",
+    "learn_more": "আরও জানুন",
+    "how_to_fix": "সম্ভাব্য কারণ ও সমাধান",
+    "action_failed": "খোলা যায়নি",
+    "action_failed_body": "Windows লিংক বা সেটিংস পেজ খুলতে পারেনি।",
+    "installer_started": "ইনস্টলার শুরু হয়েছে",
+    "installer_started_body": "Windows-এর নির্দেশনা অনুসরণ করুন। শেষ হলে আবার ডায়াগনস্টিক্স চালান।",
+    "developer_mode_enabled": "ডেভেলপার মোড চালু আছে",
+    "developer_mode_failed": "ডেভেলপার মোড চালু করা হয়নি",
+    "developer_mode_failed_body": "অ্যাডমিনিস্ট্রেটর প্রম্পট প্রত্যাখ্যাত বা আটকানো হয়েছে। Settings > System > For developers থেকে এটি চালু করুন।",
+    "download_failed_title": "ডাউনলোড ব্যর্থ",
+    "download_start_failed_title": "ডাউনলোড শুরু করা যায়নি",
+    "download_failed_hint": "ডাউনলোড ম্যানেজারে সম্ভাব্য কারণ ও একটি ডায়াগনস্টিক্স বোতাম দেখানো হয়।",
+    "version_list_failed_hint": "ভার্সন তালিকা GitHub থেকে আসে। বারবার ব্যর্থ হলে সেটিংসে “মিরর উৎস ব্যবহার করুন” চালু করুন বা ডায়াগনস্টিক্স চালান।",
+    "action": {
+      "diagnose": "ডায়াগনস্টিক্স চালান",
+      "install_vcruntime": "Visual C++ রানটাইম ইনস্টল করুন",
+      "install_gameinput": "GameInput ইনস্টল করুন",
+      "open_gaming_services": "Gaming Services নিন",
+      "open_minecraft_store": "Store-এ Minecraft খুলুন",
+      "open_preview_store": "Minecraft Preview নিন",
+      "open_buy": "Minecraft কিনুন",
+      "open_devices": "ডিভাইস পরিচালনা করুন",
+      "open_orders": "অর্ডারের ইতিহাস",
+      "enable_developer_mode": "ডেভেলপার মোড চালু করুন",
+      "open_developer_settings": "ডেভেলপার সেটিংস খুলুন",
+      "open_proxy_settings": "প্রক্সি সেটিংস খুলুন",
+      "open_date_settings": "তারিখ ও সময় সেটিংস খুলুন",
+      "open_region_settings": "অঞ্চল সেটিংস খুলুন",
+      "open_apps_settings": "ইনস্টল করা অ্যাপ খুলুন",
+      "open_storage_settings": "স্টোরেজ সেটিংস খুলুন",
+      "open_mirror_settings": "প্যাকেজ ম্যানেজমেন্ট সেটিংস খুলুন",
+      "open_wine_settings": "Wine সেটিংস খুলুন",
+      "open_data_settings": "ডেটা ফোল্ডার সেটিংস খুলুন",
+      "open_process_settings": "চলমান প্রসেস খুলুন",
+      "open_update_settings": "আপডেট সেটিংস খুলুন",
+      "open_download_page": "ডাউনলোড পেজে যান",
+      "open_account": "অ্যাকাউন্ট মেনু খুলুন",
+      "open_logs": "লগ ফোল্ডার খুলুন",
+      "open_releases": "GitHub Releases খুলুন"
+    },
+    "license": {
+      "preview_only": {
+        "title": "এই অ্যাকাউন্টে Release পাওয়া যায় না, কিন্তু Preview পাওয়া যায়",
+        "body": "Preview লাইসেন্স থাকা সত্ত্বেও Microsoft এই অ্যাকাউন্টের Release লাইসেন্স প্রত্যাখ্যান করেছে। সাধারণত গেমটি অন্য Microsoft অ্যাকাউন্টে কেনা হয়েছিল, ক্রয় ফেরত হয়েছে বা মেয়াদ শেষ হওয়া Game Pass সাবস্ক্রিপশন থেকে এসেছিল, অথবা অ্যাকাউন্ট ১০টি ডিভাইসের সীমায় পৌঁছেছে। আপনার Microsoft Store লাইব্রেরি ও অর্ডারের ইতিহাস দেখুন, আর ব্যবহার না করা ডিভাইস সরিয়ে রিফ্রেশ করুন।",
+        "banner": "এই অ্যাকাউন্টে Release ভার্সন ডাউনলোড বা ইনস্টল ব্যর্থ হবে; Preview ভার্সন কাজ করে।"
+      },
+      "release_only": {
+        "title": "এই অ্যাকাউন্টে Preview পাওয়া যায় না",
+        "body": "Release লাইসেন্স আছে, কিন্তু Preview-এর নিজস্ব লাইসেন্স দরকার: এই অ্যাকাউন্ট দিয়ে Microsoft Store বা Xbox অ্যাপ থেকে একবার “Minecraft Preview” নিন। মূল ভূখণ্ড চীনে আগে Windows-এর অঞ্চল অন্য দেশে সেট করুন, কারণ সেখানে Store Preview দেয় না।",
+        "banner": "Release ভার্সন ইনস্টল করা যায়; এই অ্যাকাউন্ট Preview লাইসেন্স না পাওয়া পর্যন্ত Preview ভার্সন ব্যর্থ হবে।"
+      },
+      "trial": {
+        "title": "শুধু ট্রায়াল লাইসেন্স",
+        "body": "Microsoft শুধু একটি ট্রায়াল লাইসেন্স দিয়েছে। সাধারণত অ্যাকাউন্টে পূর্ণ গেম নেই, পূর্ণ গেম অন্য অ্যাকাউন্টে আছে, বা অ্যাকাউন্ট ১০টি ডিভাইসের সীমায় পৌঁছেছে।",
+        "banner": "এই অ্যাকাউন্টে পূর্ণ লাইসেন্স না থাকা পর্যন্ত গেম ভার্সন ইনস্টল ব্যর্থ হবে।"
+      },
+      "none": {
+        "title": "এই অ্যাকাউন্টে Minecraft for Windows নেই",
+        "body": "Release বা Preview কোনোটিরই লাইসেন্স নেই। যে Microsoft অ্যাকাউন্টে Minecraft for Windows কেনা হয়েছে তা দিয়ে সাইন ইন করুন (গেমের ভেতরে Xbox-এ সাইন ইন করা যথেষ্ট নয়), অথবা এটি কিনুন।",
+        "banner": "গেম ভার্সন ডাউনলোড ও ইনস্টল করতে Minecraft for Windows-এর মালিক একটি অ্যাকাউন্ট দরকার।"
+      },
+      "error": {
+        "title": "লাইসেন্স পরীক্ষা করা যায়নি",
+        "body": "লাইসেন্স পরীক্ষা করতে লঞ্চার Microsoft-এ পৌঁছাতে পারেনি। প্রক্সি, VPN, “নেটওয়ার্ক অ্যাক্সিলারেটর” বা ভুল সিস্টেম ঘড়ি সাধারণ কারণ। জানতে ডায়াগনস্টিক্স চালান।"
+      },
+      "partial_error": {
+        "title": "একটি লাইসেন্স পরীক্ষা করা যায়নি",
+        "body": "একটি চ্যানেলের লাইসেন্স পরীক্ষা ব্যর্থ হয়েছে (নেটওয়ার্ক বা Microsoft পরিষেবা)। আবার চেষ্টা করতে রিফ্রেশ করুন, বারবার ব্যর্থ হলে ডায়াগনস্টিক্স চালান।"
+      },
+      "signed_out": {
+        "title": "সাইন ইন করা নেই",
+        "banner": "গেম ভার্সন ডাউনলোড ও ইনস্টল করতে Minecraft-এর মালিক Microsoft অ্যাকাউন্টে সাইন ইন করুন।"
+      },
+      "unreachable": {
+        "title": "Xbox Live-এ পৌঁছানো যাচ্ছে না",
+        "body": "আপনার অ্যাকাউন্ট এখনও নির্বাচিত, কিন্তু নিশ্চিত করতে লঞ্চার Xbox Live-এ পৌঁছাতে পারেনি, তাই ডাউনলোড ও লাইসেন্স পরীক্ষা ব্যর্থ হবে। সাধারণত প্রক্সি, VPN, ফায়ারওয়াল বা “নেটওয়ার্ক অ্যাক্সিলারেটর”, অথবা ভুল সিস্টেম ঘড়ির কারণে এমন হয়। কোনটি কারণ জানতে ডায়াগনস্টিক্স চালান।",
+        "banner": "আপনার অ্যাকাউন্ট এখনও নির্বাচিত, কিন্তু Xbox Live-এ পৌঁছানো যাচ্ছে না, তাই এখন গেম ভার্সন ডাউনলোড করা যাবে না। কারণ জানতে ডায়াগনস্টিক্স চালান।",
+        "other_account": "অন্য অ্যাকাউন্ট ব্যবহার করছেন?"
+      }
+    },
+    "guide": {
+      "launch_game": {
+        "cause": {
+          "components": "গেমের প্রয়োজনীয় একটি কম্পোনেন্ট নেই বা ক্ষতিগ্রস্ত: Visual C++ রানটাইম, বা GDK সংস্করণের জন্য GameInput ও Microsoft Gaming Services।",
+          "first_run": "এই পিসিতে Microsoft Store বা Xbox অ্যাপ থেকে Minecraft কখনও ইনস্টল করে চালু করা হয়নি (Windows আবার ইনস্টলের পর এমন হয়), তাই গেমের নির্ভরশীল সিস্টেম কম্পোনেন্ট কখনও সেট আপ হয়নি।",
+          "stale_login": "দীর্ঘ বিরতির পর গেমের রাখা Xbox সাইন-ইন ডেটার মেয়াদ শেষ হয়ে গেছে; অফিসিয়াল গেম একবার চালালে তা রিফ্রেশ হয়।",
+          "mods": "কোনো মড, অ্যাড-অন, রিসোর্স প্যাক বা শেডার এই গেম ভার্সনের সাথে কাজ করছে না (যদি শুধু মড থাকলেই এমন হয়)।",
+          "graphics": "গ্রাফিক্স ড্রাইভার পুরোনো বা ক্ষতিগ্রস্ত, অথবা কোনো ওভারলে বা ফ্রেম-জেনারেশন টুল গেমে বাধা দিচ্ছে।",
+          "outdated": "লঞ্চার নিজেই পুরোনো।"
+        },
+        "step": {
+          "diagnose": "রানটাইম, Gaming Services ও এই ইনস্ট্যান্সের ফাইল পরীক্ষা করতে ডায়াগনস্টিক্স চালান।",
+          "components": "ডায়াগনস্টিক্স যা নেই বলে জানায় তা ইনস্টল করুন। Gaming Services অবশ্যই Microsoft Store থেকে আসতে হবে।",
+          "official_once": "Microsoft Store বা Xbox অ্যাপ থেকে একবার Minecraft ইনস্টল করে সফলভাবে চালান, তারপর আবার চেষ্টা করুন। এটাই সবচেয়ে প্রচলিত সমাধান; পরে Store-এর কপি আনইনস্টল করতে পারেন।",
+          "proxy": "প্রক্সি ব্যবহার করলে Store কম্পোনেন্ট ইনস্টল করার সময় তা বন্ধ করুন (বা microsoft.com ও xboxlive.com সরাসরি সংযোগে সেট করুন)।",
+          "clean_instance": "মড বা LeviLamina ছাড়া একটি ইনস্ট্যান্স চেষ্টা করুন। সেটি চালু হলে মডগুলো একে একে চালু করে কোনটি সমস্যা করছে খুঁজে বের করুন।",
+          "graphics": "গ্রাফিক্স ড্রাইভার আপডেট বা আবার ইনস্টল করুন, এবং ওভারলে ও ফ্রেম জেনারেশন বন্ধ করুন।",
+          "report": "তবুও ব্যর্থ হচ্ছে? লঞ্চার আপডেট করুন, ইনস্ট্যান্স আবার ইনস্টল করুন এবং লঞ্চার লগসহ GitHub-এ সমস্যাটি জানান।"
+        }
+      },
+      "game_running": {
+        "cause": {
+          "still_running": "এই ইনস্ট্যান্স এখনও চলছে, সম্ভবত মিনিমাইজ অবস্থায় বা ব্যাকগ্রাউন্ডে।",
+          "stuck": "আগের একটি গেম প্রসেস ঠিকমতো বন্ধ হয়নি এবং এখনও ইনস্ট্যান্সটি ধরে রেখেছে।"
+        },
+        "step": {
+          "close": "চলমান গেম বন্ধ করে আবার চেষ্টা করুন, অথবা আরেকটি কপি চালু করতে “জোর করে চালু করুন” ব্যবহার করুন (শুধু GDK)।",
+          "end_process": "Settings > Others > Process Manager-এ অবশিষ্ট গেম প্রসেস বন্ধ করুন।"
+        }
+      },
+      "game_files": {
+        "cause": {
+          "moved": "ইনস্ট্যান্স ফোল্ডার সরানো, নাম বদলানো বা মুছে ফেলা হয়েছে, অথবা ডেটা ফোল্ডারের অবস্থান বদলেছে।",
+          "antivirus": "অ্যান্টিভাইরাস সফটওয়্যার গেমের এক্সিকিউটেবল কোয়ারেন্টিনে রেখেছে।",
+          "incomplete": "ইনস্টলেশন শেষ হয়নি।"
+        },
+        "step": {
+          "diagnose": "কোন ফাইল নেই দেখতে ডায়াগনস্টিক্স চালান।",
+          "antivirus": "আপনার অ্যান্টিভাইরাসের কোয়ারেন্টিন দেখুন, গেম ফাইল পুনরুদ্ধার করুন এবং লঞ্চারের ডেটা ফোল্ডার এর বাদ-তালিকায় যোগ করুন।",
+          "reinstall": "ইনস্ট্যান্স আবার ইনস্টল করুন: একই ভার্সন আবার ডাউনলোড করে ইনস্টল করুন।"
+        }
+      },
+      "launch_window": {
+        "cause": {
+          "loading": "গেম এখনও লোড হচ্ছে; ইনস্টলের পর প্রথমবার বা অনেক মড থাকলে কিছুটা সময় লাগতে পারে।",
+          "mods": "লোড হওয়ার সময় একটি মড আটকে আছে।",
+          "graphics": "গ্রাফিক্স ড্রাইভার গেম উইন্ডো তৈরি করতে পারছে না।",
+          "components": "একটি রানটাইম বা Gaming Services নেই।"
+        },
+        "step": {
+          "wait": "এক মিনিট অপেক্ষা করে দেখুন গেম উইন্ডো আসে কি না।",
+          "diagnose": "রানটাইম ও এই ইনস্ট্যান্স পরীক্ষা করতে ডায়াগনস্টিক্স চালান।",
+          "clean_instance": "মড ছাড়া চেষ্টা করে দেখুন কোনো মড হ্যাং করছে কি না।",
+          "graphics": "গ্রাফিক্স ড্রাইভার আপডেট করুন।",
+          "logs": "গেমের লগ দেখুন: ক্র্যাশ লগ ইনস্ট্যান্স ফোল্ডারের ভেতরে logs/crash-এ থাকে।"
+        }
+      },
+      "write_access": {
+        "cause": {
+          "in_use": "চলমান গেম বা অন্য প্রোগ্রাম একটি ফাইল ব্যবহার করছে।",
+          "protected": "ফোল্ডারটি সুরক্ষিত: Program Files, সিস্টেম ফোল্ডার, বা Controlled folder access দ্বারা সুরক্ষিত ফোল্ডার।",
+          "antivirus": "অ্যান্টিভাইরাস সফটওয়্যার ফাইল স্ক্যান বা ব্লক করছে।",
+          "disk": "ডিস্ক পূর্ণ।",
+          "path": "পাথে ইংরেজি ছাড়া অন্য অক্ষর আছে বা এটি খুব লম্বা।"
+        },
+        "step": {
+          "close_game": "গেম এবং ইনস্ট্যান্স ফোল্ডার ব্যবহার করা যেকোনো প্রোগ্রাম বন্ধ করুন; Settings > Others-এ অবশিষ্ট গেম প্রসেস বন্ধ করুন।",
+          "data_folder": "Program Files-এর বাইরে শুধু ইংরেজি পাথযুক্ত একটি ডেটা ফোল্ডার ব্যবহার করুন (Settings > Basic Settings)।",
+          "antivirus": "আপনার অ্যান্টিভাইরাসে এবং Windows Security > Ransomware protection (Controlled folder access)-এ লঞ্চারকে অনুমতি দিন।",
+          "disk": "কিছু ডিস্ক জায়গা খালি করুন।",
+          "diagnose": "ডেটা ফোল্ডার, ডিস্কের জায়গা ও পাথ পরীক্ষা করতে ডায়াগনস্টিক্স চালান।"
+        }
+      },
+      "license_not_entitled": {
+        "cause": {
+          "not_owned": "সাইন ইন করা Microsoft অ্যাকাউন্টে Minecraft for Windows ({{channel}}) নেই।",
+          "other_account": "লঞ্চারে সাইন ইন করা অ্যাকাউন্টের বদলে গেমটি অন্য Microsoft অ্যাকাউন্টে কেনা হয়েছে।",
+          "xbox_only": "গেমের ভেতরে Xbox-এ সাইন ইন করা মানে পিসি ভার্সনের মালিক হওয়া নয়: এই অ্যাকাউন্টের জন্য Minecraft for Windows কিনতে হবে।",
+          "preview_separate": "Preview-এর নিজস্ব লাইসেন্স দরকার: এই অ্যাকাউন্ট দিয়ে Microsoft Store বা Xbox অ্যাপ থেকে একবার “Minecraft Preview” নিন।",
+          "region": "Windows-এর অঞ্চল মূল ভূখণ্ড চীন হলে Store Preview দেয় না; তখন শুধু Education Edition দেখায়।",
+          "device_limit": "একটি Microsoft অ্যাকাউন্ট সর্বোচ্চ ১০টি ডিভাইসে Store গেম ব্যবহার করতে পারে, এবং লঞ্চার একটি হিসেবে গণ্য। সীমা ছাড়ালে লাইসেন্স প্রত্যাখ্যাত হয়।",
+          "refund": "ক্রয় ফেরত হয়েছে, অথবা এটি মেয়াদ শেষ হওয়া Game Pass সাবস্ক্রিপশন থেকে এসেছিল।"
+        },
+        "step": {
+          "check_account": "এই অ্যাকাউন্টে কোন চ্যানেল আছে দেখতে অ্যাকাউন্ট মেনু (উপরে ডানে) খুলুন, এবং গেম কেনা অ্যাকাউন্টে বদলান।",
+          "diagnose": "দুটি লাইসেন্স অনলাইনে আবার পরীক্ষা করতে অ্যাকাউন্ট ডায়াগনস্টিক্স চালান।",
+          "buy": "এই অ্যাকাউন্টে গেমটি না থাকলে Minecraft for Windows কিনুন।",
+          "preview": "Preview-এর জন্য: Microsoft Store থেকে একবার Minecraft Preview নিন।",
+          "region": "মূল ভূখণ্ড চীনে Preview-এর জন্য: Windows-এর Country or region অন্য অঞ্চলে সেট করুন (Settings > Time & language > Language & region)। আপনার অ্যাকাউন্ট বদলায় না।",
+          "devices": "আপনার Microsoft অ্যাকাউন্ট থেকে ব্যবহার না করা ডিভাইস সরিয়ে আবার চেষ্টা করুন।"
+        }
+      },
+      "license_trial": {
+        "cause": {
+          "not_owned": "এই অ্যাকাউন্টে শুধু গেমের ট্রায়াল আছে।",
+          "other_account": "পূর্ণ গেম অন্য একটি Microsoft অ্যাকাউন্টে কেনা হয়েছে।",
+          "device_limit": "অ্যাকাউন্ট Store গেমের ১০টি ডিভাইসের সীমায় পৌঁছেছে, তাই শুধু ট্রায়াল লাইসেন্স দেওয়া হয়েছে।",
+          "game_pass": "গেমটি অন্তর্ভুক্ত থাকা একটি Game Pass সাবস্ক্রিপশনের মেয়াদ শেষ হয়েছে।"
+        },
+        "step": {
+          "check_account": "অ্যাকাউন্ট মেনু খুলে পূর্ণ গেমের মালিক অ্যাকাউন্টে সাইন ইন করুন।",
+          "devices": "আপনার Microsoft অ্যাকাউন্ট থেকে অব্যবহৃত ডিভাইস সরান।",
+          "official_once": "লাইসেন্স রিফ্রেশ করতে Microsoft Store বা Xbox অ্যাপ থেকে একবার গেম চালু করুন।",
+          "diagnose": "লাইসেন্স আবার পরীক্ষা করতে অ্যাকাউন্ট ডায়াগনস্টিক্স চালান।"
+        }
+      },
+      "license_network": {
+        "cause": {
+          "network": "এই নেটওয়ার্ক থেকে Microsoft-এর সাইন-ইন বা লাইসেন্সিং সার্ভারে পৌঁছানো যাচ্ছে না।",
+          "proxy": "প্রক্সি, VPN বা “নেটওয়ার্ক অ্যাক্সিলারেটর” Microsoft-এর সংযোগ আটকাচ্ছে বা বদলাচ্ছে।",
+          "clock": "সিস্টেম ঘড়ি ভুল, তাই Microsoft অনুরোধ প্রত্যাখ্যান করছে।",
+          "service": "Microsoft-এর পরিষেবা সাময়িকভাবে উপলব্ধ নেই।"
+        },
+        "step": {
+          "diagnose": "Microsoft-এর সংযোগ ও সিস্টেম ঘড়ি পরীক্ষা করতে ডায়াগনস্টিক্স চালান।",
+          "proxy": "প্রক্সি বা অ্যাক্সিলারেটর বন্ধ করুন, অথবা microsoft.com, live.com ও xboxlive.com সরাসরি সংযোগে সেট করুন।",
+          "clock": "Windows Settings > Time & language-এ “Set time automatically” চালু করুন।",
+          "retry": "কয়েক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।"
+        }
+      },
+      "license_package": {
+        "cause": {
+          "mismatch": "ইনস্টলার প্যাকেজ Microsoft-এর দেওয়া লাইসেন্সের সাথে মেলে না (যেমন অন্য চ্যানেল বা অস্বাভাবিক বিল্ড)।",
+          "catalog": "Microsoft Store ক্যাটালগ একটি অপ্রত্যাশিত পণ্য ফেরত দিয়েছে।"
+        },
+        "step": {
+          "refresh": "ভার্সন তালিকা রিফ্রেশ করে একটি স্ট্যান্ডার্ড Release বা Preview ভার্সন ডাউনলোড করুন।",
+          "check_account": "সাইন ইন করা অ্যাকাউন্টে এই চ্যানেল আছে কি না দেখুন।"
+        }
+      },
+      "account": {
+        "cause": {
+          "changed": "লঞ্চার সর্বশেষ পরীক্ষা করার পর Microsoft অ্যাকাউন্ট বদলেছে।",
+          "elevated": "লঞ্চার অ্যাডমিনিস্ট্রেটর হিসেবে চলছে, তাই Windows অ্যাকাউন্ট বাছাই এড়িয়ে আগের অ্যাকাউন্ট রেখে দেয়।",
+          "cache": "লঞ্চারের সংরক্ষিত অ্যাকাউন্ট ডেটা পড়া যাচ্ছে না।"
+        },
+        "step": {
+          "sign_in": "অ্যাকাউন্ট মেনু খুলে আবার সাইন ইন করুন, বা অ্যাকাউন্ট বদলান।",
+          "not_admin": "লঞ্চার অ্যাডমিনিস্ট্রেটর হিসেবে চললে এটি সাধারণভাবে আবার চালু করুন।",
+          "retry": "তারপর আবার চেষ্টা করুন।"
+        }
+      },
+      "download_network": {
+        "cause": {
+          "blocked": "এই নেটওয়ার্ক থেকে ডাউনলোড সার্ভারে নির্ভরযোগ্যভাবে পৌঁছানো যাচ্ছে না।",
+          "proxy": "আপনার প্রক্সি অ্যাপ চলছে কিন্তু Windows সিস্টেম প্রক্সি হিসেবে সেট করা নেই, তাই লঞ্চার এটি ব্যবহার করে না।",
+          "stale_proxy": "Windows প্রক্সি সেটিংস না ফিরিয়ে একটি প্রক্সি অ্যাপ বন্ধ করা হয়েছে, তাই সংযোগ এমন প্রক্সিতে যাচ্ছে যা আর নেই।",
+          "mirror": "“মিরর উৎস ব্যবহার করুন” বন্ধ এবং এই নেটওয়ার্কে GitHub ধীর বা ব্লক করা (মূল ভূখণ্ড চীনে প্রচলিত)।",
+          "disk": "ডাউনলোডের সময় ডিস্কের জায়গা শেষ হয়ে গেছে।"
+        },
+        "step": {
+          "diagnose": "প্রতিটি সার্ভার, প্রক্সি ও ডিস্কের জায়গা পরীক্ষা করতে ডায়াগনস্টিক্স চালান।",
+          "mirror": "Settings > Package Management-এ “মিরর উৎস ব্যবহার করুন” চালু করুন।",
+          "source": "ডাউনলোড পেজে স্পিড টেস্ট চালিয়ে অন্য ডাউনলোড উৎসে বদলান।",
+          "proxy": "প্রক্সি ব্যবহার করলে তার সিস্টেম প্রক্সি (বা TUN) মোড চালু করুন; না করলে Windows প্রক্সি বন্ধ আছে কি না দেখুন।",
+          "local": "অন্য কোথাও থেকে ইনস্টলার ডাউনলোড করে লোকাল প্যাকেজ হিসেবে ইম্পোর্টও করতে পারেন।"
+        }
+      },
+      "version_list": {
+        "cause": {
+          "github": "ভার্সন তালিকা GitHub-এ হোস্ট করা, যা এই নেটওয়ার্কে ধীর বা ব্লক করা।",
+          "mirror": "“মিরর উৎস ব্যবহার করুন” বন্ধ।",
+          "proxy": "Windows প্রক্সি এমন একটি প্রক্সির দিকে নির্দেশ করছে যা সাড়া দেয় না।"
+        },
+        "step": {
+          "diagnose": "GitHub, মিরর ও প্রক্সি পরীক্ষা করতে ডায়াগনস্টিক্স চালান।",
+          "mirror": "Settings > Package Management-এ “মিরর উৎস ব্যবহার করুন” চালু করুন।",
+          "retry": "আবার চেষ্টা করুন; তালিকা লোড হলে তা ক্যাশ হয়ে যায়।"
+        }
+      },
+      "pkg_install": {
+        "cause": {
+          "github": "যে GitHub থেকে LeviLamina ও মড ডাউনলোড হয় সেখানে নির্ভরযোগ্যভাবে পৌঁছানো যাচ্ছে না।",
+          "proxy_down": "Settings > Package Management-এ ঠিক করা GitHub প্রক্সি বন্ধ বা ভুলভাবে দেওয়া।",
+          "stale_proxy": "Windows প্রক্সি এমন একটি প্রক্সি অ্যাপের দিকে নির্দেশ করছে যা আর চলছে না (তখন লগে 127.0.0.1 দেখায়)।",
+          "cache": "ডাউনলোড ক্যাশে একটি ক্ষতিগ্রস্ত ফাইল।",
+          "timeout": "সংযোগ খুব ধীর, তাই ডাউনলোডের সময় শেষ হয়ে গেছে (“context deadline exceeded”)।"
+        },
+        "step": {
+          "diagnose": "GitHub, GitHub প্রক্সি ও Windows প্রক্সি পরীক্ষা করতে ডায়াগনস্টিক্স চালান।",
+          "mirror": "Settings > Package Management-এ “মিরর উৎস ব্যবহার করুন” চালু করুন এবং অন্য একটি GitHub প্রক্সি প্রিসেট চেষ্টা করুন।",
+          "clear_cache": "সেখানে “ক্যাশ পরিষ্কার করুন” ব্যবহার করে আবার চেষ্টা করুন। LeviLamina ইনস্টল হতে প্রায় এক মিনিট লাগে।",
+          "system_proxy": "ডায়াগনস্টিক্স অগম্য প্রক্সির কথা জানালে Windows Settings > Network & internet > Proxy-তে প্রক্সি বন্ধ করুন।",
+          "dns": "কয়েকবার আবার চেষ্টা করুন, বা অন্য DNS সার্ভারে বদলান।",
+          "later": "এখনই খেলতে চাইলে LeviLamina ছাড়া গেম ইনস্টল করুন এবং পরে ইনস্ট্যান্স সেটিংস থেকে যোগ করুন।"
+        }
+      },
+      "pkg_package": {
+        "cause": {
+          "unsupported": "মডটি এই গেম ভার্সন বা প্ল্যাটফর্ম সমর্থন করে না।",
+          "conflict": "এর ডিপেন্ডেন্সি ইতিমধ্যে ইনস্টল করা মডের সাথে সংঘাত করছে।",
+          "network": "ডাউনলোড ব্যর্থ হয়েছে।"
+        },
+        "step": {
+          "version": "আপনার গেম ভার্সনের জন্য তৈরি মড ভার্সন বেছে নিন, বা সমর্থিত গেম ভার্সনের একটি ইনস্ট্যান্স ব্যবহার করুন।",
+          "conflict": "সংঘাতপূর্ণ মড আপডেট বা সরিয়ে ফেলুন।",
+          "diagnose": "ডাউনলোডই ব্যর্থ হলে ডায়াগনস্টিক্স চালান।"
+        }
+      },
+      "ll_unsupported": {
+        "cause": {
+          "new_version": "এই গেম ভার্সন LeviLamina-র ভার্সন তালিকার চেয়ে নতুন; এর জন্য LeviLamina প্রকাশের পর সমর্থন যোগ হয়।",
+          "preview": "LeviLamina সাধারণত শুধু Release ভার্সন সমর্থন করে।",
+          "uwp": "LeviLamina শুধু GDK ইনস্ট্যান্সে স্বয়ংক্রিয়ভাবে ইনস্টল হয়।"
+        },
+        "step": {
+          "wait": "ভার্সন তালিকা আপডেট হওয়া পর্যন্ত অপেক্ষা করুন (লঞ্চার আপডেট লাগবে না), তারপর রিফ্রেশ করুন।",
+          "supported_version": "অথবা LeviLamina সমর্থন করে এমন একটি গেম ভার্সন ইনস্টল করুন।"
+        }
+      },
+      "vcruntime": {
+        "cause": {
+          "missing": "Microsoft Visual C++ 2015–2022 রানটাইম (x64) ইনস্টল করা নেই।",
+          "damaged": "এটি ইনস্টল করা আছে কিন্তু ক্ষতিগ্রস্ত, অথবা রেজিস্ট্রিতে শুধু অবশিষ্টাংশ আছে।",
+          "system": "Windows-এ নিজেই সিস্টেম লাইব্রেরি নেই (কিছু ছাঁটা Windows বিল্ডে)।"
+        },
+        "step": {
+          "install": "Visual C++ রানটাইম ইনস্টল করুন (অ্যাডমিনিস্ট্রেটরের অনুমোদন লাগে)।",
+          "official_once": "তাতে না হলে একবার Microsoft Store থেকে Minecraft ইনস্টল করুন; এটি গেমের প্রয়োজনীয় সিস্টেম লাইব্রেরি ইনস্টল করে।",
+          "repair": "Store ভার্সনও না চললে Windows মেরামত করুন (sfc /scannow) বা আবার ইনস্টল করুন।"
+        }
+      },
+      "developer_mode": {
+        "cause": {
+          "off": "Windows ডেভেলপার মোড বন্ধ। চালু থাকলেই Windows শুধু UWP ইনস্ট্যান্স (এবং “সিস্টেমে রেজিস্টার করুন”) রেজিস্টার করে।",
+          "policy": "অফিস বা স্কুলের পিসিতে অ্যাডমিনিস্ট্রেটরের সেট করা পলিসি ডেভেলপার মোড আটকে দিতে পারে।"
+        },
+        "step": {
+          "enable": "ডেভেলপার মোড চালু করুন (অ্যাডমিনিস্ট্রেটরের অনুমোদন লাগে)।",
+          "settings": "অথবা নিজে Settings > System > For developers-এ চালু করুন।",
+          "policy": "সুইচ ধূসর হয়ে থাকলে পিসির অ্যাডমিনিস্ট্রেটরকে জিজ্ঞেস করুন।"
+        }
+      },
+      "uwp_conflict": {
+        "cause": {
+          "store": "Microsoft Store-এর Minecraft ইনস্টল করা আছে এবং অ্যাপ রেজিস্ট্রেশন ধরে রেখেছে।",
+          "other_launcher": "অন্য একটি লঞ্চার Minecraft-এর নিজস্ব কপি রেজিস্টার করেছে।"
+        },
+        "step": {
+          "backup": "আগে আপনার ওয়ার্ল্ডের ব্যাকআপ নিন (com.mojang ফোল্ডার)।",
+          "uninstall": "অন্য কপিটি Settings > Apps-এ আনইনস্টল করুন, অথবা যে লঞ্চার এটি রেজিস্টার করেছে সেখানে রেজিস্ট্রেশন বাতিল করুন।",
+          "retry": "তারপর এই ইনস্ট্যান্স আবার রেজিস্টার বা চালু করুন।"
+        }
+      },
+      "uwp_register": {
+        "cause": {
+          "developer_mode": "ডেভেলপার মোড বন্ধ।",
+          "conflict": "অন্য একটি Minecraft রেজিস্ট্রেশন এটির সাথে সংঘাত করছে।",
+          "dependency": "গেমের প্রয়োজনীয় একটি ফ্রেমওয়ার্ক প্যাকেজ (যেমন Microsoft.VCLibs) নেই।",
+          "folder": "ইনস্ট্যান্স ফোল্ডারে লেখা যায় না, অথবা এর পাথে ইংরেজি ছাড়া অন্য অক্ষর আছে।",
+          "deployment": "Windows-এর অ্যাপ ডিপ্লয়মেন্ট পরিষেবা ব্যর্থ হয়েছে; রিস্টার্ট করলে প্রায়ই ঠিক হয়।"
+        },
+        "step": {
+          "diagnose": "ডেভেলপার মোড, বর্তমান রেজিস্ট্রেশন ও ইনস্ট্যান্স পরীক্ষা করতে ডায়াগনস্টিক্স চালান।",
+          "developer_mode": "ডেভেলপার মোড চালু আছে কি না নিশ্চিত করুন।",
+          "conflict": "Settings > Apps-এ সংঘাতপূর্ণ Minecraft ইনস্টলেশন সরান (আগে ওয়ার্ল্ডের ব্যাকআপ নিন)।",
+          "restart": "Windows রিস্টার্ট করে আবার চেষ্টা করুন।",
+          "logs": "তবুও ব্যর্থ হলে ত্রুটির বিবরণসহ লঞ্চার লগ পাঠান।"
+        }
+      },
+      "uwp_dependency": {
+        "cause": {
+          "framework": "এই গেম ভার্সনের প্রয়োজনীয় একটি Windows ফ্রেমওয়ার্ক প্যাকেজ (যেমন Microsoft.VCLibs বা Microsoft.NET.Native) নেই।",
+          "old_windows": "ওই ফ্রেমওয়ার্ক ভার্সনের জন্য Windows খুব পুরোনো।"
+        },
+        "step": {
+          "store": "একবার Microsoft Store থেকে Minecraft ইনস্টল করুন; এটি এই ফ্রেমওয়ার্কগুলো ইনস্টল করে।",
+          "windows_update": "Windows আপডেট ইনস্টল করুন।",
+          "other_version": "অথবা অন্য গেম ভার্সন বেছে নিন।"
+        }
+      },
+      "uwp_system_version": {
+        "cause": {
+          "old_windows": "এই গেম ভার্সনের জন্য এই পিসির চেয়ে নতুন Windows ভার্সন দরকার।",
+          "locked": "এখানে Windows আপডেট করা যায় না (যেমন ভাড়া করা ক্লাউড পিসিতে)।"
+        },
+        "step": {
+          "other_version": "এই Windows ভার্সনে চলে এমন একটি গেম ভার্সন বেছে নিন।",
+          "windows_update": "অথবা Windows আপডেট করুন।"
+        }
+      },
+      "package_corrupt": {
+        "cause": {
+          "incomplete": "ডাউনলোড মাঝপথে থেমে গেছে বা অসম্পূর্ণ।",
+          "disk": "লেখার সময় ডিস্ক ত্রুটি বা খালি জায়গা কম ছিল।",
+          "antivirus": "অ্যান্টিভাইরাস সফটওয়্যার ফাইল বদলেছে বা লক করেছে।",
+          "format": "ফাইলটি সম্পূর্ণ Windows x64 Minecraft প্যাকেজ নয়।"
+        },
+        "step": {
+          "redownload": "ডাউনলোড পেজে ডাউনলোড করা প্যাকেজ মুছে আবার ডাউনলোড করুন।",
+          "disk": "কিছু ডিস্ক জায়গা খালি করুন।",
+          "antivirus": "ইনস্টল করার সময় লঞ্চারের ডেটা ফোল্ডারের অ্যান্টিভাইরাস স্ক্যান সাময়িকভাবে বন্ধ রাখুন।"
+        }
+      },
+      "install_failed": {
+        "cause": {
+          "vcruntime": "Visual C++ রানটাইম নেই বা ক্ষতিগ্রস্ত (তখন ইনস্টল ক্র্যাশ করে বা খালি ফোল্ডার রেখে যায়)।",
+          "disk": "ডিস্কে যথেষ্ট খালি জায়গা নেই।",
+          "path": "ডেটা ফোল্ডারের পাথে ইংরেজি ছাড়া অন্য অক্ষর আছে বা এটি সুরক্ষিত।",
+          "antivirus": "অ্যান্টিভাইরাস সফটওয়্যার এক্সট্র্যাকশন আটকাচ্ছে।",
+          "license": "অ্যাকাউন্টে এই ভার্সন নেই।"
+        },
+        "step": {
+          "diagnose": "অ্যাকাউন্ট লাইসেন্স, রানটাইম, ডিস্কের জায়গা ও নেটওয়ার্ক পরীক্ষা করতে ডায়াগনস্টিক্স চালান।",
+          "vcruntime": "Visual C++ রানটাইম ইনস্টল করুন।",
+          "path": "Program Files-এর বাইরে শুধু ইংরেজি পাথযুক্ত একটি ডেটা ফোল্ডার ব্যবহার করুন।",
+          "antivirus": "আপনার অ্যান্টিভাইরাসে লঞ্চারকে অনুমতি দিন।",
+          "report": "তবুও ব্যর্থ হলে লঞ্চার লগসহ GitHub-এ জানান।"
+        }
+      },
+      "gaming_services": {
+        "cause": {
+          "missing": "Gaming Services ইনস্টল করা নেই। Minecraft-এর GDK সংস্করণের এটি প্রয়োজন।",
+          "ltsc": "LTSC ও ছাঁটা Windows বিল্ডে Microsoft Store নেই, তাই স্বাভাবিকভাবে ইনস্টল করা যায় না, এবং এদের Xbox পরিষেবা প্রায়ই বন্ধ থাকে।",
+          "broken": "এটি ইনস্টল করা আছে কিন্তু ক্ষতিগ্রস্ত, বা এর Windows পরিষেবা বন্ধ।",
+          "proxy": "প্রক্সির কারণে ইনস্টলের সময় Microsoft Store আটকে যেতে পারে।"
+        },
+        "step": {
+          "store": "Microsoft Store থেকে ইনস্টল করুন (নিচের বোতাম), তারপর ফিরে এসে আবার পরীক্ষা করুন।",
+          "official_once": "Store বা Xbox অ্যাপ থেকে একবার Minecraft ইনস্টল করে চালু করলেও এটি ইনস্টল হয়ে যায়।",
+          "ltsc": "LTSC-তে Store ছাড়া Gaming Services ইনস্টলের জন্য FAQ দেখুন, এবং services.msc-এ Xbox পরিষেবাগুলো Automatic-এ সেট করুন।",
+          "diagnose": "এটি ইনস্টল ও এর পরিষেবা চালু আছে কি না দেখতে ডায়াগনস্টিক্স চালান।",
+          "repair": "ইনস্টল করা থাকলেও নেই বলে দেখালে এটি আনইনস্টল করুন, Windows রিস্টার্ট করুন এবং Store থেকে আবার ইনস্টল করুন।",
+          "ignore": "শুধু UWP ইনস্ট্যান্স ব্যবহার করলে এই বার্তা উপেক্ষা করতে পারেন।"
+        }
+      },
+      "update_failed": {
+        "cause": {
+          "network": "আপডেট ডাউনলোড করা যায়নি (GitHub বা মিরর অগম্য)।",
+          "permission": "লঞ্চারের ফোল্ডারে লেখা যায় না (যেমন অ্যাডমিনিস্ট্রেটর অধিকার ছাড়া Program Files-এর নিচে)।",
+          "asset": "রিলিজে এই লঞ্চারের জন্য কোনো আপডেট প্যাকেজ নেই (পুরোনো ভার্সন হাতে আপডেট করতে হয়)।",
+          "antivirus": "অ্যান্টিভাইরাস সফটওয়্যার লঞ্চার প্রতিস্থাপন আটকেছে।"
+        },
+        "step": {
+          "retry": "আবার চেষ্টা করতে লঞ্চার বন্ধ করে আবার চালু করুন।",
+          "mirror": "Settings > Package Management-এ “মিরর উৎস ব্যবহার করুন” চালু করুন।",
+          "manual": "GitHub Releases (বা অফিসিয়াল মিরর) থেকে সর্বশেষ ভার্সন ডাউনলোড করে এটির উপর ইনস্টল করুন।",
+          "admin": "লঞ্চার Program Files-এর নিচে ইনস্টল করা থাকলে আপডেটের সময় অ্যাডমিনিস্ট্রেটর প্রম্পটে অনুমতি দিন।"
+        }
+      },
+      "migration": {
+        "cause": {
+          "running": "Minecraft চলছে এবং গেম ফাইল ধরে রেখেছে।",
+          "locked": "অ্যান্টিভাইরাস সফটওয়্যার বা অন্য প্রোগ্রাম গেমের এক্সিকিউটেবল লক করেছে।",
+          "permission": "একটি ইনস্ট্যান্স ফোল্ডারে লেখা যায় না।"
+        },
+        "step": {
+          "close": "Minecraft বন্ধ করুন (Settings > Others-এ অবশিষ্ট প্রসেস বন্ধ করুন)।",
+          "retry": "লঞ্চার রিস্টার্ট করুন; প্রয়োজন থাকা পর্যন্ত এটি মাইগ্রেশন আবার চেষ্টা করে।",
+          "logs": "আবার ব্যর্থ হলে লঞ্চার লগ পাঠান।"
+        }
+      }
+    }
+  },
+  "diagnostics": {
+    "title_running": "ডায়াগনস্টিক্স চলছে…",
+    "title_failed": "ডায়াগনস্টিক্স চালানো যায়নি",
+    "title_problems_one": "{{count}}টি সমস্যা পাওয়া গেছে",
+    "title_problems_other": "{{count}}টি সমস্যা পাওয়া গেছে",
+    "title_ok": "কোনো সমস্যা পাওয়া যায়নি",
+    "scope_instance": "{{topic}} · {{instance}}",
+    "running_label": "পরীক্ষা চলছে",
+    "running_body": "রানটাইম, Windows সেটিংস, নেটওয়ার্ক ও অ্যাকাউন্ট পরীক্ষা হচ্ছে। এক মিনিট পর্যন্ত লাগে এবং আপনার পিসিতে কিছুই বদলায় না।",
+    "running_body_mac": "Wine, গেম রানটাইম, নেটওয়ার্ক অ্যাক্সেস ও অ্যাকাউন্ট লাইসেন্স পরীক্ষা হচ্ছে। এক মিনিট পর্যন্ত লাগে।",
+    "elapsed": "{{seconds}} সেকেন্ড অতিবাহিত",
+    "failed_body": "ডায়াগনস্টিক্স চালানো যায়নি। লঞ্চার রিস্টার্ট করে আবার চেষ্টা করুন।",
+    "no_problems_body": "যা পরীক্ষা করা হয়েছে সবই ঠিক আছে। সমস্যা চলতে থাকলে FAQ-তে আরও ক্ষেত্র আছে, এবং জানানোর সময় লঞ্চার লগ সহায়ক।",
+    "no_problems_body_mac": "ডায়াগনস্টিক্স সম্পন্ন। সমস্যা চলতে থাকলে লঞ্চারের লগ খুলতে পারেন।",
+    "problems_heading": "সমস্যা",
+    "notes_heading": "জেনে রাখা ভালো",
+    "passed_heading_one": "{{count}}টি পরীক্ষা উত্তীর্ণ",
+    "passed_heading_other": "{{count}}টি পরীক্ষা উত্তীর্ণ",
+    "other_checks": "অন্যান্য পরীক্ষা ({{count}})",
+    "caused_by_one": "এর কারণে আরও ১টি পরীক্ষা উত্তীর্ণ হয়নি:",
+    "caused_by_other": "এর কারণে আরও {{count}}টি পরীক্ষা উত্তীর্ণ হয়নি:",
+    "duration": "{{seconds}} সেকেন্ডে শেষ হয়েছে।",
+    "copy_report": "রিপোর্ট কপি করুন",
+    "copied": "রিপোর্ট কপি হয়েছে",
+    "run_again": "আবার চালান",
+    "clock_ahead": "এগিয়ে",
+    "clock_behind": "পিছিয়ে",
+    "status": {
+      "ok": "উত্তীর্ণ",
+      "info": "নোট",
+      "skip": "বাদ",
+      "warn": "সতর্কতা",
+      "fail": "সমস্যা"
+    },
+    "channel": {
+      "release": "রিলিজ",
+      "preview": "পূর্বরূপ",
+      "this": "এই ভার্সন"
+    },
+    "topic": {
+      "launch": "গেম চালু করা",
+      "install": "গেম ভার্সন ইনস্টল করা",
+      "download": "ডাউনলোডসমূহ",
+      "packages": "LeviLamina ও মড",
+      "license": "অ্যাকাউন্ট ও লাইসেন্স",
+      "uwp": "UWP রেজিস্ট্রেশন",
+      "full": "সম্পূর্ণ পরীক্ষা"
+    },
+    "reason": {
+      "timeout": "পরীক্ষা সময়মতো শেষ হয়নি।"
+    },
+    "endpoint": {
+      "ok": "পৌঁছানো যাচ্ছে ({{latency}} সে.)।",
+      "slow": "পৌঁছানো যাচ্ছে কিন্তু ধীর ({{latency}} সে.); এখান থেকে ডাউনলোডে সময় শেষ হয়ে যেতে পারে।",
+      "dns": "সার্ভারের নাম সমাধান করা যায়নি (DNS)। নেটওয়ার্ক বা DNS সেটিংস দেখুন, অথবা অন্য DNS সার্ভার চেষ্টা করুন।",
+      "tls": "নিরাপদ সংযোগ স্থাপন করা যায়নি। সিস্টেম ঘড়ি দেখুন, এবং HTTPS আটকানো যেকোনো প্রক্সি, “নেটওয়ার্ক অ্যাক্সিলারেটর” বা সিকিউরিটি সফটওয়্যার বন্ধ করুন।",
+      "timeout": "৮ সেকেন্ডের মধ্যে কোনো উত্তর নেই। নেটওয়ার্ক বা ফায়ারওয়াল এটি আটকাতে পারে।",
+      "proxy": "প্রক্সি সংযোগ ব্যর্থ করেছে। প্রক্সি অ্যাপ দেখুন, বা সিস্টেম প্রক্সি বন্ধ করুন।",
+      "refused": "সংযোগ প্রত্যাখ্যাত হয়েছে।",
+      "reset": "সংযোগ বিচ্ছিন্ন হয়েছে। ফায়ারওয়াল, প্রক্সি বা অস্থির নেটওয়ার্ক বাধা দিতে পারে।",
+      "other": "সংযোগ করা যায়নি।",
+      "rate_limited": "সার্ভার অনুরোধ সীমিত করছে (HTTP 429)। কয়েক মিনিট অপেক্ষা করুন।",
+      "server_error": "সার্ভার একটি ত্রুটি জানিয়েছে (HTTP {{http}})। এটি সার্ভারের দিকের সমস্যা; পরে আবার চেষ্টা করুন।",
+      "http_error": "সার্ভার HTTP {{http}} দিয়ে উত্তর দিয়েছে; ফাইলটি হয়তো সরে গেছে।"
+    },
+    "check": {
+      "wine_rosetta": {
+        "title": "Rosetta 2",
+        "ok": "Rosetta 2 উপলব্ধ।",
+        "fail": "Rosetta 2 উপলব্ধ নেই। Wine সেটিংসে স্বয়ংক্রিয় ইনস্টলেশন চালান।"
+      },
+      "wine_runtime": {
+        "title": "Wine রানটাইম",
+        "ok": "{{version}} পাওয়া গেছে। নির্বাচিত কন্টেইনার ইনিশিয়ালাইজ করা আছে।",
+        "missing": "কনফিগার করা পাথে কোনো চালানো যায় এমন Wine ইঞ্জিন পাওয়া যায়নি।",
+        "prefix": "নির্বাচিত Wine কন্টেইনার ইনিশিয়ালাইজ করা নেই। Wine সেটিংসে একটি ইনিশিয়ালাইজ করা কন্টেইনার তৈরি বা নির্বাচন করুন।",
+        "unsupported_arch": "MetalSharp Wine-এর জন্য Apple Silicon প্রয়োজন।",
+        "unsupported_os": "MetalSharp Wine-এর জন্য macOS 15 বা তার পরের ভার্সন প্রয়োজন।",
+        "graphics": "নির্বাচিত গ্রাফিক্স ব্যাকএন্ড উপলব্ধ নেই।",
+        "invalid": "Wine কনফিগারেশন অবৈধ। Wine সেটিংসে ইঞ্জিন ও কন্টেইনার দেখুন।",
+        "unavailable": "নির্বাচিত Wine ইঞ্জিন তার ভার্সন জানায়নি। পাথ দেখুন বা অন্য ইঞ্জিন বেছে নিন।",
+        "skip_rosetta": "ইঞ্জিন পরীক্ষার জন্য Rosetta 2 প্রয়োজন।",
+        "fail": "Wine পরীক্ষা শেষ করা যায়নি।"
+      },
+      "wine_graphics": {
+        "title": "Wine গ্রাফিক্স ব্যাকএন্ড",
+        "info": "কনফিগার করা ব্যাকএন্ড: {{backend}}।",
+        "skip": "গ্রাফিক্স ব্যাকএন্ড পরীক্ষা করতে একটি বৈধ Wine কনফিগারেশন প্রয়োজন।"
+      },
+      "wine_vcruntime": {
+        "title": "Wine-এ Visual C++ রানটাইম",
+        "ok": "নির্বাচিত কন্টেইনারে পাওয়া গেছে।",
+        "info": "নির্বাচিত কন্টেইনারে নেই। Minecraft চালুর সময় লঞ্চার এটি ইনস্টল করবে।",
+        "skip": "এই ডিপেন্ডেন্সি পরীক্ষা করতে একটি বৈধ Wine কনফিগারেশন প্রয়োজন।"
+      },
+      "wine_gameinput": {
+        "title": "Wine-এ GameInput",
+        "ok": "নির্বাচিত কন্টেইনারে পাওয়া গেছে।",
+        "info": "নির্বাচিত কন্টেইনারে নেই। Minecraft চালুর সময় লঞ্চার এটি ইনস্টল করবে।",
+        "skip": "এই ডিপেন্ডেন্সি পরীক্ষা করতে একটি বৈধ Wine কনফিগারেশন প্রয়োজন।"
+      },
+      "vcruntime": {
+        "title": "Visual C++ রানটাইম",
+        "ok": "ইনস্টল করা হয়েছে",
+        "missing": "Microsoft Visual C++ 2015–2022 রানটাইম (x64) ইনস্টল করা নেই। গেম, LeviLamina ও নেটিভ মডের এটি প্রয়োজন, এটি ছাড়া গেম ভার্সন ইনস্টল ক্র্যাশ করতে পারে।"
+      },
+      "gameinput": {
+        "title": "GameInput",
+        "ok": "ইনস্টল করা হয়েছে",
+        "missing": "Microsoft GameInput ইনস্টল করা নেই। ইনপুট ডিভাইসের জন্য Minecraft-এর GDK সংস্করণের এটি প্রয়োজন।",
+        "uwp": "UWP ইনস্ট্যান্সের প্রয়োজন নেই।"
+      },
+      "gaming_services": {
+        "title": "Microsoft Gaming Services",
+        "ok": "ইনস্টল করা ও চালু আছে।",
+        "missing": "Gaming Services ইনস্টল করা নেই। এটি ছাড়া Minecraft-এর GDK সংস্করণ চালু হয় না। Microsoft Store থেকে ইনস্টল করুন; LTSC বা ছাঁটা Windows-এ ম্যানুয়াল ইনস্টলারের জন্য FAQ দেখুন।",
+        "disabled": "Gaming Services ইনস্টল করা আছে কিন্তু এর Windows পরিষেবা বন্ধ। Services (services.msc) খুলে “Gaming Services” Automatic-এ সেট করুন এবং Windows রিস্টার্ট করুন।",
+        "uwp": "UWP ইনস্ট্যান্সের প্রয়োজন নেই।"
+      },
+      "xbox_services": {
+        "title": "Xbox পরিষেবা",
+        "ok": "বন্ধ নয়।",
+        "disabled": "এই Xbox পরিষেবাগুলো বন্ধ: {{services}}। LTSC ও “অপটিমাইজড” Windows বিল্ড প্রায়ই এগুলো বন্ধ করে, যা Xbox সাইন-ইন ও Gaming Services নষ্ট করে। Services (services.msc)-এ এগুলো Manual বা Automatic-এ সেট করুন।",
+        "uwp": "UWP ইনস্ট্যান্সের প্রয়োজন নেই।"
+      },
+      "developer_mode": {
+        "title": "Windows ডেভেলপার মোড",
+        "ok": "চালু।",
+        "fail_off": "ডেভেলপার মোড বন্ধ। চালু থাকলেই Windows শুধু UWP ইনস্ট্যান্স রেজিস্টার করে, তাই এই ইনস্ট্যান্স চালু বা রেজিস্টার করা যাবে না।",
+        "info_off": "বন্ধ। এটি শুধু UWP ইনস্ট্যান্স ও “সিস্টেমে রেজিস্টার করুন”-এর জন্য দরকার।",
+        "gdk": "GDK ইনস্ট্যান্স চালু করতে প্রয়োজন নেই।"
+      },
+      "webview2": {
+        "title": "WebView2 রানটাইম",
+        "ok": "ইনস্টল করা হয়েছে",
+        "missing": "নেই; লঞ্চার উইন্ডো চালু হওয়ার সময় এটি ইনস্টল করে।"
+      },
+      "data_root": {
+        "title": "ডেটা ফোল্ডার",
+        "ok": "{{path}}-এ লেখা যায়।",
+        "not_writable": "লঞ্চার {{path}}-এ লিখতে পারছে না। Settings > Basic Settings-এ সুরক্ষিত স্থানের (যেমন Program Files) বাইরের একটি ডেটা ফোল্ডার বেছে নিন, অথবা এর অনুমতি ও Controlled folder access দেখুন।",
+        "non_ascii": "ডেটা ফোল্ডার {{path}}-এ ইংরেজি ছাড়া অন্য অক্ষর আছে। এমন পাথে কিছু গেম কম্পোনেন্ট ও মড ব্যর্থ হয়; শুধু ইংরেজি অক্ষর ও অঙ্কের পাথ সবচেয়ে নিরাপদ।",
+        "unknown": "ডেটা ফোল্ডার ঠিক করা নেই।"
+      },
+      "disk_space": {
+        "title": "ডিস্কের খালি জায়গা",
+        "ok": "{{path}}-এর ড্রাইভে {{free}} GB খালি।",
+        "low": "{{path}}-এর ড্রাইভে মাত্র {{free}} GB খালি। একটি গেম ভার্সন ইনস্টলে প্রায় 10 GB লাগে (প্যাকেজ এবং এক্সট্র্যাক্ট করা গেম)।",
+        "unknown": "খালি জায়গা পড়া যায়নি।"
+      },
+      "appdata_link": {
+        "title": "Minecraft ডেটা ফোল্ডার",
+        "ok": "অন্য টুলের তৈরি কোনো লিংক পাওয়া যায়নি।",
+        "link": "{{path}} একটি সিম্বলিক লিংক বা জাংশন, সাধারণত BedrockBoot বা অনুরূপ টুলের তৈরি। এটি ভার্সন আইসোলেশনের সাথে সংঘাত করে এবং ওয়ার্ল্ড ও মড হারিয়ে গেছে বলে দেখাতে বা অপর্যাপ্ত স্টোরেজ জানাতে পারে। ওই টুলের ভার্সন আইসোলেশন বন্ধ করুন বা লিংকটি সরান (আগে ওয়ার্ল্ডের ব্যাকআপ নিন)।"
+      },
+      "elevation": {
+        "title": "অ্যাডমিনিস্ট্রেটর অধিকার",
+        "ok": "লঞ্চার অ্যাডমিনিস্ট্রেটর হিসেবে চলছে না।",
+        "warn_elevated": "লঞ্চার অ্যাডমিনিস্ট্রেটর হিসেবে চলছে। তখন Windows অ্যাকাউন্ট বাছাই না দেখিয়েই সাইন ইন করে, তাই অ্যাকাউন্ট বদলালে পুরোনোটিতেই ফিরে যাচ্ছে বলে মনে হয়। অ্যাডমিনিস্ট্রেটর অধিকার ছাড়া লঞ্চার আবার চালু করুন।",
+        "info_elevated": "লঞ্চার অ্যাডমিনিস্ট্রেটর হিসেবে চলছে।"
+      },
+      "account": {
+        "title": "Microsoft অ্যাকাউন্ট",
+        "ok": "সাইন ইন হয়েছে",
+        "signed_out": "কোনো Microsoft অ্যাকাউন্টে সাইন ইন করা নেই। গেম ভার্সন ডাউনলোড ও ইনস্টল করতে Minecraft-এর মালিক অ্যাকাউন্ট দরকার।",
+        "unreachable": "একটি অ্যাকাউন্ট নির্বাচিত, কিন্তু নিশ্চিত করতে Xbox Live-এ পৌঁছানো যায়নি। এটি সংযোগের সমস্যা, সাইন-আউট নয়: সংযোগ কাজ না করা পর্যন্ত আবার সাইন ইন করে লাভ নেই।"
+      },
+      "license": {
+        "title": "গেম লাইসেন্স",
+        "summary": "Release: {{release_state}}; Preview: {{preview_state}}।",
+        "ok": "দুটি চ্যানেলেরই লাইসেন্স আছে।",
+        "channel_authorized": "এই অ্যাকাউন্টে {{channel}} আছে।",
+        "channel_not_entitled": "এই অ্যাকাউন্টে {{channel}} নেই।",
+        "channel_trial": "Microsoft {{channel}}-এর জন্য শুধু ট্রায়াল লাইসেন্স দিয়েছে।",
+        "channel_error": "{{channel}} লাইসেন্স পরীক্ষা করা যায়নি।",
+        "signed_out": "আগে সাইন ইন করুন।",
+        "unreachable": "Xbox Live-এ পৌঁছানো যায়নি, তাই লাইসেন্স পরীক্ষা হয়নি।"
+      },
+      "proxy": {
+        "title": "প্রক্সি",
+        "ok_none": "কোনো প্রক্সি সেট করা নেই; লঞ্চার সরাসরি সংযোগ করে।",
+        "info_manual": "সংযোগ Windows সিস্টেম প্রক্সি {{address}}-এর মাধ্যমে যায়, যা সাড়া দিচ্ছে। তবুও ডাউনলোড ব্যর্থ হলে প্রক্সি অ্যাপ লঞ্চারকে অনুমতি দেয় কি না দেখুন, বা এর TUN মোড ব্যবহার করুন।",
+        "info_env": "সংযোগ এনভায়রনমেন্ট ভ্যারিয়েবলের প্রক্সির ({{address}}) মাধ্যমে যায়, যা সাড়া দিচ্ছে।",
+        "info_pac": "Windows একটি প্রক্সি সেটআপ স্ক্রিপ্ট ({{pac}}) ব্যবহার করে; সংযোগ তা অনুসরণ করে।",
+        "info_auto": "Windows স্বয়ংক্রিয়ভাবে প্রক্সি সেটিংস শনাক্ত করে; সংযোগ সেগুলো অনুসরণ করে।",
+        "unreachable": "Windows-এ সেট করা প্রক্সি {{address}} সাড়া দেয় না। সাধারণত এর মানে সেটিংস না ফিরিয়ে একটি প্রক্সি অ্যাপ বন্ধ করা হয়েছে, ফলে প্রতিটি সংযোগ ব্যর্থ হয় (“connection to 127.0.0.1 failed”)। Windows Settings > Network & internet > Proxy-তে প্রক্সি বন্ধ করুন, বা প্রক্সি অ্যাপ চালু করুন।",
+        "unreachable_env": "HTTP_PROXY / HTTPS_PROXY এনভায়রনমেন্ট ভ্যারিয়েবলের প্রক্সি {{address}} সাড়া দেয় না, তাই প্রতিটি সংযোগ ব্যর্থ হয়। প্রক্সি অ্যাপ চালু করুন, অথবা ওই ভ্যারিয়েবলগুলো মুছে (Windows-এ “Edit environment variables for your account” খুঁজুন) লঞ্চার রিস্টার্ট করুন।",
+        "unknown": "প্রক্সি সেটিংস পড়া যায়নি।"
+      },
+      "mirror": {
+        "title": "মিরর উৎস",
+        "info_on": "“মিরর উৎস ব্যবহার করুন” চালু: GitHub ডাউনলোড মিররের মাধ্যমে যায়।",
+        "info_off": "“মিরর উৎস ব্যবহার করুন” বন্ধ: GitHub-এ সরাসরি যাওয়া হয়, যা এই নেটওয়ার্কে কাজ করে।",
+        "github_unreachable": "“মিরর উৎস ব্যবহার করুন” বন্ধ, এবং এই নেটওয়ার্কে GitHub-এ দ্রুত পৌঁছানো যাচ্ছে না। Settings > Package Management-এ এটি চালু করুন; তখন ভার্সন তালিকা, LeviLamina ও আপডেট মিররের মাধ্যমে যাবে।"
+      },
+      "clock": {
+        "title": "সিস্টেম ঘড়ি",
+        "ok": "সিস্টেম ঘড়ি সঠিক।",
+        "skew": "সিস্টেম ঘড়ি {{skew}} মিনিট {{direction}}। ভুল ঘড়ি নিরাপদ সংযোগ, Microsoft সাইন-ইন ও লাইসেন্স পরীক্ষা নষ্ট করে। Windows Settings > Time & language-এ “Set time automatically” চালু করুন।",
+        "no_server": "কোনো সার্ভার সাড়া দেয়নি, তাই ঘড়ির তুলনা করা যায়নি।"
+      },
+      "ep_microsoft_auth": {
+        "title": "Microsoft সাইন-ইন (login.live.com)"
+      },
+      "ep_xbox_store": {
+        "title": "Microsoft Store ক্যাটালগ (লাইসেন্স)"
+      },
+      "ep_xbox_packages": {
+        "title": "Xbox ডাউনলোড পরিষেবা (গেম প্যাকেজ)"
+      },
+      "ep_version_db": {
+        "title": "গেম ভার্সন তালিকা (GitHub)"
+      },
+      "ep_github": {
+        "title": "GitHub (LeviLamina ও মড)"
+      },
+      "ep_levimc": {
+        "title": "levimc.org"
+      },
+      "ep_github_proxy": {
+        "title": "GitHub প্রক্সি ({{proxy}})",
+        "inactive_ok": "ব্যবহৃত হচ্ছে না (মিরর বন্ধ), কিন্তু পৌঁছানো যাচ্ছে: “মিরর উৎস ব্যবহার করুন” চালু করলে এই নেটওয়ার্কে কাজ করবে।",
+        "inactive_fail": "ব্যবহৃত হচ্ছে না, এবং এই নেটওয়ার্কে পৌঁছানোও যাচ্ছে না।"
+      },
+      "ep_ll_db": {
+        "title": "LeviLamina ভার্সন তালিকা",
+        "ok": "লোড হয়েছে ({{count}}টি গেম ভার্সন তালিকাভুক্ত)।"
+      },
+      "ll_support": {
+        "title": "এই ভার্সনের জন্য LeviLamina সমর্থন",
+        "ok": "গেম ভার্সন {{version}} সমর্থিত (সর্বশেষ LeviLamina {{latest}})।",
+        "unsupported": "গেম ভার্সন {{version}} এখনও LeviLamina-র ভার্সন তালিকায় নেই। নতুন গেম ভার্সনের সমর্থন LeviLamina প্রকাশের পর যোগ হয়; অপেক্ষা করুন, বা সমর্থিত ভার্সন ব্যবহার করুন।",
+        "uwp": "LeviLamina শুধু GDK ইনস্ট্যান্সে স্বয়ংক্রিয়ভাবে ইনস্টল হয়।",
+        "db_unavailable": "LeviLamina ভার্সন তালিকা লোড করা যায়নি।",
+        "unknown_version": "ইনস্ট্যান্সের গেম ভার্সন অজানা।"
+      },
+      "instance_files": {
+        "title": "ইনস্ট্যান্স ফাইল",
+        "ok": "পাওয়া গেছে ({{type}} {{version}})।",
+        "dir_missing": "ইনস্ট্যান্স ফোল্ডার {{path}} নেই। এটি সরানো বা মুছে ফেলা হয়ে থাকতে পারে, অথবা ডেটা ফোল্ডার বদলেছে।",
+        "manifest_missing": "{{path}}-এ AppxManifest.xml নেই; ইনস্ট্যান্স অসম্পূর্ণ। আবার ইনস্টল করুন।",
+        "exe_missing": "গেমের এক্সিকিউটেবল নেই ({{path}})। অ্যান্টিভাইরাস সফটওয়্যার এটি কোয়ারেন্টিনে রাখতে পারে, বা ইনস্টলেশন শেষ হয়নি। কোয়ারেন্টিন থেকে পুনরুদ্ধার করুন বা ইনস্ট্যান্স আবার ইনস্টল করুন।"
+      },
+      "instance_path": {
+        "title": "ইনস্ট্যান্স পাথ",
+        "ok": "পাথ ঠিক আছে।",
+        "non_ascii": "ইনস্ট্যান্স পাথ {{path}}-এ ইংরেজি ছাড়া অন্য অক্ষর আছে। এমন পাথে কিছু কম্পোনেন্ট ও মড ব্যর্থ হয়; ইনস্ট্যান্সের নাম বদলান বা ডেটা ফোল্ডার শুধু ইংরেজি পাথে সরান।",
+        "long": "ইনস্ট্যান্স পাথ অনেক লম্বা ({{path}})। ইনস্ট্যান্সের নাম ছোট করুন বা ডেটা ফোল্ডার ড্রাইভ রুটের কাছে সরান।"
+      },
+      "instance_running": {
+        "title": "চলমান গেম",
+        "ok": "এই ইনস্ট্যান্স চলছে না।",
+        "running": "এই ইনস্ট্যান্স চলছে। আবার চালু করা বা এর ফাইল বদলানোর আগে গেম বন্ধ করুন (বা Settings > Others > Process Manager-এ শেষ করুন)।"
+      },
+      "registration": {
+        "title": "Windows-এ রেজিস্ট্রেশন",
+        "ok_this": "এই ইনস্ট্যান্সটিই Windows-এ রেজিস্টার করা {{channel}} Minecraft অ্যাপ।",
+        "info_none": "Windows-এ কোনো {{channel}} Minecraft অ্যাপ রেজিস্টার করা নেই। UWP ইনস্ট্যান্স চালুর সময় স্বয়ংক্রিয়ভাবে রেজিস্টার হয়।",
+        "warn_other": "Windows-এ আরেকটি {{channel}} Minecraft রেজিস্টার করা আছে ({{path}}), যেমন Microsoft Store ভার্সন বা অন্য লঞ্চারের রেজিস্টার করা। এটি এই ইনস্ট্যান্সকে আটকাতে পারে: ওয়ার্ল্ডের ব্যাকআপ নিয়ে Settings > Apps-এ এটি আনইনস্টল করুন।",
+        "info_other": "Windows-এ আরেকটি {{channel}} Minecraft রেজিস্টার করা আছে ({{path}})। এটি শুধু “সিস্টেমে রেজিস্টার করুন” ব্যবহার করলে গুরুত্বপূর্ণ।"
+      }
+    }
+  },
+  "gameaccount": {
+    "title": "Minecraft সাইন-ইন",
+    "success": "Minecraft-এ সাইন ইন হয়েছে",
+    "failed": "গেম সাইন-ইন সম্পন্ন হয়নি",
+    "expired": "সাইন-ইন কোডের মেয়াদ শেষ",
+    "closed": "গেম সাইন-ইন শেষ হয়েছে",
+    "waiting": "Microsoft যাচাই পেজ খোলা আছে। ব্রাউজারে আপনার অ্যাকাউন্ট নিশ্চিত করুন।",
+    "browser_error": "ব্রাউজার খোলা যায়নি। নিচের বোতামটি চেষ্টা করুন।",
+    "copy_error": "কোড কপি করা যায়নি। নির্বাচন করে নিজে কপি করুন।",
+    "code": "Microsoft সাইন-ইন কোড",
+    "collapse": "সাইন-ইন নোটিশ ছোট করুন",
+    "open": "যাচাই খুলুন",
+    "copy": "কোড কপি করুন",
+    "copied": "কপি হয়েছে",
+    "keep_game_open": "যাচাইয়ের সময় গেম খোলা রাখুন",
+    "expires": "কোডের অবশিষ্ট সময়",
+    "return_to_game": "যাচাই সম্পন্ন। আপনার গেমে ফিরে যান।",
+    "retry_in_game": "গেমে ফিরে আবার সাইন-ইন বেছে নিন।"
+  },
+  "deeplink": {
+    "dialog_notice": "একটি ওয়েবসাইট বা অন্য অ্যাপের levilauncher:// লিংক এই মড ইনস্টল করতে বলেছে। আপনি ইনস্ট্যান্স বেছে নিশ্চিত না করা পর্যন্ত কিছুই ইনস্টল হবে না।",
+    "mod_label": "মড",
+    "compatible_only": "শুধু যেসব ইনস্ট্যান্সের গেম ভার্সন এই মড সমর্থন করে সেগুলোই তালিকাভুক্ত।",
+    "no_compatible_instance": "আপনার কোনো ইনস্ট্যান্সই এই মডের সমর্থিত গেম ভার্সন চালায় না, তাই সবগুলো তালিকাভুক্ত করা হয়েছে।",
+    "not_in_catalog": "লিংকটি {{id}} চেয়েছে, যা LeviMC-তে নেই বা খুঁজে পাওয়া যায়নি। কিছুই ইনস্টল হয়নি।",
+    "load_failed": "লিংকটি {{id}} চেয়েছিল। কিছুই ইনস্টল হয়নি।",
+    "version_unavailable": "লিংকটি {{name}}-এর ভার্সন {{version}} চেয়েছে, যার {{platform}}-এর জন্য কোনো বিল্ড নেই। কিছুই ইনস্টল হয়নি; এর বদলে নিচ থেকে একটি ভার্সন বেছে নিন।",
+    "variant_unavailable": "লিংকটি {{name}}-এর {{variant}} ভ্যারিয়েন্ট চেয়েছে, যার {{platform}}-এর জন্য কোনো বিল্ড নেই। কিছুই ইনস্টল হয়নি।",
+    "no_installable_version": "{{name}}-এর এমন কোনো ভার্সন নেই যা {{platform}}-এ ইনস্টল করা যায়। কিছুই ইনস্টল হয়নি।",
+    "no_instances": "লিংকটি একটি মড ইনস্টল করতে বলছে, কিন্তু এখনও কোনো ইনস্ট্যান্স নেই। একটি তৈরি করে আবার লিংক খুলুন।",
+    "server_needs_lip": "লিংকটি একটি সার্ভারে {{name}} ইনস্টল করতে বলছে। সার্ভার lip দিয়ে সেট আপ করা হয়, যা ইনস্টল করা নেই: {{url}} থেকে এটি নিন, তারপর লিংকটি আবার খুলুন। কিছুই ইনস্টল করা হয়নি।"
+  },
+  "import": {
+    "file_filter": "ইম্পোর্টযোগ্য ফাইল",
+    "choose_files": "ফাইল বেছে নিন…",
+    "choose_folders": "ফোল্ডার বেছে নিন…",
+    "more_options": "আরও ইম্পোর্ট অপশন",
+    "drop_hint": "ইম্পোর্ট করতে ওয়ার্ল্ড, প্যাক, অ্যাড-অন, মড (.mcworld .mcpack .mcaddon .mcmod .mcmodpack .zip .toml .dll) বা ফোল্ডার এখানে ছেড়ে দিন",
+    "overwrite_body": "একই নাম বা UUID-র কিছু আগে থেকেই ইনস্টল করা আছে। ওভাররাইট করবেন?",
+    "dll": {
+      "title": "DLL মডের ম্যানিফেস্ট পূরণ করুন",
+      "description": "একটি .dll মড হিসেবে লোড হতে manifest.json লাগে। ফিল্ডগুলো পূরণ করুন; প্রিভিউতে যে ফাইল লেখা হবে তা দেখানো হয়।",
+      "name": "নাম",
+      "version": "সংস্করণ",
+      "type": "ধরন",
+      "author": "নির্মাতা",
+      "author_placeholder": "ঐচ্ছিক",
+      "entry": "এন্ট্রি (.dll ফাইল)",
+      "preview": "manifest.json প্রিভিউ",
+      "name_required": "একটি নাম লিখুন",
+      "name_invalid": "নামে / \\ : < > \" | ? * থাকতে পারবে না এবং নাম . বা .. হতে পারবে না",
+      "version_invalid": "1.0.0-এর মতো ভার্সন ব্যবহার করুন",
+      "type_preload_native": "গেম শুরুর আগে লঞ্চার লোড করে",
+      "type_native": "LeviLamina লোড করে"
+    }
+  },
+  "packagespage": {
+    "kind": {
+      "mods": "মড",
+      "resource": "রিসোর্স প্যাক",
+      "behavior": "বিহেভিয়ার প্যাক",
+      "skin": "স্কিন প্যাক",
+      "world": "ওয়ার্ল্ড"
+    },
+    "count": {
+      "mods": "{{count}}টি মড",
+      "resource": "{{count}}টি রিসোর্স প্যাক",
+      "behavior": "{{count}}টি বিহেভিয়ার প্যাক",
+      "skin": "{{count}}টি স্কিন প্যাক",
+      "world": "{{count}}টি ওয়ার্ল্ড"
+    },
+    "dependency": "ডিপেন্ডেন্সি",
+    "file_label": "ফাইল {{id}}",
+    "uninstall_title": "প্যাকেজ আনইনস্টল",
+    "uninstall_package": "প্যাকেজ আনইনস্টল",
+    "uninstall_body": "{{name}} প্যাকেজ আনইনস্টল করবেন? এটি যে মড ও প্যাক ইনস্টল করেছে সেগুলোও এর সাথে সরে যাবে।",
+    "uninstall_world_note": "এটি যে ওয়ার্ল্ড ইনস্টল করেছে সেগুলো থেকে যাবে; আর না চাইলে ওয়ার্ল্ড তালিকা থেকে মুছে ফেলুন।",
+    "uninstall_success": "{{name}} আনইনস্টল হয়েছে",
+    "expand": "প্রসারিত করুন",
+    "collapse": "সংকুচিত করুন",
+    "empty": "এই ইনস্ট্যান্সের কোনো কনটেন্ট প্যাকেজ ম্যানেজারের মাধ্যমে ইনস্টল করা হয়নি।"
+  },
+  "resource": {
+    "details_title": "রিসোর্সের বিবরণ",
+    "details_aria_label": "রিসোর্সের বিবরণ",
+    "readme": "README",
+    "size": "আকার",
+    "modified": "পরিবর্তিত",
+    "installed_in": "{{instance}}-এ ইনস্টল করা",
+    "manage_packages": "প্যাকেজ পরিচালনা করুন",
+    "members": "ইনস্টল করা কনটেন্ট",
+    "local_info": "লোকাল তথ্য",
+    "own_name": "নিজস্ব নাম",
+    "min_engine_version": "সর্বনিম্ন ইঞ্জিন ভার্সন",
+    "entry": "এন্ট্রি",
+    "mod_type": "ধরন",
+    "path": "অবস্থান",
+    "not_found": "এই রিসোর্স আর ইনস্টল করা নেই",
+    "package_items": "প্যাকেজে {{count}}টি আইটেম",
+    "source": {
+      "catalog": "প্যাকেজ তালিকা",
+      "curseforge": "CurseForge",
+      "lip-local": "লোকাল প্যাকেজ",
+      "unmanaged": "হাতে ইম্পোর্ট করা"
+    },
+    "kind": {
+      "mod": "মড",
+      "behavior": "বিহেভিয়ার প্যাক",
+      "resource": "রিসোর্স প্যাক",
+      "skin": "স্কিন প্যাক",
+      "world": "ওয়ার্ল্ড",
+      "mixed": "অ্যাড-অন"
+    },
+    "delete_managed": "{{name}} প্যাকেজ ইনস্টল করেছে: এর বদলে প্যাকেজটি আনইনস্টল করুন",
+    "delete_dependency": "{{name}} অন্য একটি প্যাকেজের ডিপেন্ডেন্সি: এর বদলে সেই প্যাকেজটি আনইনস্টল করুন"
+  },
+  "modpack": {
+    "export": {
+      "section_title": "মডপ্যাক হিসেবে শেয়ার করুন",
+      "section_body": "এই ইনস্ট্যান্স মডপ্যাক হিসেবে এক্সপোর্ট করুন, যা আপনার বন্ধুরা এক ধাপে ইম্পোর্ট করতে পারবে। গেম ফাইল কখনও অন্তর্ভুক্ত হয় না; বাইরের মড সুনির্দিষ্ট ভার্সন দিয়ে উল্লেখ করা হয়।",
+      "button": "মডপ্যাক এক্সপোর্ট করুন",
+      "title": "মডপ্যাক এক্সপোর্ট করুন",
+      "description": "কী শেয়ার করবেন বেছে নিন। বাইরে থেকে ইনস্টল করা প্যাকেজ সুনির্দিষ্ট ভার্সন দিয়ে উল্লেখ করা হয় এবং ইম্পোর্টের সময় ডাউনলোড হয়; অন্য কোথাও নেই এমন জিনিসই শুধু ফাইলে রাখা হয়।",
+      "confirm": "এক্সপোর্ট…",
+      "save_title": "মডপ্যাক সংরক্ষণ করুন",
+      "file_filter": "মডপ্যাক (.mcmodpack)",
+      "done": "মডপ্যাক {{path}}-এ সংরক্ষিত হয়েছে",
+      "failed": "এক্সপোর্ট ব্যর্থ হয়েছে ({{code}})",
+      "name": "নাম",
+      "version": "সংস্করণ",
+      "id": "প্যাকেজ ID",
+      "description_label": "বিবরণ",
+      "id_invalid": "modpack.local/my-pack-এর মতো একটি মডিউল পাথ ব্যবহার করুন",
+      "version_invalid": "1.0.0-এর মতো ভার্সন ব্যবহার করুন",
+      "name_required": "একটি নাম লিখুন",
+      "kind_modpack": "LeviLamina {{leviLamina}} সহ Minecraft {{game}}-এর মডপ্যাক: ইম্পোর্ট করলে সেগুলো নিয়ে একটি নতুন ইনস্ট্যান্স তৈরি হয়।",
+      "kind_modpack_no_loader": "LeviLamina ছাড়া Minecraft {{game}}-এর মডপ্যাক: ইম্পোর্ট করলে ওই গেম ভার্সনের একটি নতুন ইনস্ট্যান্স তৈরি হয়।",
+      "game_differs": "এই ইনস্ট্যান্স Minecraft {{game}} চালায়, কিন্তু এই ভার্সনের LeviLamina ইম্পোর্টের সময় Minecraft {{setup}} সেট আপ করে।",
+      "player": "প্লেয়ারের ওয়ার্ল্ড",
+      "contents": "বিষয়বস্তু",
+      "size": "প্যাক করা: {{size}}",
+      "empty": "এখনও শেয়ার করার কিছু নেই।",
+      "required": "আবশ্যক",
+      "progress": "{{total}}টির মধ্যে {{done}}টি প্যাক হচ্ছে",
+      "group": {
+        "dependency": "ডিপেন্ডেন্সি",
+        "config": "মড কনফিগারেশন",
+        "mod": "মড",
+        "localPackage": "লোকাল প্যাকেজ",
+        "world": "ওয়ার্ল্ড",
+        "addon": "অ্যাড-অন",
+        "behaviorPack": "বিহেভিয়ার প্যাক",
+        "resourcePack": "রিসোর্স প্যাক",
+        "skinPack": "স্কিন প্যাক"
+      },
+      "group_hint": {
+        "dependency": "ইম্পোর্টের সময় এখানে ইনস্টল করা সুনির্দিষ্ট ভার্সনে ডাউনলোড হয়।",
+        "config": "আপনার সেটিংস, মডের ডিফল্টের উপর প্রয়োগ করা হয়।",
+        "mod": ".mcmod হিসেবে ফাইলে রাখা হয়।",
+        "localPackage": "ফাইলে রাখা হয়, কারণ এগুলো লোকাল ফাইল থেকে ইনস্টল করা হয়েছিল।",
+        "world": ".mcworld হিসেবে ফাইলে রাখা হয়।",
+        "addon": ".mcaddon হিসেবে ফাইলে রাখা হয়।",
+        "behaviorPack": ".mcpack হিসেবে ফাইলে রাখা হয়।",
+        "resourcePack": ".mcpack হিসেবে ফাইলে রাখা হয়।",
+        "skinPack": ".mcpack হিসেবে ফাইলে রাখা হয়।"
+      }
+    },
+    "import": {
+      "title": "মডপ্যাক ইম্পোর্ট করুন",
+      "description": "এই মডপ্যাক যে গেমের জন্য তৈরি তা নিয়ে (এবং প্রয়োজন হলে LeviLamina সহ) একটি নতুন ইনস্ট্যান্স সেট আপ করে, তারপর এর মড, কনফিগারেশন ও কনটেন্ট ইনস্টল করে।",
+      "install_here": "বর্তমান ইনস্ট্যান্সে ইনস্টল করুন",
+      "create": "ইনস্ট্যান্স তৈরি করুন",
+      "download_and_create": "গেম ডাউনলোড করে তৈরি করুন",
+      "target": "LeviLamina {{leviLamina}} সহ Minecraft {{game}}",
+      "target_game": "Minecraft {{game}}",
+      "target_no_loader": "LeviLamina ছাড়া Minecraft {{game}}",
+      "installer_ready": "গেম ইনস্টলার আগেই ডাউনলোড করা আছে এবং আবার ব্যবহার করা হবে।",
+      "installer_download": "আগে গেম ইনস্টলার ডাউনলোড হবে; শেষ হলে আপনাকে ইনস্ট্যান্স তৈরি করতে বলা হবে।",
+      "installer_missing": "এই গেম ভার্সনের জন্য ডাউনলোডযোগ্য কোনো ইনস্টলার নেই।",
+      "download_started": "Minecraft {{version}} ডাউনলোড হচ্ছে। শেষ হলে আপনাকে ইনস্ট্যান্স তৈরি করতে বলা হবে।",
+      "failed": "এই মডপ্যাক ইম্পোর্ট করা যাচ্ছে না ({{code}})"
+    }
+  },
+  "playerOptions": {
+    "section_title": "গেম অপশন",
+    "section_body": "একজন প্লেয়ারের options.txt সম্পাদনা করুন: গ্রাফিক্স, কন্ট্রোল ও গেমের প্রতি প্লেয়ারের জন্য রাখা অন্যান্য সেটিংস।",
+    "open": "অপশন সম্পাদনা",
+    "title": "গেম অপশন (options.txt)",
+    "description": "সংরক্ষণ করলে মান লেখা হয়; আগে গেম বন্ধ করুন, নইলে বন্ধ হওয়ার সময় গেম সেগুলো ওভাররাইট করে দেবে।",
+    "player": "প্লেয়ার",
+    "search": "কী বা মান খুঁজুন",
+    "empty": "কোনো অপশন নেই। এই প্লেয়ার দিয়ে গেম চালু করার পর এগুলো দেখা যায়।",
+    "key": "কী",
+    "value": "মান",
+    "add": "অপশন যোগ করুন",
+    "remove": "সরান",
+    "save": "সেভ করুন",
+    "save_count": "{{count}}টি পরিবর্তন সংরক্ষণ করুন",
+    "saved": "{{count}}টি অপশন সংরক্ষিত হয়েছে",
+    "failed": "অপশন আপডেট করা যায়নি ({{code}})",
+    "backup_hint": "প্রতিবার সংরক্ষণের আগের ফাইল এর পাশে options.txt.backup হিসেবে রাখা হয়।"
+  },
+  "packages": {
+    "hooks_confirm": {
+      "title": "এই প্যাকেজগুলোর কমান্ড চালাবেন?",
+      "body": "এই প্যাকেজগুলো ইনস্টল বা আনইনস্টল করার সময় এই কম্পিউটারে কমান্ড চালায়। প্যাকেজগুলোকে বিশ্বাস করলেই কেবল সেগুলো চালান।",
+      "run": "কমান্ড চালান",
+      "skip": "কমান্ড এড়িয়ে যান",
+      "uninstall": "আনইনস্টল",
+      "hint": "এড়িয়ে গেলে প্যাকেজগুলো তাদের কমান্ড ছাড়াই ইনস্টল হয়। কমান্ড পরিবর্তিত হলে আপনাকে আবার জিজ্ঞাসা করা হবে। সেটিংস → প্যাকেজ থেকে হুক কমান্ড বন্ধ করা যায়।"
+    }
+  }
+}

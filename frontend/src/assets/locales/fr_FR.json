@@ -1046,6 +1046,7 @@
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED": "Certains paquets gérés n'ont pas pu être installés",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING": "Certains paquets gérés n'ont pas été restaurés",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "Certaines versions de paquets gérés ne correspondent pas à la sauvegarde",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFIG_MOD_MISSING": "Certaines configurations de mods n’ont pas été restaurées, car ces mods ne sont pas installés",
     "ERR_AUTH_FAILED": "Impossible d’autoriser les téléchargements pour le compte actuel. Vérifiez votre connexion, actualisez le compte depuis l’avatar du lanceur et réessayez.",
     "ERR_AUTH_TIMEOUT": "Délai de connexion dépassé. Réessaie.",
     "ERR_AUTH_DEVICE_CACHE": "Impossible de lire le cache d'autorisation de l'appareil. Vérifie l'utilisateur Windows actuel et les autorisations de fichier.",
@@ -1113,7 +1114,10 @@
     "ERR_MODPACK_NO_GAME_DEPENDENCY": "Ce modpack n’indique pas de quel Minecraft ou LeviLamina il a besoin.",
     "ERR_MODPACK_LOADER_DB": "Impossible de charger la liste des versions de LeviLamina. Vérifiez votre connexion et réessayez.",
     "ERR_MODPACK_NO_GAME": "Aucune version publiée de Minecraft ne satisfait les besoins de ce modpack.",
-    "ERR_MODPACK_NO_GAME_VERSION": "La version du jeu de cette instance est inconnue ou n’est pas une version comme 1.21.130 : elle ne peut pas être exportée en modpack."
+    "ERR_MODPACK_NO_GAME_VERSION": "La version du jeu de cette instance est inconnue ou n’est pas une version comme 1.21.130 : elle ne peut pas être exportée en modpack.",
+    "ERR_OPTIONS_NOT_FOUND": "Ce joueur n’a pas encore de options.txt. Lancez d’abord le jeu avec ce joueur.",
+    "ERR_OPTIONS_INVALID": "Une clé ne peut pas contenir « : » et une valeur ne peut pas contenir de saut de ligne.",
+    "ERR_OPTIONS_NO_PLAYER": "Cette instance n’a pas encore de profil de joueur. Lancez le jeu et connectez-vous d’abord."
   },
   "filemanager": {
     "sort": {
@@ -1877,5 +1881,24 @@
       "uninstall": "uninstall",
       "hint": "Skipping installs the packages without their commands. You are asked again for commands that change. Settings → Packages turns hook commands off."
     }
+  },
+  "playerOptions": {
+    "section_title": "Options du jeu",
+    "section_body": "Modifier le fichier options.txt d’un joueur : graphismes, commandes et autres réglages que le jeu enregistre par joueur.",
+    "open": "Modifier les options",
+    "title": "Options du jeu (options.txt)",
+    "description": "Les valeurs sont écrites à l’enregistrement ; fermez d’abord le jeu, sinon il les écrase en quittant.",
+    "player": "Joueur",
+    "search": "Rechercher une clé ou une valeur",
+    "empty": "Aucune option. Elles apparaissent après avoir lancé le jeu avec ce joueur.",
+    "key": "Clé",
+    "value": "Valeur",
+    "add": "Ajouter une option",
+    "remove": "Supprimer",
+    "save": "Enregistrer",
+    "save_count": "Enregistrer {{count}} modifications",
+    "saved": "{{count}} options enregistrées",
+    "failed": "Impossible de mettre à jour les options ({{code}})",
+    "backup_hint": "Le fichier d’avant chaque enregistrement est conservé à côté sous le nom options.txt.backup."
   }
 }

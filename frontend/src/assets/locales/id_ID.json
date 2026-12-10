@@ -1,0 +1,2978 @@
+{
+  "file_open": {
+    "target": "Instans target",
+    "isolated": "Konten akan diimpor ke data game terisolasi instans ini.",
+    "shared": "Konten akan diimpor ke data game yang dibagikan oleh instans yang kompatibel.",
+    "target_missing": "Instans yang dipilih sudah tidak tersedia."
+  },
+  "app": {
+    "administrator": "Administrator",
+    "administrator_description": "Berjalan sebagai administrator. Login menggunakan autentikasi Windows secara langsung; untuk memilih akun, mulai ulang tanpa hak administrator.",
+    "settings": "Pengaturan"
+  },
+  "nav": {
+    "versions": "Instans",
+    "more": "Lainnya",
+    "about": "Tentang",
+    "back": "Kembali",
+    "forward": "Maju",
+    "breadcrumb": "Breadcrumb",
+    "home": "Beranda",
+    "local_install": "Instalasi Lokal",
+    "mods": "Mod",
+    "updating": "Pembaruan Launcher"
+  },
+  "theme": {
+    "toggle": "Ganti tema"
+  },
+  "launcherpage": {
+    "launch_button": "Luncurkan",
+    "content_manage": "Manajemen Sumber Daya",
+    "go_version_settings": "Pengaturan Instans",
+    "manage_versions": "Instans",
+    "search_versions": "Cari berdasarkan nama instans atau versi game",
+    "open_exe_dir": "Buka Direktori Instalasi Game",
+    "register_system_button": "Daftarkan ke Sistem",
+    "registered_tip": "Terdaftar",
+    "levilamina_update_available": "Pembaruan Tersedia",
+    "register": {
+      "installing": {
+        "title": "Mendaftarkan ke Sistem",
+        "body": "Sedang mendaftarkan ke sistem. Harap tunggu…"
+      },
+      "success": {
+        "title": "Pendaftaran Selesai",
+        "body": "Instans telah didaftarkan. Anda dapat meluncurkannya dari daftar aplikasi sistem."
+      },
+      "failed": {
+        "title": "Pendaftaran Gagal",
+        "body": "Terjadi kesalahan saat pendaftaran. Coba lagi atau periksa lingkungan sistem."
+      }
+    },
+    "delete": {
+      "complete": {
+        "title": "Penghapusan Selesai",
+        "content": "Instans yang dipilih berhasil dihapus!",
+        "close_button": "Tutup"
+      },
+      "confirm": {
+        "title": "Konfirmasi Hapus",
+        "content": "Yakin ingin menghapus instans ini? Tindakan ini tidak dapat dibatalkan."
+      }
+    },
+    "launch": {
+      "failed": {
+        "title": "Kesalahan Peluncuran",
+        "content": "Pastikan file instans dan runtime yang diperlukan lengkap, hapus mod, add-on, atau paket sumber daya yang tidak kompatibel, lalu coba lagi.",
+        "close_button": "Tutup"
+      },
+      "force_run_button": "Paksa Luncurkan"
+    },
+    "currentVersion": "Instans Saat Ini",
+    "vcruntime": {
+      "completing": {
+        "title": "Memperbaiki file game",
+        "body": "Mengunduh file runtime yang hilang. Harap tunggu…"
+      },
+      "installing": {
+        "title": "Menginstal Visual C++ Runtime",
+        "body": "Mengunduh dan menginstal Microsoft Visual C++ Runtime, harap tunggu…",
+        "preparing": "Menyiapkan unduhan…"
+      },
+      "missing": {
+        "title": "Visual C++ Runtime Tidak Ada",
+        "body": "Microsoft Visual C++ 2015-2022 Redistributable (x64) diperlukan untuk menjalankan game. Instal sekarang?",
+        "install_now": "Instal Sekarang"
+      }
+    },
+    "loader_migration": {
+      "title": "Memperbarui loader",
+      "body": "Memperbarui instans yang terinstal agar berfungsi dengan loader LeviLauncher yang baru. Proses ini hanya berjalan sekali. Harap tunggu…",
+      "preparing": "Menyiapkan pembaruan…",
+      "failed": "Pemindahan instans Anda sekali jalan ke pengaturan mod loader baru gagal. Instans Anda tidak diubah."
+    },
+    "mclaunch": {
+      "preparing": {
+        "title": "Menyiapkan Minecraft",
+        "vcruntime": "Menginstal Visual C++ runtime…",
+        "gameinput": "Menginstal GameInput…",
+        "runtime": "Menyiapkan komponen kompatibilitas Wine…"
+      },
+      "loading": {
+        "title": "Meluncurkan Minecraft",
+        "body": "Menunggu jendela game muncul, harap tunggu…"
+      }
+    },
+    "shortcut": {
+      "create_button": "Buat Pintasan Desktop",
+      "success": {
+        "title": "Pintasan Dibuat",
+        "body": "Pintasan desktop untuk instans ini telah dibuat."
+      }
+    },
+    "gameinput": {
+      "installing": {
+        "title": "Menginstal GameInput",
+        "body": "Mengunduh dan memulai penginstal. Ikuti petunjuk sistem untuk menyelesaikan.",
+        "preparing": "Menyiapkan unduhan…"
+      },
+      "missing": {
+        "title": "Komponen GameInput Tidak Ada",
+        "body": "Microsoft GameInput diperlukan untuk menjalankan game. Instal sekarang?",
+        "install_now": "Instal Sekarang"
+      }
+    },
+    "gs": {
+      "missing": {
+        "title": "Microsoft Gaming Services Tidak Ada",
+        "body": "Microsoft Gaming Services tidak terdeteksi. Minecraft memerlukan komponen ini untuk berjalan.",
+        "open_store": "Buka Store untuk Menginstal",
+        "ignore_forever": "Abaikan dan jangan ingatkan lagi"
+      }
+    },
+    "install_confirm": {
+      "title": "Instalasi Selesai?",
+      "body": "Setelah penginstal selesai, pilih \"Selesai, Periksa Ulang\". Jika masih berjalan, lanjutkan menginstal.",
+      "continue": "Lanjutkan Menginstal",
+      "done_and_check": "Selesai, Periksa Ulang"
+    },
+    "currentVersion_none": "Tidak ada",
+    "version_select": {
+      "title": "Pilih Instans",
+      "unknown": "TIDAK DIKETAHUI"
+    },
+    "tip": {
+      "version_selector": "Gunakan dropdown instans untuk berpindah instans saat ini dengan cepat.",
+      "version_search": "Cari berdasarkan nama instans atau versi game sebelum memilih dari daftar dropdown.",
+      "manage_versions": "Pilih \"Instans\" di panel dropdown untuk menginstal, mengimpor, atau mengatur instans.",
+      "quick_actions_menu": "Menu di samping tombol luncurkan menyediakan pengaturan instans, pintasan desktop, folder game, dan aksi pendaftaran sistem.",
+      "launch_dependencies": "Jika GameInput, Visual C++ Runtime, atau Gaming Services tidak ada, LeviLauncher memandu Anda menginstalnya sebelum peluncuran.",
+      "mods_card": "Kartu Mod menampilkan mod yang aktif untuk instans saat ini dan membuka halaman Mod lengkap dengan satu klik.",
+      "content_counts_card": "Kartu Konten menampilkan jumlah dunia, paket sumber daya, dan paket perilaku, dan setiap baris membuka halaman yang sesuai.",
+      "content_download_sources": "Gunakan kartu Resource Hub untuk menjelajahi LeviMC dan CurseForge tanpa keluar dari launcher.",
+      "settings_personalize": "Pengaturan memungkinkan Anda menyesuaikan tema, warna, latar belakang, dan opsi tampilan lainnya sesuai selera.",
+      "settings_storage_path": "Anda dapat mengubah jalur penyimpanan di Pengaturan. Pastikan direktori tujuan dapat ditulis sebelum memindahkan konten.",
+      "download_mirror": "Jika unduhan lambat, coba ganti mirror atau opsi jaringan terkait di Pengaturan.",
+      "open_source": "LeviLauncher bersifat open source. Gunakan GitHub issues untuk melaporkan masalah launcher atau menyarankan perbaikan.",
+      "backup_worlds": "Cadangkan dunia penting secara rutin sebelum mencoba paket sumber daya, paket perilaku, atau mod baru."
+    },
+    "edition": "Edisi Bedrock"
+  },
+  "moddedcard": {
+    "title": "Mod",
+    "content": {
+      "none": "Tidak ada mod yang terpasang"
+    },
+    "manage": "Kelola Mods",
+    "by_author": "oleh {{author}}"
+  },
+  "download_manager": {
+    "install_prompt": {
+      "title": "Unduhan selesai",
+      "description": "“{{name}}” selesai diunduh. Instal sekarang?",
+      "confirm": "Instal sekarang",
+      "later": "Nanti"
+    },
+    "title": "Manajer Unduhan",
+    "description": "Lihat dan kelola tugas unduhan saat ini",
+    "no_downloads": "Tidak ada tugas unduhan aktif",
+    "unknown_file": "File Tidak Dikenal",
+    "actions": {
+      "retry": "Coba lagi"
+    },
+    "queue": {
+      "added": "Ditambahkan ke antrean unduhan",
+      "queued": "Dalam antrean",
+      "paused": "Dijeda",
+      "pause": "Berhentikan(pause)",
+      "resume": "Lanjutkan"
+    },
+    "upgrade_prompt": {
+      "title": "Unduhan selesai",
+      "confirm": "Tingkatkan instans",
+      "description": "{{version}} telah diunduh. Tingkatkan {{name}} ke versi itu sekarang?"
+    },
+    "indicator": {
+      "tooltip": "Unduhan: {{active}} berjalan, {{queued}} antre, {{paused}} dijeda"
+    }
+  },
+  "updating": {
+    "title": "Memperbarui LeviLauncher",
+    "body": "Meminta izin administrator dan menjalankan pembaruan. Jangan tutup jendela ini selama pembaruan.",
+    "body_mac": "Mengunduh image disk penginstal macOS. Setelah dibuka, keluar dari launcher dan seret LeviLauncher ke Applications.",
+    "mac_installer_opened": "Image disk penginstal dibuka di Finder. Keluar dari LeviLauncher dan seret aplikasi baru ke Applications untuk menyelesaikan pembaruan.",
+    "failed_title": "Pembaruan Gagal",
+    "phase": {
+      "download": "Unduh Paket Pembaruan",
+      "install": "Instal Pembaruan"
+    },
+    "status": {
+      "checking": "Memeriksa pembaruan",
+      "verifying": "Memverifikasi integritas paket",
+      "elevating": "Meminta izin administrator",
+      "restarting": "Memulai ulang launcher"
+    },
+    "errors": {
+      "generic": "Pembaruan tidak dapat diselesaikan. Silakan coba lagi nanti.",
+      "update_admin_required": "Izin administrator diperlukan untuk melanjutkan pembaruan.",
+      "update_asset_missing": "Paket pembaruan tidak ada atau memiliki nama yang tidak terduga.",
+      "update_release_unavailable": "Informasi pembaruan saat ini tidak tersedia. Silakan coba lagi nanti.",
+      "update_verify_failed": "Verifikasi paket pembaruan gagal.",
+      "update_download_failed": "Gagal mengunduh paket pembaruan.",
+      "update_install_failed": "Gagal menginstal paket pembaruan.",
+      "update_restart_failed": "Launcher yang diperbarui gagal dimulai ulang secara otomatis."
+    }
+  },
+  "downloadpage": {
+    "error": {
+      "already_downloading": "File ini sedang diunduh"
+    },
+    "changelog": {
+      "title": "Changelog Terbaru"
+    },
+    "status": {
+      "downloaded": "Sudah diunduh",
+      "not_downloaded": "Belum diunduh",
+      "checking": "Memeriksa…"
+    },
+    "table": {
+      "aria_label": "Tabel Versi",
+      "empty": "Tidak ada data",
+      "header": {
+        "version": "Versi",
+        "type": "Jenis",
+        "status": "STATUS",
+        "loader": "Pemuat",
+        "actions": "AKSI"
+      },
+      "type": {
+        "release": "Rilis",
+        "preview": "Pratinjau"
+      }
+    },
+    "topcontent": {
+      "types": "Jenis",
+      "types_all": "Semua",
+      "status": "Status",
+      "status_all": "Semua",
+      "status_downloaded": "Sudah diunduh",
+      "status_not_downloaded": "Belum diunduh",
+      "loader": "Pemuat",
+      "input": {
+        "placeholder": "Cari berdasarkan versi…"
+      }
+    },
+    "actions": {
+      "delete_installer": "Hapus penginstal"
+    },
+    "bottomcontent": {
+      "total": "Total {{count}} versi"
+    },
+    "install_folder": {
+      "confirm_title": "Instal Instans",
+      "name_label": "Nama Instans",
+      "default_name": "Instans {{version}} Saya",
+      "placeholder_name": "Masukkan nama instans",
+      "enable_isolation": "Isolasi instans",
+      "enable_isolation_desc": "Simpan data game instans ini (dunia, pengaturan, dan cache) di folder tersendiri alih-alih berbagi data Minecraft seluruh sistem.",
+      "inherit_label": "Warisi Dari",
+      "inherit_hint": "Salin data dari instans terisolasi lain dengan jenis yang sama",
+      "inherit_none": "Tanpa Pewarisan",
+      "inherit_gdk": "Warisi dari data game bersama"
+    },
+    "mirror": {
+      "no_recommended": "Tidak ada mirror yang direkomendasikan",
+      "download_started": "Unduhan dimulai…",
+      "title": "Pilih Mirror Unduhan",
+      "target": "Target unduhan",
+      "testing": "Menguji…",
+      "unselected": "Belum dipilih",
+      "copy_link": "Salin Tautan",
+      "recommended": "Mirror yang Direkomendasikan",
+      "auto_testing": "Menguji otomatis…",
+      "others": "Mirror Lainnya",
+      "no_mirrors": "Tidak ada mirror tersedia untuk versi ini.",
+      "filename_fallback": "(file)",
+      "retest": "Uji Ulang",
+      "download_selected": "Unduh dari Mirror Terpilih",
+      "install_button": "Instal",
+      "install_selected": "Instal dari Mirror Terpilih"
+    },
+    "progress": {
+      "unknown_error": "Kesalahan tidak diketahui"
+    },
+    "download": {
+      "success_body": "File diunduh: "
+    },
+    "delete": {
+      "title": "Hapus penginstal?",
+      "body": "Ini akan menghapus penginstal: ",
+      "warning": "Tindakan ini tidak dapat dibatalkan.",
+      "success_body": "Penginstal dihapus: "
+    },
+    "install": {
+      "levilamina_label": "Instal LeviLamina",
+      "levilamina_desc": "Instal loader LeviLamina secara otomatis",
+      "version_label": "Versi",
+      "ll_version_label": "Versi LeviLamina",
+      "ll_version_placeholder": "Pilih versi LeviLamina",
+      "estimated_size": "Ukuran terinstal (perkiraan)",
+      "target": "Target Instalasi",
+      "success_title": "Instalasi Selesai",
+      "success": "Instalasi berhasil diselesaikan",
+      "progress": "Progres Instalasi",
+      "custom_installer": {
+        "label": "Pilih penginstal lokal (.msixvc)",
+        "hint": "Secara default, LeviLauncher menggunakan file yang sudah ada di folder penginstal Anda"
+      },
+      "levilamina_unsupported": "LeviLamina tidak didukung untuk versi game ini",
+      "title": "Instal",
+      "wine_bridge_label": "Instal LeviWineBridge",
+      "wine_bridge_recommended": "Direkomendasikan",
+      "wine_bridge_desc": "Meningkatkan Minecraft di macOS: login Xbox di dalam launcher, perbaikan input Wine & pintasan Cmd, konsol terminal native, dan font cadangan CJK.",
+      "wine_bridge_checking": "Memeriksa kompatibilitas LeviWineBridge…",
+      "wine_bridge_incompatible": "Belum ada rilis LeviWineBridge yang cocok dengan versi LeviLamina yang dipilih.",
+      "wine_bridge_unavailable": "Tidak dapat memeriksa ketersediaan LeviWineBridge. Anda dapat mencoba lagi atau menginstalnya nanti dari katalog mod.",
+      "wine_bridge_installing": "Menginstal LeviWineBridge…",
+      "wine_bridge_failed_toast": "Game dan LeviLamina telah diinstal, tetapi LeviWineBridge gagal diinstal.",
+      "wine_bridge_failed_title": "LeviWineBridge tidak terinstal",
+      "wine_bridge_failed_body": "Minecraft dan LeviLamina siap dimainkan. Anda dapat menginstal LeviWineBridge nanti dari katalog mod.",
+      "wine_bridge_open_catalog": "Instal LeviWineBridge",
+      "pending_mod_hint": "{{name}} {{version}} akan diinstal setelah instans dibuat.",
+      "pending_mod_installing": "Menginstal {{name}}…",
+      "pending_mod_failed_title": "Instans telah dibuat, tetapi {{name}} tidak dapat diinstal"
+    },
+    "customappx": {
+      "modal": {
+        "1": {
+          "header": "Informasi Versi",
+          "body": {
+            "select": {
+              "item1": "Rilis",
+              "item2": "Pratinjau"
+            }
+          },
+          "footer": {
+            "install_button": "Instal"
+          }
+        }
+      }
+    }
+  },
+  "onboarding": {
+    "title": "Penyiapan Peluncuran Pertama",
+    "subtitle": "Harap atur jalur konten dan bahasa terlebih dahulu",
+    "unsaved": {
+      "title": "Perubahan yang Belum Disimpan",
+      "body": "Ada perubahan pada jalur konten yang belum disimpan. Simpan sebelum menyelesaikan?",
+      "save": "Simpan dan Selesai"
+    }
+  },
+  "settings": {
+    "wine": {
+      "runtime": "Runtime Wine",
+      "configuration": "Grafis & tampilan",
+      "advanced": "Lanjutan & pemeliharaan",
+      "advanced_desc": "Kompatibilitas, penjadwalan CPU, cache shader, dan jalur manual",
+      "manual_paths": "Jalur manual",
+      "backend_options": "Batas frame rate dan MetalFX tersedia dengan Mullion, D3DMetal, dan VKD3D-Proton.",
+      "metalsharp_options": "Batas frame rate, MetalFX, dan Metal HUD memerlukan MetalSharp Wine.",
+      "download_source": "Sumber unduhan",
+      "proxy_preset": "Preset proxy",
+      "in_use": "Digunakan",
+      "unsupported": "Tidak didukung",
+      "managed": {
+        "run_in_background": "Jalankan di latar belakang",
+        "show_progress": "Lihat progres instalasi",
+        "show_result": "Lihat hasil instalasi",
+        "continue_install": "Lanjutkan instalasi",
+        "not_configured": "Wine belum dikonfigurasi",
+        "install": "Instal MetalSharp Wine",
+        "retry": "Coba lagi penyiapan Wine",
+        "failed": "Penyiapan Wine gagal",
+        "ready": "Wine siap dan terpilih",
+        "progress": "Menyiapkan Wine",
+        "required": "Siapkan Wine sebelum menginstal Minecraft.",
+        "open_settings": "Buka pengaturan Wine",
+        "mirror_desc": "Gunakan mirror GitHub untuk unduhan Wine. Jika gagal, LeviLauncher mencoba GitHub secara langsung.",
+        "rosetta_title": "Instal Rosetta",
+        "rosetta_body": "Wine memerlukan Rosetta untuk menjalankan game Windows di Apple Silicon. Dengan memilih Setuju dan instal, Anda menyetujui lisensi perangkat lunak Rosetta dari Apple. LeviLauncher melanjutkan secara otomatis setelah instalasi.",
+        "rosetta_info": "Baca informasi instalasi Rosetta dari Apple",
+        "rosetta_confirm": "Setuju dan instal",
+        "stage": {
+          "rosetta": "Periksa Rosetta",
+          "runtime": "Unduh dan verifikasi MetalSharp Wine",
+          "extract": "Ekstrak runtime yang ditandatangani",
+          "initialize": "Inisialisasi prefix Wine",
+          "select": "Verifikasi dan pilih Wine"
+        },
+        "status": {
+          "working": "Sedang berjalan",
+          "installing": "Menginstal Rosetta. Konfirmasikan di macOS jika diminta.",
+          "downloading": "Mengunduh",
+          "verifying": "Memeriksa SHA-256",
+          "fallback": "Mirror gagal. Mencoba GitHub secara langsung.",
+          "done": "Selesai",
+          "dependencies": "Menginstal dependensi Minecraft",
+          "skipped": "Dilewati"
+        },
+        "upgrade": "Tingkatkan ke MetalSharp Wine",
+        "legacy": "Sikarugir sedang dipilih. Peningkatan membuat prefix MetalSharp Wine terpisah dan tetap menyimpan runtime lama.",
+        "cleanup_legacy": "Hapus runtime lama",
+        "cleanup_legacy_desc": "Runtime Sikarugir yang tidak terpakai masih ada di disk ({{size}}). Anda dapat menghapusnya untuk mengosongkan ruang tanpa memengaruhi dunia atau mod Anda.",
+        "cleanup_legacy_done": "Runtime Sikarugir lama telah dihapus.",
+        "update_to": "Perbarui ke {{version}}",
+        "version_label": "Rilis tersedia",
+        "version_latest": "Terbaru",
+        "version_installed": "Terpasang",
+        "version_desc": "Ganti atau instal ulang rilis MetalSharp Wine tertentu. Prefix Wine, dunia, dan status login Anda tetap terjaga.",
+        "update_available_desc": "Versi {{latest}} tersedia (terinstal: {{current}}). Pembaruan menyegarkan runtime dengan tetap menjaga prefix dan status login Anda.",
+        "refresh_versions": "Segarkan",
+        "switch_version": "Ganti versi",
+        "install_version": "Instal versi",
+        "installed_versions": "Versi terinstal",
+        "installed_total": "{{count}} versi · {{size}}",
+        "delete_version": "Menghapus",
+        "delete_confirm_title": "Hapus versi MetalSharp Wine?",
+        "delete_confirm_body": "Ini akan menghapus MetalSharp Wine {{version}} ({{size}}) dan mengosongkan ruang disk. Prefix Wine bersama, dunia, dan status login Anda tidak terpengaruh.",
+        "version_switched": "Beralih ke MetalSharp Wine {{version}}.",
+        "version_removed": "MetalSharp Wine {{version}} dihapus.",
+        "version_manager": "Manajemen versi",
+        "summary_update": "Pembaruan {{latest}} tersedia",
+        "summary_cleanup": "Versi lama dapat dihapus",
+        "summary_up_to_date": "Sudah terbaru"
+      },
+      "errors": {
+        "ERR_WINE_DOWNLOAD_STALLED": "Unduhan berhenti berprogres. Coba lagi untuk melanjutkannya.",
+        "ERR_WINE_INVALID_GITHUB_PROXY": "Masukkan URL proxy HTTP atau HTTPS yang valid.",
+        "ERR_WINE_ROSETTA_INSTALL": "Rosetta tidak dapat diinstal. Periksa jaringan atau izin macOS Anda lalu coba lagi.",
+        "ERR_WINE_INSTALL_BUSY": "Penyiapan Wine sedang berjalan.",
+        "ERR_WINE_ASSET_CHECKSUM": "File yang diunduh gagal divalidasi. Coba unduh lagi.",
+        "ERR_WINE_CONTAINER_INIT": "Wine tidak selesai diinisialisasi. Coba ulangi penyiapan.",
+        "ERR_WINE_UNSUPPORTED_ARCH": "MetalSharp Wine memerlukan Apple Silicon.",
+        "ERR_WINE_UNSUPPORTED_OS": "MetalSharp Wine memerlukan macOS 15 atau lebih baru.",
+        "ERR_WINE_GRAPHICS_BACKEND_UNAVAILABLE": "Backend grafis yang dipilih tidak tersedia.",
+        "ERR_WINE_RUNTIME_SIGNATURE": "Tidak dapat memverifikasi tanda tangan MetalSharp Wine.",
+        "ERR_WINE_ACCOUNT_MIGRATION": "Tidak dapat menyalin cache akun Wine sebelumnya.",
+        "ERR_WINE_LEGACY_SETTINGS": "Levi tidak dapat membaca konfigurasi Wine yang aktif. Runtime lama dipertahankan.",
+        "ERR_WINE_LEGACY_IN_USE": "Beralih dari runtime Sikarugir lama sebelum menghapusnya.",
+        "ERR_WINE_RELEASE_NOT_FOUND": "Rilis MetalSharp Wine yang dipilih tidak ditemukan.",
+        "ERR_WINE_VERSION_IN_USE": "Beralih ke versi lain sebelum menghapus runtime MetalSharp Wine yang aktif.",
+        "ERR_WINE_VERSION_INVALID": "Jalur MetalSharp Wine yang dipilih tidak valid."
+      },
+      "setup": {
+        "next": "Berikutnya",
+        "back_to_list": "Kembali ke daftar Wine",
+        "title": "Siapkan Wine",
+        "ready": "Wine siap",
+        "change": "Ganti Wine",
+        "keep_current": "Pertahankan Wine saat ini",
+        "choose_or_install": "Pilih lingkungan Wine atau instal Wine untuk menjalankan Minecraft.",
+        "rescan": "Pindai lagi",
+        "manual": "Pilih jalur…",
+        "needs_prefix": "Prefix belum diinisialisasi",
+        "use": "Gunakan Wine ini",
+        "install_help": "Instal MetalSharp Wine di pengaturan Wine.",
+        "install_next": "Pilih runtime baru setelah instalasi selesai.",
+        "terminal_started": "Pilih runtime baru setelah instalasi selesai.",
+        "skip": "Siapkan nanti",
+        "save_next": "Simpan dan Lanjutkan"
+      },
+      "scan": "Pindai Mac / PC ini",
+      "install": "Instal Wine…",
+      "found": "Ditemukan {{count}} instalasi Wine",
+      "empty": "Instalasi Wine tidak ditemukan.",
+      "use": "Pilih",
+      "install_terminal": "Instal di Terminal",
+      "install_instructions": "Petunjuk instalasi resmi",
+      "install_help": "Instal MetalSharp Wine di pengaturan Wine.",
+      "install_manual": "Buka petunjuk instalasi resmi.",
+      "installer_started": "Penginstal dibuka di Terminal.",
+      "title": "Wine",
+      "app": "Bundel aplikasi Wine (opsional)",
+      "executable": "Executable Wine",
+      "prefix": "Prefix Wine",
+      "choose": "Pilih…",
+      "choose_path": "Pilih {{field}}",
+      "graphics": "Backend grafis",
+      "graphics_auto": "Default runtime",
+      "graphics_auto_mullion": "Otomatis (Mullion)",
+      "graphics_auto_metalsharp": "Otomatis (D3DMetal)",
+      "graphics_d3dmetal": "D3DMetal",
+      "graphics_wined3d": "WineD3D (OpenGL)",
+      "sync": "Sinkronisasi",
+      "sync_auto": "Default runtime",
+      "sync_msync": "MSync",
+      "sync_esync": "ESync",
+      "sync_none": "Dinonaktifkan",
+      "left_command_is_ctrl": "Petakan Command Kiri ke Ctrl",
+      "left_command_is_ctrl_desc": "Petakan Command Kiri ke Ctrl di dalam game (mengaktifkan Cmd+C/V, berlari, dan Cmd+Q untuk membuang tumpukan tanpa keluar; memetakan Option Kiri ke Alt).",
+      "save": "Simpan",
+      "check": "Periksa versi",
+      "reload": "Muat ulang",
+      "working": "Memeriksa pengaturan Wine",
+      "saved": "Tersimpan.",
+      "checked": "{{version}}",
+      "graphics_mullion": "Mullion (Metal)",
+      "graphics_vkd3d": "VKD3D-Proton (Vulkan)",
+      "d3dmetal_version": "Versi D3DMetal",
+      "d3dmetal_version_auto": "Otomatis (disarankan)",
+      "d3dmetal_version_gptk4": "GPTK 4 (Beta)",
+      "d3dmetal_version_gptk3": "GPTK 3 (Stabil)",
+      "group_rendering": "Rendering & Frame Rate",
+      "group_scheduling": "Penjadwalan CPU & Kompatibilitas",
+      "group_maintenance": "Diagnostik & Pemeliharaan",
+      "metal3_mode": "Mode kompatibilitas Metal 3",
+      "metal3_mode_desc": "Utamakan jalur Metal 3 yang lebih stabil di macOS 27+; nonaktifkan hanya untuk menguji Metal 4.",
+      "retina_mode": "Resolusi Retina",
+      "retina_mode_desc": "Render pada resolusi fisik 2×; otomatis berpasangan dengan upscaling dan pembatasan piksel panel saat diaktifkan.",
+      "retina_d3dmetal_warn": "Retina merender 4× piksel. Pasangkan dengan MetalFX Performance (2.0×) (memerlukan LeviWineBridge di bawah D3DMetal) atau nonaktifkan Retina agar frame pacing stabil.",
+      "retina_quality_warn": "Retina 2× dengan Quality (1.33×) masih merender ~2.3×–2.4× piksel, yang dapat membebani GPU dan memicu lonjakan frame time VSync.",
+      "retina_off_warn": "Retina 2× tanpa MetalFX merender 4× piksel dan dapat menyebabkan penurunan frame yang parah.",
+      "retina_no_upscale_warn": "Retina 2× merender 4× piksel tanpa upscaling MetalFX dan dapat mengurangi stabilitas frame rate.",
+      "retina_performance_tip": "Pasangan Retina yang disarankan: rendering internal tetap mendekati 1× piksel logis sementara MetalFX melakukan upscale dengan bersih ke output Retina 2×.",
+      "retina_balanced_tip": "Retina 2× dengan Balanced (1.5×) merender ~1.8× piksel. Beralih ke Performance (2.0×) atau nonaktifkan Retina jika frame time berfluktuasi saat memakai shader.",
+      "standard_performance_tip": "Pada resolusi standar 1×, Performance (2.0×) merender dengan seperempat jumlah piksel dan bisa tampak buram; Off atau Quality (1.33×) disarankan kecuali Retina diaktifkan.",
+      "d3dmetal4_metalfx_unavailable": "Beralih ke mode kompatibilitas Metal 3 untuk memakai penskalaan MetalFX launcher dengan D3DMetal.",
+      "d3dmetal_metalfx_tip": "D3DMetal menggunakan MetalFX spatial scaler bawaan. Instal LeviWineBridge untuk memakai rasio kustom. Pada layar Retina dengan Retina aktif, 2.0× berfungsi tanpa bridge.",
+      "action_use_performance": "Gunakan Performance (2.0×)",
+      "action_disable_retina": "Nonaktifkan Retina",
+      "action_enable_metal3": "Aktifkan mode Metal 3",
+      "metal_fx": "Upscaling MetalFX Spatial",
+      "metal_fx_desc": "Gunakan upscaling MetalFX Spatial dengan Mullion, D3DMetal, atau VKD3D-Proton.",
+      "metal_fx_off": "Mati",
+      "metal_fx_quality": "Quality (1.33×)",
+      "metal_fx_balanced": "Balanced (1.5×)",
+      "metal_fx_performance": "Performance (2.0×)",
+      "metal_fx_ultra_performance": "Ultra Performance (2.5×)",
+      "metal_fx_extreme": "Extreme (3.0×)",
+      "metal_fx_max": "Maximum (4.0×)",
+      "metal_fx_sharpness": "Penajaman MetalFX",
+      "metal_fx_panel_limit": "Batasi output MetalFX ke piksel layar",
+      "metal_fx_panel_limit_desc": "Saat macOS memakai backing buffer Retina yang lebih besar, skalakan output ke ukuran piksel fisik jendela jika memungkinkan. Berlaku pada peluncuran berikutnya.",
+      "metal_fx_sharpness_auto": "Otomatis (sesuai skala)",
+      "metal_fx_sharpness_0": "Mati (0%)",
+      "metal_fx_sharpness_10": "Ringan (10%)",
+      "metal_fx_sharpness_15": "Sedang (15%)",
+      "metal_fx_sharpness_25": "Kuat (25%)",
+      "metal_fx_sharpness_35": "Sangat kuat (35%)",
+      "metal_hud": "HUD performa Metal",
+      "metal_hud_desc": "Tampilkan overlay performa Metal di game yang didukung.",
+      "max_fps": "Batas frame rate",
+      "default_fps": "Default game",
+      "unlimited_fps": "Tanpa batas",
+      "vsync": "Sinkronisasi vertikal (VSync)",
+      "vsync_auto": "Default game",
+      "vsync_on": "Paksa Hidup",
+      "vsync_off": "Paksa Mati",
+      "frame_pacing_tip": "Diterapkan secara native pada lapisan presentasi Metal (CAMetalLayer), melewati reset slider 60 FPS milik Minecraft.",
+      "vsync_off_tip": "VSync Metal native dipaksa mati. Pasangkan dengan Batas frame rate (mis. 60 atau 120 FPS) untuk interval frame yang stabil dan menghindari putaran GPU yang tidak perlu.",
+      "thread_qos": "Penjadwalan thread CPU",
+      "thread_qos_desc": "Mengatur prioritas QoS macOS untuk thread Wine. Balanced cocok untuk sebagian besar Mac; Default sistem mengurangi panas pada MacBook Air tanpa kipas.",
+      "thread_qos_balanced": "Balanced (disarankan)",
+      "thread_qos_aggressive": "Agresif (pendinginan aktif)",
+      "thread_qos_default": "Default sistem (panas lebih rendah)",
+      "rosetta_avx": "Akselerasi AVX/AVX2 Rosetta",
+      "rosetta_avx_desc": "Tampilkan instruksi AVX/AVX2 hasil terjemahan ke Minecraft di bawah Rosetta 2. Matikan jika versi atau mod tertentu crash.",
+      "compat_debug_log": "Log debug kompatibilitas",
+      "compat_debug_log_desc": "Tulis jejak panggilan xgameruntime dan WinRT terperinci ke C:\\xgr.log dan C:\\mcwinrt.log. Biarkan mati saat bermain normal.",
+      "shader_cache": "Cache shader",
+      "shader_cache_size": "Menggunakan {{size}} di disk. Hapus jika grafis bermasalah setelah pembaruan.",
+      "shader_cache_empty": "Cache shader saat ini kosong.",
+      "shader_cache_clear": "Bersihkan cache",
+      "shader_cache_cleared": "Cache shader Wine dihapus.",
+      "kill_wine": "Proses Wine di latar belakang",
+      "kill_wine_desc": "Paksa hentikan proses wineserver dan Wine yang tersisa untuk prefix aktif jika game hang.",
+      "kill_wine_action": "Hentikan proses",
+      "kill_wine_done": "Proses Wine di latar belakang dihentikan.",
+      "ray_tracing": "Ray Tracing (RTX / DXR)",
+      "ray_tracing_desc": "Aktifkan DirectX Raytracing (memerlukan paket RTX PBR di dalam game) dan otomatis berpasangan dengan upscaling MetalFX Temporal.",
+      "ray_tracing_gptk4_desc": "Ray Tracing GPTK 4 memerlukan mod LeviWineBridge yang diperbarui; jika tidak, gunakan Otomatis atau GPTK 3.",
+      "dlss": "Upscaling MetalFX Temporal",
+      "dlss_desc": "Upscale frame RTX dengan Apple MetalFX Temporal; matikan untuk kembali ke upscaling Spatial.",
+      "dlss_quality": "Kualitas MetalFX Temporal",
+      "dlss_quality_ultra_performance": "Ultra Performance (33%)",
+      "dlss_quality_performance": "Performance (50%)",
+      "dlss_quality_balanced": "Balanced (58%)",
+      "dlss_quality_quality": "Quality (67%)",
+      "dlss_quality_dlaa": "Native AA / DLAA (100%)",
+      "dlss_quality_auto": "Default game",
+      "dlss_supersedes_metalfx_tip": "Upscaling MetalFX Temporal aktif; penskalaan MetalFX Spatial dijeda untuk mencegah penskalaan ganda. Penajaman CAS tetap dapat diatur secara terpisah.",
+      "dlss_d3dmetal_bridge_tip": "Di bawah D3DMetal, preset MetalFX Temporal selain Quality memerlukan LeviWineBridge (jika tidak, Apple GPTK tetap di Quality 67%). Penskalaan MetalFX Spatial dijeda selama aktif.",
+      "dlss_panel_limit_desc": "Batasi output MetalFX Temporal Retina (dan resolusi ray tracing RTX internal) ke piksel panel fisik layar, bukan backing store virtual 2× macOS yang terlalu besar. Memerlukan LeviWineBridge; berlaku pada peluncuran berikutnya."
+    },
+    "layout": {
+      "title_navbar": "Gunakan Bilah Navigasi Atas",
+      "desc_navbar": "Aktifkan untuk memakai bilah navigasi atas sebagai ganti sidebar vertikal default"
+    },
+    "tabs": {
+      "wine": "Wine",
+      "general": "Pengaturan Dasar",
+      "personalization": "Personalisasi",
+      "components": "Manajemen paket",
+      "others": "Lainnya",
+      "updates": "Pembaruan",
+      "about": "Tentang",
+      "privacy": "Privasi"
+    },
+    "unsaved": {
+      "title": "Perubahan yang Belum Disimpan",
+      "body": "Anda mengubah jalur konten tetapi belum menyimpannya. Simpan dan keluar?",
+      "cancel": "Batal",
+      "save": "Simpan dan Keluar"
+    },
+    "lang": {
+      "changed": "Bahasa diubah"
+    },
+    "discord_rpc": {
+      "title": "Discord Rich Presence",
+      "desc": "Tampilkan status game Anda di Discord"
+    },
+    "beta_updates": {
+      "title": "Terima Pembaruan Beta",
+      "desc": "Aktifkan untuk menerima pembaruan prarilis"
+    },
+    "experimental": {
+      "title": "Fitur Eksperimental",
+      "desc": "Coba kemampuan yang belum selesai di sini. Fitur ini dapat berubah, rusak, atau hilang tanpa pemberitahuan.",
+      "instance_backup": {
+        "title": "Cadangan instans (Eksperimental)",
+        "desc": "Aktifkan aksi pencadangan dan pemulihan di pengaturan instans. Fitur ini masih eksperimental.",
+        "warning": {
+          "title": "Aktifkan cadangan instans eksperimental?",
+          "body_1": "Fitur ini ditujukan untuk pengembang dan penguji. Jangan gunakan dengan data yang tidak boleh hilang.",
+          "body_2": "Format cadangan, cakupan yang disertakan, dan kompatibilitas pemulihan dapat berubah di build mendatang, dan kompatibilitas ke depan tidak dijamin.",
+          "body_3": "Baca peringatan ini sepenuhnya sebelum memutuskan. Tombol konfirmasi tersedia setelah 10 detik.",
+          "confirm": "Saya memahami risikonya"
+        }
+      }
+    },
+    "reset": {
+      "confirm": {
+        "title": "Pulihkan jalur default?",
+        "body": "Ini akan mengatur ulang jalur konten ke lokasi default. Yakin?"
+      }
+    },
+    "packages": {
+      "title": "Bersihkan cache",
+      "desc": "Bersihkan cache pengelola paket jika unduhan paket gagal.",
+      "cache_clean_button": "Bersihkan Cache",
+      "cache_cleaning": "Membersihkan Cache…",
+      "cache_clean_success": "Cache dibersihkan",
+      "github_proxy": {
+        "title": "Proksi GitHub",
+        "desc": "Proxy GitHub yang digunakan saat mengunduh paket. Biarkan kosong untuk memulihkan bawaan.",
+        "preset_custom": "Kustom",
+        "save_success": "Proxy GitHub disimpan",
+        "save_failed": "Gagal menyimpan proxy GitHub"
+      },
+      "run_hooks": {
+        "title": "Jalankan perintah hook",
+        "desc": "Jalankan perintah yang dijalankan paket saat dipasang atau dihapus (run_hooks milik lip). Perintah baru atau yang berubah ditampilkan dulu untuk Anda konfirmasi."
+      }
+    },
+    "mirror_source": {
+      "title": "Gunakan sumber mirror",
+      "desc": "Gunakan mirror yang dihosting di daratan Tiongkok untuk pembaruan launcher, paket, dan katalog versi. Aktif secara default untuk pengguna di daratan Tiongkok."
+    },
+    "header": {
+      "title": "Pengaturan",
+      "content": "Konfigurasikan opsi launcher umum"
+    },
+    "body": {
+      "version": {
+        "name": "Versi saat ini",
+        "hasnew": "Versi baru tersedia! ",
+        "button": "Periksa Pembaruan",
+        "ignore": "Abaikan versi ini"
+      },
+      "paths": {
+        "title": "Jalur Konten",
+        "subtitle": "Kelola lokasi penyimpanan data game",
+        "base_root": "Root Dasar",
+        "apply": "Terapkan",
+        "reset": "Atur Ulang",
+        "installer": "Penginstal",
+        "versions": "Versi",
+        "unsaved": "Perubahan belum disimpan",
+        "not_writable": "Direktori tidak dapat ditulis"
+      },
+      "language": {
+        "name": "Bahasa (Language)",
+        "button": "Ubah"
+      }
+    },
+    "process": {
+      "title": "Manajer Proses",
+      "desc": "Kelola proses Minecraft yang sedang berjalan",
+      "scan": "Pindai Proses",
+      "kill_all": "Akhiri Semua Proses",
+      "kill": "Akhiri Tugas",
+      "no_process": "Tidak ada proses Minecraft yang berjalan"
+    },
+    "modal": {
+      "2": {
+        "footer": {
+          "download_button": "Perbarui"
+        }
+      }
+    },
+    "appearance": {
+      "mode_config": "Pengaturan Per Mode",
+      "edit_mode_desc": "Pengaturan personalisasi (warna, opasitas, dll.) disimpan terpisah untuk mode Terang dan Gelap. Ganti tab di kanan untuk mengatur tiap mode.",
+      "theme_mode": "Mode Tema",
+      "theme_mode_desc": "Pilih tema aplikasi",
+      "theme_system": "Ikuti Sistem",
+      "theme_light": "Mode Siang",
+      "theme_dark": "Mode Malam",
+      "theme_schedule": "Jadwal Manual",
+      "theme_auto": "Matahari Terbit/Terbenam",
+      "theme_start_time": "Waktu mulai mode gelap",
+      "theme_end_time": "Waktu akhir mode gelap",
+      "theme_schedule_desc": "Beralih otomatis ke mode gelap selama rentang waktu yang ditentukan",
+      "theme_auto_desc": "Ganti tema otomatis berdasarkan waktu matahari terbit dan terbenam setempat",
+      "theme_system_desc": "Ikuti pengaturan sistem Windows",
+      "theme_color": "Warna Tema",
+      "theme_color_desc": "Warna aksen utama aplikasi",
+      "theme_standard": "WARNA PRESET",
+      "theme_generated": "WARNA LAINNYA",
+      "custom_color": "Warna kustom",
+      "background_image": "Gambar Latar Belakang",
+      "background_image_desc": "Pilih folder untuk mengambil gambar sebagai latar belakang",
+      "background_play_order": "Urutan Putar",
+      "background_play_random": "Acak",
+      "background_play_sequential": "Berurutan",
+      "background_fit_mode": "Mode penyesuaian",
+      "background_fit_smart": "Cerdas",
+      "background_fit_center": "Tengah",
+      "background_fit_fit": "Sesuaikan",
+      "background_fit_stretch": "Regangkan",
+      "background_fit_tile": "Ubin",
+      "background_fit_top_left": "Kiri atas",
+      "background_fit_top_right": "Kanan atas",
+      "no_image_selected": "Belum ada folder yang dipilih",
+      "select_image": "Pilih Folder",
+      "clear_image": "Hapus pilihan folder",
+      "background_blur": "Blur Latar Belakang",
+      "background_brightness": "Kecerahan Latar Belakang",
+      "background_opacity": "Opasitas Latar Belakang",
+      "background_base_mode": "Mode Dasar",
+      "background_base_mode_desc": "Tambahkan masker warna solid di bawah gambar latar belakang untuk meningkatkan kontras",
+      "background_base_none": "Tidak ada",
+      "background_base_theme": "Ikuti warna tema",
+      "background_base_color": "Warna kustom",
+      "background_base_color_pick": "Warna dasar",
+      "background_base_opacity": "Opasitas dasar",
+      "disable_animations": "Nonaktifkan Animasi",
+      "disable_animations_desc": "Matikan animasi transisi antarmuka untuk meningkatkan performa",
+      "calculating": "Menghitung…",
+      "sunrise_time": "Matahari terbit hari ini",
+      "sunset_time": "Matahari terbenam hari ini",
+      "sun_fetch_failed": "Gagal mengambil waktu matahari terbit/terbenam",
+      "material": {
+        "title": "Material antarmuka",
+        "description": "Satu sistem material untuk navigasi, kartu, tab, kontrol, dan popup. Profil terang dan gelap disimpan terpisah dan mengikuti tema.",
+        "edit_mode": "Edit material untuk tema",
+        "preview": "Pratinjau langsung",
+        "preview_label": "Pratinjau wallpaper, teks, dan material kartu untuk tema yang dipilih",
+        "preview_action": "Luncurkan",
+        "preview_text": "Teks dan kontrol tetap di depan; wallpaper Anda menentukan suasana.",
+        "no_image": "Pilih folder gambar dan atur opasitas gambar di atas 0 untuk melihat efeknya. Pengaturan material Anda tetap tersimpan.",
+        "presets": "Preset material",
+        "balanced": "Seimbang",
+        "balanced_desc": "Kaca lembut, konten mudah dibaca",
+        "clear": "Bersihkan",
+        "clear_desc": "Lebih banyak wallpaper, perlindungan teks lebih sedikit",
+        "solid": "Solid",
+        "solid_desc": "Panel buram, tanpa blur",
+        "opacity": "Opasitas antarmuka",
+        "blur": "Blur antarmuka",
+        "overlay": "Overlay wallpaper",
+        "readability": "Perlindungan keterbacaan",
+        "readability_desc": "Menjaga teks tetap terbaca dengan menetapkan tint permukaan minimum dan memperkuat teks sekunder, berdasarkan tema, kecerahan gambar, dan blur. Kontrol dan popup mengikuti material yang sama.",
+        "protected_opacity": "Perlindungan aktif: opasitas antarmuka efektif adalah {{value}}%.",
+        "protected": "Perlindungan keterbacaan aktif.",
+        "unprotected": "Perlindungan mati. Gambar yang ramai dapat membuat teks sulit dibaca.",
+        "reset": "Atur ulang tema ini",
+        "next_image": "Gambar berikutnya"
+      }
+    },
+    "privacy": {
+      "analytics": {
+        "title": "Analitik Penggunaan (Google Analytics)",
+        "desc": "Jika diaktifkan, ini membantu kami meningkatkan fitur dan UI. Anda dapat mematikannya kapan saja."
+      },
+      "links": {
+        "google_analytics_terms": "Ketentuan Google Analytics",
+        "google_privacy": "Kebijakan Privasi Google"
+      }
+    },
+    "game_behavior": {
+      "on_launch_title": "Saat Game Diluncurkan",
+      "on_launch_desc": "Tindakan launcher saat Minecraft dimulai",
+      "on_launch_minimize": "Minimalkan launcher",
+      "on_launch_hide": "Sembunyikan ke system tray",
+      "on_launch_close": "Tutup launcher",
+      "on_launch_keep": "Biarkan launcher terbuka",
+      "on_exit_title": "Saat Game Ditutup",
+      "on_exit_desc": "Tindakan launcher saat Minecraft ditutup",
+      "on_exit_reopen": "Buka kembali launcher",
+      "on_exit_keep": "Tidak melakukan apa-apa",
+      "on_exit_close": "Tutup launcher",
+      "minimize_to_tray": "Sembunyikan ke tray saat ditutup",
+      "minimize_to_tray_desc": "Mengklik tombol tutup menyembunyikan launcher ke system tray alih-alih keluar; tombol minimalkan tetap meminimalkan ke taskbar"
+    },
+    "troubleshoot": {
+      "title": "Pemecahan Masalah",
+      "desc": "Periksa runtime, pengaturan Windows, jaringan, proxy, dan lisensi akun yang dibutuhkan launcher. Memakan waktu hingga satu menit dan tidak mengubah apa pun.",
+      "mac_desc": "Periksa Wine, Rosetta, runtime game, akses jaringan, dan lisensi akun. Proses ini berjalan tanpa mengubah pengaturan Anda.",
+      "run": "Jalankan diagnostik"
+    }
+  },
+  "downloadmodal": {
+    "download_button": "Unduh",
+    "installing": {
+      "title": "Menginstal"
+    },
+    "open_folder": "Buka Folder"
+  },
+  "aboutcard": {
+    "title": "Tentang",
+    "description": "© 2024-2026 {{name}} Hak cipta dilindungi undang-undang",
+    "font": "Perangkat lunak ini menggunakan font {{name}}"
+  },
+  "sponsor_prompt": {
+    "title": "Terima kasih sudah di sini",
+    "body": "Anda sudah meluncurkan LeviLauncher sebanyak {{count}} kali! Jika ini membuat waktu bermain Minecraft Anda lebih mudah, maukah Anda mensponsori pengembangannya yang berkelanjutan?",
+    "dismiss": "Nanti saja",
+    "open_error": "Tidak dapat membuka tautan sponsor. Silakan coba lagi."
+  },
+  "about": {
+    "description": "LeviLauncher — Peluncur modern untuk Minecraft Bedrock",
+    "authors": "Pembuat dan pengelola",
+    "author": "Pembuat",
+    "ll_authors": "Penulis LeviLauncher",
+    "source": "Kode Sumber & Open Source",
+    "thanks": "Terima kasih khusus",
+    "thanks.desc": "Terima kasih khusus kepada individu dan proyek yang mendukung LeviLauncher.",
+    "sponsors": "Pendukung (sponsor)",
+    "sponsors.desc": "Terima kasih kepada semua sponsor dan pendukung atas dukungan untuk pengembangan proyek ini!",
+    "contribute": "Berkontribusi",
+    "contribute.desc": "Kontribusi melalui Issue atau Pull Request untuk menyempurnakan LeviLauncher sangat diterima.",
+    "afdian": "Afdian",
+    "patreon": "Patreon",
+    "github_repo": "GitHub · LeviLauncher",
+    "github_org": "Organisasi LiteLDev",
+    "license.tip": "LeviLauncher dilisensikan di bawah GPL-3.0-only. Lihat COPYING di repositori untuk teks lengkapnya.",
+    "third_party": "Perangkat lunak ini menggunakan font MiSans dan menyertakan komponen pihak ketiga di bawah lisensinya masing-masing; lihat THIRD_PARTY_NOTICES.",
+    "website": "Situs web",
+    "issue": "Laporkan masalah",
+    "star_fork": "Bintang / Fork",
+    "rhymc_name": "RhyMC"
+  },
+  "common": {
+    "retry": "Coba lagi",
+    "completed": "Selesai",
+    "downloading": "Mengunduh",
+    "ok": "OK",
+    "continue": "Lanjutkan",
+    "cancel": "Batal",
+    "cancelled": "Dibatalkan",
+    "error": "Kesalahan",
+    "refresh": "Segarkan",
+    "quit_launcher": "Keluar dari Launcher",
+    "show_launcher": "Tampilkan Launcher",
+    "confirm": "Konfirmasi",
+    "success": "Berhasil",
+    "delete": "Menghapus",
+    "search": "Cari",
+    "search_placeholder": "Mencari…",
+    "open": "Buka",
+    "select_mode": "Pilih mode",
+    "select_all": "Pilih Semua",
+    "selected_count": "{{count}} dipilih",
+    "preview": "Pratinjau",
+    "release": "Rilis",
+    "back": "Kembali",
+    "loading": "Memuat",
+    "yes": "Ya",
+    "no": "Tidak",
+    "close": "Tutup",
+    "empty": "Tidak ada data",
+    "browse": "Telusuri…",
+    "processing": "Memproses…",
+    "done": "Selesai",
+    "wait": "Harap tunggu…",
+    "updating": "Memperbarui",
+    "expand": "Buka",
+    "collapse": "Tutup",
+    "save": "Simpan",
+    "add": "Tambahkan",
+    "save_failed": "Penyimpanan gagal",
+    "load_failed": "Gagal memuat",
+    "view_all": "Lihat semua",
+    "confirm_delete": "Konfirmasi Hapus",
+    "no_results": "Tidak ada hasil",
+    "edit": "Edit",
+    "backup": "Cadangkan",
+    "date": "Tanggal",
+    "version": "Versi",
+    "details": "Detail",
+    "disable": "Matikan",
+    "enable": "Aktifkan",
+    "open_folder": "Buka Folder",
+    "open_folder_failed": "Tidak dapat membuka folder",
+    "remove": "Hapuskan",
+    "tip": "Tips",
+    "feature_unavailable": "Fitur ini sementara tidak tersedia",
+    "unknown": "TIDAK DIKETAHUI",
+    "import_resources": "Impor"
+  },
+  "useravatar": {
+    "xbox_live": "Xbox Live",
+    "refresh_session_aria": "Segarkan Sesi Xbox",
+    "xuid": "XUID: {{xuid}}",
+    "authorization": {
+      "title": "Lisensi game",
+      "checking": "Memeriksa",
+      "authorized": "Berizin",
+      "trial": "Hanya trial",
+      "not_entitled": "Tidak berizin",
+      "error": "Pemeriksaan gagal",
+      "description": "Lisensi Release dan Preview diperiksa setelah Anda login. Pilih segarkan untuk memeriksa lagi."
+    },
+    "sign_out": "Keluar",
+    "signout_failed": "Tidak dapat keluar",
+    "sign_in": "Masuk dengan Microsoft",
+    "switch_account": "Ganti akun",
+    "signin_failed": "Login Microsoft gagal"
+  },
+  "content": {
+    "count": {
+      "worlds": "Dunia",
+      "resource_packs": "Paket Sumber Daya",
+      "behavior_packs": "Paket Perilaku"
+    }
+  },
+  "contentpage": {
+    "current_version": "Instans Saat Ini",
+    "none": "Tidak ada",
+    "isolation": "Isolasi Instans",
+    "worlds": "Dunia",
+    "worlds_list": "Daftar Dunia",
+    "select_player": "Pilih Pemain",
+    "no_players": "Tidak ada pemain",
+    "backup_success": "Pencadangan berhasil",
+    "backup_failed": "Pencadangan Gagal",
+    "resource_packs": "Paket Sumber Daya",
+    "no_resource_packs": "Tidak ada paket sumber daya",
+    "behavior_packs": "Paket Perilaku",
+    "no_behavior_packs": "Tidak ada paket perilaku",
+    "skin_packs": "Paket Kulit(skin)",
+    "no_skin_packs": "Tidak ada paket skin",
+    "servers": "Server",
+    "error_resolve_paths": "Tidak dapat menemukan folder konten.",
+    "open_users_dir": "Buka Direktori Penyimpanan",
+    "players_aria": "Pemain",
+    "sort_time": "Waktu",
+    "sort_asc": "Menaik",
+    "sort_desc": "Menurun",
+    "transfer_resources_button": "Transfer Konten",
+    "transfer_resources_title": "Transfer Konten ke Instans Lain",
+    "transfer_resources_body_overview": "Semua paket sumber daya, paket perilaku, paket skin, dan dunia dari instans saat ini akan disalin ke instans target. Pilih instans target.",
+    "transfer_resources_body_simple": "Pilih instans target untuk transfer.",
+    "transfer_no_targets": "Tidak ada instans terisolasi lain yang tersedia",
+    "transfer_target_placeholder": "Pilih Instans Target",
+    "transfer_progress_title": "Mentransfer konten…",
+    "transfer_progress_body": "Harap tunggu selagi konten Anda ditransfer ke instans yang dipilih.",
+    "require_player_for_world_import": "Pilih pemain sebelum mengimpor dunia (.mcworld)",
+    "no_player_selected": "Belum ada pemain dipilih",
+    "world_leveldat_editor": "Properti dunia",
+    "version": "Versi",
+    "add_field": "Tambah Bidang",
+    "field_name": "Nama",
+    "initial_value": "Nilai Awal",
+    "select_player_title": "Pilih Pemain",
+    "select_player_for_import": "Pilih pemain tujuan impor",
+    "no_items": "Tidak ada item",
+    "delete_pack_confirm": "Yakin ingin menghapus {{name}}?",
+    "delete_warning": "Tindakan ini tidak dapat dibatalkan!",
+    "delete_selected_confirm": "Yakin ingin menghapus {{count}} item yang dipilih?",
+    "deleted_name": "{{name}} dihapus",
+    "delete_world_confirm": "Yakin ingin menghapus dunia {{name}}?",
+    "basic_info": "Info Dasar",
+    "level_name": "Nama Level",
+    "screenshots": "Tangkapan Layar",
+    "no_screenshots": "Tidak ada tangkapan layar",
+    "delete_screenshot_confirm": "Yakin ingin menghapus tangkapan layar {{name}}?",
+    "preview_screenshot": "Lihat lebih besar",
+    "screenshot_viewer_hint": "Pratinjau besar",
+    "screenshot_viewer_nav_hint": "Gunakan tombol ← / → atau tombol layar untuk berpindah tangkapan layar",
+    "editor_unsaved": "Perubahan yang Belum Disimpan",
+    "editor_unsaved_body": "Simpan perubahan sebelum melanjutkan, atau buang untuk memakai data dunia yang tersimpan.",
+    "editor_continue": "Lanjutkan mengedit",
+    "editor_discard": "Buang perubahan",
+    "editor_save_refresh": "Simpan dan segarkan",
+    "editor_save_leave": "Simpan dan keluar",
+    "selected_outside_filter": "Termasuk {{count}} di luar filter ini",
+    "delete_result": "Dihapus {{success}}; gagal {{failed}}",
+    "delete_retry_failed": "Item yang gagal tetap terpilih. Tinjau alasan di bawah dan coba lagi.",
+    "delete_scope": "Instans: {{instance}} · Pemain: {{player}}",
+    "screenshot_load_failed": "Tidak dapat memuat tangkapan layar",
+    "screenshot_image_failed": "Tidak dapat membaca {{name}}",
+    "screenshot_select_player": "Pilih pemain di Konten sebelum melihat tangkapan layar.",
+    "screenshot_no_instance": "Pilih instans sebelum melihat tangkapan layar.",
+    "select_item": "Pilih {{name}}",
+    "servers_read_only": "Server yang ditambahkan di dalam game ditampilkan di sini.",
+    "sort_old_new": "Terlama dulu",
+    "sort_new_old": "Terbaru dulu",
+    "previous_screenshot": "Tangkapan layar sebelumnya",
+    "next_screenshot": "Tangkapan layar berikutnya",
+    "packages": "Semua Paket"
+  },
+  "versions": {
+    "info": {
+      "name": "Nama"
+    },
+    "edit": {
+      "tabs": {
+        "general": "Umum",
+        "launch": "Opsi Peluncuran",
+        "features": "Fitur",
+        "manage": "Manajemen",
+        "loader": "Pemuat"
+      },
+      "title": "Pengaturan Instans",
+      "mc_version": "Versi game",
+      "new_name": "Nama Baru",
+      "placeholder": "Masukkan nama baru",
+      "hint": "Hanya mengganti nama folder instans. Versi dan jenis game tidak berubah.",
+      "enable_isolation": "Aktifkan Isolasi",
+      "enable_console": "Aktifkan Konsol",
+      "enable_editor_mode": "Aktifkan Mode Editor",
+      "editor_min_version": "Memerlukan {{version}} atau lebih baru untuk channel ini. Versi yang tidak dikenali tidak dapat mengaktifkan mode Editor.",
+      "launch_args": "Argumen Peluncuran",
+      "launch_args_placeholder": "Argumen peluncuran (mis. -Editor true)",
+      "launch_args_hint": "Atur argumen peluncuran game.",
+      "env_vars": "Variabel Lingkungan",
+      "env_vars_placeholder": "Variabel Lingkungan (KEY=VALUE), satu per baris",
+      "env_vars_hint": "Atur variabel lingkungan peluncuran.",
+      "delete_hint": "Menghapus instans ini secara permanen dari perangkat Anda, termasuk dunia, konfigurasi, dan konten terinstal. Tindakan ini tidak dapat dibatalkan.",
+      "danger_title": "Zona Berbahaya",
+      "danger_hint": "Tindakan ini memengaruhi pendaftaran instans atau file lokal. Periksa kembali sebelum melanjutkan.",
+      "backup": {
+        "title": "Cadangan Instans",
+        "hint": "Buat cadangan untuk instans ini sebelum mengubah pengaturan, menginstal mod, atau mencoba hal baru",
+        "section_body": "Hanya konten game dan mod yang Anda pilih yang disertakan dalam cadangan",
+        "experimental_badge": "Eksperimental",
+        "experimental_disabled": "Aktifkan ini di {{settingsPath}} sebelum memakai pencadangan dan pemulihan instans.",
+        "button": "Cadangkan instans",
+        "dialog_title": "Pilih yang akan dicadangkan",
+        "dialog_body": "Pilih apa yang ingin disimpan dalam cadangan ini",
+        "path_label": "Lokasi",
+        "size_label": "Perkiraan ukuran",
+        "shared_tag": "Konten bersama",
+        "missing_tag": "Tidak ditemukan",
+        "empty_tag": "Saat ini kosong",
+        "shared_warning": "Instans ini tidak memakai isolasi, sehingga menyertakan data game juga akan mencadangkan data game bersama seluruh sistem",
+        "no_scope_selected": "Pilih setidaknya satu item untuk dicadangkan",
+        "confirm": "Mulai pencadangan",
+        "progress_title": "Mencadangkan instans",
+        "progress_body": "Mengemas cakupan yang dipilih. Harap tunggu…",
+        "progress_scanning": "Mengukur file yang akan dicadangkan…",
+        "progress_files_bytes": "{{files}} / {{totalFiles}} file · {{bytes}} / {{totalBytes}}",
+        "progress_bytes": "{{current}} / {{total}} diproses",
+        "progress_files": "{{current}} / {{total}} file",
+        "progress_packages": "{{current}} / {{total}} paket",
+        "success_title": "Pencadangan instans selesai",
+        "success_body": "File cadangan Anda sudah siap",
+        "archive_label": "File cadangan",
+        "location_label": "Disimpan di",
+        "open_dir": "Buka folder",
+        "pkg_summary": "{{count}} paket terkelola terdeteksi: {{summary}}",
+        "mode": {
+          "safe": {
+            "label": "Mode aman"
+          },
+          "full": {
+            "label": "Mode penuh",
+            "warning": "Cadangan penuh menyertakan konten di luar daftar putih Users dan dapat berisi cache akun, data sensitif privasi, atau file lain yang tidak boleh dibagikan."
+          }
+        },
+        "restore": {
+          "button": "Pulihkan Cadangan",
+          "file_picker_title": "Pilih arsip cadangan instans",
+          "dialog_title": "Konfirmasi pemulihan cadangan instans",
+          "dialog_body": "Pilih apa yang akan dipulihkan dari cadangan ini. Jika ditemukan konflik, konflik akan dicantumkan sebelum pemulihan sehingga Anda dapat memilih penyelesaian untuk masing-masing.",
+          "confirm": "Mulai pemulihan",
+          "scope_section_title": "Cakupan pemulihan",
+          "created_at": "Dibuat pada",
+          "pkg_summary": "Terdeteksi {{count}} paket terkelola. Pemulihan akan mencoba menginstalnya ulang secara otomatis.",
+          "conflict_loading": "Memindai konflik pemulihan. Harap tunggu…",
+          "conflict_summary": "Ditemukan {{count}} konflik dengan instans saat ini. Pilih apakah mempertahankan versi cadangan atau versi saat ini untuk setiap item.",
+          "conflict_empty": "Tidak ada konflik pada cakupan yang dipilih. Anda dapat langsung memulihkan.",
+          "conflict_choice_placeholder": "Pilih cara menyelesaikan konflik ini",
+          "conflict_choice_backup": "Gunakan versi cadangan",
+          "conflict_choice_current": "Pertahankan versi saat ini",
+          "conflict_choice_pending": "Perlu dipilih",
+          "conflict_group_count": "{{count}} konflik",
+          "conflict_group_unresolved": "{{count}} pilihan tertunda",
+          "conflict_group_resolved": "Pilihan selesai",
+          "conflict_group_apply_backup": "Gunakan cadangan untuk grup",
+          "conflict_group_apply_current": "Pertahankan saat ini untuk grup",
+          "conflict_unresolved": "Pilih cara menyelesaikan setiap konflik sebelum memulihkan.",
+          "conflict_details_toggle": "Lihat jalur dan perbedaan terperinci",
+          "conflict_item_fallback": "Konten tanpa nama",
+          "identity_key_label": "Dicocokkan berdasarkan",
+          "backup_side_label": "Versi cadangan",
+          "current_side_label": "Versi saat ini",
+          "backup_path_label": "Jalur cadangan",
+          "current_path_label": "Jalur saat ini",
+          "conflict_category": {
+            "mods": "Mod",
+            "skin_packs": "Paket Kulit(skin)",
+            "behavior_packs": "Paket Perilaku",
+            "resource_packs": "Paket Sumber Daya",
+            "worlds": "Dunia",
+            "dev_behavior_packs": "Paket perilaku pengembangan",
+            "dev_resource_packs": "Paket sumber daya pengembangan",
+            "templates": "Templat dunia",
+            "files": "File lainnya",
+            "other": "Konten lainnya"
+          },
+          "identity_kind": {
+            "pack_uuid": "Paket",
+            "world_folder": "Folder dunia",
+            "mod_folder": "Folder mod",
+            "file_path": "Jalur file"
+          },
+          "conflict_type": {
+            "file": "File",
+            "dir": "Direktori"
+          },
+          "diff_field": {
+            "folder": "Folder",
+            "uuid": "UUID",
+            "name": "Nama",
+            "version": "Versi",
+            "min_engine_version": "Versi engine minimum",
+            "level_name": "Nama Dunia",
+            "entry": "Entri",
+            "type": "Jenis"
+          },
+          "progress_title": "Memulihkan cadangan instans",
+          "progress_body": "Menerapkan isi cadangan. Harap tunggu…",
+          "progress_preparing": "Menyiapkan konten pemulihan…",
+          "progress_extracting": "Mengekstrak isi cadangan…",
+          "progress_scope": "Memulihkan {{scope}}…",
+          "progress_finalizing": "Menyelesaikan hasil pemulihan…",
+          "progress_step": "Langkah {{current}} / {{total}}",
+          "success_title": "Pemulihan instans selesai",
+          "partial_title": "Pemulihan instans selesai sebagian",
+          "failed_title": "Pemulihan instans gagal",
+          "success_body": "Konten yang dipilih telah dipulihkan.",
+          "partial_body": "Sebagian konten dipulihkan, tetapi beberapa item masih perlu ditangani secara manual.",
+          "failed_body": "Pemulihan ini tidak selesai. Periksa hasilnya di bawah.",
+          "status": {
+            "success": "Berhasil",
+            "partial": "Sebagian",
+            "failed": "Gagal"
+          }
+        }
+      },
+      "unregister_button": "Batalkan Pendaftaran",
+      "unregister_hint": "Batalkan pendaftaran instans ini dari sistem agar tidak lagi muncul di daftar aplikasi sistem. Tidak ada file yang dihapus.",
+      "unregister_progress": {
+        "title": "Membatalkan pendaftaran",
+        "body": "Melakukan pembatalan pendaftaran sistem. Harap tunggu…"
+      },
+      "unregister_success": {
+        "title": "Pembatalan Pendaftaran Berhasil",
+        "body": "Pendaftaran berhasil dibatalkan. Sekarang Anda dapat menghapus versi ini."
+      },
+      "loader": {
+        "ll_not_installed": "Belum terinstal",
+        "ll_select_version": "Versi LeviLamina",
+        "ll_select_placeholder": "Pilih versi LeviLamina",
+        "ll_select_guidance": "Pilih versi LeviLamina yang ingin Anda instal, tingkatkan, turunkan, atau instal ulang.",
+        "ll_remove_confirm_title": "Konfirmasi Hapus LeviLamina",
+        "ll_remove_confirm_body": "LeviLamina akan dihapus dari instans ini.",
+        "ll_remove_confirm_warning": "Tindakan ini tidak dapat dibatalkan.",
+        "wine_bridge_status_enabled": "Aktif",
+        "wine_bridge_status_disabled": "Dinonaktifkan",
+        "wine_bridge_status_not_installed": "Belum terinstal",
+        "wine_bridge_requires_ll": "Instal LeviLamina terlebih dahulu sebelum menginstal LeviWineBridge.",
+        "wine_bridge_view_details": "Lihat Detail",
+        "wine_bridge_install": "Instal",
+        "wine_bridge_install_success": "LeviWineBridge terinstal.",
+        "wine_bridge_update_success": "LeviWineBridge diperbarui.",
+        "wine_bridge_install_failed": "Gagal menginstal LeviWineBridge.",
+        "wine_bridge_enable_success": "LeviWineBridge diaktifkan.",
+        "wine_bridge_enable_failed": "Gagal mengaktifkan LeviWineBridge."
+      },
+      "upgrade": {
+        "title": "Ganti versi game",
+        "hint": "Tukar file game instans ini dengan build lain dari channel yang sama. Dunia, paket, mod, dan pengaturan tetap berada di instans.",
+        "section_body": "Saat ini {{version}}. Pilih build yang lebih baru atau lebih lama alih-alih membuat dan menyiapkan instans baru.",
+        "button": "Ganti versi",
+        "modal_title": "Ganti versi {{name}}",
+        "modal_body": "Versi saat ini: {{version}}. Pilih build tujuan. Build yang belum diunduh akan diunduh di latar belakang; Anda dapat terus memakai launcher selama itu.",
+        "search": "Cari versi",
+        "list_label": "Versi tersedia",
+        "loading": "Memuat versi…",
+        "empty": "Tidak ada versi lain yang tersedia untuk channel ini.",
+        "downloaded": "Sudah diunduh",
+        "downloading": "Mengunduh",
+        "download": "Unduh di latar belakang",
+        "download_hint": "Build ini belum diunduh. Unduh di latar belakang, lalu kembali ke sini (atau gunakan prompt yang muncul saat selesai) untuk meningkatkan versi.",
+        "newer": "Lebih baru",
+        "older": "Lebih lama",
+        "confirm": "Tingkatkan sekarang",
+        "confirm_downgrade": "Turunkan sekarang",
+        "downgrade_warning": "Ini adalah versi yang lebih lama. Dunia yang dibuka di versi lebih baru mungkin gagal dimuat atau rusak di versi lebih lama. Biarkan opsi cadangan tetap aktif.",
+        "backup_first": "Cadangkan seluruh instans terlebih dahulu",
+        "backup_hint": "Menyimpan data game terisolasi dan mod instans sebagai zip di Backups\\Instances sebelum ada yang berubah.",
+        "progress_label": "Meningkatkan versi",
+        "phase_backup": "Mencadangkan instans…",
+        "phase_prepare": "Persiapan…",
+        "phase_extract": "Menginstal {{version}}…",
+        "success_title": "Versi diganti",
+        "success_body": "{{name}} kini menjalankan {{to}} (sebelumnya {{from}}). Data, mod, dan pengaturannya dipertahankan.",
+        "backup_saved": "Cadangan: {{path}}",
+        "delta_confirm": "Tingkatkan, hanya unduh perubahan",
+        "download_full": "Unduh paket lengkap",
+        "delta_hint": "Build ini belum diunduh. Launcher dapat membuatnya dari file instans ini saat ini dan hanya mengunduh blok yang berubah (biasanya sebagian kecil dari paket lengkap), diverifikasi terhadap tanda tangan paket Microsoft. Atau unduh paket lengkap di latar belakang.",
+        "delta_phase_verify": "Memeriksa tanda tangan paket untuk {{version}}…",
+        "delta_phase_compare": "Membandingkan dengan file instans saat ini…",
+        "delta_phase_download": "Mengunduh blok yang berubah dari {{version}}…",
+        "delta_phase_finish": "Menyelesaikan instalasi…",
+        "delta_detail": "Digunakan ulang {{reused}} dari {{total}} · diunduh {{downloaded}} dari {{toDownload}}"
+      }
+    },
+    "logo": {
+      "title": "Ikon Kustom (harus persegi)",
+      "change": "Klik untuk mengganti",
+      "clear": "Bersihkan",
+      "hint": "Disimpan di folder instans. Pilih ikon untuk menggantinya."
+    },
+    "unsaved": {
+      "body": "Ada perubahan pengaturan instans yang belum disimpan. Simpan sebelum keluar?"
+    },
+    "sort": {
+      "name": "Nama (A-Z)",
+      "name_za": "Nama (Z-A)",
+      "version": "Versi (Terbaru)",
+      "version_old_new": "Versi (Terlama)"
+    },
+    "tab": {
+      "all": "Semua",
+      "preview": "Pratinjau",
+      "release": "Rilis"
+    }
+  },
+  "mirror": {
+    "target": "Instans Target"
+  },
+  "errorDetail": {
+    "causes_title": "Kemungkinan artinya",
+    "technical_title": "Detail teknis",
+    "copy": "Salin detail",
+    "copied": "Detail disalin",
+    "copy_failed": "Tidak dapat menyalin detail",
+    "open_logs": "Buka folder log",
+    "log_hint": "Log lengkap disimpan di folder log launcher."
+  },
+  "errors": {
+    "explain": {
+      "game_exited_early": "Proses game dimulai tetapi langsung tertutup lagi. Penyebab umumnya adalah mod, add-on, atau paket sumber daya yang rusak, atau file game yang rusak.",
+      "game_no_window": "Proses game berjalan tetapi tidak pernah membuka jendela. Mungkin macet saat memuat mod, atau menunggu runtime atau driver grafis yang hilang.",
+      "loader_activation": "Mod loader tidak dapat disiapkan untuk instans ini. Pastikan folder instans lengkap dan dapat ditulis, lalu instal ulang LeviLamina dari pengaturan instans.",
+      "bad_executable": "Executable game tidak cocok dengan sistem ini atau rusak. Instal ulang instans atau pilih build untuk platform Anda.",
+      "access_denied": "Windows menolak akses ke file atau folder. Tutup program yang mungkin memakainya (termasuk antivirus), pastikan folder instans dapat ditulis, atau jalankan launcher sebagai administrator.",
+      "file_in_use": "File sedang dipakai program lain, biasanya game itu sendiri atau pemindai antivirus. Tutup game dan program apa pun yang mengakses folder instans, lalu coba lagi.",
+      "disk_full": "Ruang kosong di disk tidak cukup. Kosongkan ruang atau pindahkan instans ke drive lain.",
+      "path_too_long": "Jalur file terlalu panjang untuk Windows. Pindahkan instans ke jalur folder yang lebih pendek, atau persingkat nama instans.",
+      "not_found": "File atau folder yang diperlukan tidak ada. Instans mungkin telah dipindahkan, dihapus, atau hanya terinstal sebagian; coba perbaiki atau instal ulang.",
+      "developer_mode": "Windows memerlukan Mode Pengembang aktif untuk tindakan ini. Aktifkan di Settings > System > For developers, lalu coba lagi.",
+      "dns": "Nama server tidak dapat diresolusi. Periksa koneksi internet, DNS, atau pengaturan proxy Anda.",
+      "tls": "Koneksi aman tidak dapat dibuat. Pastikan tanggal dan waktu sistem Anda benar dan tidak ada proxy atau perangkat lunak keamanan yang mencegat koneksi.",
+      "timeout": "Server terlalu lama menjawab. Periksa koneksi Anda, atau coba lagi nanti atau aktifkan mirror/proxy di pengaturan.",
+      "connection": "Koneksi ke server ditolak atau terputus. Periksa jaringan, firewall, dan pengaturan proxy Anda lalu coba lagi.",
+      "http_403": "Server menolak permintaan (HTTP 403). Layanan mungkin memblokir wilayah jaringan Anda; coba aktifkan mirror atau proxy di pengaturan.",
+      "http_404": "File tidak ditemukan di server (HTTP 404). File mungkin telah dihapus atau diganti nama; segarkan daftar lalu coba lagi.",
+      "http_429": "Server sedang membatasi permintaan (HTTP 429). Tunggu beberapa menit sebelum mencoba lagi.",
+      "http_5xx": "Server melaporkan kesalahan internal. Masalah ini ada di sisi server; coba lagi nanti.",
+      "pkg_no_package": "Tidak ada paket yang cocok dengan versi ini untuk platform Anda. Mod mungkin belum mendukung versi game ini.",
+      "pkg_already_installed": "Paket ini sudah terinstal. Gunakan Perbarui, bukan Instal.",
+      "pkg_conflict": "Paket-paket ini tidak dapat diinstal bersamaan karena persyaratan versinya saling bertentangan. Hapus atau perbarui mod yang bertentangan lalu coba lagi.",
+      "corrupt_download": "File yang diunduh rusak atau tidak lengkap. Bersihkan cache unduhan di pengaturan lalu coba lagi."
+    },
+    "ERR_GAME_ALREADY_RUNNING": "Terdeteksi instans Minecraft saat ini sudah berjalan. Tutup sebelum meluncurkan atau beralih ke instans lain.",
+    "ERR_TARGET_DIR_NOT_SPECIFIED": "Direktori target tidak ditentukan",
+    "ERR_CREATE_TARGET_DIR": "Gagal membuat direktori target",
+    "ERR_NOT_FOUND_GAME_DIR": "File game tidak ditemukan",
+    "ERR_NOT_FOUND_EXE": "Executable game tidak ditemukan",
+    "ERR_WRITE_TARGET": "Tidak dapat menulis ke folder instans",
+    "ERR_LAUNCH_GAME": "Game tidak dimulai dengan benar",
+    "ERR_GAME_CRASH_DURING_LAUNCH": "Game crash saat peluncuran",
+    "ERR_WAIT_KERNEL_TIMEOUT": "Waktu habis menunggu game dimulai",
+    "ERR_COPY_WALK": "Tidak dapat membaca file yang akan disalin",
+    "ERR_COPY_FAILED": "Penyalinan gagal",
+    "ERR_NAME_REQUIRED": "Nama wajib diisi",
+    "ERR_NAME_TOO_LONG": "Nama terlalu panjang",
+    "ERR_NAME_TRAILING_DOT_SPACE": "Nama tidak boleh diakhiri titik atau spasi",
+    "ERR_NAME_INVALID_CHAR": "Nama mengandung karakter tidak valid: <>:\"/\\|?*",
+    "ERR_NAME_CONTROL_CHAR": "Nama mengandung karakter kontrol",
+    "ERR_NAME_RESERVED": "Nama ini dicadangkan oleh Windows (misalnya CON, PRN, atau NUL). Pilih nama lain.",
+    "ERR_ACCESS_VERSIONS_DIR": "Tidak dapat mengakses folder instans",
+    "ERR_ACCESS_INSTALLERS_DIR": "Tidak dapat mengakses folder penginstal",
+    "ERR_READ_VERSIONS_DIR": "Tidak dapat membaca folder instans",
+    "ERR_LL_VERSION_UNSUPPORTED": "Versi LeviLamina yang dipilih tidak didukung untuk versi game ini",
+    "ERR_LL_NOT_SUPPORTED": "LeviLamina tidak didukung untuk versi game ini",
+    "ERR_FETCH_LL_DB": "Gagal mengambil database versi LeviLamina",
+    "ERR_INVALID_VERSION_FORMAT": "Format versi game tidak valid",
+    "ERR_LEVILAMINA_INSTALL_FAILED": "Gagal menginstal LeviLamina",
+    "ERR_NAME_EXISTS": "Nama sudah ada",
+    "ERR_INVALID_NAME": "Nama tidak valid",
+    "ERR_ICON_DECODE": "Dekode ikon gagal",
+    "ERR_ICON_NOT_SQUARE": "Ikon harus persegi",
+    "ERR_NOT_FOUND_OLD": "Direktori asli tidak ditemukan",
+    "ERR_RENAME_FAILED": "Penggantian nama gagal, mungkin sedang digunakan atau tidak ada izin",
+    "ERR_MSIXVC_NOT_SPECIFIED": "Paket penginstal tidak ditentukan",
+    "ERR_MSIXVC_NOT_FOUND": "Paket penginstal tidak ditemukan",
+    "ERR_APPX_UNINSTALL_FAILED": "Gagal menghapus instalasi game yang ada",
+    "ERR_APPX_INSTALL_FAILED": "Instalasi gagal. Silakan coba lagi.",
+    "ERR_MC_NOT_AUTHORIZED": "Akun ini tidak memiliki Minecraft {{typeLabel}}. Login dengan akun yang memilikinya, atau beli game-nya, lalu coba lagi.",
+    "ERR_INHERIT_SOURCE_NOT_FOUND": "Instans sumber pewarisan tidak ditemukan",
+    "ERR_DELETE_FAILED": "Penghapusan gagal, mungkin sedang digunakan atau izin ditolak",
+    "ERR_INHERIT_TARGET_NOT_FOUND": "Instans target tidak ditemukan",
+    "ERR_INHERIT_TYPE_MISMATCH": "Instans memiliki jenis yang berbeda, sehingga data tidak dapat diwarisi",
+    "ERR_INHERIT_COPY_FAILED": "Gagal menyalin data warisan",
+    "ERR_NO_GAME_DATA": "Data game tidak ditemukan untuk sumber yang dipilih",
+    "ERR_GAMEINPUT_INSTALL": "GameInput tidak dapat diinstal di lingkungan Wine yang dipilih.",
+    "ERR_VCRUNTIME_MISSING": "Runtime yang diperlukan tidak ada. Instal Microsoft Visual C++ Runtime, lalu coba lagi.",
+    "ERR_SHORTCUT_CREATE_FAILED": "Gagal membuat pintasan desktop",
+    "ERR_UNREGISTER_FAILED": "Pembatalan pendaftaran gagal",
+    "ERR_NOT_REGISTERED_THIS_VERSION": "Instans ini tidak terdaftar di sistem",
+    "ERR_DEV_MODE_REQUIRED": "Mode Pengembang tidak aktif, dan pengaktifan otomatis gagal. Aktifkan Mode Pengembang secara manual lalu coba lagi.",
+    "ERR_PKG_INVALID_IDENTIFIER": "Pengenal paket tidak valid",
+    "ERR_PKG_VERSION_REQUIRED": "Versi paket wajib diisi",
+    "ERR_PKG_LOCAL_NOT_FOUND": "File atau folder paket tidak ditemukan.",
+    "ERR_PKG_LOCAL_NOT_A_PACKAGE": "Bukan paket LeviMC (tidak ada lip.toml).",
+    "ERR_WORLD_EXISTS_SKIPPED": "Dunia sudah ada; dilewati.",
+    "ERR_PKG_INSTALL_FAILED": "Gagal menginstal paket",
+    "ERR_PKG_UNINSTALL_FAILED": "Gagal mencopot instalan paket",
+    "ERR_PKG_QUERY_FAILED": "Gagal memeriksa status paket",
+    "ERR_PKG_CACHE_CLEAN_FAILED": "Gagal membersihkan cache",
+    "ERR_PKG_REQUIRED_BY_DEPENDENTS": "Paket ini dibutuhkan oleh mod lain yang terinstal dan tidak dapat dicopot sekarang",
+    "ERR_PKG_DEMOTED_TO_DEPENDENCY": "Paket ini masih dibutuhkan oleh mod lain yang terinstal, sehingga tidak dapat dicopot sepenuhnya. Sekarang paket ini hanya disimpan sebagai dependensi dan akan dihapus setelah tidak ada yang membutuhkannya.",
+    "ERR_LL_MANAGED_IN_VERSION_SETTINGS": "LeviLamina hanya dapat dikelola di Pengaturan Instans",
+    "ERR_INSTANCE_BACKUP_INSTANCE_NOT_FOUND": "Instans yang akan dicadangkan tidak ditemukan",
+    "ERR_INSTANCE_BACKUP_NO_SCOPE": "Pilih setidaknya satu cakupan cadangan",
+    "ERR_INSTANCE_BACKUP_INVALID_SCOPE": "Permintaan menyertakan cakupan cadangan yang tidak valid",
+    "ERR_INSTANCE_BACKUP_INVALID_SCOPE_MODE": "Mode cadangan yang dipilih tidak valid",
+    "ERR_INSTANCE_BACKUP_GAME_DATA_NOT_FOUND": "Direktori data Minecraft Bedrock tidak ditemukan",
+    "ERR_INSTANCE_BACKUP_CREATE_DIR": "Gagal membuat direktori cadangan instans",
+    "ERR_INSTANCE_BACKUP_CREATE_ARCHIVE": "Gagal membuat arsip cadangan instans",
+    "ERR_INSTANCE_BACKUP_READ_SOURCE": "Gagal membaca direktori sumber cadangan",
+    "ERR_INSTANCE_BACKUP_WRITE_ARCHIVE": "Gagal menulis arsip cadangan instans",
+    "ERR_INSTANCE_BACKUP_ARCHIVE_OPEN": "Gagal membuka arsip cadangan instans",
+    "ERR_INSTANCE_BACKUP_INVALID_ARCHIVE": "Format arsip cadangan instans tidak valid",
+    "ERR_INSTANCE_BACKUP_MODS_STATE_UNAVAILABLE": "Daftar mod tidak dapat diverifikasi. Segarkan instans lalu coba cadangkan lagi.",
+    "ERR_INSTANCE_BACKUP_RESTORE_EXTRACT_ARCHIVE": "Gagal mengekstrak arsip cadangan instans",
+    "ERR_INSTANCE_BACKUP_RESTORE_WRITE_TARGET": "Gagal memulihkan isi cadangan ke instans target",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFLICT_UNRESOLVED": "Beberapa konflik pemulihan belum terselesaikan. Selesaikan dulu pilihan penyelesaian untuk setiap konflik.",
+    "ERR_INSTANCE_BACKUP_RESTORE_INVALID_CONFLICT_RESOLUTION": "Penyelesaian konflik pemulihan yang dipilih tidak valid. Tinjau pilihan Anda.",
+    "ERR_INSTANCE_BACKUP_RESTORE_FULL_REQUIRES_EMPTY_TARGET": "Cadangan penuh Minecraft Bedrock hanya dapat dipulihkan ke direktori target yang kosong",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED": "Beberapa paket terkelola gagal diinstal",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING": "Beberapa paket terkelola tidak dipulihkan",
+    "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "Beberapa versi paket terkelola tidak cocok dengan cadangan",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFIG_MOD_MISSING": "Beberapa konfigurasi mod tidak dipulihkan karena modnya tidak terinstal",
+    "ERR_AUTH_FAILED": "Login atau otorisasi Microsoft gagal. Periksa koneksi Anda dan coba lagi.",
+    "ERR_AUTH_BROWSER_STORE_UNAVAILABLE": "Otorisasi instalasi Microsoft Store tidak tersedia. Login lagi dengan akun Microsoft yang memiliki game ini, lalu coba lagi.",
+    "ERR_AUTH_TIMEOUT": "Waktu login habis. Silakan coba lagi.",
+    "ERR_AUTH_DEVICE_CACHE": "Cache otorisasi perangkat tidak dapat dibaca. Periksa pengguna Windows dan izin file.",
+    "ERR_AUTH_DEVICE_BUSY": "Akun sedang digunakan oleh operasi lain. Silakan coba lagi nanti.",
+    "ERR_AUTH_DEVICE_PROVISION": "Otorisasi perangkat gagal. Periksa koneksi Anda dan coba lagi.",
+    "ERR_AUTH_DEVICE_TOKEN": "Microsoft tidak menerbitkan token lisensi perangkat. Matikan proxy atau akselerator jaringan, pastikan jam sistem benar, lalu coba lagi.",
+    "ERR_AUTH_ACCOUNT_CHANGED": "Akun Microsoft telah berubah. Segarkan akun Anda melalui avatar launcher, lalu coba lagi.",
+    "ERR_AUTH_INTERACTION_REQUIRED": "Login ke akun Microsoft yang memiliki game ini melalui avatar launcher, lalu coba lagi.",
+    "ERR_LICENSE_NOT_ENTITLED": "Akun ini tidak memiliki versi ini.",
+    "ERR_LICENSE_FULL_REQUIRED": "Microsoft hanya mengembalikan lisensi trial. Pilih akun yang memiliki game melalui avatar launcher lalu coba lagi.",
+    "ERR_LICENSE_HTTP": "Tidak dapat memperoleh lisensi konten Microsoft. Periksa koneksi Anda dan coba lagi.",
+    "ERR_LICENSE_MISSING_KEY": "Lisensi dari Microsoft tidak mencakup paket ini.",
+    "ERR_LICENSE_UNSUPPORTED": "Microsoft mengembalikan jenis lisensi yang tidak didukung.",
+    "ERR_MSIXVC_UNSUPPORTED_FORMAT": "Format paket tidak didukung. Gunakan paket Windows x64 yang lengkap.",
+    "ERR_NATIVE_MSIXVC": "Validasi atau ekstraksi paket gagal.",
+    "ERR_TARGET_EXISTS": "Folder instans dengan nama ini sudah ada. Pilih nama lain.",
+    "ERR_INVALID_FOLDER_NAME": "Nama folder instans tidak valid.",
+    "ERR_CANCELED": "Operasi dibatalkan.",
+    "ERR_AUTH_ACCOUNT_SELECTION": "Akun Microsoft yang dipilih tidak dapat dipulihkan. Periksa pengguna Windows saat ini dan akses ke file preferensi akun.",
+    "ERR_UWP_NOT_SPECIFIED": "Pilih penginstal UWP atau unduh versi ini terlebih dahulu.",
+    "ERR_INSTANCE_BACKUP_PACKAGE_TYPE_MISMATCH": "Cadangan dan instans target memakai jenis paket yang tidak kompatibel. Pilih instans dengan jenis paket yang sama.",
+    "ERR_UWP_UNSUPPORTED_FEATURE": "Fitur ini tidak tersedia untuk instans Microsoft Store (UWP).",
+    "ERR_UWP_INVALID_VERSION": "Informasi versi UWP tidak valid. Segarkan daftar versi lalu coba lagi.",
+    "ERR_UWP_DOWNLOAD_URL": "Tidak dapat memperoleh URL unduhan UWP dari Windows Update. Periksa koneksi Anda dan coba lagi.",
+    "ERR_UWP_QUERY": "Tidak dapat membaca registrasi aplikasi Windows. Tinjau detail kesalahan dan coba lagi.",
+    "ERR_UWP_DEPENDENCY": "Paket framework Windows yang diperlukan penginstal ini tidak ada. Instal versi dependensi yang sesuai seperti Microsoft.VCLibs untuk sistem Anda, lalu coba lagi. Runtime Visual C++ desktop adalah komponen yang berbeda dan tidak menggantikannya.",
+    "ERR_UWP_SYSTEM_VERSION": "Paket UWP ini memerlukan versi Windows yang lebih baru. Perbarui Windows atau pilih versi game yang kompatibel.",
+    "ERR_UWP_DEVELOPER_MODE": "Windows memblokir registrasi paket pengembangan. Aktifkan Mode Pengembang di Pengaturan Windows lalu coba lagi.",
+    "ERR_UWP_PACKAGE_CONFLICT": "Registrasi aplikasi Minecraft yang bertentangan sudah ada. Launcher mempertahankan registrasi Store dan yang diinstal secara eksternal. Cadangkan konten game Anda, selesaikan konflik melalui Pengaturan Windows, lalu coba lagi.",
+    "ERR_UWP_REGISTER": "Registrasi paket game UWP gagal. Tinjau detail kesalahan Windows dan coba lagi.",
+    "ERR_UWP_UNREGISTER": "Pembatalan registrasi paket game UWP gagal. Tinjau detail kesalahan Windows dan coba lagi.",
+    "ERR_UWP_REGISTER_ROLLBACK": "Registrasi gagal dan registrasi sebelumnya tidak dapat dipulihkan. File game tetap di tempatnya. Tinjau detail kesalahan dan perbaiki registrasi melalui Pengaturan Windows.",
+    "ERR_UWP_LAUNCH": "Aktivasi aplikasi Windows tidak dapat meluncurkan game UWP. Periksa registrasi paketnya dan detail kesalahan.",
+    "ERR_UWP_MANIFEST": "Manifes paket UWP tidak ada atau tidak valid. Pilih penginstal Minecraft yang lengkap.",
+    "ERR_UWP_UNSAFE_ARCHIVE": "Arsip UWP berisi jalur file yang tidak aman atau bertentangan. Instalasi dihentikan.",
+    "ERR_UWP_ARCHITECTURE": "Penginstal UWP ini tidak berisi aplikasi yang kompatibel dengan arsitektur sistem saat ini.",
+    "ERR_UWP_ARCHIVE": "Arsip UWP rusak atau melebihi batas ekstraksi. Unduh ulang penginstal yang lengkap.",
+    "ERR_UWP_INSTALL": "Instalasi UWP gagal. Tinjau detail kesalahan dan coba lagi.",
+    "ERR_UWP_NOT_MINECRAFT": "Identitas aplikasi atau penerbit tidak cocok dengan paket Minecraft UWP yang didukung.",
+    "ERR_UWP_PACKAGE_NOT_FOUND": "Penginstal UWP tidak ditemukan. Segarkan daftar versi atau unduh lagi.",
+    "ERR_UWP_PACKAGE_NOT_SPECIFIED": "Pilih penginstal UWP atau unduh versi ini terlebih dahulu.",
+    "ERR_UWP_CHANNEL": "Paket UWP tidak cocok dengan channel yang dipilih. Pilih channel yang sesuai atau impor ulang penginstal lokal.",
+    "ERR_UWP_RESOURCE_BUNDLE": "Penginstal ini membundel paket sumber daya terpisah, yang tidak didukung. Pilih penginstal mandiri.",
+    "ERR_UWP_INTEGRITY": "Penginstal gagal pemeriksaan integritas. Unduh lagi.",
+    "ERR_UWP_NOT_REGISTERED": "Instans ini tidak terdaftar di Windows. Pilih Daftarkan terlebih dahulu, lalu luncurkan setelah pendaftaran berhasil.",
+    "ERR_UWP_PREPARE": "Tidak dapat menyiapkan instans ini untuk didaftarkan di Windows. Periksa izin folder instans, lalu coba lagi.",
+    "ERR_PKG_INVALID_GITHUB_PROXY": "Masukkan URL HTTP(S) yang valid",
+    "ERR_UPGRADE_IN_USE": "File instans sedang digunakan. Tutup Minecraft dan jendela atau program apa pun yang memakai folder instans, lalu coba lagi. Tidak ada yang diubah.",
+    "ERR_UPGRADE_SWAP_FAILED": "Tidak dapat menukar file game. Instans dikembalikan ke versi sebelumnya.",
+    "ERR_UPGRADE_PACKAGE_MISMATCH": "Penginstal ini untuk jenis paket (GDK/UWP) yang berbeda dari instans.",
+    "ERR_UPGRADE_UWP_ONLY": "Hanya instans UWP yang dapat mengganti versi di tempat. Untuk instans GDK, instal versi baru sebagai instans baru dan impor data instans ini.",
+    "ERR_UPGRADE_CHANNEL_MISMATCH": "Penginstal ini untuk channel (Release/Preview) yang berbeda dari instans.",
+    "ERR_UPGRADE_SAME_VERSION": "Instans sudah menjalankan versi ini.",
+    "ERR_UPGRADE_INSTANCE_NOT_FOUND": "Instans tidak ditemukan.",
+    "ERR_UPGRADE_INSTALLER_NOT_FOUND": "Penginstal yang diunduh tidak ditemukan. Unduh lagi.",
+    "ERR_UPGRADE_INSTALLER_NOT_SPECIFIED": "Tidak ada penginstal yang dipilih.",
+    "ERR_UWP_DELTA_UNAVAILABLE": "Versi ini tidak dapat ditingkatkan dengan mengunduh perubahan saja (server atau paket tidak mendukungnya). Unduh paket lengkap sebagai gantinya.",
+    "ERR_UWP_DELTA_DOWNLOAD": "Pengunduhan blok yang berubah gagal. Periksa koneksi Anda dan coba lagi; instans tidak diubah.",
+    "ERR_UNSUPPORTED_FILE": "File atau folder tidak didukung. Impor .mcworld, .mcpack, .mcaddon, .mcmod, .mcmodpack, .zip, .toml, .dll, atau folder.",
+    "ERR_NOT_A_MODPACK": "Bukan modpack. File .mcmodpack harus berupa arsip ZIP yang lip.toml-nya bergantung pada \"@modpack\" dan pada game (github.com/LiteLDev/minecraft).",
+    "ERR_FILE_NOT_FOUND": "File atau folder tidak ditemukan.",
+    "ERR_ARKE_GAME_UNSUPPORTED": "Arke tidak memiliki versi untuk versi game instans ini.",
+    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke memerlukan versi LeviLamina yang berbeda dari yang dimiliki instans ini. Instal Arke dari halamannya di LeviMC terlebih dahulu, lalu instal paket shader.",
+    "ERR_PKG_INDEX_UNAVAILABLE": "Tidak dapat menjangkau katalog mod (levimc.org).",
+    "ERR_MODCFG_PATH": "Tidak dapat membuka file konfigurasi ini.",
+    "ERR_MODCFG_READ": "Tidak dapat membaca file konfigurasi.",
+    "ERR_MODCFG_PARSE": "File konfigurasi bukan JSON atau TOML yang valid, sehingga tidak dapat diedit.",
+    "ERR_MODCFG_VALUE": "Nilai ini tidak dapat ditulis ke file.",
+    "ERR_MODCFG_WRITE": "Tidak dapat menulis file konfigurasi.",
+    "ERR_MODPACK_PACKAGE_STATE": "Tidak dapat membaca paket yang terinstal di instans ini.",
+    "ERR_MODPACK_EXPORT": "Tidak dapat menulis modpack.",
+    "ERR_MODPACK_INVALID_METADATA": "Nama, ID, atau versi modpack tidak valid.",
+    "ERR_MODPACK_OUTPUT": "Tidak dapat menyimpan modpack ke lokasi tersebut.",
+    "ERR_MODPACK_READ": "Tidak dapat membaca modpack: tidak memiliki lip.toml yang valid.",
+    "ERR_MODPACK_NO_CLIENT_ENTRY": "Paket ini tidak memiliki apa pun untuk klien Minecraft.",
+    "ERR_MODPACK_NO_GAME_DEPENDENCY": "Modpack ini tidak menyebutkan Minecraft atau LeviLamina mana yang dibutuhkan.",
+    "ERR_MODPACK_LOADER_DB": "Tidak dapat memuat daftar versi LeviLamina. Periksa koneksi Anda dan coba lagi.",
+    "ERR_MODPACK_NO_GAME": "Tidak ada versi Minecraft rilis yang memenuhi kebutuhan modpack ini.",
+    "ERR_MODPACK_NO_GAME_VERSION": "Versi game instans ini tidak diketahui atau bukan versi seperti 1.21.130, sehingga tidak dapat diekspor sebagai modpack.",
+    "ERR_OPTIONS_NOT_FOUND": "Pemain ini belum memiliki options.txt. Mulai game dengan pemain ini terlebih dahulu.",
+    "ERR_OPTIONS_INVALID": "Kunci tidak boleh berisi ':' dan nilai tidak boleh berisi baris baru.",
+    "ERR_OPTIONS_NO_PLAYER": "Instans ini belum memiliki profil pemain. Mulai game dan login terlebih dahulu."
+  },
+  "filemanager": {
+    "sort": {
+      "name": "Nama"
+    }
+  },
+  "file": {
+    "types": {
+      "folder": "Folder",
+      "executable": "Executable",
+      "library": "Pustaka",
+      "archive": "Arsip",
+      "image": "Gambar",
+      "text": "Teks",
+      "json": "JSON",
+      "jar": "JAR",
+      "mcpack": "MC Pack",
+      "mcaddon": "MC Addon",
+      "file": "File"
+    }
+  },
+  "mods": {
+    "file_filter_all": "Semua file (*.*)",
+    "importing_title": "engimpor…",
+    "importing_body": "Harap tunggu selagi file yang dipilih diproses.",
+    "importing_count": "{{done}} dari {{total}} file diproses",
+    "summary_title_done": "Impor Selesai",
+    "summary_title_partial": "Impor Selesai (Sebagian Gagal)",
+    "summary_success": "Berhasil",
+    "summary_failed": "Gagal",
+    "details_title": "Detail Mod",
+    "field_name": "Nama",
+    "field_version": "Versi",
+    "field_type": "Jenis",
+    "field_entry": "Entri",
+    "field_author": "Pembuat",
+    "confirm_delete_body": "Yakin ingin menghapus {{type}} ini? Tindakan ini tidak dapat dibatalkan.",
+    "err_invalid_name": "Nama instans atau mod tidak valid",
+    "err_access_versions_dir": "Tidak dapat mengakses folder instans",
+    "err_create_target_dir": "Gagal membuat direktori target",
+    "err_open_zip": "Tidak dapat membuka file ZIP",
+    "err_open_package": "Tidak dapat membuka paket mod. Pilih file .mcmod yang valid",
+    "err_unsupported_file": "Jenis file tidak didukung. Pilih file .mcmod",
+    "err_manifest_not_found": "Arsip ini tidak memiliki manifest.json, sehingga bukan paket mod yang valid",
+    "err_invalid_manifest": "manifest.json di arsip ini tidak valid atau kekurangan kolom wajib",
+    "err_manifest_entry_not_found": "File entri yang dideklarasikan manifest.json tidak ditemukan",
+    "err_invalid_package": "Arsip ini bukan paket mod yang valid",
+    "err_duplicate_folder": "Folder mod dengan nama ini sudah ada",
+    "err_read_zip_entry": "Tidak dapat membaca file di dalam arsip",
+    "err_write_file": "Gagal menulis file",
+    "err_unknown": "Kesalahan tidak diketahui",
+    "overwrite_modal_title": "Duplikat Terdeteksi",
+    "overwrite_modal_body": "Mod dengan nama ini sudah terinstal. Timpa?",
+    "toggle_label": "Aktifkan Mod",
+    "toggle_on": "Aktif",
+    "toggle_off": "Dinonaktifkan",
+    "toggle_desc_on": "Mod aktif dan akan dimuat saat game dimulai.",
+    "toggle_desc_off": "Mod nonaktif dan tidak akan dimuat saat game dimulai.",
+    "only_enabled": "Hanya tampilkan mod yang aktif",
+    "err_pkg_install_failed_suggestion": "Instalasi gagal. Pastikan instans dan LeviLamina terinstal dengan benar, lalu coba lagi.",
+    "rc_warning": {
+      "title": "Peringatan Versi Eksperimental",
+      "body_1": "Versi LeviLamina ({{version}}) yang akan Anda instal adalah Release Candidate (RC).",
+      "body_2": "Ini adalah versi eksperimental yang mungkin tidak stabil. Disarankan hanya untuk pengembang atau pengguna tingkat lanjut.",
+      "body_3": "Ingin melanjutkan?"
+    },
+    "action_update": "Perbarui",
+    "action_uninstall": "Copot instalan",
+    "action_configure": "Konfigurasi",
+    "config_rejected": "Perubahan tidak diterapkan",
+    "config_no_null": "TOML tidak memiliki nilai null.",
+    "config_discard": "Buang dan tutup",
+    "config_unsaved": "{{n}} file memiliki perubahan yang belum disimpan. Tutup untuk membuangnya.",
+    "config_none": "Mod ini tidak memiliki file konfigurasi.",
+    "config_schema_used": "Skema: {{ref}}",
+    "config_schema_unused": "Skema tidak digunakan: {{reason}}",
+    "config_json_note": "Menyimpan file JSON akan menghapus komentarnya.",
+    "config_invalid": "Tidak valid",
+    "config_remove": "Hapus {{name}}",
+    "config_number": "Angka",
+    "config_set_value": "Atur nilai",
+    "config_new_key": "Kunci baru",
+    "config_add": "Tambahkan",
+    "config_type_string": "Teks",
+    "config_type_number": "Angka",
+    "config_type_boolean": "Boolean",
+    "config_type_object": "Objek",
+    "config_type_array": "Array",
+    "config_type_null": "Null",
+    "action_promote_install": "Tandai sebagai diinstal manual",
+    "action_promote_install_success": "{{name}} kini ditandai sebagai diinstal manual dan tidak akan dihapus otomatis",
+    "action_promote_install_failed_no_version": "Tidak ditemukan versi terinstal untuk paket ini",
+    "batch_update_title": "Perbarui Mod Massal",
+    "batch_update_body": "{{selected}} mod dipilih, {{updatable}} di antaranya dapat diperbarui. Lanjutkan?",
+    "batch_uninstall_title": "Copot Mod Massal",
+    "batch_uninstall_body": "Anda akan mencopot {{count}} mod. Lanjutkan?",
+    "update_available": "Perbarui ke {{version}}",
+    "update_latest": "Sudah terbaru",
+    "no_update_source": "Tidak ada sumber pembaruan",
+    "err_ll_managed_in_version_settings": "LeviLamina hanya dapat dikelola di Pengaturan Instans",
+    "action_result_title_done": "Operasi Selesai",
+    "action_result_title_partial": "Operasi Selesai (Sebagian Gagal)",
+    "action_result_title_failed": "Operasi Gagal",
+    "tab_all": "Semua",
+    "tab_normal": "Mod Biasa",
+    "tab_packages": "Mod paket",
+    "pkg_children_summary": "Termasuk: {{children}} (+{{count}})",
+    "pkg_open_package": "Buka paket",
+    "pkg_sync_loading": "Mod lokal siap. Memuat detail online…",
+    "pkg_sync_error": "Detail online sementara tidak tersedia. Hanya menampilkan mod lokal.",
+    "overwrite_and_import": "Timpa dan impor"
+  },
+  "terms": {
+    "title": "Perjanjian lisensi LeviLauncher",
+    "body": "Selamat datang di LeviLauncher\n\nDengan menggunakan perangkat lunak ini, Anda menyetujui bahwa:\n• Ini adalah launcher Minecraft tidak resmi\n• Anda harus memiliki salinan Minecraft yang berlisensi sah; jika tidak, game berjalan dalam mode trial\n• Segala bentuk pembajakan atau kecurangan dilarang\n• Penggunaan mod dan paket sumber daya adalah risiko Anda sendiri\n• LeviLauncher tidak berafiliasi dengan Mojang atau Microsoft\n\nMelanjutkan penggunaan perangkat lunak ini berarti menerima ketentuan ini",
+    "agree": "Setuju dan Lanjutkan",
+    "decline": "Tolak dan Keluar"
+  },
+  "contentdownload": {
+    "title": "Pusat sumber daya"
+  },
+  "curseforge": {
+    "title": "CurseForge",
+    "search_placeholder": "Cari sumber daya game…",
+    "search": "Cari",
+    "minecraft_version": "Versi Minecraft",
+    "select_version": "Pilih versi",
+    "all_versions": "Semua versi",
+    "load_error": "Tidak dapat memuat data. Silakan coba lagi.",
+    "search_error": "Pencarian gagal. Silakan coba lagi.",
+    "class": "Kategori",
+    "select_class": "Pilih kelas",
+    "all_classes": "Semua kategori",
+    "category": "Kategori",
+    "select_category": "Pilih kategori",
+    "sort_by": "Urutkan",
+    "select_sort": "Pilih urutan",
+    "by_author": "Oleh {{author}}",
+    "downloads": "Unduhan",
+    "updated": "Diperbarui",
+    "created": "Dibuat",
+    "size": "Ukuran",
+    "game_version": "Versi Minecraft",
+    "mod_not_found": "Mod tidak ditemukan",
+    "go_back": "Kembali",
+    "by": "Oleh",
+    "install_action": "Instal",
+    "website": "Situs web",
+    "source": "Sumber",
+    "issues": "Masalah",
+    "no_download_url": "Tautan unduhan tidak tersedia",
+    "no_files_found": "Tidak ada file ditemukan",
+    "sort": {
+      "featured": "Unggulan",
+      "popularity": "Popularitas",
+      "last_updated": "Terakhir diperbarui",
+      "creation_date": "Tanggal Dibuat",
+      "total_downloads": "Total unduhan"
+    },
+    "install": {
+      "downloading_title": "Mengunduh Konten",
+      "select_version_title": "Pilih Instans Game",
+      "select_player_title": "Pilih Pemain",
+      "importing_title": "Mengimpor Konten",
+      "success_title": "Berhasil",
+      "error_title": "Kesalahan",
+      "downloading_body": "Mengunduh file…",
+      "select_version_body": "Pilih instans game tujuan impor:",
+      "local_installation": "Instans Lokal",
+      "select_version_placeholder": "Pilih instans",
+      "registered": "Terdaftar",
+      "select_player_body": "Konten ini mengharuskan memilih pemain:",
+      "player_label": "Pemain",
+      "select_player_placeholder": "Pilih pemain",
+      "importing_body": "Mengimpor konten…",
+      "success_msg": "Impor Berhasil",
+      "success_desc": "Konten berhasil diimpor ke instans yang dipilih.",
+      "failed_msg": "Impor gagal",
+      "next": "Berikutnya",
+      "close": "Tutup",
+      "installing_title": "Menginstal Paket",
+      "installing_body": "Menginstal file melalui manajer paket…",
+      "package_success_msg": "Terpasang",
+      "package_success_desc": "Konten diinstal sebagai paket, sehingga manajer paket melacaknya dan dapat memperbarui atau mencopotnya.",
+      "also_installs": "Juga menginstal pasangan lain yang dirilis bersamanya: {{files}}",
+      "arke_check": "Memeriksa Arke",
+      "arke_installing_body": "Memeriksa Arke, yang menjalankan paket shader, dan menginstalnya jika perlu…",
+      "shader_success_desc": "Paket shader diinstal sebagai paket ke folder shaderpacks Arke; manajer paket melacaknya. Di dalam game, buka pengaturan Arke (tombol di kiri atas) dan pilih paket tersebut."
+    },
+    "loading_description": "Memuat deskripsi…",
+    "mod_tabs": {
+      "description": "Deskripsi",
+      "files": "File"
+    },
+    "mod_files": {
+      "title": "Semua File",
+      "table_aria_label": "Tabel file mod",
+      "columns": {
+        "type": "Jenis",
+        "name": "Nama",
+        "uploaded": "Diunggah",
+        "size": "Ukuran",
+        "downloads": "Unduhan",
+        "actions": "Tindakan"
+      }
+    },
+    "shaders_class": "Shader (Arke)"
+  },
+  "catalog": {
+    "search_placeholder": "Cari mod…",
+    "sort_by": "Urutkan",
+    "select_sort": "Pilih urutan",
+    "no_description": "Tidak ada deskripsi",
+    "no_results": "Tidak ada hasil",
+    "ll_version_label": "Versi LeviLamina",
+    "ll_version_placeholder": "Pilih versi LeviLamina",
+    "ll_all_versions": "Semua versi LeviLamina",
+    "game_version_label": "Versi game",
+    "game_version_placeholder": "Pilih Versi Game",
+    "game_all_versions": "Semua versi game",
+    "mapping_unavailable_hint": "Informasi versi LeviLamina tidak tersedia, sehingga filter versi LeviLamina dinonaktifkan untuk menghindari kecocokan yang salah.",
+    "files": {
+      "game_versions_unknown": "Tidak ada versi game yang cocok",
+      "version_count": "{{count}} versi",
+      "game_versions_label": "Versi Game",
+      "game_versions_unrestricted": "Tanpa batasan versi game",
+      "game_versions_unavailable": "Kompatibilitas tidak diketahui",
+      "dependencies_count": "{{count}} dependensi",
+      "install": "Instal",
+      "upgrade": "Tingkatkan",
+      "downgrade": "Turunkan versi",
+      "reinstall": "Instal ulang",
+      "redirect": "Buka Pemuat",
+      "instance_game_version_label": "Versi game",
+      "select_instance_title": "Pilih Instans Target",
+      "installing_version_label": "Versi paket yang akan diinstal",
+      "variant_label": "Varian",
+      "variant_hint_keep_default": "Sebagian besar paket hanya memiliki satu varian. Biarkan default kecuali pembuatnya menyatakan lain.",
+      "variant_placeholder": "Pilih varian",
+      "select_version_incompatible_hint": "Versi {{version}} tidak kompatibel dengan versi game {{gameVersion}}.",
+      "checking_ll_state": "Memeriksa status LeviLamina…",
+      "mapping_unavailable_blocked_hint": "Informasi kompatibilitas LeviLamina dengan versi game ini tidak tersedia, sehingga instalasi diblokir untuk menghindari pemasangan paket yang salah.",
+      "ll_missing_redirect_hint": "LeviLamina tidak terinstal untuk instans ini. Mengklik Ke Loader akan membuka tab Loader di Pengaturan Instans agar Anda dapat menginstalnya secara manual terlebih dahulu.",
+      "ll_missing_redirect_to_loader": "LeviLamina tidak terinstal. Mengalihkan ke tab Loader di Pengaturan Instans.",
+      "ll_installed_incompatible_hint": "LeviLamina versi {{installedVersion}} yang terinstal tidak kompatibel dengan paket ini. Sesuaikan LeviLamina secara manual terlebih dahulu.",
+      "action_failed": "Operasi gagal: {{error}}",
+      "tab_label": "Versi",
+      "table_aria_label": "Tabel file paket",
+      "install_success": "Instalasi berhasil diselesaikan",
+      "upgrade_success": "Peningkatan versi berhasil diselesaikan",
+      "downgrade_success": "Penurunan versi berhasil diselesaikan",
+      "reinstall_success": "Instalasi ulang berhasil diselesaikan",
+      "current_installed_version_label": "Versi yang terinstal saat ini",
+      "checking_current_installed_version": "Memeriksa versi yang terinstal saat ini…",
+      "prerelease": "pra-rilis",
+      "modpack": "Modpack",
+      "released_on": "Dirilis {{date}}",
+      "no_client_variant": "Mod ini tidak memiliki varian untuk klien di {{platform}}, sehingga LeviLauncher tidak dapat menginstalnya.",
+      "new_instance_hint": "Versi {{version}} berjalan di Minecraft {{gameVersion}} dengan LeviLamina {{llVersion}}. Instans baru game tersebut dapat menjalankannya.",
+      "new_instance_hint_game": "Versi {{version}} berjalan di Minecraft {{gameVersion}}. Instans baru game tersebut dapat menjalankannya.",
+      "new_instance_button": "Instans baru untuk Minecraft {{gameVersion}}"
+    },
+    "guide": {
+      "open_button": "Panduan Pengembang",
+      "title": "Panduan Pengembang Mod LeviMC",
+      "description": "Jika Anda ingin mod Anda muncul di LeviMC dalam LeviLauncher, publikasikan dengan lip.toml seperti dijelaskan dalam dokumentasi.",
+      "manifest_hint": "LeviLauncher menampilkan mod jika lip.toml versi terbarunya memiliki entri dengan side = \"client\" dan platform = \"win-x64\", dan menginstal varian yang dipilih untuknya: \"client\" lebih dulu, lalu varian default \"\", lalu yang lain berdasarkan nama.",
+      "variant_hint": "Tambahkan satu entri untuk setiap sisi dan platform yang didukung mod, mis. entri [[variants.\"\"]] dengan side = \"client\" dan platform = \"win-x64\" di samping entri server. Dengan tag yang disarankan seperti \"library\" atau \"economy\" di tag [info], mod akan muncul di bawah filter tersebut.",
+      "docs_button": "Lihat Spesifikasi Lengkap",
+      "close_button": "Tutup"
+    },
+    "title": "Daftar paket",
+    "sort_options": {
+      "relevance": "Relevansi",
+      "popularity": "Popularitas",
+      "updated": "Diperbarui",
+      "newest": "Terbaru"
+    },
+    "filters": {
+      "title": "Filter",
+      "title_count": "Filter ({{count}})",
+      "clear": "Hapus semua filter",
+      "active": "Filter aktif",
+      "category": "Kategori",
+      "tags": "Tag",
+      "other_tags": "Tag lainnya",
+      "license": "Lisensi",
+      "dependencies": "Dependensi",
+      "exclude": "Kecualikan {{label}}",
+      "not_label": "bukan {{label}}",
+      "remove": "Hapus filter: {{label}}",
+      "show_more": "Tampilkan {{count}} lagi",
+      "show_fewer": "Tampilkan lebih sedikit",
+      "search_tags": "Cari tag…",
+      "license_ids": "Lisensi {{family}}",
+      "depends_on": "Bergantung pada {{name}}",
+      "more_by_owner": "Lainnya dari {{owner}}",
+      "more_tags": "{{count}} lagi"
+    },
+    "category": {
+      "mod": "Mod",
+      "modpack": "Modpack",
+      "addon": "Add-on",
+      "world": "Dunia"
+    },
+    "tags": {
+      "adventure": "Petualangan",
+      "cursed": "Terkutuk",
+      "decoration": "Dekorasi",
+      "economy": "Ekonomi",
+      "equipment": "Perlengkapan",
+      "food": "Makanan",
+      "game-mechanics": "Mekanika game",
+      "library": "Pustaka",
+      "magic": "Sihir",
+      "management": "Manajemen",
+      "minigame": "Minigame",
+      "mobs": "Mob",
+      "optimization": "Optimasi",
+      "social": "Sosial",
+      "storage": "Penyimpanan",
+      "technology": "Teknologi",
+      "transportation": "Transportasi",
+      "utility": "Utilitas",
+      "worldgen": "Pembuatan dunia"
+    },
+    "license": {
+      "permissive": "Permisif",
+      "weak-copyleft": "Copyleft lemah",
+      "copyleft": "Copyleft",
+      "other": "Lainnya",
+      "none": "Tanpa lisensi"
+    },
+    "variant_default": "Bawaan",
+    "mod_id": "ID Sumber Daya",
+    "by_author_inline": "Oleh {{author}}",
+    "downloads_count_one": "{{value}} unduhan",
+    "downloads_count": "{{value}} unduhan",
+    "updated_date": "Diperbarui {{date}}",
+    "task_console": {
+      "title_install": "Menginstal",
+      "title_upgrade": "Meningkatkan versi",
+      "title_downgrade": "Menurunkan versi",
+      "title_reinstall": "Menginstal ulang",
+      "title_update": "Memperbarui",
+      "title_uninstall": "Mencopot instalan",
+      "title_generic": "Tugas paket",
+      "status_running": "Berjalan",
+      "status_success": "Berhasil",
+      "status_failed": "Gagal",
+      "target_label": "Target",
+      "progress_label": "Kemajuan",
+      "log_title": "Output Log",
+      "no_output": "Belum ada output",
+      "waiting_start": "Menunggu manajer paket…",
+      "copy_logs": "Salin Log",
+      "copy_success": "Log disalin",
+      "close": "Tutup",
+      "stage_install_pkg": "Menginstal paket target",
+      "stage_fallback_delete": "Pencopotan paket tidak tersedia; menghapus folder sebagai gantinya"
+    },
+    "task_progress": {
+      "stage_task": "Menerapkan paket",
+      "stage_resolve": "Menyelesaikan paket",
+      "stage_solve": "Menyelesaikan dependensi",
+      "stage_git_fetch": "Mengambil dari Git",
+      "stage_download": "Mengunduh",
+      "stage_extract": "Mengekstrak",
+      "stage_place": "Menyalin file",
+      "stage_scripts": "Menjalankan skrip",
+      "stage_remove": "Menghapus file",
+      "stage_cache_clean": "Menghapus cache",
+      "stage_generic": "Memproses",
+      "unit_files": "File",
+      "unit_objects": "Objek",
+      "unit_blobs": "Blob",
+      "unit_packages": "Paket",
+      "unit_commands": "Perintah",
+      "unit_manifests": "Manifest dibaca",
+      "amount": "{{unit}}: {{current}} / {{total}}",
+      "amount_unknown": "{{unit}}: {{current}}",
+      "outer": "Item {{current}} dari {{total}}",
+      "show_log": "Tampilkan log",
+      "hide_log": "Sembunyikan log"
+    },
+    "package": {
+      "confirm_install_title": "Konfirmasi Instalasi",
+      "confirm_install_body": "Yakin ingin {{action}} {{package}} {{version}} untuk {{instance}}?"
+    }
+  },
+  "server": {
+    "offline": "Offline atau tidak dapat dijangkau",
+    "players": "Pemain Online",
+    "delay": "Latensi",
+    "online": "Online",
+    "version": "Versi"
+  },
+  "installpage": {
+    "error": {
+      "dll_dependency_missing": "Visual C++ Runtime tidak ada",
+      "name_required": "Nama wajib diisi",
+      "msixvc_not_specified": "Paket penginstal tidak ditentukan",
+      "unknown": "Kesalahan tidak diketahui",
+      "nh_err_unknown": "Kesalahan tidak diketahui",
+      "nh_err_exception": "Penginstal berhenti tiba-tiba. Silakan coba lagi.",
+      "nh_err_invalid_params": "Penginstal menerima pengaturan yang tidak valid. Silakan coba lagi.",
+      "nh_err_key_not_found": "Validasi paket penginstal game gagal. Hapus penginstal dan coba lagi.",
+      "nh_err_unauthorized_caller": "Pastikan nama exe launcher tidak diubah (LeviLauncher.exe)",
+      "nh_err_pipe_open_failed": "Tidak dapat melacak progres instalasi. Silakan coba lagi.",
+      "nh_err_input_not_found": "File penginstal tidak ditemukan. Unduh lagi.",
+      "nh_err_output_dir_invalid": "Lokasi instalasi tidak dapat digunakan. Pilih folder lain.",
+      "nh_err_parse_failed": "File penginstal tidak dapat dibaca. Unduh lagi.",
+      "nh_err_extract_failed": "File penginstal tidak dapat diekstrak. Unduh lagi."
+    }
+  },
+  "analytics": {
+    "prompt": {
+      "title": "Bantu tingkatkan LeviLauncher?",
+      "body": "Dengan izin Anda, LeviLauncher menggunakan Google Analytics untuk mengukur kunjungan halaman launcher dan informasi perangkat dasar guna meningkatkan fitur dan UI. Google Analytics menggunakan cookie untuk mengenali kunjungan. Kami tidak mengirim detail akun, data game, atau jalur file lokal. Anda dapat mematikannya kapan saja di Pengaturan > Privasi.",
+      "enable": "Izinkan dan Aktifkan",
+      "disable": "Nanti Saja",
+      "google_analytics_terms": "Ketentuan Google Analytics",
+      "google_privacy": "Kebijakan Privasi Google"
+    }
+  },
+  "audit": {
+    "primary": {
+      "local_install": "Instalasi lokal",
+      "download_minecraft": "Unduh Minecraft",
+      "select_instance_first": "Pilih instans untuk memakai aksi ini.",
+      "clear_filters": "Hapus pencarian dan filter",
+      "download": {
+        "verifying": "Memverifikasi integritas paket",
+        "cancel": "Batalkan unduhan",
+        "remove": "Hapus catatan",
+        "remove_hint": "Hapus catatan; file yang diunduh tetap disimpan",
+        "progress": "Progres unduhan {{name}}",
+        "failed": "Tidak dapat memuat versi. Periksa koneksi Anda dan coba lagi.",
+        "stale": "Tidak dapat menyegarkan versi. Menampilkan daftar tersimpan.",
+        "no_matches": "Tidak ada versi yang cocok dengan pencarian atau filter Anda."
+      },
+      "instances": {
+        "failed": "Tidak dapat memuat instans. Coba lagi.",
+        "empty": "Belum ada instans terinstal",
+        "empty_description": "Unduh Minecraft atau impor penginstal lokal untuk membuat instans pertama Anda.",
+        "no_matches": "Tidak ada instans yang cocok dengan pencarian atau filter Anda.",
+        "settings": "Pengaturan {{name}}"
+      },
+      "install": {
+        "failed": "Instalasi gagal",
+        "copy_details": "Salin detail kesalahan",
+        "copied": "Detail kesalahan disalin",
+        "copy_failed": "Tidak dapat menyalin. Pilih dan salin teks kesalahan di atas.",
+        "go_launch": "Pilih dan lanjut ke peluncuran"
+      },
+      "onboarding": {
+        "keep_current": "Lanjutkan dengan direktori saat ini"
+      },
+      "clear_search": "Hapus pencarian"
+    },
+    "mods": {
+      "name_required": "Masukkan nama mod sebelum mengimpor.",
+      "clear_search": "Hapus pencarian",
+      "clear_filters": "Hapus filter",
+      "no_filtered_results": "Tidak ada mod terinstal yang cocok dengan pencarian atau filter saat ini.",
+      "more_actions": "Aksi lainnya untuk {{name}}",
+      "view_details": "Lihat detail {{name}}",
+      "copy_project_link": "Salin tautan proyek",
+      "link_copied": "Tautan proyek disalin",
+      "copy_failed": "Tidak dapat menyalin tautan. Silakan coba lagi.",
+      "project_page": "Buka halaman proyek",
+      "detail_load_failed": "Tidak dapat memuat proyek ini. Periksa koneksi Anda dan coba lagi.",
+      "description_load_failed": "Tidak dapat memuat deskripsi. Proyek dan file tetap tersedia.",
+      "files_load_failed": "Tidak dapat memuat file. Silakan coba lagi.",
+      "catalog_load_failed": "Tidak dapat memuat daftar paket. Periksa koneksi Anda dan coba lagi.",
+      "install_file": "Instal {{name}}",
+      "path_save_success": "Jalur penyimpanan disimpan",
+      "path_reset_success": "Jalur penyimpanan default dipulihkan",
+      "path_save_failed": "Tidak dapat memperbarui jalur penyimpanan: {{message}}",
+      "close_update_window": "Tutup jendela pembaruan",
+      "update_recovery": "Tutup jendela pembaruan ini, lalu buka kembali LeviLauncher dan periksa pembaruan lagi. Jika masalah berlanjut, unduh penginstal terbaru dari halaman proyek resmi.",
+      "theme_color": "{{name}} ({{hex}})",
+      "custom_color": "Warna tema kustom",
+      "github": "Buka LiteLDev di GitHub",
+      "discord": "Bergabung dengan komunitas Discord",
+      "colors": {
+        "emerald": "Zamrud",
+        "blue": "Biru",
+        "violet": "Ungu violet",
+        "amber": "Ambar",
+        "pink": "Merah muda",
+        "cyan": "Sian",
+        "win_yellow": "Kuning Windows",
+        "win_orange": "Oranye Windows",
+        "win_red": "Merah Windows",
+        "win_blue": "Biru Windows",
+        "win_green": "Hijau Windows",
+        "win_purple": "Ungu Windows",
+        "win_teal": "Teal Windows",
+        "win_pink_red": "Merah muda kemerahan Windows",
+        "win_light_orange": "Oranye muda",
+        "win_orange_red": "Oranye kemerahan",
+        "win_red_orange": "Merah keoranyean",
+        "win_light_red": "Merah muda terang",
+        "win_bright_red": "Merah cerah",
+        "win_deep_red": "Merah tua",
+        "win_rose": "Mawar",
+        "win_dark_rose": "Mawar tua",
+        "win_magenta": "Magenta",
+        "win_dark_magenta": "Magenta tua",
+        "win_orchid": "Anggrek",
+        "win_dark_orchid": "Anggrek tua",
+        "win_dark_blue": "Biru tua",
+        "win_light_purple": "Ungu muda",
+        "win_medium_purple": "Ungu sedang",
+        "win_dark_purple": "Ungu tua",
+        "win_light_magenta": "Magenta muda",
+        "win_deep_purple": "Ungu pekat",
+        "win_dark_teal": "Teal tua",
+        "win_cyan": "Sian Windows",
+        "win_dark_cyan": "Sian tua",
+        "win_green_blue": "Hijau kebiruan",
+        "win_dark_green_blue": "Hijau kebiruan tua",
+        "win_light_green": "Hijau muda",
+        "win_gray": "Abu-abu",
+        "win_dark_gray": "Abu-abu tua",
+        "win_blue_gray": "Abu-abu kebiruan",
+        "win_dark_blue_gray": "Abu-abu kebiruan tua",
+        "win_green_gray": "Abu-abu kehijauan",
+        "win_dark_green_gray": "Abu-abu kehijauan tua",
+        "win_olive": "Zaitun",
+        "win_dark_green": "Hijau tua",
+        "win_medium_gray": "Abu-abu sedang",
+        "win_darker_gray": "Abu-abu arang",
+        "win_slate_gray": "Abu-abu batu tulis"
+      },
+      "color_preview": "Pratinjau warna: {{hex}}",
+      "invalid_hex": "Masukkan enam digit heksadesimal, misalnya #10B981.",
+      "invalid_rgb": "Masukkan bilangan bulat dari 0 sampai 255.",
+      "rgb_red": "Merah (R)",
+      "rgb_green": "Hijau (G)",
+      "rgb_blue": "Biru (B)"
+    },
+    "usability": {
+      "process_all": "semua {{count}} proses Minecraft",
+      "process_confirm": "Akhiri proses Minecraft?",
+      "process_warning": "Ini akan memaksa mengakhiri {{target}}. Progres game yang belum disimpan dapat hilang. Lanjutkan?",
+      "process_success": "Proses Minecraft diakhiri.",
+      "process_failed": "Operasi proses tidak dapat diselesaikan: {{message}}",
+      "continue_editing": "Lanjutkan mengedit",
+      "discard_leave": "Buang dan keluar",
+      "start_using": "Mulai menggunakan LeviLauncher",
+      "root_load_failed": "Folder konten saat ini tidak dapat diverifikasi. Coba lagi, atau pilih folder yang dapat ditulis dan terapkan sebelum melanjutkan.",
+      "content_load_failed": "Tidak dapat memuat konten ini. Silakan coba lagi.",
+      "worlds_partial": "Informasi {{count}} dunia tidak dapat dibaca. Folder berikut tidak ada dalam daftar:",
+      "choose_player": "Pilih pemain terlebih dahulu. Jika tidak ada, buat atau login ke profil pemain di dalam game.",
+      "appearance_theme": "Tema dan warna",
+      "appearance_layout": "Tata letak dan gerakan",
+      "appearance_wallpaper": "Wallpaper",
+      "appearance_material": "Material dan keterbacaan",
+      "search_settings": "Cari pengaturan",
+      "search_count": "{{count}} bagian pengaturan ditemukan",
+      "browse_downloads": "Jelajahi unduhan",
+      "download_filters": "Filter tugas unduhan",
+      "download_all": "Semua tugas",
+      "download_active": "Sedang berjalan",
+      "download_done": "Selesai",
+      "download_failed": "Gagal / dibatalkan",
+      "install_download": "Instal versi ini",
+      "main_nav": "Navigasi utama",
+      "browse_content": "Jelajahi konten"
+    }
+  },
+  "uwp": {
+    "register_button": "Daftarkan",
+    "registering": "Mendaftarkan…",
+    "unregistering": "Membatalkan pendaftaran…",
+    "launching": "Meluncurkan…",
+    "local_installer": "Pilih penginstal lokal",
+    "package_type": "Jenis paket game",
+    "beta": "Beta",
+    "install_description": "Menginstal paket game Microsoft Store (UWP) dan meluncurkannya melalui registrasi aplikasi Windows. Isolasi instans, konsol, dan mod DLL native yang kompatibel didukung.",
+    "isolation_min_version": "Isolasi instans UWP memerlukan versi {{version}} atau lebih baru.",
+    "launch_options_description": "UWP x64 mendukung isolasi instans dan konsol. Isolasi menyimpan data game lokal di folder instans; data bersama yang sudah ada tidak disalin otomatis. Game tetap diluncurkan melalui aktivasi aplikasi Windows; argumen peluncuran dan variabel lingkungan tidak tersedia.",
+    "loader_description": "UWP x64 dapat memuat mod DLL native preload yang kompatibel dengan versi game yang dipilih. Impor di manajemen mod atau letakkan di folder mods instans. Instalasi LeviLamina otomatis saat ini hanya tersedia untuk versi GDK yang didukung.",
+    "shared_content": "Instans UWP yang tidak terisolasi berbagi konten game untuk aplikasi Windows yang sama",
+    "open_content_dir": "Buka folder konten UWP",
+    "not_specified": "Pilih penginstal UWP atau unduh versi ini terlebih dahulu.",
+    "resolving_download": "Memproses…"
+  },
+  "troubleshoot": {
+    "causes_title": "Kemungkinan penyebab",
+    "steps_title": "Cara memperbaiki",
+    "open_faq": "Baca selengkapnya di FAQ",
+    "open_faq_index": "Jelajahi FAQ",
+    "learn_more": "Pelajari lebih lanjut",
+    "how_to_fix": "Kemungkinan penyebab dan perbaikan",
+    "action_failed": "Tidak dapat membukanya",
+    "action_failed_body": "Windows tidak dapat membuka tautan atau halaman pengaturan.",
+    "installer_started": "Penginstal dimulai",
+    "installer_started_body": "Ikuti petunjuk Windows. Jalankan diagnostik lagi setelah selesai.",
+    "developer_mode_enabled": "Mode Pengembang aktif",
+    "developer_mode_failed": "Mode Pengembang tidak diaktifkan",
+    "developer_mode_failed_body": "Prompt administrator ditolak atau diblokir. Aktifkan di Settings > System > For developers.",
+    "download_failed_title": "Gagal mengunduh",
+    "download_start_failed_title": "Tidak dapat memulai unduhan",
+    "download_failed_hint": "Manajer Unduhan menampilkan kemungkinan penyebab dan tombol diagnostik.",
+    "version_list_failed_hint": "Daftar versi berasal dari GitHub. Jika terus gagal, aktifkan “Gunakan sumber mirror” di Pengaturan atau jalankan diagnostik.",
+    "action": {
+      "diagnose": "Jalankan diagnostik",
+      "install_vcruntime": "Instal Visual C++ runtime",
+      "install_gameinput": "Instal GameInput",
+      "open_gaming_services": "Dapatkan Gaming Services",
+      "open_minecraft_store": "Buka Minecraft di Store",
+      "open_preview_store": "Dapatkan Minecraft Preview",
+      "open_buy": "Beli Minecraft",
+      "open_devices": "Kelola perangkat",
+      "open_orders": "Riwayat pesanan",
+      "enable_developer_mode": "Aktifkan Mode Pengembang",
+      "open_developer_settings": "Buka pengaturan pengembang",
+      "open_proxy_settings": "Buka pengaturan proxy",
+      "open_date_settings": "Buka pengaturan tanggal & waktu",
+      "open_region_settings": "Buka pengaturan wilayah",
+      "open_apps_settings": "Buka aplikasi terinstal",
+      "open_storage_settings": "Buka pengaturan penyimpanan",
+      "open_mirror_settings": "Buka pengaturan manajemen paket",
+      "open_wine_settings": "Buka pengaturan Wine",
+      "open_data_settings": "Buka pengaturan folder data",
+      "open_process_settings": "Buka proses yang berjalan",
+      "open_update_settings": "Buka pengaturan pembaruan",
+      "open_download_page": "Ke halaman Unduhan",
+      "open_account": "Buka menu akun",
+      "open_logs": "Buka folder log",
+      "open_releases": "Buka GitHub Releases"
+    },
+    "license": {
+      "preview_only": {
+        "title": "Release tidak tersedia di akun ini, tetapi Preview tersedia",
+        "body": "Microsoft menolak lisensi Release akun ini sementara Preview berlisensi. Biasanya game dibeli di akun Microsoft lain, pembelian dikembalikan dananya atau berasal dari langganan Game Pass yang sudah berakhir, atau akun mencapai batas 10 perangkat. Periksa pustaka dan riwayat pesanan Microsoft Store Anda, hapus perangkat yang tidak lagi dipakai, lalu segarkan.",
+        "banner": "Versi Release akan gagal diunduh atau diinstal dengan akun ini; versi Preview berfungsi."
+      },
+      "release_only": {
+        "title": "Preview tidak tersedia di akun ini",
+        "body": "Release berlisensi, tetapi Preview memerlukan lisensi tersendiri: dapatkan “Minecraft Preview” sekali dari Microsoft Store atau aplikasi Xbox dengan akun ini. Di daratan Tiongkok, atur dulu wilayah Windows ke negara lain, karena Store tidak menawarkan Preview di sana.",
+        "banner": "Versi Release dapat diinstal; versi Preview akan gagal sampai akun ini memiliki lisensi Preview."
+      },
+      "trial": {
+        "title": "Hanya lisensi trial",
+        "body": "Microsoft hanya memberikan lisensi trial. Biasanya akun tidak memiliki game lengkap, game lengkap ada di akun lain, atau akun mencapai batas 10 perangkat.",
+        "banner": "Menginstal versi game akan gagal sampai akun ini memiliki lisensi penuh."
+      },
+      "none": {
+        "title": "Akun ini tidak memiliki Minecraft untuk Windows",
+        "body": "Baik Release maupun Preview tidak berlisensi. Login dengan akun Microsoft yang membeli Minecraft untuk Windows (login ke Xbox di dalam game tidak cukup), atau beli game-nya.",
+        "banner": "Mengunduh dan menginstal versi game memerlukan akun yang memiliki Minecraft untuk Windows."
+      },
+      "error": {
+        "title": "Lisensi tidak dapat diperiksa",
+        "body": "Launcher tidak dapat menghubungi Microsoft untuk memeriksa lisensi. Penyebab umumnya adalah proxy, VPN, “akselerator jaringan”, atau jam sistem yang salah. Jalankan diagnostik untuk mencari tahu."
+      },
+      "partial_error": {
+        "title": "Satu lisensi tidak dapat diperiksa",
+        "body": "Pemeriksaan lisensi untuk satu channel gagal (jaringan atau layanan Microsoft). Segarkan untuk mencoba lagi, dan jalankan diagnostik jika terus gagal."
+      },
+      "signed_out": {
+        "title": "Belum masuk",
+        "banner": "Login dengan akun Microsoft yang memiliki Minecraft untuk mengunduh dan menginstal versi game."
+      },
+      "unreachable": {
+        "title": "Tidak dapat menjangkau Xbox Live",
+        "body": "Akun Anda masih terpilih, tetapi launcher tidak dapat menjangkau Xbox Live untuk mengonfirmasinya, sehingga unduhan dan pemeriksaan lisensi akan gagal. Ini biasanya disebabkan oleh proxy, VPN, firewall, atau “akselerator jaringan”, atau jam sistem yang salah. Jalankan diagnostik untuk mencari tahu penyebabnya.",
+        "banner": "Akun Anda masih terpilih, tetapi Xbox Live tidak dapat dijangkau, sehingga versi game tidak dapat diunduh saat ini. Jalankan diagnostik untuk mencari tahu alasannya.",
+        "other_account": "Menggunakan akun lain?"
+      }
+    },
+    "guide": {
+      "launch_game": {
+        "cause": {
+          "components": "Komponen yang dibutuhkan game hilang atau rusak: Visual C++ runtime, atau untuk edisi GDK, GameInput dan Microsoft Gaming Services.",
+          "first_run": "Minecraft belum pernah diinstal dan dijalankan dari Microsoft Store atau aplikasi Xbox di PC ini (umum setelah menginstal ulang Windows), sehingga komponen sistem yang dibutuhkannya belum pernah disiapkan.",
+          "stale_login": "Setelah lama tidak dipakai, data login Xbox yang disimpan game telah kedaluwarsa; menjalankan game resmi sekali akan menyegarkannya.",
+          "mods": "Mod, add-on, paket sumber daya, atau shader tidak berfungsi dengan versi game ini (jika hanya terjadi dengan mod).",
+          "graphics": "Driver grafis usang atau rusak, atau overlay atau alat frame-generation mengganggu game.",
+          "outdated": "Launcher itu sendiri sudah usang."
+        },
+        "step": {
+          "diagnose": "Jalankan diagnostik untuk memeriksa runtime, Gaming Services, dan file instans ini.",
+          "components": "Instal apa pun yang dilaporkan hilang oleh diagnostik. Gaming Services harus berasal dari Microsoft Store.",
+          "official_once": "Instal Minecraft dari Microsoft Store atau aplikasi Xbox sekali dan jalankan dengan sukses, lalu coba lagi. Ini perbaikan yang paling umum; Anda dapat mencopot salinan Store setelahnya.",
+          "proxy": "Jika Anda memakai proxy, matikan (atau atur microsoft.com dan xboxlive.com ke langsung) selama Store menginstal komponen.",
+          "clean_instance": "Coba instans tanpa mod atau LeviLamina. Jika bisa dimulai, aktifkan kembali mod Anda satu per satu untuk menemukan yang bermasalah.",
+          "graphics": "Perbarui atau instal ulang driver grafis, dan matikan overlay serta frame generation.",
+          "report": "Masih gagal? Perbarui launcher, instal ulang instans, dan laporkan masalah di GitHub beserta log launcher."
+        }
+      },
+      "game_running": {
+        "cause": {
+          "still_running": "Instans ini masih berjalan, mungkin diminimalkan atau di latar belakang.",
+          "stuck": "Proses game sebelumnya tidak keluar dengan benar dan masih menahan instans."
+        },
+        "step": {
+          "close": "Tutup game yang berjalan dan coba lagi, atau gunakan “Paksa Luncurkan” untuk memulai salinan lain (hanya GDK).",
+          "end_process": "Akhiri proses game yang tersisa di Pengaturan > Lainnya > Manajer Proses."
+        }
+      },
+      "game_files": {
+        "cause": {
+          "moved": "Folder instans dipindahkan, diganti namanya, atau dihapus, atau lokasi folder data berubah.",
+          "antivirus": "Perangkat lunak antivirus mengarantina executable game.",
+          "incomplete": "Instalasi tidak selesai."
+        },
+        "step": {
+          "diagnose": "Jalankan diagnostik untuk melihat file mana yang hilang.",
+          "antivirus": "Periksa karantina antivirus Anda, pulihkan file game, dan tambahkan folder data launcher ke pengecualiannya.",
+          "reinstall": "Instal ulang instans: unduh versi yang sama lagi dan instal."
+        }
+      },
+      "launch_window": {
+        "cause": {
+          "loading": "Game masih memuat; peluncuran pertama setelah instalasi, atau dengan banyak mod, bisa memakan waktu.",
+          "mods": "Sebuah mod macet saat memuat.",
+          "graphics": "Driver grafis tidak dapat membuat jendela game.",
+          "components": "Runtime atau Gaming Services tidak ada."
+        },
+        "step": {
+          "wait": "Tunggu semenit dan periksa apakah jendela game muncul.",
+          "diagnose": "Jalankan diagnostik untuk memeriksa runtime dan instans ini.",
+          "clean_instance": "Coba tanpa mod untuk melihat apakah salah satunya membuat hang.",
+          "graphics": "Perbarui driver grafis.",
+          "logs": "Periksa log game: log crash ada di logs/crash di dalam folder instans."
+        }
+      },
+      "write_access": {
+        "cause": {
+          "in_use": "File sedang digunakan oleh game yang berjalan atau program lain.",
+          "protected": "Folder dilindungi: Program Files, folder sistem, atau folder yang dijaga oleh Controlled folder access.",
+          "antivirus": "Perangkat lunak antivirus memindai atau memblokir file.",
+          "disk": "Disk penuh.",
+          "path": "Jalur mengandung karakter non-Inggris atau terlalu panjang."
+        },
+        "step": {
+          "close_game": "Tutup game dan program apa pun yang memakai folder instans; akhiri proses game yang tersisa di Pengaturan > Lainnya.",
+          "data_folder": "Gunakan folder data di luar Program Files dengan jalur berhuruf Inggris saja (Pengaturan > Pengaturan Dasar).",
+          "antivirus": "Izinkan launcher di antivirus Anda dan di Windows Security > Ransomware protection (Controlled folder access).",
+          "disk": "Kosongkan ruang disk.",
+          "diagnose": "Jalankan diagnostik untuk memeriksa folder data, ruang disk, dan jalur."
+        }
+      },
+      "license_not_entitled": {
+        "cause": {
+          "not_owned": "Akun Microsoft yang login tidak memiliki Minecraft untuk Windows ({{channel}}).",
+          "other_account": "Game dibeli di akun Microsoft yang berbeda dari yang login di launcher.",
+          "xbox_only": "Login ke Xbox di dalam game bukan berarti memiliki versi PC: Minecraft untuk Windows harus dibeli untuk akun ini.",
+          "preview_separate": "Preview memerlukan lisensi tersendiri: dapatkan “Minecraft Preview” sekali dari Microsoft Store atau aplikasi Xbox dengan akun ini.",
+          "region": "Store tidak menawarkan Preview saat wilayah Windows adalah daratan Tiongkok; yang tampil hanya Education Edition.",
+          "device_limit": "Akun Microsoft dapat memakai game Store di maksimal 10 perangkat, dan launcher dihitung satu. Jika melebihi batas, lisensi ditolak.",
+          "refund": "Pembelian dikembalikan dananya, atau berasal dari langganan Game Pass yang sudah berakhir."
+        },
+        "step": {
+          "check_account": "Buka menu akun (kanan atas) untuk melihat channel mana yang dimiliki akun ini, dan beralih ke akun yang membeli game.",
+          "diagnose": "Jalankan diagnostik akun untuk memeriksa kedua lisensi lagi secara online.",
+          "buy": "Jika akun ini tidak memiliki game, beli Minecraft untuk Windows.",
+          "preview": "Untuk Preview: dapatkan Minecraft Preview sekali dari Microsoft Store.",
+          "region": "Untuk Preview di daratan Tiongkok: atur Country or region Windows ke wilayah lain (Settings > Time & language > Language & region). Akun Anda tidak berubah.",
+          "devices": "Hapus perangkat yang tidak lagi dipakai dari akun Microsoft Anda, lalu coba lagi."
+        }
+      },
+      "license_trial": {
+        "cause": {
+          "not_owned": "Akun ini hanya memiliki trial game.",
+          "other_account": "Game lengkap dibeli di akun Microsoft yang berbeda.",
+          "device_limit": "Akun mencapai batas 10 perangkat untuk game Store, sehingga hanya lisensi trial yang diterbitkan.",
+          "game_pass": "Langganan Game Pass yang menyertakan game telah berakhir."
+        },
+        "step": {
+          "check_account": "Buka menu akun dan login dengan akun yang memiliki game lengkap.",
+          "devices": "Hapus perangkat yang tidak terpakai dari akun Microsoft Anda.",
+          "official_once": "Jalankan game sekali dari Microsoft Store atau aplikasi Xbox untuk menyegarkan lisensi.",
+          "diagnose": "Jalankan diagnostik akun untuk memeriksa lisensi lagi."
+        }
+      },
+      "license_network": {
+        "cause": {
+          "network": "Server login atau lisensi Microsoft tidak dapat dijangkau dari jaringan ini.",
+          "proxy": "Proxy, VPN, atau “akselerator jaringan” memblokir atau mengubah koneksi ke Microsoft.",
+          "clock": "Jam sistem salah, sehingga Microsoft menolak permintaan.",
+          "service": "Layanan Microsoft sementara tidak tersedia."
+        },
+        "step": {
+          "diagnose": "Jalankan diagnostik untuk menguji koneksi ke Microsoft dan jam sistem.",
+          "proxy": "Matikan proxy atau akselerator, atau atur microsoft.com, live.com, dan xboxlive.com ke langsung.",
+          "clock": "Aktifkan “Set time automatically” di Windows Settings > Time & language.",
+          "retry": "Tunggu beberapa menit dan coba lagi."
+        }
+      },
+      "license_package": {
+        "cause": {
+          "mismatch": "Paket penginstal tidak cocok dengan lisensi yang diterbitkan Microsoft (misalnya channel lain atau build tidak biasa).",
+          "catalog": "Katalog Microsoft Store mengembalikan produk yang tidak terduga."
+        },
+        "step": {
+          "refresh": "Segarkan daftar versi dan unduh versi Release atau Preview standar.",
+          "check_account": "Pastikan akun yang login memiliki channel ini."
+        }
+      },
+      "account": {
+        "cause": {
+          "changed": "Akun Microsoft berubah sejak terakhir diperiksa launcher.",
+          "elevated": "Launcher berjalan sebagai administrator, sehingga Windows melewati pemilih akun dan mempertahankan akun sebelumnya.",
+          "cache": "Data akun yang disimpan launcher tidak dapat dibaca."
+        },
+        "step": {
+          "sign_in": "Buka menu akun dan login lagi, atau ganti akun.",
+          "not_admin": "Jika launcher berjalan sebagai administrator, mulai ulang secara normal.",
+          "retry": "Lalu coba lagi."
+        }
+      },
+      "download_network": {
+        "cause": {
+          "blocked": "Server unduhan tidak dapat dijangkau dengan andal dari jaringan ini.",
+          "proxy": "Aplikasi proxy Anda berjalan tetapi tidak diatur sebagai proxy sistem Windows, sehingga launcher tidak memakainya.",
+          "stale_proxy": "Aplikasi proxy ditutup tanpa memulihkan pengaturan proxy Windows, sehingga koneksi menuju proxy yang sudah tidak ada.",
+          "mirror": "“Gunakan sumber mirror” mati dan GitHub lambat atau diblokir di jaringan ini (umum di daratan Tiongkok).",
+          "disk": "Ruang disk habis saat mengunduh."
+        },
+        "step": {
+          "diagnose": "Jalankan diagnostik untuk menguji setiap server, proxy, dan ruang disk.",
+          "mirror": "Aktifkan “Gunakan sumber mirror” di Pengaturan > Manajemen Paket.",
+          "source": "Di halaman Unduhan, jalankan uji kecepatan dan beralih ke sumber unduhan lain.",
+          "proxy": "Jika Anda memakai proxy, aktifkan mode proxy sistem (atau TUN)-nya; jika tidak, pastikan proxy Windows mati.",
+          "local": "Anda juga dapat mengunduh penginstal di tempat lain dan mengimpornya sebagai paket lokal."
+        }
+      },
+      "version_list": {
+        "cause": {
+          "github": "Daftar versi dihosting di GitHub, yang lambat atau diblokir di jaringan ini.",
+          "mirror": "“Gunakan sumber mirror” mati.",
+          "proxy": "Proxy Windows mengarah ke proxy yang tidak menjawab."
+        },
+        "step": {
+          "diagnose": "Jalankan diagnostik untuk menguji GitHub, mirror, dan proxy.",
+          "mirror": "Aktifkan “Gunakan sumber mirror” di Pengaturan > Manajemen Paket.",
+          "retry": "Coba lagi; setelah daftar dimuat, daftar akan di-cache."
+        }
+      },
+      "pkg_install": {
+        "cause": {
+          "github": "GitHub, tempat LeviLamina dan mod diunduh, tidak dapat dijangkau dengan andal.",
+          "proxy_down": "Proxy GitHub yang diatur di Pengaturan > Manajemen Paket mati atau salah dimasukkan.",
+          "stale_proxy": "Proxy Windows mengarah ke aplikasi proxy yang tidak lagi berjalan (log kemudian menampilkan 127.0.0.1).",
+          "cache": "File rusak di cache unduhan.",
+          "timeout": "Koneksi terlalu lambat, sehingga unduhan kehabisan waktu (“context deadline exceeded”)."
+        },
+        "step": {
+          "diagnose": "Jalankan diagnostik untuk menguji GitHub, proxy GitHub, dan proxy Windows.",
+          "mirror": "Di Pengaturan > Manajemen Paket, aktifkan “Gunakan sumber mirror” dan coba preset proxy GitHub lain.",
+          "clear_cache": "Gunakan “Bersihkan Cache” di sana dan coba lagi. Menginstal LeviLamina memakan waktu sekitar satu menit.",
+          "system_proxy": "Jika diagnostik melaporkan proxy tidak dapat dijangkau, matikan proxy di Windows Settings > Network & internet > Proxy.",
+          "dns": "Coba lagi beberapa kali, atau beralih ke server DNS lain.",
+          "later": "Untuk bermain sekarang, instal game tanpa LeviLamina dan tambahkan nanti dari pengaturan instans."
+        }
+      },
+      "pkg_package": {
+        "cause": {
+          "unsupported": "Mod tidak mendukung versi game atau platform ini.",
+          "conflict": "Dependensinya bertentangan dengan mod yang sudah terinstal.",
+          "network": "Unduhan gagal."
+        },
+        "step": {
+          "version": "Pilih versi mod yang dibuat untuk versi game Anda, atau gunakan instans dengan versi game yang didukung.",
+          "conflict": "Perbarui atau hapus mod yang bertentangan.",
+          "diagnose": "Jalankan diagnostik jika unduhan itu sendiri gagal."
+        }
+      },
+      "ll_unsupported": {
+        "cause": {
+          "new_version": "Versi game ini lebih baru dari daftar versi LeviLamina; dukungan ditambahkan setelah LeviLamina dirilis untuknya.",
+          "preview": "LeviLamina biasanya hanya mendukung versi Release.",
+          "uwp": "LeviLamina hanya diinstal otomatis ke instans GDK."
+        },
+        "step": {
+          "wait": "Tunggu hingga daftar versi diperbarui (tidak perlu memperbarui launcher), lalu segarkan.",
+          "supported_version": "Atau instal versi game yang didukung LeviLamina."
+        }
+      },
+      "vcruntime": {
+        "cause": {
+          "missing": "Runtime Microsoft Visual C++ 2015–2022 (x64) belum terinstal.",
+          "damaged": "Terinstal tetapi rusak, atau hanya sisa-sisanya yang tertinggal di registry.",
+          "system": "Windows sendiri tidak memiliki pustaka sistem (pada beberapa build Windows yang dipangkas)."
+        },
+        "step": {
+          "install": "Instal Visual C++ runtime (memerlukan persetujuan administrator).",
+          "official_once": "Jika itu belum cukup, instal Minecraft dari Microsoft Store sekali; ini menginstal pustaka sistem yang dibutuhkan game.",
+          "repair": "Jika versi Store pun tidak berjalan, perbaiki Windows (sfc /scannow) atau instal ulang."
+        }
+      },
+      "developer_mode": {
+        "cause": {
+          "off": "Mode Pengembang Windows mati. Windows hanya mendaftarkan instans UWP (dan “Daftarkan ke Sistem”) jika mode ini aktif.",
+          "policy": "Pada PC kantor atau sekolah, kebijakan yang ditetapkan administrator mungkin memblokir Mode Pengembang."
+        },
+        "step": {
+          "enable": "Aktifkan Mode Pengembang (memerlukan persetujuan administrator).",
+          "settings": "Atau aktifkan sendiri di Settings > System > For developers.",
+          "policy": "Jika sakelarnya berwarna abu-abu, tanyakan kepada administrator PC."
+        }
+      },
+      "uwp_conflict": {
+        "cause": {
+          "store": "Minecraft dari Microsoft Store terinstal dan memegang registrasi aplikasi.",
+          "other_launcher": "Launcher lain mendaftarkan salinan Minecraft miliknya sendiri."
+        },
+        "step": {
+          "backup": "Cadangkan dunia Anda terlebih dahulu (folder com.mojang).",
+          "uninstall": "Copot salinan lain di Settings > Apps, atau batalkan pendaftarannya di launcher yang mendaftarkannya.",
+          "retry": "Lalu daftarkan atau luncurkan instans ini lagi."
+        }
+      },
+      "uwp_register": {
+        "cause": {
+          "developer_mode": "Mode Pengembang mati.",
+          "conflict": "Registrasi Minecraft lain bertentangan dengan yang ini.",
+          "dependency": "Paket framework yang dibutuhkan game (seperti Microsoft.VCLibs) tidak ada.",
+          "folder": "Folder instans tidak dapat ditulis, atau jalurnya berisi karakter non-Inggris.",
+          "deployment": "Layanan deployment aplikasi Windows gagal; memulai ulang sering memperbaikinya."
+        },
+        "step": {
+          "diagnose": "Jalankan diagnostik untuk memeriksa Mode Pengembang, registrasi saat ini, dan instans.",
+          "developer_mode": "Pastikan Mode Pengembang aktif.",
+          "conflict": "Hapus instalasi Minecraft yang bertentangan di Settings > Apps (cadangkan dunia terlebih dahulu).",
+          "restart": "Mulai ulang Windows dan coba lagi.",
+          "logs": "Jika masih gagal, kirim log launcher beserta detail kesalahan."
+        }
+      },
+      "uwp_dependency": {
+        "cause": {
+          "framework": "Paket framework Windows yang diperlukan versi game ini (misalnya Microsoft.VCLibs atau Microsoft.NET.Native) tidak ada.",
+          "old_windows": "Windows terlalu lama untuk versi framework tersebut."
+        },
+        "step": {
+          "store": "Instal Minecraft dari Microsoft Store sekali; ini menginstal framework tersebut.",
+          "windows_update": "Instal pembaruan Windows.",
+          "other_version": "Atau pilih versi game lain."
+        }
+      },
+      "uwp_system_version": {
+        "cause": {
+          "old_windows": "Versi game ini memerlukan versi Windows yang lebih baru daripada yang dimiliki PC ini.",
+          "locked": "Windows tidak dapat diperbarui di sini (misalnya pada PC cloud sewaan)."
+        },
+        "step": {
+          "other_version": "Pilih versi game yang berfungsi dengan versi Windows ini.",
+          "windows_update": "Atau perbarui Windows."
+        }
+      },
+      "package_corrupt": {
+        "cause": {
+          "incomplete": "Unduhan terputus atau tidak lengkap.",
+          "disk": "Kesalahan disk atau ruang kosong terlalu sedikit saat menulis.",
+          "antivirus": "Perangkat lunak antivirus mengubah atau mengunci file.",
+          "format": "File bukan paket Minecraft Windows x64 yang lengkap."
+        },
+        "step": {
+          "redownload": "Hapus paket yang diunduh di halaman Unduhan dan unduh lagi.",
+          "disk": "Kosongkan ruang disk.",
+          "antivirus": "Jeda pemindaian antivirus pada folder data launcher selama instalasi."
+        }
+      },
+      "install_failed": {
+        "cause": {
+          "vcruntime": "Visual C++ runtime hilang atau rusak (instalasi lalu crash atau meninggalkan folder kosong).",
+          "disk": "Ruang disk kosong tidak cukup.",
+          "path": "Jalur folder data berisi karakter non-Inggris atau dilindungi.",
+          "antivirus": "Perangkat lunak antivirus memblokir ekstraksi.",
+          "license": "Akun tidak memiliki versi ini."
+        },
+        "step": {
+          "diagnose": "Jalankan diagnostik untuk memeriksa lisensi akun, runtime, ruang disk, dan jaringan.",
+          "vcruntime": "Instal Visual C++ runtime.",
+          "path": "Gunakan folder data dengan jalur berhuruf Inggris saja di luar Program Files.",
+          "antivirus": "Izinkan launcher di antivirus Anda.",
+          "report": "Jika masih gagal, laporkan di GitHub beserta log launcher."
+        }
+      },
+      "gaming_services": {
+        "cause": {
+          "missing": "Gaming Services belum terinstal. Edisi GDK Minecraft membutuhkannya.",
+          "ltsc": "Build Windows LTSC dan yang dipangkas tidak memiliki Microsoft Store, sehingga tidak dapat diinstal dengan cara biasa, dan layanan Xbox-nya sering dinonaktifkan.",
+          "broken": "Terinstal tetapi rusak, atau layanan Windows-nya dinonaktifkan.",
+          "proxy": "Proxy dapat membuat Microsoft Store hang saat menginstalnya."
+        },
+        "step": {
+          "store": "Instal dari Microsoft Store (tombol di bawah), lalu kembali dan periksa lagi.",
+          "official_once": "Menginstal dan menjalankan Minecraft dari Store atau aplikasi Xbox sekali juga menginstalnya.",
+          "ltsc": "Pada LTSC, lihat FAQ untuk menginstal Gaming Services tanpa Store, dan atur layanan Xbox ke Automatic di services.msc.",
+          "diagnose": "Jalankan diagnostik untuk melihat apakah sudah terinstal dan layanannya aktif.",
+          "repair": "Jika sudah terinstal tetapi tetap dilaporkan hilang, copot, mulai ulang Windows, dan instal lagi dari Store.",
+          "ignore": "Jika Anda hanya memakai instans UWP, Anda dapat mengabaikan pesan ini."
+        }
+      },
+      "update_failed": {
+        "cause": {
+          "network": "Pembaruan tidak dapat diunduh (GitHub atau mirror tidak dapat dijangkau).",
+          "permission": "Folder launcher tidak dapat ditulis (misalnya di bawah Program Files tanpa hak administrator).",
+          "asset": "Rilis tidak memiliki paket pembaruan untuk launcher ini (versi lama harus diperbarui secara manual).",
+          "antivirus": "Perangkat lunak antivirus memblokir penggantian launcher."
+        },
+        "step": {
+          "retry": "Tutup launcher dan mulai lagi untuk mencoba ulang.",
+          "mirror": "Aktifkan “Gunakan sumber mirror” di Pengaturan > Manajemen Paket.",
+          "manual": "Unduh versi terbaru dari GitHub Releases (atau mirror resmi) dan instal di atas versi ini.",
+          "admin": "Jika launcher diinstal di bawah Program Files, izinkan prompt administrator saat memperbarui."
+        }
+      },
+      "migration": {
+        "cause": {
+          "running": "Minecraft sedang berjalan dan menahan file game.",
+          "locked": "Perangkat lunak antivirus atau program lain mengunci executable game.",
+          "permission": "Folder instans tidak dapat ditulis."
+        },
+        "step": {
+          "close": "Tutup Minecraft (akhiri proses yang tersisa di Pengaturan > Lainnya).",
+          "retry": "Mulai ulang launcher; launcher mencoba migrasi lagi selama masih diperlukan.",
+          "logs": "Jika gagal lagi, kirim log launcher."
+        }
+      }
+    }
+  },
+  "diagnostics": {
+    "title_running": "Menjalankan diagnostik…",
+    "title_failed": "Diagnostik tidak dapat dijalankan",
+    "title_problems_one": "Ditemukan {{count}} masalah",
+    "title_problems_other": "Ditemukan {{count}} masalah",
+    "title_ok": "Tidak ada masalah ditemukan",
+    "scope_instance": "{{topic}} · {{instance}}",
+    "running_label": "Menjalankan pemeriksaan",
+    "running_body": "Memeriksa runtime, pengaturan Windows, jaringan, dan akun. Ini memakan waktu hingga satu menit dan tidak mengubah apa pun di PC Anda.",
+    "running_body_mac": "Memeriksa Wine, runtime game, akses jaringan, dan lisensi akun. Ini memakan waktu hingga satu menit.",
+    "elapsed": "{{seconds}} dtk berlalu",
+    "failed_body": "Diagnostik tidak dapat dijalankan. Mulai ulang launcher dan coba lagi.",
+    "no_problems_body": "Semua yang diperiksa tampak baik. Jika masalah berlanjut, FAQ mencakup lebih banyak kasus, dan log launcher membantu saat Anda melaporkannya.",
+    "no_problems_body_mac": "Diagnostik selesai. Jika masalah berlanjut, Anda dapat membuka log launcher.",
+    "problems_heading": "Masalah",
+    "notes_heading": "Perlu diketahui",
+    "passed_heading_one": "{{count}} pemeriksaan lolos",
+    "passed_heading_other": "{{count}} pemeriksaan lolos",
+    "other_checks": "Pemeriksaan lainnya ({{count}})",
+    "caused_by_one": "Karena ini, 1 pemeriksaan lain tidak lolos:",
+    "caused_by_other": "Karena ini, {{count}} pemeriksaan lain tidak lolos:",
+    "duration": "Selesai dalam {{seconds}} dtk.",
+    "copy_report": "Salin laporan",
+    "copied": "Laporan disalin",
+    "run_again": "Jalankan lagi",
+    "clock_ahead": "lebih cepat",
+    "clock_behind": "lebih lambat",
+    "status": {
+      "ok": "lolos",
+      "info": "catatan",
+      "skip": "dilewati",
+      "warn": "peringatan",
+      "fail": "masalah"
+    },
+    "channel": {
+      "release": "Rilis",
+      "preview": "Pratinjau",
+      "this": "versi ini"
+    },
+    "topic": {
+      "launch": "Meluncurkan game",
+      "install": "Menginstal versi game",
+      "download": "Unduhan",
+      "packages": "LeviLamina dan mod",
+      "license": "Akun dan lisensi",
+      "uwp": "Registrasi UWP",
+      "full": "Pemeriksaan penuh"
+    },
+    "reason": {
+      "timeout": "Pemeriksaan tidak selesai tepat waktu."
+    },
+    "endpoint": {
+      "ok": "Dapat dijangkau ({{latency}} dtk).",
+      "slow": "Dapat dijangkau tetapi lambat ({{latency}} dtk); unduhan dari sini mungkin kehabisan waktu.",
+      "dns": "Nama server tidak dapat diselesaikan (DNS). Periksa jaringan atau pengaturan DNS, atau coba server DNS lain.",
+      "tls": "Koneksi aman tidak dapat dibuat. Periksa jam sistem, dan matikan proxy, “akselerator jaringan”, atau perangkat lunak keamanan yang mencegat HTTPS.",
+      "timeout": "Tidak ada jawaban dalam 8 detik. Jaringan atau firewall mungkin memblokirnya.",
+      "proxy": "Proxy gagal menjalin koneksi. Periksa aplikasi proxy, atau matikan proxy sistem.",
+      "refused": "Koneksi ditolak.",
+      "reset": "Koneksi terputus. Firewall, proxy, atau jaringan yang tidak stabil mungkin mengganggu.",
+      "other": "Tidak dapat terhubung.",
+      "rate_limited": "Server membatasi permintaan (HTTP 429). Tunggu beberapa menit.",
+      "server_error": "Server melaporkan kesalahan (HTTP {{http}}). Ini di sisi server; coba lagi nanti.",
+      "http_error": "Server menjawab HTTP {{http}}; file mungkin telah dipindahkan."
+    },
+    "check": {
+      "wine_rosetta": {
+        "title": "Rosetta 2",
+        "ok": "Rosetta 2 tersedia.",
+        "fail": "Rosetta 2 tidak tersedia. Jalankan instalasi otomatis di pengaturan Wine."
+      },
+      "wine_runtime": {
+        "title": "Runtime Wine",
+        "ok": "Ditemukan {{version}}. Container yang dipilih sudah diinisialisasi.",
+        "missing": "Tidak ditemukan engine Wine yang dapat dijalankan di jalur yang dikonfigurasi.",
+        "prefix": "Container Wine yang dipilih belum diinisialisasi. Buat atau pilih container yang sudah diinisialisasi di pengaturan Wine.",
+        "unsupported_arch": "MetalSharp Wine memerlukan Apple Silicon.",
+        "unsupported_os": "MetalSharp Wine memerlukan macOS 15 atau lebih baru.",
+        "graphics": "Backend grafis yang dipilih tidak tersedia.",
+        "invalid": "Konfigurasi Wine tidak valid. Periksa engine dan container di pengaturan Wine.",
+        "unavailable": "Engine Wine yang dipilih tidak melaporkan versinya. Periksa jalur atau pilih engine lain.",
+        "skip_rosetta": "Pemeriksaan engine memerlukan Rosetta 2.",
+        "fail": "Pemeriksaan Wine tidak dapat diselesaikan."
+      },
+      "wine_graphics": {
+        "title": "Backend grafis Wine",
+        "info": "Backend yang dikonfigurasi: {{backend}}.",
+        "skip": "Konfigurasi Wine yang valid diperlukan untuk memeriksa backend grafis."
+      },
+      "wine_vcruntime": {
+        "title": "Visual C++ runtime di Wine",
+        "ok": "Ditemukan di container yang dipilih.",
+        "info": "Tidak ada di container yang dipilih. Launcher akan menginstalnya saat memulai Minecraft.",
+        "skip": "Konfigurasi Wine yang valid diperlukan untuk memeriksa dependensi ini."
+      },
+      "wine_gameinput": {
+        "title": "GameInput di Wine",
+        "ok": "Ditemukan di container yang dipilih.",
+        "info": "Tidak ada di container yang dipilih. Launcher akan menginstalnya saat memulai Minecraft.",
+        "skip": "Konfigurasi Wine yang valid diperlukan untuk memeriksa dependensi ini."
+      },
+      "vcruntime": {
+        "title": "Visual C++ runtime",
+        "ok": "Terpasang",
+        "missing": "Runtime Microsoft Visual C++ 2015–2022 (x64) belum terinstal. Game, LeviLamina, dan mod native membutuhkannya, dan menginstal versi game dapat crash tanpanya."
+      },
+      "gameinput": {
+        "title": "GameInput",
+        "ok": "Terpasang",
+        "missing": "Microsoft GameInput belum terinstal. Edisi GDK Minecraft membutuhkannya untuk perangkat input.",
+        "uwp": "Tidak diperlukan oleh instans UWP."
+      },
+      "gaming_services": {
+        "title": "Microsoft Gaming Services",
+        "ok": "Terinstal dan aktif.",
+        "missing": "Gaming Services belum terinstal. Edisi GDK Minecraft tidak dapat dimulai tanpanya. Instal dari Microsoft Store; pada LTSC atau Windows yang dipangkas, lihat FAQ untuk penginstal manual.",
+        "disabled": "Gaming Services terinstal tetapi layanan Windows-nya dinonaktifkan. Buka Services (services.msc), atur “Gaming Services” ke Automatic dan mulai ulang Windows.",
+        "uwp": "Tidak diperlukan oleh instans UWP."
+      },
+      "xbox_services": {
+        "title": "Layanan Xbox",
+        "ok": "Tidak dinonaktifkan.",
+        "disabled": "Layanan Xbox berikut dinonaktifkan: {{services}}. Build Windows LTSC dan “teroptimasi” sering menonaktifkannya, yang merusak login Xbox dan Gaming Services. Di Services (services.msc), atur ke Manual atau Automatic.",
+        "uwp": "Tidak diperlukan oleh instans UWP."
+      },
+      "developer_mode": {
+        "title": "Mode Pengembang Windows",
+        "ok": "Aktif.",
+        "fail_off": "Mode Pengembang mati. Windows hanya mendaftarkan instans UWP jika mode ini aktif, sehingga instans ini tidak dapat diluncurkan atau didaftarkan.",
+        "info_off": "Mati. Hanya diperlukan untuk instans UWP dan “Daftarkan ke Sistem”.",
+        "gdk": "Tidak diperlukan untuk meluncurkan instans GDK."
+      },
+      "webview2": {
+        "title": "Runtime WebView2",
+        "ok": "Terpasang",
+        "missing": "Tidak ada; jendela launcher menginstalnya saat dimulai."
+      },
+      "data_root": {
+        "title": "Folder data",
+        "ok": "{{path}} dapat ditulis.",
+        "not_writable": "Launcher tidak dapat menulis ke {{path}}. Pilih folder data di luar lokasi yang dilindungi (seperti Program Files) di Pengaturan > Pengaturan Dasar, atau periksa izin dan Controlled folder access-nya.",
+        "non_ascii": "Folder data {{path}} berisi karakter non-Inggris. Beberapa komponen game dan mod gagal pada jalur seperti itu; jalur dengan huruf dan angka Inggris saja paling aman.",
+        "unknown": "Folder data belum diatur."
+      },
+      "disk_space": {
+        "title": "Ruang disk kosong",
+        "ok": "{{free}} GB kosong di drive {{path}}.",
+        "low": "Hanya {{free}} GB kosong di drive {{path}}. Menginstal versi game membutuhkan sekitar 10 GB (paket ditambah game hasil ekstraksi).",
+        "unknown": "Tidak dapat membaca ruang kosong."
+      },
+      "appdata_link": {
+        "title": "Folder data Minecraft",
+        "ok": "Tidak ditemukan tautan yang dibuat oleh alat lain.",
+        "link": "{{path}} adalah symbolic link atau junction, biasanya dibuat oleh BedrockBoot atau alat serupa. Ini bertentangan dengan isolasi versi dan dapat membuat dunia dan mod tampak hilang atau melaporkan penyimpanan tidak cukup. Matikan isolasi versi alat tersebut atau hapus tautannya (cadangkan dunia Anda terlebih dahulu)."
+      },
+      "elevation": {
+        "title": "Hak administrator",
+        "ok": "Launcher tidak berjalan sebagai administrator.",
+        "warn_elevated": "Launcher berjalan sebagai administrator. Windows kemudian login tanpa menampilkan pemilih akun, sehingga berganti akun terasa kembali ke akun lama. Mulai ulang launcher tanpa hak administrator.",
+        "info_elevated": "Launcher berjalan sebagai administrator."
+      },
+      "account": {
+        "title": "Akun Microsoft",
+        "ok": "Sudah masuk",
+        "signed_out": "Tidak ada akun Microsoft yang login. Mengunduh dan menginstal versi game memerlukan akun yang memiliki Minecraft.",
+        "unreachable": "Sebuah akun dipilih, tetapi Xbox Live tidak dapat dijangkau untuk mengonfirmasinya. Ini masalah koneksi, bukan logout: login ulang tidak akan membantu sampai koneksi berfungsi."
+      },
+      "license": {
+        "title": "Lisensi game",
+        "summary": "Release: {{release_state}}; Preview: {{preview_state}}.",
+        "ok": "Kedua channel berlisensi.",
+        "channel_authorized": "Akun ini memiliki {{channel}}.",
+        "channel_not_entitled": "Akun ini tidak memiliki {{channel}}.",
+        "channel_trial": "Microsoft hanya memberikan lisensi trial untuk {{channel}}.",
+        "channel_error": "Lisensi {{channel}} tidak dapat diperiksa.",
+        "signed_out": "Login terlebih dahulu.",
+        "unreachable": "Xbox Live tidak dapat dijangkau, sehingga lisensi tidak diperiksa."
+      },
+      "proxy": {
+        "title": "Proxy",
+        "ok_none": "Tidak ada proxy yang diatur; launcher terhubung langsung.",
+        "info_manual": "Koneksi melalui proxy sistem Windows {{address}}, yang menjawab. Jika unduhan tetap gagal, pastikan aplikasi proxy mengizinkan launcher, atau gunakan mode TUN-nya.",
+        "info_env": "Koneksi melalui proxy dari variabel lingkungan ({{address}}), yang menjawab.",
+        "info_pac": "Windows menggunakan skrip penyiapan proxy ({{pac}}); koneksi mengikutinya.",
+        "info_auto": "Windows mendeteksi pengaturan proxy secara otomatis; koneksi mengikutinya.",
+        "unreachable": "Proxy {{address}} yang diatur di Windows tidak menjawab. Ini biasanya berarti aplikasi proxy ditutup tanpa memulihkan pengaturan, sehingga setiap koneksi gagal (“connection to 127.0.0.1 failed”). Matikan proxy di Windows Settings > Network & internet > Proxy, atau jalankan aplikasi proxy.",
+        "unreachable_env": "Proxy {{address}} dari variabel lingkungan HTTP_PROXY / HTTPS_PROXY tidak menjawab, sehingga setiap koneksi gagal. Jalankan aplikasi proxy, atau hapus variabel tersebut (cari “Edit environment variables for your account” di Windows) dan mulai ulang launcher.",
+        "unknown": "Tidak dapat membaca pengaturan proxy."
+      },
+      "mirror": {
+        "title": "Sumber mirror",
+        "info_on": "“Gunakan sumber mirror” aktif: unduhan GitHub melalui mirror.",
+        "info_off": "“Gunakan sumber mirror” mati: GitHub dijangkau langsung, dan berfungsi di jaringan ini.",
+        "github_unreachable": "“Gunakan sumber mirror” mati, dan GitHub tidak dapat dijangkau dengan cepat di jaringan ini. Aktifkan di Pengaturan > Manajemen Paket; daftar versi, LeviLamina, dan pembaruan kemudian melalui mirror."
+      },
+      "clock": {
+        "title": "Jam sistem",
+        "ok": "Jam sistem sudah benar.",
+        "skew": "Jam sistem {{skew}} menit {{direction}}. Jam yang salah merusak koneksi aman, login Microsoft, dan pemeriksaan lisensi. Aktifkan “Set time automatically” di Windows Settings > Time & language.",
+        "no_server": "Tidak ada server yang menjawab, sehingga jam tidak dapat dibandingkan."
+      },
+      "ep_microsoft_auth": {
+        "title": "Login Microsoft (login.live.com)"
+      },
+      "ep_xbox_store": {
+        "title": "Katalog Microsoft Store (lisensi)"
+      },
+      "ep_xbox_packages": {
+        "title": "Layanan unduhan Xbox (paket game)"
+      },
+      "ep_version_db": {
+        "title": "Daftar versi game (GitHub)"
+      },
+      "ep_github": {
+        "title": "GitHub (LeviLamina dan mod)"
+      },
+      "ep_levimc": {
+        "title": "levimc.org"
+      },
+      "ep_github_proxy": {
+        "title": "Proxy GitHub ({{proxy}})",
+        "inactive_ok": "Tidak digunakan (mirror mati), tetapi dapat dijangkau: mengaktifkan “Gunakan sumber mirror” akan berfungsi di jaringan ini.",
+        "inactive_fail": "Tidak digunakan, dan juga tidak dapat dijangkau di jaringan ini."
+      },
+      "ep_ll_db": {
+        "title": "Daftar versi LeviLamina",
+        "ok": "Dimuat ({{count}} versi game terdaftar)."
+      },
+      "ll_support": {
+        "title": "Dukungan LeviLamina untuk versi ini",
+        "ok": "Versi game {{version}} didukung (LeviLamina terbaru {{latest}}).",
+        "unsupported": "Versi game {{version}} belum ada di daftar versi LeviLamina. Dukungan untuk versi game baru ditambahkan setelah LeviLamina dirilis untuknya; tunggu, atau gunakan versi yang didukung.",
+        "uwp": "LeviLamina hanya diinstal otomatis ke instans GDK.",
+        "db_unavailable": "Daftar versi LeviLamina tidak dapat dimuat.",
+        "unknown_version": "Versi game instans tidak diketahui."
+      },
+      "instance_files": {
+        "title": "File instans",
+        "ok": "Ditemukan ({{type}} {{version}}).",
+        "dir_missing": "Folder instans {{path}} tidak ada. Mungkin telah dipindahkan atau dihapus, atau folder data berubah.",
+        "manifest_missing": "AppxManifest.xml tidak ada di {{path}}; instans tidak lengkap. Instal ulang.",
+        "exe_missing": "Executable game tidak ada ({{path}}). Perangkat lunak antivirus mungkin mengarantinanya, atau instalasi tidak selesai. Pulihkan dari karantina atau instal ulang instans."
+      },
+      "instance_path": {
+        "title": "Jalur instans",
+        "ok": "Jalur baik-baik saja.",
+        "non_ascii": "Jalur instans {{path}} berisi karakter non-Inggris. Beberapa komponen dan mod gagal pada jalur seperti itu; ganti nama instans atau pindahkan folder data ke jalur berhuruf Inggris saja.",
+        "long": "Jalur instans sangat panjang ({{path}}). Persingkat nama instans atau pindahkan folder data lebih dekat ke root drive."
+      },
+      "instance_running": {
+        "title": "Game berjalan",
+        "ok": "Instans ini tidak berjalan.",
+        "running": "Instans ini sedang berjalan. Tutup game (atau akhiri di Pengaturan > Lainnya > Manajer Proses) sebelum meluncurkannya lagi atau mengubah filenya."
+      },
+      "registration": {
+        "title": "Registrasi dengan Windows",
+        "ok_this": "Instans ini adalah aplikasi Minecraft {{channel}} yang terdaftar di Windows.",
+        "info_none": "Tidak ada aplikasi Minecraft {{channel}} yang terdaftar di Windows. Instans UWP didaftarkan otomatis saat diluncurkan.",
+        "warn_other": "Windows memiliki Minecraft {{channel}} lain yang terdaftar ({{path}}), seperti versi Microsoft Store atau yang didaftarkan launcher lain. Ini dapat memblokir instans ini: cadangkan dunia Anda, lalu copot di Settings > Apps.",
+        "info_other": "Windows memiliki Minecraft {{channel}} lain yang terdaftar ({{path}}). Ini hanya penting jika Anda memakai “Daftarkan ke Sistem”."
+      }
+    }
+  },
+  "gameaccount": {
+    "title": "Login Minecraft",
+    "success": "Berhasil login ke Minecraft",
+    "failed": "Login game tidak diselesaikan",
+    "expired": "Kode login kedaluwarsa",
+    "closed": "Login game berakhir",
+    "waiting": "Halaman verifikasi Microsoft terbuka. Konfirmasikan akun Anda di browser.",
+    "browser_error": "Browser tidak dapat dibuka. Coba tombol di bawah.",
+    "copy_error": "Tidak dapat menyalin kode. Pilih dan salin secara manual.",
+    "code": "Kode login Microsoft",
+    "collapse": "Ciutkan pemberitahuan login",
+    "open": "Buka verifikasi",
+    "copy": "Salin Kode",
+    "copied": "Disalin",
+    "keep_game_open": "Biarkan game terbuka selama verifikasi",
+    "expires": "Sisa waktu kode",
+    "return_to_game": "Verifikasi selesai. Kembali ke game Anda.",
+    "retry_in_game": "Kembali ke game dan pilih login lagi."
+  },
+  "deeplink": {
+    "dialog_notice": "Tautan levilauncher://, dari situs web atau aplikasi lain, meminta untuk menginstal mod ini. Tidak ada yang diinstal sampai Anda memilih instans dan mengonfirmasi.",
+    "mod_label": "Mod",
+    "compatible_only": "Hanya instans dengan versi game yang didukung mod ini yang ditampilkan.",
+    "no_compatible_instance": "Tidak ada instans Anda yang menjalankan versi game yang didukung mod ini, sehingga semuanya ditampilkan.",
+    "not_in_catalog": "Tautan meminta {{id}}, yang tidak ada di LeviMC atau tidak dapat dicari. Tidak ada yang diinstal.",
+    "load_failed": "Tautan meminta {{id}}. Tidak ada yang diinstal.",
+    "version_unavailable": "Tautan meminta versi {{version}} dari {{name}}, yang tidak memiliki build untuk {{platform}}. Tidak ada yang diinstal; pilih versi di bawah sebagai gantinya.",
+    "variant_unavailable": "Tautan meminta varian {{variant}} dari {{name}}, yang tidak memiliki build untuk {{platform}}. Tidak ada yang diinstal.",
+    "no_installable_version": "{{name}} tidak memiliki versi yang dapat diinstal di {{platform}}. Tidak ada yang diinstal.",
+    "no_instances": "Tautan meminta untuk menginstal mod, tetapi belum ada instans. Buat satu, lalu buka tautan lagi.",
+    "server_needs_lip": "Tautan ini meminta pemasangan {{name}} di server. Server disiapkan dengan lip, yang belum terpasang: dapatkan dari {{url}}, lalu buka tautan itu lagi. Tidak ada yang dipasang."
+  },
+  "import": {
+    "file_filter": "File yang dapat diimpor",
+    "choose_files": "Pilih file…",
+    "choose_folders": "Pilih folder…",
+    "more_options": "Opsi impor lainnya",
+    "drop_hint": "Letakkan dunia, paket, add-on, mod (.mcworld .mcpack .mcaddon .mcmod .mcmodpack .zip .toml .dll) atau folder untuk diimpor",
+    "overwrite_body": "Sesuatu dengan nama atau UUID yang sama sudah terinstal. Timpa?",
+    "dll": {
+      "title": "Isi manifes mod DLL",
+      "description": "File .dll memerlukan manifest.json agar dimuat sebagai mod. Isi kolomnya; pratinjau menampilkan file yang akan ditulis.",
+      "name": "Nama",
+      "version": "Versi",
+      "type": "Jenis",
+      "author": "Pembuat",
+      "author_placeholder": "Opsional",
+      "entry": "Entri (file .dll)",
+      "preview": "Pratinjau manifest.json",
+      "name_required": "Masukkan nama",
+      "name_invalid": "Nama tidak boleh berisi / \\ : < > \" | ? * dan tidak boleh . atau ..",
+      "version_invalid": "Gunakan versi seperti 1.0.0",
+      "type_preload_native": "Dimuat oleh launcher sebelum game dimulai",
+      "type_native": "Dimuat oleh LeviLamina"
+    }
+  },
+  "packagespage": {
+    "kind": {
+      "mods": "Mod",
+      "resource": "Paket Sumber Daya",
+      "behavior": "Paket Perilaku",
+      "skin": "Paket Kulit(skin)",
+      "world": "Dunia"
+    },
+    "count": {
+      "mods": "{{count}} mod",
+      "resource": "{{count}} paket sumber daya",
+      "behavior": "{{count}} paket perilaku",
+      "skin": "{{count}} paket skin",
+      "world": "{{count}} dunia"
+    },
+    "dependency": "Dependensi",
+    "file_label": "File {{id}}",
+    "uninstall_title": "Copot Instalan Paket",
+    "uninstall_package": "Copot Instalan Paket",
+    "uninstall_body": "Copot paket {{name}}? Mod dan paket yang diinstalnya ikut dihapus.",
+    "uninstall_world_note": "Dunia yang diinstalnya tetap disimpan; hapus dari daftar dunia jika tidak diperlukan lagi.",
+    "uninstall_success": "{{name}} dicopot",
+    "expand": "Buka",
+    "collapse": "Tutup",
+    "empty": "Tidak ada konten instans ini yang diinstal melalui manajer paket."
+  },
+  "resource": {
+    "details_title": "Detail sumber daya",
+    "details_aria_label": "Detail sumber daya",
+    "readme": "README",
+    "size": "Ukuran",
+    "modified": "Diubah",
+    "installed_in": "Terinstal di {{instance}}",
+    "manage_packages": "Kelola paket",
+    "members": "Konten terinstal",
+    "local_info": "Info lokal",
+    "own_name": "Nama asli",
+    "min_engine_version": "Versi engine minimum",
+    "entry": "Entri",
+    "mod_type": "Jenis",
+    "path": "Lokasi",
+    "not_found": "Sumber daya ini tidak lagi terinstal",
+    "package_items": "{{count}} item dalam paket",
+    "source": {
+      "catalog": "Daftar paket",
+      "curseforge": "CurseForge",
+      "lip-local": "Paket lokal",
+      "unmanaged": "Diimpor manual"
+    },
+    "kind": {
+      "mod": "Mod",
+      "behavior": "Paket perilaku",
+      "resource": "Paket sumber daya",
+      "skin": "Paket skin",
+      "world": "Dunia",
+      "mixed": "Add-on"
+    },
+    "delete_managed": "Diinstal oleh paket {{name}}: copot paketnya saja",
+    "delete_dependency": "{{name}} adalah dependensi paket lain: copot paket tersebut saja"
+  },
+  "modpack": {
+    "export": {
+      "section_title": "Bagikan sebagai modpack",
+      "section_body": "Ekspor instans ini sebagai modpack yang dapat diimpor teman Anda dalam satu langkah. File game tidak pernah disertakan; mod dari luar dirujuk dengan versi yang tepat.",
+      "button": "Ekspor modpack",
+      "title": "Ekspor modpack",
+      "description": "Pilih apa yang akan dibagikan. Paket yang diinstal dari luar dirujuk dengan versi yang tepat dan diunduh saat impor; hanya yang tidak ada di tempat lain yang dimasukkan ke dalam file.",
+      "confirm": "Ekspor…",
+      "save_title": "Simpan modpack",
+      "file_filter": "Modpack (.mcmodpack)",
+      "done": "Modpack disimpan ke {{path}}",
+      "failed": "Ekspor gagal ({{code}})",
+      "name": "Nama",
+      "version": "Versi",
+      "id": "ID Paket",
+      "description_label": "Deskripsi",
+      "id_invalid": "Gunakan jalur modul seperti modpack.local/my-pack",
+      "version_invalid": "Gunakan versi seperti 1.0.0",
+      "name_required": "Masukkan nama",
+      "kind_modpack": "Modpack untuk Minecraft {{game}} dengan LeviLamina {{leviLamina}}: mengimpornya membuat instans baru dengan keduanya.",
+      "kind_modpack_no_loader": "Modpack untuk Minecraft {{game}} tanpa LeviLamina: mengimpornya membuat instans baru dari versi game tersebut.",
+      "game_differs": "Instans ini menjalankan Minecraft {{game}}, tetapi LeviLamina versi ini menyiapkan Minecraft {{setup}} saat impor.",
+      "player": "Dunia milik pemain",
+      "contents": "Isi",
+      "size": "Dikemas: {{size}}",
+      "empty": "Belum ada yang dapat dibagikan.",
+      "required": "wajib",
+      "progress": "Mengemas {{done}} dari {{total}}",
+      "group": {
+        "dependency": "Dependensi",
+        "config": "Konfigurasi mod",
+        "mod": "Mod",
+        "localPackage": "Paket lokal",
+        "world": "Dunia",
+        "addon": "Add-on",
+        "behaviorPack": "Paket Perilaku",
+        "resourcePack": "Paket Sumber Daya",
+        "skinPack": "Paket Kulit(skin)"
+      },
+      "group_hint": {
+        "dependency": "Diunduh saat impor dengan versi yang tepat seperti yang terinstal di sini.",
+        "config": "Pengaturan Anda, diterapkan di atas default mod.",
+        "mod": "Dimasukkan ke dalam file sebagai .mcmod.",
+        "localPackage": "Dimasukkan ke dalam file, karena diinstal dari file lokal.",
+        "world": "Dimasukkan ke dalam file sebagai .mcworld.",
+        "addon": "Dimasukkan ke dalam file sebagai .mcaddon.",
+        "behaviorPack": "Dimasukkan ke dalam file sebagai .mcpack.",
+        "resourcePack": "Dimasukkan ke dalam file sebagai .mcpack.",
+        "skinPack": "Dimasukkan ke dalam file sebagai .mcpack."
+      }
+    },
+    "import": {
+      "title": "Impor modpack",
+      "description": "Modpack ini menyiapkan instans baru dengan game yang menjadi targetnya, dan LeviLamina jika diperlukan, lalu menginstal mod, konfigurasi, dan kontennya.",
+      "install_here": "Instal ke instans saat ini",
+      "create": "Buat instans",
+      "download_and_create": "Unduh game dan buat",
+      "target": "Minecraft {{game}} dengan LeviLamina {{leviLamina}}",
+      "target_game": "Minecraft {{game}}",
+      "target_no_loader": "Minecraft {{game}}, tanpa LeviLamina",
+      "installer_ready": "Penginstal game sudah diunduh dan akan digunakan kembali.",
+      "installer_download": "Penginstal game akan diunduh terlebih dahulu; Anda akan diminta membuat instans setelah selesai.",
+      "installer_missing": "Tidak ada penginstal untuk versi game ini yang dapat diunduh.",
+      "download_started": "Mengunduh Minecraft {{version}}. Anda akan diminta membuat instans setelah selesai.",
+      "failed": "Tidak dapat mengimpor modpack ini ({{code}})"
+    }
+  },
+  "playerOptions": {
+    "section_title": "Opsi game",
+    "section_body": "Edit options.txt pemain: grafis, kontrol, dan pengaturan lain yang disimpan game per pemain.",
+    "open": "Edit Opsi",
+    "title": "Opsi game (options.txt)",
+    "description": "Nilai ditulis saat Anda menyimpan; tutup game terlebih dahulu, atau game akan menimpanya saat keluar.",
+    "player": "Pemain",
+    "search": "Cari kunci atau nilai",
+    "empty": "Tidak ada opsi. Opsi muncul setelah game dimulai dengan pemain ini.",
+    "key": "Kunci",
+    "value": "Nilai",
+    "add": "Tambah opsi",
+    "remove": "Hapuskan",
+    "save": "Simpan",
+    "save_count": "Simpan {{count}} perubahan",
+    "saved": "{{count}} opsi disimpan",
+    "failed": "Tidak dapat memperbarui opsi ({{code}})",
+    "backup_hint": "File sebelum setiap penyimpanan dipertahankan sebagai options.txt.backup di sebelahnya."
+  },
+  "packages": {
+    "hooks_confirm": {
+      "title": "Jalankan perintah paket-paket ini?",
+      "body": "Paket-paket ini menjalankan perintah di komputer ini saat dipasang atau dihapus. Jalankan hanya jika Anda memercayai paket tersebut.",
+      "run": "Jalankan perintah",
+      "skip": "Lewati perintah",
+      "uninstall": "hapus",
+      "hint": "Melewati akan memasang paket tanpa perintahnya. Anda akan ditanya lagi jika perintahnya berubah. Perintah hook dapat dimatikan di Pengaturan → Paket."
+    }
+  }
+}

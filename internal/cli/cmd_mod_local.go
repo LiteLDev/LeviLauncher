@@ -137,7 +137,7 @@ func modImportKind(path string) (string, error) {
 	case ".mcpack", ".mcaddon":
 		return "", UsageError("%s is a resource or behavior pack, not a mod", filepath.Base(path)).
 			WithHint("%s import %s", ProgramName, quoteArg(path)).withCode("ERR_UNSUPPORTED_MOD_FILE")
-	case ".mcworld":
+	case ".mcworld", ".mctemplate":
 		return "", UsageError("%s is a world, not a mod", filepath.Base(path)).
 			WithHint("%s import %s", ProgramName, quoteArg(path)).withCode("ERR_UNSUPPORTED_MOD_FILE")
 	}

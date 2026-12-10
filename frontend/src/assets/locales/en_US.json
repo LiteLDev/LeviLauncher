@@ -1387,6 +1387,7 @@
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED": "Some managed packages failed to install",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING": "Some managed packages were not restored",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "Some managed package versions do not match the backup",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFIG_MOD_MISSING": "Some mod configurations were not restored because their mods are not installed",
     "ERR_AUTH_FAILED": "Microsoft sign-in or authorization failed. Check your connection and retry.",
     "ERR_AUTH_BROWSER_STORE_UNAVAILABLE": "Microsoft Store installation authorization is unavailable. Sign in again with the Microsoft account that owns the game, then retry.",
     "ERR_AUTH_TIMEOUT": "Sign-in timed out. Please try again.",
@@ -1466,7 +1467,10 @@
     "ERR_MODPACK_NO_GAME_DEPENDENCY": "This modpack does not say which Minecraft or LeviLamina it needs.",
     "ERR_MODPACK_LOADER_DB": "Cannot load the LeviLamina version list. Check your connection and try again.",
     "ERR_MODPACK_NO_GAME": "No released Minecraft version satisfies what this modpack needs.",
-    "ERR_MODPACK_NO_GAME_VERSION": "This instance's game version is unknown or is not a version such as 1.21.130, so it cannot be exported as a modpack."
+    "ERR_MODPACK_NO_GAME_VERSION": "This instance's game version is unknown or is not a version such as 1.21.130, so it cannot be exported as a modpack.",
+    "ERR_OPTIONS_NOT_FOUND": "This player has no options.txt yet. Start the game with this player first.",
+    "ERR_OPTIONS_INVALID": "A key cannot contain ':' and no value can contain a line break.",
+    "ERR_OPTIONS_NO_PLAYER": "This instance has no player profiles yet. Start the game and sign in first."
   },
   "filemanager": {
     "sort": {
@@ -2951,5 +2955,24 @@
       "uninstall": "uninstall",
       "hint": "Skipping installs the packages without their commands. You are asked again for commands that change. Settings → Packages turns hook commands off."
     }
+  },
+  "playerOptions": {
+    "section_title": "Game options",
+    "section_body": "Edit a player's options.txt: graphics, controls and other settings the game keeps per player.",
+    "open": "Edit options",
+    "title": "Game options (options.txt)",
+    "description": "Values are written when you save; close the game first, or it overwrites them when it exits.",
+    "player": "Player",
+    "search": "Search keys or values",
+    "empty": "No options. They appear after the game has been started with this player.",
+    "key": "Key",
+    "value": "Value",
+    "add": "Add option",
+    "remove": "Remove",
+    "save": "Save",
+    "save_count": "Save {{count}} changes",
+    "saved": "Saved {{count}} options",
+    "failed": "Could not update the options ({{code}})",
+    "backup_hint": "The file before each save is kept as options.txt.backup next to it."
   }
 }

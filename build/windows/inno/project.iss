@@ -360,6 +360,9 @@ Root: HKA; Subkey: "Software\Classes\LeviLauncher.mcaddon\shell\open\command"; V
 Root: HKA; Subkey: "Software\Classes\.mcworld\OpenWithProgids"; ValueType: string; ValueName: "LeviLauncher.mcworld"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKA; Subkey: "Software\Classes\LeviLauncher.mcworld"; ValueType: string; ValueName: ""; ValueData: "Minecraft World"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\LeviLauncher.mcworld\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""
+Root: HKA; Subkey: "Software\Classes\.mctemplate\OpenWithProgids"; ValueType: string; ValueName: "LeviLauncher.mctemplate"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\LeviLauncher.mctemplate"; ValueType: string; ValueName: ""; ValueData: "Minecraft World Template"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\LeviLauncher.mctemplate\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""
 Root: HKA; Subkey: "Software\Classes\.mcmod\OpenWithProgids"; ValueType: string; ValueName: "LeviLauncher.mcmod"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKA; Subkey: "Software\Classes\LeviLauncher.mcmod"; ValueType: string; ValueName: ""; ValueData: "Levi Mod Package"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\LeviLauncher.mcmod\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""
@@ -377,6 +380,7 @@ Root: HKA; Subkey: "Software\LeviLauncher\Capabilities"; ValueType: string; Valu
 Root: HKA; Subkey: "Software\LeviLauncher\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mcpack"; ValueData: "LeviLauncher.mcpack"
 Root: HKA; Subkey: "Software\LeviLauncher\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mcaddon"; ValueData: "LeviLauncher.mcaddon"
 Root: HKA; Subkey: "Software\LeviLauncher\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mcworld"; ValueData: "LeviLauncher.mcworld"
+Root: HKA; Subkey: "Software\LeviLauncher\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mctemplate"; ValueData: "LeviLauncher.mctemplate"
 Root: HKA; Subkey: "Software\LeviLauncher\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mcmod"; ValueData: "LeviLauncher.mcmod"
 Root: HKA; Subkey: "Software\LeviLauncher\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mcmodpack"; ValueData: "LeviLauncher.mcmodpack"
 

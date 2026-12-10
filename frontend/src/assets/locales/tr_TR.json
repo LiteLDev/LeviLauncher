@@ -665,6 +665,10 @@
         "preset_custom": "Özel",
         "save_success": "GitHub proxy'si kaydedildi",
         "save_failed": "GitHub proxy'si kaydedilemedi"
+      },
+      "run_hooks": {
+        "title": "Kanca komutlarını çalıştır",
+        "desc": "Paketlerin kurulurken veya kaldırılırken çalıştırdığı komutları çalıştırır (lip'in run_hooks ayarı). Yeni veya değişen komutlar önce onayınız için gösterilir."
       }
     },
     "mirror_source": {
@@ -2786,7 +2790,8 @@
     "version_unavailable": "Bağlantı, {{name}} modunun {{version}} sürümünü istiyor; ancak {{platform}} için yapısı yok. Hiçbir şey kurulmadı; bunun yerine aşağıdan bir sürüm seçin.",
     "variant_unavailable": "Bağlantı, {{name}} modunun {{variant}} varyantını istiyor; ancak {{platform}} için yapısı yok. Hiçbir şey kurulmadı.",
     "no_installable_version": "{{name}} için {{platform}} üzerinde kurulabilecek sürüm yok. Hiçbir şey kurulmadı.",
-    "no_instances": "Bağlantı bir mod kurulmasını istiyor, ancak henüz örnek yok. Bir tane oluşturun, ardından bağlantıyı yeniden açın."
+    "no_instances": "Bağlantı bir mod kurulmasını istiyor, ancak henüz örnek yok. Bir tane oluşturun, ardından bağlantıyı yeniden açın.",
+    "server_needs_lip": "Bağlantı, {{name}} paketinin bir sunucuya kurulmasını istiyor. Sunucular lip ile kurulur ve lip yüklü değil: {{url}} adresinden edinin, ardından bağlantıyı yeniden açın. Hiçbir şey kurulmadı."
   },
   "import": {
     "file_filter": "İçe aktarılabilir dosyalar",
@@ -2957,5 +2962,15 @@
     "saved": "{{count}} seçenek kaydedildi",
     "failed": "Seçenekler güncellenemedi ({{code}})",
     "backup_hint": "Her kayıttan önceki dosya, yanında options.txt.backup olarak saklanır."
+  },
+  "packages": {
+    "hooks_confirm": {
+      "title": "Bu paketlerin komutları çalıştırılsın mı?",
+      "body": "Bu paketler kurulurken veya kaldırılırken bu bilgisayarda komut çalıştırır. Yalnızca paketlere güveniyorsanız çalıştırın.",
+      "run": "Komutları çalıştır",
+      "skip": "Komutları atla",
+      "uninstall": "kaldırma",
+      "hint": "Atlamak, paketleri komutları olmadan kurar. Komutlar değiştiğinde yeniden sorulur. Kanca komutları Ayarlar → Paketler'den kapatılabilir."
+    }
   }
 }

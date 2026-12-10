@@ -665,6 +665,10 @@
         "preset_custom": "Kustom",
         "save_success": "Proxy GitHub disimpan",
         "save_failed": "Gagal menyimpan proxy GitHub"
+      },
+      "run_hooks": {
+        "title": "Jalankan perintah hook",
+        "desc": "Jalankan perintah yang dijalankan paket saat dipasang atau dihapus (run_hooks milik lip). Perintah baru atau yang berubah ditampilkan dulu untuk Anda konfirmasi."
       }
     },
     "mirror_source": {
@@ -2786,7 +2790,8 @@
     "version_unavailable": "Tautan meminta versi {{version}} dari {{name}}, yang tidak memiliki build untuk {{platform}}. Tidak ada yang diinstal; pilih versi di bawah sebagai gantinya.",
     "variant_unavailable": "Tautan meminta varian {{variant}} dari {{name}}, yang tidak memiliki build untuk {{platform}}. Tidak ada yang diinstal.",
     "no_installable_version": "{{name}} tidak memiliki versi yang dapat diinstal di {{platform}}. Tidak ada yang diinstal.",
-    "no_instances": "Tautan meminta untuk menginstal mod, tetapi belum ada instans. Buat satu, lalu buka tautan lagi."
+    "no_instances": "Tautan meminta untuk menginstal mod, tetapi belum ada instans. Buat satu, lalu buka tautan lagi.",
+    "server_needs_lip": "Tautan ini meminta pemasangan {{name}} di server. Server disiapkan dengan lip, yang belum terpasang: dapatkan dari {{url}}, lalu buka tautan itu lagi. Tidak ada yang dipasang."
   },
   "import": {
     "file_filter": "File yang dapat diimpor",
@@ -2957,5 +2962,15 @@
     "saved": "{{count}} opsi disimpan",
     "failed": "Tidak dapat memperbarui opsi ({{code}})",
     "backup_hint": "File sebelum setiap penyimpanan dipertahankan sebagai options.txt.backup di sebelahnya."
+  },
+  "packages": {
+    "hooks_confirm": {
+      "title": "Jalankan perintah paket-paket ini?",
+      "body": "Paket-paket ini menjalankan perintah di komputer ini saat dipasang atau dihapus. Jalankan hanya jika Anda memercayai paket tersebut.",
+      "run": "Jalankan perintah",
+      "skip": "Lewati perintah",
+      "uninstall": "hapus",
+      "hint": "Melewati akan memasang paket tanpa perintahnya. Anda akan ditanya lagi jika perintahnya berubah. Perintah hook dapat dimatikan di Pengaturan → Paket."
+    }
   }
 }

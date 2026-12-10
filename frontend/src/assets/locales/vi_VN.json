@@ -665,6 +665,10 @@
         "preset_custom": "Tùy chỉnh",
         "save_success": "Đã lưu proxy GitHub",
         "save_failed": "Lưu proxy GitHub thất bại"
+      },
+      "run_hooks": {
+        "title": "Chạy lệnh hook",
+        "desc": "Chạy các lệnh mà gói chạy khi được cài đặt hoặc gỡ cài đặt (run_hooks của lip). Lệnh mới hoặc đã thay đổi sẽ được hiển thị để bạn xác nhận trước."
       }
     },
     "mirror_source": {
@@ -2786,7 +2790,8 @@
     "version_unavailable": "Liên kết yêu cầu phiên bản {{version}} của {{name}}, vốn không có bản build cho {{platform}}. Chưa cài đặt gì; hãy chọn một phiên bản bên dưới thay thế.",
     "variant_unavailable": "Liên kết yêu cầu biến thể {{variant}} của {{name}}, vốn không có bản build cho {{platform}}. Chưa cài đặt gì.",
     "no_installable_version": "{{name}} không có phiên bản nào có thể cài đặt trên {{platform}}. Chưa cài đặt gì.",
-    "no_instances": "Liên kết yêu cầu cài đặt một mod, nhưng chưa có bản cài đặt nào. Hãy tạo một bản, rồi mở lại liên kết."
+    "no_instances": "Liên kết yêu cầu cài đặt một mod, nhưng chưa có bản cài đặt nào. Hãy tạo một bản, rồi mở lại liên kết.",
+    "server_needs_lip": "Liên kết yêu cầu cài {{name}} trên máy chủ. Máy chủ được thiết lập bằng lip, nhưng lip chưa được cài: hãy tải tại {{url}}, rồi mở lại liên kết. Chưa có gì được cài."
   },
   "import": {
     "file_filter": "Các tệp có thể nhập",
@@ -2957,5 +2962,15 @@
     "saved": "Đã lưu {{count}} tùy chọn",
     "failed": "Không thể cập nhật các tùy chọn ({{code}})",
     "backup_hint": "Tệp trước mỗi lần lưu được giữ thành options.txt.backup bên cạnh nó."
+  },
+  "packages": {
+    "hooks_confirm": {
+      "title": "Chạy lệnh của các gói này?",
+      "body": "Các gói này chạy lệnh trên máy tính này khi được cài đặt hoặc gỡ cài đặt. Chỉ chạy nếu bạn tin tưởng các gói này.",
+      "run": "Chạy lệnh",
+      "skip": "Bỏ qua lệnh",
+      "uninstall": "gỡ cài đặt",
+      "hint": "Bỏ qua sẽ cài các gói mà không có lệnh của chúng. Bạn sẽ được hỏi lại khi lệnh thay đổi. Có thể tắt lệnh hook trong Cài đặt → Gói."
+    }
   }
 }

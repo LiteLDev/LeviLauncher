@@ -57,6 +57,7 @@ document_types = {
     'mcpack': 'Minecraft Pack',
     'mcaddon': 'Minecraft Add-On',
     'mcworld': 'Minecraft World',
+    'mctemplate': 'Minecraft World Template',
     'mcmod': 'Levi Mod Package',
     'mcmodpack': 'Levi Modpack',
 }

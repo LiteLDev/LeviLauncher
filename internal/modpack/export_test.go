@@ -219,13 +219,13 @@ func TestWriteArchive(t *testing.T) {
 	slices.Sort(names)
 	// A mod added by hand is an asset of type "mcmod", not files.
 	want := []string{
-		"content/mods/Raw.mcmod", "content/packs/mine.mcpack", "content/worlds/My {{World}}.mcworld",
-		"files/mods/Local/Local.dll", "files/mods/Local/config/config.json", "lip.toml",
+		"config/mcmod/Local/config/config.json", "content/mcmod/Raw.mcmod", "content/mcpack/mine.mcpack",
+		"content/mcworld/My {{World}}.mcworld", "files/mods/Local/Local.dll", "lip.toml",
 	}
 	if !slices.Equal(names, want) {
 		t.Errorf("archive\n%v\nwant\n%v", names, want)
 	}
-	world, err := zip.NewReader(bytes.NewReader(files["content/worlds/My {{World}}.mcworld"]), int64(len(files["content/worlds/My {{World}}.mcworld"])))
+	world, err := zip.NewReader(bytes.NewReader(files["content/mcworld/My {{World}}.mcworld"]), int64(len(files["content/mcworld/My {{World}}.mcworld"])))
 	if err != nil || len(world.File) != 2 {
 		t.Fatalf("world archive: %v", err)
 	}
@@ -259,9 +259,17 @@ func TestWriteArchive(t *testing.T) {
 	for _, a := range e.Assets {
 		srcs = append(srcs, string(a.Type)+":"+a.Src)
 	}
-	if !slices.Equal(srcs, []string{"mcmod:content/mods/Raw.mcmod", "mcpack:content/packs/mine.mcpack",
-		"mcworld:content/worlds/My {{World}}.mcworld", "self:"}) {
+	if !slices.Equal(srcs, []string{"mcmod:content/mcmod/Raw.mcmod", "mcpack:content/mcpack/mine.mcpack",
+		"mcworld:content/mcworld/My {{World}}.mcworld", "self:"}) {
 		t.Errorf("assets %v", srcs)
+	}
+	// lip's layout: configuration under config/mcmod/ placed into mods/.
+	var places []string
+	for _, pl := range e.Assets[len(e.Assets)-1].Place {
+		places = append(places, pl.Src+"->"+pl.Dest)
+	}
+	if !slices.Equal(places, []string{"config/mcmod/->mods/", "files/->"}) {
+		t.Errorf("places %v", places)
 	}
 	if !slices.Equal(e.Preserve, []string{"mods/Local/config/config.json"}) {
 		t.Errorf("preserve %v", e.Preserve)

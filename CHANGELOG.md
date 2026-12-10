@@ -28,6 +28,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Mirrors are turned on automatically by the same region rule as lip and LeviLauncher-Android: a mainland-China time zone (Asia/Shanghai, Asia/Chongqing, Asia/Chungking, Asia/Harbin, Asia/Urumqi, PRC; on Windows "China Standard Time") or a locale with the region CN, or the bare language `zh`. On Windows either is enough; before, both the time zone and a Chinese (Simplified) locale were needed
 - A LeviMC package (`lip.toml` at its root) shipped as `.mcmod` installs as a package instead of failing with `ERR_PKG_LOCAL_NOT_A_PACKAGE`, from the launcher and from `mod import`
 
 ## [1.2.0-beta.6] - 2026-12-08

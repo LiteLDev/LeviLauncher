@@ -9,9 +9,6 @@ import (
 	"strings"
 )
 
-func isWindowsTimeZoneChina() bool { return false }
-func isWindowsLocaleZhCN() bool    { return false }
-
 var (
 	readUnixTimezoneFile = func() (string, error) {
 		b, err := os.ReadFile("/etc/timezone")
@@ -32,33 +29,33 @@ var (
 	}
 )
 
-func isChinaTimezoneName(raw string) bool {
-	low := strings.ToLower(strings.TrimSpace(raw))
-	return strings.Contains(low, "asia/shanghai") ||
-		strings.Contains(low, "asia/urumqi") ||
-		strings.Contains(low, "asia/chongqing") ||
-		strings.Contains(low, "asia/harbin")
-}
-
-func isUnixChinaTimeZone() bool {
-	if s, err := readUnixTimezoneFile(); err == nil {
-		return isChinaTimezoneName(s)
+// systemTimeZone is the IANA id of the local time zone: $TZ, else
+// /etc/timezone, else the target of /etc/localtime.
+func systemTimeZone() string {
+	if tz := strings.TrimPrefix(strings.TrimSpace(os.Getenv("TZ")), ":"); tz != "" {
+		return zoneFromPath(tz)
+	}
+	if s, err := readUnixTimezoneFile(); err == nil && strings.TrimSpace(s) != "" {
+		return strings.TrimSpace(s)
 	}
 	if p, err := readUnixLocaltimeLink(); err == nil {
-		return isChinaTimezoneName(p)
+		return zoneFromPath(p)
 	}
-	return false
+	return ""
 }
 
-func isUnixChinaLocale() bool {
-	for _, key := range []string{"LC_ALL", "LC_MESSAGES", "LANG", "LANGUAGE"} {
-		v := strings.TrimSpace(os.Getenv(key))
-		if v == "" {
-			continue
-		}
-		if IsMainlandChinaLocale(v) {
-			return true
+// systemLocales are LC_ALL, LC_MESSAGES and LANG, each when not empty, as
+// lip reads them, and on macOS the AppleLocale (an app started from Finder
+// has no LANG).
+func systemLocales() []string {
+	var out []string
+	for _, key := range []string{"LC_ALL", "LC_MESSAGES", "LANG"} {
+		if v := strings.TrimSpace(os.Getenv(key)); v != "" {
+			out = append(out, v)
 		}
 	}
-	return IsMainlandChinaLocale(readDarwinAppleLocale())
+	if v := readDarwinAppleLocale(); v != "" {
+		out = append(out, v)
+	}
+	return out
 }

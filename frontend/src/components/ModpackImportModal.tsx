@@ -10,17 +10,20 @@ import { ModalAction, ModalDescription, ModalNotice, ModalPanel } from "@/compon
 import type { ModpackRequest } from "@/hooks/useResourceImport";
 import { ROUTES } from "@/constants/routes";
 import { useDownloads } from "@/utils/DownloadsContext";
+import { useLeviLamina } from "@/utils/LeviLaminaContext";
 
 /**
  * Importing a modpack (LiteLDev/LeviLauncher#311): it sets up a new instance
- * with the game and LeviLamina it was made for, reusing a downloaded
- * installer or downloading one; it may also go into the current instance.
+ * with the game it was made for, and LeviLamina when it depends on it,
+ * reusing a downloaded installer or downloading one; it may also go into the
+ * current instance.
  */
 export const ModpackImportModal: React.FC<{ request: ModpackRequest | null }> = ({ request }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const { startDownload } = useDownloads();
+  const { getSupportedLLVersions } = useLeviLamina();
   const [info, setInfo] = React.useState<types.ModpackImportInfo | null>(null);
   const [loading, setLoading] = React.useState(false);
   const [starting, setStarting] = React.useState(false);
@@ -49,11 +52,17 @@ export const ModpackImportModal: React.FC<{ request: ModpackRequest | null }> = 
     };
   }, [path]);
 
-  const ready = Boolean(info && !info.errorCode && info.gameVersion && info.leviLamina);
+  // A modpack that depends on LeviLamina comes with its version; one that
+  // depends on the client game alone gets no LeviLamina unless the user
+  // turns it on, where LeviLamina supports the game.
+  const ready = Boolean(info && !info.errorCode && info.gameVersion);
   const canDownload = Boolean(info?.downloadUrls?.length);
   const pending = info
     ? { identifier: info.id, name: info.name || info.id, version: info.version, path: info.path }
     : null;
+  const llVersion = info?.leviLamina || "";
+  const isLeviLaminaSupported =
+    Boolean(llVersion) || getSupportedLLVersions(info?.gameVersion || "").length > 0;
 
   const createInstance = async () => {
     if (!request || !info || !pending || !ready) return;
@@ -64,8 +73,8 @@ export const ModpackImportModal: React.FC<{ request: ModpackRequest | null }> = 
           mirrorVersion: info.gameVersion,
           mirrorType: "Release",
           packageType: "gdk",
-          isLeviLaminaSupported: true,
-          llVersion: info.leviLamina || "",
+          isLeviLaminaSupported,
+          ...(llVersion ? { llVersion } : {}),
           installerPath: info.installerPath,
           pendingPackage: pending,
           returnTo: `${location.pathname}${location.search}`,
@@ -84,8 +93,8 @@ export const ModpackImportModal: React.FC<{ request: ModpackRequest | null }> = 
           version: info.gameVersion || "",
           type: "Release",
           packageType: "gdk",
-          isLeviLaminaSupported: true,
-          llVersion: info.leviLamina || "",
+          isLeviLaminaSupported,
+          ...(llVersion ? { llVersion } : {}),
           pendingPackage: pending,
         },
       );
@@ -148,7 +157,9 @@ export const ModpackImportModal: React.FC<{ request: ModpackRequest | null }> = 
             </p>
             {info.description ? <p className="text-sm text-muted">{info.description}</p> : null}
             <p className="text-sm">
-              {t("modpack.import.target", { game: info.gameVersion, leviLamina: info.leviLamina })}
+              {info.leviLamina
+                ? t("modpack.import.target", { game: info.gameVersion, leviLamina: info.leviLamina })
+                : t("modpack.import.target_game", { game: info.gameVersion })}
             </p>
             <p className="text-xs text-muted">
               {info.installerPath

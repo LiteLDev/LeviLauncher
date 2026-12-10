@@ -1104,9 +1104,9 @@
     "ERR_MODPACK_OUTPUT": "Не удаётся сохранить модпак в это место.",
     "ERR_MODPACK_READ": "Не удаётся прочитать модпак: в нём нет корректного lip.toml.",
     "ERR_MODPACK_NO_CLIENT_ENTRY": "В этом пакете нет ничего для клиента Minecraft.",
-    "ERR_MODPACK_NO_LEVILAMINA": "Этот модпак не указывает, какой LeviLamina ему нужен.",
+    "ERR_MODPACK_NO_GAME_DEPENDENCY": "Этот модпак не указывает, какой Minecraft или LeviLamina ему нужен.",
     "ERR_MODPACK_LOADER_DB": "Не удаётся загрузить список версий LeviLamina. Проверьте подключение и повторите попытку.",
-    "ERR_MODPACK_NO_GAME": "Ни одна выпущенная версия Minecraft не запускает LeviLamina, нужный этому модпаку."
+    "ERR_MODPACK_NO_GAME": "Ни одна выпущенная версия Minecraft не удовлетворяет требованиям этого модпака."
   },
   "filemanager": {
     "sort": {
@@ -1366,6 +1366,7 @@
       "released_on": "Выпущено {{date}}",
       "no_client_variant": "У этого мода нет варианта для клиента на {{platform}}, поэтому LeviLauncher не может его установить.",
       "new_instance_hint": "Версия {{version}} работает на Minecraft {{gameVersion}} с LeviLamina {{llVersion}}. Её можно запустить в новом экземпляре этой версии игры.",
+      "new_instance_hint_game": "Версия {{version}} работает на Minecraft {{gameVersion}}. Её можно запустить в новом экземпляре этой версии игры.",
       "new_instance_button": "Новый экземпляр Minecraft {{gameVersion}}"
     },
     "guide": {
@@ -1840,11 +1841,12 @@
     },
     "import": {
       "title": "Импорт модпака",
-      "description": "Этот модпак создаёт новую инстанцию с игрой и LeviLamina, для которых он создан, а затем устанавливает моды, настройки и контент.",
+      "description": "Этот модпак создаёт новую инстанцию с игрой, для которой он создан, и LeviLamina, если он ему нужен, а затем устанавливает моды, настройки и контент.",
       "install_here": "Установить в текущую инстанцию",
       "create": "Создать инстанцию",
       "download_and_create": "Скачать игру и создать",
       "target": "Minecraft {{game}} с LeviLamina {{leviLamina}}",
+      "target_game": "Minecraft {{game}}",
       "installer_ready": "Установщик игры уже скачан и будет использован повторно.",
       "installer_download": "Сначала будет скачан установщик игры; после этого вам предложат создать инстанцию.",
       "installer_missing": "Для этой версии игры нет доступного установщика.",

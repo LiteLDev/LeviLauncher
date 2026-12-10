@@ -1104,9 +1104,9 @@
     "ERR_MODPACK_OUTPUT": "Nie można zapisać modpacka w tym miejscu.",
     "ERR_MODPACK_READ": "Nie można odczytać modpacka: brak prawidłowego lip.toml.",
     "ERR_MODPACK_NO_CLIENT_ENTRY": "Ten pakiet nie zawiera nic dla klienta Minecraft.",
-    "ERR_MODPACK_NO_LEVILAMINA": "Ten modpack nie określa, jakiego LeviLamina potrzebuje.",
+    "ERR_MODPACK_NO_GAME_DEPENDENCY": "Ten modpack nie określa, jakiego Minecrafta ani LeviLamina potrzebuje.",
     "ERR_MODPACK_LOADER_DB": "Nie można wczytać listy wersji LeviLamina. Sprawdź połączenie i spróbuj ponownie.",
-    "ERR_MODPACK_NO_GAME": "Żadna wydana wersja Minecraft nie uruchamia LeviLamina wymaganego przez ten modpack."
+    "ERR_MODPACK_NO_GAME": "Żadna wydana wersja Minecraft nie spełnia wymagań tego modpacka."
   },
   "filemanager": {
     "sort": {
@@ -1366,6 +1366,7 @@
       "released_on": "Wydano {{date}}",
       "no_client_variant": "Ten mod nie ma wariantu dla klienta na {{platform}}, więc LeviLauncher nie może go zainstalować.",
       "new_instance_hint": "Wersja {{version}} działa na Minecraft {{gameVersion}} z LeviLamina {{llVersion}}. Może ją uruchomić nowa instancja tej gry.",
+      "new_instance_hint_game": "Wersja {{version}} działa na Minecraft {{gameVersion}}. Może ją uruchomić nowa instancja tej gry.",
       "new_instance_button": "Nowa instancja dla Minecraft {{gameVersion}}"
     },
     "guide": {
@@ -1840,11 +1841,12 @@
     },
     "import": {
       "title": "Importuj modpack",
-      "description": "Ten modpack tworzy nową instancję z grą i LeviLamina, dla których powstał, a następnie instaluje mody, konfigurację i zawartość.",
+      "description": "Ten modpack tworzy nową instancję z grą, dla której powstał, oraz z LeviLamina, jeśli go potrzebuje, a następnie instaluje mody, konfigurację i zawartość.",
       "install_here": "Zainstaluj w bieżącej instancji",
       "create": "Utwórz instancję",
       "download_and_create": "Pobierz grę i utwórz",
       "target": "Minecraft {{game}} z LeviLamina {{leviLamina}}",
+      "target_game": "Minecraft {{game}}",
       "installer_ready": "Instalator gry jest już pobrany i zostanie użyty ponownie.",
       "installer_download": "Najpierw zostanie pobrany instalator gry; po zakończeniu pojawi się pytanie o utworzenie instancji.",
       "installer_missing": "Brak instalatora do pobrania dla tej wersji gry.",

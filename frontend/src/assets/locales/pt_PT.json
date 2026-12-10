@@ -1104,9 +1104,9 @@
     "ERR_MODPACK_OUTPUT": "Não é possível guardar o modpack nesse local.",
     "ERR_MODPACK_READ": "Não é possível ler o modpack: não tem um lip.toml válido.",
     "ERR_MODPACK_NO_CLIENT_ENTRY": "Este pacote não tem nada para o cliente do Minecraft.",
-    "ERR_MODPACK_NO_LEVILAMINA": "Este modpack não indica de que LeviLamina precisa.",
+    "ERR_MODPACK_NO_GAME_DEPENDENCY": "Este modpack não indica de que Minecraft ou LeviLamina precisa.",
     "ERR_MODPACK_LOADER_DB": "Não é possível carregar a lista de versões do LeviLamina. Verifica a ligação e tenta novamente.",
-    "ERR_MODPACK_NO_GAME": "Nenhuma versão publicada do Minecraft executa o LeviLamina de que este modpack precisa."
+    "ERR_MODPACK_NO_GAME": "Nenhuma versão publicada do Minecraft satisfaz o que este modpack precisa."
   },
   "filemanager": {
     "sort": {
@@ -1366,6 +1366,7 @@
       "released_on": "Publicado em {{date}}",
       "no_client_variant": "Este mod não tem nenhuma variante para o cliente em {{platform}}, por isso o LeviLauncher não o pode instalar.",
       "new_instance_hint": "A versão {{version}} funciona no Minecraft {{gameVersion}} com o LeviLamina {{llVersion}}. Uma nova instância desse jogo pode executá-la.",
+      "new_instance_hint_game": "A versão {{version}} funciona no Minecraft {{gameVersion}}. Uma nova instância desse jogo pode executá-la.",
       "new_instance_button": "Nova instância para Minecraft {{gameVersion}}"
     },
     "guide": {
@@ -1841,11 +1842,12 @@
     },
     "import": {
       "title": "Importar modpack",
-      "description": "Este modpack cria uma nova instância com o jogo e o LeviLamina para que foi feito e depois instala os mods, a configuração e o conteúdo.",
+      "description": "Este modpack cria uma nova instância com o jogo para que foi feito, e o LeviLamina se precisar dele, e depois instala os mods, a configuração e o conteúdo.",
       "install_here": "Instalar na instância atual",
       "create": "Criar instância",
       "download_and_create": "Transferir o jogo e criar",
       "target": "Minecraft {{game}} com LeviLamina {{leviLamina}}",
+      "target_game": "Minecraft {{game}}",
       "installer_ready": "O instalador do jogo já foi transferido e será reutilizado.",
       "installer_download": "Primeiro será transferido o instalador do jogo; no fim, será pedido para criar a instância.",
       "installer_missing": "Não há instalador disponível para esta versão do jogo.",

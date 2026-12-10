@@ -1104,9 +1104,9 @@
     "ERR_MODPACK_OUTPUT": "Impossible d’enregistrer le modpack à cet emplacement.",
     "ERR_MODPACK_READ": "Impossible de lire le modpack : il n’a pas de lip.toml valide.",
     "ERR_MODPACK_NO_CLIENT_ENTRY": "Ce paquet ne contient rien pour le client Minecraft.",
-    "ERR_MODPACK_NO_LEVILAMINA": "Ce modpack n’indique pas de quel LeviLamina il a besoin.",
+    "ERR_MODPACK_NO_GAME_DEPENDENCY": "Ce modpack n’indique pas de quel Minecraft ou LeviLamina il a besoin.",
     "ERR_MODPACK_LOADER_DB": "Impossible de charger la liste des versions de LeviLamina. Vérifiez votre connexion et réessayez.",
-    "ERR_MODPACK_NO_GAME": "Aucune version publiée de Minecraft n’exécute le LeviLamina requis par ce modpack."
+    "ERR_MODPACK_NO_GAME": "Aucune version publiée de Minecraft ne satisfait les besoins de ce modpack."
   },
   "filemanager": {
     "sort": {
@@ -1366,6 +1366,7 @@
       "released_on": "Publié le {{date}}",
       "no_client_variant": "Ce mod n'a aucune variante pour le client sur {{platform}}, LeviLauncher ne peut donc pas l'installer.",
       "new_instance_hint": "La version {{version}} fonctionne sur Minecraft {{gameVersion}} avec LeviLamina {{llVersion}}. Une nouvelle instance de ce jeu peut l’exécuter.",
+      "new_instance_hint_game": "La version {{version}} fonctionne sur Minecraft {{gameVersion}}. Une nouvelle instance de ce jeu peut l’exécuter.",
       "new_instance_button": "Nouvelle instance pour Minecraft {{gameVersion}}"
     },
     "guide": {
@@ -1841,11 +1842,12 @@
     },
     "import": {
       "title": "Importer un modpack",
-      "description": "Ce modpack crée une nouvelle instance avec le jeu et LeviLamina pour lesquels il a été conçu, puis installe ses mods, sa configuration et son contenu.",
+      "description": "Ce modpack crée une nouvelle instance avec le jeu pour lequel il a été conçu, et LeviLamina s’il en a besoin, puis installe ses mods, sa configuration et son contenu.",
       "install_here": "Installer dans l’instance actuelle",
       "create": "Créer l’instance",
       "download_and_create": "Télécharger le jeu et créer",
       "target": "Minecraft {{game}} avec LeviLamina {{leviLamina}}",
+      "target_game": "Minecraft {{game}}",
       "installer_ready": "L’installateur du jeu est déjà téléchargé et sera réutilisé.",
       "installer_download": "L’installateur du jeu sera d’abord téléchargé ; à la fin, il vous sera proposé de créer l’instance.",
       "installer_missing": "Aucun installateur n’est disponible pour cette version du jeu.",

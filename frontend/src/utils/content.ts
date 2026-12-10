@@ -147,6 +147,8 @@ export interface PackageFileInfo {
   released?: string;
   dependencies: Record<string, string>;
   llDependencyRanges: string[];
+  /** The ranges of its dependencies on the client game (`github.com/LiteLDev/minecraft`), which the instance's game must satisfy. */
+  gameDependencyRanges?: string[];
   otherDependencies: Record<string, string>;
   /** Whether the version is a modpack (`@modpack`). */
   modpack?: boolean;
@@ -388,6 +390,62 @@ export const isLeviLaminaVersionCompatible = (
   );
 };
 
+/**
+ * The versions of the package of the client game that an instance's game
+ * version is (lip-package(7), "The client game", written as "The server"
+ * writes those of a build a.b.c.d): `release` a.b.c and `patch`
+ * a.b.c-patch.d ("" without a fourth number). "1.21.13001.0" packs the patch
+ * and the hotfix (130 and 1). null when it is not of these forms. Mirrors
+ * pkgmodel.ClientGameVersions.
+ */
+export const clientGameVersions = (
+  game: string,
+): { release: string; patch: string } | null => {
+  const parts = normalizeSemverInput(game).split(".");
+  if (parts.length < 3 || parts.length > 4) return null;
+  if (!parts.every((part) => /^\d+$/.test(part))) return null;
+  const nums = parts.map((part) => Number(part));
+  let patchNumber = nums[2];
+  let hotfix: number | null = null;
+  if (patchNumber >= 1000) {
+    hotfix = patchNumber % 100;
+    patchNumber = Math.floor(patchNumber / 100);
+  } else if (nums.length === 4) {
+    hotfix = nums[3];
+  }
+  const release = `${nums[0]}.${nums[1]}.${patchNumber}`;
+  return { release, patch: hotfix === null ? "" : `${release}-patch.${hotfix}` };
+};
+
+const isVersionInAnyRange = (version: string, expression: string): boolean =>
+  expression
+    .split("||")
+    .some((alternative) => isLeviLaminaVersionInRange(version, alternative));
+
+/**
+ * Whether an instance's game version satisfies any of the ranges of
+ * dependencies on the client game: its version a.b.c does, or a.b.c-patch.d
+ * for a range that names a patch, "||" separating alternatives. Mirrors
+ * modindex.GameCompatible.
+ */
+export const isGameVersionCompatible = (
+  gameVersion: string,
+  ranges: string[],
+): boolean => {
+  const versions = clientGameVersions(gameVersion);
+  if (!versions || !Array.isArray(ranges)) return false;
+  return ranges.some((raw) => {
+    const range = String(raw || "").trim();
+    if (!range) return false;
+    if (isVersionInAnyRange(versions.release, range)) return true;
+    return (
+      Boolean(versions.patch) &&
+      range.toLowerCase().includes("-patch") &&
+      isVersionInAnyRange(versions.patch, range)
+    );
+  });
+};
+
 export const isLeviLaminaRangesCompatibleWithAnyVersion = (
   ranges: string[],
   llVersions: string[],
@@ -521,6 +579,7 @@ const toFileInfo = (file: PackageVariantFile): PackageFileInfo => ({
   released: file.released,
   dependencies: file.deps,
   llDependencyRanges: file.llRanges,
+  gameDependencyRanges: file.gameRanges,
   otherDependencies: file.otherDeps,
   modpack: file.modpack,
 });

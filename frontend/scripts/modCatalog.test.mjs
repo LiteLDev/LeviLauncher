@@ -362,3 +362,29 @@ test("legacy client variants: folded as the catalogue's version 5 has them", () 
   assert.deepEqual(v4.versions.map((v) => v.variants), v5.versions.map((v) => v.variants));
   assert.equal(v4.latest.variant, v5.latest.variant);
 });
+
+test("a dependency on the client game is a game range, not a package to install", () => {
+  assert.ok(pkg.isClientGameKey("github.com/LiteLDev/minecraft"));
+  assert.ok(pkg.isClientGameKey("GitHub.com/liteldev/Minecraft#x"));
+  assert.ok(!pkg.isClientGameKey("github.com/LiteLDev/minecraft-extra"));
+  assert.ok(!pkg.isClientGameKey("github.com/LiteLDev/LeviLamina"));
+  const modpack = pkg.parseCatalogModDetail({
+    id: "github.com/a/pack",
+    name: "pack",
+    versions: [
+      {
+        version: "1.0.0",
+        variants: {
+          "": [{
+            side: "client", platform: "win-x64",
+            deps: { "@modpack": "*", "github.com/LiteLDev/minecraft": "1.21.130", "github.com/a/b": "^1.0.0" },
+          }],
+        },
+      },
+    ],
+  });
+  const files = pkg.variantFiles(modpack, "", "client", "win-x64");
+  assert.deepEqual(plain(files[0].gameRanges), ["1.21.130"]);
+  assert.deepEqual(plain(files[0].llRanges), []);
+  assert.deepEqual(plain(files[0].otherDeps), { "github.com/a/b": "^1.0.0" });
+});

@@ -89,8 +89,11 @@ type Package struct {
 	Order int `json:"-"`
 	// Modpack is whether the latest version is a modpack: an entry of it
 	// has the virtual dependency "@modpack" (the catalogue index's
-	// mods[].modpack). Its category is CategoryModpack, else CategoryMod.
+	// mods[].modpack).
 	Modpack bool `json:"modpack,omitempty"`
+	// Kinds are its categories (CategoriesOf): what the latest version
+	// installs, as the catalogue's "kinds" say.
+	Kinds []string `json:"kinds"`
 }
 
 // Variant is a variant of a package that has an entry for TargetSide and
@@ -197,6 +200,10 @@ type Detail struct {
 	GameVersions []string        `json:"gameVersions,omitempty"`
 	Tags         []string        `json:"tags,omitempty"`
 	Versions     []DetailVersion `json:"versions"`
+	// Kinds are what the latest version installs (the catalogue's v5
+	// "kinds"): ["modpack"] alone, else any of mod, addon and world. A
+	// document without them has none.
+	Kinds []string `json:"kinds,omitempty"`
 	// Latest names the version the catalogue offers (its deps describe it).
 	Latest *DetailLatest `json:"latest,omitempty"`
 	// Dependencies names every dependency as the catalogue does, by
@@ -597,6 +604,7 @@ func ParsePackageFor(d *Detail, side, platform string) (*Package, bool) {
 		Variants:         variants,
 		Files:            preferred.Files,
 		Modpack:          latestIsModpack(d),
+		Kinds:            latestKinds(d),
 	}
 	p.SetStats(d.CatalogStats)
 	return p, true

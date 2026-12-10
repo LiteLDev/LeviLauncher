@@ -512,6 +512,8 @@ const entryFromDetail = (detail: CatalogModDetail): ModCatalogEntry => {
     requiredBy: detail.requiredBy.length,
     order: Number.MAX_SAFE_INTEGER,
     modpack: detailIsModpack(detail),
+    // A detail does not say what else it installs: a modpack or a mod.
+    kinds: detailIsModpack(detail) ? ["modpack"] : ["mod"],
   };
 };
 

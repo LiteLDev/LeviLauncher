@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- The Marketplace's **Category** filter adds **Add-ons** (behavior or resource packs) and **Worlds**, as on levimc.org, which now lists packages that do not depend on LeviLamina: a mod is in each category its latest version installs (the catalogue's `kinds`), a modpack only in **Modpacks**. Add-ons and worlds are marked so in the list. Links take `?category=addon,world`, and `mod search --json` reports each mod's `categories`
+
 ## [1.2.0-beta.6] - 2026-12-08
 
 ### Added

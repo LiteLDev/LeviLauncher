@@ -1407,7 +1407,9 @@
     },
     "category": {
       "mod": "Моды",
-      "modpack": "Сборки"
+      "modpack": "Сборки",
+      "addon": "Аддоны",
+      "world": "Миры"
     },
     "tags": {
       "adventure": "Приключения",

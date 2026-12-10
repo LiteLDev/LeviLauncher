@@ -291,12 +291,12 @@ test("a pre-release is a version with a \"-\"", () => {
   assert.deepEqual(plain(d.versions.map((v) => v.prerelease)), [true, false]);
 });
 
-test("the Category filter: mods and modpacks (the index's modpack flag)", () => {
-  assert.deepEqual(plain(pkg.MOD_CATEGORIES), ["mod", "modpack"]);
-  // The shared fixture has no modpack: every mod is a mod.
-  assert.ok(entries.every((e) => e.modpack === false && pkg.categoryOf(e) === "mod"));
-  assert.deepEqual(plain(run().counts.category), { mod: 111, modpack: 0 });
-  assert.deepEqual(plain(pkg.facetOptions(entries).category), ["mod", "modpack"]);
+test("the Category filter: mods and modpacks (an index without kinds: its modpack flag)", () => {
+  assert.deepEqual(plain(pkg.MOD_CATEGORIES), ["mod", "modpack", "addon", "world"]);
+  // The shared fixture has no modpack and no kinds: every mod is a mod.
+  assert.ok(entries.every((e) => e.modpack === false && plain(pkg.categoriesOf(e)).join() === "mod"));
+  assert.deepEqual(plain(run().counts.category), { mod: 111, modpack: 0, addon: 0, world: 0 });
+  assert.deepEqual(plain(pkg.facetOptions(entries).category), ["mod", "modpack", "addon", "world"]);
 
   const list = pkg.parseModCatalog({ mods: [
     { id: "github.com/a/pack", modpack: true, deps: { "github.com/a/b": "^1.0.0" } },
@@ -308,12 +308,31 @@ test("the Category filter: mods and modpacks (the index's modpack flag)", () => 
   assert.deepEqual(ids(run({ category: ["mod"] }, "", list).matched), ["github.com/a/mod", "github.com/a/other"]);
   assert.equal(run({ category: ["mod", "modpack"] }, "", list).matched.length, 3, "category values are OR");
   // Each option counted as if it were the group's only value, within the other filters.
-  assert.deepEqual(plain(run({ category: ["modpack"] }, "", list).counts.category), { mod: 2, modpack: 1 });
-  assert.deepEqual(plain(run({ dep: ["github.com/a/b"] }, "", list).counts.category), { mod: 1, modpack: 1 });
+  assert.deepEqual(plain(run({ category: ["modpack"] }, "", list).counts.category), { mod: 2, modpack: 1, addon: 0, world: 0 });
+  assert.deepEqual(plain(run({ dep: ["github.com/a/b"] }, "", list).counts.category), { mod: 1, modpack: 1, addon: 0, world: 0 });
   assert.equal(pkg.filterCount({ ...pkg.DEFAULT_QUERY_STATE, category: ["modpack"], dep: ["x"] }), 2);
   assert.deepEqual(plain(pkg.clearFilters({ ...pkg.DEFAULT_QUERY_STATE, category: ["mod"], q: "x" })), { ...plain(pkg.DEFAULT_QUERY_STATE), q: "x" });
   // category= in any case, each once, in the group's order; unknown values go.
   assert.deepEqual(plain(pkg.categoryValues(["MODPACK", " mod ", "modpack", "plugin"])), ["mod", "modpack"]);
+  assert.deepEqual(plain(pkg.categoryValues(["World", "addon"])), ["addon", "world"]);
+});
+
+test("the Category filter: the index's kinds, a mod in each of them", () => {
+  const list = pkg.parseModCatalog({ mods: [
+    { id: "github.com/a/mod", kinds: ["mod"] },
+    { id: "github.com/a/both", kinds: ["addon", "mod"] },
+    { id: "github.com/a/addon", kinds: ["addon"] },
+    { id: "github.com/a/world", kinds: ["world", "skin"] },
+    { id: "github.com/a/pack", modpack: true, kinds: ["modpack"] },
+    // a modpack is only a modpack; unknown or empty kinds fall back to the modpack flag
+    { id: "github.com/a/odd", kinds: ["mod", "modpack"] },
+    { id: "github.com/a/none", kinds: [] },
+  ] });
+  assert.deepEqual(plain(list.map((e) => e.kinds)), [["mod"], ["mod", "addon"], ["addon"], ["world"], ["modpack"], ["modpack"], ["mod"]]);
+  assert.deepEqual(ids(run({ category: ["addon"] }, "", list).matched).sort(), ["github.com/a/addon", "github.com/a/both"]);
+  assert.deepEqual(ids(run({ category: ["mod"] }, "", list).matched).sort(), ["github.com/a/both", "github.com/a/mod", "github.com/a/none"]);
+  assert.deepEqual(ids(run({ category: ["world"] }, "", list).matched), ["github.com/a/world"]);
+  assert.deepEqual(plain(run({}, "", list).counts.category), { mod: 3, modpack: 2, addon: 2, world: 1 });
 });
 
 test("a detail's category is its latest version's", () => {

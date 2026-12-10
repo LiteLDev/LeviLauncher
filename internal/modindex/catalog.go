@@ -15,7 +15,7 @@ import (
 //
 // | Filter       | Matches                                                    |
 // |--------------|------------------------------------------------------------|
-// | Category     | any of them (OR): a modpack or a mod (Package.Modpack)     |
+// | Category     | any of them (OR), on Package.Kinds (CategoriesOf)          |
 // | Game version | any of them (OR), on GameVersions                          |
 // | Tags         | every one (AND), none of the excluded; featured groups whole |
 // | License      | any family or SPDX id (OR)                                 |
@@ -63,22 +63,44 @@ func IsSort(key string) bool {
 	return key == SortStars || contains(Sorts, key)
 }
 
-// Categories of a package: a modpack when its latest version is one
-// (Package.Modpack), else a mod.
+// Categories of a package: a modpack when its latest version is one, and
+// then nothing else; else any of a mod, an add-on (behavior or resource
+// packs) and a world.
 const (
 	CategoryMod     = "mod"
 	CategoryModpack = "modpack"
+	CategoryAddon   = "addon"
+	CategoryWorld   = "world"
 )
 
 // Categories lists the categories in the order the Category filter does.
-var Categories = []string{CategoryMod, CategoryModpack}
+var Categories = []string{CategoryMod, CategoryModpack, CategoryAddon, CategoryWorld}
 
-// CategoryOf is a package's category.
-func CategoryOf(p *Package) string {
-	if p.Modpack {
-		return CategoryModpack
+// CategoriesOf are a package's categories (Package.Kinds); a package built
+// without them is a modpack or a mod by Package.Modpack.
+func CategoriesOf(p *Package) []string {
+	if len(p.Kinds) > 0 {
+		return p.Kinds
 	}
-	return CategoryMod
+	if p.Modpack {
+		return []string{CategoryModpack}
+	}
+	return []string{CategoryMod}
+}
+
+// CategoryOf is a package's first category (CategoriesOf).
+func CategoryOf(p *Package) string {
+	return CategoriesOf(p)[0]
+}
+
+// inCategories reports whether p is in any of categories.
+func inCategories(p *Package, categories []string) bool {
+	for _, c := range CategoriesOf(p) {
+		if contains(categories, c) {
+			return true
+		}
+	}
+	return false
 }
 
 // CategoryValues reads category filter values as the site's category=
@@ -241,7 +263,7 @@ func anyOf(values []string, pred func(string) bool) bool {
 }
 
 func (f filters) match(p *Package, x facts) bool {
-	if len(f.category) > 0 && !contains(f.category, CategoryOf(p)) {
+	if len(f.category) > 0 && !inCategories(p, f.category) {
 		return false
 	}
 	if len(f.gv) > 0 && !anyOf(f.gv, func(v string) bool { return contains(p.GameVersions, v) }) {

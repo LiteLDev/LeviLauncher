@@ -1407,7 +1407,9 @@
     },
     "category": {
       "mod": "Mods",
-      "modpack": "Modpacks"
+      "modpack": "Modpacks",
+      "addon": "Add-ons",
+      "world": "Mondes"
     },
     "tags": {
       "adventure": "Aventure",

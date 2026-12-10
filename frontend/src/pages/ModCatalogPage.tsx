@@ -52,6 +52,7 @@ import {
 import {
   catalogGameVersion,
   categoryValues,
+  categoriesOf,
   DEFAULT_QUERY_STATE,
   EMPTY_FACET,
   facetOptions,
@@ -860,6 +861,17 @@ const ModCatalogPage: React.FC = () => {
                           <Chip size="sm" variant="soft" color="accent">
                             <Chip.Label>{t("catalog.files.modpack")}</Chip.Label>
                           </Chip>
+                        ) : categoriesOf(pkg).some((c) => c === "addon" || c === "world") ? (
+                          // what it installs besides a mod: add-ons, worlds
+                          <>
+                            {categoriesOf(pkg)
+                              .filter((c) => c === "addon" || c === "world")
+                              .map((c) => (
+                                <Chip key={c} size="sm" variant="soft" color="accent">
+                                  <Chip.Label>{t(`catalog.category.${c}`)}</Chip.Label>
+                                </Chip>
+                              ))}
+                          </>
                         ) : undefined
                       }
                       tags={

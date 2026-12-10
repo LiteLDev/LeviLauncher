@@ -1407,7 +1407,9 @@
     },
     "category": {
       "mod": "Mod",
-      "modpack": "Modパック"
+      "modpack": "Modパック",
+      "addon": "アドオン",
+      "world": "ワールド"
     },
     "tags": {
       "adventure": "冒険",

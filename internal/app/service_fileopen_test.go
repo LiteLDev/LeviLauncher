@@ -10,7 +10,7 @@ import (
 func TestOpenedContentFiles(t *testing.T) {
 	dir := t.TempDir()
 	var files []string
-	for _, name := range []string{"测试 Pack.MCPACK", "world.mcworld", "mod.mcmod", "addon.mcaddon", "pkg.zip", "lip.toml", "Tweaks.DLL"} {
+	for _, name := range []string{"测试 Pack.MCPACK", "world.mcworld", "mod.mcmod", "Pack.McModPack", "addon.mcaddon", "pkg.zip", "lip.toml", "Tweaks.DLL"} {
 		path := filepath.Join(dir, name)
 		if err := os.WriteFile(path, nil, 0600); err != nil {
 			t.Fatal(err)

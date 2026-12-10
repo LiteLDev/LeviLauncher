@@ -167,8 +167,8 @@ func newModWorld(t *testing.T) *fakeModWorld {
 			}
 			return r
 		},
-		importZip: func(inst Instance, data []byte, overwrite bool) string {
-			return result(fmt.Sprintf("zip %s %s overwrite=%v", inst.Name, data, overwrite))
+		installContent: func(ctx context.Context, inst Instance, player, path string) string {
+			return result(fmt.Sprintf("content %s %s player=%s", inst.Name, filepath.Base(path), player))
 		},
 		importDll: func(inst Instance, file string, data []byte, name, typ, version string, overwrite bool) string {
 			return result(fmt.Sprintf("dll %s %s name=%s type=%s version=%s overwrite=%v", inst.Name, file, name, typ, version, overwrite))
@@ -368,20 +368,13 @@ func TestModImport(t *testing.T) {
 	if code, _, errs = w.h.run("mod", "import", file("a.mcpack", "")); code != ExitUsage || !strings.Contains(errs, ProgramName+" import ") {
 		t.Fatalf("mcpack = %d %q", code, errs)
 	}
-	w.results["zip "] = "ERR_DUPLICATE_FOLDER"
-	if code, _, errs = w.h.run("mod", "import", pkg); code != ExitConflict || !strings.Contains(errs, "--overwrite") {
-		t.Fatalf("duplicate = %d %q", code, errs)
+	// A mod is installed as its content package, which replaces an earlier
+	// import of the same mod.
+	if code, out, errs = w.h.run("mod", "import", pkg); code != 0 || out != "installed Chat.mcmod\n" ||
+		w.calls[len(w.calls)-1] != "content Survival Chat.mcmod player=" {
+		t.Fatalf("mod = %d %q %q", code, out, errs)
 	}
-	if code, out, _ = w.h.run("mod", "import", pkg, "--skip-existing"); code != 0 || !strings.HasPrefix(out, "skipped") {
-		t.Fatalf("skip = %d %q", code, out)
-	}
-	w.results = map[string]string{"zip Survival PK overwrite=false": "ERR_DUPLICATE_FOLDER"}
-	w.h.console, w.h.stdin = true, "y\n"
-	if code, out, _ = w.h.run("mod", "import", pkg); code != 0 || out != "overwritten Chat.mcmod\n" {
-		t.Fatalf("prompted overwrite = %d %q", code, out)
-	}
-	w.h.console, w.h.stdin = false, ""
-	w.results = map[string]string{"zip ": "ERR_OPEN_ZIP"}
+	w.results = map[string]string{"content ": "ERR_OPEN_ZIP"}
 	code, _, errs = w.h.run("mod", "import", dll, pkg, filepath.Join(dir, "missing.zip"))
 	if code != ExitPartial || !strings.Contains(errs, "not a valid mod package") || !strings.Contains(errs, "2 of 3 failed") {
 		t.Fatalf("batch = %d %q", code, errs)
@@ -722,15 +715,23 @@ func TestModImportLeviMCPackages(t *testing.T) {
 	if err := os.WriteFile(toml, []byte("format = 4"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	zipPath := filepath.Join(dir, "plugin.zip")
-	f, _ := os.Create(zipPath)
-	zw := zip.NewWriter(f)
-	wr, _ := zw.Create("lip.toml")
-	wr.Write([]byte("format = 4"))
-	zw.Close()
-	f.Close()
+	writePkg := func(name string) string {
+		p := filepath.Join(dir, name)
+		f, _ := os.Create(p)
+		zw := zip.NewWriter(f)
+		wr, _ := zw.Create("lip.toml")
+		wr.Write([]byte("format = 4"))
+		zw.Close()
+		f.Close()
+		return p
+	}
+	zipPath := writePkg("plugin.zip")
+	// A LeviMC package as .mcmod is installed as a package, not unpacked as
+	// a mod; a .mcmodpack is always one (installing it checks the modpack).
+	mcmodPath := writePkg("plugin.mcmod")
+	modpackPath := writePkg("pack.mcmodpack")
 
-	for _, path := range []string{toml, zipPath, dir} {
+	for _, path := range []string{toml, zipPath, mcmodPath, modpackPath, dir} {
 		code, out, errs := w.h.run("mod", "import", path)
 		if code != 0 || out != "installed "+filepath.Base(path)+"\n" {
 			t.Fatalf("%s = %d %q %q", path, code, out, errs)

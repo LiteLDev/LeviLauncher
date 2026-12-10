@@ -48,9 +48,9 @@ name, ID or UUID, ignoring case.`,
 		Summary: "install packs and add-ons from .mcpack and .mcaddon files",
 		Args:    "<file.mcpack|file.mcaddon>...",
 		Description: `The kind of each pack (resource, behavior, skin) comes from its manifest.
-A pack whose UUID is already installed is replaced with --overwrite, kept with
---skip-existing, and otherwise asked about on a console (and fails without
-one). Skin packs that are stored per player go to the player chosen with -p.`,
+Each file is installed through the package manager as its own package: a
+pack is the package of its UUID, so importing a pack again replaces it.
+Skin packs that are stored per player go to the player chosen with -p.`,
 		Examples: []string{`pack import "D:\Downloads\Faithful.mcpack"`, "pack import addon.mcaddon -i Survival --overwrite", "pack import a.mcpack b.mcpack --skip-existing"},
 		Flags:    contentOverwriteFlags(),
 		MinArgs:  1, MaxArgs: Unlimited,
@@ -373,14 +373,11 @@ func runPackList(c *Ctx) error {
 
 // --- pack import ---
 
-// packImporter is the backend import API (contentmgr.Manager), replaced by
-// tests.
+// packImporter tells skin packs apart (contentmgr.Manager), replaced by
+// tests. Packs and add-ons are installed as their content packages
+// (modBackend.installContent).
 type packImporter interface {
 	IsMcpackSkinPackPath(path string) bool
-	ImportMcpackPath(name, path string, overwrite bool) string
-	ImportMcpackPathWithPlayer(name, player, path string, overwrite bool) string
-	ImportMcaddonPath(name, path string, overwrite bool) string
-	ImportMcaddonPathWithPlayer(name, player, path string, overwrite bool) string
 }
 
 var newPackImporter = func() packImporter { return contentManager() }
@@ -394,8 +391,9 @@ func runPackImport(c *Ctx) error {
 			return err
 		}
 	}
-	dups, err := newContentDuplicates(c)
-	if err != nil {
+	// --overwrite and --skip-existing are kept for scripts; the package
+	// manager replaces an earlier import of the same pack or add-on.
+	if _, err := newContentDuplicates(c); err != nil {
 		return err
 	}
 	inst, err := c.ResolveInstance("")
@@ -439,45 +437,18 @@ func runPackImport(c *Ctx) error {
 		if shared || (contentFileExt(f) == ".mcpack" && !skins[f]) {
 			pl = ""
 		}
-		run := func(overwrite bool) string {
-			if contentFileExt(f) == ".mcaddon" {
-				if pl != "" {
-					return imp.ImportMcaddonPathWithPlayer(inst.Name, pl, f, overwrite)
-				}
-				return imp.ImportMcaddonPath(inst.Name, f, overwrite)
-			}
-			if pl != "" {
-				return imp.ImportMcpackPathWithPlayer(inst.Name, pl, f, overwrite)
-			}
-			return imp.ImportMcpackPath(inst.Name, f, overwrite)
-		}
 		it := contentItem{Item: f, qid: f}
 		if skins[f] {
 			it.Kind = packKindSkin
 		}
 		label := filepath.Base(f)
-		res := run(false)
-		status := "imported"
-		if contentIsDuplicate(res) {
-			p.Done()
-			overwrite, derr := dups.decide(c, label, res)
-			switch {
-			case derr != nil:
-				it.err = FromError(derr)
-				b.add(it)
-				continue
-			case !overwrite:
-				it.Status, it.line = "skipped", "skipped "+label+" (already installed)"
-				b.add(it)
-				continue
-			}
-			p.Phase("Importing %s", label)
-			res, status = run(true), "overwritten"
-		}
+		// Installed as its content package, which replaces an earlier
+		// import of the same pack or add-on.
+		res := modOps.installContent(c.Context(), inst, pl, f)
 		if res != "" {
 			it.err = packImportError(res, f, inst)
 		} else {
-			it.Status, it.line = status, status+" "+label
+			it.Status, it.line = "installed", "installed "+label
 		}
 		b.add(it)
 	}

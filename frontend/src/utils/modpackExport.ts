@@ -8,6 +8,7 @@ export type ModpackItemKind =
   | "resourcePack"
   | "skinPack"
   | "mod"
+  | "addon"
   | "localPackage";
 
 export type ModpackItem = {
@@ -28,6 +29,7 @@ export const MODPACK_GROUP_ORDER: ModpackItemKind[] = [
   "mod",
   "localPackage",
   "world",
+  "addon",
   "behaviorPack",
   "resourcePack",
   "skinPack",
@@ -82,13 +84,15 @@ export const modpackSlug = (name: string): string => {
 export const defaultModpackId = (instanceName: string): string =>
   `modpack.local/${modpackSlug(instanceName)}`;
 
-/** A file name for the archive. */
-export const modpackFileName = (name: string): string => {
-  const base = String(name || "")
-    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_")
-    .trim()
-    .replace(/[. ]+$/g, "");
-  return `${base || "modpack"}.zip`;
+/** A file name for the modpack, `<name>-<version>.mcmodpack`: .mcmodpack is the extension of modpacks. */
+export const modpackFileName = (name: string, version = ""): string => {
+  const clean = (s: string) =>
+    String(s || "")
+      .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_")
+      .trim()
+      .replace(/[. ]+$/g, "");
+  const v = clean(version);
+  return `${clean(name) || "modpack"}${v ? `-${v}` : ""}.mcmodpack`;
 };
 
 const MODULE_ELEMENT = /^[a-z0-9._~-]+$/i;

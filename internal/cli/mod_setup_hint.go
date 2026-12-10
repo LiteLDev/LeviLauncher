@@ -19,31 +19,20 @@ func modSetupTarget(c *Ctx, ranges, gameRanges []string, db modindex.LoaderDB) (
 	if len(ranges) == 0 && len(gameRanges) == 0 || len(ranges) > 0 && len(db) == 0 {
 		return "", "", false
 	}
-	var builds []catalog.Build
-	loadedBuilds := false
-	if loaded, err := giLoadCatalog(c, catalog.TypeGDK); err == nil && !loaded.GDKMissing {
-		builds = catalog.Select(loaded.Builds, catalog.Filter{Channels: []string{catalog.ChannelRelease}, Type: catalog.TypeGDK})
-		loadedBuilds = true
-	} else if err != nil {
-		c.Verbosef("%v", err)
-	}
+	releases := modReleaseGames(c)
 	if len(ranges) == 0 {
-		var games []string
-		if loadedBuilds {
-			for _, b := range builds {
-				games = append(games, b.Version)
-			}
-		} else {
+		games := releases
+		if releases == nil {
 			games = db.GameVersions()
 		}
 		game, ok = modindex.GameSetupTarget(gameRanges, games)
 		return game, "", ok
 	}
 	var available func(string) bool
-	if loadedBuilds {
+	if releases != nil {
 		available = func(g string) bool {
-			for _, b := range builds {
-				if catalog.VersionEqual(b.Version, g) {
+			for _, r := range releases {
+				if catalog.VersionEqual(r, g) {
 					return true
 				}
 			}
@@ -51,6 +40,24 @@ func modSetupTarget(c *Ctx, ranges, gameRanges []string, db modindex.LoaderDB) (
 		}
 	}
 	return modindex.SetupTarget(ranges, gameRanges, db, available)
+}
+
+// modReleaseGames are the game versions of the release GDK builds of the
+// build catalogue, or nil when it cannot be read.
+func modReleaseGames(c *Ctx) []string {
+	loaded, err := giLoadCatalog(c, catalog.TypeGDK)
+	if err != nil {
+		c.Verbosef("%v", err)
+		return nil
+	}
+	if loaded.GDKMissing {
+		return nil
+	}
+	releases := []string{}
+	for _, b := range catalog.Select(loaded.Builds, catalog.Filter{Channels: []string{catalog.ChannelRelease}, Type: catalog.TypeGDK}) {
+		releases = append(releases, b.Version)
+	}
+	return releases
 }
 
 // modSetupHint is a hint that creates a new instance with the game (and the

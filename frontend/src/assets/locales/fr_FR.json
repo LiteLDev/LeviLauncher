@@ -1014,6 +1014,7 @@
     "ERR_PKG_VERSION_REQUIRED": "La version du paquet est requise",
     "ERR_PKG_LOCAL_NOT_FOUND": "Paquet introuvable.",
     "ERR_PKG_LOCAL_NOT_A_PACKAGE": "Pas un paquet LeviMC (pas de lip.toml).",
+    "ERR_WORLD_EXISTS_SKIPPED": "Le monde existe ; ignoré.",
     "ERR_PKG_INSTALL_FAILED": "Échec de l'installation du paquet",
     "ERR_PKG_UNINSTALL_FAILED": "Échec de la désinstallation du paquet",
     "ERR_PKG_QUERY_FAILED": "Échec de la requête de l'état du paquet",
@@ -1088,7 +1089,8 @@
     "ERR_UWP_NOT_REGISTERED": "Cette instance n'est pas enregistrée auprès de Windows. Sélectionne d'abord « Enregistrer », puis lance-la une fois l'enregistrement réussi.",
     "ERR_UWP_PREPARE": "Impossible de préparer cette instance pour l'enregistrement auprès de Windows. Vérifie les autorisations du dossier de l'instance, puis réessaie.",
     "ERR_PKG_INVALID_GITHUB_PROXY": "Saisissez une URL HTTP(S) valide",
-    "ERR_UNSUPPORTED_FILE": "Fichier ou dossier non pris en charge. Importe un .mcworld, .mcpack, .mcaddon, .mcmod, .zip, .toml, .dll ou un dossier.",
+    "ERR_UNSUPPORTED_FILE": "Fichier ou dossier non pris en charge. Importe un .mcworld, .mcpack, .mcaddon, .mcmod, .mcmodpack, .zip, .toml, .dll ou un dossier.",
+    "ERR_NOT_A_MODPACK": "Ce n’est pas un modpack. Un fichier .mcmodpack doit être une archive ZIP dont le lip.toml dépend de \"@modpack\" et du jeu (github.com/LiteLDev/minecraft).",
     "ERR_FILE_NOT_FOUND": "Fichier ou dossier introuvable.",
     "ERR_ARKE_GAME_UNSUPPORTED": "Arke n'a pas de version pour la version du jeu de cette instance.",
     "ERR_ARKE_NEEDS_LL_CHANGE": "Arke nécessite une autre version de LeviLamina que celle de cette instance. Installez d'abord Arke depuis sa page du Marché, puis le pack de shaders.",
@@ -1106,7 +1108,8 @@
     "ERR_MODPACK_NO_CLIENT_ENTRY": "Ce paquet ne contient rien pour le client Minecraft.",
     "ERR_MODPACK_NO_GAME_DEPENDENCY": "Ce modpack n’indique pas de quel Minecraft ou LeviLamina il a besoin.",
     "ERR_MODPACK_LOADER_DB": "Impossible de charger la liste des versions de LeviLamina. Vérifiez votre connexion et réessayez.",
-    "ERR_MODPACK_NO_GAME": "Aucune version publiée de Minecraft ne satisfait les besoins de ce modpack."
+    "ERR_MODPACK_NO_GAME": "Aucune version publiée de Minecraft ne satisfait les besoins de ce modpack.",
+    "ERR_MODPACK_NO_GAME_VERSION": "La version du jeu de cette instance est inconnue ou n’est pas une version comme 1.21.130 : elle ne peut pas être exportée en modpack."
   },
   "filemanager": {
     "sort": {
@@ -1714,7 +1717,7 @@
     "choose_files": "Choisir des fichiers…",
     "choose_folders": "Choisir des dossiers…",
     "more_options": "Autres options d'importation",
-    "drop_hint": "Glisse des mondes, packs, add-ons, mods (.mcworld .mcpack .mcaddon .mcmod .zip .toml .dll) ou dossiers pour les importer",
+    "drop_hint": "Glisse des mondes, packs, add-ons, mods (.mcworld .mcpack .mcaddon .mcmod .mcmodpack .zip .toml .dll) ou dossiers pour les importer",
     "overwrite_body": "Un élément portant le même nom ou UUID est déjà installé. L'écraser ?",
     "dll": {
       "title": "Remplir le manifeste du mod DLL",
@@ -1802,7 +1805,7 @@
       "description": "Choisissez ce que vous partagez. Les paquets installés depuis l’extérieur sont référencés par version exacte et téléchargés à l’import ; seul ce qui n’existe nulle part ailleurs est placé dans le fichier.",
       "confirm": "Exporter…",
       "save_title": "Enregistrer le modpack",
-      "zip_filter": "Modpack (ZIP)",
+      "file_filter": "Modpack (.mcmodpack)",
       "done": "Modpack enregistré dans {{path}}",
       "failed": "Échec de l’export ({{code}})",
       "name": "Nom",
@@ -1812,8 +1815,8 @@
       "id_invalid": "Utilisez un chemin de module tel que modpack.local/my-pack",
       "version_invalid": "Utilisez une version telle que 1.0.0",
       "name_required": "Saisissez un nom",
-      "kind_modpack": "Modpack : l’importer crée une nouvelle instance avec LeviLamina {{leviLamina}} (pour Minecraft {{game}}).",
-      "kind_content": "Pack de contenu : sans LeviLamina, il peut être importé dans une instance de toute version du jeu où le contenu fonctionne.",
+      "kind_modpack": "Modpack pour Minecraft {{game}} avec LeviLamina {{leviLamina}} : l’importer crée une nouvelle instance avec eux.",
+      "kind_modpack_no_loader": "Modpack pour Minecraft {{game}} sans LeviLamina : l’importer crée une nouvelle instance de cette version du jeu.",
       "game_differs": "Cette instance utilise Minecraft {{game}}, mais LeviLamina de cette version installe Minecraft {{setup}} à l’import.",
       "player": "Mondes du joueur",
       "contents": "Contenu",
@@ -1824,9 +1827,10 @@
       "group": {
         "dependency": "Dépendances",
         "config": "Configuration des mods",
-        "mod": "Mods ajoutés à la main",
+        "mod": "Mods",
         "localPackage": "Paquets locaux",
         "world": "Mondes",
+        "addon": "Add-ons",
         "behaviorPack": "Packs de comportements",
         "resourcePack": "Packs de ressources",
         "skinPack": "Packs de skins"
@@ -1834,9 +1838,10 @@
       "group_hint": {
         "dependency": "Téléchargés à l’import dans la version exacte installée ici.",
         "config": "Vos réglages, appliqués par-dessus les valeurs par défaut des mods.",
-        "mod": "Placés dans le fichier, car impossibles à télécharger.",
+        "mod": "Placés dans le fichier en .mcmod.",
         "localPackage": "Placés dans le fichier, car installés depuis des fichiers locaux.",
         "world": "Placés dans le fichier en .mcworld.",
+        "addon": "Placés dans le fichier en .mcaddon.",
         "behaviorPack": "Placés dans le fichier en .mcpack.",
         "resourcePack": "Placés dans le fichier en .mcpack.",
         "skinPack": "Placés dans le fichier en .mcpack."
@@ -1850,6 +1855,7 @@
       "download_and_create": "Télécharger le jeu et créer",
       "target": "Minecraft {{game}} avec LeviLamina {{leviLamina}}",
       "target_game": "Minecraft {{game}}",
+      "target_no_loader": "Minecraft {{game}}, sans LeviLamina",
       "installer_ready": "L’installateur du jeu est déjà téléchargé et sera réutilisé.",
       "installer_download": "L’installateur du jeu sera d’abord téléchargé ; à la fin, il vous sera proposé de créer l’instance.",
       "installer_missing": "Aucun installateur n’est disponible pour cette version du jeu.",

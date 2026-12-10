@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"os"
 	"path/filepath"
@@ -94,7 +95,7 @@ func fixture(t *testing.T) Source {
 				"mods/Local/Local.dll", "mods/Local/config/config.json"),
 		}},
 		Platform:      "win-x64",
-		GameVersion:   "1.21.120.04",
+		Game:          "1.21.130",
 		ResourcePacks: filepath.Join(root, filepath.FromSlash(data+"resource_packs")),
 		BehaviorPacks: filepath.Join(root, filepath.FromSlash(data+"behavior_packs")),
 		WorldsDir:     filepath.Join(root, filepath.FromSlash(worlds)),
@@ -115,8 +116,8 @@ func TestBuildPlan(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !plan.Modpack || plan.LeviLamina != "1.9.3" || plan.Game != "1.21.120" {
-		t.Errorf("modpack %v, LeviLamina %q, game %q", plan.Modpack, plan.LeviLamina, plan.Game)
+	if plan.Game != "1.21.130" || plan.LeviLamina != "1.9.3" {
+		t.Errorf("game %q, LeviLamina %q", plan.Game, plan.LeviLamina)
 	}
 	want := []string{
 		"dependency:github.com/LiteLDev/LeviLamina#client", "dependency:github.com/a/foo", "dependency:github.com/a/needed",
@@ -148,7 +149,7 @@ func TestBuildPlan(t *testing.T) {
 	}
 }
 
-func TestContentOnlyPackIsNoModpack(t *testing.T) {
+func TestPackWithoutLeviLaminaIsAModpackOfItsGame(t *testing.T) {
 	src := fixture(t)
 	src.Lock = nil
 	plan, err := BuildPlan(src)
@@ -159,8 +160,31 @@ func TestContentOnlyPackIsNoModpack(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if plan.Modpack || strings.Contains(string(data), "@modpack") || strings.Contains(string(data), ClientGameID) {
-		t.Errorf("a pack without LeviLamina is a modpack:\n%s", data)
+	parsed, err := pkgfile.ParseTOML(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e := parsed.SelectEntry("", "client", "win-x64")
+	if plan.LeviLamina != "" || e == nil || !e.Modpack || e.Game != "1.21.130" || len(e.Deps) != 0 {
+		t.Errorf("a pack without LeviLamina:\n%s", data)
+	}
+	if !strings.Contains(string(data), `"github.com/LiteLDev/minecraft" = "1.21.130"`) {
+		t.Errorf("game dependency:\n%s", data)
+	}
+}
+
+func TestNoGameVersionNoModpack(t *testing.T) {
+	src := fixture(t)
+	src.Game = ""
+	plan, err := BuildPlan(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := plan.Manifest(nil, Meta{ID: "modpack.local/x", Version: "1.0.0"}, "win-x64"); !errors.Is(err, ErrNoGameVersion) {
+		t.Errorf("err %v", err)
+	}
+	if err := plan.Write(context.Background(), src, nil, Meta{ID: "modpack.local/x", Version: "1.0.0"}, io.Discard, nil); !errors.Is(err, ErrNoGameVersion) {
+		t.Errorf("write: %v", err)
 	}
 }
 
@@ -193,10 +217,10 @@ func TestWriteArchive(t *testing.T) {
 		rc.Close()
 	}
 	slices.Sort(names)
+	// A mod added by hand is an asset of type "mcmod", not files.
 	want := []string{
-		"content/packs/mine.mcpack", "content/worlds/My {{World}}.mcworld",
-		"files/mods/Local/Local.dll", "files/mods/Local/config/config.json",
-		"files/mods/Raw/Raw.dll", "files/mods/Raw/manifest.json", "lip.toml",
+		"content/mods/Raw.mcmod", "content/packs/mine.mcpack", "content/worlds/My {{World}}.mcworld",
+		"files/mods/Local/Local.dll", "files/mods/Local/config/config.json", "lip.toml",
 	}
 	if !slices.Equal(names, want) {
 		t.Errorf("archive\n%v\nwant\n%v", names, want)
@@ -214,7 +238,7 @@ func TestWriteArchive(t *testing.T) {
 		t.Errorf("document %+v %+v", parsed, parsed.Info)
 	}
 	e := parsed.SelectEntry("", "client", "win-x64")
-	if e == nil || !e.Modpack {
+	if e == nil || !e.Modpack || e.Game != "1.21.130" {
 		t.Fatalf("entry %+v", e)
 	}
 	var deps []string
@@ -228,15 +252,15 @@ func TestWriteArchive(t *testing.T) {
 			t.Errorf("%s does not hold its own version", d.Range)
 		}
 	}
-	if !slices.Equal(deps, []string{ClientGameID + "=1.21.120", "github.com/LiteLDev/LeviLamina#client=1.9.3",
-		"github.com/a/needed=1.4.0"}) {
+	if !slices.Equal(deps, []string{"github.com/LiteLDev/LeviLamina#client=1.9.3", "github.com/a/needed=1.4.0"}) {
 		t.Errorf("deps %v", deps)
 	}
 	var srcs []string
 	for _, a := range e.Assets {
 		srcs = append(srcs, string(a.Type)+":"+a.Src)
 	}
-	if !slices.Equal(srcs, []string{"mcpack:content/packs/mine.mcpack", "mcworld:content/worlds/My {{World}}.mcworld", "self:"}) {
+	if !slices.Equal(srcs, []string{"mcmod:content/mods/Raw.mcmod", "mcpack:content/packs/mine.mcpack",
+		"mcworld:content/worlds/My {{World}}.mcworld", "self:"}) {
 		t.Errorf("assets %v", srcs)
 	}
 	if !slices.Equal(e.Preserve, []string{"mods/Local/config/config.json"}) {

@@ -264,7 +264,7 @@ func TestResolveURLSelectsEntryOfExactSideAndPlatform(t *testing.T) {
 func TestResolveNoEntryForPlatformNoCandidate(t *testing.T) {
 	f := newFixture()
 	f.a.addURL(rURL, strp(simple4("example.com/pkg", "1.0.0", "")))
-	res := resolveAll(t, f.resolver(environment{"server", "linux-x64"}), rURL, nil)
+	res := resolveAll(t, f.resolver(environment{Side: "server", Platform: "linux-x64"}), rURL, nil)
 	if len(res.candidates) != 0 || len(res.diagnostics) != 1 ||
 		res.diagnostics[0] != rURL+": its lip.toml has no entry of the default variant for the side server and the"+
 			" platform linux-x64; it has entries for (server, win-x64); it does not support the platform linux-x64"+
@@ -582,5 +582,65 @@ func TestResolveTagOfInstalledPackageGivesItWithoutOpeningTheArchive(t *testing.
 	}
 	if c := again[0]; c.Identity() != installed.Identity() || c.Commit() != commit || c.installed {
 		t.Fatalf("candidate %+v", c)
+	}
+}
+
+// A package for both sides: the server entry depends on BDS and LeviLamina,
+// the client entry on the Minecraft client (its game dependency) and the
+// client variant of LeviLamina.
+func dualGamePackage(version string) string {
+	return rPkgJSON("example.com/pkg", version, `"": [ `+
+		rEntry("server", "win-x64", `"deps": { "github.com/LiteLDev/bds": "1.21.130", "github.com/LiteLDev/LeviLamina": "1.7.0" }`)+`, `+
+		rEntry("client", "win-x64", `"deps": { "github.com/liteldev/MineCraft": "1.21.130", "example.com/marker/client": "*" }`)+` ]`)
+}
+
+func TestResolveGameDependencyIsSatisfiedByTheInstance(t *testing.T) {
+	f := newFixture()
+	f.a.addURL(rURL, strp(dualGamePackage("1.0.0")))
+	env := clientEnv
+	env.GameVersion = "1.21.130.3"
+	res := resolveAll(t, f.resolver(env), rURL, nil)
+	if len(res.candidates) != 1 {
+		t.Fatalf("%+v", res)
+	}
+	// The game dependency is no package to resolve: the client entry's only
+	// dependency is the marker.
+	if m := markerOf(t, res.candidates[0]); m != "client" || res.candidates[0].entry.Game != "1.21.130" {
+		t.Fatalf("marker %q, entry %+v", m, res.candidates[0].entry)
+	}
+}
+
+func TestResolveGameDependencyOfAnotherGameNoCandidate(t *testing.T) {
+	f := newFixture()
+	f.a.addURL(rURL, strp(dualGamePackage("1.0.0")))
+	env := clientEnv
+	env.GameVersion = "1.21.120.4"
+	res := resolveAll(t, f.resolver(env), rURL, nil)
+	want := "it needs Minecraft 1.21.130, and the instance has Minecraft 1.21.120"
+	if len(res.candidates) != 0 || len(res.diagnostics) != 1 || res.diagnostics[0] != rURL+": "+want {
+		t.Fatalf("%+v", res)
+	}
+
+	// An instance whose game version is unknown satisfies every range.
+	env.GameVersion = ""
+	if res := resolveAll(t, f.resolver(env), rURL, nil); len(res.candidates) != 1 {
+		t.Fatalf("unknown game: %+v", res)
+	}
+}
+
+func TestResolveServerEntryOfDualPackageKeepsItsDependencies(t *testing.T) {
+	// A server workspace selects the server entry; its game dependency is
+	// BDS, a virtual package that is never fetched: only its other
+	// dependency is resolved.
+	f := newFixture()
+	f.a.addURL(rURL, strp(dualGamePackage("1.0.0")))
+	res := resolveAll(t, f.resolver(serverEnv), rURL, nil)
+	if len(res.candidates) != 1 || len(res.candidates[0].deps) != 1 || res.candidates[0].entry.Game == "" {
+		t.Fatalf("%+v", res)
+	}
+	for _, d := range res.candidates[0].deps {
+		if strings.EqualFold(d.Source.Target, "github.com/LiteLDev/bds") {
+			t.Fatalf("bds is a dependency: %+v", d)
+		}
 	}
 }

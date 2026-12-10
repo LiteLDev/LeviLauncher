@@ -5,6 +5,7 @@ import { UninstallPackage } from "bindings/github.com/liteldev/LeviLauncher/inte
 import { UnifiedModal } from "@/components/UnifiedModal";
 import { ModalDescription, ModalNotice, ModalPanel } from "@/components/ModalPrimitives";
 import { usePackageTaskConsole } from "@/utils/PackageTaskConsoleContext";
+import { displayPackageId } from "@/utils/modCatalog";
 import {
   type InstalledPackageInfo,
   packageDisplayName,
@@ -88,7 +89,7 @@ export const usePackageUninstall = (
         })}
       </ModalDescription>
       {pending ? (
-        <ModalPanel className="font-mono">{pending.identifier}</ModalPanel>
+        <ModalPanel className="font-mono">{displayPackageId(pending.identifier)}</ModalPanel>
       ) : null}
       {hasWorlds && (
         <ModalNotice tone="info">{t("packagespage.uninstall_world_note")}</ModalNotice>

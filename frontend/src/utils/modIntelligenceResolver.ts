@@ -1,6 +1,7 @@
 import * as types from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
 import {
   compareSemverLike,
+  isGameVersionCompatible,
   isLeviLaminaVersionCompatible,
   type PackageBasicInfo,
   type PackageFileInfo,
@@ -341,33 +342,51 @@ export const resolveCompatibleLLVersions = (args: {
 
 /**
  * The game version and LeviLamina version of a new instance on which a
- * release needing the LeviLamina ranges `llRanges` runs, as the package
- * manager sets up the game and the loader of a pack: the first pair found
- * by searching the LeviLamina versions of `gameToLLVersions` that satisfy
- * the ranges, stable ones first and then newest first, and taking for each
- * the newest game version the DB lists it for among `availableGames` (every
- * game version when null). null when there is none. Mirrors
- * modindex.SetupTarget.
+ * release runs, as the package manager sets up the game (and the loader) of
+ * a pack from its game dependency. With the LeviLamina ranges `llRanges`:
+ * the first pair found by searching the LeviLamina versions of
+ * `gameToLLVersions` that satisfy them, stable ones first and then newest
+ * first, and taking for each the newest game version the DB lists it for
+ * that satisfies `gameRanges` (the ranges of its dependencies on the client
+ * game, none: any) among `availableGames` (every game version when null);
+ * mirrors modindex.SetupTarget. With `gameRanges` alone: the newest of
+ * `availableGames` (else of the DB's game versions) that satisfies them, and
+ * `llVersion` "", as the release needs no LeviLamina; mirrors
+ * modindex.GameSetupTarget. null when there is none.
  */
 export const pickSetupTarget = (args: {
   llRanges: string[];
+  gameRanges?: string[];
   gameToLLVersions: Record<string, string[]> | null | undefined;
   availableGames?: string[] | null;
 }): { gameVersion: string; llVersion: string } | null => {
   const ranges = (args.llRanges || [])
     .map((item) => String(item || "").trim())
     .filter(Boolean);
+  const gameRanges = (args.gameRanges || [])
+    .map((item) => String(item || "").trim())
+    .filter(Boolean);
   const db = args.gameToLLVersions || {};
-  if (ranges.length === 0) return null;
-  const games = Object.keys(db)
-    .map((game) => game.trim())
-    .filter(Boolean)
-    .sort((a, b) => compareVersions(b, a));
+  const satisfiesGameRanges = (game: string) =>
+    gameRanges.length === 0 || isGameVersionCompatible(game, gameRanges);
   const available = args.availableGames
     ? args.availableGames
         .map((game) => String(game || "").trim().replace(/^v/i, ""))
         .filter(Boolean)
     : null;
+  if (ranges.length === 0) {
+    if (gameRanges.length === 0) return null;
+    const candidates = (available || Object.keys(db).map((game) => game.trim()))
+      .filter(Boolean)
+      .sort((a, b) => compareVersions(b, a));
+    const gameVersion = candidates.find((game) => satisfiesGameRanges(game));
+    return gameVersion ? { gameVersion, llVersion: "" } : null;
+  }
+  const games = Object.keys(db)
+    .map((game) => game.trim())
+    .filter(Boolean)
+    .filter(satisfiesGameRanges)
+    .sort((a, b) => compareVersions(b, a));
   // "1.21.50.7" is the build "1.21.50.07".
   const isAvailable = (game: string) =>
     !available || available.some((item) => compareVersions(item, game) === 0);
@@ -401,11 +420,24 @@ export const pickSetupTarget = (args: {
  * Whether a release can run on the instance. `compatibleLLVersions` are the
  * LeviLamina versions the instance can run (null when unknown, then every
  * release counts); a release that depends on no LeviLamina range runs on any.
+ * `gameVersion` is the instance's game version, which must satisfy the
+ * release's dependencies on the client game ("" when unknown: any does).
  */
 const isFileCompatible = (
-  file: Pick<PackageFileInfo, "llDependencyRanges">,
+  file: Pick<PackageFileInfo, "llDependencyRanges" | "gameDependencyRanges">,
   compatibleLLVersions: string[] | null,
+  gameVersion = "",
 ): boolean => {
+  const gameRanges = Array.isArray(file.gameDependencyRanges)
+    ? file.gameDependencyRanges
+    : [];
+  if (
+    gameVersion &&
+    gameRanges.length > 0 &&
+    !isGameVersionCompatible(gameVersion, gameRanges)
+  ) {
+    return false;
+  }
   if (!compatibleLLVersions) return true;
   const ranges = Array.isArray(file.llDependencyRanges)
     ? file.llDependencyRanges
@@ -427,10 +459,11 @@ export const pickTargetVersion = (
   pkg: Pick<PackageBasicInfo, "versions" | "files"> | null | undefined,
   installedVersion: string,
   compatibleLLVersions: string[] | null,
+  gameVersion = "",
 ): string => {
   const files: Pick<
     PackageFileInfo,
-    "version" | "prerelease" | "llDependencyRanges"
+    "version" | "prerelease" | "llDependencyRanges" | "gameDependencyRanges"
   >[] =
     Array.isArray(pkg?.files) && pkg.files.length > 0
       ? pkg.files
@@ -445,10 +478,12 @@ export const pickTargetVersion = (
       // A pre-release is a version with a "-" (the catalogue's rule).
       prerelease: !isStableVersion(String(file?.version || "")),
       llDependencyRanges: file?.llDependencyRanges || [],
+      gameDependencyRanges: file?.gameDependencyRanges || [],
     }))
     .filter(
       (file) =>
-        Boolean(file.version) && isFileCompatible(file, compatibleLLVersions),
+        Boolean(file.version) &&
+        isFileCompatible(file, compatibleLLVersions, gameVersion),
     )
     .sort((a, b) => compareModVersions(b.version, a.version));
   if (compatible.length === 0) return "";
@@ -618,6 +653,11 @@ export const buildModPackageStateByFolder = (args: {
    * with one of them are offered. Null or omitted when unknown.
    */
   compatibleLLVersions?: string[] | null;
+  /**
+   * The instance's game version; only releases whose dependencies on the
+   * client game it satisfies are offered. "" or omitted when unknown.
+   */
+  gameVersion?: string;
 }): Map<string, ModPackageState> => {
   const map = new Map<string, ModPackageState>();
   const {
@@ -629,6 +669,7 @@ export const buildModPackageStateByFolder = (args: {
     installedPackageFolders,
   } = args;
   const compatibleLLVersions = args.compatibleLLVersions ?? null;
+  const gameVersion = String(args.gameVersion || "").trim();
 
   const selfVariantCandidatesByAlias = new Map<string, PackageAliasCandidate[]>();
   for (const candidate of selfVariantCandidates) {
@@ -676,6 +717,7 @@ export const buildModPackageStateByFolder = (args: {
         matchedPackage,
         mod.version || "",
         compatibleLLVersions,
+        gameVersion,
       );
       const canUpdate = isNewerVersion(targetVersion, mod.version || "");
       const identifier = String(
@@ -752,6 +794,7 @@ export const buildModPackageStateByFolder = (args: {
         matchedPackage,
         mod.version || "",
         compatibleLLVersions,
+        gameVersion,
       );
       const canUpdate = isNewerVersion(targetVersion, mod.version || "");
       const resolvedIdentifier = String(
@@ -804,6 +847,7 @@ export const buildModPackageStateByFolder = (args: {
       matched,
       mod.version || "",
       compatibleLLVersions,
+      gameVersion,
     );
     const canUpdate = isNewerVersion(targetVersion, mod.version || "");
     const resolvedIdentifier = String(matched.identifier || "").trim();

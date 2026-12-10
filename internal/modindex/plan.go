@@ -50,10 +50,13 @@ type Plan struct {
 	File    File
 	// RequiresLoader: the version depends on LeviLamina.
 	RequiresLoader bool
-	// GameCompatible: the instance's game has a LeviLamina version the
-	// package accepts (or it needs none).
+	// GameCompatible: the instance's game satisfies the version's
+	// dependencies on the client game (File.GameRanges), and has a
+	// LeviLamina version the package accepts (or it needs none).
 	GameCompatible bool
-	// SupportedGames are the game versions the chosen version supports.
+	// SupportedGames are the game versions the chosen version supports,
+	// for a version that depends on LeviLamina: those of the LeviLamina
+	// database that satisfy its dependencies on the client game too.
 	SupportedGames []string
 	// LoaderCompatible: the installed LeviLamina satisfies the version.
 	LoaderCompatible bool
@@ -72,6 +75,9 @@ type Plan struct {
 }
 
 func (in PlanInput) supportsGame(f File, game string) bool {
+	if len(f.GameRanges) > 0 && !GameCompatible(game, f.GameRanges) {
+		return false
+	}
 	if len(f.LLRanges) == 0 {
 		return true
 	}
@@ -79,6 +85,21 @@ func (in PlanInput) supportsGame(f File, game string) bool {
 		return false
 	}
 	return contains(SupportedGameVersions(f.LLRanges, in.DB), game)
+}
+
+// filterGames keeps the games that satisfy ranges of dependencies on the
+// client game (all of them when there are none).
+func filterGames(games, ranges []string) []string {
+	if len(ranges) == 0 {
+		return games
+	}
+	out := []string{}
+	for _, g := range games {
+		if GameCompatible(g, ranges) {
+			out = append(out, g)
+		}
+	}
+	return out
 }
 
 // UpdateTarget is the version an update of pkg installs on an instance of
@@ -167,7 +188,7 @@ func Decide(in PlanInput) Plan {
 	p.RequiresLoader = len(file.LLRanges) > 0
 	p.GameCompatible = in.supportsGame(*file, game)
 	if p.RequiresLoader && len(in.DB) > 0 {
-		p.SupportedGames = SupportedGameVersions(file.LLRanges, in.DB)
+		p.SupportedGames = filterGames(SupportedGameVersions(file.LLRanges, in.DB), file.GameRanges)
 	}
 	p.InstalledLoader = strings.TrimSpace(in.Loader.InstalledVersion)
 	llInstalled := in.Loader.Installed
@@ -224,7 +245,7 @@ func Decide(in PlanInput) Plan {
 	switch {
 	case p.RequiresLoader && len(in.DB) == 0:
 		p.Blocker = BlockLoaderDBUnavailable
-	case p.RequiresLoader && !p.GameCompatible:
+	case (p.RequiresLoader || len(file.GameRanges) > 0) && !p.GameCompatible:
 		p.Blocker = BlockGameUnsupported
 	case checkFailed:
 		p.Blocker = BlockLoaderCheckFailed
@@ -237,18 +258,20 @@ func Decide(in PlanInput) Plan {
 }
 
 // SetupTarget is the game version and the LeviLamina version of a new
-// instance on which a package version with the LeviLamina ranges ranges
+// instance on which a package version with the LeviLamina ranges ranges and
+// the ranges gameRanges of dependencies on the client game (none: any game)
 // runs, as the package manager sets up the game and the loader of a pack
 // (lip-install(1), "Setting up"): the first pair (loader, game) found by
 // searching the LeviLamina versions of db that satisfy ranges, stable ones
 // first and then newest first, and taking for each the newest game version
-// db lists it for that available accepts (nil accepts every one). ok is
-// false when there is none.
-func SetupTarget(ranges []string, db LoaderDB, available func(game string) bool) (game, loader string, ok bool) {
+// db lists it for that satisfies gameRanges and that available accepts (nil
+// accepts every one). ok is false when there is none. A version that
+// depends on the client game alone is set up by GameSetupTarget.
+func SetupTarget(ranges, gameRanges []string, db LoaderDB, available func(game string) bool) (game, loader string, ok bool) {
 	if len(ranges) == 0 || len(db) == 0 {
 		return "", "", false
 	}
-	games := db.GameVersions()
+	games := filterGames(db.GameVersions(), gameRanges)
 	seen := map[string]bool{}
 	var loaders []string
 	for _, g := range games {
@@ -273,4 +296,28 @@ func SetupTarget(ranges []string, db LoaderDB, available func(game string) bool)
 		}
 	}
 	return "", "", false
+}
+
+// GameSetupTarget is the game version of a new instance on which a package
+// version that depends on the client game with the ranges gameRanges, and on
+// no LeviLamina, runs: the newest of games (the release game versions the
+// launcher can set up) that satisfies them. LeviLamina is not set up for it.
+// ok is false when there are no ranges or no such game.
+func GameSetupTarget(gameRanges, games []string) (game string, ok bool) {
+	if len(gameRanges) == 0 {
+		return "", false
+	}
+	sorted := make([]string, 0, len(games))
+	for _, g := range games {
+		if g = NormalizeSemverInput(g); g != "" {
+			sorted = append(sorted, g)
+		}
+	}
+	sort.SliceStable(sorted, func(i, j int) bool { return CompareVersions(sorted[i], sorted[j]) > 0 })
+	for _, g := range sorted {
+		if GameCompatible(g, gameRanges) {
+			return g, true
+		}
+	}
+	return "", false
 }

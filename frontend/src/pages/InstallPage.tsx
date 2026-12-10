@@ -161,10 +161,11 @@ export default function InstallPage() {
     supportsVersionIsolation(packageType, mirrorVersion);
   const isLeviLaminaSupported = !isUWP && Boolean(location?.state?.isLeviLaminaSupported);
   // A mod to install once the instance is created: the mod catalogue opens
-  // this page for a mod version that needs another game, with the game and
-  // LeviLamina version it runs on, as the package manager sets up a pack.
-  // An import of a modpack opens it with the path of the modpack (path),
-  // installed from that local file.
+  // this page for a mod version that needs another game, with the game it
+  // runs on and, when it depends on LeviLamina, the LeviLamina version
+  // (llVersion), as the package manager sets up a pack. An import of a
+  // modpack opens it with the path of the modpack (path), installed from
+  // that local file.
   const pendingPackage = useMemo<{
     identifier: string;
     name: string;
@@ -178,10 +179,18 @@ export default function InstallPage() {
     if (!identifier || !version) return null;
     return { identifier, version, name: String(raw?.name || identifier), ...(path ? { path } : {}) };
   }, [location?.state?.pendingPackage]);
-  // Checked by default, and always while a mod that needs it is pending.
-  const [llSwitchOn, setInstallLeviLamina] = useState<boolean>(true);
+  // A pending mod needs LeviLamina when it depends on it: its page and the
+  // modpack import then pass the LeviLamina version it runs on.
+  const pendingPackageNeedsLeviLamina =
+    Boolean(pendingPackage) &&
+    Boolean(String(location?.state?.llVersion || "").trim());
+  // Checked by default for a plain new instance, and always while a mod that
+  // needs it is pending; off for a pending mod that does not need it.
+  const [llSwitchOn, setInstallLeviLamina] = useState<boolean>(
+    () => !pendingPackage || pendingPackageNeedsLeviLamina,
+  );
   const installLeviLamina =
-    isLeviLaminaSupported && (llSwitchOn || Boolean(pendingPackage));
+    isLeviLaminaSupported && (llSwitchOn || pendingPackageNeedsLeviLamina);
   const [installingPendingPackage, setInstallingPendingPackage] =
     useState<boolean>(false);
   const [pendingPackageInstalled, setPendingPackageInstalled] =
@@ -740,47 +749,51 @@ export default function InstallPage() {
             }
           }
         }
+      }
 
-        if (pendingPackage) {
-          try {
-            setInstallingPendingPackage(true);
-            await runWithPackageTask(
-              {
-                action: "install",
-                target: name,
-                methods: ["Install", "Update"],
-                feedbackMode: "inline",
-                errorConsole: false,
-              },
-              async ({ addLog }) => {
-                addLog(
-                  "info",
-                  `Install ${pendingPackage.identifier}@${pendingPackage.version}`,
-                );
-                const pkgErr: string = pendingPackage.path
-                  ? await minecraft.InstallLocalPackage(name, pendingPackage.path)
-                  : await minecraft.InstallPackage(
-                      name,
-                      pendingPackage.identifier,
-                      pendingPackage.version,
-                    );
-                if (String(pkgErr || "").trim()) {
-                  throw new Error(String(pkgErr));
-                }
-              },
-            );
-            setPendingPackageInstalled(true);
-          } catch (e: any) {
-            // The instance stays: the mod can be installed again from the
-            // catalogue.
-            setPendingPackageWarning(
-              String(e?.message || e || "ERR_PKG_INSTALL_FAILED"),
-            );
-          } finally {
-            setInstallingPendingPackage(false);
-          }
+      // The pending mod is installed whether or not LeviLamina is: a mod
+      // for the client game alone runs without it.
+      if (pendingPackage) {
+        try {
+          setInstallingPendingPackage(true);
+          await runWithPackageTask(
+            {
+              action: "install",
+              target: name,
+              methods: ["Install", "Update"],
+              feedbackMode: "inline",
+              errorConsole: false,
+            },
+            async ({ addLog }) => {
+              addLog(
+                "info",
+                `Install ${pendingPackage.identifier}@${pendingPackage.version}`,
+              );
+              const pkgErr: string = pendingPackage.path
+                ? await minecraft.InstallLocalPackage(name, pendingPackage.path)
+                : await minecraft.InstallPackage(
+                    name,
+                    pendingPackage.identifier,
+                    pendingPackage.version,
+                  );
+              if (String(pkgErr || "").trim()) {
+                throw new Error(String(pkgErr));
+              }
+            },
+          );
+          setPendingPackageInstalled(true);
+        } catch (e: any) {
+          // The instance stays: the mod can be installed again from the
+          // catalogue.
+          setPendingPackageWarning(
+            String(e?.message || e || "ERR_PKG_INSTALL_FAILED"),
+          );
+        } finally {
+          setInstallingPendingPackage(false);
         }
+      }
 
+      if (installLeviLamina || pendingPackage) {
         invalidateInstance(name, "install-complete");
       }
 
@@ -1356,7 +1369,7 @@ export default function InstallPage() {
                       <Switch
                         aria-label={t("downloadpage.install.levilamina_label")}
                         isSelected={installLeviLamina}
-                        isDisabled={Boolean(pendingPackage)}
+                        isDisabled={pendingPackageNeedsLeviLamina}
                         onChange={setInstallLeviLamina}
                         className={"group"}
                       >

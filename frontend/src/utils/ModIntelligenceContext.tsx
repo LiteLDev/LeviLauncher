@@ -567,6 +567,7 @@ export const ModIntelligenceProvider: React.FC<{
           gameToLLVersions,
           installedLLVersion: llState.installed ? llState.installedVersion : "",
         }),
+        gameVersion,
       });
       const pkgInstallStateByIdentifier = new Map<
         string,

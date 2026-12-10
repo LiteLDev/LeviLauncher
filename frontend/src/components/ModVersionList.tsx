@@ -2,7 +2,7 @@ import { Button, Chip } from "@heroui/react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuChevronDown, LuDownload, LuFileDigit } from "react-icons/lu";
-import type { PackageFileInfo } from "@/utils/content";
+import { isGameVersionCompatible, type PackageFileInfo } from "@/utils/content";
 import { getIntlLocale } from "@/utils/intlLocale";
 import { compareVersions } from "@/utils/version";
 
@@ -10,6 +10,8 @@ export type FileGameVersionState = {
   file: PackageFileInfo;
   supportedGameVersions: string[];
   hasLLRequirement: boolean;
+  /** The ranges of the client game the version depends on (none: any game). */
+  gameRanges?: string[];
 };
 
 type Props = {
@@ -74,12 +76,14 @@ export function ModVersionList({
         key: string;
         game: string;
         llRanges: string[];
+        gameRanges: string[];
         hasLLRequirement: boolean;
         files: FileGameVersionState[];
       }
     >();
     for (const state of files) {
       const llRanges = [...new Set(state.file.llDependencyRanges)].sort();
+      const gameRanges = [...new Set(state.gameRanges || [])].sort();
       // Keep unmapped and dependency-free releases visible without inventing compatibility.
       const targets = state.supportedGameVersions.length
         ? state.supportedGameVersions
@@ -87,13 +91,22 @@ export function ModVersionList({
       for (const game of targets) {
         if (activeGame !== ALL && game !== activeGame && state.hasLLRequirement)
           continue;
-        const key = JSON.stringify([game, llRanges]);
+        // A release for the client game alone runs on the games of its ranges.
+        if (
+          activeGame !== ALL &&
+          !state.hasLLRequirement &&
+          gameRanges.length > 0 &&
+          !isGameVersionCompatible(activeGame, gameRanges)
+        )
+          continue;
+        const key = JSON.stringify([game, llRanges, game ? [] : gameRanges]);
         let group = result.get(key);
         if (!group) {
           group = {
             key,
             game,
             llRanges,
+            gameRanges: game ? [] : gameRanges,
             hasLLRequirement: state.hasLLRequirement,
             files: [],
           };
@@ -114,6 +127,8 @@ export function ModVersionList({
 
   const gameLabel = (group: (typeof groups)[number]) => {
     if (group.game) return `Minecraft ${group.game}`;
+    if (!group.hasLLRequirement && group.gameRanges.length > 0)
+      return `Minecraft ${group.gameRanges.join(", ")}`;
     if (!group.hasLLRequirement)
       return t("catalog.files.game_versions_unrestricted");
     if (!mappingReady) return t("common.loading");

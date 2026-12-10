@@ -315,3 +315,67 @@ test("pickSetupTarget picks the first LeviLamina version and its newest availabl
   assert.equal(pickSetupTarget({ llRanges: [">=100.0.0"], gameToLLVersions: db }), null);
   assert.equal(pickSetupTarget({ llRanges: [], gameToLLVersions: db }), null);
 });
+
+test("pickSetupTarget limits the games to the ranges of the client game", () => {
+  const db = {
+    "1.21.130.3": ["1.7.0"],
+    "1.21.124.2": ["1.6.2", "1.6.1"],
+    "1.21.120.4": ["1.6.1"],
+  };
+  assert.deepEqual(
+    plain(pickSetupTarget({ llRanges: [">=1.6.0"], gameRanges: [">=1.21.120 <1.21.130"], gameToLLVersions: db })),
+    { gameVersion: "1.21.124.2", llVersion: "1.6.2" },
+  );
+  assert.deepEqual(
+    plain(pickSetupTarget({ llRanges: ["1.6.1"], gameRanges: ["1.21.120-patch.4"], gameToLLVersions: db })),
+    { gameVersion: "1.21.120.4", llVersion: "1.6.1" },
+  );
+  assert.equal(pickSetupTarget({ llRanges: ["1.7.0"], gameRanges: ["1.21.120"], gameToLLVersions: db }), null);
+  // The client game alone: the newest available game it accepts, no LeviLamina.
+  assert.deepEqual(
+    plain(pickSetupTarget({
+      llRanges: [],
+      gameRanges: ["1.21.120 || 1.21.124"],
+      gameToLLVersions: db,
+      availableGames: ["1.21.130.3", "1.21.124.2", "1.21.120.4", "1.21.110.2"],
+    })),
+    { gameVersion: "1.21.124.2", llVersion: "" },
+  );
+  assert.deepEqual(
+    plain(pickSetupTarget({ llRanges: [], gameRanges: ["*"], gameToLLVersions: {}, availableGames: ["1.21.110.2"] })),
+    { gameVersion: "1.21.110.2", llVersion: "" },
+  );
+  assert.deepEqual(
+    plain(pickSetupTarget({ llRanges: [], gameRanges: [">=1.21.0"], gameToLLVersions: db })),
+    { gameVersion: "1.21.130.3", llVersion: "" },
+  );
+  assert.equal(pickSetupTarget({ llRanges: [], gameRanges: ["1.22.0"], gameToLLVersions: db }), null);
+});
+
+test("releases for another client game are not offered", () => {
+  const gameFile = (version, gameRanges) => ({ ...file(version, []), gameDependencyRanges: gameRanges });
+  const pkg = {
+    versions: ["2.0.0", "1.0.0"],
+    files: [gameFile("2.0.0", ["1.26.60"]), gameFile("1.0.0", [">=1.26.20 <1.26.60"])],
+  };
+  assert.equal(pickTargetVersion(pkg, "1.0.0", null, "1.26.20.04"), "1.0.0");
+  assert.equal(pickTargetVersion(pkg, "1.0.0", null, "1.26.60.01"), "2.0.0");
+  // Without the game version every release counts.
+  assert.equal(pickTargetVersion(pkg, "1.0.0", null), "2.0.0");
+});
+
+test("the game of an instance satisfies a range of the client game as a.b.c, or a.b.c-patch.d", () => {
+  const { isGameVersionCompatible, clientGameVersions } = content;
+  assert.deepEqual(plain(clientGameVersions("1.21.50.07")), { release: "1.21.50", patch: "1.21.50-patch.7" });
+  assert.deepEqual(plain(clientGameVersions("v1.21.13001.0")), { release: "1.21.130", patch: "1.21.130-patch.1" });
+  assert.deepEqual(plain(clientGameVersions("1.26.60")), { release: "1.26.60", patch: "" });
+  assert.equal(clientGameVersions("1.21"), null);
+  assert.equal(isGameVersionCompatible("1.21.50.07", ["1.21.50"]), true);
+  assert.equal(isGameVersionCompatible("1.21.50.07", [">=1.21.50 <1.21.60"]), true);
+  assert.equal(isGameVersionCompatible("1.21.50.07", ["1.21.60"]), false);
+  assert.equal(isGameVersionCompatible("1.21.50.07", ["1.21.60", "1.21.50"]), true);
+  assert.equal(isGameVersionCompatible("1.21.50.07", ["1.21.40 || 1.21.50"]), true);
+  assert.equal(isGameVersionCompatible("1.21.50.07", ["1.21.50-patch.7"]), true);
+  assert.equal(isGameVersionCompatible("1.21.50.07", ["1.21.50-patch.6"]), false);
+  assert.equal(isGameVersionCompatible("", ["*"]), false);
+});

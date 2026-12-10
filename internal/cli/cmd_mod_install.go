@@ -90,6 +90,8 @@ func modPlanError(s modInstallStep, inst Instance) *Error {
 		games := "none"
 		if len(p.SupportedGames) > 0 {
 			games = strings.Join(p.SupportedGames, ", ")
+		} else if len(p.File.GameRanges) > 0 && len(p.File.LLRanges) == 0 {
+			games = strings.Join(p.File.GameRanges, " or ")
 		}
 		return Errorf(ExitUsage, "ERR_PKG_GAME_VERSION_UNSUPPORTED", "%s %s does not run on Minecraft %s (supported: %s)",
 			s.name(), p.Version, Dash(inst.Meta.GameVersion), games).
@@ -168,7 +170,8 @@ func runModInstall(c *Ctx) error {
 			// A modpack version for another game runs on a new instance of
 			// that game, as the package manager sets up the game of a pack.
 			if step.plan.Blocker == modindex.BlockGameUnsupported && step.plan.File.Modpack {
-				if h := modSetupHint(c, step.plan.File.LLRanges, db, shortPackageID(pkg.Identifier), step.plan.Version); h != "" {
+				if h := modSetupHint(c, step.plan.File.LLRanges, step.plan.File.GameRanges, db, shortPackageID(pkg.Identifier),
+					step.plan.Version); h != "" {
 					e = e.WithHint("%s", h)
 				}
 			}
@@ -484,7 +487,7 @@ func runModUpdate(c *Ctx) error {
 // one runs on another game: on a new instance of that game, as the package
 // manager updates a pack across game versions.
 func modNewerOnOtherGame(c *Ctx, label, id, from string, pkg *modindex.Package, db modindex.LoaderDB) {
-	if pkg == nil || len(db) == 0 {
+	if pkg == nil {
 		return
 	}
 	v, ok := pkg.DefaultVariant()
@@ -492,7 +495,7 @@ func modNewerOnOtherGame(c *Ctx, label, id, from string, pkg *modindex.Package, 
 		return
 	}
 	for _, f := range modindex.SortedFiles(v) {
-		if !modindex.IsStable(f.Version) || len(f.LLRanges) == 0 {
+		if !modindex.IsStable(f.Version) || len(f.LLRanges) == 0 && len(f.GameRanges) == 0 {
 			continue
 		}
 		if comparePlanVersionsCLI(f.Version, from) <= 0 {
@@ -501,7 +504,7 @@ func modNewerOnOtherGame(c *Ctx, label, id, from string, pkg *modindex.Package, 
 		if !f.Modpack {
 			return
 		}
-		if h := modSetupHint(c, f.LLRanges, db, shortPackageID(id), f.Version); h != "" {
+		if h := modSetupHint(c, f.LLRanges, f.GameRanges, db, shortPackageID(id), f.Version); h != "" {
 			c.Notice("%s %s needs another Minecraft version; %s", label, f.Version, h)
 		}
 		return

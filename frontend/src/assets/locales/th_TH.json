@@ -1393,9 +1393,9 @@
     "ERR_MODPACK_OUTPUT": "บันทึกม็อดแพ็กไปยังตำแหน่งนั้นไม่ได้",
     "ERR_MODPACK_READ": "อ่านม็อดแพ็กไม่ได้: ไม่มี lip.toml ที่ถูกต้อง",
     "ERR_MODPACK_NO_CLIENT_ENTRY": "แพ็กเกจนี้ไม่มีอะไรสำหรับไคลเอนต์ Minecraft",
-    "ERR_MODPACK_NO_LEVILAMINA": "ม็อดแพ็กนี้ไม่ได้ระบุ LeviLamina ที่ต้องใช้",
+    "ERR_MODPACK_NO_GAME_DEPENDENCY": "ม็อดแพ็กนี้ไม่ได้ระบุ Minecraft หรือ LeviLamina ที่ต้องใช้",
     "ERR_MODPACK_LOADER_DB": "โหลดรายการเวอร์ชัน LeviLamina ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
-    "ERR_MODPACK_NO_GAME": "ไม่มี Minecraft เวอร์ชันที่เผยแพร่แล้วที่รัน LeviLamina ที่ม็อดแพ็กนี้ต้องใช้"
+    "ERR_MODPACK_NO_GAME": "ไม่มี Minecraft เวอร์ชันที่เผยแพร่แล้วที่ตรงตามที่ม็อดแพ็กนี้ต้องการ"
   },
   "filemanager": {
     "sort": {
@@ -1655,6 +1655,7 @@
       "released_on": "เผยแพร่เมื่อ {{date}}",
       "no_client_variant": "ม็อดนี้ไม่มีรูปแบบย่อยสำหรับไคลเอนต์บน {{platform}} จึงไม่สามารถติดตั้งผ่าน LeviLauncher ได้",
       "new_instance_hint": "เวอร์ชัน {{version}} ทำงานบน Minecraft {{gameVersion}} กับ LeviLamina {{llVersion}} อินสแตนซ์ใหม่ของเกมเวอร์ชันนั้นสามารถรันได้",
+      "new_instance_hint_game": "เวอร์ชัน {{version}} ทำงานบน Minecraft {{gameVersion}} อินสแตนซ์ใหม่ของเกมเวอร์ชันนั้นสามารถรันได้",
       "new_instance_button": "อินสแตนซ์ใหม่สำหรับ Minecraft {{gameVersion}}"
     },
     "guide": {
@@ -2852,11 +2853,12 @@
     },
     "import": {
       "title": "นำเข้าม็อดแพ็ก",
-      "description": "ม็อดแพ็กนี้จะสร้างอินสแตนซ์ใหม่ด้วยเกมและ LeviLamina ที่สร้างมาเพื่อใช้ แล้วติดตั้งม็อด การตั้งค่า และเนื้อหา",
+      "description": "ม็อดแพ็กนี้จะสร้างอินสแตนซ์ใหม่ด้วยเกมที่สร้างมาเพื่อใช้ (และ LeviLamina หากต้องใช้) แล้วติดตั้งม็อด การตั้งค่า และเนื้อหา",
       "install_here": "ติดตั้งในอินสแตนซ์ปัจจุบัน",
       "create": "สร้างอินสแตนซ์",
       "download_and_create": "ดาวน์โหลดเกมแล้วสร้าง",
       "target": "Minecraft {{game}} พร้อม LeviLamina {{leviLamina}}",
+      "target_game": "Minecraft {{game}}",
       "installer_ready": "ดาวน์โหลดตัวติดตั้งเกมไว้แล้วและจะนำมาใช้ซ้ำ",
       "installer_download": "จะดาวน์โหลดตัวติดตั้งเกมก่อน เมื่อเสร็จจะถามให้สร้างอินสแตนซ์",
       "installer_missing": "ไม่มีตัวติดตั้งให้ดาวน์โหลดสำหรับเกมเวอร์ชันนี้",

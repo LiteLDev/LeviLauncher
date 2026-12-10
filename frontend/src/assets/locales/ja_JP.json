@@ -1104,9 +1104,9 @@
     "ERR_MODPACK_OUTPUT": "その場所に Mod パックを保存できません。",
     "ERR_MODPACK_READ": "Modパックを読み取れません：有効な lip.toml がありません。",
     "ERR_MODPACK_NO_CLIENT_ENTRY": "このパッケージには Minecraft クライアント向けの内容がありません。",
-    "ERR_MODPACK_NO_LEVILAMINA": "この Mod パックは必要な LeviLamina を指定していません。",
+    "ERR_MODPACK_NO_GAME_DEPENDENCY": "この Mod パックは必要な Minecraft や LeviLamina を指定していません。",
     "ERR_MODPACK_LOADER_DB": "LeviLamina のバージョン一覧を読み込めません。接続を確認して再試行してください。",
-    "ERR_MODPACK_NO_GAME": "この Mod パックが必要とする LeviLamina を実行できる正式版 Minecraft がありません。"
+    "ERR_MODPACK_NO_GAME": "この Mod パックの要件を満たす正式版 Minecraft がありません。"
   },
   "filemanager": {
     "sort": {
@@ -1366,6 +1366,7 @@
       "released_on": "公開日 {{date}}",
       "no_client_variant": "この Mod には {{platform}} のクライアント向けバリアントがないため、LeviLauncher ではインストールできません。",
       "new_instance_hint": "バージョン {{version}} は Minecraft {{gameVersion}} と LeviLamina {{llVersion}} で動作します。そのゲームの新しいインスタンスで実行できます。",
+      "new_instance_hint_game": "バージョン {{version}} は Minecraft {{gameVersion}} で動作します。そのゲームの新しいインスタンスで実行できます。",
       "new_instance_button": "Minecraft {{gameVersion}} の新しいインスタンス"
     },
     "guide": {
@@ -1842,11 +1843,12 @@
     },
     "import": {
       "title": "Modパックをインポート",
-      "description": "この Mod パックは、作成時のゲームと LeviLamina で新しいインスタンスをセットアップし、Mod・設定・コンテンツをインストールします。",
+      "description": "この Mod パックは、作成時のゲーム（必要な場合は LeviLamina も）で新しいインスタンスをセットアップし、Mod・設定・コンテンツをインストールします。",
       "install_here": "現在のインスタンスにインストール",
       "create": "インスタンスを作成",
       "download_and_create": "ゲームをダウンロードして作成",
       "target": "Minecraft {{game}} + LeviLamina {{leviLamina}}",
+      "target_game": "Minecraft {{game}}",
       "installer_ready": "ゲームのインストーラーはダウンロード済みで、再利用されます。",
       "installer_download": "まずゲームのインストーラーをダウンロードします。完了後、インスタンスの作成を確認します。",
       "installer_missing": "このゲームバージョンのインストーラーはダウンロードできません。",

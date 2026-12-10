@@ -94,6 +94,7 @@ func fixture(t *testing.T) Source {
 				"mods/Local/Local.dll", "mods/Local/config/config.json"),
 		}},
 		Platform:      "win-x64",
+		GameVersion:   "1.21.120.04",
 		ResourcePacks: filepath.Join(root, filepath.FromSlash(data+"resource_packs")),
 		BehaviorPacks: filepath.Join(root, filepath.FromSlash(data+"behavior_packs")),
 		WorldsDir:     filepath.Join(root, filepath.FromSlash(worlds)),
@@ -114,8 +115,8 @@ func TestBuildPlan(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !plan.Modpack || plan.LeviLamina != "1.9.3" {
-		t.Errorf("modpack %v, LeviLamina %q", plan.Modpack, plan.LeviLamina)
+	if !plan.Modpack || plan.LeviLamina != "1.9.3" || plan.Game != "1.21.120" {
+		t.Errorf("modpack %v, LeviLamina %q, game %q", plan.Modpack, plan.LeviLamina, plan.Game)
 	}
 	want := []string{
 		"dependency:github.com/LiteLDev/LeviLamina#client", "dependency:github.com/a/foo", "dependency:github.com/a/needed",
@@ -158,7 +159,7 @@ func TestContentOnlyPackIsNoModpack(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if plan.Modpack || strings.Contains(string(data), "@modpack") {
+	if plan.Modpack || strings.Contains(string(data), "@modpack") || strings.Contains(string(data), ClientGameID) {
 		t.Errorf("a pack without LeviLamina is a modpack:\n%s", data)
 	}
 }
@@ -227,7 +228,8 @@ func TestWriteArchive(t *testing.T) {
 			t.Errorf("%s does not hold its own version", d.Range)
 		}
 	}
-	if !slices.Equal(deps, []string{"github.com/LiteLDev/LeviLamina#client=1.9.3", "github.com/a/needed=1.4.0"}) {
+	if !slices.Equal(deps, []string{ClientGameID + "=1.21.120", "github.com/LiteLDev/LeviLamina#client=1.9.3",
+		"github.com/a/needed=1.4.0"}) {
 		t.Errorf("deps %v", deps)
 	}
 	var srcs []string

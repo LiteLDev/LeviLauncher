@@ -18,6 +18,12 @@ import (
 // exported pack a modpack.
 const LeviLaminaID = "github.com/LiteLDev/LeviLamina"
 
+// ClientGameID is the client game (lip-package(7), "The client game"): a
+// modpack depends on it, its game dependency, and also on LeviLamina when it
+// needs the loader; a dependency on either makes a package a modpack that
+// sets up a new instance (mcservice.PrepareModpackImport).
+const ClientGameID = pkgmodel.ClientGameID
+
 // Kind is what an item of a plan is.
 type Kind string
 
@@ -71,11 +77,16 @@ type Item struct {
 // Plan is what exporting an instance shares.
 type Plan struct {
 	Items []Item `json:"items"`
-	// Modpack is whether the pack depends on LeviLamina, and so is a modpack
-	// that sets up a new instance.
+	// Modpack is whether the pack is a modpack that sets up a new instance:
+	// the instance has LeviLamina, which the pack depends on. A pack without
+	// it is content any instance can take.
 	Modpack bool `json:"modpack"`
 	// LeviLamina is the version of LeviLamina the pack depends on.
 	LeviLamina string `json:"leviLamina,omitempty"`
+	// Game is the range of the dependency of a modpack on the client game,
+	// its game dependency: the version a.b.c of the game of the instance
+	// (Source.GameVersion); "" when that is unknown.
+	Game string `json:"game,omitempty"`
 }
 
 // Source is the instance an export reads.
@@ -86,6 +97,9 @@ type Source struct {
 	Lock *pkgmodel.LockFile
 	// Platform is the platform of the exported entry, e.g. "win-x64".
 	Platform string
+	// GameVersion is the game version of the instance ("1.21.130.3"), which
+	// a modpack depends on as the client game.
+	GameVersion string
 	// BehaviorPacks, ResourcePacks and SkinPacks are the shared pack
 	// folders; WorldsDir is the worlds folder of the exported player. A
 	// folder that is "" is not exported.
@@ -167,6 +181,9 @@ func BuildPlan(src Source) (*Plan, error) {
 	sort.SliceStable(plan.Items, func(i, j int) bool {
 		return depOrder(plan.Items[i].Name) < depOrder(plan.Items[j].Name)
 	})
+	if plan.Modpack {
+		plan.Game, _, _ = pkgmodel.ClientGameVersions(src.GameVersion)
+	}
 
 	rel := func(abs string) string {
 		r, err := filepath.Rel(src.InstanceDir, abs)

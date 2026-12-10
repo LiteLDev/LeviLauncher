@@ -448,6 +448,16 @@ export function splitDependency(key: string): { id: string; variant: string } {
 export const isLeviLaminaKey = (key: string): boolean =>
   splitDependency(key.trim()).id.toLowerCase() === LEVILAMINA_ID.toLowerCase();
 
+/**
+ * The client game (lip-package(7), "The client game"): a virtual package,
+ * never read from a repository, that the game of the instance satisfies.
+ */
+export const CLIENT_GAME_ID = "github.com/LiteLDev/minecraft";
+
+/** The dependency key names the client game (any variant or ref, any case). Mirrors pkgmodel.IsClientGame. */
+export const isClientGameKey = (key: string): boolean =>
+  splitDependency(key.trim()).id.split("@")[0].toLowerCase() === CLIENT_GAME_ID.toLowerCase();
+
 /** An entry runs on the side and the platform. */
 export const entryMatches = (entry: PackageEntry, side: ModSide, platform: string): boolean =>
   entry.side === side && entry.platform.toLowerCase() === platform.toLowerCase();
@@ -494,6 +504,8 @@ export interface PackageVariantFile {
   deps: Record<string, string>;
   /** The LeviLamina ranges of {@link deps}. */
   llRanges: string[];
+  /** The ranges of {@link deps} on the client game ({@link CLIENT_GAME_ID}). */
+  gameRanges: string[];
   /** The other dependencies. */
   otherDeps: Record<string, string>;
   /** Whether the version is a modpack: an entry has `@modpack`. */
@@ -509,16 +521,19 @@ export function variantFiles(detail: Pick<CatalogModDetail, "versions">, variant
     const deps: Record<string, string> = {};
     const otherDeps: Record<string, string> = {};
     const llRanges: string[] = [];
+    const gameRanges: string[] = [];
     for (const e of entries) {
       for (const [key, range] of Object.entries(e.deps)) {
         deps[key] = range;
         if (isLeviLaminaKey(key)) {
           if (!llRanges.includes(range)) llRanges.push(range);
+        } else if (isClientGameKey(key)) {
+          if (!gameRanges.includes(range)) gameRanges.push(range);
         } else otherDeps[key] = range;
       }
     }
     const modpack = entries.some((e) => e.modpack);
-    out.push({ version: v.version, prerelease: v.prerelease, released: v.released, deps, llRanges, otherDeps, modpack });
+    out.push({ version: v.version, prerelease: v.prerelease, released: v.released, deps, llRanges, gameRanges, otherDeps, modpack });
   }
   return out;
 }

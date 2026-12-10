@@ -1457,7 +1457,10 @@
     "ERR_MODPACK_NO_GAME_DEPENDENCY": "此整合包沒有聲明所需的 Minecraft 或 LeviLamina。",
     "ERR_MODPACK_LOADER_DB": "無法載入 LeviLamina 版本列表，請檢查網絡後重試。",
     "ERR_MODPACK_NO_GAME": "沒有符合此整合包要求的正式版 Minecraft。",
-    "ERR_MODPACK_NO_GAME_VERSION": "此實例的遊戲版本未知，或不是 1.21.130 這樣的版本號，無法匯出為整合包。"
+    "ERR_MODPACK_NO_GAME_VERSION": "此實例的遊戲版本未知，或不是 1.21.130 這樣的版本號，無法匯出為整合包。",
+    "ERR_OPTIONS_NOT_FOUND": "該玩家還沒有 options.txt，請先以該玩家啟動遊戲。",
+    "ERR_OPTIONS_INVALID": "鍵不能包含「:」，值不能包含換行。",
+    "ERR_OPTIONS_NO_PLAYER": "此實例還沒有玩家檔案，請先啟動遊戲並登入。"
   },
   "filemanager": {
     "sort": {
@@ -2948,5 +2951,24 @@
       "uninstall": "解除安裝",
       "hint": "略過時套件仍會安裝，但不執行其命令。命令有變更時會再次詢問。可在 設定 → 套件 中關閉鉤子命令。"
     }
+  },
+  "playerOptions": {
+    "section_title": "遊戲選項",
+    "section_body": "編輯玩家的 options.txt：畫面、操作等遊戲按玩家儲存的設定。",
+    "open": "編輯選項",
+    "title": "遊戲選項（options.txt）",
+    "description": "儲存時寫入；請先關閉遊戲，否則遊戲結束時會覆寫這些值。",
+    "player": "玩家",
+    "search": "搜尋鍵或值",
+    "empty": "沒有選項。以該玩家啟動過遊戲後才會出現。",
+    "key": "鍵",
+    "value": "值",
+    "add": "新增選項",
+    "remove": "移除",
+    "save": "儲存",
+    "save_count": "儲存 {{count}} 項變更",
+    "saved": "已儲存 {{count}} 項選項",
+    "failed": "無法更新選項（{{code}}）",
+    "backup_hint": "每次儲存前的檔案會以 options.txt.backup 保留在同一資料夾。"
   }
 }

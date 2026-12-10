@@ -1467,7 +1467,10 @@
     "ERR_MODPACK_NO_GAME_DEPENDENCY": "此整合包没有声明所需的 Minecraft 或 LeviLamina。",
     "ERR_MODPACK_LOADER_DB": "无法加载 LeviLamina 版本列表，请检查网络后重试。",
     "ERR_MODPACK_NO_GAME": "没有满足此整合包要求的正式版 Minecraft。",
-    "ERR_MODPACK_NO_GAME_VERSION": "此实例的游戏版本未知，或不是 1.21.130 这样的版本号，无法导出为整合包。"
+    "ERR_MODPACK_NO_GAME_VERSION": "此实例的游戏版本未知，或不是 1.21.130 这样的版本号，无法导出为整合包。",
+    "ERR_OPTIONS_NOT_FOUND": "该玩家还没有 options.txt，请先用该玩家启动游戏。",
+    "ERR_OPTIONS_INVALID": "键不能包含“:”，值不能包含换行。",
+    "ERR_OPTIONS_NO_PLAYER": "该实例还没有玩家档案，请先启动游戏并登录。"
   },
   "filemanager": {
     "sort": {
@@ -2949,5 +2952,24 @@
       "uninstall": "卸载",
       "hint": "跳过时包仍会安装，但不运行其命令。命令有变化时会再次询问。可在 设置 → 包 中关闭钩子命令。"
     }
+  },
+  "playerOptions": {
+    "section_title": "游戏选项",
+    "section_body": "编辑玩家的 options.txt：画面、操作等游戏按玩家保存的设置。",
+    "open": "编辑选项",
+    "title": "游戏选项（options.txt）",
+    "description": "保存时写入；请先关闭游戏，否则游戏退出时会覆盖这些值。",
+    "player": "玩家",
+    "search": "搜索键或值",
+    "empty": "没有选项。用该玩家启动过游戏后才会出现。",
+    "key": "键",
+    "value": "值",
+    "add": "添加选项",
+    "remove": "移除",
+    "save": "保存",
+    "save_count": "保存 {{count}} 项更改",
+    "saved": "已保存 {{count}} 项选项",
+    "failed": "无法更新选项（{{code}}）",
+    "backup_hint": "每次保存前的文件会以 options.txt.backup 保存在同一目录。"
   }
 }

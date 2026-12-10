@@ -1114,7 +1114,10 @@
     "ERR_MODPACK_NO_GAME_DEPENDENCY": "Questo modpack non indica quale Minecraft o LeviLamina richiede.",
     "ERR_MODPACK_LOADER_DB": "Impossibile caricare l’elenco delle versioni di LeviLamina. Controlla la connessione e riprova.",
     "ERR_MODPACK_NO_GAME": "Nessuna versione pubblicata di Minecraft soddisfa ciò che richiede questo modpack.",
-    "ERR_MODPACK_NO_GAME_VERSION": "La versione del gioco di questa istanza è sconosciuta o non è una versione come 1.21.130, quindi non può essere esportata come modpack."
+    "ERR_MODPACK_NO_GAME_VERSION": "La versione del gioco di questa istanza è sconosciuta o non è una versione come 1.21.130, quindi non può essere esportata come modpack.",
+    "ERR_OPTIONS_NOT_FOUND": "Questo giocatore non ha ancora un options.txt. Avvia prima il gioco con questo giocatore.",
+    "ERR_OPTIONS_INVALID": "Una chiave non può contenere «:» e un valore non può contenere a capo.",
+    "ERR_OPTIONS_NO_PLAYER": "Questa istanza non ha ancora profili giocatore. Avvia il gioco e accedi prima."
   },
   "filemanager": {
     "sort": {
@@ -1878,5 +1881,24 @@
       "uninstall": "uninstall",
       "hint": "Skipping installs the packages without their commands. You are asked again for commands that change. Settings → Packages turns hook commands off."
     }
+  },
+  "playerOptions": {
+    "section_title": "Opzioni di gioco",
+    "section_body": "Modifica l’options.txt di un giocatore: grafica, comandi e altre impostazioni che il gioco salva per giocatore.",
+    "open": "Modifica opzioni",
+    "title": "Opzioni di gioco (options.txt)",
+    "description": "I valori vengono scritti al salvataggio; chiudi prima il gioco, altrimenti li sovrascrive all’uscita.",
+    "player": "Giocatore",
+    "search": "Cerca chiavi o valori",
+    "empty": "Nessuna opzione. Compaiono dopo aver avviato il gioco con questo giocatore.",
+    "key": "Chiave",
+    "value": "Valore",
+    "add": "Aggiungi opzione",
+    "remove": "Rimuovi",
+    "save": "Salva",
+    "save_count": "Salva {{count}} modifiche",
+    "saved": "{{count}} opzioni salvate",
+    "failed": "Impossibile aggiornare le opzioni ({{code}})",
+    "backup_hint": "Il file precedente a ogni salvataggio resta accanto come options.txt.backup."
   }
 }

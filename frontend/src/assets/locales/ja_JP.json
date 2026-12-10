@@ -1114,7 +1114,10 @@
     "ERR_MODPACK_NO_GAME_DEPENDENCY": "この Mod パックは必要な Minecraft や LeviLamina を指定していません。",
     "ERR_MODPACK_LOADER_DB": "LeviLamina のバージョン一覧を読み込めません。接続を確認して再試行してください。",
     "ERR_MODPACK_NO_GAME": "この Mod パックの要件を満たす正式版 Minecraft がありません。",
-    "ERR_MODPACK_NO_GAME_VERSION": "このインスタンスのゲームバージョンが不明か、1.21.130 のような形式ではないため、Mod パックとしてエクスポートできません。"
+    "ERR_MODPACK_NO_GAME_VERSION": "このインスタンスのゲームバージョンが不明か、1.21.130 のような形式ではないため、Mod パックとしてエクスポートできません。",
+    "ERR_OPTIONS_NOT_FOUND": "このプレイヤーにはまだ options.txt がありません。先にこのプレイヤーでゲームを起動してください。",
+    "ERR_OPTIONS_INVALID": "キーに「:」、値に改行は使えません。",
+    "ERR_OPTIONS_NO_PLAYER": "このインスタンスにはまだプレイヤープロファイルがありません。ゲームを起動してサインインしてください。"
   },
   "filemanager": {
     "sort": {
@@ -1877,5 +1880,24 @@
       "uninstall": "uninstall",
       "hint": "Skipping installs the packages without their commands. You are asked again for commands that change. Settings → Packages turns hook commands off."
     }
+  },
+  "playerOptions": {
+    "section_title": "ゲームオプション",
+    "section_body": "プレイヤーの options.txt を編集します：グラフィック、操作など、プレイヤーごとに保存される設定です。",
+    "open": "オプションを編集",
+    "title": "ゲームオプション（options.txt）",
+    "description": "保存時に書き込まれます。先にゲームを閉じてください。開いたままだと終了時に上書きされます。",
+    "player": "プレイヤー",
+    "search": "キーまたは値を検索",
+    "empty": "オプションがありません。このプレイヤーでゲームを起動すると表示されます。",
+    "key": "キー",
+    "value": "値",
+    "add": "オプションを追加",
+    "remove": "削除",
+    "save": "保存",
+    "save_count": "{{count}} 件の変更を保存",
+    "saved": "{{count}} 件のオプションを保存しました",
+    "failed": "オプションを更新できませんでした（{{code}}）",
+    "backup_hint": "保存前のファイルは同じ場所に options.txt.backup として残ります。"
   }
 }

@@ -1403,7 +1403,10 @@
     "ERR_MODPACK_NO_GAME_DEPENDENCY": "ม็อดแพ็กนี้ไม่ได้ระบุ Minecraft หรือ LeviLamina ที่ต้องใช้",
     "ERR_MODPACK_LOADER_DB": "โหลดรายการเวอร์ชัน LeviLamina ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "ERR_MODPACK_NO_GAME": "ไม่มี Minecraft เวอร์ชันที่เผยแพร่แล้วที่ตรงตามที่ม็อดแพ็กนี้ต้องการ",
-    "ERR_MODPACK_NO_GAME_VERSION": "ไม่ทราบเวอร์ชันเกมของอินสแตนซ์นี้ หรือไม่ใช่เวอร์ชันแบบ 1.21.130 จึงส่งออกเป็นม็อดแพ็กไม่ได้"
+    "ERR_MODPACK_NO_GAME_VERSION": "ไม่ทราบเวอร์ชันเกมของอินสแตนซ์นี้ หรือไม่ใช่เวอร์ชันแบบ 1.21.130 จึงส่งออกเป็นม็อดแพ็กไม่ได้",
+    "ERR_OPTIONS_NOT_FOUND": "ผู้เล่นนี้ยังไม่มี options.txt โปรดเริ่มเกมด้วยผู้เล่นนี้ก่อน",
+    "ERR_OPTIONS_INVALID": "คีย์ต้องไม่มี ':' และค่าต้องไม่มีการขึ้นบรรทัดใหม่",
+    "ERR_OPTIONS_NO_PLAYER": "อินสแตนซ์นี้ยังไม่มีโปรไฟล์ผู้เล่น โปรดเริ่มเกมและลงชื่อเข้าใช้ก่อน"
   },
   "filemanager": {
     "sort": {
@@ -2887,5 +2890,24 @@
       "uninstall": "uninstall",
       "hint": "Skipping installs the packages without their commands. You are asked again for commands that change. Settings → Packages turns hook commands off."
     }
+  },
+  "playerOptions": {
+    "section_title": "ตัวเลือกเกม",
+    "section_body": "แก้ไข options.txt ของผู้เล่น: กราฟิก การควบคุม และการตั้งค่าอื่นที่เกมบันทึกแยกตามผู้เล่น",
+    "open": "แก้ไขตัวเลือก",
+    "title": "ตัวเลือกเกม (options.txt)",
+    "description": "ค่าจะถูกเขียนเมื่อบันทึก ปิดเกมก่อน มิฉะนั้นเกมจะเขียนทับเมื่อออก",
+    "player": "ผู้เล่น",
+    "search": "ค้นหาคีย์หรือค่า",
+    "empty": "ไม่มีตัวเลือก จะปรากฏหลังจากเริ่มเกมด้วยผู้เล่นนี้",
+    "key": "คีย์",
+    "value": "ค่า",
+    "add": "เพิ่มตัวเลือก",
+    "remove": "ลบ",
+    "save": "บันทึก",
+    "save_count": "บันทึก {{count}} การเปลี่ยนแปลง",
+    "saved": "บันทึกตัวเลือก {{count}} รายการแล้ว",
+    "failed": "ไม่สามารถอัปเดตตัวเลือกได้ ({{code}})",
+    "backup_hint": "ไฟล์ก่อนการบันทึกแต่ละครั้งจะเก็บไว้ข้างกันเป็น options.txt.backup"
   }
 }

@@ -1114,7 +1114,10 @@
     "ERR_MODPACK_NO_GAME_DEPENDENCY": "Este modpack não indica de que Minecraft ou LeviLamina precisa.",
     "ERR_MODPACK_LOADER_DB": "Não é possível carregar a lista de versões do LeviLamina. Verifica a ligação e tenta novamente.",
     "ERR_MODPACK_NO_GAME": "Nenhuma versão publicada do Minecraft satisfaz o que este modpack precisa.",
-    "ERR_MODPACK_NO_GAME_VERSION": "A versão do jogo desta instância é desconhecida ou não é uma versão como 1.21.130, por isso não pode ser exportada como modpack."
+    "ERR_MODPACK_NO_GAME_VERSION": "A versão do jogo desta instância é desconhecida ou não é uma versão como 1.21.130, por isso não pode ser exportada como modpack.",
+    "ERR_OPTIONS_NOT_FOUND": "Este jogador ainda não tem options.txt. Inicie primeiro o jogo com este jogador.",
+    "ERR_OPTIONS_INVALID": "Uma chave não pode conter «:» e um valor não pode conter quebras de linha.",
+    "ERR_OPTIONS_NO_PLAYER": "Esta instância ainda não tem perfis de jogador. Inicie o jogo e inicie sessão primeiro."
   },
   "filemanager": {
     "sort": {
@@ -1878,5 +1881,24 @@
       "uninstall": "uninstall",
       "hint": "Skipping installs the packages without their commands. You are asked again for commands that change. Settings → Packages turns hook commands off."
     }
+  },
+  "playerOptions": {
+    "section_title": "Opções do jogo",
+    "section_body": "Edite o options.txt de um jogador: gráficos, controlos e outras definições que o jogo guarda por jogador.",
+    "open": "Editar opções",
+    "title": "Opções do jogo (options.txt)",
+    "description": "Os valores são escritos ao guardar; feche primeiro o jogo, senão ele substitui-os ao sair.",
+    "player": "Jogador",
+    "search": "Procurar chaves ou valores",
+    "empty": "Sem opções. Aparecem depois de iniciar o jogo com este jogador.",
+    "key": "Chave",
+    "value": "Valor",
+    "add": "Adicionar opção",
+    "remove": "Remover",
+    "save": "Guardar",
+    "save_count": "Guardar {{count}} alterações",
+    "saved": "{{count}} opções guardadas",
+    "failed": "Não foi possível atualizar as opções ({{code}})",
+    "backup_hint": "O ficheiro anterior a cada gravação fica ao lado como options.txt.backup."
   }
 }

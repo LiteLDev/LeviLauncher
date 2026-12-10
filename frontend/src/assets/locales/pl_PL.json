@@ -1114,7 +1114,10 @@
     "ERR_MODPACK_NO_GAME_DEPENDENCY": "Ten modpack nie określa, jakiego Minecrafta ani LeviLamina potrzebuje.",
     "ERR_MODPACK_LOADER_DB": "Nie można wczytać listy wersji LeviLamina. Sprawdź połączenie i spróbuj ponownie.",
     "ERR_MODPACK_NO_GAME": "Żadna wydana wersja Minecraft nie spełnia wymagań tego modpacka.",
-    "ERR_MODPACK_NO_GAME_VERSION": "Wersja gry tej instancji jest nieznana lub nie jest wersją w rodzaju 1.21.130, więc nie można jej wyeksportować jako modpack."
+    "ERR_MODPACK_NO_GAME_VERSION": "Wersja gry tej instancji jest nieznana lub nie jest wersją w rodzaju 1.21.130, więc nie można jej wyeksportować jako modpack.",
+    "ERR_OPTIONS_NOT_FOUND": "Ten gracz nie ma jeszcze options.txt. Najpierw uruchom grę jako ten gracz.",
+    "ERR_OPTIONS_INVALID": "Klucz nie może zawierać „:”, a wartość znaku nowej linii.",
+    "ERR_OPTIONS_NO_PLAYER": "Ta instancja nie ma jeszcze profili graczy. Najpierw uruchom grę i zaloguj się."
   },
   "filemanager": {
     "sort": {
@@ -1877,5 +1880,24 @@
       "uninstall": "uninstall",
       "hint": "Skipping installs the packages without their commands. You are asked again for commands that change. Settings → Packages turns hook commands off."
     }
+  },
+  "playerOptions": {
+    "section_title": "Opcje gry",
+    "section_body": "Edytuj options.txt gracza: grafikę, sterowanie i inne ustawienia, które gra zapisuje dla każdego gracza.",
+    "open": "Edytuj opcje",
+    "title": "Opcje gry (options.txt)",
+    "description": "Wartości są zapisywane przy zapisie; najpierw zamknij grę, inaczej nadpisze je przy wyjściu.",
+    "player": "Gracz",
+    "search": "Szukaj kluczy lub wartości",
+    "empty": "Brak opcji. Pojawią się po uruchomieniu gry jako ten gracz.",
+    "key": "Klucz",
+    "value": "Wartość",
+    "add": "Dodaj opcję",
+    "remove": "Usuń",
+    "save": "Zapisz",
+    "save_count": "Zapisz zmiany ({{count}})",
+    "saved": "Zapisano opcje: {{count}}",
+    "failed": "Nie można zaktualizować opcji ({{code}})",
+    "backup_hint": "Plik sprzed każdego zapisu zostaje obok jako options.txt.backup."
   }
 }

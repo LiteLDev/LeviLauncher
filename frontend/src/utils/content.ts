@@ -149,6 +149,12 @@ export interface PackageFileInfo {
   llDependencyRanges: string[];
   /** The ranges of its dependencies on the client game (`github.com/LiteLDev/minecraft`), which the instance's game must satisfy. */
   gameDependencyRanges?: string[];
+  /**
+   * The client game versions (`major.minor.patch`) the catalogue says the
+   * version runs on, along all its dependencies; when present they decide
+   * instead of {@link gameDependencyRanges}.
+   */
+  games?: string[];
   otherDependencies: Record<string, string>;
   /** Whether the version is a modpack (`@modpack`). */
   modpack?: boolean;
@@ -428,6 +434,17 @@ const isVersionInAnyRange = (version: string, expression: string): boolean =>
  * for a range that names a patch, "||" separating alternatives. Mirrors
  * modindex.GameCompatible.
  */
+/**
+ * Whether the catalogue's `games` (`major.minor.patch`) list the game
+ * version `gameVersion` (1.21.130.3 or 1.21.130-patch.3 is 1.21.130).
+ */
+export const gamesIncludeVersion = (games: string[], gameVersion: string): boolean => {
+  const release = (v: string) =>
+    String(v || "").trim().replace(/^v/i, "").split("-")[0].split(".").slice(0, 3).join(".");
+  const target = release(gameVersion);
+  return Boolean(target) && games.some((g) => release(g) === target);
+};
+
 export const isGameVersionCompatible = (
   gameVersion: string,
   ranges: string[],
@@ -582,6 +599,7 @@ const toFileInfo = (file: PackageVariantFile): PackageFileInfo => ({
   dependencies: file.deps,
   llDependencyRanges: file.llRanges,
   gameDependencyRanges: file.gameRanges,
+  ...(file.games?.length ? { games: file.games } : {}),
   otherDependencies: file.otherDeps,
   modpack: file.modpack,
 });

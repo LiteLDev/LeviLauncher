@@ -36,8 +36,11 @@ type modSearchItem struct {
 	Heat       int64  `json:"heat"`
 	Updated    string `json:"updated"`
 	ProjectURL string `json:"projectUrl"`
-	// Category is "modpack" when the latest version is a modpack, else "mod".
+	// Category is the first of Categories ("modpack", else "mod" when it is one).
 	Category string `json:"category"`
+	// Categories are what the latest version installs: "modpack" alone,
+	// else any of "mod", "addon" and "world".
+	Categories []string `json:"categories"`
 }
 
 func init() {
@@ -62,7 +65,7 @@ it again.`,
 			StringFlag("game", "", "<version>", "only mods for this game version (\"latest\" or a prefix like 1.21.50)"),
 			BoolFlag("any-version", "", "do not filter by game version"),
 			StringFlag("loader-version", "", "<version>", "only mods that accept this LeviLamina version"),
-			StringsFlag("category", "", "<category>", "only mods of any of these categories: mod, modpack (a modpack's latest version is one)"),
+			StringsFlag("category", "", "<category>", "only mods of any of these categories: mod, modpack, addon, world (a modpack is only a modpack)"),
 			StringsFlag("tag", "", "<tag>", "only mods with every tag; -tag excludes one (featured tags take their aliases: money is economy)"),
 			StringsFlag("license", "", "<license>", "only mods under any of these licenses: a family (permissive, weak-copyleft, copyleft, other, none) or an SPDX id"),
 			StringsFlag("dep", "", "<package>", "only mods whose latest version depends on every one of these packages"),
@@ -193,7 +196,7 @@ func runModSearch(c *Ctx) error {
 			Owner: p.Owner, Tags: p.Tags, License: p.License, LicenseFamily: p.LicenseFamily, Deps: p.Deps,
 			GameVersions: p.GameVersions, Latest: p.LatestVersion(), Versions: p.Versions, LoaderRanges: p.LLRanges,
 			Stars: p.Stars, Downloads: p.Downloads, Heat: p.Heat, Updated: p.Updated, ProjectURL: p.ProjectURL,
-			Category: modindex.CategoryOf(p)}
+			Category: modindex.CategoryOf(p), Categories: modindex.CategoriesOf(p)}
 		ids[i] = items[i].ID
 	}
 	return c.Render(items, ids, func(w io.Writer) error {

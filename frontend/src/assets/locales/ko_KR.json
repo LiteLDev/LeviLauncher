@@ -1407,7 +1407,9 @@
     },
     "category": {
       "mod": "모드",
-      "modpack": "모드팩"
+      "modpack": "모드팩",
+      "addon": "애드온",
+      "world": "월드"
     },
     "tags": {
       "adventure": "모험",

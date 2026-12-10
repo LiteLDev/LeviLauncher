@@ -1750,7 +1750,9 @@
     },
     "category": {
       "mod": "模組",
-      "modpack": "整合包"
+      "modpack": "整合包",
+      "addon": "附加包",
+      "world": "世界"
     },
     "tags": {
       "adventure": "冒險",

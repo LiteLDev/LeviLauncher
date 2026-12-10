@@ -238,7 +238,7 @@ func TestCategoryFilter(t *testing.T) {
 	if !reflect.DeepEqual(cats, []string{"modpack", "mod", "modpack", "mod"}) {
 		t.Fatalf("categories = %q", cats)
 	}
-	if o := Options(idx.Packages); !reflect.DeepEqual(o.Category, []string{"mod", "modpack"}) {
+	if o := Options(idx.Packages); !reflect.DeepEqual(o.Category, []string{"mod", "modpack", "addon", "world"}) {
 		t.Fatalf("category options = %q", o.Category)
 	}
 	for _, tc := range []struct {
@@ -255,17 +255,66 @@ func TestCategoryFilter(t *testing.T) {
 			t.Errorf("category %q = %q, want %q", tc.category, got, tc.want)
 		}
 		// An OR group: each option counted as if it were the only one.
-		if !reflect.DeepEqual(r.Counts.Category, map[string]int{"mod": 2, "modpack": 2}) {
+		if !reflect.DeepEqual(r.Counts.Category, map[string]int{"mod": 2, "modpack": 2, "addon": 0, "world": 0}) {
 			t.Errorf("category %q counts = %v", tc.category, r.Counts.Category)
 		}
 	}
 	// Other filters narrow the category counts.
 	r := Run(idx.Packages, Query{Category: []string{"modpack"}, Deps: []string{"github.com/a/b"}})
-	if len(r.Matched) != 0 || !reflect.DeepEqual(r.Counts.Category, map[string]int{"mod": 1, "modpack": 0}) {
+	if len(r.Matched) != 0 || !reflect.DeepEqual(r.Counts.Category, map[string]int{"mod": 1, "modpack": 0, "addon": 0, "world": 0}) {
 		t.Fatalf("with a dependency = %q %v", packageIDs(r.Matched), r.Counts.Category)
 	}
 	known, unknown := CategoryValues([]string{"MODPACK", " mod ", "modpack", "plugin"})
 	if !reflect.DeepEqual(known, []string{"mod", "modpack"}) || !reflect.DeepEqual(unknown, []string{"plugin"}) {
 		t.Fatalf("CategoryValues = %q %q", known, unknown)
+	}
+	if known, _ := CategoryValues([]string{"World", "addon"}); !reflect.DeepEqual(known, []string{"addon", "world"}) {
+		t.Fatalf("CategoryValues(addon, world) = %q", known)
+	}
+}
+
+func TestCategoryKinds(t *testing.T) {
+	detail := func(id, kinds, deps string) *Detail {
+		var d Detail
+		doc := `{"id":"` + id + `","name":"` + id + `","side":["client"],"platform":["win-x64"],` + kinds +
+			`"versions":[{"version":"1.0.0","variants":{"":[{"side":"client","platform":"win-x64","deps":{` + deps + `}}]}}]}`
+		if err := json.Unmarshal([]byte(doc), &d); err != nil {
+			t.Fatal(err)
+		}
+		return &d
+	}
+	idx := Build([]*Detail{
+		detail("github.com/a/mod", `"kinds":["mod"],`, ""),
+		detail("github.com/a/both", `"kinds":["addon","mod"],`, ""),
+		detail("github.com/a/addon", `"kinds":["addon"],`, ""),
+		detail("github.com/a/world", `"kinds":["world","skin"],`, ""),
+		// a modpack is only a modpack; without kinds, the modpack flag decides
+		detail("github.com/a/odd", `"kinds":["mod","modpack"],`, ""),
+		detail("github.com/a/old", "", `"@modpack":"*"`),
+		detail("github.com/a/none", `"kinds":[],`, ""),
+	})
+	got := [][]string{}
+	for _, p := range idx.Packages {
+		got = append(got, CategoriesOf(p))
+	}
+	want := [][]string{{"mod"}, {"mod", "addon"}, {"addon"}, {"world"}, {"modpack"}, {"modpack"}, {"mod"}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("kinds = %q, want %q", got, want)
+	}
+	for _, tc := range []struct {
+		category []string
+		want     []string
+	}{
+		{[]string{"addon"}, []string{"github.com/a/both", "github.com/a/addon"}},
+		{[]string{"mod"}, []string{"github.com/a/mod", "github.com/a/both", "github.com/a/none"}},
+		{[]string{"world", "modpack"}, []string{"github.com/a/world", "github.com/a/odd", "github.com/a/old"}},
+	} {
+		r := Run(idx.Packages, Query{Category: tc.category})
+		if got := packageIDs(r.Matched); !reflect.DeepEqual(got, tc.want) {
+			t.Errorf("category %q = %q, want %q", tc.category, got, tc.want)
+		}
+		if !reflect.DeepEqual(r.Counts.Category, map[string]int{"mod": 3, "modpack": 2, "addon": 2, "world": 1}) {
+			t.Errorf("category %q counts = %v", tc.category, r.Counts.Category)
+		}
 	}
 }

@@ -1760,7 +1760,9 @@
     },
     "category": {
       "mod": "Mods",
-      "modpack": "Modpacks"
+      "modpack": "Modpacks",
+      "addon": "Add-ons",
+      "world": "Worlds"
     },
     "tags": {
       "adventure": "Adventure",

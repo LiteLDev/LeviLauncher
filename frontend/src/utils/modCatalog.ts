@@ -64,9 +64,16 @@ export interface ModCatalogEntry {
   order: number;
   /**
    * Whether the latest version is a modpack (an entry of it has `@modpack`):
-   * the index's `modpack: true`, absent otherwise. See {@link categoryOf}.
+   * the index's `modpack: true`, absent otherwise.
    */
   modpack: boolean;
+  /**
+   * What the latest version installs (the index's `kinds`): `["modpack"]`
+   * alone, else any of mod, addon and world, in {@link MOD_CATEGORIES}' order.
+   * An index without `kinds` gives `["modpack"]` or `["mod"]` by `modpack`.
+   * See {@link categoriesOf}.
+   */
+  kinds: ModCategory[];
 }
 
 /** An entry of a variant of a version. */
@@ -207,6 +214,7 @@ export function parseModCatalog(json: unknown): ModCatalogEntry[] {
       requiredBy: num(mod.requiredBy),
       order: out.length,
       modpack: mod.modpack === true,
+      kinds: kindsOf(mod.kinds, mod.modpack === true),
     });
   }
   // Ranked among the whole index, before the launcher's side and platform.
@@ -994,16 +1002,27 @@ export interface ModFacet {
 
 export const EMPTY_FACET: ModFacet = { inc: [], exc: [] };
 
-/** What a mod is: a modpack when its latest version is one, else a mod (the site's Category filter). */
-export type ModCategory = "mod" | "modpack";
+/**
+ * What a mod is (the site's Category filter): a modpack when its latest
+ * version is one, and then nothing else; otherwise any of a mod, an add-on
+ * (behavior or resource packs) and a world.
+ */
+export type ModCategory = "mod" | "modpack" | "addon" | "world";
 
 /** The categories, in the order the Category filter lists them. */
-export const MOD_CATEGORIES: readonly ModCategory[] = ["mod", "modpack"];
+export const MOD_CATEGORIES: readonly ModCategory[] = ["mod", "modpack", "addon", "world"];
 
 export const isModCategory = (value: string): value is ModCategory => (MOD_CATEGORIES as readonly string[]).includes(value);
 
-/** A mod's category: `modpack` when the index marks it one, else `mod`. */
-export const categoryOf = (entry: Pick<ModCatalogEntry, "modpack">): ModCategory => (entry.modpack ? "modpack" : "mod");
+/** The index's `kinds`: the known ones, each once, in {@link MOD_CATEGORIES}' order; without any, `modpack` or `mod`. */
+function kindsOf(value: unknown, modpack: boolean): ModCategory[] {
+  const kinds = Array.isArray(value) ? MOD_CATEGORIES.filter((c) => value.includes(c)) : [];
+  if (kinds.includes("modpack")) return ["modpack"];
+  return kinds.length ? kinds : [modpack ? "modpack" : "mod"];
+}
+
+/** A mod's categories: its kinds (a mod in each of them). */
+export const categoriesOf = (entry: Pick<ModCatalogEntry, "kinds">): readonly ModCategory[] => entry.kinds;
 
 /** Category filter values as the site's `category=` reads them: known ones in any case, each once, in {@link MOD_CATEGORIES}' order. */
 export function categoryValues(values: readonly string[]): ModCategory[] {
@@ -1131,7 +1150,7 @@ type Filters = Pick<PackageQueryState, "category" | "gv" | "side" | "platform" |
 export function matchesFilters(e: ModCatalogEntry, f: Filters): boolean {
   const facts = factsOf(e);
   return (
-    (!f.category.length || f.category.includes(categoryOf(e))) &&
+    (!f.category.length || categoriesOf(e).some((c) => f.category.includes(c))) &&
     (!f.gv.length || f.gv.some((v) => e.gameVersions.includes(v))) &&
     (!f.side.length || f.side.some((s) => e.side.includes(s))) &&
     (!f.platform.length || f.platform.some((p) => facts.platform.has(p.toLowerCase()))) &&
@@ -1174,7 +1193,7 @@ export interface LicenseOption {
 }
 
 export interface ModFacetOptions {
-  /** Always both, in {@link MOD_CATEGORIES}' order. */
+  /** Always every one, in {@link MOD_CATEGORIES}' order. */
   category: ModCategory[];
   /** Newest first. */
   gv: string[];

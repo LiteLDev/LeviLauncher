@@ -254,6 +254,28 @@ func latestIsModpack(d *Detail) bool {
 	return false
 }
 
+// latestKinds is the catalogue index's kinds of a detail: its "kinds", the
+// known ones, each once, in Categories' order (a modpack only a modpack);
+// without any, a modpack or a mod by latestIsModpack.
+func latestKinds(d *Detail) []string {
+	kinds := []string{}
+	for _, c := range Categories {
+		if contains(d.Kinds, c) {
+			kinds = append(kinds, c)
+		}
+	}
+	if contains(kinds, CategoryModpack) {
+		return []string{CategoryModpack}
+	}
+	if len(kinds) > 0 {
+		return kinds
+	}
+	if latestIsModpack(d) {
+		return []string{CategoryModpack}
+	}
+	return []string{CategoryMod}
+}
+
 // latestDeps is the catalogue index's deps of a detail (mods[].deps): what
 // the latest version depends on, by bare id as the site names it.
 func latestDeps(d *Detail) map[string]string {

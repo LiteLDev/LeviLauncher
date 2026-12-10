@@ -1772,7 +1772,9 @@
     },
     "category": {
       "mod": "Mod",
-      "modpack": "Modpack"
+      "modpack": "Modpack",
+      "addon": "Add-on",
+      "world": "Thế giới"
     },
     "tags": {
       "adventure": "Phiêu lưu",

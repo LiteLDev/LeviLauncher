@@ -1772,7 +1772,9 @@
     },
     "category": {
       "mod": "मॉड्स",
-      "modpack": "मॉडपैक"
+      "modpack": "मॉडपैक",
+      "addon": "ऐड-ऑन",
+      "world": "वर्ल्ड्स"
     },
     "tags": {
       "adventure": "एडवेंचर",

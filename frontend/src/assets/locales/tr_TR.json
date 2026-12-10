@@ -1772,7 +1772,9 @@
     },
     "category": {
       "mod": "Modlar",
-      "modpack": "Mod paketleri"
+      "modpack": "Mod paketleri",
+      "addon": "Eklentiler",
+      "world": "Dünyalar"
     },
     "tags": {
       "adventure": "Macera",

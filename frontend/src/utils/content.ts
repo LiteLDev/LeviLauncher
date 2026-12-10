@@ -765,9 +765,11 @@ const PKG_INDEX_FETCH_TIMEOUT_MS = 30_000;
 /**
  * How long a loaded catalogue (and a directly fetched detail) is reused before
  * it is fetched again, as the CLI's `catalogMaxAge`: a launcher left open then
- * picks up new mod versions.
+ * picks up new mod versions. The requests use `cache: "no-cache"`, so the
+ * WebView revalidates its HTTP cache with ETag/Last-Modified rather than
+ * downloading unchanged documents again.
  */
-export const PKG_INDEX_CACHE_TTL_MS = 30 * 60 * 1000;
+export const PKG_INDEX_CACHE_TTL_MS = 10 * 60 * 1000;
 
 const isPackageCacheFresh = (fetchedAt: number): boolean =>
   fetchedAt > 0 && Date.now() - fetchedAt < PKG_INDEX_CACHE_TTL_MS;

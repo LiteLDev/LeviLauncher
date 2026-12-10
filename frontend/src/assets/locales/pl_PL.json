@@ -404,6 +404,10 @@
         "preset_custom": "Własny",
         "save_success": "Zapisano serwer proxy GitHub",
         "save_failed": "Nie udało się zapisać serwera proxy GitHub"
+      },
+      "run_hooks": {
+        "title": "Run hook commands",
+        "desc": "Run the commands that packages run when they are installed or uninstalled (lip's run_hooks). New or changed commands are shown for you to confirm first."
       }
     },
     "mirror_source": {
@@ -1700,7 +1704,7 @@
     "resolving_download": "Ustalanie…"
   },
   "deeplink": {
-    "dialog_notice": "Link levilauncher:// ze strony internetowej lub innej aplikacji prosi o zainstalowanie tego moda. Nic nie zostanie zainstalowane, dopóki nie wybierzesz instancji i nie potwierdzisz.",
+    "dialog_notice": "Link levimc:// ze strony internetowej lub innej aplikacji prosi o zainstalowanie tego moda. Nic nie zostanie zainstalowane, dopóki nie wybierzesz instancji i nie potwierdzisz.",
     "mod_label": "Mod",
     "compatible_only": "Wyświetlane są tylko instancje z wersją gry obsługiwaną przez tego moda.",
     "no_compatible_instance": "Żadna z twoich instancji nie ma wersji gry obsługiwanej przez tego moda, więc wyświetlane są wszystkie.",
@@ -1709,7 +1713,8 @@
     "version_unavailable": "Link prosi o wersję {{version}} moda {{name}}, która nie ma kompilacji dla {{platform}}. Nic nie zostało zainstalowane; wybierz inną wersję poniżej.",
     "variant_unavailable": "Link prosi o wariant {{variant}} moda {{name}}, który nie ma kompilacji dla {{platform}}. Nic nie zostało zainstalowane.",
     "no_installable_version": "{{name}} nie ma wersji, którą można zainstalować na {{platform}}. Nic nie zostało zainstalowane.",
-    "no_instances": "Link prosi o zainstalowanie moda, ale nie ma jeszcze żadnej instancji. Utwórz ją, a potem otwórz link ponownie."
+    "no_instances": "Link prosi o zainstalowanie moda, ale nie ma jeszcze żadnej instancji. Utwórz ją, a potem otwórz link ponownie.",
+    "server_needs_lip": "Link prosi o zainstalowanie {{name}} na serwerze. Serwery instaluje lip, którego nie znaleziono: pobierz go z {{url}} i otwórz link ponownie. Nic nie zostało zainstalowane."
   },
   "import": {
     "file_filter": "Pliki do importu",
@@ -1860,6 +1865,16 @@
       "installer_missing": "Brak instalatora do pobrania dla tej wersji gry.",
       "download_started": "Pobieranie Minecraft {{version}}. Po zakończeniu pojawi się pytanie o utworzenie instancji.",
       "failed": "Nie można zaimportować tego modpacka ({{code}})"
+    }
+  },
+  "packages": {
+    "hooks_confirm": {
+      "title": "Run the commands of these packages?",
+      "body": "These packages run commands on this computer when they are installed or uninstalled. Run them only if you trust the packages.",
+      "run": "Run commands",
+      "skip": "Skip commands",
+      "uninstall": "uninstall",
+      "hint": "Skipping installs the packages without their commands. You are asked again for commands that change. Settings → Packages turns hook commands off."
     }
   }
 }

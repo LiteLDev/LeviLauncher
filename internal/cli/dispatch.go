@@ -13,7 +13,7 @@ import (
 //   - the legacy window forms (--launch=<name>, debug, -debug, --debug,
 //     /debug, --self-update=<v>, --post-update-restart,
 //     --webview2-runtime-dir, --uninstall-cleanup...) go to the window;
-//   - a levilauncher:// link goes to the window;
+//   - a levimc:// link, bare or after --uri, goes to the window;
 //   - any other dash or slash argument that is not a CLI global flag goes to
 //     the window, so old scripts keep working;
 //   - otherwise, after skipping the CLI global flags and their values, a
@@ -63,9 +63,10 @@ func isDebugArg(arg string) bool {
 // IsLegacyGUIArg reports whether arg is one of the launcher window's own
 // switches, which always open (or are handled by) the window.
 func IsLegacyGUIArg(arg string) bool {
-	// A levilauncher:// link (Windows passes it as "%1") opens the window,
-	// which validates it; it is never a command, valid or not.
-	if deeplink.IsDeepLink(arg) {
+	// A levimc:// link (Windows passes it as "%1"), or --uri <link> as lip
+	// and the registrations start the launcher, opens the window, which
+	// validates it; it is never a command, valid or not.
+	if deeplink.IsDeepLink(arg) || deeplink.IsURIFlag(arg) {
 		return true
 	}
 	a := strings.ToLower(strings.TrimSpace(arg))

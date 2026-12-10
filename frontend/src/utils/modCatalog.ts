@@ -103,6 +103,12 @@ export interface PackageVersion {
    * legacy client variants folded ({@link foldLegacyClientVariants}).
    */
   variants: Record<string, PackageEntry[]>;
+  /**
+   * The client game versions (`major.minor.patch`, newest first) the
+   * catalogue says the version runs on, worked out along its dependencies
+   * (`games.client`); absent when the catalogue gives none.
+   */
+  clientGames?: string[];
 }
 
 /** A mod another one refers to. */
@@ -338,6 +344,9 @@ export function parseCatalogModDetail(json: unknown): CatalogModDetail | null {
       ...(typeof v.format === "number" ? { format: v.format } : {}),
       info: { name: str(info.name), description: str(info.description), tags: strings(info.tags), logo: optStr(info.logo) },
       variants: parseVariants(v.variants),
+      ...(isRecord(v.games) && strings(v.games.client).length > 0
+        ? { clientGames: strings(v.games.client) }
+        : {}),
     });
   }
   for (const v of versions) v.variants = foldLegacyClientVariants(v);
@@ -533,6 +542,8 @@ export interface PackageVariantFile {
   otherDeps: Record<string, string>;
   /** Whether the version is a modpack: an entry has `@modpack`. */
   modpack: boolean;
+  /** The catalogue's client games of the version ({@link PackageVersion.clientGames}). */
+  games?: string[];
 }
 
 /** The versions (newest first, as the detail lists them) of a variant that has an entry for the side and platform. */
@@ -557,7 +568,8 @@ export function variantFiles(detail: Pick<CatalogModDetail, "versions">, variant
       }
     }
     const modpack = entries.some((e) => e.modpack);
-    out.push({ version: v.version, prerelease: v.prerelease, released: v.released, deps, llRanges, gameRanges, otherDeps, modpack });
+    out.push({ version: v.version, prerelease: v.prerelease, released: v.released, deps, llRanges, gameRanges, otherDeps, modpack,
+      ...(side === "client" && v.clientGames?.length ? { games: v.clientGames } : {}) });
   }
   return out;
 }

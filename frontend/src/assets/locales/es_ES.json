@@ -404,6 +404,10 @@
         "preset_custom": "Personalizado",
         "save_success": "Proxy de GitHub guardado",
         "save_failed": "No se pudo guardar el proxy de GitHub"
+      },
+      "run_hooks": {
+        "title": "Run hook commands",
+        "desc": "Run the commands that packages run when they are installed or uninstalled (lip's run_hooks). New or changed commands are shown for you to confirm first."
       }
     },
     "mirror_source": {
@@ -1701,7 +1705,7 @@
     "resolving_download": "Obteniendo el enlace…"
   },
   "deeplink": {
-    "dialog_notice": "Un enlace levilauncher://, de un sitio web u otra aplicación, ha pedido instalar este mod. No se instala nada hasta que elijas una instancia y confirmes.",
+    "dialog_notice": "Un enlace levimc://, de un sitio web u otra aplicación, ha pedido instalar este mod. No se instala nada hasta que elijas una instancia y confirmes.",
     "mod_label": "Mod",
     "compatible_only": "Solo se muestran las instancias cuya versión del juego admite este mod.",
     "no_compatible_instance": "Ninguna de tus instancias usa una versión del juego que admita este mod, así que se muestran todas.",
@@ -1710,7 +1714,8 @@
     "version_unavailable": "El enlace pide la versión {{version}} de {{name}}, que no tiene compilación para {{platform}}. No se ha instalado nada; elige otra versión abajo.",
     "variant_unavailable": "El enlace pide la variante {{variant}} de {{name}}, que no tiene compilación para {{platform}}. No se ha instalado nada.",
     "no_installable_version": "{{name}} no tiene ninguna versión que se pueda instalar en {{platform}}. No se ha instalado nada.",
-    "no_instances": "El enlace pide instalar un mod, pero aún no hay ninguna instancia. Crea una y vuelve a abrir el enlace."
+    "no_instances": "El enlace pide instalar un mod, pero aún no hay ninguna instancia. Crea una y vuelve a abrir el enlace.",
+    "server_needs_lip": "El enlace pide instalar {{name}} en un servidor. Los servidores se instalan con lip, que no está instalado: consíguelo en {{url}} y vuelve a abrir el enlace. No se ha instalado nada."
   },
   "import": {
     "file_filter": "Archivos importables",
@@ -1861,6 +1866,16 @@
       "installer_missing": "No hay instalador disponible para esta versión del juego.",
       "download_started": "Descargando Minecraft {{version}}. Al terminar se te pedirá crear la instancia.",
       "failed": "No se puede importar este modpack ({{code}})"
+    }
+  },
+  "packages": {
+    "hooks_confirm": {
+      "title": "Run the commands of these packages?",
+      "body": "These packages run commands on this computer when they are installed or uninstalled. Run them only if you trust the packages.",
+      "run": "Run commands",
+      "skip": "Skip commands",
+      "uninstall": "uninstall",
+      "hint": "Skipping installs the packages without their commands. You are asked again for commands that change. Settings → Packages turns hook commands off."
     }
   }
 }

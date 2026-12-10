@@ -139,6 +139,26 @@ var cfgKeys = []*cfgKey{
 		},
 	},
 	{
+		name: "run-hooks", values: "on|off",
+		summary: "run the hook commands of packages, after asking the first time (lip's run_hooks)",
+		get: func() (string, string) {
+			if cfgLoad().RunHooks != nil {
+				return onOff(config.GetRunHooks()), cfgSourceSet
+			}
+			return onOff(true), cfgSourceDefault
+		},
+		set: func(c *Ctx, raw string) error {
+			on, err := parseOnOff("run-hooks", raw)
+			if err != nil {
+				return err
+			}
+			return backendResult(mcservice.SetRunHooks(on))
+		},
+		unset: func(c *Ctx) error {
+			return cfgWrite(config.Update(func(a *config.AppConfig) { a.RunHooks = nil }))
+		},
+	},
+	{
 		name: "beta-updates", values: "on|off",
 		summary: "offer pre-release launcher updates",
 		get: func() (string, string) {

@@ -81,6 +81,11 @@ type Options struct {
 	DryRun bool
 	// IgnoreScripts drops the hooks of the package.
 	IgnoreScripts bool
+	// SkipHooks drops the hook commands of the package only, as for a
+	// package whose hook commands the user did not let run; unlike
+	// IgnoreScripts, the operation still runs the hook commands of other
+	// packages, so the deletions an uninstall plans still run.
+	SkipHooks bool
 	// OverridableOwners are the folded identities (ref.Fold) of the
 	// installed packages whose files the package may override: its strict
 	// transitive dependencies (protocol/workspace.md §4).
@@ -328,7 +333,7 @@ func (in *Installer) PlanInstall(ctx context.Context, view *View, opts Options, 
 
 	// pre_install, the writes, post_install.
 	var steps []Step
-	if !opts.IgnoreScripts && len(entry.Hooks.PreInstall) > 0 {
+	if !opts.IgnoreScripts && !opts.SkipHooks && len(entry.Hooks.PreInstall) > 0 {
 		steps = append(steps, &ScriptStep{Stage: "pre_install", Commands: entry.Hooks.PreInstall})
 	}
 	owned := []string{}
@@ -340,7 +345,7 @@ func (in *Installer) PlanInstall(ctx context.Context, view *View, opts Options, 
 			owned = append(owned, w.target)
 		}
 	}
-	if !opts.IgnoreScripts && len(entry.Hooks.PostInstall) > 0 {
+	if !opts.IgnoreScripts && !opts.SkipHooks && len(entry.Hooks.PostInstall) > 0 {
 		steps = append(steps, &ScriptStep{Stage: "post_install", Commands: entry.Hooks.PostInstall})
 	}
 
@@ -780,7 +785,7 @@ func (in *Installer) PlanUninstall(ctx context.Context, view *View, opts Options
 	}
 
 	var steps []Step
-	if !opts.IgnoreScripts && len(entry.Hooks.PreUninstall) > 0 {
+	if !opts.IgnoreScripts && !opts.SkipHooks && len(entry.Hooks.PreUninstall) > 0 {
 		steps = append(steps, &ScriptStep{Stage: "pre_uninstall", Commands: entry.Hooks.PreUninstall})
 	}
 
@@ -842,7 +847,7 @@ func (in *Installer) PlanUninstall(ctx context.Context, view *View, opts Options
 		steps = append(steps, &DeleteMatchesStep{OwnedFiles: ownedToDelete, Purge: purge})
 	}
 
-	if !opts.IgnoreScripts && len(entry.Hooks.PostUninstall) > 0 {
+	if !opts.IgnoreScripts && !opts.SkipHooks && len(entry.Hooks.PostUninstall) > 0 {
 		steps = append(steps, &ScriptStep{Stage: "post_uninstall", Commands: entry.Hooks.PostUninstall})
 	}
 

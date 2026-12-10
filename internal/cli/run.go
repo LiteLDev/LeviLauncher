@@ -18,6 +18,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/config"
 	"github.com/liteldev/LeviLauncher/internal/eventsink"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/storage"
 	"github.com/liteldev/LeviLauncher/internal/update"
 )
@@ -192,6 +193,8 @@ func run(args []string, s *Streams) (code int) {
 		Stdout: s.Stdout, Stderr: lockedWriter{mu: errMu, w: s.Stderr}, Stdin: s.Stdin,
 		ctx: ctx, errw: s.Stderr, streams: s, values: vals, errMu: errMu,
 	}
+	// Package operations follow --no-hooks and ask about hook commands here.
+	cx.ctx = pkgmgr.WithHookPolicy(ctx, pkgmgr.HookPolicy{NoHooks: g.NoHooks, Confirm: cx.confirmHooks})
 	prog := cx.Progress()
 	eventsink.SetDefault(prog.Sink())
 	defer eventsink.SetDefault(nil)
@@ -261,7 +264,7 @@ func readGlobals(v *flagValues, g *Globals) {
 	b := func(k string) bool { x, _ := v.vals[k].(bool); return x }
 	g.Instance, g.Player = str("instance"), str("player")
 	g.JSON, g.Quiet, g.Verbose = b("json"), b("quiet"), b("verbose")
-	g.Yes, g.NoInput = b("yes"), b("no-input")
+	g.Yes, g.NoInput, g.NoHooks = b("yes"), b("no-input"), b("no-hooks")
 }
 
 func argCountError(c *Command, n int) error {

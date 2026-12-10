@@ -20,6 +20,7 @@ type Globals struct {
 	Verbose  bool   // -v/--verbose
 	Yes      bool   // -y/--yes
 	NoInput  bool   // --no-input
+	NoHooks  bool   // --no-hooks
 }
 
 // Streams are the standard streams of an invocation and whether each is an

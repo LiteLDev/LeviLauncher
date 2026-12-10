@@ -81,6 +81,7 @@ var globalFlags = []*Flag{
 	BoolFlag("verbose", "v", "more detail, and the launcher log on stderr"),
 	BoolFlag("yes", "y", "answer yes to confirmations"),
 	BoolFlag("no-input", "", "never prompt"),
+	BoolFlag("no-hooks", "", "run no hook command of packages (see 'config set run-hooks')"),
 	BoolFlag("help", "h", "help for a command"),
 	BoolFlag("version", "", "print the version"),
 }

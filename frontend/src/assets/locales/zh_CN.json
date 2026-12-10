@@ -665,6 +665,10 @@
         "preset_custom": "自定义",
         "save_success": "GitHub 代理已保存",
         "save_failed": "保存 GitHub 代理失败"
+      },
+      "run_hooks": {
+        "title": "运行钩子命令",
+        "desc": "运行包在安装或卸载时执行的命令（lip 的 run_hooks）。新的或有变化的命令会先列出，由你确认。"
       }
     },
     "mirror_source": {
@@ -2772,7 +2776,7 @@
     "retry_in_game": "请回到游戏重新点击登录。"
   },
   "deeplink": {
-    "dialog_notice": "来自网站或其他应用的 levilauncher:// 链接请求安装此模组。在你选择实例并确认之前，不会安装任何内容。",
+    "dialog_notice": "来自网站或其他应用的 levimc:// 链接请求安装此模组。在你选择实例并确认之前，不会安装任何内容。",
     "mod_label": "模组",
     "compatible_only": "仅列出游戏版本受此模组支持的实例。",
     "no_compatible_instance": "你的实例都不是此模组支持的游戏版本，因此列出全部实例。",
@@ -2781,7 +2785,8 @@
     "version_unavailable": "链接请求 {{name}} 的 {{version}} 版本，但该版本没有适用于 {{platform}} 的构建。未安装任何内容，请在下方选择其他版本。",
     "variant_unavailable": "链接请求 {{name}} 的 {{variant}} 变体，但该变体没有适用于 {{platform}} 的构建。未安装任何内容。",
     "no_installable_version": "{{name}} 没有可在 {{platform}} 上安装的版本。未安装任何内容。",
-    "no_instances": "链接请求安装模组，但还没有任何实例。请先创建实例，然后重新打开链接。"
+    "no_instances": "链接请求安装模组，但还没有任何实例。请先创建实例，然后重新打开链接。",
+    "server_needs_lip": "此链接请求在服务器上安装 {{name}}。服务器由 lip 安装，但未找到 lip：请从 {{url}} 安装后再次打开链接。未安装任何内容。"
   },
   "import": {
     "file_filter": "可导入的文件",
@@ -2932,6 +2937,16 @@
       "installer_missing": "没有可下载的该游戏版本安装包。",
       "download_started": "正在下载 Minecraft {{version}}，完成后会提示你创建实例。",
       "failed": "无法导入此整合包（{{code}}）"
+    }
+  },
+  "packages": {
+    "hooks_confirm": {
+      "title": "运行这些包的命令吗？",
+      "body": "这些包在安装或卸载时会在这台电脑上运行命令。请只在信任这些包时运行。",
+      "run": "运行命令",
+      "skip": "跳过命令",
+      "uninstall": "卸载",
+      "hint": "跳过时包仍会安装，但不运行其命令。命令有变化时会再次询问。可在 设置 → 包 中关闭钩子命令。"
     }
   }
 }

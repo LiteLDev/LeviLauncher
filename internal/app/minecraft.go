@@ -288,6 +288,8 @@ type MinecraftDeps struct {
 }
 
 func NewMinecraft() *Minecraft {
+	// The launcher window asks about the hook commands of packages.
+	pkgmgr.ConfirmHooksUI = pkgmgr.WindowConfirmHooks
 	return NewMinecraftWithDeps(MinecraftDeps{})
 }
 
@@ -594,6 +596,18 @@ func (a *Minecraft) SetDisableDiscordRPC(disable bool) string {
 }
 
 func (a *Minecraft) GetEnableBetaUpdates() bool { return mcservice.GetEnableBetaUpdates() }
+
+// GetRunHooks returns run_hooks: whether package operations run the hook
+// commands of packages.
+func (a *Minecraft) GetRunHooks() bool { return mcservice.GetRunHooks() }
+
+func (a *Minecraft) SetRunHooks(enabled bool) string { return mcservice.SetRunHooks(enabled) }
+
+// AnswerHooksConfirmation answers a package_hooks_confirm event: yes runs the
+// hook commands it listed, no skips them and the operation goes on.
+func (a *Minecraft) AnswerHooksConfirmation(requestID string, yes bool) bool {
+	return pkgmgr.AnswerHooksConfirmation(requestID, yes)
+}
 
 func (a *Minecraft) SetEnableBetaUpdates(enable bool) string {
 	return mcservice.SetEnableBetaUpdates(enable)

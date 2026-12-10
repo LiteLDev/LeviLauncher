@@ -68,6 +68,7 @@ func init() {
 	application.RegisterEvent[pkgmgr.PackageTaskLogEvent](pkgmgr.EventPackageTaskLog)
 	application.RegisterEvent[pkgmgr.PackageTaskProgressEvent](pkgmgr.EventPackageTaskProgress)
 	application.RegisterEvent[pkgmgr.PackageTaskFinishedEvent](pkgmgr.EventPackageTaskFinished)
+	application.RegisterEvent[pkgmgr.PackageHooksConfirmEvent](pkgmgr.EventPackageHooksConfirm)
 	application.RegisterEvent[types.FilesDroppedEvent]("files-dropped")
 	application.RegisterEvent[deeplink.Request](deeplink.EventOpen)
 }

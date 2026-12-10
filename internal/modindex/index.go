@@ -116,6 +116,11 @@ type File struct {
 	Dependencies      map[string]string `json:"dependencies"`
 	LLRanges          []string          `json:"llRanges"`
 	OtherDependencies map[string]string `json:"otherDependencies"`
+	// GameRanges are the ranges of its dependencies on the client game
+	// (pkgmodel.ClientGameID), a virtual package the game of the instance
+	// satisfies (lip-package(7), "The client game"). They are neither in
+	// LLRanges nor in OtherDependencies.
+	GameRanges []string `json:"gameRanges"`
 	// Modpack is whether an entry of the version has the virtual dependency
 	// "@modpack": the version is a modpack (lip.toml(5), "Keys").
 	Modpack bool `json:"modpack,omitempty"`
@@ -411,7 +416,7 @@ func variantsOf(d *Detail, identifier, side, platform string) []Variant {
 			matched := false
 			// A pre-release is a version with a "-", whatever the flag says.
 			f := File{Version: version, Prerelease: !IsStable(version), Dependencies: map[string]string{}, LLRanges: []string{},
-				OtherDependencies: map[string]string{}}
+				GameRanges: []string{}, OtherDependencies: map[string]string{}}
 			for _, e := range ver.Variants[key] {
 				if e.Side != side || !strings.EqualFold(e.Platform, platform) {
 					continue
@@ -432,6 +437,12 @@ func variantsOf(d *Detail, identifier, side, platform string) []Variant {
 					if IsLeviLamina(nk) {
 						if !contains(f.LLRanges, rng) {
 							f.LLRanges = append(f.LLRanges, rng)
+						}
+						continue
+					}
+					if pkgmodel.IsClientGame(nk) {
+						if !contains(f.GameRanges, rng) {
+							f.GameRanges = append(f.GameRanges, rng)
 						}
 						continue
 					}

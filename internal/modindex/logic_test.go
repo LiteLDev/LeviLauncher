@@ -360,3 +360,32 @@ func TestSortPopularity(t *testing.T) {
 		t.Fatalf("updated %v", got)
 	}
 }
+
+func TestDecideClientGame(t *testing.T) {
+	db := fixtureDB()
+	gameOnly := Variant{Files: []File{
+		{Version: "2.0.0", GameRanges: []string{"1.26.60"}},
+		{Version: "1.0.0", GameRanges: []string{"1.26.51"}},
+	}}
+	// A version for the client game alone needs neither LeviLamina nor its
+	// database.
+	p := Decide(PlanInput{Variant: gameOnly, GameVersion: "1.26.51.01"})
+	if p.Blocker != "" || p.Version != "1.0.0" || !p.GameCompatible || p.RequiresLoader || p.NeedsLoader {
+		t.Fatalf("game only = %+v", p)
+	}
+	p = Decide(PlanInput{Variant: gameOnly, Version: "2.0.0", GameVersion: "1.26.51.01"})
+	if p.Blocker != BlockGameUnsupported || p.GameCompatible {
+		t.Fatalf("game only, other game = %+v", p)
+	}
+	// A version for both: the game must satisfy both.
+	both := Variant{Files: []File{{Version: "1.0.0", LLRanges: []string{">=26.51.0"}, GameRanges: []string{"1.26.60"}}}}
+	p = Decide(PlanInput{Variant: both, GameVersion: "1.26.60.05", DB: db})
+	if p.Blocker != "" || !p.GameCompatible || !reflect.DeepEqual(p.SupportedGames, []string{"1.26.60.05"}) {
+		t.Fatalf("both = %+v", p)
+	}
+	// LeviLamina 26.51.* runs on 1.26.51.01, but the game range excludes it.
+	p = Decide(PlanInput{Variant: both, GameVersion: "1.26.51.01", DB: db})
+	if p.Blocker != BlockGameUnsupported || !reflect.DeepEqual(p.SupportedGames, []string{"1.26.60.05"}) {
+		t.Fatalf("both, other game = %+v", p)
+	}
+}

@@ -63,6 +63,7 @@ func modpackSource(name, player string) (modpack.Source, types.ModpackExportPlan
 		InstanceDir:   dir,
 		Lock:          lock,
 		Platform:      modpackPlatform,
+		GameVersion:   meta.GameVersion,
 		BehaviorPacks: roots.BehaviorPacks,
 		ResourcePacks: roots.ResourcePacks,
 		SkinPacks:     roots.SkinPacks,
@@ -91,7 +92,11 @@ func PlanModpackExport(name, player string) types.ModpackExportPlan {
 	result.LeviLamina = plan.LeviLamina
 	if plan.Modpack {
 		if db, err := modpackLoaderDB(); err == nil {
-			if game, _, ok := modindex.SetupTarget([]string{plan.LeviLamina}, db, nil); ok {
+			var gameRanges []string
+			if plan.Game != "" {
+				gameRanges = []string{plan.Game}
+			}
+			if game, _, ok := modindex.SetupTarget([]string{plan.LeviLamina}, gameRanges, db, nil); ok {
 				result.SetupGameVersion = game
 			}
 		}

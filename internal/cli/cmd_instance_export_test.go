@@ -87,4 +87,19 @@ func TestInstanceCreateModpackArguments(t *testing.T) {
 	if code, _, _ := h.run("instance", "create"); code != ExitUsage {
 		t.Fatalf("nothing to install: %d", code)
 	}
+
+	// A modpack sets up the game of its game dependency: on the client game,
+	// on LeviLamina, or on both; without one, there is no game to set up.
+	noGame := filepath.Join(dir, "nogame.zip")
+	f, _ = os.Create(noGame)
+	zw = zip.NewWriter(f)
+	w, _ = zw.Create("lip.toml")
+	_, _ = w.Write([]byte("format = 4\nid = \"modpack.local/p\"\nversion = \"1.0.0\"\n[[variants.\"\"]]\nside = \"client\"\n" +
+		"platform = \"win-x64\"\n[variants.\"\".deps]\n\"@modpack\" = \"*\"\n\"github.com/a/foo\" = \"1.0.0\"\n"))
+	_ = zw.Close()
+	_ = f.Close()
+	if code, _, errOut := h.run("instance", "create", "--modpack", noGame); code == 0 ||
+		!strings.Contains(errOut, "ERR_MODPACK_NO_GAME_DEPENDENCY") {
+		t.Fatalf("no game dependency: %d %q", code, errOut)
+	}
 }

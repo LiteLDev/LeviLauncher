@@ -348,11 +348,20 @@ export const indexMetas = (metas: ResourceMeta[]): Map<string, ResourceMeta> => 
   return map;
 };
 
+/** The script of a Chinese language tag ("zh-cn", "zh-hant-tw"...): "hant" or "hans"; "" for another language. */
+const chineseScript = (tag: string): string => {
+  const parts = tag.split("-");
+  if (parts[0] !== "zh") return "";
+  if (parts.includes("hans")) return "hans";
+  return parts.some((p) => ["hant", "tw", "hk", "mo"].includes(p)) ? "hant" : "hans";
+};
+
 /**
  * pickReadme is the README of a catalogue mod to show in language (an
- * i18n code such as "zh_CN"): the one in that language, else in its
- * language family, else the default one (no language), else the first; ""
- * for none.
+ * i18n code such as "zh_CN"): the one in that language; for Chinese, else
+ * the one in the same script (zh-Hans for zh_CN, zh-Hant for zh_HK), else
+ * any Chinese one; else one in its language family, else the default one
+ * (no language), else the first; "" for none.
  */
 export const pickReadme = (
   readmes: readonly { lang: string | null; text: string }[] | null | undefined,
@@ -363,8 +372,10 @@ export const pickReadme = (
   const norm = (v: string | null) => str(v).replace(/_/g, "-").toLowerCase();
   const want = norm(language);
   const family = want.split("-")[0];
+  const script = chineseScript(want);
   const pick =
     list.find((r) => norm(r.lang) === want) ||
+    (script && list.find((r) => chineseScript(norm(r.lang)) === script)) ||
     list.find((r) => norm(r.lang).split("-")[0] === family && family) ||
     list.find((r) => !norm(r.lang)) ||
     list[0];

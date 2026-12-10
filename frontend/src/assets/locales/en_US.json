@@ -149,7 +149,7 @@
       "launch_dependencies": "If GameInput, the Visual C++ Runtime, or Gaming Services are missing, LeviLauncher guides you through installing them before launch.",
       "mods_card": "The Mods card shows enabled mods for the current instance and opens the full Mods page in one click.",
       "content_counts_card": "The Content card shows world, resource pack, and behavior pack counts, and each row opens the matching page.",
-      "content_download_sources": "Use the download card to browse the Marketplace (LeviMC and CurseForge) without leaving the launcher.",
+      "content_download_sources": "Use the Resource Hub card to browse LeviMC and CurseForge without leaving the launcher.",
       "settings_personalize": "Settings lets you adjust theme, color, background, and other appearance options to match your setup.",
       "settings_storage_path": "You can change storage paths in Settings. Make sure the target directory is writable before moving content.",
       "download_mirror": "If downloads are slow, try switching mirrors or related network options in Settings.",
@@ -1446,7 +1446,7 @@
     "ERR_NOT_A_MODPACK": "Not a modpack. A .mcmodpack file must be a ZIP archive whose lip.toml depends on \"@modpack\" and on the game (github.com/LiteLDev/minecraft).",
     "ERR_FILE_NOT_FOUND": "File or folder not found.",
     "ERR_ARKE_GAME_UNSUPPORTED": "Arke has no version for this instance's game version.",
-    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke needs another LeviLamina version than this instance has. Install Arke from its page in the Marketplace first, then install the shader pack.",
+    "ERR_ARKE_NEEDS_LL_CHANGE": "Arke needs another LeviLamina version than this instance has. Install Arke from its page on LeviMC first, then install the shader pack.",
     "ERR_PKG_INDEX_UNAVAILABLE": "Cannot reach the mod catalogue (levimc.org).",
     "ERR_MODCFG_PATH": "Cannot open this configuration file.",
     "ERR_MODCFG_READ": "Cannot read the configuration file.",
@@ -1582,7 +1582,7 @@
     "decline": "Decline and Exit"
   },
   "contentdownload": {
-    "title": "Marketplace"
+    "title": "Resource Hub"
   },
   "curseforge": {
     "title": "CurseForge",
@@ -1727,14 +1727,14 @@
     },
     "guide": {
       "open_button": "Developer Guide",
-      "title": "Marketplace Developer Guide",
-      "description": "If you want your mod to appear in LeviLauncher's Marketplace, publish it with a lip.toml as described in the documentation.",
+      "title": "LeviMC Developer Guide",
+      "description": "If you want your mod to appear on LeviMC in LeviLauncher, publish it with a lip.toml as described in the documentation.",
       "manifest_hint": "LeviLauncher lists a mod when the lip.toml of its latest version has an entry with side = \"client\" and platform = \"win-x64\", and installs the variant chosen for them: \"client\" first, then the default variant \"\", then the others by name.",
       "variant_hint": "Add one entry for each side and platform the mod supports, e.g. a [[variants.\"\"]] entry with side = \"client\" and platform = \"win-x64\" next to the server's entry. With recommended tags such as \"library\" or \"economy\" in [info] tags, the mod shows up under those filters.",
       "docs_button": "View Full Spec",
       "close_button": "Close"
     },
-    "title": "Marketplace",
+    "title": "LeviMC",
     "sort_options": {
       "relevance": "Relevance",
       "popularity": "Popularity",
@@ -2709,7 +2709,7 @@
         "title": "GitHub (LeviLamina and mods)"
       },
       "ep_levimc": {
-        "title": "levimc.org (Marketplace)"
+        "title": "levimc.org"
       },
       "ep_github_proxy": {
         "title": "GitHub proxy ({{proxy}})",
@@ -2779,7 +2779,7 @@
     "mod_label": "Mod",
     "compatible_only": "Only instances whose game version this mod supports are listed.",
     "no_compatible_instance": "None of your instances runs a game version this mod supports, so all of them are listed.",
-    "not_in_catalog": "The link asks for {{id}}, which is not in the Marketplace or could not be looked up. Nothing was installed.",
+    "not_in_catalog": "The link asks for {{id}}, which is not on LeviMC or could not be looked up. Nothing was installed.",
     "load_failed": "The link asked for {{id}}. Nothing was installed.",
     "version_unavailable": "The link asks for version {{version}} of {{name}}, which has no build for {{platform}}. Nothing was installed; pick a version below instead.",
     "variant_unavailable": "The link asks for the {{variant}} variant of {{name}}, which has no build for {{platform}}. Nothing was installed.",

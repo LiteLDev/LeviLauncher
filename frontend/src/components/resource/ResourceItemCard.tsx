@@ -24,7 +24,7 @@ import type { ResourceItem } from "@/utils/resourceItem";
 import { renderMcText } from "@/utils/mcformat";
 
 /**
- * The statistics a list row of the Marketplace shows, in this order:
+ * The statistics a list row of the Resource Hub (LeviMC and CurseForge) shows, in this order:
  * downloads, heat (the LeviMC catalogue's popularity), how long ago it was
  * updated. A count that is missing or 0 is left out; counts are compact and
  * the date relative, with the full count and the date as tooltips.

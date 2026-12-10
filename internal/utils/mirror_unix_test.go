@@ -41,7 +41,7 @@ func TestDetectsChinaUserUnix(t *testing.T) {
 
 	clearEnv := func(t *testing.T) {
 		t.Helper()
-		for _, k := range []string{"LC_ALL", "LC_MESSAGES", "LANG", "LANGUAGE"} {
+		for _, k := range []string{"LC_ALL", "LC_MESSAGES", "LANG", "LANGUAGE", "TZ"} {
 			t.Setenv(k, "")
 		}
 	}

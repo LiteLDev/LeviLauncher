@@ -1,0 +1,67 @@
+package pkgmgr
+
+import (
+	"context"
+
+	"github.com/liteldev/LeviLauncher/internal/config"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/engine"
+)
+
+// HookConfirmation is a package whose hook commands need the user's
+// confirmation before they run (engine.HookConfirmation).
+type HookConfirmation = engine.HookConfirmation
+
+// ConfirmHooksFunc asks the user, once for all the packages, whether to run
+// their hook commands.
+type ConfirmHooksFunc func(ctx context.Context, packages []HookConfirmation) (bool, error)
+
+// HookPolicy is how one package operation treats hook commands, as lip's
+// --no-hooks and --yes do.
+type HookPolicy struct {
+	// NoHooks runs no hook command (--no-hooks), whatever run_hooks says.
+	NoHooks bool
+	// Confirm asks about the hook commands that need a confirmation; nil is
+	// ConfirmHooksUI. A command given --yes passes one that answers yes.
+	Confirm ConfirmHooksFunc
+}
+
+type hookPolicyKey struct{}
+
+// WithHookPolicy returns ctx carrying p for the package operations run with it.
+func WithHookPolicy(ctx context.Context, p HookPolicy) context.Context {
+	return context.WithValue(ctx, hookPolicyKey{}, p)
+}
+
+func hookPolicyOf(ctx context.Context) HookPolicy {
+	if ctx == nil {
+		return HookPolicy{}
+	}
+	p, _ := ctx.Value(hookPolicyKey{}).(HookPolicy)
+	return p
+}
+
+// ConfirmHooksUI asks the launcher window's user about hook commands; set by
+// the app (internal/app). nil, as in tests and without a window, answers yes,
+// as lip does without a terminal.
+var ConfirmHooksUI ConfirmHooksFunc
+
+// runHooksSetting is config.GetRunHooks; replaced in tests.
+var runHooksSetting = config.GetRunHooks
+
+// skipHooks reports whether an operation runs no hook command: run_hooks is
+// off, or the caller passed --no-hooks.
+func skipHooks(ctx context.Context) bool {
+	return hookPolicyOf(ctx).NoHooks || !runHooksSetting()
+}
+
+// confirmHooksFor is the engine's ConfirmHooks for an operation run with ctx.
+func confirmHooksFor(ctx context.Context) func(context.Context, []engine.HookConfirmation) (bool, error) {
+	confirm := hookPolicyOf(ctx).Confirm
+	if confirm == nil {
+		confirm = ConfirmHooksUI
+	}
+	if confirm == nil {
+		return nil
+	}
+	return func(ctx context.Context, p []engine.HookConfirmation) (bool, error) { return confirm(ctx, p) }
+}

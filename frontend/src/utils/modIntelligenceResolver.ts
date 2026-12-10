@@ -2,6 +2,7 @@ import * as types from "bindings/github.com/liteldev/LeviLauncher/internal/types
 import {
   compareSemverLike,
   isGameVersionCompatible,
+  gamesIncludeVersion,
   isLeviLaminaVersionCompatible,
   type PackageBasicInfo,
   type PackageFileInfo,
@@ -424,15 +425,21 @@ export const pickSetupTarget = (args: {
  * release's dependencies on the client game ("" when unknown: any does).
  */
 const isFileCompatible = (
-  file: Pick<PackageFileInfo, "llDependencyRanges" | "gameDependencyRanges">,
+  file: Pick<PackageFileInfo, "llDependencyRanges" | "gameDependencyRanges" | "games">,
   compatibleLLVersions: string[] | null,
   gameVersion = "",
 ): boolean => {
+  // The catalogue's games, worked out along every dependency, decide the
+  // game; the LeviLamina ranges are still checked.
+  if (gameVersion && file.games?.length && !gamesIncludeVersion(file.games, gameVersion)) {
+    return false;
+  }
   const gameRanges = Array.isArray(file.gameDependencyRanges)
     ? file.gameDependencyRanges
     : [];
   if (
     gameVersion &&
+    !file.games?.length &&
     gameRanges.length > 0 &&
     !isGameVersionCompatible(gameVersion, gameRanges)
   ) {

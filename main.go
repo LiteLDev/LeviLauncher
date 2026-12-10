@@ -427,7 +427,7 @@ func parseArgs() (initialURL string, autoLaunchVersion string, waitForPreviousIn
 	return initialURL, autoLaunchVersion, waitForPreviousInstance, debugMode
 }
 
-// deepLinkFromArgs returns the levilauncher:// link the launcher was started
+// deepLinkFromArgs returns the levimc:// link the launcher was started
 // with (Windows passes it as "%1"), or nil when there is none or it is not a
 // valid link; err explains a rejected one.
 func deepLinkFromArgs(args []string) (*deeplink.Request, error) {
@@ -648,7 +648,12 @@ func main() {
 
 	deepLink, deepLinkErr := deepLinkFromArgs(os.Args[1:])
 	if deepLinkErr != nil {
-		log.Printf("[startup] ignored the levilauncher:// link: %v", deepLinkErr)
+		log.Printf("[startup] ignored the levimc:// link: %v", deepLinkErr)
+	}
+	if deepLink != nil && deeplink.Default.HandOff(*deepLink) {
+		// A link of the server went to lip; the launcher has nothing to do.
+		log.Printf("[startup] handed %s to lip", deepLink)
+		return
 	}
 	if deepLink != nil {
 		// A link opens the window on the mod's page; it never starts a game.

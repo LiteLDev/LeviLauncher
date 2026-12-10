@@ -18,18 +18,28 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 )
 
-// The layout of an exported archive: lip.toml at its root; worlds, packs,
-// add-ons and mods as .mcworld, .mcpack, .mcaddon and .mcmod files under
-// content/, each an asset of its type whose src names it; and every other
-// file (configuration, the files of local packages) under files/ at its
-// workspace-relative path, placed by one "self" asset.
+// The layout of an exported archive, the one lip writes: lip.toml at its
+// root; worlds, packs, add-ons and mods as .mcworld, .mcpack, .mcaddon and
+// .mcmod files under content/mcworld/, content/mcpack/, content/mcaddon/ and
+// content/mcmod/, each an asset of its type whose src names it; the
+// configuration of mods under config/mcmod/<mod>/<path>, placed into mods/
+// and listed in preserve; and the files of local packages under files/ at
+// their workspace-relative path. One "self" asset places config/mcmod/ and
+// files/.
 const (
-	worldsPrefix = "content/worlds/"
-	packsPrefix  = "content/packs/"
-	addonsPrefix = "content/addons/"
-	modsPrefix   = "content/mods/"
+	worldsPrefix = "content/mcworld/"
+	packsPrefix  = "content/mcpack/"
+	addonsPrefix = "content/mcaddon/"
+	modsPrefix   = "content/mcmod/"
+	configPrefix = "config/mcmod/"
 	filesPrefix  = "files/"
 )
+
+// configArchivePath is where the configuration file rel
+// (mods/<mod>/<path>) goes in the archive: config/mcmod/<mod>/<path>.
+func configArchivePath(rel string) string {
+	return configPrefix + strings.TrimPrefix(rel, "mods/")
+}
 
 // Meta is what the exported package file says about the pack.
 type Meta struct {
@@ -119,7 +129,7 @@ func manifest(chosen []entry, meta Meta, platform, game string) ([]byte, error) 
 	deps.Set(pkgmodel.MinecraftID, strings.TrimSpace(game))
 	var assets []any
 	var preserve []any
-	hasFiles := false
+	hasConfigs, hasFiles := false, false
 	for _, e := range chosen {
 		switch e.item.Kind {
 		case KindDependency:
@@ -133,7 +143,7 @@ func manifest(chosen []entry, meta Meta, platform, game string) ([]byte, error) 
 		case KindMod:
 			assets = append(assets, typedAsset("mcmod", e.archive))
 		case KindConfig:
-			hasFiles = true
+			hasConfigs = true
 			for _, f := range e.item.Files {
 				preserve = append(preserve, escapeGlob(f))
 			}
@@ -141,13 +151,23 @@ func manifest(chosen []entry, meta Meta, platform, game string) ([]byte, error) 
 			hasFiles = true
 		}
 	}
-	if hasFiles {
+	if hasConfigs || hasFiles {
+		var places []any
+		addPlace := func(src, dest string) {
+			place := doc.NewObject()
+			place.Set("src", src)
+			place.Set("dest", dest)
+			places = append(places, place)
+		}
+		if hasConfigs {
+			addPlace(configPrefix, "mods/")
+		}
+		if hasFiles {
+			addPlace(filesPrefix, "")
+		}
 		self := doc.NewObject()
 		self.Set("type", "self")
-		place := doc.NewObject()
-		place.Set("src", filesPrefix)
-		place.Set("dest", "")
-		self.Set("place", []any{place})
+		self.Set("place", places)
 		assets = append(assets, self)
 	}
 
@@ -284,7 +304,11 @@ func (p *Plan) Write(ctx context.Context, src Source, sel Selection, meta Meta, 
 		case KindConfig, KindLocalPackage:
 			for _, rel := range e.item.Files {
 				abs := filepath.Join(src.InstanceDir, filepath.FromSlash(rel))
-				if err := addFile(zw, filesPrefix+rel, abs, w, written); err != nil {
+				name := filesPrefix + rel
+				if e.item.Kind == KindConfig {
+					name = configArchivePath(rel)
+				}
+				if err := addFile(zw, name, abs, w, written); err != nil {
 					return err
 				}
 			}

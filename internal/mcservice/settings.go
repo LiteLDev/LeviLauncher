@@ -135,3 +135,17 @@ func SetMinimizeToTray(enable bool) string {
 	}
 	return ""
 }
+
+// GetRunHooks returns run_hooks: whether package operations run the hook
+// commands of packages.
+func GetRunHooks() bool {
+	return config.GetRunHooks()
+}
+
+// SetRunHooks saves run_hooks.
+func SetRunHooks(enabled bool) string {
+	if err := config.Update(func(c *config.AppConfig) { c.RunHooks = &enabled }); err != nil {
+		return "ERR_WRITE_FILE"
+	}
+	return ""
+}

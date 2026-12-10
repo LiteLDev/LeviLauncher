@@ -57,6 +57,8 @@ import {
   SetGithubProxy,
   IsMirrorEnabled,
   SetMirrorEnabled,
+  GetRunHooks,
+  SetRunHooks,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
 import {
   GetInstallerDir,
@@ -414,6 +416,38 @@ export const SettingsPage: React.FC = () => {
       );
     } finally {
       setSavingPackageGithubProxy(false);
+    }
+  };
+
+  // run_hooks, as in lip: whether package operations run hook commands.
+  const [runHooks, setRunHooksState] = React.useState<boolean | null>(null);
+  React.useEffect(() => {
+    let cancelled = false;
+    GetRunHooks()
+      .then((value) => {
+        if (!cancelled) setRunHooksState(Boolean(value));
+      })
+      .catch(() => { });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const toggleRunHooks = async (enabled: boolean) => {
+    if (runHooks === null) return;
+    const previous = runHooks;
+    setRunHooksState(enabled);
+    try {
+      const error = await SetRunHooks(enabled);
+      if (error) {
+        setRunHooksState(previous);
+        toast(t("common.error"), {
+          description: t(`errors.${error}`, { defaultValue: error }),
+          variant: "danger",
+          timeout: 2000,
+        });
+      }
+    } catch {
+      setRunHooksState(previous);
     }
   };
 
@@ -2573,6 +2607,39 @@ export const SettingsPage: React.FC = () => {
                     </div>
                   </div>
                   {cleaningPackageCache ? <PackageTaskProgress className="-mt-2" /> : null}
+
+                  <Separator className="bg-surface-tertiary/50" />
+
+                  {/* run_hooks */}
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex flex-col gap-1 min-w-0">
+                      <p className="font-medium">
+                        {t("settings.packages.run_hooks.title")}
+                      </p>
+                      <p className="text-xs text-muted dark:text-zinc-400">
+                        {t("settings.packages.run_hooks.desc")}
+                      </p>
+                    </div>
+                    <Switch
+                      aria-label={t("settings.packages.run_hooks.title")}
+                      size="sm"
+                      isSelected={runHooks === true}
+                      isDisabled={runHooks === null}
+                      onChange={(isSelected: boolean) => {
+                        void toggleRunHooks(isSelected);
+                      }}
+                      className={"group"}
+                    >
+                      <Switch.Content>
+                        <Switch.Control
+                          className={"group-data-[selected]:bg-brand-500"}
+                        >
+                          <Switch.Thumb></Switch.Thumb>
+                        </Switch.Control>
+                        <span></span>
+                      </Switch.Content>
+                    </Switch>
+                  </div>
 
                   <Separator className="bg-surface-tertiary/50" />
 

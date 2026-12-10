@@ -6,7 +6,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
-// DeepLinkService hands levilauncher:// links to the frontend. Links are
+// DeepLinkService hands levimc:// links to the frontend. Links are
 // kept in deeplink.Default until the frontend takes them, so one that
 // arrives before the window loaded is not lost.
 type DeepLinkService struct{}

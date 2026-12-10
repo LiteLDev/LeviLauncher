@@ -3,11 +3,15 @@ package modindex
 import (
 	"context"
 	"errors"
+	"hash/crc32"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -132,5 +136,81 @@ func TestSourceCaches(t *testing.T) {
 	}
 	if d, _, _ := src.Cache.Load(); len(d) != 3 || d[0].Readmes != nil {
 		t.Fatal("the cache keeps the details without READMEs")
+	}
+}
+
+func TestSourceRevalidatesWithETagAndLastModified(t *testing.T) {
+	index := `{"mods": [{"id": "github.com/MarmieQi/LHolo", "side": ["client"], "platform": ["win-x64"]},
+  {"id": "github.com/LiteLDev/LegacyMoney", "side": ["client"], "platform": ["win-x64"]}]}`
+	docs := map[string]string{"/index.json": index,
+		"/github.com/MarmieQi/LHolo/index.json":       fixtureHolo,
+		"/github.com/LiteLDev/LegacyMoney/index.json": fixtureMoney}
+	var mu sync.Mutex
+	full, conditional := 0, 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		defer mu.Unlock()
+		path := r.URL.Path
+		body, ok := docs[path]
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		etag := `"` + strconv.FormatUint(uint64(crc32.ChecksumIEEE([]byte(body))), 16) + `"`
+		// The index answers with Last-Modified, the details with an ETag.
+		if path == "/index.json" {
+			w.Header().Set("Last-Modified", "Wed, 01 Jan 2026 00:00:00 GMT")
+			if r.Header.Get("If-Modified-Since") != "" {
+				conditional++
+				w.WriteHeader(http.StatusNotModified)
+				return
+			}
+		} else {
+			w.Header().Set("ETag", etag)
+			if r.Header.Get("If-None-Match") == etag {
+				conditional++
+				w.WriteHeader(http.StatusNotModified)
+				return
+			}
+		}
+		full++
+		_, _ = io.WriteString(w, body)
+	}))
+	defer srv.Close()
+	now := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
+	src := &Source{
+		Client: &Client{BaseURL: srv.URL, HTTP: srv.Client(), Timeout: 5 * time.Second},
+		Cache:  &Cache{Path: filepath.Join(t.TempDir(), "mod.json")},
+		Now:    func() time.Time { return now },
+	}
+	idx, _, _, err := src.Load(context.Background(), false)
+	if err != nil || len(idx.Packages) != 2 || full != 3 {
+		t.Fatalf("first load: %v, full %d", err, full)
+	}
+	// Fresh for DefaultMaxAge (10 minutes): no request.
+	now = now.Add(9 * time.Minute)
+	if _, _, _, err := src.Load(context.Background(), false); err != nil || full != 3 || conditional != 0 {
+		t.Fatalf("fresh: full %d conditional %d %v", full, conditional, err)
+	}
+	// Then revalidated: everything answers 304, nothing is downloaded.
+	now = now.Add(2 * time.Minute)
+	idx, at, stale, err := src.Load(context.Background(), false)
+	if err != nil || stale || !at.Equal(now) || len(idx.Packages) != 2 || full != 3 || conditional != 3 {
+		t.Fatalf("revalidated: %d packages, stale %v, full %d conditional %d, %v", len(idx.Packages), stale, full, conditional, err)
+	}
+	// A changed detail is downloaded again; the others are not.
+	mu.Lock()
+	docs["/github.com/MarmieQi/LHolo/index.json"] = strings.Replace(fixtureHolo, `"stars": 30`, `"stars": 31`, 1)
+	mu.Unlock()
+	idx, _, _, err = src.Load(context.Background(), true)
+	holo, _ := idx.Find("MarmieQi/LHolo")
+	if err != nil || full != 4 || conditional != 5 || holo == nil || holo.Stars != 31 {
+		t.Fatalf("changed detail: full %d conditional %d holo %+v %v", full, conditional, holo, err)
+	}
+	// Offline: the stale copy, however old.
+	srv.Close()
+	now = now.Add(24 * time.Hour)
+	if idx, _, stale, err := src.Load(context.Background(), false); idx == nil || !stale || err == nil || len(idx.Packages) != 2 {
+		t.Fatalf("offline: %v stale %v %v", idx, stale, err)
 	}
 }

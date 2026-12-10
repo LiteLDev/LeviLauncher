@@ -3,11 +3,13 @@ import { Events } from "@wailsio/runtime";
 import { TakePending } from "bindings/github.com/liteldev/LeviLauncher/internal/app/deeplinkservice";
 import { routeTo } from "@/constants/routes";
 
-/** Emitted by the backend when a levilauncher:// link is waiting (internal/deeplink). */
+/** Emitted by the backend when a levimc:// link is waiting (internal/deeplink). */
 const DEEP_LINK_EVENT = "deeplink.open";
 
 /**
- * Opens levilauncher:// links on the LeviMC Mods page of the mod they name.
+ * Opens levimc:// links on the LeviMC Mods page of the mod they name. A link
+ * of the server (`side=server`) is handed to lip by the backend; one that
+ * still arrives here found no lip, and the page tells the user to install it.
  * The backend keeps the latest link until it is taken, so a link that
  * started the launcher, or came while navigation was locked (onboarding, an
  * update, a running task), is opened once navigation is possible. The link
@@ -39,7 +41,7 @@ export const useDeepLinks = (
             : routeTo.modPackageFromLink(link),
         );
       } catch (err) {
-        console.warn("Failed to take the pending levilauncher:// link", err);
+        console.warn("Failed to take the pending levimc:// link", err);
       }
     };
     void take();

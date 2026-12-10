@@ -265,7 +265,7 @@ func resolveDarwinWindowSize(cfg config.AppConfig) (width, height int, persistIn
 func handleDarwinSecondInstanceArgs(args []string, deliverLink func(string) error, launchVersion func(string), focus func()) {
 	if raw, ok := deeplink.FromArgs(args); ok {
 		if err := deliverLink(raw); err != nil {
-			log.Printf("Ignored second-instance levilauncher:// link: %v", err)
+			log.Printf("Ignored second-instance levimc:// link: %v", err)
 		}
 		focus()
 		return
@@ -311,7 +311,12 @@ func main() {
 
 	deepLink, deepLinkErr := darwinDeepLinkFromArgs(os.Args[1:])
 	if deepLinkErr != nil {
-		log.Printf("[startup] ignored the levilauncher:// link: %v", deepLinkErr)
+		log.Printf("[startup] ignored the levimc:// link: %v", deepLinkErr)
+	}
+	if deepLink != nil && deeplink.Default.HandOff(*deepLink) {
+		// A link of the server went to lip; the launcher has nothing to do.
+		log.Printf("[startup] handed %s to lip", deepLink)
+		return
 	}
 	if deepLink != nil {
 		autoLaunchVersion = ""
@@ -403,12 +408,13 @@ func main() {
 		},
 	})
 
-	// macOS hands levilauncher:// links (CFBundleURLTypes in the Info.plist
+	// macOS hands levimc:// links (CFBundleURLTypes in the Info.plist
 	// that build/native/macos.py writes) to the running app as an Apple Event,
-	// also when the link started it. The link only opens the mod's page.
+	// also when the link started it. The link only opens the mod's page; one
+	// of the server goes to lip (deeplink.Inbox.Deliver).
 	a.Event.OnApplicationEvent(events.Common.ApplicationLaunchedWithUrl, func(event *application.ApplicationEvent) {
 		if _, err := deeplink.Default.DeliverRaw(event.Context().URL()); err != nil {
-			log.Printf("Ignored levilauncher:// link: %v", err)
+			log.Printf("Ignored levimc:// link: %v", err)
 			return
 		}
 		go launch.RestoreLauncherWindow()

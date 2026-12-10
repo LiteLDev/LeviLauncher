@@ -7,10 +7,32 @@ import "sync"
 // while the frontend cannot navigate (onboarding, an update, a locked page),
 // so it is kept rather than only emitted, and a newer link replaces an older
 // one that was not taken yet.
+//
+// A link of the server is not the launcher's: Deliver hands it to lip
+// (HandToLip) and keeps it only when that fails, so that the frontend can tell
+// the user to install lip.
 type Inbox struct {
 	mu      sync.Mutex
 	pending *Request
 	notify  func(Request)
+	// handOff hands a link of the server on; nil is HandToLip.
+	handOff func(Request) error
+}
+
+// HandOff hands r to lip when it is a link of the server, and reports
+// whether it did. A link of the client, or one that lip could not take, is
+// the launcher's.
+func (b *Inbox) HandOff(r Request) bool {
+	if !r.IsServer() {
+		return false
+	}
+	b.mu.Lock()
+	handOff := b.handOff
+	b.mu.Unlock()
+	if handOff == nil {
+		handOff = HandToLip
+	}
+	return handOff(r) == nil
 }
 
 // SetNotify sets the function Deliver calls after storing a link, typically
@@ -21,8 +43,13 @@ func (b *Inbox) SetNotify(notify func(Request)) {
 	b.mu.Unlock()
 }
 
-// Deliver stores r as the pending link and notifies.
+// Deliver hands r to lip when it is a link of the server (HandOff);
+// otherwise, or when that fails, it stores r as the pending link and
+// notifies.
 func (b *Inbox) Deliver(r Request) {
+	if b.HandOff(r) {
+		return
+	}
 	b.mu.Lock()
 	b.pending = &r
 	notify := b.notify

@@ -124,6 +124,15 @@ type File struct {
 	// satisfies (lip-package(7), "The client game"). They are neither in
 	// LLRanges nor in OtherDependencies.
 	GameRanges []string `json:"gameRanges"`
+	// Games are the client game versions (a.b.c) the catalogue says the
+	// version runs on (DetailVersion.Games); when present they decide the
+	// game's compatibility instead of GameRanges and the LeviLamina
+	// database. Nil when the catalogue gives none.
+	Games []string `json:"games,omitempty"`
+	// Inherited is true when LLRanges and GameRanges come from the
+	// dependencies of the version (inheritRanges), which itself declares
+	// neither.
+	Inherited bool `json:"inherited,omitempty"`
 	// Modpack is whether an entry of the version has the virtual dependency
 	// "@modpack": the version is a modpack (lip.toml(5), "Keys").
 	Modpack bool `json:"modpack,omitempty"`
@@ -224,6 +233,10 @@ type Detail struct {
 	// rank among the mods of the catalogue index (IndexStats); nil when the
 	// index was not read with the detail (FetchDetail).
 	CatalogStats *IndexStats `json:"catalogStats,omitempty"`
+	// Games are the game versions (a.b.c, newest first) the mod runs on, per
+	// side, as the catalogue works them out along dependencies; nil when the
+	// catalogue gives none.
+	Games *SideGames `json:"games,omitempty"`
 	// CatalogDeps is not in the document either: the catalogue's deps as
 	// UnmarshalJSON works them out from the document's order (see
 	// catalogDeps), kept by the Cache.
@@ -239,6 +252,17 @@ type DetailVersion struct {
 	Format int `json:"format,omitempty"`
 	// Variants maps a variant name ("" is the default) to its entries.
 	Variants map[string][]Entry `json:"variants"`
+	// Games are the game versions (a.b.c) the version runs on, per side, as
+	// the catalogue works them out from its dependencies on the game, on
+	// LeviLamina and on other mods; nil when the catalogue gives none.
+	Games *SideGames `json:"games,omitempty"`
+}
+
+// SideGames are the catalogue's "games": game versions (major.minor.patch)
+// per side, newest first; a side the catalogue does not know is absent.
+type SideGames struct {
+	Server []string `json:"server,omitempty"`
+	Client []string `json:"client,omitempty"`
 }
 
 // Entry is an entry of a variant: where it runs and what it depends on.
@@ -440,6 +464,9 @@ func variantsOf(d *Detail, identifier, side, platform string) []Variant {
 			// A pre-release is a version with a "-", whatever the flag says.
 			f := File{Version: version, Prerelease: !IsStable(version), Dependencies: map[string]string{}, LLRanges: []string{},
 				GameRanges: []string{}, OtherDependencies: map[string]string{}}
+			if side == pkgmodel.SideClient && ver.Games != nil && len(ver.Games.Client) > 0 {
+				f.Games = append([]string{}, ver.Games.Client...)
+			}
 			for _, e := range ver.Variants[key] {
 				if e.Side != side || !strings.EqualFold(e.Platform, platform) {
 					continue
@@ -743,6 +770,7 @@ func Build(details []*Detail) *Index {
 	for _, id := range relOrder {
 		idx.SelfVariants = append(idx.SelfVariants, *rel[id])
 	}
+	idx.inheritRanges()
 	sort.SliceStable(idx.SelfVariants, func(i, j int) bool {
 		a, b := idx.SelfVariants[i], idx.SelfVariants[j]
 		return localeCompare(firstNonEmpty(a.PackageName, a.Identifier), firstNonEmpty(b.PackageName, b.Identifier)) < 0

@@ -32,20 +32,24 @@ export const routeTo = {
   modPackage: (id: string): string =>
     ROUTES.modPackage.replace(":id", encodeURIComponent(String(id))),
   /**
-   * The package page opened by a levilauncher:// link: `link=1` makes the
+   * The package page opened by a levimc:// link: `link=1` makes the
    * page open its install dialog for `version` (the latest when empty) of
    * `variant` (the preferred one when empty), for the user to confirm.
+   * `side=server` marks a link of the server that lip, which installs
+   * server packages, was not found for: the page says to install lip.
    */
   modPackageFromLink: (link: {
     modulePath: string;
     version?: string;
     variant?: string;
+    side?: string;
   }): string => {
     const id = link.variant
       ? `${link.modulePath}#${link.variant}`
       : link.modulePath;
     const params = new URLSearchParams({ link: "1" });
     if (link.version) params.set("version", link.version);
+    if (link.side === "server") params.set("side", "server");
     return `${ROUTES.modPackage.replace(":id", encodeURIComponent(id))}?${params}`;
   },
   contentWorldEditor: (path: string): string =>

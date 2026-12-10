@@ -56,8 +56,8 @@ type modBackend struct {
 }
 
 // catalogMaxAge is how long the cached catalogue is used before it is
-// fetched again (a full fetch takes many seconds).
-const catalogMaxAge = 30 * time.Minute
+// revalidated with the server (only changed documents are downloaded).
+const catalogMaxAge = modindex.DefaultMaxAge
 
 var modOps = defaultModBackend()
 

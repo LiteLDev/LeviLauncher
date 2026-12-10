@@ -39,6 +39,9 @@ type AppConfig struct {
 	// CurrentInstance is the default instance of the command line ("use"),
 	// the instance commands act on when none is named.
 	CurrentInstance string `json:"current_instance,omitempty"`
+	// RunHooks is lip's run_hooks: whether package operations run the hook
+	// commands of packages (those the user lets run). nil is true.
+	RunHooks *bool `json:"run_hooks,omitempty"`
 }
 
 const (
@@ -353,4 +356,11 @@ func GetCurrentInstance() string {
 func SetCurrentInstance(name string) error {
 	name = strings.TrimSpace(name)
 	return Update(func(c *AppConfig) { c.CurrentInstance = name })
+}
+
+// GetRunHooks returns run_hooks: whether package operations run the hook
+// commands of packages; true unless the user turned it off.
+func GetRunHooks() bool {
+	c, _ := Load()
+	return c.RunHooks == nil || *c.RunHooks
 }

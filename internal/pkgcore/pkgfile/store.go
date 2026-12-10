@@ -245,7 +245,7 @@ func (lf *lockFile) toModel() *pkgmodel.LockFile {
 			files[j] = *f
 		}
 		lp := pkgmodel.LockedPackage{Manifest: p.manifest, Variant: p.variant, Explicit: p.explicit,
-			Ref: p.ref, Files: files, Worlds: p.worlds}
+			Ref: p.ref, Files: files, Worlds: p.worlds, HooksConfirmed: p.hooksConfirmed}
 		for _, o := range p.overrides {
 			lp.Overrides = append(lp.Overrides, pkgmodel.FileOverride{Path: o.path, Owner: o.owner,
 				Backup: o.backup, Executable: o.executable})
@@ -392,7 +392,8 @@ func describePackage(manifest any, variant string) string {
 // format, side, platform and packages; for each package its manifest (as
 // it is), variant, explicit, ref, commit (left out when ""), files and
 // overrides (left out when empty; an override's executable left out when
-// false) and worlds (left out when empty).
+// false), worlds (left out when empty) and hooks_confirmed (left out when
+// "").
 func MarshalWorkspace(lf *pkgmodel.LockFile) []byte {
 	root := doc.NewObject()
 	root.Set(pkgmodel.FormatKey, json.Number(fmt.Sprint(lf.Format)))
@@ -413,6 +414,9 @@ func MarshalWorkspace(lf *pkgmodel.LockFile) []byte {
 			files[j] = f
 		}
 		o.Set("files", files)
+		if p.HooksConfirmed != "" {
+			o.Set("hooks_confirmed", p.HooksConfirmed)
+		}
 		if len(p.Overrides) > 0 {
 			overrides := make([]any, len(p.Overrides))
 			for j, ov := range p.Overrides {

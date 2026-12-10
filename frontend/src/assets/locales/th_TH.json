@@ -650,6 +650,10 @@
         "preset_custom": "กำหนดเอง",
         "save_success": "บันทึกพร็อกซี GitHub แล้ว",
         "save_failed": "บันทึกพร็อกซี GitHub ไม่สำเร็จ"
+      },
+      "run_hooks": {
+        "title": "Run hook commands",
+        "desc": "Run the commands that packages run when they are installed or uninstalled (lip's run_hooks). New or changed commands are shown for you to confirm first."
       }
     },
     "mirror_source": {
@@ -2710,7 +2714,7 @@
     "retry_in_game": "กลับไปที่เกมแล้วเลือกลงชื่อเข้าใช้อีกครั้ง"
   },
   "deeplink": {
-    "dialog_notice": "ลิงก์ levilauncher:// จากเว็บไซต์หรือแอปอื่นขอติดตั้งม็อดนี้ จะยังไม่มีการติดตั้งใด ๆ จนกว่าคุณจะเลือกชุดติดตั้งเกมและยืนยัน",
+    "dialog_notice": "ลิงก์ levimc:// จากเว็บไซต์หรือแอปอื่นขอติดตั้งม็อดนี้ จะยังไม่มีการติดตั้งใด ๆ จนกว่าคุณจะเลือกชุดติดตั้งเกมและยืนยัน",
     "mod_label": "ม็อด",
     "compatible_only": "แสดงเฉพาะชุดติดตั้งเกมที่เวอร์ชันเกมรองรับม็อดนี้",
     "no_compatible_instance": "ไม่มีชุดติดตั้งเกมใดที่ใช้เวอร์ชันเกมที่ม็อดนี้รองรับ จึงแสดงชุดติดตั้งเกมทั้งหมด",
@@ -2719,7 +2723,8 @@
     "version_unavailable": "ลิงก์ขอ {{name}} เวอร์ชัน {{version}} ซึ่งไม่มีบิลด์สำหรับ {{platform}} ไม่มีการติดตั้งใด ๆ โปรดเลือกเวอร์ชันด้านล่างแทน",
     "variant_unavailable": "ลิงก์ขอ {{name}} รูปแบบย่อย {{variant}} ซึ่งไม่มีบิลด์สำหรับ {{platform}} ไม่มีการติดตั้งใด ๆ",
     "no_installable_version": "{{name}} ไม่มีเวอร์ชันที่ติดตั้งบน {{platform}} ได้ ไม่มีการติดตั้งใด ๆ",
-    "no_instances": "ลิงก์ขอติดตั้งม็อด แต่ยังไม่มีชุดติดตั้งเกม โปรดสร้างชุดติดตั้งเกมแล้วเปิดลิงก์อีกครั้ง"
+    "no_instances": "ลิงก์ขอติดตั้งม็อด แต่ยังไม่มีชุดติดตั้งเกม โปรดสร้างชุดติดตั้งเกมแล้วเปิดลิงก์อีกครั้ง",
+    "server_needs_lip": "ลิงก์นี้ขอติดตั้ง {{name}} บนเซิร์ฟเวอร์ ซึ่งติดตั้งด้วย lip แต่ไม่พบ lip: ดาวน์โหลดจาก {{url}} แล้วเปิดลิงก์อีกครั้ง ยังไม่มีการติดตั้งใด ๆ"
   },
   "import": {
     "file_filter": "ไฟล์ที่นำเข้าได้",
@@ -2870,6 +2875,16 @@
       "installer_missing": "ไม่มีตัวติดตั้งให้ดาวน์โหลดสำหรับเกมเวอร์ชันนี้",
       "download_started": "กำลังดาวน์โหลด Minecraft {{version}} เมื่อเสร็จจะถามให้สร้างอินสแตนซ์",
       "failed": "นำเข้าม็อดแพ็กนี้ไม่ได้ ({{code}})"
+    }
+  },
+  "packages": {
+    "hooks_confirm": {
+      "title": "Run the commands of these packages?",
+      "body": "These packages run commands on this computer when they are installed or uninstalled. Run them only if you trust the packages.",
+      "run": "Run commands",
+      "skip": "Skip commands",
+      "uninstall": "uninstall",
+      "hint": "Skipping installs the packages without their commands. You are asked again for commands that change. Settings → Packages turns hook commands off."
     }
   }
 }

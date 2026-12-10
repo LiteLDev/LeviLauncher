@@ -77,6 +77,7 @@ var newEngine = func(ctx context.Context, workDir string, r report.Reporter) pac
 	if read := readCurseForge(); read != nil {
 		options.ReadCurseForge = read
 	}
+	options.ConfirmHooks = confirmHooksFor(ctx)
 	configureHostEngine(&options)
 	return engine.New(workDir, options, r)
 }
@@ -365,7 +366,7 @@ func CacheClean(ctx context.Context) error {
 func InstallPackages(ctx context.Context, workDir string, packages []string) error {
 	pkgs := normalizePackages(packages)
 	return runPackageTask(ctx, "Install", workDir, pkgs, true, true, func(ctx context.Context, e packageEngine) error {
-		return e.Install(ctx, pkgs, false, false, false)
+		return e.Install(ctx, pkgs, false, skipHooks(ctx), false)
 	})
 }
 
@@ -373,7 +374,7 @@ func InstallPackages(ctx context.Context, workDir string, packages []string) err
 func UpdatePackages(ctx context.Context, workDir string, packages []string) error {
 	pkgs := normalizePackages(packages)
 	return runPackageTask(ctx, "Update", workDir, pkgs, true, true, func(ctx context.Context, e packageEngine) error {
-		return e.Update(ctx, pkgs, false, false)
+		return e.Update(ctx, pkgs, false, skipHooks(ctx))
 	})
 }
 
@@ -382,7 +383,7 @@ func UpdatePackages(ctx context.Context, workDir string, packages []string) erro
 func UninstallPackages(ctx context.Context, workDir string, packages []string, noDependencies bool) error {
 	pkgs := normalizePackages(packages)
 	return runPackageTask(ctx, "Uninstall", workDir, pkgs, true, true, func(ctx context.Context, e packageEngine) error {
-		return e.Uninstall(ctx, pkgs, false, false, noDependencies)
+		return e.Uninstall(ctx, pkgs, false, skipHooks(ctx), noDependencies)
 	})
 }
 

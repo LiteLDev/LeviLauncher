@@ -155,6 +155,8 @@ type lockedPackage struct {
 	// overrides may hold nils, for JSON null items.
 	overrides []*fileOverride
 	worlds    []string
+	// hooksConfirmed is "hooks_confirmed" when it is a hooks hash, else "".
+	hooksConfirmed string
 }
 
 // fileOverride is an item of a package's "overrides" as read; a missing
@@ -276,6 +278,11 @@ func deserializePackage(o *doc.Object, at string, start offset) (*lockedPackage,
 			p.overrides, err = deserializeOverrides(v, path)
 		case "worlds":
 			p.worlds, err = deserializeWorlds(v, path)
+		case "hooks_confirmed":
+			// A value that is not a hooks hash confirms nothing.
+			if s, ok := v.(string); ok && pkgmodel.IsHooksHash(s) {
+				p.hooksConfirmed = s
+			}
 		default:
 			return nil
 		}

@@ -72,7 +72,7 @@ func TestExportModpackOfAnInstance(t *testing.T) {
 	zr.Close()
 	slices.Sort(names)
 	// A mod added by hand is an asset of type "mcmod".
-	if !slices.Equal(names, []string{"content/mods/Raw.mcmod", "content/worlds/Home.mcworld", "lip.toml"}) {
+	if !slices.Equal(names, []string{"content/mcmod/Raw.mcmod", "content/mcworld/Home.mcworld", "lip.toml"}) {
 		t.Errorf("archive %v", names)
 	}
 

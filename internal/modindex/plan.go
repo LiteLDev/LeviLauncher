@@ -75,6 +75,18 @@ type Plan struct {
 }
 
 func (in PlanInput) supportsGame(f File, game string) bool {
+	// The catalogue's games, worked out along every dependency, decide;
+	// a LeviLamina the version needs must still exist for the game when the
+	// database is at hand.
+	if len(f.Games) > 0 {
+		if !GamesInclude(f.Games, game) {
+			return false
+		}
+		if len(f.LLRanges) == 0 || len(in.DB) == 0 {
+			return true
+		}
+		return contains(SupportedGameVersions(f.LLRanges, in.DB), game)
+	}
 	if len(f.GameRanges) > 0 && !GameCompatible(game, f.GameRanges) {
 		return false
 	}
@@ -187,7 +199,9 @@ func Decide(in PlanInput) Plan {
 	p.File, p.Version = *file, file.Version
 	p.RequiresLoader = len(file.LLRanges) > 0
 	p.GameCompatible = in.supportsGame(*file, game)
-	if p.RequiresLoader && len(in.DB) > 0 {
+	if len(file.Games) > 0 {
+		p.SupportedGames = append([]string{}, file.Games...)
+	} else if p.RequiresLoader && len(in.DB) > 0 {
 		p.SupportedGames = filterGames(SupportedGameVersions(file.LLRanges, in.DB), file.GameRanges)
 	}
 	p.InstalledLoader = strings.TrimSpace(in.Loader.InstalledVersion)
@@ -245,7 +259,7 @@ func Decide(in PlanInput) Plan {
 	switch {
 	case p.RequiresLoader && len(in.DB) == 0:
 		p.Blocker = BlockLoaderDBUnavailable
-	case (p.RequiresLoader || len(file.GameRanges) > 0) && !p.GameCompatible:
+	case (p.RequiresLoader || len(file.GameRanges) > 0 || len(file.Games) > 0) && !p.GameCompatible:
 		p.Blocker = BlockGameUnsupported
 	case checkFailed:
 		p.Blocker = BlockLoaderCheckFailed

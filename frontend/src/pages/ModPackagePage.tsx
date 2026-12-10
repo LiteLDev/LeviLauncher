@@ -268,9 +268,9 @@ const ModPackagePage: React.FC = () => {
     useState<string>("");
   const [actionRunning, setActionRunning] = useState<boolean>(false);
   const [instancesLoaded, setInstancesLoaded] = useState<boolean>(false);
-  // The install dialog was opened by a levilauncher:// link.
+  // The install dialog was opened by a levimc:// link.
   const [linkDialog, setLinkDialog] = useState<boolean>(false);
-  // Why a levilauncher:// link could not open the install dialog.
+  // Why a levimc:// link could not open the install dialog.
   const [linkProblem, setLinkProblem] = useState<string>("");
   const handledLinkKeyRef = useRef<string>("");
 
@@ -1101,16 +1101,21 @@ const ModPackagePage: React.FC = () => {
     if (!installDialogOpen) setLinkDialog(false);
   }, [installDialogOpen]);
 
-  // A levilauncher:// link (useDeepLinks) opens this page with `link=1`, the
+  // A levimc:// link (useDeepLinks) opens this page with `link=1`, the
   // version in `version` and the variant after `#` in the id. It only opens
   // the install dialog; the user picks the instance and confirms.
-  const linkRequest = useMemo<{ version: string; variant: string } | null>(() => {
+  const linkRequest = useMemo<{
+    version: string;
+    variant: string;
+    server: boolean;
+  } | null>(() => {
     const params = new URLSearchParams(location.search);
     if (params.get("link") !== "1") return null;
     const hash = identifier.indexOf("#");
     return {
       version: String(params.get("version") || "").trim(),
       variant: hash < 0 ? "" : identifier.slice(hash + 1).trim(),
+      server: params.get("side") === "server",
     };
   }, [identifier, location.search]);
 
@@ -1133,6 +1138,13 @@ const ModPackagePage: React.FC = () => {
     handledLinkKeyRef.current = location.key;
 
     const name = pkg.name || pkg.identifier;
+    // A link of the server is lip's; the backend found no lip to hand it to.
+    if (linkRequest.server) {
+      setLinkProblem(
+        t("deeplink.server_needs_lip", { name, url: "https://levimc.org/lip/" }),
+      );
+      return;
+    }
     if (
       linkRequest.variant &&
       !visiblePackageVariants.some((variant) => variant.key === linkRequest.variant)

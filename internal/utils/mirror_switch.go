@@ -1,7 +1,6 @@
 package utils
 
 import (
-	"runtime"
 	"strings"
 
 	"github.com/liteldev/LeviLauncher/internal/config"
@@ -18,12 +17,46 @@ func IsMirrorEnabled() bool {
 }
 
 // detectsChinaUser reports whether the current session appears to be used from
-// mainland China, based on time zone and locale settings.
+// mainland China, by the rule lip and LeviLauncher-Android share
+// (IsMainlandChina) applied to this system's time zone and locales.
 func detectsChinaUser() bool {
-	if runtime.GOOS == "windows" {
-		return isWindowsTimeZoneChina() && isWindowsLocaleZhCN()
+	return IsMainlandChina(systemTimeZone(), systemLocales())
+}
+
+// mainlandChinaTimeZones are the time zones of mainland China: the IANA ids
+// and the Windows id "China Standard Time".
+var mainlandChinaTimeZones = []string{
+	"Asia/Shanghai", "Asia/Chongqing", "Asia/Chungking", "Asia/Harbin", "Asia/Urumqi", "PRC",
+	"China Standard Time",
+}
+
+// IsMainlandChina is the region rule of the automatic mirror, the same in lip
+// (protocol/config.toml.md, "Region") and LeviLauncher-Android: the time zone
+// is one of mainland China (compared case-insensitively), OR one of the
+// locales has the region CN (IsMainlandChinaLocale) or is the bare language
+// "zh", with no region or script. Either condition is enough.
+func IsMainlandChina(timeZone string, locales []string) bool {
+	tz := strings.TrimSpace(timeZone)
+	for _, z := range mainlandChinaTimeZones {
+		if strings.EqualFold(tz, z) {
+			return true
+		}
 	}
-	return isUnixChinaTimeZone() || isUnixChinaLocale()
+	for _, l := range locales {
+		if IsMainlandChinaLocale(l) || isBareChinese(l) {
+			return true
+		}
+	}
+	return false
+}
+
+// isBareChinese reports whether locale is the language "zh" alone, after
+// cutting an encoding (.UTF-8) or modifier (@...).
+func isBareChinese(locale string) bool {
+	tag := strings.TrimSpace(locale)
+	tag, _, _ = strings.Cut(tag, "@")
+	tag, _, _ = strings.Cut(tag, ".")
+	return strings.EqualFold(tag, "zh")
 }
 
 // IsMainlandChinaLocale reports whether a POSIX/BCP-47/AppleLocale tag targets
@@ -45,18 +78,12 @@ func IsMainlandChinaLocale(locale string) bool {
 	return false
 }
 
-func isZhCnLocaleValue(v string) bool {
-	s := strings.ToLower(strings.TrimSpace(v))
-	if s == "" {
-		return false
+// zoneFromPath returns the IANA id of a zoneinfo path such as
+// /var/db/timezone/zoneinfo/Asia/Shanghai, or the text itself.
+func zoneFromPath(p string) string {
+	p = strings.TrimSpace(p)
+	if _, after, ok := strings.Cut(p, "zoneinfo/"); ok {
+		return after
 	}
-	s = strings.ReplaceAll(s, "_", "-")
-	s = strings.TrimPrefix(s, "0x")
-	if strings.HasPrefix(s, "zh-cn") || s == "zh" || s == "zh-hans" {
-		return true
-	}
-	if strings.Contains(s, "chinese (simplified") {
-		return true
-	}
-	return s == "804" || s == "0804" || s == "00000804"
+	return p
 }

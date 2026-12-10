@@ -404,6 +404,10 @@
         "preset_custom": "Personalizzato",
         "save_success": "Proxy GitHub salvato",
         "save_failed": "Impossibile salvare il proxy GitHub"
+      },
+      "run_hooks": {
+        "title": "Run hook commands",
+        "desc": "Run the commands that packages run when they are installed or uninstalled (lip's run_hooks). New or changed commands are shown for you to confirm first."
       }
     },
     "mirror_source": {
@@ -1701,7 +1705,7 @@
     "resolving_download": "Recupero del link…"
   },
   "deeplink": {
-    "dialog_notice": "Un link levilauncher://, da un sito web o da un'altra app, ha chiesto di installare questa mod. Non viene installato nulla finché non scegli un'istanza e confermi.",
+    "dialog_notice": "Un link levimc://, da un sito web o da un'altra app, ha chiesto di installare questa mod. Non viene installato nulla finché non scegli un'istanza e confermi.",
     "mod_label": "Mod",
     "compatible_only": "Sono elencate solo le istanze con una versione del gioco supportata da questa mod.",
     "no_compatible_instance": "Nessuna delle tue istanze usa una versione del gioco supportata da questa mod, quindi sono elencate tutte.",
@@ -1710,7 +1714,8 @@
     "version_unavailable": "Il link chiede la versione {{version}} di {{name}}, che non ha una build per {{platform}}. Non è stato installato nulla; scegli un'altra versione qui sotto.",
     "variant_unavailable": "Il link chiede la variante {{variant}} di {{name}}, che non ha una build per {{platform}}. Non è stato installato nulla.",
     "no_installable_version": "{{name}} non ha versioni installabili su {{platform}}. Non è stato installato nulla.",
-    "no_instances": "Il link chiede di installare una mod, ma non c'è ancora nessuna istanza. Creane una, poi riapri il link."
+    "no_instances": "Il link chiede di installare una mod, ma non c'è ancora nessuna istanza. Creane una, poi riapri il link.",
+    "server_needs_lip": "Il link chiede di installare {{name}} su un server. I server si installano con lip, che non è installato: scaricalo da {{url}} e riapri il link. Non è stato installato nulla."
   },
   "import": {
     "file_filter": "File importabili",
@@ -1861,6 +1866,16 @@
       "installer_missing": "Nessun programma di installazione disponibile per questa versione del gioco.",
       "download_started": "Download di Minecraft {{version}} in corso. Al termine ti verrà chiesto di creare l’istanza.",
       "failed": "Impossibile importare questo modpack ({{code}})"
+    }
+  },
+  "packages": {
+    "hooks_confirm": {
+      "title": "Run the commands of these packages?",
+      "body": "These packages run commands on this computer when they are installed or uninstalled. Run them only if you trust the packages.",
+      "run": "Run commands",
+      "skip": "Skip commands",
+      "uninstall": "uninstall",
+      "hint": "Skipping installs the packages without their commands. You are asked again for commands that change. Settings → Packages turns hook commands off."
     }
   }
 }

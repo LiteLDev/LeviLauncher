@@ -404,6 +404,10 @@
         "preset_custom": "Свой",
         "save_success": "Прокси GitHub сохранён",
         "save_failed": "Не удалось сохранить прокси GitHub"
+      },
+      "run_hooks": {
+        "title": "Run hook commands",
+        "desc": "Run the commands that packages run when they are installed or uninstalled (lip's run_hooks). New or changed commands are shown for you to confirm first."
       }
     },
     "mirror_source": {
@@ -1700,7 +1704,7 @@
     "resolving_download": "Получение ссылки…"
   },
   "deeplink": {
-    "dialog_notice": "Ссылка levilauncher:// с сайта или из другого приложения запрашивает установку этого мода. Ничего не будет установлено, пока вы не выберете экземпляр и не подтвердите.",
+    "dialog_notice": "Ссылка levimc:// с сайта или из другого приложения запрашивает установку этого мода. Ничего не будет установлено, пока вы не выберете экземпляр и не подтвердите.",
     "mod_label": "Мод",
     "compatible_only": "Показаны только экземпляры с версией игры, которую поддерживает этот мод.",
     "no_compatible_instance": "Ни один из ваших экземпляров не использует версию игры, которую поддерживает этот мод, поэтому показаны все.",
@@ -1709,7 +1713,8 @@
     "version_unavailable": "Ссылка запрашивает версию {{version}} мода {{name}}, для которой нет сборки для {{platform}}. Ничего не установлено; выберите другую версию ниже.",
     "variant_unavailable": "Ссылка запрашивает вариант {{variant}} мода {{name}}, для которого нет сборки для {{platform}}. Ничего не установлено.",
     "no_installable_version": "У {{name}} нет версий, которые можно установить на {{platform}}. Ничего не установлено.",
-    "no_instances": "Ссылка запрашивает установку мода, но экземпляров пока нет. Создайте экземпляр и откройте ссылку снова."
+    "no_instances": "Ссылка запрашивает установку мода, но экземпляров пока нет. Создайте экземпляр и откройте ссылку снова.",
+    "server_needs_lip": "Ссылка запрашивает установку {{name}} на сервер. Серверы устанавливаются через lip, который не установлен: скачайте его с {{url}} и откройте ссылку снова. Ничего не установлено."
   },
   "import": {
     "file_filter": "Импортируемые файлы",
@@ -1860,6 +1865,16 @@
       "installer_missing": "Для этой версии игры нет доступного установщика.",
       "download_started": "Скачивается Minecraft {{version}}. После загрузки вам предложат создать инстанцию.",
       "failed": "Не удаётся импортировать этот модпак ({{code}})"
+    }
+  },
+  "packages": {
+    "hooks_confirm": {
+      "title": "Run the commands of these packages?",
+      "body": "These packages run commands on this computer when they are installed or uninstalled. Run them only if you trust the packages.",
+      "run": "Run commands",
+      "skip": "Skip commands",
+      "uninstall": "uninstall",
+      "hint": "Skipping installs the packages without their commands. You are asked again for commands that change. Settings → Packages turns hook commands off."
     }
   }
 }

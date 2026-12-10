@@ -40,6 +40,7 @@ import { useAppModals } from "@/hooks/useAppModals";
 import { useDeepLinks } from "@/hooks/useDeepLinks";
 import { ROUTES } from "@/constants/routes";
 import { OverlayBoundary } from "@/components/OverlayBoundary";
+import { HooksConfirmModal } from "@/components/HooksConfirmModal";
 import { markStartupVisualReady } from "@/utils/startupState";
 
 // Lazy load pages
@@ -267,7 +268,7 @@ function App() {
   }, []);
 
   const effectiveNavLocked = navLocked || isUpdatingMode || isOnboardingMode;
-  // levilauncher:// links wait while navigation is locked or a first-run
+  // levimc:// links wait while navigation is locked or a first-run
   // modal (terms, analytics) still needs an answer.
   useDeepLinks(
     effectiveNavLocked || termsOpen || analyticsPromptOpen,
@@ -535,6 +536,7 @@ function App() {
                             />
                           </Suspense>
                         ) : null}
+                        <HooksConfirmModal />
                       </div>
                     </PackageTaskConsoleProvider>
                     </DiagnosticsProvider>

@@ -1334,6 +1334,7 @@
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED": "ติดตั้งแพ็กเกจที่จัดการไว้บางรายการไม่สำเร็จ",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING": "แพ็กเกจที่จัดการไว้บางรายการไม่ได้ถูกกู้คืน",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "เวอร์ชันแพ็กเกจที่จัดการไว้บางรายการไม่ตรงกับข้อมูลสำรอง",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFIG_MOD_MISSING": "การตั้งค่าม็อดบางรายการไม่ได้รับการกู้คืน เนื่องจากไม่ได้ติดตั้งม็อดนั้น",
     "ERR_AUTH_FAILED": "ลงชื่อเข้าใช้หรือยืนยันสิทธิ์ Microsoft ไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "ERR_AUTH_BROWSER_STORE_UNAVAILABLE": "ไม่สามารถใช้การยืนยันสิทธิ์ติดตั้งจาก Microsoft Store ได้ โปรดลงชื่อเข้าใช้ด้วยบัญชี Microsoft ที่เป็นเจ้าของเกมอีกครั้ง แล้วลองใหม่",
     "ERR_AUTH_TIMEOUT": "หมดเวลาลงชื่อเข้าใช้ โปรดลองอีกครั้ง",

@@ -1046,6 +1046,7 @@
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED": "일부 관리 패키지를 설치하지 못했습니다",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING": "일부 관리 패키지가 복원되지 않았습니다",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "일부 관리 패키지 버전이 백업과 일치하지 않습니다",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFIG_MOD_MISSING": "해당 모드가 설치되어 있지 않아 일부 모드 설정을 복원하지 못했습니다",
     "ERR_AUTH_FAILED": "현재 계정의 다운로드를 인증할 수 없습니다. 연결을 확인하고 런처 아바타에서 계정을 새로 고친 후 다시 시도하세요.",
     "ERR_AUTH_TIMEOUT": "로그인 시간이 초과되었습니다. 다시 시도하세요.",
     "ERR_AUTH_DEVICE_CACHE": "장치 인증 캐시를 읽을 수 없습니다. 현재 Windows 사용자와 파일 권한을 확인하세요.",

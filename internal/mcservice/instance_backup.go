@@ -51,6 +51,11 @@ var (
 
 var instanceBackupFetchLeviLaminaVersionDB = FetchLeviLaminaVersionDB
 
+// instanceBackupWriteLegacyFormat makes BackupInstance write the older
+// backup-manifest.json archive instead of a .levibackup; tests of the
+// reader of that format set it.
+var instanceBackupWriteLegacyFormat = false
+
 // Restore reinstalls packages and checks their state through these, so
 // tests can observe the per-package progress without running the package manager.
 var (
@@ -446,6 +451,8 @@ type instanceBackupArchive struct {
 	manifest     instanceBackupManifest
 	gameDataRoot string
 	modsRawRoot  string
+	// levibackup is the manifest of a .levibackup, nil for the older format.
+	levibackup *levibackupManifest
 }
 
 type instanceBackupSourceEntry struct {
@@ -553,18 +560,40 @@ func BackupInstance(name string, request types.InstanceBackupRequest) types.Inst
 		}
 		plan.safeGameDataEntries = entries
 	}
-	scan := &instanceBackupZipSink{}
-	if err := writeInstanceBackupScopes(scan, plan); err != nil {
+	// The archive is a .levibackup: the writer's paths are mapped to its
+	// sections. The dry run records the sections and origins the manifest
+	// lists; the real pass maps the same paths the same way.
+	mapper := newLevibackupMapper(ctx.gameDataPath, ctx.packageType)
+	mapName := mapper.mapName
+	if instanceBackupWriteLegacyFormat {
+		mapName = nil
+	}
+	modsSelected := containsString(selectedScopes, instanceBackupScopeMods)
+	writeAll := func(sink *instanceBackupZipSink) error {
+		if err := writeInstanceBackupScopes(sink, plan); err != nil {
+			return err
+		}
+		if modsSelected && !instanceBackupWriteLegacyFormat {
+			return writeLevibackupModConfigs(sink, ctx.modsPath, pkgList, mapper.sections)
+		}
+		return nil
+	}
+	scan := &instanceBackupZipSink{mapName: mapName}
+	if err := writeAll(scan); err != nil {
 		result.ErrorCode = mapInstanceBackupScopesErrorCode(err)
 		return result
 	}
 	progress := newInstanceBackupCreateProgress(scan.files, scan.bytes)
 
 	now := time.Now()
+	extension := levibackupExtension
+	if instanceBackupWriteLegacyFormat {
+		extension = ".zip"
+	}
 	safeName := sanitizeInstanceBackupSegment(ctx.info.Name, "instance")
 	archivePath := filepath.Join(
 		ctx.info.BackupDir,
-		fmt.Sprintf("%s_%s.zip", safeName, now.Format("20060102-150405")),
+		fmt.Sprintf("%s_%s%s", safeName, now.Format("20060102-150405"), extension),
 	)
 	// The archive is written to a staging file and renamed into place, so a
 	// crash never leaves a partial archive under its final name.
@@ -591,29 +620,36 @@ func BackupInstance(name string, request types.InstanceBackupRequest) types.Inst
 		}
 	}()
 
-	manifest := instanceBackupManifest{
-		PackageType:           ctx.packageType,
-		FormatVersion:         instanceBackupFormatVersion,
-		Name:                  ctx.info.Name,
-		GameVersion:           ctx.gameVersion,
-		Type:                  ctx.versionType,
-		EnableIsolation:       ctx.enableIsolation,
-		CreatedAt:             now,
-		SelectedScopes:        append([]string{}, selectedScopes...),
-		ScopeModes:            copyStringMap(scopeModes),
-		BedrockWhitelistRoots: append([]string{}, instanceBackupSafeBedrockRoots...),
-		Packages:              cloneInstanceBackupModsPackages(pkgList),
-		RawModFolders:         append([]string{}, rawModFolders...),
-	}
-	if err := writeInstanceBackupManifestToZip(zw, manifest); err != nil {
+	if instanceBackupWriteLegacyFormat {
+		manifest := instanceBackupManifest{
+			PackageType:           ctx.packageType,
+			FormatVersion:         instanceBackupFormatVersion,
+			Name:                  ctx.info.Name,
+			GameVersion:           ctx.gameVersion,
+			Type:                  ctx.versionType,
+			EnableIsolation:       ctx.enableIsolation,
+			CreatedAt:             now,
+			SelectedScopes:        append([]string{}, selectedScopes...),
+			ScopeModes:            copyStringMap(scopeModes),
+			BedrockWhitelistRoots: append([]string{}, instanceBackupSafeBedrockRoots...),
+			Packages:              cloneInstanceBackupModsPackages(pkgList),
+			RawModFolders:         append([]string{}, rawModFolders...),
+		}
+		if err := writeInstanceBackupManifestToZip(zw, manifest); err != nil {
+			_ = zw.Close()
+			zipClosed = true
+			result.ErrorCode = mapInstanceBackupErrorCode(err)
+			return result
+		}
+	} else if errCode := writeLevibackupMetadata(zw, ctx, now, selectedScopes, scopeModes, pkgList, mapper); errCode != "" {
 		_ = zw.Close()
 		zipClosed = true
-		result.ErrorCode = mapInstanceBackupErrorCode(err)
+		result.ErrorCode = errCode
 		return result
 	}
 
 	progress.emit("writing")
-	if err := writeInstanceBackupScopes(&instanceBackupZipSink{zw: zw, progress: progress}, plan); err != nil {
+	if err := writeAll(&instanceBackupZipSink{zw: zw, progress: progress, mapName: mapName}); err != nil {
 		_ = zw.Close()
 		zipClosed = true
 		result.ErrorCode = mapInstanceBackupScopesErrorCode(err)
@@ -699,7 +735,7 @@ func PreviewInstanceBackupRestoreConflicts(name string, request types.InstanceBa
 		info.ErrorCode = mapInstanceBackupArchiveErrorCode(err)
 		return info
 	}
-	if versions.NormalizePackageType(archive.manifest.PackageType) != versions.NormalizePackageType(target.packageType) {
+	if archive.levibackup == nil && versions.NormalizePackageType(archive.manifest.PackageType) != versions.NormalizePackageType(target.packageType) {
 		info.ErrorCode = "ERR_INSTANCE_BACKUP_PACKAGE_TYPE_MISMATCH"
 		return info
 	}
@@ -725,6 +761,12 @@ func PreviewInstanceBackupRestoreConflicts(name string, request types.InstanceBa
 	if err := extractInstanceBackupArchive(trimmedArchivePath, tempDir, previewing.extractProgress); err != nil {
 		info.ErrorCode = mapInstanceBackupRestoreErrorCode(err)
 		return info
+	}
+	if archive.levibackup != nil {
+		if err := prepareLevibackupRestore(tempDir, &archive, target); err != nil {
+			info.ErrorCode = mapInstanceBackupRestoreErrorCode(err)
+			return info
+		}
 	}
 
 	conflicts, err := collectInstanceBackupRestoreConflicts(tempDir, archive, target, selectedScopes)
@@ -768,7 +810,7 @@ func RestoreInstanceBackup(ctx context.Context, name string, request types.Insta
 		result.ErrorCode = mapInstanceBackupArchiveErrorCode(err)
 		return result
 	}
-	if versions.NormalizePackageType(archive.manifest.PackageType) != versions.NormalizePackageType(target.packageType) {
+	if archive.levibackup == nil && versions.NormalizePackageType(archive.manifest.PackageType) != versions.NormalizePackageType(target.packageType) {
 		result.ErrorCode = "ERR_INSTANCE_BACKUP_PACKAGE_TYPE_MISMATCH"
 		return result
 	}
@@ -794,6 +836,12 @@ func RestoreInstanceBackup(ctx context.Context, name string, request types.Insta
 	if err := extractInstanceBackupArchive(trimmedArchivePath, tempDir, extracting.extractProgress); err != nil {
 		result.ErrorCode = mapInstanceBackupRestoreErrorCode(err)
 		return result
+	}
+	if archive.levibackup != nil {
+		if err := prepareLevibackupRestore(tempDir, &archive, target); err != nil {
+			result.ErrorCode = mapInstanceBackupRestoreErrorCode(err)
+			return result
+		}
 	}
 
 	conflicts, err := collectInstanceBackupRestoreConflicts(tempDir, archive, target, selectedScopes)
@@ -847,6 +895,18 @@ func RestoreInstanceBackup(ctx context.Context, name string, request types.Insta
 			scopeResult = restoreInstanceBackupGameData(tempDir, archive, target, resolutionByID, step)
 		case instanceBackupScopeMods:
 			scopeResult = restoreInstanceBackupMods(ctx, name, tempDir, archive, target, resolutionByID, step)
+			if archive.levibackup != nil && scopeResult.Status != "failed" {
+				missing, err := restoreLevibackupModConfigs(tempDir, target.modsPath)
+				if err != nil {
+					scopeResult.Status = "partial"
+					scopeResult.Warnings = uniqueStrings(append(scopeResult.Warnings, "ERR_INSTANCE_BACKUP_RESTORE_WRITE_TARGET"))
+				}
+				if len(missing) > 0 {
+					scopeResult.Status = "partial"
+					scopeResult.Warnings = uniqueStrings(append(scopeResult.Warnings, "ERR_INSTANCE_BACKUP_RESTORE_CONFIG_MOD_MISSING"))
+					scopeResult.Details = append(scopeResult.Details, missing...)
+				}
+			}
 		default:
 			scopeResult = types.InstanceBackupRestoreScopeResult{
 				Key:       key,
@@ -1280,6 +1340,13 @@ func cloneInstanceBackupModsPackages(items []types.InstanceBackupModsPackage) []
 }
 
 func inspectInstanceBackupArchive(archivePath string, files []*zip.File) (instanceBackupArchive, error) {
+	if data, err := readInstanceBackupZipFile(files, levibackupManifestName); err == nil {
+		manifest, ok := parseLevibackupManifest(data)
+		if !ok {
+			return instanceBackupArchive{}, wrapInstanceBackupInvalidError(os.ErrInvalid)
+		}
+		return inspectLevibackupArchive(archivePath, files, manifest)
+	}
 	manifestBytes, err := readInstanceBackupZipFile(files, instanceBackupManifestName)
 	if err != nil {
 		return instanceBackupArchive{}, wrapInstanceBackupInvalidError(err)
@@ -1442,6 +1509,32 @@ type instanceBackupZipSink struct {
 	files    int
 	bytes    int64
 	progress *instanceBackupCreateProgress
+	// mapName, when set, renames each archive path ("" leaves the entry
+	// out); seen drops a repeated name.
+	mapName func(string) string
+	seen    map[string]bool
+}
+
+// entryName is the name an entry is written under, or "" to skip it.
+func (zw *instanceBackupZipSink) entryName(name string, dir bool) string {
+	if zw.mapName != nil {
+		name = zw.mapName(name)
+	}
+	if name == "" {
+		return ""
+	}
+	key := name
+	if dir {
+		key += "/"
+	}
+	if zw.seen == nil {
+		zw.seen = map[string]bool{}
+	}
+	if zw.seen[key] {
+		return ""
+	}
+	zw.seen[key] = true
+	return name
 }
 
 func mapInstanceBackupScopesErrorCode(err error) string {
@@ -1673,7 +1766,10 @@ func writeFileToZip(zw *instanceBackupZipSink, archiveName string, srcPath strin
 	if err != nil {
 		return wrapInstanceBackupWriteError(err)
 	}
-	header.Name = normalizeInstanceBackupArchiveName(archiveName)
+	header.Name = zw.entryName(normalizeInstanceBackupArchiveName(archiveName), false)
+	if header.Name == "" {
+		return nil
+	}
 	header.Method = zip.Deflate
 	if zw.zw == nil {
 		zw.files++
@@ -1720,6 +1816,9 @@ func writeZipDirEntry(zw *instanceBackupZipSink, archiveName string) error {
 	cleanName := normalizeInstanceBackupArchiveName(archiveName)
 	if cleanName == "" {
 		return wrapInstanceBackupWriteError(os.ErrInvalid)
+	}
+	if cleanName = zw.entryName(cleanName, true); cleanName == "" {
+		return nil
 	}
 	if zw.zw == nil {
 		return nil

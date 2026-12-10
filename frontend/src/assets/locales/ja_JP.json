@@ -1046,6 +1046,7 @@
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED": "一部の 管理パッケージのインストールに失敗しました",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING": "一部の 管理パッケージを復元できませんでした",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "一部の 管理パッケージのバージョンがバックアップと一致しません",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFIG_MOD_MISSING": "一部の Mod 設定は、対応する Mod がインストールされていないため復元されませんでした",
     "ERR_AUTH_FAILED": "現在のアカウントでダウンロードを認証できませんでした。接続を確認し、ランチャーのアバターからアカウントを更新して再試行してください。",
     "ERR_AUTH_TIMEOUT": "サインインがタイムアウトしました。もう一度お試しください。",
     "ERR_AUTH_DEVICE_CACHE": "デバイス認証のキャッシュを読み取れませんでした。現在のWindowsユーザーとファイルのアクセス許可を確認してください。",

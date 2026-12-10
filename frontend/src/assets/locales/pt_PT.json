@@ -1046,6 +1046,7 @@
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED": "Alguns pacotes geridos não puderam ser instalados",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING": "Alguns pacotes geridos não foram restaurados",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "Algumas versões de pacotes geridos não correspondem ao backup",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFIG_MOD_MISSING": "Algumas configurações de mods não foram restauradas porque esses mods não estão instalados",
     "ERR_AUTH_FAILED": "Não foi possível autorizar as transferências para a conta atual. Verifique a ligação, atualize a conta através do avatar do iniciador e tente novamente.",
     "ERR_AUTH_TIMEOUT": "O início de sessão expirou. Tenta novamente.",
     "ERR_AUTH_DEVICE_CACHE": "Não foi possível ler a cache de autorização do dispositivo. Verifica o utilizador do Windows e as permissões dos ficheiros.",

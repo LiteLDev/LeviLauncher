@@ -1046,6 +1046,7 @@
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED": "Nie udało się zainstalować części pakietów zarządzanych",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING": "Część pakietów zarządzanych nie została przywrócona",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "Wersje części pakietów zarządzanych nie zgadzają się z kopią zapasową",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFIG_MOD_MISSING": "Niektóre konfiguracje modów nie zostały przywrócone, ponieważ te mody nie są zainstalowane",
     "ERR_AUTH_FAILED": "Logowanie lub autoryzacja konta Microsoft nie powiodła się. Sprawdź połączenie i spróbuj ponownie.",
     "ERR_AUTH_TIMEOUT": "Przekroczono czas logowania. Spróbuj ponownie.",
     "ERR_AUTH_DEVICE_CACHE": "Nie udało się odczytać pamięci podręcznej autoryzacji urządzenia. Sprawdź użytkownika systemu Windows i uprawnienia do plików.",

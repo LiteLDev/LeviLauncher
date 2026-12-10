@@ -1354,6 +1354,7 @@
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED": "部分由套件管理器管理的模組套件安裝失敗",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING": "部分由套件管理器管理的模組套件未能還原",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "部分由套件管理器管理的模組套件版本與備份不一致",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFIG_MOD_MISSING": "部分模組設定未還原，因為對應的模組未安裝",
     "ERR_AUTH_FAILED": "無法取得目前帳戶的下載授權。請檢查網路，並透過啟動器頭像重新整理帳戶後重試。",
     "ERR_AUTH_TIMEOUT": "登入逾時，請重試。",
     "ERR_AUTH_DEVICE_CACHE": "無法讀取裝置授權快取，請檢查目前 Windows 使用者與檔案權限。",

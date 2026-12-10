@@ -1046,6 +1046,7 @@
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED": "Certains paquets gérés n'ont pas pu être installés",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING": "Certains paquets gérés n'ont pas été restaurés",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "Certaines versions de paquets gérés ne correspondent pas à la sauvegarde",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFIG_MOD_MISSING": "Certaines configurations de mods n’ont pas été restaurées, car ces mods ne sont pas installés",
     "ERR_AUTH_FAILED": "Impossible d’autoriser les téléchargements pour le compte actuel. Vérifiez votre connexion, actualisez le compte depuis l’avatar du lanceur et réessayez.",
     "ERR_AUTH_TIMEOUT": "Délai de connexion dépassé. Réessaie.",
     "ERR_AUTH_DEVICE_CACHE": "Impossible de lire le cache d'autorisation de l'appareil. Vérifie l'utilisateur Windows actuel et les autorisations de fichier.",

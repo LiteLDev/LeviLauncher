@@ -1046,6 +1046,7 @@
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED": "Alcuni pacchetti gestiti non sono stati installati",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING": "Alcuni pacchetti gestiti non sono stati ripristinati",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "Alcune versioni di pacchetti gestiti non corrispondono al backup",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFIG_MOD_MISSING": "Alcune configurazioni delle mod non sono state ripristinate perché le mod non sono installate",
     "ERR_AUTH_FAILED": "Impossibile autorizzare i download per l’account corrente. Controlla la connessione, aggiorna l’account tramite l’avatar del launcher e riprova.",
     "ERR_AUTH_TIMEOUT": "Accesso scaduto. Riprova.",
     "ERR_AUTH_DEVICE_CACHE": "Impossibile leggere la cache di autorizzazione del dispositivo. Controlla l'utente Windows e i permessi dei file.",

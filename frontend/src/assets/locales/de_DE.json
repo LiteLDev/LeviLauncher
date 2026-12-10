@@ -1046,6 +1046,7 @@
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_INSTALL_FAILED": "Einige verwaltete Pakete konnten nicht installiert werden",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_MISSING": "Einige verwaltete Pakete wurden nicht wiederhergestellt",
     "ERR_INSTANCE_BACKUP_RESTORE_PKG_VERSION_MISMATCH": "Einige Versionen von verwalteten Paketen stimmen nicht mit dem Backup überein",
+    "ERR_INSTANCE_BACKUP_RESTORE_CONFIG_MOD_MISSING": "Einige Mod-Konfigurationen wurden nicht wiederhergestellt, weil die Mods nicht installiert sind",
     "ERR_AUTH_FAILED": "Die Download-Autorisierung für das aktuelle Konto ist fehlgeschlagen. Prüfe die Verbindung, aktualisiere das Konto über den Launcher-Avatar und versuche es erneut.",
     "ERR_AUTH_TIMEOUT": "Zeitüberschreitung bei der Anmeldung. Bitte versuche es erneut.",
     "ERR_AUTH_DEVICE_CACHE": "Der Cache der Geräteautorisierung konnte nicht gelesen werden. Prüfe den aktuellen Windows-Benutzer und die Dateiberechtigungen.",

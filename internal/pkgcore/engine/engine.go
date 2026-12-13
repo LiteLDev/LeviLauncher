@@ -1846,6 +1846,9 @@ func (e *Engine) pinnedCandidate(ctx context.Context, ws *workspace, p *pkgmodel
 		c := ws.resolver.newCandidate(stringMember(p.Manifest, "id"), p.Variant, version, entry, p.Manifest, a,
 			source, fromTooth)
 		c.installed, c.origin = true, origin // compat_legacy_variants.go
+		if name, ok := installedModName(ws.root, p); ok {
+			c.mod.once.Do(func() { c.mod.name = name })
+		}
 		return c, nil
 	}()
 	if err == nil {

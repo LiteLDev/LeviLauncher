@@ -2,9 +2,12 @@ package engine
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgfile"
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/ref"
 )
@@ -150,4 +153,31 @@ func (ws *workspace) overriddenByAnother(i int) bool {
 
 func foldFilePath(path string) string {
 	return strings.ToLower(strings.ReplaceAll(path, `\`, "/"))
+}
+
+// installedModName is the mod name of an installed package, read from the
+// manifest.json of its folder in mods/ that the state file records, instead
+// of its archive, which a remote package would download. false when it is no
+// mod or the manifest is gone, so that the archive decides.
+func installedModName(root string, p *pkgmodel.LockedPackage) (string, bool) {
+	for _, file := range p.Files {
+		parts := strings.Split(filepath.ToSlash(file), "/")
+		if len(parts) != 3 || !strings.EqualFold(parts[0], pkgmodel.ModsDir) ||
+			!strings.EqualFold(parts[2], pkgmodel.ModManifestFileName) {
+			continue
+		}
+		full := filepath.FromSlash(file)
+		if !filepath.IsAbs(full) {
+			full = filepath.Join(root, full)
+		}
+		data, err := os.ReadFile(full)
+		if err != nil {
+			continue
+		}
+		name, err := pkgfile.ReadModName(data, "the mod "+parts[1])
+		if err == nil {
+			return name, true
+		}
+	}
+	return "", false
 }

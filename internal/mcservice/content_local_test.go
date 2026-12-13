@@ -345,3 +345,43 @@ func TestDeleteWorldDoesNotAdoptOtherSaves(t *testing.T) {
 		t.Fatalf("other save changed: %q %v", b, err)
 	}
 }
+
+// A standalone import must leave unrelated state alone, including a dependency
+// left behind by an earlier --no-dependencies removal.
+func TestStandalonePackPreservesUnrelatedDependency(t *testing.T) {
+	dir := setupContentInstance(t)
+	ctx := context.Background()
+	const snapshot = `{"format":4,"side":"client","platform":"win-x64","packages":[
+	  {"manifest":{"format":4,"id":"github.com/example/remote","version":"1.0.0",
+	    "variants":{"":[{"side":"client","platform":"win-x64","assets":[{"type":"mcmod","urls":["https://example.invalid/mod.mcmod"]}]}]}},
+	   "variant":"","explicit":false,"ref":"github.com/example/remote","commit":"0123456789abcdef0123456789abcdef01234567","files":["mods/remote/mod.dll"]}
+	]}`
+	lf, err := pkgfile.ParseWorkspace([]byte(snapshot), "state.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := pkgfile.SaveWorkspace(dir, lf); err != nil {
+		t.Fatal(err)
+	}
+	const id = "levimc.internal/mcpack/aaaaaaaa-0000-0000-0000-000000000001"
+	for _, major := range []string{"1", "2"} {
+		pack := filepath.Join(t.TempDir(), "RP.mcpack")
+		writeZip(t, pack, map[string]string{"manifest.json": `{"header":{"name":"RP","uuid":"AAAAAAAA-0000-0000-0000-000000000001","version":[` + major + `,0,0]},"modules":[{"type":"resources"}]}`})
+		if code := InstallLocalPackageFor(ctx, "Demo", "111", pack); code != "" {
+			t.Fatal(code)
+		}
+		if got := installedIDs(t, dir); len(got) != 2 || got[1] != id+"@"+major+".0.0" {
+			t.Fatalf("installed %v", got)
+		}
+	}
+	if err := pkgmgr.UninstallPackages(ctx, dir, []string{id}, false); err != nil {
+		t.Fatal(err)
+	}
+	got, _, err := pkgfile.LoadWorkspace(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(pkgfile.MarshalWorkspace(got)) != string(pkgfile.MarshalWorkspace(lf)) {
+		t.Fatal("unrelated dependency changed")
+	}
+}

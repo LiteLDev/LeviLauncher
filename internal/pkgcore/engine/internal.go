@@ -3,6 +3,7 @@ package engine
 import (
 	"fmt"
 
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/ref"
 )
@@ -68,4 +69,53 @@ func installedLocalSources(packages []pkgmodel.LockedPackage, id string) []ref.R
 		}
 	}
 	return out
+}
+
+// localContentChanges handles a single independent Bedrock import, replacement
+// or removal. Keep the regular transaction and file conflict checks, but don't
+// resolve unrelated remote packages. Mods still need mod-name collision checks.
+func (ws *workspace) localContentChanges(id string, next *candidate) (changeSet, bool) {
+	kind := pkgmodel.ContentType(id)
+	if kind != pkgmodel.AssetMcpack && kind != pkgmodel.AssetMcaddon && kind != pkgmodel.AssetMcworld {
+		return changeSet{}, false
+	}
+	standalone := func(e *pkgmodel.Entry) bool {
+		h := e.Hooks
+		return !e.Modpack && len(e.Assets) == 1 && e.Assets[0].Type == kind && e.Assets[0].Embedded() &&
+			len(e.Deps)+len(e.Purge)+len(h.PreInstall)+len(h.PostInstall)+len(h.PreUninstall)+len(h.PostUninstall) == 0
+	}
+	if next != nil && (next.variant != "" || !standalone(next.entry)) {
+		return changeSet{}, false
+	}
+	existing := -1
+	for i := range ws.lock.Packages {
+		p := &ws.lock.Packages[i]
+		entry, err := lockedEntry(p, ws.env)
+		if err != nil {
+			return changeSet{}, false
+		}
+		if ref.NamesEqual(install.LockedIdentity(p), id) {
+			if existing >= 0 || !p.Explicit || p.Variant != "" || !standalone(entry) {
+				return changeSet{}, false
+			}
+			existing = i
+		}
+		for _, dep := range entry.Deps {
+			source, err := ref.Parse(dep.Key, false)
+			if err != nil || ref.NamesEqual(source.Target, id) {
+				return changeSet{}, false
+			}
+		}
+	}
+	var cs changeSet
+	if existing >= 0 {
+		if next != nil && isSamePackage(&ws.lock.Packages[existing], next) {
+			return cs, true
+		}
+		cs.changes = append(cs.changes, change{kind: uninstallChange, origin: existing})
+	}
+	if next != nil {
+		cs.changes = append(cs.changes, change{kind: installChange, candidate: next, explicit: true})
+	}
+	return cs, true
 }

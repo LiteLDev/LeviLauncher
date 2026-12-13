@@ -385,3 +385,40 @@ func TestStandalonePackPreservesUnrelatedDependency(t *testing.T) {
 		t.Fatal("unrelated dependency changed")
 	}
 }
+
+func TestDeleteLocalPackByPath(t *testing.T) {
+	dir := setupContentInstance(t)
+	ctx := context.Background()
+	archive := filepath.Join(t.TempDir(), "RP.mcpack")
+	writeZip(t, archive, map[string]string{
+		"manifest.json": `{"header":{"name":"RP","uuid":"AAAAAAAA-0000-0000-0000-00000000000A",` +
+			`"version":[1,0,0]},"modules":[{"type":"resources"}]}`,
+		"textures/a.png": "x",
+	})
+	if code := InstallLocalPackageFor(ctx, "Demo", "", archive); code != "" {
+		t.Fatal(code)
+	}
+	roots := GetContentRoots("Demo")
+	entries, err := os.ReadDir(roots.ResourcePacks)
+	if err != nil || len(entries) != 1 {
+		t.Fatalf("resource packs %v %v", entries, err)
+	}
+	target := filepath.Join(roots.ResourcePacks, entries[0].Name())
+	mgr := contentmgr.New(contentmgr.Deps{GetContentRoots: GetContentRoots, ListDir: ListDir, BeforeDeletePack: UninstallLocalPack})
+	if code := mgr.DeletePack("Demo", target); code != "" {
+		t.Fatal(code)
+	}
+	if _, err := os.Stat(target); !os.IsNotExist(err) {
+		t.Fatalf("pack folder left: %v", err)
+	}
+	if got := installedIDs(t, dir); len(got) != 0 {
+		t.Fatalf("pack record left after its folder was deleted: %v", got)
+	}
+	// The same file imports again as a fresh package.
+	if code := InstallLocalPackageFor(ctx, "Demo", "", archive); code != "" {
+		t.Fatal(code)
+	}
+	if got := installedIDs(t, dir); len(got) != 1 {
+		t.Fatalf("reimport installed %v", got)
+	}
+}

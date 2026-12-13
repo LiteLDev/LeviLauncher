@@ -21,6 +21,7 @@ type PackLoader interface {
 }
 
 type Deps struct {
+	BeforeDeletePack   func(name, path string) string
 	BeforeDeleteWorld  func(name, path string) string
 	PackLoader         PackLoader
 	GetContentRoots    func(name string) types.ContentRoots
@@ -29,6 +30,7 @@ type Deps struct {
 }
 
 type Manager struct {
+	beforeDeletePack   func(name, path string) string
 	beforeDeleteWorld  func(name, path string) string
 	packLoader         PackLoader
 	getContentRoots    func(name string) types.ContentRoots
@@ -47,6 +49,7 @@ func New(deps Deps) *Manager {
 		deps.ListDir = func(string) []types.FileEntry { return nil }
 	}
 	return &Manager{
+		beforeDeletePack:   deps.BeforeDeletePack,
 		beforeDeleteWorld:  deps.BeforeDeleteWorld,
 		packLoader:         deps.PackLoader,
 		getContentRoots:    deps.GetContentRoots,
@@ -426,6 +429,11 @@ func (m *Manager) DeletePack(name string, path string) string {
 	}
 	if !ok {
 		return "ERR_INVALID_PACKAGE"
+	}
+	if m.beforeDeletePack != nil {
+		if code := m.beforeDeletePack(name, absTarget); code != "" {
+			return code
+		}
 	}
 	if err := os.RemoveAll(absTarget); err != nil {
 		return "ERR_WRITE_FILE"

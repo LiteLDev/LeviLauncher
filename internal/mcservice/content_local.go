@@ -194,3 +194,14 @@ func UninstallLocalWorld(name, target string) string {
 	}
 	return pkgmgr.UninstallLocalWorld(dir, target)
 }
+
+// UninstallLocalPack removes the bookkeeping of a standalone local pack
+// before an explicit deletion of its folder. A pack of an add-on keeps its
+// record: deleting one folder doesn't remove the add-on.
+func UninstallLocalPack(name, target string) string {
+	dir, code := contentTargetDir(name)
+	if code != "" {
+		return code
+	}
+	return pkgmgr.UninstallLocalPack(dir, target)
+}

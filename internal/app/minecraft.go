@@ -309,6 +309,7 @@ func NewMinecraftWithDeps(deps MinecraftDeps) *Minecraft {
 	contentManager := deps.ContentManager
 	if contentManager == nil {
 		contentManager = contentmgr.New(contentmgr.Deps{
+			BeforeDeletePack:  mcservice.UninstallLocalPack,
 			BeforeDeleteWorld: mcservice.UninstallLocalWorld,
 			PackLoader:        packManager,
 			GetContentRoots:   mcservice.GetContentRoots,

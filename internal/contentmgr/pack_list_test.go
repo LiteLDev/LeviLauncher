@@ -146,3 +146,50 @@ func TestListPackDetailsForVersion(t *testing.T) {
 		t.Errorf("UWP skin directories = %v, want %q", got, roots.SkinPacks)
 	}
 }
+
+func TestDeletePackRunsBeforeDeleteHook(t *testing.T) {
+	root := t.TempDir()
+	resourcePacks := filepath.Join(root, "resource_packs")
+	target := filepath.Join(resourcePacks, "pack")
+	if err := os.MkdirAll(target, 0755); err != nil {
+		t.Fatal(err)
+	}
+	var calls []string
+	manager := New(Deps{
+		GetContentRoots: func(string) types.ContentRoots {
+			return types.ContentRoots{ResourcePacks: resourcePacks}
+		},
+		BeforeDeletePack: func(name, path string) string {
+			calls = append(calls, name+"|"+path)
+			if _, err := os.Stat(path); err != nil {
+				t.Errorf("hook ran after the folder was deleted: %v", err)
+			}
+			return "ERR_PKG_REQUIRED_BY_DEPENDENTS"
+		},
+	})
+	if got := manager.DeletePack("demo", target); got != "ERR_PKG_REQUIRED_BY_DEPENDENTS" {
+		t.Fatalf("DeletePack = %q, want the hook's error code", got)
+	}
+	if len(calls) != 1 || calls[0] != "demo|"+target {
+		t.Fatalf("hook calls %q", calls)
+	}
+	if _, err := os.Stat(target); err != nil {
+		t.Fatalf("rejected deletion removed the folder: %v", err)
+	}
+
+	manager = New(Deps{
+		GetContentRoots: func(string) types.ContentRoots {
+			return types.ContentRoots{ResourcePacks: resourcePacks}
+		},
+		BeforeDeletePack: func(name, path string) string {
+			calls = append(calls, name+"|"+path)
+			return ""
+		},
+	})
+	if got := manager.DeletePack("demo", target); got != "" {
+		t.Fatal(got)
+	}
+	if _, err := os.Stat(target); !os.IsNotExist(err) {
+		t.Fatalf("folder left: %v", err)
+	}
+}

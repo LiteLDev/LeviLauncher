@@ -21,13 +21,13 @@ func UninstallLocalWorld(dir, target string) string {
 	return detachLocalContent(dir, target, pkgmodel.AssetMcworld)
 }
 
-// UninstallLocalPack detaches only a standalone pack owned entirely by the
-// selected directory. A single pack inside an add-on isn't the whole add-on.
+// UninstallLocalPack detaches a standalone local pack, or an add-on whose
+// last folder this deletion takes, before the folder is deleted.
 func UninstallLocalPack(dir, target string) string {
-	return detachLocalContent(dir, target, pkgmodel.AssetMcpack)
+	return detachLocalContent(dir, target, pkgmodel.AssetMcpack, pkgmodel.AssetMcaddon)
 }
 
-func detachLocalContent(dir, target string, kind pkgmodel.AssetType) string {
+func detachLocalContent(dir, target string, kinds ...pkgmodel.AssetType) string {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	unlock, err := lockDir(ctx, dir)
@@ -62,7 +62,8 @@ func detachLocalContent(dir, target string, kind pkgmodel.AssetType) string {
 	for i := range lf.Packages {
 		p := &lf.Packages[i]
 		id := install.LockedIdentity(p)
-		if pkgmodel.ContentType(id) != kind {
+		kind := pkgmodel.ContentType(id)
+		if !slices.Contains(kinds, kind) {
 			continue
 		}
 		if kind == pkgmodel.AssetMcworld {
@@ -73,7 +74,7 @@ func detachLocalContent(dir, target string, kind pkgmodel.AssetType) string {
 			if err != nil || !os.SameFile(selected, info) {
 				continue
 			}
-		} else if len(p.Worlds) != 0 || !ownsPackDirectory(dir, target, p.Files) {
+		} else if len(p.Worlds) != 0 || !removesPackContent(dir, target, p.Files) {
 			continue
 		}
 		if code := checkStandaloneContent(lf, i, id, kind); code != "" {
@@ -98,21 +99,32 @@ func contentPath(dir, file string) string {
 	return filepath.Join(dir, path)
 }
 
-// ownsPackDirectory reports whether every file of a package is in the pack
-// folder and the folder holds its manifest: a pack beside others of an
-// add-on isn't the whole add-on.
-func ownsPackDirectory(dir, target string, files []string) bool {
-	manifest := false
+// removesPackContent reports whether deleting the pack folder takes the
+// package's content with it: the folder holds some of its files and every
+// other file is gone already, as when the other folders of an add-on were
+// deleted first.
+func removesPackContent(dir, target string, files []string) bool {
+	deletes := false
+	var outside []string
 	for _, file := range files {
-		rel, err := filepath.Rel(target, contentPath(dir, file))
-		if err != nil || !filepath.IsLocal(rel) || rel == "." {
+		path := contentPath(dir, file)
+		rel, err := filepath.Rel(target, path)
+		if err == nil && filepath.IsLocal(rel) {
+			deletes = true
+			continue
+		}
+		outside = append(outside, path)
+	}
+	// A folder of no file of the package is no reason to look at its others.
+	if !deletes {
+		return false
+	}
+	for _, path := range outside {
+		if _, err := os.Lstat(path); !os.IsNotExist(err) {
 			return false
 		}
-		if rel == "manifest.json" {
-			manifest = true
-		}
 	}
-	return manifest
+	return true
 }
 
 func checkStandaloneContent(lf *pkgmodel.LockFile, index int, id string, kind pkgmodel.AssetType) string {

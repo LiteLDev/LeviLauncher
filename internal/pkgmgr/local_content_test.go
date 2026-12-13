@@ -91,11 +91,18 @@ func TestLocalPackRemovalOffline(t *testing.T) {
 	})
 
 	t.Run("keeps a pack the folder only partly owns", func(t *testing.T) {
+		const behaviorPack = "Minecraft Bedrock/Users/Shared/games/com.mojang/behavior_packs/UJ9NDcYQovw="
 		snapshot := strings.Replace(localPackSnapshot,
 			`/textures/a.png"]`,
-			`/textures/a.png",
-     "Minecraft Bedrock/Users/Shared/games/com.mojang/behavior_packs/UJ9NDcYQovw=/manifest.json"]`, 1)
+			`/textures/a.png","`+behaviorPack+`/manifest.json"]`, 1)
 		dir, target := writeLocalPack(t, snapshot)
+		behavior := filepath.Join(dir, filepath.FromSlash(behaviorPack))
+		if err := os.MkdirAll(behavior, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(behavior, "manifest.json"), []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
 		if code := UninstallLocalPack(dir, target); code != "" {
 			t.Fatal(code)
 		}
@@ -108,10 +115,28 @@ func TestLocalPackRemovalOffline(t *testing.T) {
 		}
 	})
 
-	t.Run("keeps an add-on", func(t *testing.T) {
+	const addonFolder = "Minecraft Bedrock/Users/Shared/games/com.mojang/behavior_packs/UJ9NDcYQovw="
+
+	addonSnapshot := func() string {
 		snapshot := strings.Replace(localPackSnapshot, localPackID, "levimc.internal/mcaddon/RP", 1)
 		snapshot = strings.Replace(snapshot, `"type":"mcpack"`, `"type":"mcaddon"`, 1)
-		dir, target := writeLocalPack(t, snapshot)
+		return strings.Replace(snapshot, `/textures/a.png"]`,
+			`/textures/a.png","`+addonFolder+`/manifest.json"]`, 1)
+	}
+	writeAddonFolder := func(t *testing.T, dir string) {
+		t.Helper()
+		behavior := filepath.Join(dir, filepath.FromSlash(addonFolder))
+		if err := os.MkdirAll(behavior, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(behavior, "manifest.json"), []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	t.Run("keeps an add-on with another folder", func(t *testing.T) {
+		dir, target := writeLocalPack(t, addonSnapshot())
+		writeAddonFolder(t, dir)
 		if code := UninstallLocalPack(dir, target); code != "" {
 			t.Fatal(code)
 		}
@@ -121,6 +146,42 @@ func TestLocalPackRemovalOffline(t *testing.T) {
 		}
 		if len(lf.Packages) != 2 {
 			t.Fatalf("detached part of an add-on: %+v", lf.Packages)
+		}
+	})
+
+	t.Run("removes an add-on with its first folder deleted", func(t *testing.T) {
+		dir, target := writeLocalPack(t, addonSnapshot())
+		writeAddonFolder(t, dir)
+		if code := UninstallLocalPack(dir, target); code != "" {
+			t.Fatal(code)
+		}
+		if err := os.RemoveAll(target); err != nil {
+			t.Fatal(err)
+		}
+		other := filepath.Join(dir, filepath.FromSlash(addonFolder))
+		if code := UninstallLocalPack(dir, other); code != "" {
+			t.Fatal(code)
+		}
+		lf, _, err := pkgfile.LoadWorkspace(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(lf.Packages) != 1 || install.LockedIdentity(&lf.Packages[0]) != "github.com/example/remote" {
+			t.Fatalf("add-on left: %+v", lf.Packages)
+		}
+	})
+
+	t.Run("removes an add-on of one folder", func(t *testing.T) {
+		dir, target := writeLocalPack(t, addonSnapshot())
+		if code := UninstallLocalPack(dir, target); code != "" {
+			t.Fatal(code)
+		}
+		lf, _, err := pkgfile.LoadWorkspace(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(lf.Packages) != 1 || install.LockedIdentity(&lf.Packages[0]) != "github.com/example/remote" {
+			t.Fatalf("add-on left: %+v", lf.Packages)
 		}
 	})
 

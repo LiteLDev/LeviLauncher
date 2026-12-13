@@ -2,6 +2,7 @@ package engine
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
@@ -73,10 +74,13 @@ func installedLocalSources(packages []pkgmodel.LockedPackage, id string) []ref.R
 
 // localContentChanges handles a single independent Bedrock import, replacement
 // or removal. Keep the regular transaction and file conflict checks, but don't
-// resolve unrelated remote packages. Mods still need mod-name collision checks.
+// resolve unrelated remote packages. Installing a mod still needs mod-name
+// collision checks against them; removing one does not, as PlanUninstall keeps
+// the files of other packages and restores the files it overrode.
 func (ws *workspace) localContentChanges(id string, next *candidate) (changeSet, bool) {
 	kind := pkgmodel.ContentType(id)
-	if kind != pkgmodel.AssetMcpack && kind != pkgmodel.AssetMcaddon && kind != pkgmodel.AssetMcworld {
+	if kind != pkgmodel.AssetMcpack && kind != pkgmodel.AssetMcaddon && kind != pkgmodel.AssetMcworld &&
+		!(kind == pkgmodel.AssetMcmod && next == nil) {
 		return changeSet{}, false
 	}
 	standalone := func(e *pkgmodel.Entry) bool {
@@ -107,6 +111,9 @@ func (ws *workspace) localContentChanges(id string, next *candidate) (changeSet,
 			}
 		}
 	}
+	if kind == pkgmodel.AssetMcmod && existing >= 0 && ws.overriddenByAnother(existing) {
+		return changeSet{}, false
+	}
 	var cs changeSet
 	if existing >= 0 {
 		if next != nil && isSamePackage(&ws.lock.Packages[existing], next) {
@@ -118,4 +125,29 @@ func (ws *workspace) localContentChanges(id string, next *candidate) (changeSet,
 		cs.changes = append(cs.changes, change{kind: installChange, candidate: next, explicit: true})
 	}
 	return cs, true
+}
+
+// overriddenByAnother reports whether another installed package overrode a
+// file of package i. PlanUninstall restores only the overrides the package
+// itself made, so such a removal falls back to the general solver.
+func (ws *workspace) overriddenByAnother(i int) bool {
+	owned := map[string]bool{}
+	for _, file := range ws.lock.Packages[i].Files {
+		owned[foldFilePath(file)] = true
+	}
+	for j := range ws.lock.Packages {
+		if j == i {
+			continue
+		}
+		for _, o := range ws.lock.Packages[j].Overrides {
+			if owned[foldFilePath(o.Path)] {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func foldFilePath(path string) string {
+	return strings.ToLower(strings.ReplaceAll(path, `\`, "/"))
 }

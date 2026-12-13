@@ -66,7 +66,6 @@ import { ImportResultModal } from "@/components/ImportResultModal";
 import { useTranslation } from "react-i18next";
 import { getIntlLocale } from "@/utils/intlLocale";
 import { useFreshResourcePackages } from "@/utils/resourcePackages";
-import { useManagedContent } from "@/hooks/useManagedContent";
 import { ContentResourceCard } from "@/components/resource/ContentResourceCard";
 import DefaultWorldPreview from "@/assets/images/world-preview-default.jpg";
 import {
@@ -106,7 +105,6 @@ import { SelectionBar } from "@/components/SelectionBar";
 import { AdaptiveDropdownPopover, AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 export default function WorldsListPage() {
   const { refresh: refreshPackages } = useFreshResourcePackages();
-  const { uninstallInstead, guard, uninstallModal } = useManagedContent(() => void refreshAll());
   const { t } = useTranslation();
   const isMac = System.IsMac();
   const navigate = useNavigate();
@@ -346,7 +344,10 @@ export default function WorldsListPage() {
       const result = await DeleteWorld(currentVersionName || "", activeWorld.Path);
       if (result) throw new Error(result);
       toast(t("common.success"), { variant: "success", timeout: 2000 });
-      if (contentScopeRef.current === contentScope) refreshAll();
+      if (contentScopeRef.current === contentScope) {
+        void refreshPackages();
+        void refreshAll();
+      }
       delOnClose();
     } catch (e) {
       toast(undefined, {
@@ -365,7 +366,17 @@ export default function WorldsListPage() {
     if (!targets.length) return false;
     setDeletingMany(true);
     try {
-      return await deleteContentItems(targets, guard((path) => DeleteWorld(currentVersionName || "", path)), selection.retainSelection, () => refreshAll(), t, () => contentScopeRef.current === contentScope);
+      return await deleteContentItems(
+        targets,
+        (path) => DeleteWorld(currentVersionName || "", path),
+        selection.retainSelection,
+        () => {
+          void refreshPackages();
+          return refreshAll();
+        },
+        t,
+        () => contentScopeRef.current === contentScope,
+      );
     } finally {
       setDeletingMany(false);
     }
@@ -984,7 +995,6 @@ export default function WorldsListPage() {
                             variant={"danger-soft"}
                             onClick={(event) => event.stopPropagation()}
                             onPress={() => {
-                              if (uninstallInstead(w.Path)) return;
                               setActiveWorld(w);
                               delOnOpen();
                             }}
@@ -1166,7 +1176,6 @@ export default function WorldsListPage() {
         isPending={deletingMany}
         onConfirm={handleBatchDelete}
       />
-      {uninstallModal}
     </PageContainer>
   );
 }

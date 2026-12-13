@@ -116,3 +116,11 @@ test("content overview counts valid packs by manifest type instead of raw direct
   assert.doesNotMatch(contentPageSrc, /countDirectories\(safe\.resourcePacks\)/);
   assert.doesNotMatch(contentPageSrc, /countDirectories\(safe\.behaviorPacks\)/);
 });
+
+test("GDK player paths tolerate a trailing host separator, including UNC shares", () => {
+  for (const root of ["/Users/玩家/Instances/demo/Users", "D:\\Games\\Users", "\\\\server\\share\\Users"]) {
+    const sep = root.startsWith("/") ? "/" : "\\";
+    assert.equal(exports.resolveContentPath({ usersRoot: root + sep }, "minecraftWorlds", "111"),
+      [root, "111", "games", "com.mojang", "minecraftWorlds"].join(sep));
+  }
+});

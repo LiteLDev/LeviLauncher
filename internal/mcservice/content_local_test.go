@@ -10,6 +10,7 @@ import (
 
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/config"
+	"github.com/liteldev/LeviLauncher/internal/contentmgr"
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgfile"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
@@ -131,6 +132,19 @@ func TestInstallLocalPackageInstallsContentPackages(t *testing.T) {
 		t.Fatalf("mod left: %v", err)
 	}
 
+	if code := UninstallPackage(ctx, "Demo", "levimc.internal/mcpack/aaaaaaaa-0000-0000-0000-000000000001"); code != "" {
+		t.Fatalf("uninstall pack: %s", code)
+	}
+	if _, err := os.Stat(filepath.Join(GetContentRoots("Demo").ResourcePacks, "aaaaaaaa-0000-0000-0000-000000000001", "manifest.json")); !os.IsNotExist(err) {
+		t.Fatalf("pack still on disk: %v", err)
+	}
+	if got := installedIDs(t, dir); len(got) != 1 || !strings.Contains(got[0], "/mcworld/") {
+		t.Fatalf("after pack uninstall: %v", got)
+	}
+	if code := InstallLocalPackageFor(ctx, "Demo", "", pack); code != "" {
+		t.Fatalf("reinstall pack: %s", code)
+	}
+
 	// Content that is none of these is not a package.
 	plain := filepath.Join(files, "plain.zip")
 	writeZip(t, plain, map[string]string{"readme.txt": "x"})
@@ -184,6 +198,9 @@ func TestInstallContentIntoSharedUWPData(t *testing.T) {
 			t.Errorf("%v", err)
 		}
 	}
+	if states := GetInstalledPackageStates(context.Background(), "Demo"); len(states) != 2 {
+		t.Fatalf("missing shared content in resource management: %+v", states)
+	}
 	// The state records the files outside the instance by their absolute paths.
 	lf, _, _ := pkgfile.LoadWorkspace(dir)
 	found := false
@@ -195,10 +212,84 @@ func TestInstallContentIntoSharedUWPData(t *testing.T) {
 	if !found {
 		t.Fatalf("state %+v", lf.Packages)
 	}
+	if code := UninstallPackage(context.Background(), "Demo", "levimc.internal/mcpack/aaaaaaaa-0000-0000-0000-000000000009"); code != "" {
+		t.Fatalf("uninstall shared pack: %s", code)
+	}
+	if _, err := os.Stat(filepath.Join(com, "resource_packs", "aaaaaaaa-0000-0000-0000-000000000009", "manifest.json")); !os.IsNotExist(err) {
+		t.Fatalf("shared pack still on disk: %v", err)
+	}
+	mgr := contentmgr.New(contentmgr.Deps{GetContentRoots: GetContentRoots, ListDir: ListDir, BeforeDeleteWorld: UninstallLocalWorld})
+	if code := mgr.DeleteWorld("Demo", filepath.Join(com, "minecraftWorlds", "Sky")); code != "" || len(installedIDs(t, dir)) != 0 {
+		t.Fatalf("delete shared world: %q %v", code, installedIDs(t, dir))
+	}
 	// A mod needs GDK.
 	mod := filepath.Join(files, "m.mcmod")
 	writeZip(t, mod, map[string]string{"manifest.json": `{"name":"M","entry":"m.dll","version":"1.0.0","type":"native"}`, "m.dll": "x"})
 	if code := InstallLocalPackageFor(context.Background(), "Demo", "", mod); code != "ERR_UWP_UNSUPPORTED_FEATURE" {
 		t.Fatalf("mod: %q", code)
+	}
+}
+
+func TestDeleteLocalWorldByPath(t *testing.T) {
+	dir := setupContentInstance(t)
+	ctx := context.Background()
+	archive := filepath.Join(t.TempDir(), "Sky.mcworld")
+	writeZip(t, archive, map[string]string{"level.dat": "x", "levelname.txt": "Sky"})
+	if code := InstallLocalPackageFor(ctx, "Demo", "111", archive); code != "" {
+		t.Fatal(code)
+	}
+	roots := GetContentRoots("Demo")
+	world := func(player string) string {
+		return filepath.Join(roots.UsersRoot, player, "games", "com.mojang", "minecraftWorlds", "Sky")
+	}
+	mgr := contentmgr.New(contentmgr.Deps{GetContentRoots: GetContentRoots, ListDir: ListDir, BeforeDeleteWorld: UninstallLocalWorld})
+	if err := os.MkdirAll(world("222"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{filepath.Dir(world("111")), t.TempDir(), filepath.Join(world("111"), "db")} {
+		if err := os.MkdirAll(path, 0755); err != nil {
+			t.Fatal(err)
+		}
+		if got := mgr.DeleteWorld("Demo", path); got != "ERR_INVALID_PATH" {
+			t.Fatalf("accepted %q: %s", path, got)
+		}
+	}
+	if code := mgr.DeleteWorld("Demo", world("222")); code != "" || len(installedIDs(t, dir)) != 1 {
+		t.Fatalf("other player's world affected package: %s", code)
+	}
+	if err := os.MkdirAll(world("222"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if code := mgr.DeleteWorld("Demo", world("111")); code != "" {
+		t.Fatal(code)
+	}
+	if _, err := os.Stat(world("111")); !os.IsNotExist(err) || len(installedIDs(t, dir)) != 0 {
+		t.Fatalf("world or package left: %v %v", err, installedIDs(t, dir))
+	}
+	if _, err := os.Stat(world("222")); err != nil {
+		t.Fatal(err)
+	}
+	if code := InstallLocalPackageFor(ctx, "Demo", "111", archive); code != "" {
+		t.Fatal(code)
+	}
+	if code := UninstallPackage(ctx, "Demo", "levimc.internal/mcworld/sky"); code != "" {
+		t.Fatal(code)
+	}
+	if _, err := os.Stat(filepath.Join(world("111"), "level.dat")); err != nil {
+		t.Fatalf("ordinary package uninstall lost the save: %v", err)
+	}
+}
+
+func TestLocalContentIdentifiers(t *testing.T) {
+	for _, kind := range []string{"mcmod", "mcpack", "mcworld", "mcaddon"} {
+		id := "levimc.internal/" + kind + "/Example"
+		if req, ok := buildPackageRequest(id); !ok || req.packageID != id || req.requestRef != id {
+			t.Fatalf("lost identity %s: %+v", id, req)
+		}
+	}
+	for _, invalid := range []string{"levimc.internal/mcpack", "levimc.internal/other/a", "levimc.internal/mcpack/a/b", "levimc.internal/mcpack/a#client"} {
+		if _, ok := buildPackageRequest(invalid); ok {
+			t.Errorf("accepted %s", invalid)
+		}
 	}
 }

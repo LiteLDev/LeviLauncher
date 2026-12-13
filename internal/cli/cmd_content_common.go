@@ -46,6 +46,13 @@ func init() {
 // window's but without a window.
 func contentManager() *contentmgr.Manager {
 	return contentmgr.New(contentmgr.Deps{
+		BeforeDeleteWorld: func(name, target string) string {
+			inst, err := LookupInstance(name)
+			if err != nil {
+				return "ERR_TARGET_NOT_FOUND"
+			}
+			return mcservice.UninstallLocalWorldIn(inst.Dir, target)
+		},
 		PackLoader:      packages.PackManager{},
 		GetContentRoots: func(name string) types.ContentRoots { return contentRootsByName(name) },
 		GetVersionGameInfo: func(name string) string {

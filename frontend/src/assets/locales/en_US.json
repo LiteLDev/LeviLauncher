@@ -731,7 +731,7 @@
       "theme_end_time": "Dark Mode End Time",
       "theme_schedule_desc": "Automatically switch to dark mode during the specified time period",
       "theme_auto_desc": "Automatically switch theme based on local sunrise and sunset times",
-      "theme_system_desc": "Follow Windows system settings",
+      "theme_system_desc": "Follow {{system}} system settings",
       "theme_color": "Theme Color",
       "theme_color_desc": "The primary accent color of the application",
       "theme_standard": "Preset Colors",

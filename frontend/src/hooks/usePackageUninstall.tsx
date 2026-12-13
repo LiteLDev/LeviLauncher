@@ -36,6 +36,7 @@ export const usePackageUninstall = (
   const confirm = useCallback(async () => {
     const pkg = pending;
     if (!pkg || !instanceName) return;
+    setPending(null);
     setRunning(true);
     try {
       await runWithPackageTask(
@@ -53,7 +54,6 @@ export const usePackageUninstall = (
         }),
         timeout: 2000,
       });
-      setPending(null);
       await refresh();
       await onDone?.();
     } catch (e: any) {

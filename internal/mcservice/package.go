@@ -127,6 +127,12 @@ func canonicalizePackageIdentifier(identifier string) packageIdentifierParts {
 	}
 
 	parts := strings.FieldsFunc(normalized, func(r rune) bool { return r == '/' })
+	if pkgmodel.IsInternalID(normalized) {
+		if len(parts) != 3 || strings.Join(parts, "/") != normalized || pkgmodel.ContentType(normalized) == "" {
+			return packageIdentifierParts{}
+		}
+		return packageIdentifierParts{base: normalized, variant: variant, named: named}
+	}
 	if len(parts) == 2 {
 		return packageIdentifierParts{base: strings.Join(parts, "/"), variant: variant, named: named}
 	}
@@ -638,6 +644,9 @@ func UninstallPackage(ctx context.Context, targetName string, identifier string)
 	}
 
 	targetDir, errCode := pkgResolveTargetDir(targetName)
+	if typ := pkgmodel.ContentType(req.packageID); errCode == "ERR_UWP_UNSUPPORTED_FEATURE" && typ != "" && typ != pkgmodel.AssetMcmod {
+		targetDir, errCode = contentTargetDir(targetName)
+	}
 	if errCode != "" {
 		return errCode
 	}
@@ -705,6 +714,10 @@ func GetPackageInstallState(ctx context.Context, targetName string, identifier s
 // names, as without install records.
 func GetInstalledPackageStates(ctx context.Context, targetName string) []types.PackageInstallStateEntry {
 	targetDir, errCode := pkgResolveTargetDir(targetName)
+	if errCode == "ERR_UWP_UNSUPPORTED_FEATURE" {
+		// UWP has no mods, but its imported packs and worlds have owners.
+		targetDir, errCode = contentTargetDir(targetName)
+	}
 	if errCode != "" {
 		return []types.PackageInstallStateEntry{}
 	}

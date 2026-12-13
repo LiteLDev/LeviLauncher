@@ -731,7 +731,7 @@
       "theme_end_time": "Giờ kết thúc chế độ tối",
       "theme_schedule_desc": "Tự động chuyển sang chế độ tối trong khoảng thời gian đã chọn",
       "theme_auto_desc": "Tự động đổi giao diện theo giờ bình minh và hoàng hôn tại địa phương",
-      "theme_system_desc": "Theo cài đặt hệ thống Windows",
+      "theme_system_desc": "Theo cài đặt hệ thống {{system}}",
       "theme_color": "Màu chủ đề",
       "theme_color_desc": "Màu nhấn chủ đạo của ứng dụng",
       "theme_standard": "MÀU SẮC CÀI SẴN",

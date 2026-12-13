@@ -90,12 +90,13 @@ func without(stack []string, identity string) []string {
 // another is its active owner.
 func (in *Installer) Owners(root string, packages []pkgmodel.LockedPackage) *FileOwners {
 	full := absRoot(root)
+	names := make(spellingCache)
 	owners := NewFileOwners()
 	for i := range packages {
 		identity := LockedIdentity(&packages[i])
 		for _, recorded := range packages[i].Files {
 			file := normalizeRelative(recorded)
-			if long, ok := in.longName(full, file); ok {
+			if long, ok := in.resolveName(full, file, names); ok {
 				file = long
 			}
 			owners.Add(file, identity)

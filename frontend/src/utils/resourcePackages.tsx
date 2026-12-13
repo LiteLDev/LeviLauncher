@@ -20,6 +20,7 @@ import {
   type ResourcePackage,
   curseForgeProjectOf,
   indexMetas,
+  contentPathKey,
   metaKey,
   parseResourceMetas,
   resourceFromMod,
@@ -58,15 +59,6 @@ const ResourcePackagesContext = createContext<ResourcePackagesValue>({
   packageFor: () => undefined,
   packageForPath: () => undefined,
 });
-
-// normalizePath compares folders whatever their separators and case (the
-// game's folders are on Windows).
-const normalizePath = (path: string) =>
-  String(path || "")
-    .trim()
-    .replace(/\\/g, "/")
-    .replace(/\/+$/, "")
-    .toLowerCase();
 
 const KINDS = new Set<ResourceContentKind>([
   "behavior",
@@ -208,7 +200,7 @@ export const ResourcePackagesProvider: React.FC<{
   const index = useMemo(() => {
     const dirs: { dir: string; pkg: InstalledPackageInfo }[] = [];
     for (const pkg of packages) {
-      for (const c of pkg.content) dirs.push({ dir: normalizePath(c.path), pkg });
+      for (const c of pkg.content) dirs.push({ dir: contentPathKey(c.path), pkg });
     }
     // Longest folders first, so a nested folder matches its own package.
     dirs.sort((a, b) => b.dir.length - a.dir.length);
@@ -217,7 +209,7 @@ export const ResourcePackagesProvider: React.FC<{
 
   const packageForPath = useCallback(
     (path: string) => {
-      const p = normalizePath(path);
+      const p = contentPathKey(path);
       if (!p) return undefined;
       return index.find(({ dir }) => p === dir || p.startsWith(`${dir}/`))?.pkg;
     },

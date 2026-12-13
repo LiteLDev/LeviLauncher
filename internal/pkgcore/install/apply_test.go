@@ -444,3 +444,25 @@ func corruptZipData(t *testing.T, z []byte, name string) {
 	}
 	t.Fatalf("no local header for %s", name)
 }
+
+func TestSpellingCacheTracksWritesAndNormalization(t *testing.T) {
+	root := t.TempDir()
+	cache := make(spellingCache)
+	check := func(path, want string) {
+		t.Helper()
+		if got, ok := cache.spelled(root, path); !ok || got != want {
+			t.Fatalf("spelled(%q) = %q, %t, want %q", path, got, ok, want)
+		}
+	}
+	check("Packs/Textures/A.png", "Packs/Textures/A.png")
+	dir := filepath.Join(root, "Packs", "Textures")
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	cache.written(root, "Packs/Textures/A.png")
+	check("packs/textures/new.png", "Packs/Textures/new.png")
+	cache.written(root, "Packs/Textures/Café.png")
+	check("PACKS/Textures/CAFE\u0301.PNG", "Packs/Textures/Café.png")
+	clear(cache)
+	check("packs/textures/Café.png", "Packs/Textures/Café.png")
+}

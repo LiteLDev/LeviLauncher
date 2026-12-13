@@ -11,6 +11,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/archive"
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/localcontent"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgfile"
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/resimport"
@@ -182,4 +183,45 @@ func contentTargetDir(targetName string) (string, string) {
 		return "", "ERR_TARGET_NOT_FOUND"
 	}
 	return dir, ""
+}
+
+// UninstallLocalWorld removes the bookkeeping of a standalone local world
+// before an explicit world deletion. Uninstalling a package alone preserves
+// saves. Never uninstall a modpack or a different player's same-named world.
+func UninstallLocalWorld(name, target string) string {
+	dir, code := contentTargetDir(name)
+	if code != "" {
+		return code
+	}
+	return UninstallLocalWorldIn(dir, target)
+}
+
+// UninstallLocalWorldIn uses the instance already resolved by the CLI.
+func UninstallLocalWorldIn(dir, target string) string {
+	lf, exists, err := pkgfile.LoadWorkspace(dir)
+	if err != nil {
+		return "ERR_PKG_UNINSTALL_FAILED"
+	}
+	if !exists {
+		return ""
+	}
+	selected, err := os.Lstat(target)
+	if err != nil {
+		return "ERR_INVALID_PATH"
+	}
+	for i := range lf.Packages {
+		p := &lf.Packages[i]
+		id := install.LockedIdentity(p)
+		if pkgmodel.ContentType(id) != pkgmodel.AssetMcworld || len(p.Worlds) != 1 {
+			continue
+		}
+		world := filepath.FromSlash(p.Worlds[0])
+		if !filepath.IsAbs(world) {
+			world = filepath.Join(dir, world)
+		}
+		if info, err := os.Lstat(world); err == nil && os.SameFile(selected, info) {
+			return uninstallPackageByID(context.Background(), "UninstallLocalWorld", filepath.Base(dir), dir, id, id)
+		}
+	}
+	return ""
 }

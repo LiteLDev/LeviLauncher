@@ -716,7 +716,7 @@
       "theme_end_time": "เวลาสิ้นสุดโหมดมืด",
       "theme_schedule_desc": "สลับเป็นโหมดมืดอัตโนมัติในช่วงเวลาที่กำหนด",
       "theme_auto_desc": "สลับธีมอัตโนมัติตามเวลาพระอาทิตย์ขึ้นและตกในพื้นที่",
-      "theme_system_desc": "ใช้การตั้งค่าระบบ Windows",
+      "theme_system_desc": "ใช้การตั้งค่าระบบ {{system}}",
       "theme_color": "สีธีม",
       "theme_color_desc": "สีเน้นหลักของแอปพลิเคชัน",
       "theme_standard": "สีที่กำหนดไว้",

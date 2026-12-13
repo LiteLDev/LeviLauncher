@@ -731,7 +731,7 @@
       "theme_end_time": "夜间模式结束时间",
       "theme_schedule_desc": "在指定时间段内自动切换到夜间模式",
       "theme_auto_desc": "根据当地日出日落时间自动切换主题",
-      "theme_system_desc": "跟随 Windows 系统设置",
+      "theme_system_desc": "跟随 {{system}} 系统设置",
       "theme_color": "主题色",
       "theme_color_desc": "应用的主要强调颜色",
       "theme_standard": "预设颜色",

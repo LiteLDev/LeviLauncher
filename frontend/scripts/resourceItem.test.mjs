@@ -238,3 +238,11 @@ test("list dates are relative: the largest whole unit, a month being 30 days", (
   assert.equal(relativeTime("", "en-US", now), "");
   assert.equal(relativeTime("not a date", "en-US", now), "");
 });
+
+test("content ownership matches Windows aliases without folding POSIX paths", () => {
+  const { contentPathKey } = loadUtility("../src/utils/resourceItem.ts");
+  assert.equal(contentPathKey("D:\\游戏\\Packs\\RP\\"), contentPathKey("d:/游戏/packs/rp"));
+  assert.equal(contentPathKey("\\\\host\\share\\RP"), contentPathKey("//HOST/share/rp"));
+  assert.notEqual(contentPathKey("/Users/玩家/RP"), contentPathKey("/Users/玩家/rp"));
+  assert.notEqual(contentPathKey("/Users/玩家/a\\b"), contentPathKey("/Users/玩家/a/b"));
+});

@@ -731,7 +731,7 @@
       "theme_end_time": "गहरा मोड खत्म होने का समय",
       "theme_schedule_desc": "तय समय के दौरान अपने आप गहरे मोड में बदलें",
       "theme_auto_desc": "स्थानीय सूर्योदय और सूर्यास्त के समय के अनुसार थीम अपने आप बदलें",
-      "theme_system_desc": "Windows सिस्टम सेटिंग का पालन करें",
+      "theme_system_desc": "{{system}} सिस्टम सेटिंग का पालन करें",
       "theme_color": "थीम रंग",
       "theme_color_desc": "एप्लिकेशन का प्राथमिक उच्चारण रंग",
       "theme_standard": "प्रीसेट रंग",

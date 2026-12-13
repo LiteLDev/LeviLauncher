@@ -231,6 +231,12 @@ func TestInstallContentIntoSharedUWPData(t *testing.T) {
 }
 
 func TestDeleteLocalWorldByPath(t *testing.T) {
+	oldLookup := signedInPackageGamertag
+	t.Cleanup(func() { signedInPackageGamertag = oldLookup })
+	signedInPackageGamertag = func() string {
+		t.Error("deleting a known world should not need an account lookup")
+		return ""
+	}
 	dir := setupContentInstance(t)
 	ctx := context.Background()
 	archive := filepath.Join(t.TempDir(), "Sky.mcworld")
@@ -269,6 +275,7 @@ func TestDeleteLocalWorldByPath(t *testing.T) {
 	if _, err := os.Stat(world("222")); err != nil {
 		t.Fatal(err)
 	}
+	signedInPackageGamertag = oldLookup
 	if code := InstallLocalPackageFor(ctx, "Demo", "111", archive); code != "" {
 		t.Fatal(code)
 	}
@@ -291,5 +298,50 @@ func TestLocalContentIdentifiers(t *testing.T) {
 		if _, ok := buildPackageRequest(invalid); ok {
 			t.Errorf("accepted %s", invalid)
 		}
+	}
+}
+
+func TestDeleteWorldDoesNotAdoptOtherSaves(t *testing.T) {
+	dir := setupContentInstance(t)
+	archive := filepath.Join(t.TempDir(), "Sky.mcworld")
+	writeZip(t, archive, map[string]string{"level.dat": "x", "levelname.txt": "Sky"})
+	if code := InstallLocalPackageFor(context.Background(), "Demo", "111", archive); code != "" {
+		t.Fatal(code)
+	}
+	worlds := filepath.Join(GetContentRoots("Demo").UsersRoot, "111", "games", "com.mojang", "minecraftWorlds")
+	other := filepath.Join(worlds, "Other")
+	if err := os.MkdirAll(other, 0755); err != nil {
+		t.Fatal(err)
+	}
+	for name, data := range map[string]string{"level.dat": "x", "levelname.txt": "Other"} {
+		if err := os.WriteFile(filepath.Join(other, name), []byte(data), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	mgr := contentmgr.New(contentmgr.Deps{GetContentRoots: GetContentRoots, ListDir: ListDir, BeforeDeleteWorld: UninstallLocalWorld})
+	target := filepath.Join(worlds, "Sky")
+	lf, _, err := pkgfile.LoadWorkspace(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lf.Packages[0].Explicit = false
+	if err := pkgfile.SaveWorkspace(dir, lf); err != nil {
+		t.Fatal(err)
+	}
+	if code := mgr.DeleteWorld("Demo", target); code != "ERR_PKG_REQUIRED_BY_DEPENDENTS" {
+		t.Fatalf("dependency guard: %q", code)
+	}
+	lf.Packages[0].Explicit = true
+	if err := pkgfile.SaveWorkspace(dir, lf); err != nil {
+		t.Fatal(err)
+	}
+	if code := mgr.DeleteWorld("Demo", target); code != "" {
+		t.Fatal(code)
+	}
+	if got := installedIDs(t, dir); len(got) != 0 {
+		t.Fatalf("unexpected adoption: %v", got)
+	}
+	if b, err := os.ReadFile(filepath.Join(other, "levelname.txt")); err != nil || string(b) != "Other" {
+		t.Fatalf("other save changed: %q %v", b, err)
 	}
 }

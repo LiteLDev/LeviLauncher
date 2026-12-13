@@ -21,7 +21,7 @@ type PackLoader interface {
 }
 
 type Deps struct {
-	BeforeDeleteWorld  func(name, path string) string
+	BeforeDeleteWorld  func(name, path, player string) string
 	PackLoader         PackLoader
 	GetContentRoots    func(name string) types.ContentRoots
 	GetVersionGameInfo func(name string) string
@@ -29,7 +29,7 @@ type Deps struct {
 }
 
 type Manager struct {
-	beforeDeleteWorld  func(name, path string) string
+	beforeDeleteWorld  func(name, path, player string) string
 	packLoader         PackLoader
 	getContentRoots    func(name string) types.ContentRoots
 	getVersionGameInfo func(name string) string
@@ -456,10 +456,12 @@ func (m *Manager) DeleteWorld(name string, path string) string {
 		info, err := os.Stat(root)
 		return err == nil && os.SameFile(parent, info)
 	}
+	player := ""
 	ok := matches(roots.Worlds)
 	if !ok && roots.UsersRoot != "" {
 		for _, e := range m.listDir(roots.UsersRoot) {
 			if e.IsDir && !strings.EqualFold(e.Name, "Shared") && matches(playerContentDir(roots, e.Name, "minecraftWorlds")) {
+				player = e.Name
 				ok = true
 				break
 			}
@@ -469,7 +471,7 @@ func (m *Manager) DeleteWorld(name string, path string) string {
 		return "ERR_INVALID_PATH"
 	}
 	if m.beforeDeleteWorld != nil {
-		if code := m.beforeDeleteWorld(name, target); code != "" {
+		if code := m.beforeDeleteWorld(name, target, player); code != "" {
 			return code
 		}
 	}

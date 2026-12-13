@@ -337,17 +337,23 @@ export default function WorldsListPage() {
     return () => { worldsLoadGeneration.current++; };
   }, [selectedPlayer, refreshAll]);
 
+  // A full reload walks every remaining save to calculate its size. Remove
+  // only confirmed deletions and discard any older in-flight listing.
+  const removeWorld = async (path: string) => {
+    const result = await DeleteWorld(currentVersionName || "", path);
+    if (result) throw new Error(result);
+    if (contentScopeRef.current !== contentScope) return;
+    worldsLoadGeneration.current++;
+    setLoading(false);
+    setWorlds((current) => current.filter((world) => world.Path !== path));
+  };
+
   const handleDelete = async () => {
     if (!activeWorld) return;
     setDeletingOne(true);
     try {
-      const result = await DeleteWorld(currentVersionName || "", activeWorld.Path);
-      if (result) throw new Error(result);
+      await removeWorld(activeWorld.Path);
       toast(t("common.success"), { variant: "success", timeout: 2000 });
-      if (contentScopeRef.current === contentScope) {
-        void refreshPackages();
-        void refreshAll();
-      }
       delOnClose();
     } catch (e) {
       toast(undefined, {
@@ -368,12 +374,9 @@ export default function WorldsListPage() {
     try {
       return await deleteContentItems(
         targets,
-        (path) => DeleteWorld(currentVersionName || "", path),
+        removeWorld,
         selection.retainSelection,
-        () => {
-          void refreshPackages();
-          return refreshAll();
-        },
+        () => {},
         t,
         () => contentScopeRef.current === contentScope,
       );

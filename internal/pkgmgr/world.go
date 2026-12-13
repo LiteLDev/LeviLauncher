@@ -4,18 +4,21 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"slices"
+	"time"
 
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgfile"
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 	"github.com/liteldev/LeviLauncher/internal/pkgcore/ref"
+	"github.com/liteldev/LeviLauncher/internal/pkgcore/txn"
 )
 
-// UninstallLocalWorld only considers an existing record for the exact save.
-// Running adoption here would archive unrelated saves (or even the save being
-// deleted). Use the validated player instead of resolving the signed-in user.
-func UninstallLocalWorld(dir, target, player string) string {
-	ctx, cancel := normalizeCtx(WithPlayer(context.Background(), player))
+// UninstallLocalWorld reverses adoption of a single standalone save. Its
+// package owns no files. Running the general solver here would download
+// unrelated mods just to discover their names. Use only the locked manifests.
+func UninstallLocalWorld(dir, target string) string {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	unlock, err := lockDir(ctx, dir)
 	if err != nil {
@@ -23,6 +26,18 @@ func UninstallLocalWorld(dir, target, player string) string {
 	}
 	defer unlock()
 
+	if _, err := os.Stat(filepath.Join(dir, txn.MetaDirectory)); os.IsNotExist(err) {
+		return ""
+	}
+	mutex, err := txn.Lock(dir)
+	if err != nil {
+		return ErrorResult("ERR_PKG_UNINSTALL_FAILED", err)
+	}
+	defer mutex.Close()
+	// A pending transaction owns the staged state. Never overwrite it.
+	if txn.HasJournal(dir) {
+		return "ERR_PKG_UNINSTALL_FAILED"
+	}
 	lf, exists, err := pkgfile.LoadWorkspace(dir)
 	if err != nil {
 		return ErrorResult("ERR_PKG_UNINSTALL_FAILED", err)
@@ -31,7 +46,7 @@ func UninstallLocalWorld(dir, target, player string) string {
 		return ""
 	}
 	selected, err := os.Lstat(target)
-	if err != nil {
+	if err != nil || !selected.IsDir() {
 		return "ERR_INVALID_PATH"
 	}
 	for i := range lf.Packages {
@@ -47,35 +62,51 @@ func UninstallLocalWorld(dir, target, player string) string {
 		if info, err := os.Lstat(world); err != nil || !os.SameFile(selected, info) {
 			continue
 		}
-		if !p.Explicit {
-			return "ERR_PKG_REQUIRED_BY_DEPENDENTS"
+		if code := checkStandaloneWorld(lf, i, id); code != "" {
+			return code
 		}
-		// Keep dependency resolution, workspace locking and journal recovery
-		// in the engine. A dependency demotion must leave the save intact.
-		result := ""
-		err := callEngine(ctx, dir, logReporter{}, true, func(ctx context.Context, e packageEngine) error {
-			if err := e.Uninstall(ctx, []string{id}, false, skipHooks(ctx), false); err != nil {
-				return err
-			}
-			remaining, err := e.Packages(ctx)
-			if err != nil {
-				return err
-			}
-			for _, pkg := range remaining {
-				if ref.NamesEqual(pkg.Identity, id) {
-					result = "ERR_PKG_DEMOTED_TO_DEPENDENCY"
-					if pkg.Explicit {
-						result = "ERR_PKG_UNINSTALL_FAILED"
-					}
-					break
-				}
-			}
-			return nil
-		})
+		lf.Packages = slices.Delete(lf.Packages, i, i+1)
+		if err := pkgfile.SaveWorkspace(dir, lf); err != nil {
+			return ErrorResult("ERR_PKG_UNINSTALL_FAILED", err)
+		}
+		break
+	}
+	return ""
+}
+
+func checkStandaloneWorld(lf *pkgmodel.LockFile, index int, id string) string {
+	if !lf.Packages[index].Explicit {
+		return "ERR_PKG_REQUIRED_BY_DEPENDENTS"
+	}
+	for i := range lf.Packages {
+		p := &lf.Packages[i]
+		doc, err := pkgfile.Parse(p.Manifest)
 		if err != nil {
 			return ErrorResult("ERR_PKG_UNINSTALL_FAILED", err)
 		}
-		return result
+		entry := doc.SelectEntry(p.Variant, lf.Side, lf.Platform)
+		if entry == nil {
+			return "ERR_PKG_UNINSTALL_FAILED"
+		}
+		if i == index {
+			// Only localcontent.makeManifest's single embedded world can
+			// be detached without executing any other package operations.
+			if lf.Side != pkgmodel.SideClient || p.Variant != "" || len(p.Files)+len(p.Overrides) != 0 ||
+				len(entry.Assets) != 1 || entry.Assets[0].Type != pkgmodel.AssetMcworld || !entry.Assets[0].Embedded() ||
+				entry.Modpack || len(entry.Deps)+len(entry.Purge)+len(entry.Hooks.PreUninstall)+len(entry.Hooks.PostUninstall) != 0 {
+				return "ERR_PKG_UNINSTALL_FAILED"
+			}
+			continue
+		}
+		for _, dep := range entry.Deps {
+			source, err := ref.Parse(dep.Key, false)
+			if err != nil {
+				return ErrorResult("ERR_PKG_UNINSTALL_FAILED", err)
+			}
+			if ref.NamesEqual(source.Target, id) {
+				return "ERR_PKG_REQUIRED_BY_DEPENDENTS"
+			}
+		}
 	}
 	return ""
 }

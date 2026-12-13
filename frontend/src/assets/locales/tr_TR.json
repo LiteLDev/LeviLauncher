@@ -731,7 +731,7 @@
       "theme_end_time": "Koyu mod bitiş saati",
       "theme_schedule_desc": "Belirtilen saat aralığında otomatik olarak koyu moda geç",
       "theme_auto_desc": "Yerel gün doğumu ve batımı saatlerine göre temayı otomatik değiştir",
-      "theme_system_desc": "Windows sistem ayarlarını izle",
+      "theme_system_desc": "{{system}} sistem ayarlarını izle",
       "theme_color": "Tema Rengi",
       "theme_color_desc": "Uygulamanın birincil vurgu rengi",
       "theme_standard": "HAZIR RENKLER",

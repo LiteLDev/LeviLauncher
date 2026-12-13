@@ -1157,7 +1157,9 @@ export const SettingsPage: React.FC = () => {
                             <div className="flex flex-col gap-4 p-4 mt-2 rounded-2xl bg-surface-secondary/50 border border-border/50">
                               <div className="flex flex-col gap-1">
                                 <p className="text-xs font-bold text-foreground uppercase tracking-wider">
-                                  {t("settings.appearance.theme_system_desc")}
+                                  {t("settings.appearance.theme_system_desc", {
+                                    system: System.IsMac() ? "macOS" : "Windows",
+                                  })}
                                 </p>
                               </div>
                             </div>

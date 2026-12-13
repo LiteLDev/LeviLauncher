@@ -1,5 +1,6 @@
 import { ModalAction, ModalDescription, ModalNotice } from "@/components/ModalPrimitives";
 import { PackageTaskProgressView } from "@/components/PackageTaskProgressView";
+import { beginPackageTask } from "@/hooks/useAppNavigation";
 import { FailureHelp } from "@/components/FailureHelp";
 import { cn } from "@/utils/cn";
 import { Button, Chip, toast } from "@heroui/react";
@@ -477,6 +478,7 @@ export const PackageTaskConsoleProvider: React.FC<{
         },
       };
 
+      const endTask = beginPackageTask();
       try {
         const result = await runner(tools);
         if (!isCurrentSession()) return result;
@@ -504,6 +506,8 @@ export const PackageTaskConsoleProvider: React.FC<{
           resetSessionState();
         }
         throw error;
+      } finally {
+        endTask();
       }
     },
     [

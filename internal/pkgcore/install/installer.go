@@ -389,6 +389,7 @@ func (in *Installer) plan(ctx context.Context, pkg *Package, m *mounted, root st
 	var order []string           // pathKeys, first seen first
 	first := map[string]string{} // pathKey -> the target as first spelled
 	targets := map[string]source{}
+	names := make(spellingCache)
 	unowned := false
 	add := func(target string, asset int, key string) error {
 		// A path below a directory of the Bedrock layout outside the
@@ -428,7 +429,7 @@ func (in *Installer) plan(ctx context.Context, pkg *Package, m *mounted, root st
 				" '%s', which is not a valid path on Windows (a name in it ends with '.' or a"+
 				" space, or contains ':'). Report this to the author of the package.", lbl, target)}
 		}
-		long, ok := in.longName(root, strings.Join(segments, "/"))
+		long, ok := in.resolveName(root, strings.Join(segments, "/"), names)
 		if !ok {
 			return &Error{Msg: fmt.Sprintf("Cannot install %s: the package manager cannot tell which file '%s' names, as"+
 				" it cannot read the long name of a short name in it.", lbl, target)}
@@ -452,7 +453,7 @@ func (in *Installer) plan(ctx context.Context, pkg *Package, m *mounted, root st
 	layout := in.bedrockLayout()
 	worldExists := func(dir string) bool {
 		target := dir
-		if long, ok := in.longName(root, dir); ok {
+		if long, ok := in.resolveName(root, dir, names); ok {
 			target = long
 		}
 		full := fullPath(root, target)
@@ -552,7 +553,7 @@ func (in *Installer) plan(ctx context.Context, pkg *Package, m *mounted, root st
 		}
 		for _, recorded := range locked.Files {
 			file := normalizeRelative(recorded)
-			if long, ok := in.longName(root, file); ok {
+			if long, ok := in.resolveName(root, file, names); ok {
 				file = long
 			}
 			// Packages are in installation order: the last one recording a
@@ -698,10 +699,11 @@ func (in *Installer) PlanUninstall(ctx context.Context, view *View, opts Options
 		owner, ok := activeOwners.OwnerOf(path)
 		return ok && !ref.NamesEqual(owner, identity)
 	}
+	names := make(spellingCache)
 	overrideByPath := map[string]pkgmodel.FileOverride{}
 	for _, o := range pkg.Overrides {
 		file := normalizeRelative(o.Path)
-		if long, ok := in.longName(root, file); ok {
+		if long, ok := in.resolveName(root, file, names); ok {
 			file = long
 		}
 		overrideByPath[pathKey(file)] = o
@@ -721,7 +723,7 @@ func (in *Installer) PlanUninstall(ctx context.Context, view *View, opts Options
 	for _, recorded := range pkg.Files {
 		// A path whose long name cannot be read is not deleted: it might name
 		// .lip.
-		file, ok := in.longName(root, normalizeRelative(recorded))
+		file, ok := in.resolveName(root, normalizeRelative(recorded), names)
 		if !ok {
 			file = ""
 		}
@@ -1031,7 +1033,11 @@ func (in *Installer) Apply(ctx context.Context, tx *txn.Transaction, plan *Plan,
 	}
 	defer closeBars()
 
+	names := make(spellingCache)
 	for _, step := range plan.Steps {
+		if _, writing := step.(*WriteStep); !writing {
+			clear(names)
+		}
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
@@ -1057,7 +1063,7 @@ func (in *Installer) Apply(ctx context.Context, tx *txn.Transaction, plan *Plan,
 			// workspace is now: a directory that an earlier write or a hook
 			// command created can give a short name in it a meaning it did not
 			// have when the plan was made (protocol/workspace.md §4).
-			target, ok := in.longName(plan.Root, s.Target)
+			target, ok := in.resolveName(plan.Root, s.Target, names)
 			if !ok {
 				return nil, &Error{Msg: fmt.Sprintf("Cannot install %s: the package manager cannot tell which file '%s'"+
 					" names, as it cannot read the long name of a short name in it, so it does not"+
@@ -1117,6 +1123,7 @@ func (in *Installer) Apply(ctx context.Context, tx *txn.Transaction, plan *Plan,
 				return nil, &Error{Msg: fmt.Sprintf("Cannot install %s: the package manager cannot write '%s'.",
 					plan.Name, target), Err: err}
 			}
+			names.written(plan.Root, target)
 			placed++
 			// The files of a world are owned by no package.
 			if s.Unowned {

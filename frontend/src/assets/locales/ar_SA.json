@@ -731,7 +731,7 @@
       "theme_end_time": "وقت انتهاء الوضع الداكن",
       "theme_schedule_desc": "التبديل تلقائيًا إلى الوضع الداكن خلال الفترة المحددة",
       "theme_auto_desc": "تبديل السمة تلقائيًا وفق أوقات الشروق والغروب المحلية",
-      "theme_system_desc": "اتباع إعدادات نظام Windows",
+      "theme_system_desc": "اتباع إعدادات نظام {{system}}",
       "theme_color": "لون السمة",
       "theme_color_desc": "لون التمييز الأساسي للتطبيق",
       "theme_standard": "الألوان المسبقة",

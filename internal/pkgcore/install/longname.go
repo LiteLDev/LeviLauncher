@@ -30,12 +30,47 @@ func absRoot(root string) string {
 // exists is spelled as the file system has it (spelled): ".LIP/lock" is
 // ".lip/lock" when ".lip" exists.
 func (in *Installer) longName(root, relative string) (string, bool) {
+	return in.resolveName(root, relative, nil)
+}
+
+// A spellingCache belongs to one read-only pass or one uninterrupted run
+// of writes. Never share it between plans or across hook commands.
+type spellingCache map[string]*directoryNames
+
+type directoryNames struct {
+	exact  map[string]bool
+	folded map[string]string
+}
+
+func (d *directoryNames) add(name string) {
+	d.exact[name] = true
+	key := strings.ToUpper(norm.NFC.String(name))
+	if _, found := d.folded[key]; !found {
+		d.folded[key] = name
+	}
+}
+
+// Remember newly created ancestors as well as the leaf. Directories we
+// haven't listed yet will pick up their children on the first read.
+func (cache spellingCache) written(root, target string) {
+	if len(cache) == 0 || !isSafeRelativePath(target) {
+		return
+	}
+	for _, name := range strings.Split(target, "/") {
+		if d := cache[root]; d != nil {
+			d.add(name)
+		}
+		root = filepath.Join(root, name)
+	}
+}
+
+func (in *Installer) resolveName(root, relative string, cache spellingCache) (string, bool) {
 	if !isSafeRelativePath(strings.TrimRight(relative, "/")) {
 		return relative, true
 	}
 	if !onWindows {
 		if in.ignoresCase(root) {
-			return in.spelled(root, relative)
+			return cache.spelled(root, relative)
 		}
 		return relative, true
 	}
@@ -90,34 +125,34 @@ func (in *Installer) longName(root, relative string) (string, bool) {
 // in it that exists spelled as the file system has it, on a file system that
 // ignores case: "MODS/a.dll" is "mods/a.dll" when "mods" exists. False when a
 // directory on the way cannot be listed: such a path cannot be checked.
-func (in *Installer) spelled(root, relative string) (string, bool) {
+func (cache spellingCache) spelled(root, relative string) (string, bool) {
 	segments := strings.Split(strings.TrimRight(relative, "/"), "/")
 	directory := root
 	for i, segment := range segments {
-		if !dirExists(directory) {
-			break
-		}
-		names, err := listNames(directory)
-		if err != nil {
-			return "", false
-		}
-		name, found := "", false
-		for _, n := range names {
-			if n == segment {
-				name, found = n, true
+		d := cache[directory]
+		if d == nil {
+			if !dirExists(directory) {
 				break
 			}
-		}
-		if !found {
-			for _, n := range names {
-				if equalOrdinalIgnoreCase(norm.NFC.String(n), norm.NFC.String(segment)) {
-					name, found = n, true
-					break
-				}
+			names, err := listNames(directory)
+			if err != nil {
+				return "", false
+			}
+			d = &directoryNames{exact: make(map[string]bool, len(names)), folded: make(map[string]string, len(names))}
+			for _, name := range names {
+				d.add(name)
+			}
+			if cache != nil {
+				cache[directory] = d
 			}
 		}
-		if !found {
-			break
+		name := segment
+		if !d.exact[segment] {
+			var found bool
+			name, found = d.folded[strings.ToUpper(norm.NFC.String(segment))]
+			if !found {
+				break
+			}
 		}
 		segments[i] = name
 		directory = filepath.Join(directory, name)
@@ -182,19 +217,4 @@ func listNames(directory string) ([]string, error) {
 		names[i] = e.Name()
 	}
 	return names, nil
-}
-
-// equalOrdinalIgnoreCase is string.Equals(a, b, OrdinalIgnoreCase): the
-// characters compared by their simple uppercase mappings.
-func equalOrdinalIgnoreCase(a, b string) bool {
-	ra, rb := []rune(a), []rune(b)
-	if len(ra) != len(rb) {
-		return false
-	}
-	for i := range ra {
-		if ra[i] != rb[i] && unicode.ToUpper(ra[i]) != unicode.ToUpper(rb[i]) {
-			return false
-		}
-	}
-	return true
 }

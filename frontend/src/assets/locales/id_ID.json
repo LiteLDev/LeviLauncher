@@ -731,7 +731,7 @@
       "theme_end_time": "Waktu akhir mode gelap",
       "theme_schedule_desc": "Beralih otomatis ke mode gelap selama rentang waktu yang ditentukan",
       "theme_auto_desc": "Ganti tema otomatis berdasarkan waktu matahari terbit dan terbenam setempat",
-      "theme_system_desc": "Ikuti pengaturan sistem Windows",
+      "theme_system_desc": "Ikuti pengaturan sistem {{system}}",
       "theme_color": "Warna Tema",
       "theme_color_desc": "Warna aksen utama aplikasi",
       "theme_standard": "WARNA PRESET",

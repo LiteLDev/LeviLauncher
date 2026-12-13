@@ -183,3 +183,25 @@ func contentTargetDir(targetName string) (string, string) {
 	}
 	return dir, ""
 }
+
+// UninstallLocalWorld removes the bookkeeping of a standalone local world
+// before an explicit world deletion. Uninstalling a package alone preserves
+// saves. Never uninstall a modpack or a different player's same-named world.
+func UninstallLocalWorld(name, target string) string {
+	dir, code := contentTargetDir(name)
+	if code != "" {
+		return code
+	}
+	return pkgmgr.UninstallLocalWorld(dir, target)
+}
+
+// UninstallLocalPack removes the bookkeeping of a standalone local pack
+// before an explicit deletion of its folder. A pack of an add-on keeps its
+// record: deleting one folder doesn't remove the add-on.
+func UninstallLocalPack(name, target string) string {
+	dir, code := contentTargetDir(name)
+	if code != "" {
+		return code
+	}
+	return pkgmgr.UninstallLocalPack(dir, target)
+}

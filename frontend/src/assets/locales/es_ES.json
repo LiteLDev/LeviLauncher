@@ -470,7 +470,7 @@
       "theme_end_time": "Hora de fin del modo oscuro",
       "theme_schedule_desc": "Cambiar automáticamente al modo oscuro durante el período de tiempo especificado",
       "theme_auto_desc": "Cambiar automáticamente el tema según las horas locales de amanecer y atardecer",
-      "theme_system_desc": "Seguir la configuración del sistema Windows",
+      "theme_system_desc": "Seguir la configuración del sistema {{system}}",
       "theme_color": "Color del tema",
       "theme_color_desc": "El color de acento principal de la aplicación",
       "theme_standard": "Colores preestablecidos",

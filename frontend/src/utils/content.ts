@@ -69,7 +69,8 @@ export function resolveContentPath(
   }
   if (!roots.usersRoot || !player || player === "." || player === ".." || /[\\/:]/.test(player)) return "";
   const separator = roots.usersRoot.startsWith("/") ? "/" : "\\";
-  return [roots.usersRoot, player, "games", "com.mojang", kind].join(separator);
+  const root = roots.usersRoot.replace(separator === "/" ? /\/+$/ : /[\\/]+$/, "");
+  return [root, player, "games", "com.mojang", kind].join(separator);
 }
 
 export async function listPlayers(usersRoot: string, throwOnError = false): Promise<string[]> {

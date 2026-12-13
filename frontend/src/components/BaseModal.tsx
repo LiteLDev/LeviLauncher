@@ -40,42 +40,40 @@ export const BaseModal = ({
   isPending = false,
   ...backdropProps
 }: BaseModalProps) => (
-  <>
-    {backdropProps.isOpen && (
+  <Modal.Backdrop
+    {...backdropProps}
+    onOpenChange={(open) => {
+      if (!isPending) backdropProps.onOpenChange?.(open);
+    }}
+    isDismissable={isDismissable && !isPending}
+    isKeyboardDismissDisabled={isKeyboardDismissDisabled || isPending}
+    variant="blur"
+    className={cn("z-[70]", backdropClassName)}
+  >
+    <Modal.Container
+      size={size === "full" ? "full" : "lg"}
+      placement="center"
+      scroll={scrollBehavior}
+      className={cn("z-[70] w-full sm:w-full min-w-0", containerClassName)}
+    >
+      {/* React Aria makes everything outside the modal inert. Keep the
+          drag strip inside it and below the interactive dialog. */}
       <div
         aria-hidden="true"
-        className="wails-draggable fixed inset-x-0 top-0 h-14 z-[75]"
+        className="wails-draggable pointer-events-auto fixed inset-x-0 top-0 h-14"
       />
-    )}
-    <Modal.Backdrop
-      {...backdropProps}
-      onOpenChange={(open) => {
-        if (!isPending) backdropProps.onOpenChange?.(open);
-      }}
-      isDismissable={isDismissable && !isPending}
-      isKeyboardDismissDisabled={isKeyboardDismissDisabled || isPending}
-      variant="blur"
-      className={cn("z-[70]", backdropClassName)}
-    >
-      <Modal.Container
-        size={size === "full" ? "full" : "lg"}
-        placement="center"
-        scroll={scrollBehavior}
-        className={cn("z-[70] w-full sm:w-full min-w-0", containerClassName)}
+      <Modal.Dialog
+        className={cn(
+          "w-full min-w-0 gap-0 p-0 bg-overlay border border-white/40 dark:border-zinc-700/50 shadow-2xl rounded-3xl",
+          MODAL_WIDTHS[size],
+          size === "full" && "rounded-none",
+          className,
+        )}
       >
-        <Modal.Dialog
-          className={cn(
-            "w-full min-w-0 gap-0 p-0 bg-overlay border border-white/40 dark:border-zinc-700/50 shadow-2xl rounded-3xl",
-            MODAL_WIDTHS[size],
-            size === "full" && "rounded-none",
-            className,
-          )}
-        >
-          {children}
-        </Modal.Dialog>
-      </Modal.Container>
-    </Modal.Backdrop>
-  </>
+        {children}
+      </Modal.Dialog>
+    </Modal.Container>
+  </Modal.Backdrop>
 );
 export const BaseModalHeader = ({
   className,

@@ -14,6 +14,7 @@ import { PageContainer } from "@/components/PageContainer";
 import { PageHeader } from "@/components/PageHeader";
 import { LAYOUT } from "@/constants/layout";
 import { ROUTES } from "@/constants/routes";
+import { setNavLockReason } from "@/hooks/useAppNavigation";
 import { ErrorDetail } from "@/components/ErrorDetail";
 
 const UPDATE_ERROR_SEPARATOR = "::";
@@ -93,6 +94,12 @@ export default function UpdatingPage() {
   const [status, setStatus] = useState<string>("checking");
   const [downloaded, setDownloaded] = useState<number>(0);
   const [total, setTotal] = useState<number>(0);
+
+  useEffect(() => {
+    if (!running) return;
+    setNavLockReason("launcher-update", true);
+    return () => setNavLockReason("launcher-update", false);
+  }, [running]);
 
   const currentStatus = status || (running ? "checking" : "");
   const statusText = useMemo(

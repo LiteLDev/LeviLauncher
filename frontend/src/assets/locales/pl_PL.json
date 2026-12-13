@@ -470,7 +470,7 @@
       "theme_end_time": "Godzina wyłączenia trybu ciemnego",
       "theme_schedule_desc": "Automatycznie przełączaj na tryb ciemny w podanym przedziale czasu",
       "theme_auto_desc": "Automatycznie przełączaj motyw na podstawie lokalnych godzin wschodu i zachodu słońca",
-      "theme_system_desc": "Podążaj za ustawieniami systemu Windows",
+      "theme_system_desc": "Podążaj za ustawieniami systemu {{system}}",
       "theme_color": "Kolor motywu",
       "theme_color_desc": "Główny kolor wiodący aplikacji",
       "theme_standard": "Kolory predefiniowane",

@@ -470,7 +470,7 @@
       "theme_end_time": "어두운 모드 종료 시간",
       "theme_schedule_desc": "지정된 시간 동안 자동으로 어두운 모드로 전환",
       "theme_auto_desc": "현지 일출 및 일몰 시간에 따라 자동으로 테마 전환",
-      "theme_system_desc": "Windows 시스템 설정 따르기",
+      "theme_system_desc": "{{system}} 시스템 설정 따르기",
       "theme_color": "테마 색상",
       "theme_color_desc": "애플리케이션의 주요 강조 색상",
       "theme_standard": "사전 설정 색상",

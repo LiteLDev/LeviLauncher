@@ -324,6 +324,12 @@ func (e *Engine) Install(ctx context.Context, packages []string, dryRun, ignoreS
 		}
 	}
 
+	if len(candidates) == 1 && candidates[0].source.Kind == ref.KindFile {
+		if cs, ok := ws.localContentChanges(candidates[0].Identity(), candidates[0]); ok {
+			return e.execute(ctx, ws, op, cs)
+		}
+	}
+
 	// A requested dependency package keeps its version when it satisfies its
 	// request (protocol/cli.md §5.1), recording the source of the request when
 	// it is one of the request's candidates; otherwise it is chosen again.
@@ -422,6 +428,12 @@ func (e *Engine) Uninstall(ctx context.Context, packages []string, dryRun, ignor
 			finish: func(remaining []pkgmodel.LockedPackage) []pkgmodel.LockedPackage {
 				return ws.inInstallationOrder(remaining)
 			}})
+	}
+
+	if len(targets) == 1 {
+		if cs, ok := ws.localContentChanges(install.LockedIdentity(&ws.lock.Packages[targets[0]]), nil); ok {
+			return e.execute(ctx, ws, op, cs)
+		}
 	}
 
 	removed := map[string]bool{}
@@ -547,6 +559,12 @@ func (e *Engine) Update(ctx context.Context, packages []string, dryRun, ignoreSc
 			explicit = append(explicit, id)
 		}
 	}
+	if len(packages) == 1 && len(candidates) == 1 && candidates[0].source.Kind == ref.KindFile {
+		if cs, ok := ws.localContentChanges(candidates[0].Identity(), candidates[0]); ok {
+			return e.execute(ctx, ws, op, cs)
+		}
+	}
+
 	// A requested package gets its earliest candidate that Section 3 allows,
 	// so the installed dependency packages keep their versions only where
 	// they fit it (protocol/workspace.md §5 "Updating", protocol/cli.md
@@ -1828,6 +1846,9 @@ func (e *Engine) pinnedCandidate(ctx context.Context, ws *workspace, p *pkgmodel
 		c := ws.resolver.newCandidate(stringMember(p.Manifest, "id"), p.Variant, version, entry, p.Manifest, a,
 			source, fromTooth)
 		c.installed, c.origin = true, origin // compat_legacy_variants.go
+		if name, ok := installedModName(ws.root, p); ok {
+			c.mod.once.Do(func() { c.mod.name = name })
+		}
 		return c, nil
 	}()
 	if err == nil {

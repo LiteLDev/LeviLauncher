@@ -21,6 +21,8 @@ type PackLoader interface {
 }
 
 type Deps struct {
+	BeforeDeletePack   func(name, path string) string
+	BeforeDeleteWorld  func(name, path string) string
 	PackLoader         PackLoader
 	GetContentRoots    func(name string) types.ContentRoots
 	GetVersionGameInfo func(name string) string
@@ -28,6 +30,8 @@ type Deps struct {
 }
 
 type Manager struct {
+	beforeDeletePack   func(name, path string) string
+	beforeDeleteWorld  func(name, path string) string
 	packLoader         PackLoader
 	getContentRoots    func(name string) types.ContentRoots
 	getVersionGameInfo func(name string) string
@@ -45,6 +49,8 @@ func New(deps Deps) *Manager {
 		deps.ListDir = func(string) []types.FileEntry { return nil }
 	}
 	return &Manager{
+		beforeDeletePack:   deps.BeforeDeletePack,
+		beforeDeleteWorld:  deps.BeforeDeleteWorld,
 		packLoader:         deps.PackLoader,
 		getContentRoots:    deps.GetContentRoots,
 		getVersionGameInfo: deps.GetVersionGameInfo,
@@ -424,6 +430,11 @@ func (m *Manager) DeletePack(name string, path string) string {
 	if !ok {
 		return "ERR_INVALID_PACKAGE"
 	}
+	if m.beforeDeletePack != nil {
+		if code := m.beforeDeletePack(name, absTarget); code != "" {
+			return code
+		}
+	}
 	if err := os.RemoveAll(absTarget); err != nil {
 		return "ERR_WRITE_FILE"
 	}
@@ -431,49 +442,49 @@ func (m *Manager) DeletePack(name string, path string) string {
 }
 
 func (m *Manager) DeleteWorld(name string, path string) string {
-	p := strings.TrimSpace(path)
-	if p == "" {
+	// Only a direct child of a worlds directory is a world. Compare the
+	// actual parent directories, respecting the host volume's case rules.
+	if !filepath.IsAbs(path) {
 		return "ERR_INVALID_PATH"
 	}
-	fi, err := os.Stat(p)
+	target := filepath.Clean(path)
+	fi, err := os.Lstat(target)
 	if err != nil || !fi.IsDir() {
 		return "ERR_INVALID_PATH"
 	}
-	roots := m.getContentRoots(name)
-	usersRoot := strings.TrimSpace(roots.UsersRoot)
-	allowed := []string{strings.TrimSpace(roots.Worlds)}
-	if usersRoot != "" {
-		ents := m.listDir(usersRoot)
-		for _, e := range ents {
-			if !e.IsDir {
-				continue
-			}
-			nm := strings.TrimSpace(e.Name)
-			if nm == "" || strings.EqualFold(nm, "Shared") {
-				continue
-			}
-			wp := filepath.Join(usersRoot, nm, "games", "com.mojang", "minecraftWorlds")
-			allowed = append(allowed, wp)
-		}
+	parent, err := os.Stat(filepath.Dir(target))
+	if err != nil {
+		return "ERR_INVALID_PATH"
 	}
-	absTarget, _ := filepath.Abs(p)
-	lowT := strings.ToLower(absTarget)
-	ok := false
-	for _, r := range allowed {
-		if strings.TrimSpace(r) == "" {
-			continue
+	roots := m.getContentRoots(name)
+	matches := func(root string) bool {
+		if root == "" {
+			return false
 		}
-		absRoot, _ := filepath.Abs(r)
-		lowR := strings.ToLower(absRoot)
-		if lowT != lowR && strings.HasPrefix(lowT, lowR+string(os.PathSeparator)) {
-			ok = true
-			break
+		info, err := os.Stat(root)
+		return err == nil && os.SameFile(parent, info)
+	}
+	ok := matches(roots.Worlds)
+	if !ok && roots.UsersRoot != "" {
+		for _, e := range m.listDir(roots.UsersRoot) {
+			if e.IsDir && !strings.EqualFold(e.Name, "Shared") && matches(playerContentDir(roots, e.Name, "minecraftWorlds")) {
+				ok = true
+				break
+			}
 		}
 	}
 	if !ok {
 		return "ERR_INVALID_PATH"
 	}
-	if err := os.RemoveAll(absTarget); err != nil {
+	if m.beforeDeleteWorld != nil {
+		if code := m.beforeDeleteWorld(name, target); code != "" {
+			return code
+		}
+	}
+	if current, err := os.Lstat(target); err != nil || !os.SameFile(fi, current) {
+		return "ERR_INVALID_PATH"
+	}
+	if err := os.RemoveAll(target); err != nil {
 		return "ERR_WRITE_FILE"
 	}
 	return ""

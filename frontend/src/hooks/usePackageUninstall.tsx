@@ -5,6 +5,7 @@ import { UninstallPackage } from "bindings/github.com/liteldev/LeviLauncher/inte
 import { UnifiedModal } from "@/components/UnifiedModal";
 import { ModalDescription, ModalNotice, ModalPanel } from "@/components/ModalPrimitives";
 import { usePackageTaskConsole } from "@/utils/PackageTaskConsoleContext";
+import { stripMcText } from "@/utils/mcformat";
 import { displayPackageId } from "@/utils/modCatalog";
 import {
   type InstalledPackageInfo,
@@ -21,9 +22,11 @@ export const usePackageUninstall = (
   const { t } = useTranslation();
   const { runWithPackageTask } = usePackageTaskConsole();
   const { refresh, metaFor } = useResourcePackages();
-  // nameOf is the name to show: its market's, else its package file's.
+  // nameOf is the name to show: its market's, else its package file's,
+  // without Minecraft formatting codes.
   const nameOf = useCallback(
-    (pkg: InstalledPackageInfo) => metaFor(pkg.identifier)?.name || packageDisplayName(pkg),
+    (pkg: InstalledPackageInfo) =>
+      stripMcText(metaFor(pkg.identifier)?.name || packageDisplayName(pkg)),
     [metaFor],
   );
   const [pending, setPending] = useState<InstalledPackageInfo | null>(null);

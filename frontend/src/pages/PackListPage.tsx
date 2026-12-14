@@ -65,9 +65,10 @@ import { compareVersions } from "@/utils/version";
 import { ImportResultModal } from "@/components/ImportResultModal";
 import { SelectionBar } from "@/components/SelectionBar";
 import { getPathBaseName } from "@/utils/fs";
+import { stripMcText } from "@/utils/mcformat";
 
 import { AdaptiveDropdownPopover, AdaptiveSelectPopover } from "@/components/AdaptivePopover";
-const getNameFn = (p: ListedPack) => p.name || getPathBaseName(p.path);
+const getNameFn = (p: ListedPack) => stripMcText(p.name || getPathBaseName(p.path));
 const getTimeFn = (p: ListedPack) => p.modTime;
 type TransferTargetVersion = {
   name: string;
@@ -160,7 +161,7 @@ export default function PackListPage({ kind }: { kind: "resource" | "behavior" }
     try {
       const result = await DeletePack(currentVersionName, activePack.path);
       if (result) throw new Error(result);
-      const message = isResource ? t("contentpage.deleted_name", { name: activePack.name }) : t("common.success");
+      const message = isResource ? t("contentpage.deleted_name", { name: getNameFn(activePack) }) : t("common.success");
       toast(message, { variant: "success", timeout: 2000 });
       setActivePack(null);
       if (contentScopeRef.current === contentScope) void refreshAll(!isResource);

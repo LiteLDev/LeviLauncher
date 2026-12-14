@@ -28,7 +28,7 @@ import { ResourceSourceChip, ResourceTags } from "@/components/resource/Resource
 import { routeTo } from "@/constants/routes";
 import { openDirectory } from "@/utils/explorer";
 import { formatBytes, formatDate } from "@/utils/formatting";
-import { renderMcText } from "@/utils/mcformat";
+import { renderMcText, stripMcText } from "@/utils/mcformat";
 import {
   type LocalContent,
   type ResourceContentKind,
@@ -269,7 +269,7 @@ const ResourceItemPage: React.FC = () => {
   const localFacts: { label: string; value: string }[] = [];
   if (!packageId) {
     if (item.subtitle || facts?.content?.name) {
-      localFacts.push({ label: t("resource.own_name"), value: facts?.content?.name || item.title });
+      localFacts.push({ label: t("resource.own_name"), value: stripMcText(facts?.content?.name || item.title) });
     }
     if (facts?.minEngineVersion) {
       localFacts.push({ label: t("resource.min_engine_version"), value: facts.minEngineVersion });
@@ -344,7 +344,7 @@ const ResourceItemPage: React.FC = () => {
     <PageContainer animate={false}>
       <div className="max-w-7xl mx-auto w-full flex flex-col gap-6" data-testid="resource-item-page">
         <ResourceDetailHero
-          icon={<ResourceIcon srcs={item.icons} kind={item.kind} alt={item.title} size="lg" />}
+          icon={<ResourceIcon srcs={item.icons} kind={item.kind} alt={stripMcText(item.title)} size="lg" />}
           title={renderMcText(item.title)}
           meta={meta_}
           chips={

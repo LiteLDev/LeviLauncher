@@ -8,6 +8,7 @@ import {
 } from "@/components/resource/ResourceItemCard";
 import type { ResourceStat } from "@/components/resource/ResourceListCard";
 import { type LocalContent, resourceFromContent } from "@/utils/resourceItem";
+import { stripMcText } from "@/utils/mcformat";
 import { useResourcePackages } from "@/utils/resourcePackages";
 
 /**
@@ -41,7 +42,7 @@ export const ContentResourceCard: React.FC<{
       leading={
         selectMode ? (
           <Checkbox
-            aria-label={t("contentpage.select_item", { name: item.subtitle || item.title })}
+            aria-label={t("contentpage.select_item", { name: stripMcText(item.subtitle || item.title) })}
             isSelected={selected}
             onChange={onToggleSelect}
             className={"group"}

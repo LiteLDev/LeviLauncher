@@ -75,8 +75,9 @@ import { useContentSort } from "@/hooks/useContentSort";
 import { formatBytes, formatDate } from "@/utils/formatting";
 import { ImportResultModal } from "@/components/ImportResultModal";
 import { getPathBaseName } from "@/utils/fs";
+import { stripMcText } from "@/utils/mcformat";
 
-const getNameFn = (p: any) => String(p.name || getPathBaseName(p.path) || "");
+const getNameFn = (p: any) => stripMcText(String(p.name || getPathBaseName(p.path) || ""));
 const getTimeFn = (p: any) => Number(p.modTime || 0);
 type TransferTargetVersion = {
   name: string;
@@ -354,9 +355,7 @@ export default function SkinPacksPage() {
     const packNameMap = new Map<string, string>(
       packs.map((pack: any) => {
         const path = String(pack?.path || "");
-        const fallbackName = getPathBaseName(path);
-        const displayName = String(pack?.name || fallbackName);
-        return [path, displayName];
+        return [path, getNameFn(pack)];
       }),
     );
 
@@ -670,7 +669,7 @@ export default function SkinPacksPage() {
             if (contentScopeRef.current === contentScope) refreshAll();
             toast(
               t("contentpage.deleted_name", {
-                name: activePack.name,
+                name: getNameFn(activePack),
               }),
               { variant: "success", timeout: 2000 },
             );

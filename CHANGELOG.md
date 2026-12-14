@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- **All Packages** and the list of a shared modpack show the names of packages, packs and worlds with their Minecraft formatting instead of the raw `§` codes; tooltips, messages and the delete and uninstall dialogs show them without the codes, and search and sorting ignore them. White text (`§f`) is readable in the light theme ([#366](https://github.com/LiteLDev/LeviLauncher/issues/366))
+
 ## [1.2.0-beta.7] - 2026-12-11
 
 ### Added

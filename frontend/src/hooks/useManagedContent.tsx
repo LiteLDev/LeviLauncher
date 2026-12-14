@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { toast } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import { usePackageUninstall } from "@/hooks/usePackageUninstall";
+import { stripMcText } from "@/utils/mcformat";
 import { useResourcePackages } from "@/utils/resourcePackages";
 
 /**
@@ -19,7 +20,7 @@ export const useManagedContent = (onUninstalled?: () => void | Promise<void>) =>
     (path: string) => {
       const pkg = packageForPath(path);
       if (!pkg) return "";
-      return metaFor(pkg.identifier)?.name || pkg.name || pkg.identifier;
+      return stripMcText(metaFor(pkg.identifier)?.name || pkg.name || pkg.identifier);
     },
     [packageForPath, metaFor],
   );

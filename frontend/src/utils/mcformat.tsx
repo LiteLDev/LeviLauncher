@@ -35,6 +35,7 @@ const colorMap: Record<string, string> = {
 const lightModeColorMap: Record<string, string> = {
   ...colorMap,
   e: "#D4A500",
+  f: "#18181B", // White -> zinc-900
   g: "#B89F00",
   h: "#8B7355",
   i: "#666666",
@@ -124,3 +125,6 @@ export function McText({ text }: McTextProps): React.ReactElement {
 export function renderMcText(text: string): React.ReactNode {
   return <McText text={text} />;
 }
+
+/** The text without its formatting codes, for where only plain text fits (tooltips, labels). */
+export const stripMcText = (text: string): string => text.replace(/§./g, "");

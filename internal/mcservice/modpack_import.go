@@ -5,11 +5,12 @@ import (
 	"path/filepath"
 	"strings"
 
+	lipcatalog "github.com/LiteLDev/lip/sdk/go/catalog"
+	"github.com/LiteLDev/lip/sdk/go/ids"
+	"github.com/LiteLDev/lip/sdk/go/versions"
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/gdkversions"
-	"github.com/liteldev/LeviLauncher/internal/modindex"
-	"github.com/liteldev/LeviLauncher/internal/modpack"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
+	"github.com/liteldev/LeviLauncher/internal/liphost"
 	"github.com/liteldev/LeviLauncher/internal/resimport"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/utils"
@@ -49,10 +50,12 @@ func PrepareModpackImport(path string) types.ModpackImportInfo {
 	info.ID, info.Version = d.ID, d.Version
 	info.Name = d.ID
 	if d.Info != nil {
-		if strings.TrimSpace(d.Info.Name) != "" {
-			info.Name = d.Info.Name
+		if d.Info.Name != nil && strings.TrimSpace(*d.Info.Name) != "" {
+			info.Name = *d.Info.Name
 		}
-		info.Description = d.Info.Description
+		if d.Info.Description != nil {
+			info.Description = *d.Info.Description
+		}
 	}
 	entry := resimport.ClientEntry(d)
 	if entry == nil {
@@ -60,21 +63,25 @@ func PrepareModpackImport(path string) types.ModpackImportInfo {
 		return info
 	}
 	info.Modpack = entry.Modpack
-	if strings.EqualFold(filepath.Ext(info.Path), ModpackFileExtension) && (!entry.Modpack || entry.Game == "") {
+	if strings.EqualFold(filepath.Ext(info.Path), ModpackFileExtension) && (!entry.Modpack || !resimport.EntryHasClientGame(entry)) {
 		info.ErrorCode = resimport.ErrNotAModpack
 		return info
 	}
-	// The game dependency (pkgmodel.MinecraftID) is Game, not one of Deps.
 	var ranges, gameRanges []string
-	if entry.Game != "" {
-		gameRanges = append(gameRanges, entry.Game)
-	}
 	for _, dep := range entry.Deps {
-		switch {
-		case strings.EqualFold(strings.SplitN(dep.Key, "#", 2)[0], modpack.LeviLaminaID):
-			ranges = append(ranges, dep.Range)
-		case pkgmodel.IsClientGame(dep.Key):
-			gameRanges = append(gameRanges, dep.Range)
+		ck, err := ids.ClassifyDependency(dep.Key, dep.Range)
+		if err != nil {
+			continue
+		}
+		switch ck.Kind {
+		case "virtual":
+			if ck.BuildHint == nil || *ck.BuildHint == "" {
+				gameRanges = append(gameRanges, dep.Range)
+			}
+		case "normal":
+			if ck.ID != nil && strings.EqualFold(*ck.ID, leviLaminaPackageID) {
+				ranges = append(ranges, dep.Range)
+			}
 		}
 	}
 	info.LeviLaminaRange = strings.Join(ranges, " ")
@@ -89,41 +96,35 @@ func PrepareModpackImport(path string) types.ModpackImportInfo {
 	builds := modpackReleaseBuilds()
 	build := func(game string) *gdkversions.Version {
 		for i := range builds {
-			if modindex.VersionEqual(releaseBuildVersion(builds[i]), game) {
+			if versions.GamesEqual(releaseBuildVersion(builds[i]), game) {
 				return &builds[i]
 			}
 		}
 		return nil
 	}
-	var game string
-	if len(ranges) == 0 {
-		// No LeviLamina: the newest release build of the game range.
-		games := make([]string, 0, len(builds))
-		for _, b := range builds {
-			games = append(games, releaseBuildVersion(b))
-		}
-		g, ok := modindex.GameSetupTarget(gameRanges, games)
-		if !ok {
-			info.ErrorCode = "ERR_MODPACK_NO_GAME"
-			return info
-		}
-		game = g
-	} else {
-		db, err := modpackLoaderDB()
-		if err != nil {
+	releaseGames := make([]string, 0, len(builds))
+	for _, b := range builds {
+		releaseGames = append(releaseGames, releaseBuildVersion(b))
+	}
+	var loaders *lipcatalog.LoaderList
+	if len(ranges) > 0 {
+		var err error
+		if loaders, err = modpackLoaderDB(); err != nil {
 			info.ErrorCode = "ERR_MODPACK_LOADER_DB"
 			return info
 		}
-		var available func(string) bool
-		if len(builds) > 0 {
-			available = func(game string) bool { return build(game) != nil }
+		if len(releaseGames) == 0 && loaders != nil {
+			releaseGames = loaders.Games()
 		}
-		g, loader, ok := modindex.SetupTarget(ranges, gameRanges, db, available)
-		if !ok {
-			info.ErrorCode = "ERR_MODPACK_NO_GAME"
-			return info
-		}
-		game, info.LeviLamina = g, loader
+	}
+	target, ok := lipcatalog.FindSetupTarget(ranges, gameRanges, loaders, liphost.ParseGameBuilds(releaseGames))
+	if !ok {
+		info.ErrorCode = "ERR_MODPACK_NO_GAME"
+		return info
+	}
+	game := target.Game.Build
+	if target.Loader != nil {
+		info.LeviLamina = *target.Loader
 	}
 	info.GameVersion = game
 	info.InstallerPath = modpackDownloadedInstaller(game)

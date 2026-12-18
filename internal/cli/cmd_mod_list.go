@@ -3,8 +3,6 @@ package cli
 import (
 	"io"
 	"strings"
-
-	"github.com/liteldev/LeviLauncher/internal/modindex"
 )
 
 // modListItem is one element of `mod list --json`: a local mod, or the
@@ -187,7 +185,7 @@ func modListItems(v *modView) []modListItem {
 			Source: "local", Enabled: f.Enabled, State: modState(f.Enabled, f.Enabled),
 			Folders: []string{item.Folder}, Mods: []modFolderInfo{f},
 		}
-		if item.State.Source == modindex.SourceUnique {
+		if item.State.Source == modSourceUnique {
 			it.Latest, it.Outdated = item.State.TargetVersion, modOutdated(item.State.CanUpdate, item.Mod.Version, item.State.TargetVersion)
 			it.Package = &modPackageInfo{ID: item.State.Identifier}
 		}

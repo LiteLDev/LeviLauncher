@@ -5,14 +5,12 @@ import (
 	"log"
 	"strings"
 
-	"github.com/liteldev/LeviLauncher/internal/modindex"
+	lip "github.com/LiteLDev/lip/sdk/go"
+	lipcatalog "github.com/LiteLDev/lip/sdk/go/catalog"
+	"github.com/LiteLDev/lip/sdk/go/versions"
+	"github.com/liteldev/LeviLauncher/internal/liphost"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 )
-
-// Shader packs written for Iris and OptiFine (CurseForge's Java Edition
-// "Shaders" class) run on Bedrock with the mod Arke. They install as the
-// packages curseforge.com/<project id> (InstallCurseForgeFile), which
-// depend on Arke; EnsureArke installs Arke first, so that the LeviLamina it
-// needs is the one of the game of the instance.
 
 // arkePackageID is Arke's package id.
 const arkePackageID = "github.com/LiteLDev/Arke"
@@ -25,22 +23,28 @@ var arkeGameVersion = func(targetName string) string { return GetVersionMeta(tar
 
 // EnsureArke installs Arke into the instance targetName unless it is
 // installed: the newest version that the game of the instance supports,
-// after the LeviLamina it needs when the instance has none. It does not
-// change an installed LeviLamina (ERR_ARKE_NEEDS_LL_CHANGE): other mods may
-// depend on it, so the user installs Arke from its page instead.
+// after the LeviLamina it needs when the instance has none.
 func EnsureArke(ctx context.Context, targetName string) string {
 	if _, errCode := pkgResolveTargetDir(targetName); errCode != "" {
 		return errCode
 	}
-	states := map[string]modindex.InstallState{}
+	states := map[string]lipcatalog.InstallState{}
 	for _, e := range GetPackageInstallStates(ctx, targetName, []string{arkePackageID, leviLaminaPackageID}) {
-		states[modindex.LookupKey(e.IdentifierKey)] = modindex.InstallState{Installed: e.State.Installed,
-			Explicit: e.State.ExplicitInstalled, InstalledVersion: strings.TrimSpace(e.State.InstalledVersion),
-			Error: strings.TrimSpace(e.State.Error)}
+		st := lipcatalog.InstallState{
+			Installed: e.State.Installed,
+			Explicit:  e.State.ExplicitInstalled,
+		}
+		if v := strings.TrimSpace(e.State.InstalledVersion); v != "" {
+			st.Version = &v
+		}
+		if errStr := strings.TrimSpace(e.State.Error); errStr != "" {
+			st.Error = &errStr
+		}
+		states[pkgmgr.PackageKey(e.IdentifierKey)] = st
 	}
-	arke := states[modindex.LookupKey(arkePackageID)]
-	if arke.Error != "" {
-		return arke.Error
+	arke := states[pkgmgr.PackageKey(arkePackageID)]
+	if arke.Error != nil && *arke.Error != "" {
+		return *arke.Error
 	}
 	if arke.Installed {
 		return ""
@@ -51,40 +55,56 @@ func EnsureArke(ctx context.Context, targetName string) string {
 		log.Printf("EnsureArke: fetching %s failed: %v", arkePackageID, err)
 		return "ERR_PKG_INDEX_UNAVAILABLE"
 	}
-	// The game is the Windows build on every host (macOS runs it in Wine,
-	// and the package engine installs for win-x64 there), so Arke is read
-	// for that platform, not the platform of the launcher.
-	pkg, ok := modindex.ParsePackageFor(d, modindex.TargetSide, arkePlatform)
-	if !ok {
+	variants := liphost.DetailVariants(d, "client", arkePlatform)
+	if len(variants) == 0 {
 		return "ERR_PKG_NOT_FOUND"
 	}
-	variant, ok := pkg.DefaultVariant()
-	if !ok {
-		return "ERR_PKG_NOT_FOUND"
-	}
-	var db modindex.LoaderDB
+	variant := variants[0]
+	var loaders *lipcatalog.LoaderList
 	if raw, err := fetchLeviLaminaVersionDB(); err == nil {
-		db = modindex.NormalizeLoaderDB(raw)
+		loaders = liphost.LoaderListFromDB(raw)
 	} else {
 		log.Printf("EnsureArke: fetching the LeviLamina version list failed: %v", err)
 	}
 	gameVersion := arkeGameVersion(targetName)
-	plan := modindex.Decide(modindex.PlanInput{Variant: variant, GameVersion: gameVersion, DB: db,
-		Loader: states[modindex.LookupKey(leviLaminaPackageID)], Pkg: arke})
-	switch plan.Blocker {
+	var gamePtr *versions.GameVersion
+	if gv, ok := versions.ParseGame(gameVersion); ok {
+		gamePtr = &gv
+	}
+	loaderState := states[pkgmgr.PackageKey(leviLaminaPackageID)]
+	plan := lipcatalog.Decide(lipcatalog.PlanInput{
+		Variant: variant,
+		Game:    gamePtr,
+		Loaders: loaders,
+		Loader:  loaderState,
+		Package: arke,
+	})
+	blocker := ""
+	if plan.Blocker != nil {
+		blocker = *plan.Blocker
+	}
+	switch blocker {
 	case "":
-	case modindex.BlockGameUnsupported, modindex.BlockNoCompatibleLoader:
+	case lip.CodeGameVersionUnsupported, lip.CodeLLNoCompatibleVersion:
 		return "ERR_ARKE_GAME_UNSUPPORTED"
 	default:
-		return plan.Blocker
+		return blocker
 	}
 	if plan.NeedsLoader {
-		if plan.ReplacesLoader {
+		if loaderState.Installed {
 			return "ERR_ARKE_NEEDS_LL_CHANGE"
 		}
-		if r := InstallLeviLamina(ctx, gameVersion, targetName, plan.LoaderVersion); r != "" {
+		llVer := ""
+		if plan.LoaderVersion != nil {
+			llVer = *plan.LoaderVersion
+		}
+		if r := InstallLeviLamina(ctx, gameVersion, targetName, llVer); r != "" {
 			return r
 		}
 	}
-	return InstallPackage(ctx, targetName, variant.PackageIdentifier, plan.Version)
+	ver := ""
+	if plan.Version != nil {
+		ver = *plan.Version
+	}
+	return InstallPackage(ctx, targetName, variant.PackageArgument, ver)
 }

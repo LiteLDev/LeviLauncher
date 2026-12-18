@@ -10,11 +10,11 @@ import (
 	"strings"
 	"time"
 
+	lipcatalog "github.com/LiteLDev/lip/sdk/go/catalog"
+	"github.com/LiteLDev/lip/sdk/go/ids"
 	"github.com/liteldev/LeviLauncher/internal/apppath"
-	"github.com/liteldev/LeviLauncher/internal/modindex"
+	"github.com/liteldev/LeviLauncher/internal/liphost"
 	"github.com/liteldev/LeviLauncher/internal/mods"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
-	pkgref "github.com/liteldev/LeviLauncher/internal/pkgcore/ref"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/utils"
@@ -49,9 +49,12 @@ var (
 	pkgPlanPackages      = pkgmgr.PlanPackages
 	pkgUninstallPackages = pkgmgr.UninstallPackages
 	pkgResolveTargetDir  = resolvePackageTargetDir
+	// pkgTargetPlatform is the client platform packages are selected for; replaced in tests.
+	pkgTargetPlatform = liphost.HostPlatform()
 	// pkgFetchDetail fetches a package's catalogue detail (levimc.org/api/v5/mods).
-	pkgFetchDetail = func(ctx context.Context, packageID string) (*modindex.Detail, error) {
-		return modindex.NewClient().FetchDetail(ctx, packageID)
+	pkgFetchDetail = func(ctx context.Context, packageID string) (*lipcatalog.Detail, error) {
+		client := lipcatalog.Open(lipcatalog.CatalogOptions{Side: "client", Platform: pkgTargetPlatform}, liphost.CatalogHost("", nil))
+		return client.Detail(ctx, packageID)
 	}
 )
 
@@ -137,6 +140,21 @@ func canonicalizePackageIdentifier(identifier string) packageIdentifierParts {
 	return packageIdentifierParts{}
 }
 
+func isInternalContentID(id string) bool {
+	if !ids.IsValidID(id) {
+		return false
+	}
+	parts := strings.Split(strings.ToLower(id), "/")
+	if len(parts) != 3 || parts[0] != "levimc.internal" || parts[2] == "" {
+		return false
+	}
+	switch parts[1] {
+	case "mcmod", "mcpack", "mcaddon", "mcworld":
+		return true
+	}
+	return false
+}
+
 // buildPackageRequest maps a frontend identifier to package it
 // names: "#<variant>" names that variant, "#" alone the variant "", and an
 // identifier without "#" no variant (an install chooses one).
@@ -147,7 +165,7 @@ func buildPackageRequest(identifier string) (packageRequest, bool) {
 		id := "curseforge.com/" + parts.base[len("curseforge.com/"):]
 		return packageRequest{identifier: id, packageID: id, requestRef: id, named: true}, parts.variant == ""
 	}
-	if pkgmodel.ContentType(parts.base) != "" {
+	if isInternalContentID(parts.base) {
 		// A content package of levimc.internal is named by its full id; it
 		// has only the variant "".
 		return packageRequest{identifier: parts.base, packageID: parts.base, requestRef: parts.base, named: true},
@@ -178,29 +196,49 @@ func buildPackageRequest(identifier string) (packageRequest, bool) {
 // unreachable or does not list the package); a package listed without such
 // a variant gets "" (the package engine then reports what is missing). d is
 // the detail read (nil when ok is false).
-func choosePackageVariant(ctx context.Context, packageID, version string) (variant string, d *modindex.Detail, ok bool) {
+func choosePackageVariant(ctx context.Context, packageID, version string) (variant string, d *lipcatalog.Detail, ok bool) {
 	d, err := pkgFetchDetail(ctx, packageID)
 	if err != nil {
 		log.Printf("choosePackageVariant: no catalogue detail for %s: %v", packageID, err)
 		return "", nil, false
 	}
-	if v, found := modindex.ChooseVariant(d, version, modindex.TargetSide, modindex.TargetPlatform); found {
-		return v, d, true
+	want := strings.TrimPrefix(strings.TrimPrefix(strings.TrimSpace(version), "v"), "V")
+	if want != "" {
+		for _, v := range d.Versions {
+			if strings.EqualFold(strings.TrimPrefix(strings.TrimPrefix(strings.TrimSpace(v.Version), "v"), "V"), want) {
+				if offered := lipcatalog.OfferedVariants(v, "client", pkgTargetPlatform); len(offered) > 0 {
+					return offered[0], d, true
+				}
+				break
+			}
+		}
 	}
-	log.Printf("choosePackageVariant: %s %s has no variant for %s on %s", packageID, version, modindex.TargetSide, modindex.TargetPlatform)
+	for _, v := range d.Versions {
+		if offered := lipcatalog.OfferedVariants(v, "client", pkgTargetPlatform); len(offered) > 0 {
+			return offered[0], d, true
+		}
+	}
+	log.Printf("choosePackageVariant: %s %s has no variant for client on %s", packageID, version, pkgTargetPlatform)
 	return "", d, true
 }
 
-// pkgInstallRef is the identity to ask the package engine for, for a variant
-// of the catalogue (d, nil when it could not be read) at version: a
-// tooth.json release keeps its client build in its legacy client variant
-// ("client", "client_<y>"; the catalogue folds them, see
-// modindex.InstallVariant), so that is asked for, and orNoLabel lets
-// pkgRunSwitching fall back to the variant when the release has no such
-// label.
-func pkgInstallRef(d *modindex.Detail, packageID, version, variant string) (ref string, orNoLabel bool) {
-	request, fallback := modindex.InstallVariant(d, version, variant)
-	return pkgref.Identity(packageID, request), fallback
+func sameCatalogVariant(a, b string) bool {
+	if base, ok := lipcatalog.LegacyClientBase(a); ok {
+		a = base
+	}
+	if base, ok := lipcatalog.LegacyClientBase(b); ok {
+		b = base
+	}
+	return a == b
+}
+
+func pkgInstallRef(d *lipcatalog.Detail, packageID, version, variant string) (ref string, orNoLabel bool) {
+	if d == nil {
+		return ids.Identity(packageID, variant), false
+	}
+	request := lipcatalog.InstallVariant(*d, version, variant)
+	_, legacy := lipcatalog.LegacyClientBase(request)
+	return ids.Identity(packageID, request), legacy && request != variant
 }
 
 // packageStateFor returns the installed package with req's package id,
@@ -247,7 +285,7 @@ func pkgRoleCanonical(variant string) (string, bool) {
 	if variant == pkgClientVariant {
 		return "", true
 	}
-	if rest, ok := strings.CutPrefix(variant, pkgClientVariant+"_"); ok && pkgref.IsValidVariant(rest) {
+	if rest, ok := strings.CutPrefix(variant, pkgClientVariant+"_"); ok && ids.IsValidVariant(rest) {
 		return rest, true
 	}
 	return "", false
@@ -270,7 +308,7 @@ func pkgSwitchedIdentity(err error, pkg, packageRef string, orNoLabel bool) stri
 	id, variant, _ := strings.Cut(packageRef, "#")
 	if canonical, ok := pkgRoleCanonical(variant); ok {
 		if pkgmgr.IsClientVariantNotInPackageToml(err) || orNoLabel && pkgmgr.IsClientVariantNotInToothJSON(err) {
-			return pkgref.Identity(id, canonical)
+			return ids.Identity(id, canonical)
 		}
 		return ""
 	}
@@ -279,7 +317,7 @@ func pkgSwitchedIdentity(err error, pkg, packageRef string, orNoLabel bool) stri
 		if variant != "" {
 			role += "_" + variant
 		}
-		return pkgref.Identity(id, role)
+		return ids.Identity(id, role)
 	}
 	return ""
 }
@@ -493,7 +531,7 @@ func InstallPackage(ctx context.Context, targetName string, identifier string, v
 	// (A legacy client variant is the variant it is folded into: an
 	// installed "X#client_lua" is the catalogue's "lua".)
 	state, installed := packageStateFor(states, req.packageID)
-	if installed && req.named && !modindex.SameVariant(state.Variant, req.variant) {
+	if installed && req.named && !sameCatalogVariant(state.Variant, req.variant) {
 		state, installed = pkgmgr.PackageInstallState{}, false
 	}
 
@@ -513,7 +551,7 @@ func InstallPackage(ctx context.Context, targetName string, identifier string, v
 	default:
 		// A variant of the catalogue (folded): a tooth.json release has its
 		// client build in the legacy client variant.
-		if _, legacy := modindex.LegacyClientBase(req.variant); !legacy && !strings.HasPrefix(strings.ToLower(req.packageID), "curseforge.com/") {
+		if _, legacy := lipcatalog.LegacyClientBase(req.variant); !legacy && !strings.HasPrefix(strings.ToLower(req.packageID), "curseforge.com/") {
 			d, err := pkgFetchDetail(ctx, req.packageID)
 			if err != nil {
 				log.Printf("InstallPackage: no catalogue detail for %s: %v", req.packageID, err)

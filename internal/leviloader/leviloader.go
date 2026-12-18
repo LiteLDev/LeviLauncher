@@ -13,11 +13,11 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/LiteLDev/lip/sdk/go/modorder"
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/config"
 	"github.com/liteldev/LeviLauncher/internal/eventsink"
 	"github.com/liteldev/LeviLauncher/internal/fsx"
-	"github.com/liteldev/LeviLauncher/internal/modorder"
 	"github.com/liteldev/LeviLauncher/internal/peeditor"
 	"github.com/liteldev/LeviLauncher/internal/utils"
 	"github.com/liteldev/LeviLauncher/internal/uwp"
@@ -158,7 +158,7 @@ func patchAndActivate(ctx context.Context, versionDir string, loader []byte) (bo
 	}
 	// The loader reads the order file and falls back to name order without
 	// it, so a failure here must not block the launch.
-	if err := modorder.Write(versionDir); err != nil {
+	if err := modorder.Write(context.Background(), versionDir, nil); err != nil {
 		log.Printf("Cannot write the Mod load order for %s: %v", versionDir, err)
 	}
 	if err := ensureForVersion(ctx, versionDir, loader); err != nil {

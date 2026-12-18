@@ -7,10 +7,10 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/LiteLDev/lip/sdk/go/ids"
+	"github.com/LiteLDev/lip/sdk/go/modpack"
+	"github.com/liteldev/LeviLauncher/internal/catalog"
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
-	"github.com/liteldev/LeviLauncher/internal/modindex"
-	"github.com/liteldev/LeviLauncher/internal/modpack"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 	"github.com/liteldev/LeviLauncher/internal/resimport"
 	"github.com/liteldev/LeviLauncher/internal/types"
 )
@@ -66,11 +66,11 @@ Without -o the file is <name>-<version>.mcmodpack in the current folder.
 type instanceExportResult struct {
 	Instance string `json:"instance"`
 	// Game is the version of the modpack's game dependency.
-	Game       string         `json:"game"`
-	LeviLamina string         `json:"leviLamina,omitempty"`
-	Items      []modpack.Item `json:"items"`
-	Path       string         `json:"path,omitempty"`
-	Bytes      int64          `json:"bytes,omitempty"`
+	Game       string                `json:"game"`
+	LeviLamina string                `json:"leviLamina,omitempty"`
+	Items      []modpack.ModpackItem `json:"items"`
+	Path       string                `json:"path,omitempty"`
+	Bytes      int64                 `json:"bytes,omitempty"`
 }
 
 var nonSlug = regexp.MustCompile(`[^a-z0-9._~-]+`)
@@ -129,9 +129,13 @@ func runInstanceExport(c *Ctx) error {
 		}
 		excluded[id] = true
 	}
-	var items []modpack.Item
+	var items []modpack.ModpackItem
 	for _, it := range plan.Items {
-		if !excluded[it.ID] && (it.Owner == "" || !excluded[it.Owner]) {
+		owner := ""
+		if it.Owner != nil {
+			owner = *it.Owner
+		}
+		if !excluded[it.ID] && (owner == "" || !excluded[owner]) {
 			items = append(items, it)
 		}
 	}
@@ -142,7 +146,7 @@ func runInstanceExport(c *Ctx) error {
 	}
 
 	if !c.Bool("dry-run") {
-		meta := modpack.Meta{
+		meta := modpack.ModpackMeta{
 			ID:          strings.TrimSpace(c.String("id")),
 			Version:     strings.TrimSpace(c.String("pack-version")),
 			Name:        strings.TrimSpace(c.String("title")),
@@ -189,8 +193,8 @@ func runInstanceExport(c *Ctx) error {
 		}
 		for _, it := range out.Items {
 			detail := ""
-			if it.Detail != "" {
-				detail = " " + it.Detail
+			if it.Detail != nil && *it.Detail != "" {
+				detail = " " + *it.Detail
 			}
 			size := ""
 			if it.Size > 0 {
@@ -231,26 +235,30 @@ func (g *giCreate) planModpack(path string) (string, error) {
 		return "", UsageError("%s is not a modpack: it sets up no game", filepath.Base(abs)).
 			WithHint("install it into an instance: %s mod install %s", ProgramName, quoteArg(abs))
 	}
-	if strings.EqualFold(filepath.Ext(abs), mcservice.ModpackFileExtension) && entry.Game == "" {
+	if strings.EqualFold(filepath.Ext(abs), mcservice.ModpackFileExtension) && !resimport.EntryHasClientGame(entry) {
 		return "", Backend(resimport.ErrNotAModpack)
 	}
-	// The game dependency (pkgmodel.MinecraftID) is Game, not one of Deps.
 	var ranges, gameRanges []string
-	if entry.Game != "" {
-		gameRanges = append(gameRanges, entry.Game)
-	}
 	for _, dep := range entry.Deps {
-		switch {
-		case strings.EqualFold(strings.SplitN(dep.Key, "#", 2)[0], modpack.LeviLaminaID):
-			ranges = append(ranges, dep.Range)
-		case pkgmodel.IsClientGame(dep.Key):
-			gameRanges = append(gameRanges, dep.Range)
+		ck, err := ids.ClassifyDependency(dep.Key, dep.Range)
+		if err != nil {
+			continue
+		}
+		switch ck.Kind {
+		case "virtual":
+			if ck.BuildHint == nil || *ck.BuildHint == "" {
+				gameRanges = append(gameRanges, dep.Range)
+			}
+		case "normal":
+			if ck.ID != nil && strings.EqualFold(*ck.ID, "github.com/LiteLDev/LeviLamina") {
+				ranges = append(ranges, dep.Range)
+			}
 		}
 	}
 	if len(ranges) == 0 && len(gameRanges) == 0 {
 		return "", Backend("ERR_MODPACK_NO_GAME_DEPENDENCY")
 	}
-	var db modindex.LoaderDB
+	var db catalog.LoaderDB
 	if len(ranges) > 0 {
 		if db, err = giLoaderDB(c); err != nil {
 			return "", err
@@ -264,8 +272,8 @@ func (g *giCreate) planModpack(path string) (string, error) {
 	if loader != "" {
 		g.loader, g.loaderWant = true, loader
 	}
-	if d.Info != nil && strings.TrimSpace(d.Info.Name) != "" {
-		g.packName = strings.TrimSpace(d.Info.Name)
+	if d.Info != nil && d.Info.Name != nil && strings.TrimSpace(*d.Info.Name) != "" {
+		g.packName = strings.TrimSpace(*d.Info.Name)
 	}
 	if loader != "" {
 		c.Notice("The modpack %s %s needs Minecraft %s with LeviLamina %s.", d.ID, d.Version, game, loader)

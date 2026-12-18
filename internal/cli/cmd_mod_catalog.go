@@ -7,7 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/liteldev/LeviLauncher/internal/modindex"
+	lipcatalog "github.com/LiteLDev/lip/sdk/go/catalog"
+	"github.com/liteldev/LeviLauncher/internal/catalog"
+	"github.com/liteldev/LeviLauncher/internal/liphost"
 )
 
 const modSearchPageSize = 20
@@ -70,7 +72,7 @@ it again.`,
 			StringsFlag("license", "", "<license>", "only mods under any of these licenses: a family (permissive, weak-copyleft, copyleft, other, none) or an SPDX id"),
 			StringsFlag("dep", "", "<package>", "only mods whose latest version depends on every one of these packages"),
 			StringsFlag("author", "", "<owner>", "only mods of any of these authors (GitHub owners)"),
-			EnumFlag("sort", "", append(slices.Clone(modindex.Sorts), modindex.SortStars), "sort order (default relevance: the best matches, else the catalogue's order; stars is popularity)"),
+			EnumFlag("sort", "", append(slices.Clone(lipcatalog.Sorts), cliSortStars), "sort order (default relevance: the best matches, else the catalogue's order; stars is popularity)"),
 			IntFlag("limit", "", "<n>", "results per page").WithDefault("20"),
 			IntFlag("page", "", "<n>", "page of results").WithDefault("1"),
 			BoolFlag("refresh", "", "fetch the mod catalogue again instead of using the cached copy"),
@@ -119,7 +121,7 @@ func runModSearch(c *Ctx) error {
 	if limit < 1 || page < 1 {
 		return UsageError("--limit and --page must be at least 1")
 	}
-	categories, unknownCategories := modindex.CategoryValues(modListFlag(c, "category"))
+	categories, unknownCategories := cliCategoryValues(modListFlag(c, "category"))
 	if len(unknownCategories) > 0 {
 		return UsageError("unknown category %q; use mod or modpack", unknownCategories[0])
 	}
@@ -131,7 +133,7 @@ func runModSearch(c *Ctx) error {
 	}
 	deps := modListFlag(c, "dep")
 	for i, d := range deps {
-		if r, ok := modindex.ParseReference(d); ok {
+		if r, ok := cliParseModRef(d); ok {
 			deps[i] = r.ID
 		}
 	}
@@ -139,41 +141,51 @@ func runModSearch(c *Ctx) error {
 	if err != nil {
 		return modCatalogError(err)
 	}
-	options := modindex.Options(modindex.Visible(idx.Packages))
-	// Families in any case, SPDX ids as some mod spells them (the site's license=).
-	licenses, unknownLicenses := modindex.LicenseValues(licenses, options)
+	visible := cliVisiblePackages(idx.Packages)
+	options := lipcatalog.CollectFacets(visible)
+	licenses, unknownLicenses := cliLicenseValues(licenses, options)
 	if len(unknownLicenses) > 0 {
 		return UsageError("no mod of the catalogue is under license %q; use a family (permissive, weak-copyleft, copyleft, other, none) or an SPDX id a mod has", unknownLicenses[0])
 	}
-	q := modindex.Query{Text: strings.Join(c.Args, " "), Category: categories, Sort: c.String("sort"), LoaderVersion: c.String("loader-version"),
-		Tags: modindex.TagFacet(modListFlag(c, "tag")), License: licenses, Deps: deps, Authors: modListFlag(c, "author")}
-	if q.Sort == "" {
-		q.Sort = modindex.SortRelevance
+	sortKey := c.String("sort")
+	if sortKey == "" {
+		sortKey = "relevance"
+	} else if sortKey == cliSortStars {
+		sortKey = "popularity"
 	}
-	if q.LoaderVersion != "" {
+	q := lipcatalog.Query{
+		Text:     strings.Join(c.Args, " "),
+		Category: categories,
+		Sort:     sortKey,
+		Tags:     cliTagFacet(modListFlag(c, "tag")),
+		License:  licenses,
+		Deps:     deps,
+		Authors:  modListFlag(c, "author"),
+	}
+	if lv := strings.TrimSpace(c.String("loader-version")); lv != "" {
 		db, derr := modLoaderDB(c)
 		if derr != nil {
 			return derr
 		}
-		q.DB = db
+		q.LoaderVersion = &lv
+		q.Loaders = liphost.LoaderListFromDB(db)
 	}
-	// The game version filter reads the catalogue's game versions.
 	if !c.Bool("any-version") {
 		games := options.GameVersions
 		if c.Changed("game") {
-			g, ok := modindex.ResolveGameVersion(games, c.String("game"))
+			g, ok := cliResolveGameVersion(games, c.String("game"))
 			if !ok {
 				return Errorf(ExitNotFound, "ERR_PKG_GAME_VERSION_UNSUPPORTED", "no mod of the catalogue runs on Minecraft %s", c.String("game")).
 					WithHint("%s mod search --any-version", ProgramName)
 			}
-			if g != modindex.NormalizeSemverInput(c.String("game")) {
+			if g != cliNormalizeSemver(c.String("game")) {
 				c.Notice("Using Minecraft %s", g)
 			}
 			q.GameVersions = []string{g}
 		} else if inst, ok, ierr := modSoftInstance(c); ierr != nil {
 			return ierr
 		} else if ok {
-			g := modindex.CatalogGameVersion(inst.Meta.GameVersion)
+			g := cliCatalogGameVersion(inst.Meta.GameVersion)
 			if slices.Contains(games, g) {
 				q.GameVersions = []string{g}
 				c.Notice("Showing mods for Minecraft %s (instance %s); add --any-version to see all", g, inst.Name)
@@ -182,21 +194,26 @@ func runModSearch(c *Ctx) error {
 			}
 		}
 	}
-	found := modindex.Search(idx.Packages, q)
+	found := lipcatalog.Search(visible, q)
 	total := len(found)
 	start := (page - 1) * limit
-	pageItems := []*modindex.Package{}
+	pageItems := []lipcatalog.Package{}
 	if start < total {
 		pageItems = found[start:min(start+limit, total)]
 	}
 	items := make([]modSearchItem, len(pageItems))
 	ids := make([]string, len(pageItems))
-	for i, p := range pageItems {
-		items[i] = modSearchItem{ID: shortPackageID(p.Identifier), Name: p.Name, Description: p.Description, Author: p.Owner,
-			Owner: p.Owner, Tags: p.Tags, License: p.License, LicenseFamily: p.LicenseFamily, Deps: p.Deps,
-			GameVersions: p.GameVersions, Latest: p.LatestVersion(), Versions: p.Versions, LoaderRanges: p.LLRanges,
-			Stars: p.Stars, Downloads: p.Downloads, Heat: p.Heat, Updated: p.Updated, ProjectURL: p.ProjectURL,
-			Category: modindex.CategoryOf(p), Categories: modindex.CategoriesOf(p)}
+	for i := range pageItems {
+		p := &pageItems[i]
+		cats := cliPackageCategories(*p)
+		items[i] = modSearchItem{
+			ID: shortPackageID(p.Identifier), Name: p.Name, Description: p.Description, Author: p.Owner,
+			Owner: p.Owner, Tags: p.Tags, License: cliPackageLicense(p), LicenseFamily: p.LicenseFamily, Deps: p.Deps,
+			GameVersions: cliPackageGameVersions(p), Latest: cliPickTargetVersion(p.Versions), Versions: p.Versions,
+			LoaderRanges: cliPackageLoaderRanges(p), Stars: float64(p.Stars), Downloads: cliPackageDownloads(p),
+			Heat: p.Heat, Updated: p.Updated, ProjectURL: p.URL,
+			Category: cats[0], Categories: cats,
+		}
 		ids[i] = items[i].ID
 	}
 	return c.Render(items, ids, func(w io.Writer) error {
@@ -301,32 +318,30 @@ func modVariantName(key string) string {
 // for the client on this platform), else the preferred one (rule A2:
 // client, then the default "", then by name). named is set when the
 // reference names a variant ("owner/repo#" names the default "").
-func modPickVariant(pkg *modindex.Package, key string, named bool) (modindex.Variant, error) {
+func modPickVariant(pkg *lipcatalog.Package, key string, named bool) (lipcatalog.Variant, error) {
 	if !named && strings.TrimSpace(key) == "" {
-		v, ok := pkg.DefaultVariant()
+		v, ok := cliDefaultVariant(pkg)
 		if !ok {
 			return v, modNotClientMod(pkg.Identifier)
 		}
 		return v, nil
 	}
-	if v, ok := pkg.FindVariant(key); ok {
+	if v, ok := cliFindVariant(pkg, key); ok {
 		return v, nil
 	}
-	// A legacy client variant ("client_lua") is the variant the catalogue
-	// folds it into ("lua").
-	if v, ok := pkg.FindVariant(modindex.FoldVariantName(key)); ok {
+	if v, ok := cliFindVariant(pkg, cliFoldVariant(key)); ok {
 		return v, nil
 	}
 	var keys []string
 	for _, v := range pkg.Variants {
 		keys = append(keys, modVariantName(v.Key))
 	}
-	return modindex.Variant{}, Errorf(ExitNotFound, "ERR_PKG_VARIANT_NOT_FOUND", "%s has no variant %s for the client on %s (variants: %s)",
-		shortPackageID(pkg.Identifier), modVariantName(key), modindex.TargetPlatform, strings.Join(keys, ", "))
+	return lipcatalog.Variant{}, Errorf(ExitNotFound, "ERR_PKG_VARIANT_NOT_FOUND", "%s has no variant %s for the client on %s (variants: %s)",
+		shortPackageID(pkg.Identifier), modVariantName(key), cliTargetPlatform, strings.Join(keys, ", "))
 }
 
 func runModShow(c *Ctx) error {
-	ref, ok := modindex.ParseReference(c.Arg(0))
+	ref, ok := cliParseModRef(c.Arg(0))
 	if !ok {
 		return modBackendError("ERR_PKG_INVALID_IDENTIFIER")
 	}
@@ -337,12 +352,13 @@ func runModShow(c *Ctx) error {
 	if c.Bool("readme") {
 		return modShowReadme(c, pkg, docs)
 	}
-	// A detail alone has no downloads and no rank: the index has them.
 	if modOps.indexStats != nil {
 		if all, serr := modOps.indexStats(c.Context()); serr == nil {
 			for id, s := range all {
 				if strings.EqualFold(id, pkg.Identifier) {
-					pkg.SetStats(&s)
+					pkg.Downloads = s.Downloads
+					pkg.Percentile = s.Percentile
+					pkg.Heat = s.Heat
 					break
 				}
 			}
@@ -352,28 +368,32 @@ func runModShow(c *Ctx) error {
 	if err != nil {
 		return err
 	}
-	var db modindex.LoaderDB
+	var db catalog.LoaderDB
 	if d, derr := modLoaderDB(c); derr != nil {
 		c.Warn("%s; supported game versions are not shown", FromError(derr).Message)
 	} else {
 		db = d
 	}
-	res := modShowResult{ID: shortPackageID(pkg.Identifier), Name: pkg.Name, Description: modFirstNonEmpty(pkg.FullDescription, pkg.Description), Author: pkg.Owner,
-		Owner: pkg.Owner, OwnerURL: modindex.OwnerURL(pkg.Owner), ProjectURL: pkg.ProjectURL, License: pkg.License,
-		LicenseFamily: pkg.LicenseFamily, Tags: pkg.Tags, Stars: pkg.Stars, Downloads: pkg.Downloads, Heat: pkg.Heat, Updated: pkg.Updated,
-		Variant: variant.Key, Variants: []string{}, Latest: modindex.PickTargetVersion(variant.Versions), Versions: []modVersionInfo{}}
+	verStrings := make([]string, 0, len(variant.Versions))
+	for _, vv := range variant.Versions {
+		verStrings = append(verStrings, vv.Version)
+	}
+	res := modShowResult{ID: shortPackageID(pkg.Identifier), Name: pkg.Name, Description: pkg.Description, Author: pkg.Owner,
+		Owner: pkg.Owner, OwnerURL: cliOwnerURL(pkg.Owner), ProjectURL: pkg.URL, License: cliPackageLicense(pkg),
+		LicenseFamily: pkg.LicenseFamily, Tags: pkg.Tags, Stars: float64(pkg.Stars), Downloads: cliPackageDownloads(pkg), Heat: pkg.Heat, Updated: pkg.Updated,
+		Variant: variant.Key, Variants: []string{}, Latest: cliPickTargetVersion(verStrings), Versions: []modVersionInfo{}}
 	for _, v := range pkg.Variants {
 		res.Variants = append(res.Variants, v.Key)
 	}
-	for _, f := range modindex.SortedFiles(variant) {
-		res.Versions = append(res.Versions, modVersionInfo{Version: f.Version, LoaderRanges: f.LLRanges,
-			GameVersions: modindex.SupportedGameVersions(f.LLRanges, db), Dependencies: f.Dependencies})
+	for _, f := range cliSortedVersions(variant) {
+		res.Versions = append(res.Versions, modVersionInfo{Version: f.Version, LoaderRanges: f.LoaderRanges,
+			GameVersions: cliSupportedGameVersions(f.LoaderRanges, db), Dependencies: f.Deps})
 	}
 	if inst, ok, ierr := modSoftInstance(c); ierr != nil {
 		return ierr
 	} else if ok && !inst.IsUWP() {
 		states, _ := modQueryStates(c, inst, []string{pkg.Identifier})
-		st := states[modindex.LookupKey(pkg.Identifier)]
+		st := states[cliLookupKey(pkg.Identifier)]
 		res.Instance = &modShowInstance{Name: inst.Name, GameVersion: inst.Meta.GameVersion, Installed: st.Installed,
 			Explicit: st.Explicit, InstalledVersion: st.InstalledVersion}
 	}
@@ -443,11 +463,7 @@ func runModShow(c *Ctx) error {
 // modShownTags are a mod's tags as the catalogue shows them: the featured
 // tags first (with the raw tags behind each), then the other visible ones.
 func modShownTags(tags []string) []string {
-	out := []string{}
-	for _, f := range modindex.FeaturedTagsOf(tags) {
-		out = append(out, f.Tag.ID+" ["+strings.Join(f.Raw, " ")+"]")
-	}
-	return append(out, modindex.PlainTagsOf(tags)...)
+	return cliShownTags(tags)
 }
 
 func modGameList(games, ranges []string) string {
@@ -462,12 +478,10 @@ func modGameList(games, ranges []string) string {
 	return strings.Join(games, ", ")
 }
 
-// showReadme prints the README the catalogue extracted, else the one in
-// the repository (as the window's README tab).
-func modShowReadme(c *Ctx, pkg *modindex.Package, docs []modindex.Readme) error {
+func modShowReadme(c *Ctx, pkg *lipcatalog.Package, docs []lipcatalog.Readme) error {
 	text := ""
 	for _, d := range docs {
-		if strings.EqualFold(d.File, "README.md") && strings.TrimSpace(d.Text) != "" {
+		if strings.EqualFold(d.Lang, "en") && strings.TrimSpace(d.Text) != "" {
 			text = d.Text
 			break
 		}
@@ -476,10 +490,10 @@ func modShowReadme(c *Ctx, pkg *modindex.Package, docs []modindex.Readme) error 
 		text = docs[0].Text
 	}
 	if strings.TrimSpace(text) == "" {
-		t, err := modOps.readme(pkg.ProjectURL)
+		t, err := modOps.readme(pkg.URL)
 		if err != nil {
 			return Errorf(ExitNetwork, "ERR_PKG_README_UNAVAILABLE", "cannot download the README of %s", shortPackageID(pkg.Identifier)).
-				WithDetail(err.Error()).WithHint("open %s", modFirstNonEmpty(pkg.ProjectURL, pkg.Identifier))
+				WithDetail(err.Error()).WithHint("open %s", modFirstNonEmpty(pkg.URL, pkg.Identifier))
 		}
 		text = t
 	}

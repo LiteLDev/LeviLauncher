@@ -6,29 +6,23 @@ import (
 	"sync"
 	"time"
 
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/engine"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/localcontent"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgfile"
+	"github.com/LiteLDev/lip/sdk/go/host"
+	"github.com/LiteLDev/lip/sdk/go/packagefile"
+	"github.com/liteldev/LeviLauncher/internal/liphost"
 )
 
 // HostPlatform is the platform the launcher installs packages for (a .NET
 // runtime identifier): the platform of the client entries of the content
 // packages it makes for a workspace without a state file.
 func HostPlatform() string {
-	options := engine.Options{}
-	configureHostEngine(&options)
-	if options.Platform != "" {
-		return options.Platform
-	}
-	return engine.CurrentPlatform()
+	return liphost.HostPlatform()
 }
 
 // WorkspacePlatform is the platform of the workspace workDir: the one its
 // state file records, else HostPlatform.
 func WorkspacePlatform(workDir string) string {
-	if lf, ok, err := pkgfile.LoadWorkspace(workDir); err == nil && ok && lf.Platform != "" {
-		return lf.Platform
+	if sf, err := packagefile.ReadState(workDir); err == nil && sf != nil && sf.Platform != "" {
+		return sf.Platform
 	}
 	return HostPlatform()
 }
@@ -38,10 +32,10 @@ func WorkspacePlatform(workDir string) string {
 var adopted sync.Map
 
 // AdoptContentOnce adopts the content of an instance that no package owns
-// (localcontent.Adopt) the first time the launcher opens it; later calls do
-// nothing, as every package operation adopts first anyway. It does not wait
-// for an operation that holds the instance: a later call tries again.
-// Failures are logged and skipped.
+// (Engine.Adopt) the first time the launcher opens it; later calls do nothing,
+// as every package operation adopts first anyway. It does not wait for an
+// operation that holds the instance: a later call tries again. Failures are
+// logged and skipped.
 func AdoptContentOnce(ctx context.Context, workDir string) {
 	dir, err := resolveWorkDir(workDir)
 	if err != nil {
@@ -62,8 +56,8 @@ func AdoptContentOnce(ctx context.Context, workDir string) {
 }
 
 // AdoptContent adopts the content of an instance that no package owns
-// (localcontent.Adopt), holding the lock of the instance. Failures are
-// logged and skipped.
+// (Engine.Adopt), holding the lock of the instance. Failures are logged and
+// skipped.
 func AdoptContent(ctx context.Context, workDir string) {
 	dir, err := resolveWorkDir(workDir)
 	if err != nil {
@@ -74,8 +68,8 @@ func AdoptContent(ctx context.Context, workDir string) {
 	adoptContent(ctx, dir)
 }
 
-// adoptContent adopts with the lock of the instance; false when it could
-// not take it.
+// adoptContent adopts with the lock of the instance; false when it could not
+// take it.
 func adoptContent(ctx context.Context, dir string) bool {
 	unlock, err := lockDir(ctx, dir)
 	if err != nil {
@@ -86,17 +80,19 @@ func adoptContent(ctx context.Context, dir string) bool {
 		log.Printf("pkg adopt: %s: %v", dir, err)
 		return true
 	}
-	adoptLocked(dir, func(msg string) { log.Printf("pkg adopt: %s", msg) })
+	adoptLocked(ctx, dir, logReporter{})
 	return true
 }
 
-// adoptLocked is AdoptContent with the lock of the instance held.
-func adoptLocked(dir string, logf func(string)) {
-	var layout *install.BedrockLayout
-	if BedrockLayoutFor != nil {
-		layout = BedrockLayoutFor(dir, "")
+// adoptLocked runs Engine.Adopt with the instance lock held.
+func adoptLocked(ctx context.Context, dir string, rep host.Reporter) {
+	eng, err := openSDK(ctx, dir, rep)
+	if err != nil {
+		log.Printf("pkg adopt: %s: %v", dir, err)
+		return
 	}
-	if _, err := localcontent.Adopt(dir, layout, WorkspacePlatform(dir), logf); err != nil {
+	defer eng.Close()
+	if _, err := eng.Adopt(ctx); err != nil {
 		log.Printf("pkg adopt: %s: %v", dir, err)
 	}
 }

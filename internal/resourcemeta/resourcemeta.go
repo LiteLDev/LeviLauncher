@@ -7,7 +7,6 @@ package resourcemeta
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -17,9 +16,10 @@ import (
 	"sync"
 	"time"
 
+	lip "github.com/LiteLDev/lip/sdk/go"
+	lipcatalog "github.com/LiteLDev/lip/sdk/go/catalog"
 	cftypes "github.com/liteldev/LeviLauncher/internal/curseforge/client/types"
 	"github.com/liteldev/LeviLauncher/internal/fsx"
-	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/types"
 )
 
@@ -42,12 +42,12 @@ var curseForgeID = regexp.MustCompile(`(?i)^curseforge\.com/([1-9][0-9]*)$`)
 type Fetchers struct {
 	// Catalog fetches the catalogue detail of a package id
 	// ("github.com/<owner>/<repo>"); a package the catalogue does not have
-	// is modindex.ErrPackageNotFound.
-	Catalog func(ctx context.Context, id string) (*modindex.Detail, error)
+	// fails with lip.CodeNotFound.
+	Catalog func(ctx context.Context, id string) (*lipcatalog.Detail, error)
 	// CatalogStats fetches the catalogue index's downloads and heat of
 	// every mod, by id; without it (or when it fails) catalogue
 	// descriptions have none.
-	CatalogStats func(ctx context.Context) (map[string]modindex.IndexStats, error)
+	CatalogStats func(ctx context.Context) (map[string]lipcatalog.Stats, error)
 	// CurseForge fetches the CurseForge projects of ids; a project it does
 	// not return does not exist.
 	CurseForge func(ctx context.Context, ids []int64) ([]cftypes.ModData, error)
@@ -238,7 +238,7 @@ func (s *Service) fetch(ctx context.Context, keys map[string]key, previous map[s
 	if len(catalog) > 0 && s.Fetch.Catalog != nil {
 		// The index's statistics by lower-case id, as cache keys are, read
 		// alongside the details; nil when the index cannot be read.
-		var stats map[string]modindex.IndexStats
+		var stats map[string]lipcatalog.Stats
 		statsDone := make(chan struct{})
 		go func() {
 			defer close(statsDone)
@@ -249,14 +249,14 @@ func (s *Service) fetch(ctx context.Context, keys map[string]key, previous map[s
 			if err != nil {
 				return
 			}
-			stats = map[string]modindex.IndexStats{}
+			stats = map[string]lipcatalog.Stats{}
 			for id, st := range all {
 				if _, seen := stats[strings.ToLower(id)]; !seen {
 					stats[strings.ToLower(id)] = st
 				}
 			}
 		}()
-		details := map[string]*modindex.Detail{}
+		details := map[string]*lipcatalog.Detail{}
 		finishCatalog = func() {
 			<-statsDone
 			for cacheKey, d := range details {
@@ -283,7 +283,7 @@ func (s *Service) fetch(ctx context.Context, keys map[string]key, previous map[s
 						mu.Lock()
 						details[k.cacheKey] = d
 						mu.Unlock()
-					case errors.Is(err, modindex.ErrPackageNotFound):
+					case lip.CodeOf(err) == lip.CodeNotFound:
 						mu.Lock()
 						out[k.cacheKey] = &entry{Missing: true, FetchedAt: now}
 						mu.Unlock()
@@ -342,7 +342,7 @@ func httpURL(raw string) string {
 
 // fromCatalog is the description of a catalogue detail, with the
 // downloads and heat the catalogue index gives it (stats).
-func fromCatalog(d *modindex.Detail, stats modindex.IndexStats, now time.Time) types.ResourceMeta {
+func fromCatalog(d *lipcatalog.Detail, stats lipcatalog.Stats, now time.Time) types.ResourceMeta {
 	id := strings.TrimSpace(d.ID)
 	owner := strings.TrimSpace(d.Owner)
 	if owner == "" {
@@ -350,19 +350,26 @@ func fromCatalog(d *modindex.Detail, stats modindex.IndexStats, now time.Time) t
 			owner = parts[1]
 		}
 	}
+	var downloads int64
+	if stats.Downloads != nil {
+		downloads = *stats.Downloads
+	}
+	lic := ""
+	if d.License != nil {
+		lic = strings.TrimSpace(*d.License)
+	}
 	meta := types.ResourceMeta{
 		Source:     SourceCatalog,
 		Name:       strings.TrimSpace(d.Name),
 		Summary:    strings.TrimSpace(d.Description),
 		Author:     owner,
-		Logo:       httpURL(d.Logo),
 		Tags:       append([]string{}, d.Tags...),
-		Stars:      d.Stars,
-		Downloads:  int64(stats.Downloads),
+		Stars:      float64(d.Stars),
+		Downloads:  downloads,
 		Heat:       stats.Heat,
 		Updated:    strings.TrimSpace(d.Updated),
 		Created:    strings.TrimSpace(d.Created),
-		License:    modindex.LicenseOf(id, strings.TrimSpace(d.License)),
+		License:    lic,
 		ProjectURL: httpURL(d.Repository),
 		FetchedAt:  now.UTC().Format(time.RFC3339),
 	}

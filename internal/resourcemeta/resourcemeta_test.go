@@ -9,13 +9,14 @@ import (
 	"testing"
 	"time"
 
+	lip "github.com/LiteLDev/lip/sdk/go"
+	lipcatalog "github.com/LiteLDev/lip/sdk/go/catalog"
 	cftypes "github.com/liteldev/LeviLauncher/internal/curseforge/client/types"
-	"github.com/liteldev/LeviLauncher/internal/modindex"
 )
 
 type fakeMarkets struct {
 	mu      sync.Mutex
-	catalog map[string]*modindex.Detail
+	catalog map[string]*lipcatalog.Detail
 	curse   map[int64]cftypes.ModData
 	offline bool
 	// noIndex fails the catalogue index only.
@@ -27,24 +28,25 @@ type fakeMarkets struct {
 
 func (f *fakeMarkets) fetchers() Fetchers {
 	return Fetchers{
-		Catalog: func(ctx context.Context, id string) (*modindex.Detail, error) {
+		Catalog: func(ctx context.Context, id string) (*lipcatalog.Detail, error) {
 			f.mu.Lock()
 			defer f.mu.Unlock()
 			f.catalogN++
 			if f.offline {
-				return nil, modindex.ErrIndexUnavailable
+				return nil, &lip.Error{Code: lip.CodeIndexUnavailable, Message: "offline"}
 			}
 			if d, ok := f.catalog[id]; ok {
 				return d, nil
 			}
-			return nil, modindex.ErrPackageNotFound
+			return nil, &lip.Error{Code: lip.CodeNotFound, Message: "not found"}
 		},
-		CatalogStats: func(ctx context.Context) (map[string]modindex.IndexStats, error) {
+		CatalogStats: func(ctx context.Context) (map[string]lipcatalog.Stats, error) {
 			if f.offline || f.noIndex {
-				return nil, modindex.ErrIndexUnavailable
+				return nil, &lip.Error{Code: lip.CodeIndexUnavailable, Message: "offline"}
 			}
-			return map[string]modindex.IndexStats{
-				"github.com/Owner/Mod": {Downloads: 3456, Rank: modindex.Rank{Percentile: 0.25, Heat: 789}},
+			dl := int64(3456)
+			return map[string]lipcatalog.Stats{
+				"github.com/Owner/Mod": {Downloads: &dl, Percentile: 0.25, Heat: 789},
 			}, nil
 		},
 		CurseForge: func(ctx context.Context, ids []int64) ([]cftypes.ModData, error) {
@@ -67,12 +69,13 @@ func (f *fakeMarkets) fetchers() Fetchers {
 }
 
 func newMarkets() *fakeMarkets {
+	mit := "MIT"
 	return &fakeMarkets{
-		catalog: map[string]*modindex.Detail{
+		catalog: map[string]*lipcatalog.Detail{
 			"github.com/Owner/Mod": {
 				ID: "github.com/Owner/Mod", Name: "Mod", Description: "A mod.", Owner: "Owner",
-				Logo: "https://example.com/mod.png", Repository: "https://github.com/Owner/Mod",
-				Stars: 12, Updated: "2026-01-02", Tags: []string{"utility"}, License: "MIT",
+				Repository: "https://github.com/Owner/Mod",
+				Stars:      12, Updated: "2026-01-02", Tags: []string{"utility"}, License: &mit,
 			},
 		},
 		curse: map[int64]cftypes.ModData{
@@ -142,7 +145,7 @@ func TestGetUsesTheCacheWhileFreshAndRefreshes(t *testing.T) {
 	}
 	// Out of date, it fetches again.
 	now = now.Add(2 * time.Hour)
-	f.catalog["github.com/Owner/Mod"] = &modindex.Detail{ID: "github.com/Owner/Mod", Name: "Mod 2"}
+	f.catalog["github.com/Owner/Mod"] = &lipcatalog.Detail{ID: "github.com/Owner/Mod", Name: "Mod 2"}
 	if got := newService().Get(context.Background(), ids[:1], false); len(got) != 1 || got[0].Name != "Mod 2" {
 		t.Fatalf("got %+v", got)
 	}
@@ -201,7 +204,7 @@ func TestGetKeepsTheCatalogueCountsWhenTheIndexFails(t *testing.T) {
 	}
 	// The details load but the index does not: the counts are kept.
 	f.noIndex = true
-	f.catalog["github.com/Owner/Mod"] = &modindex.Detail{ID: "github.com/Owner/Mod", Name: "Mod 2"}
+	f.catalog["github.com/Owner/Mod"] = &lipcatalog.Detail{ID: "github.com/Owner/Mod", Name: "Mod 2"}
 	got := s.Get(context.Background(), ids, true)
 	if len(got) != 1 || got[0].Name != "Mod 2" || got[0].Downloads != 3456 || got[0].Heat != 789 {
 		t.Fatalf("got %+v", got)

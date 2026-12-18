@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/LiteLDev/lip/sdk/go/modpack"
 	"github.com/liteldev/LeviLauncher/internal/apppath"
-	"github.com/liteldev/LeviLauncher/internal/modpack"
 	"github.com/liteldev/LeviLauncher/internal/resimport"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/versions"
@@ -54,7 +54,7 @@ func TestExportModpackOfAnInstance(t *testing.T) {
 
 	out := filepath.Join(t.TempDir(), "my pack")
 	res := ExportModpack(context.Background(), "Pack", types.ModpackExportRequest{
-		Meta:   modpack.Meta{ID: "modpack.local/pack", Version: "1.0.0", Name: "Pack"},
+		Meta:   modpack.ModpackMeta{ID: "modpack.local/pack", Version: "1.0.0", Name: "Pack"},
 		Output: out,
 	})
 	if res.ErrorCode != "" || res.Path != out+".mcmodpack" || res.Size == 0 {
@@ -83,7 +83,7 @@ func TestExportModpackOfAnInstance(t *testing.T) {
 		out + ".MCMODPACK": out + ".MCMODPACK",
 	} {
 		r := ExportModpack(context.Background(), "Pack", types.ModpackExportRequest{
-			Meta:   modpack.Meta{ID: "modpack.local/pack", Version: "1.0.0", Name: "Pack"},
+			Meta:   modpack.ModpackMeta{ID: "modpack.local/pack", Version: "1.0.0", Name: "Pack"},
 			Output: output,
 		})
 		if r.ErrorCode != "" || r.Path != want {
@@ -92,7 +92,7 @@ func TestExportModpackOfAnInstance(t *testing.T) {
 	}
 
 	bad := ExportModpack(context.Background(), "Pack", types.ModpackExportRequest{
-		Meta: modpack.Meta{ID: "no", Version: "x"}, Output: out + "2.mcmodpack"})
+		Meta: modpack.ModpackMeta{ID: "no", Version: "x"}, Output: out + "2.mcmodpack"})
 	if bad.ErrorCode != "ERR_MODPACK_INVALID_METADATA" {
 		t.Errorf("invalid meta: %+v", bad)
 	}
@@ -122,7 +122,7 @@ func TestExportedModpackInstallsOnItsGame(t *testing.T) {
 		t.Fatal(err)
 	}
 	res := ExportModpack(context.Background(), "Pack", types.ModpackExportRequest{
-		Meta:   modpack.Meta{ID: "modpack.local/pack", Version: "1.0.0", Name: "Pack"},
+		Meta:   modpack.ModpackMeta{ID: "modpack.local/pack", Version: "1.0.0", Name: "Pack"},
 		Output: filepath.Join(t.TempDir(), "pack"),
 	})
 	if res.ErrorCode != "" {
@@ -136,7 +136,7 @@ func TestExportedModpackInstallsOnItsGame(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if e := resimport.ClientEntry(d); e == nil || !e.Modpack || e.Game != "1.21.130" || len(e.Deps) != 0 {
+	if e := resimport.ClientEntry(d); e == nil || !e.Modpack || len(e.Deps) != 1 || e.Deps[0].Key != "github.com/LiteLDev/minecraft" || e.Deps[0].Range != "1.21.130" {
 		t.Fatalf("entry %+v", e)
 	}
 
@@ -172,7 +172,7 @@ func TestExportModpackNeedsAGameVersion(t *testing.T) {
 			t.Errorf("%s plan: %q", game, got)
 		}
 		res := ExportModpack(context.Background(), name, types.ModpackExportRequest{
-			Meta: modpack.Meta{ID: "modpack.local/pack", Version: "1.0.0"}, Output: filepath.Join(t.TempDir(), "p")})
+			Meta: modpack.ModpackMeta{ID: "modpack.local/pack", Version: "1.0.0"}, Output: filepath.Join(t.TempDir(), "p")})
 		if res.ErrorCode != "ERR_MODPACK_NO_GAME_VERSION" {
 			t.Errorf("%s export: %+v", game, res)
 		}

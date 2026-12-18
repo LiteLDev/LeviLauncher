@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
-	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/resimport"
 	"github.com/liteldev/LeviLauncher/internal/types"
 )
@@ -297,10 +296,10 @@ func runModRemove(c *Ctx) error {
 		switch {
 		case t.group != nil:
 			pid = t.group.Identifier
-			key = modindex.LookupKey(pid)
+			key = cliLookupKey(pid)
 		case t.packageID != "" && len(t.folders) == 0:
 			pid = t.packageID
-			key = modindex.LookupKey(pid)
+			key = cliLookupKey(pid)
 		}
 		if seen[key] {
 			continue
@@ -349,7 +348,7 @@ func modRemoveOne(c *Ctx, inst Instance, p modRemovePlan) (modBatchResult, strin
 	}
 	if p.target.group != nil && !p.target.group.Explicit {
 		st, _ := modQueryStates(c, inst, []string{p.packageID})
-		if s := st[modindex.LookupKey(p.packageID)]; s.Installed && !s.Explicit {
+		if s := st[cliLookupKey(p.packageID)]; s.Installed && !s.Explicit {
 			return modBatchResult{}, "", modBackendError("ERR_PKG_REQUIRED_BY_DEPENDENTS").
 				WithHint("remove the mods that depend on %s first (see %s mod list)", shortPackageID(p.packageID), ProgramName)
 		}
@@ -381,7 +380,7 @@ func modRemoveOfflineGuard(c *Ctx, v *modView) error {
 	if err == nil {
 		explicit := false
 		for _, s := range states {
-			if s.ExplicitInstalled && !modindex.IsLeviLamina(s.ID) {
+			if s.ExplicitInstalled && !cliIsLeviLaminaID(s.ID) {
 				explicit = true
 			}
 		}

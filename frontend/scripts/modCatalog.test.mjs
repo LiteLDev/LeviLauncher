@@ -16,7 +16,7 @@ const { outputText } = ts.transpileModule(source, {
 const pkg = {};
 runInNewContext(outputText, { exports: pkg });
 
-const testdata = new URL("../../internal/modindex/testdata/", import.meta.url);
+const testdata = new URL("./testdata/modCatalog/", import.meta.url);
 const readJSON = (path) => JSON.parse(readFileSync(new URL(path, testdata), "utf8"));
 const entries = pkg.parseModCatalog(readJSON("index.json"));
 const detail = (id) => pkg.parseCatalogModDetail(readJSON(`${id}/index.json`));

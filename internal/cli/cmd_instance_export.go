@@ -7,9 +7,10 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/LiteLDev/lip/sdk/go/ids"
-	"github.com/liteldev/LeviLauncher/internal/catalog"
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
+	"github.com/liteldev/LeviLauncher/internal/modindex"
+	"github.com/liteldev/LeviLauncher/internal/modpack"
+	"github.com/LiteLDev/lip/sdk/go/ids"
 	"github.com/liteldev/LeviLauncher/internal/resimport"
 	"github.com/liteldev/LeviLauncher/internal/types"
 )
@@ -65,11 +66,11 @@ Without -o the file is <name>-<version>.mcmodpack in the current folder.
 type instanceExportResult struct {
 	Instance string `json:"instance"`
 	// Game is the version of the modpack's game dependency.
-	Game       string                `json:"game"`
-	LeviLamina string              `json:"leviLamina,omitempty"`
-	Items      []types.ModpackItem `json:"items"`
-	Path       string                `json:"path,omitempty"`
-	Bytes      int64                 `json:"bytes,omitempty"`
+	Game       string         `json:"game"`
+	LeviLamina string         `json:"leviLamina,omitempty"`
+	Items      []modpack.Item `json:"items"`
+	Path       string         `json:"path,omitempty"`
+	Bytes      int64          `json:"bytes,omitempty"`
 }
 
 var nonSlug = regexp.MustCompile(`[^a-z0-9._~-]+`)
@@ -128,13 +129,9 @@ func runInstanceExport(c *Ctx) error {
 		}
 		excluded[id] = true
 	}
-	var items []types.ModpackItem
+	var items []modpack.Item
 	for _, it := range plan.Items {
-		owner := ""
-		if it.Owner != nil {
-			owner = *it.Owner
-		}
-		if !excluded[it.ID] && (owner == "" || !excluded[owner]) {
+		if !excluded[it.ID] && (it.Owner == "" || !excluded[it.Owner]) {
 			items = append(items, it)
 		}
 	}
@@ -145,7 +142,7 @@ func runInstanceExport(c *Ctx) error {
 	}
 
 	if !c.Bool("dry-run") {
-		meta := types.ModpackMeta{
+		meta := modpack.Meta{
 			ID:          strings.TrimSpace(c.String("id")),
 			Version:     strings.TrimSpace(c.String("pack-version")),
 			Name:        strings.TrimSpace(c.String("title")),
@@ -192,8 +189,8 @@ func runInstanceExport(c *Ctx) error {
 		}
 		for _, it := range out.Items {
 			detail := ""
-			if it.Detail != nil && *it.Detail != "" {
-				detail = " " + *it.Detail
+			if it.Detail != "" {
+				detail = " " + it.Detail
 			}
 			size := ""
 			if it.Size > 0 {
@@ -245,11 +242,9 @@ func (g *giCreate) planModpack(path string) (string, error) {
 		}
 		switch ck.Kind {
 		case "virtual":
-			if ck.BuildHint == nil || *ck.BuildHint == "" {
-				gameRanges = append(gameRanges, dep.Range)
-			}
+			gameRanges = append(gameRanges, dep.Range)
 		case "normal":
-			if ck.ID != nil && strings.EqualFold(*ck.ID, "github.com/LiteLDev/LeviLamina") {
+			if ck.ID != nil && strings.EqualFold(*ck.ID, modpack.LeviLaminaID) {
 				ranges = append(ranges, dep.Range)
 			}
 		}
@@ -257,7 +252,7 @@ func (g *giCreate) planModpack(path string) (string, error) {
 	if len(ranges) == 0 && len(gameRanges) == 0 {
 		return "", Backend("ERR_MODPACK_NO_GAME_DEPENDENCY")
 	}
-	var db catalog.LoaderDB
+	var db modindex.LoaderDB
 	if len(ranges) > 0 {
 		if db, err = giLoaderDB(c); err != nil {
 			return "", err

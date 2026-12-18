@@ -11,7 +11,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/LiteLDev/lip/sdk/go/engine"
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/nativeinstall"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
@@ -61,12 +60,12 @@ func strPtr(s string) *string {
 
 // pkgBedrockLayout is where the Bedrock content of packages of an instance
 // goes (assets of the types "mcpack", "mcaddon" and "mcworld").
-func pkgBedrockLayout(workDir, player string) *engine.BedrockLayout {
+func pkgBedrockLayout(workDir, player string) *pkgmgr.BedrockLayout {
 	name := filepath.Base(workDir)
 	return bedrockLayoutFor(workDir, GetContentRoots(name), GetVersionMeta(name).GameVersion, player)
 }
 
-func bedrockLayoutFor(workDir string, roots types.ContentRoots, gameVersion, player string) *engine.BedrockLayout {
+func bedrockLayoutFor(workDir string, roots types.ContentRoots, gameVersion, player string) *pkgmgr.BedrockLayout {
 	place := func(p string) (string, bool) {
 		if strings.TrimSpace(p) == "" {
 			return "", false
@@ -86,9 +85,9 @@ func bedrockLayoutFor(workDir string, roots types.ContentRoots, gameVersion, pla
 	behavior, okB := place(roots.BehaviorPacks)
 	resource, okR := place(roots.ResourcePacks)
 	if !okB || !okR {
-		return &engine.BedrockLayout{UnavailableReason: &noGameData}
+		return &pkgmgr.BedrockLayout{UnavailableReason: &noGameData}
 	}
-	layout := &engine.BedrockLayout{BehaviorPacks: behavior, ResourcePacks: resource}
+	layout := &pkgmgr.BedrockLayout{BehaviorPacks: behavior, ResourcePacks: resource}
 	if roots.PackageType == "uwp" {
 		worlds, ok := place(roots.Worlds)
 		if !ok {
@@ -110,7 +109,7 @@ func bedrockLayoutFor(workDir string, roots types.ContentRoots, gameVersion, pla
 	}
 	users, okU := place(roots.UsersRoot)
 	if !okU {
-		return &engine.BedrockLayout{UnavailableReason: &noGameData}
+		return &pkgmgr.BedrockLayout{UnavailableReason: &noGameData}
 	}
 	layout.TargetWorlds = allPlayerWorlds(roots.UsersRoot, users)
 	if gameVersionAbove(gameVersion, "1.26.0.0") {

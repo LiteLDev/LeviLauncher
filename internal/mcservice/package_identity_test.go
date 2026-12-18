@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/liteldev/LeviLauncher/internal/modindex"
 	lip "github.com/LiteLDev/lip/sdk/go"
-	lipcatalog "github.com/LiteLDev/lip/sdk/go/catalog"
 	"github.com/LiteLDev/lip/sdk/go/ids"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/types"
@@ -36,11 +36,11 @@ func useFakePackageWorkspace(t *testing.T, ws *fakePackageWorkspace) {
 	restorePackageQueryDeps(t)
 	// The catalogue is unreachable unless a test gives details
 	// (useFakeCatalogue).
-	savedFetch, savedPlatform := pkgFetchDetail, pkgTargetPlatform
-	t.Cleanup(func() { pkgFetchDetail, pkgTargetPlatform = savedFetch, savedPlatform })
-	pkgTargetPlatform = "win-x64"
-	pkgFetchDetail = func(ctx context.Context, packageID string) (*lipcatalog.Detail, error) {
-		return nil, &lip.Error{Code: lip.CodeIndexUnavailable, Message: "unavailable"}
+	savedFetch, savedPlatform := pkgFetchDetail, modindex.TargetPlatform
+	t.Cleanup(func() { pkgFetchDetail, modindex.TargetPlatform = savedFetch, savedPlatform })
+	modindex.TargetPlatform = "win-x64"
+	pkgFetchDetail = func(ctx context.Context, packageID string) (*modindex.Detail, error) {
+		return nil, modindex.ErrIndexUnavailable
 	}
 	pkgResolveTargetDir = func(targetName string) (string, string) { return `C:\demo`, "" }
 	pkgListPackageStates = func(ctx context.Context, workDir string) (map[string]pkgmgr.PackageInstallState, error) {
@@ -107,12 +107,12 @@ func (ws *fakePackageWorkspace) expect(t *testing.T, calls []string, args [][]st
 // (levimc.org/api/v4/mods/<id>/index.json) by package id; others are not found.
 func useFakeCatalogue(t *testing.T, docs map[string]string) {
 	t.Helper()
-	pkgFetchDetail = func(ctx context.Context, packageID string) (*lipcatalog.Detail, error) {
+	pkgFetchDetail = func(ctx context.Context, packageID string) (*modindex.Detail, error) {
 		doc, ok := docs[packageID]
 		if !ok {
-			return nil, &lip.Error{Code: lip.CodeNotFound, Message: "not found"}
+			return nil, modindex.ErrPackageNotFound
 		}
-		var d lipcatalog.Detail
+		var d modindex.Detail
 		if err := json.Unmarshal([]byte(doc), &d); err != nil {
 			t.Fatal(err)
 		}
@@ -175,8 +175,8 @@ const (
 	// LegacyScriptEngine as a tooth.json has it: the server builds in "" and
 	// "lua", the client builds in "client" and "client_lua".
 	chooserTooth = `{"id":"github.com/LiteLDev/Foo","versions":[
-		{"version":"1.0.0","variants":{"":[{"side":"server","platform":"win-x64","deps":{}},{"side":"client","platform":"win-x64","deps":{}}],
-		"lua":[{"side":"server","platform":"win-x64","deps":{}},{"side":"client","platform":"win-x64","deps":{}}]}}]}`
+		{"version":"1.0.0","variants":{"":[{"side":"server","platform":"win-x64","deps":{}}],"client":[{"side":"client","platform":"win-x64","deps":{}}],
+		"lua":[{"side":"server","platform":"win-x64","deps":{}}],"client_lua":[{"side":"client","platform":"win-x64","deps":{}}]}}]}`
 	chooserServerOnly = `{"id":"github.com/LiteLDev/Foo","versions":[
 		{"version":"1.0.0","format":4,"variants":{"":[{"side":"server","platform":"win-x64","deps":{}}],"client":[{"side":"client","platform":"linux-x64","deps":{}}]}}]}`
 )
@@ -227,7 +227,7 @@ func TestInstallPackageInstalledIdentityWins(t *testing.T) {
 		"github.com/liteldev/foo": migratedState("github.com/LiteLDev/Foo", "lua", "1.0.0", true),
 	}}
 	useFakePackageWorkspace(t, ws)
-	pkgFetchDetail = func(ctx context.Context, packageID string) (*lipcatalog.Detail, error) {
+	pkgFetchDetail = func(ctx context.Context, packageID string) (*modindex.Detail, error) {
 		t.Fatal("the catalogue is not asked for an installed package")
 		return nil, nil
 	}
@@ -236,8 +236,8 @@ func TestInstallPackageInstalledIdentityWins(t *testing.T) {
 	}
 	// A variant named is looked up (a tooth.json release has its client
 	// build elsewhere); this one is not listed.
-	pkgFetchDetail = func(ctx context.Context, packageID string) (*lipcatalog.Detail, error) {
-		return nil, &lip.Error{Code: lip.CodeNotFound, Message: "not found"}
+	pkgFetchDetail = func(ctx context.Context, packageID string) (*modindex.Detail, error) {
+		return nil, modindex.ErrPackageNotFound
 	}
 	if got := InstallPackage(context.Background(), "Demo", "LiteLDev/Foo#", "2.0.0"); got != "" {
 		t.Fatalf("unexpected error code: %q", got)
@@ -270,7 +270,7 @@ func TestInstallPackageRequestsBareRepositoryForEmptyVariant(t *testing.T) {
 }
 
 // wrapNoClientVariant is the engine's failure to find a package for a
-// request for a client variant, of a kind.
+// request for a client variant, of a kind (lip.CodeClientVariantIn*).
 func wrapNoClientVariant(arg string, code string) error {
 	return &lip.Error{
 		Code:    code,
@@ -333,14 +333,14 @@ func TestInstallPackageOtherVariantIsInstalled(t *testing.T) {
 }
 
 func TestIsPackageAlreadyExplicitlyInstalledForMatchesWholeID(t *testing.T) {
-	err := fmt.Errorf("Cannot install 'github.com/LiteLDev/LeviLaminaExt@1.0.0': package 'github.com/LiteLDev/LeviLaminaExt' is already explicitly installed (version 1.0.0). %w", &lip.Error{Code: lip.CodeAlreadyInstalled, Message: "already explicitly installed"})
+	err := fmt.Errorf("Cannot install 'github.com/LiteLDev/LeviLaminaExt@1.0.0': package 'github.com/LiteLDev/LeviLaminaExt' is already explicitly installed (version 1.0.0). %w", &lip.Error{Code: lip.CodeAlreadyInstalled, Message: "already installed"})
 	if isPackageAlreadyExplicitlyInstalledFor(err, leviLaminaPackageID) {
 		t.Fatal("LeviLaminaExt must not match LeviLamina")
 	}
 	if !isPackageAlreadyExplicitlyInstalledFor(err, "github.com/LiteLDev/LeviLaminaExt") {
 		t.Fatal("expected a match")
 	}
-	migrated := fmt.Errorf("Cannot install 'github.com/LiteLDev/LeviLamina#client@1.0.0': package 'github.com/LiteLDev/LeviLamina#client' is already explicitly installed (version 1.0.0). %w", &lip.Error{Code: lip.CodeAlreadyInstalled, Message: "already explicitly installed"})
+	migrated := fmt.Errorf("Cannot install 'github.com/LiteLDev/LeviLamina#client@1.0.0': package 'github.com/LiteLDev/LeviLamina#client' is already explicitly installed (version 1.0.0). %w", &lip.Error{Code: lip.CodeAlreadyInstalled, Message: "already installed"})
 	if !isPackageAlreadyExplicitlyInstalledFor(migrated, leviLaminaPackageID) {
 		t.Fatal("expected a match for the #client identity")
 	}
@@ -390,7 +390,7 @@ func TestInstallPackageRetriesWithoutPinnedLeviLamina(t *testing.T) {
 		states: map[string]pkgmgr.PackageInstallState{
 			"github.com/liteldev/levilamina": migratedState("github.com/LiteLDev/LeviLamina", "", "1.2.3", false),
 		},
-		installErr: []error{fmt.Errorf("Cannot install 'github.com/LiteLDev/LeviLamina@1.2.3': package 'github.com/LiteLDev/LeviLamina' is already explicitly installed (version 1.2.3). %w", &lip.Error{Code: lip.CodeAlreadyInstalled, Message: "already explicitly installed"})},
+		installErr: []error{fmt.Errorf("Cannot install 'github.com/LiteLDev/LeviLamina@1.2.3': package 'github.com/LiteLDev/LeviLamina' is already explicitly installed (version 1.2.3). %w", &lip.Error{Code: lip.CodeAlreadyInstalled, Message: "already installed"})},
 	}
 	useFakePackageWorkspace(t, ws)
 
@@ -406,7 +406,7 @@ func TestInstallPackageRetriesWithoutPinnedLeviLamina(t *testing.T) {
 func TestInstallPackageFallsBackToUpdateWhenAlreadyExplicit(t *testing.T) {
 	ws := &fakePackageWorkspace{
 		states:     map[string]pkgmgr.PackageInstallState{},
-		installErr: []error{fmt.Errorf("Cannot install 'github.com/LiteLDev/Foo@1.0.0': package 'github.com/LiteLDev/Foo' is already explicitly installed (version 0.9.0). %w", &lip.Error{Code: lip.CodeAlreadyInstalled, Message: "already explicitly installed"})},
+		installErr: []error{fmt.Errorf("Cannot install 'github.com/LiteLDev/Foo@1.0.0': package 'github.com/LiteLDev/Foo' is already explicitly installed (version 0.9.0). %w", &lip.Error{Code: lip.CodeAlreadyInstalled, Message: "already installed"})},
 	}
 	useFakePackageWorkspace(t, ws)
 
@@ -521,15 +521,17 @@ func TestInstanceBackupPackageRestoreIdentifier(t *testing.T) {
 // installed lip.toml "X" whose release is a tooth.json with a client label.
 func clientBuildInRoleVariant(arg string) error {
 	return &lip.Error{
-		Code:    lip.CodeClientBuildInRole,
-		Message: fmt.Sprintf("Cannot use '%s': ... is read from a tooth.json, which keeps its client build in '...#client'.", arg),
+		Code: lip.CodeClientBuildInRole,
+		Message: fmt.Sprintf("Cannot use '%s': ... is read from a tooth.json, which keeps its client build in"+
+			" '...#client'.", arg),
 	}
 }
 
 func roleBuildClash() error {
 	return &lip.Error{
-		Code:    lip.CodeRoleBuildClash,
-		Message: "Cannot find versions of the requested packages and their dependencies that can all be installed together: ... is another build of the same package as ...",
+		Code: lip.CodeRoleBuildClash,
+		Message: "Cannot find versions of the requested packages and their dependencies that can all be" +
+			" installed together: ... is another build of the same package as ...",
 	}
 }
 
@@ -659,8 +661,11 @@ func TestInstallPackageFallbackOnlyForPackageTomlRelease(t *testing.T) {
 			[][]string{{"github.com/LiteLDev/Foo#client@1.1.0"}, {"github.com/LiteLDev/Foo@1.1.0"}}},
 		{"installed client variant of a lip.toml (the package manager gives no signal)", "LiteLDev/Foo",
 			map[string]pkgmgr.PackageInstallState{"github.com/liteldev/foo": migratedState("github.com/LiteLDev/Foo", "client", "1.0.0", false)},
-			fmt.Errorf("No package found for 'github.com/LiteLDev/Foo#client@1.1.0' ... The installed"+
-				" 'github.com/LiteLDev/Foo#client' is read from a lip.toml ... %w", &lip.Error{Code: lip.CodeUnresolved, Message: "no package found"}), true,
+			&lip.Error{
+				Code: lip.CodeUnresolved,
+				Message: "No package found for 'github.com/LiteLDev/Foo#client@1.1.0' ... The installed" +
+					" 'github.com/LiteLDev/Foo#client' is read from a lip.toml ...",
+			}, true,
 			[][]string{{"github.com/LiteLDev/Foo#client@1.1.0"}}},
 		{"catalogue unknown, download error", "LiteLDev/Foo", map[string]pkgmgr.PackageInstallState{},
 			wrapNoPackageFound("github.com/LiteLDev/Foo#client@1.1.0"), true,

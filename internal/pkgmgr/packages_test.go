@@ -2,6 +2,7 @@ package pkgmgr
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"path/filepath"
@@ -113,8 +114,16 @@ func (f *fakeEngine) Plan(ctx context.Context, packages []string, update bool) (
 
 func (f *fakeEngine) Adopt(ctx context.Context) ([]string, error) { return nil, nil }
 
+func (f *fakeEngine) ReadLocal(ctx context.Context, path string) (*engine.LocalPackage, error) {
+	return nil, nil
+}
+
 func (f *fakeEngine) Store(ctx context.Context, pkg *engine.LocalPackage) (string, error) {
 	return "", nil
+}
+
+func (f *fakeEngine) ReleaseLocalOwner(ctx context.Context, pathPrefix string) (bool, error) {
+	return true, nil
 }
 
 func (f *fakeEngine) Packages(ctx context.Context) ([]engine.InstalledPackage, error) {
@@ -991,7 +1000,7 @@ func TestOperationsCloseEngine(t *testing.T) {
 
 func TestBuildPackageInstallStateIndexReportsBedrockContent(t *testing.T) {
 	shared := "Minecraft Bedrock/Users/Shared/games/com.mojang"
-	layout := &engine.BedrockLayout{BehaviorPacks: shared + "/behavior_packs",
+	layout := &BedrockLayout{BehaviorPacks: shared + "/behavior_packs",
 		ResourcePacks: shared + "/resource_packs", SkinPacks: shared + "/skin_packs"}
 	pkg := installedPackage("curseforge.com/100@5000.0.0", true)
 	name := "Furniture"
@@ -1000,7 +1009,9 @@ func TestBuildPackageInstallStateIndexReportsBedrockContent(t *testing.T) {
 		shared + "/behavior_packs/bp/manifest.json", shared + "/behavior_packs/bp/blocks/a.json",
 		shared + "/resource_packs/rp/manifest.json", "mods/m/m.dll", shared + "/behavior_packs/loose.json",
 	}
-	pkg.Worlds = []string{"Minecraft Bedrock/Users/1/games/com.mojang/minecraftWorlds/Castle"}
+	pkg.AssetData = map[string]json.RawMessage{
+		"mcworld": serializeWorldsState([]string{"Minecraft Bedrock/Users/1/games/com.mojang/minecraftWorlds/Castle"}),
+	}
 	root := filepath.Join(t.TempDir(), "New")
 	s := buildPackageInstallStateIndexIn(root, layout, []engine.InstalledPackage{pkg})["curseforge.com/100"]
 	abs := func(rel string) string { return filepath.Join(root, filepath.FromSlash(rel)) }
@@ -1018,10 +1029,12 @@ func TestBuildPackageInstallStateIndexReportsSharedContent(t *testing.T) {
 	// A layout outside the instance (shared game data) records absolute
 	// paths, which stay absolute.
 	shared := filepath.ToSlash(filepath.Join(t.TempDir(), "com.mojang"))
-	layout := &engine.BedrockLayout{BehaviorPacks: shared + "/behavior_packs", ResourcePacks: shared + "/resource_packs"}
+	layout := &BedrockLayout{BehaviorPacks: shared + "/behavior_packs", ResourcePacks: shared + "/resource_packs"}
 	pkg := installedPackage("levimc.internal/mcpack/aaaaaaaa-0000-0000-0000-000000000001@1.0.0", true)
 	pkg.Files = []string{shared + "/resource_packs/rp/manifest.json"}
-	pkg.Worlds = []string{shared + "/minecraftWorlds/Castle"}
+	pkg.AssetData = map[string]json.RawMessage{
+		"mcworld": serializeWorldsState([]string{shared + "/minecraftWorlds/Castle"}),
+	}
 	root := filepath.Join(t.TempDir(), "Instance")
 	s := buildPackageInstallStateIndexIn(root, layout, []engine.InstalledPackage{pkg})["levimc.internal/mcpack/aaaaaaaa-0000-0000-0000-000000000001"]
 	want := []ContentDir{

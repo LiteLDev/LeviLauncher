@@ -15,14 +15,13 @@ import (
 	"strings"
 	"time"
 
-	lip "github.com/LiteLDev/lip/sdk/go"
-	lipcatalog "github.com/LiteLDev/lip/sdk/go/catalog"
-	"github.com/liteldev/LeviLauncher/internal/catalog"
+	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/explorer"
 	"github.com/liteldev/LeviLauncher/internal/fsx"
-	"github.com/liteldev/LeviLauncher/internal/liphost"
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
+	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/mods"
+	"github.com/LiteLDev/lip/sdk/go/ids"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/utils"
@@ -30,9 +29,11 @@ import (
 
 // modBackend is every backend call the mod commands make; tests replace it.
 type modBackend struct {
-	catalog          func(ctx context.Context, refresh bool) (*lipcatalog.CatalogIndex, error)
-	fetchDetail      func(ctx context.Context, identifier string) (*lipcatalog.Detail, error)
-	indexStats       func(ctx context.Context) (map[string]lipcatalog.Stats, error)
+	catalog     func(ctx context.Context, refresh bool) (*modindex.Index, time.Time, bool, error)
+	fetchDetail func(ctx context.Context, identifier string) (*modindex.Detail, error)
+	// indexStats gives the catalogue index's downloads and heat by id (nil:
+	// none, as in tests).
+	indexStats       func(ctx context.Context) (map[string]modindex.IndexStats, error)
 	loaderDB         func() (map[string][]string, error)
 	installStates    func(ctx context.Context, inst Instance, ids []string) []types.PackageInstallStateEntry
 	listPackages     func(ctx context.Context, inst Instance) (map[string]pkgmgr.PackageInstallState, error)
@@ -54,21 +55,22 @@ type modBackend struct {
 	openFolder     func(dir string) error
 }
 
-// catalogMaxAgeSec is how long the cached catalogue is used before it is
-// revalidated with the server (30 minutes).
-const catalogMaxAgeSec = 30 * 60
+// catalogMaxAge is how long the cached catalogue is used before it is
+// revalidated with the server (only changed documents are downloaded).
+const catalogMaxAge = modindex.DefaultMaxAge
 
 var modOps = defaultModBackend()
 
 func defaultModBackend() modBackend {
-	client := lipcatalog.Open(
-		lipcatalog.CatalogOptions{Side: "client", Platform: cliTargetPlatform, MaxAge: catalogMaxAgeSec},
-		liphost.CatalogHost("", nil),
-	)
+	client := modindex.NewClient()
 	return modBackend{
-		catalog:     client.Load,
-		fetchDetail: client.Detail,
-		indexStats:  client.Stats,
+		catalog: func(ctx context.Context, refresh bool) (*modindex.Index, time.Time, bool, error) {
+			src := &modindex.Source{Client: client, MaxAge: catalogMaxAge,
+				Cache: &modindex.Cache{Path: filepath.Join(apppath.CacheDir(), "mod-catalog.v7.json")}}
+			return src.Load(ctx, refresh)
+		},
+		fetchDetail: client.FetchDetail,
+		indexStats:  client.FetchIndexStats,
 		loaderDB:    mcservice.FetchLeviLaminaVersionDB,
 		installStates: func(ctx context.Context, inst Instance, ids []string) []types.PackageInstallStateEntry {
 			return mcservice.GetPackageInstallStates(ctx, inst.Name, ids)
@@ -204,9 +206,9 @@ func modCatalogError(err error) *Error {
 
 // shortPackageID is a catalogue id without the "github.com/" prefix, as users
 // type it, and a content package without the domain levimc.internal
-// (pkgmodel.DisplayID). Only for showing.
+// (ids.DisplayID). Only for showing.
 func shortPackageID(id string) string {
-	id = cliPackageDisplayID(id)
+	id = ids.DisplayID(strings.TrimSpace(id))
 	if l := strings.ToLower(id); strings.HasPrefix(l, "github.com/") {
 		return id[len("github.com/"):]
 	}
@@ -269,19 +271,21 @@ func modsDir(inst Instance) string { return filepath.Join(inst.Dir, "mods") }
 // modView is an instance's mods mapped to the catalogue, as the mods page
 // shows them.
 type modView struct {
-	inst     Instance
-	all      []installedMod // including LeviLamina
-	visible  []installedMod // without LeviLamina
-	enabled  map[string]bool
-	index    *lipcatalog.CatalogIndex
-	db       catalog.LoaderDB
-	dbErr    error
-	mapped   map[string]cliModState
-	states   map[string]cliInstallState // by lookup key
-	loader   cliInstallState
-	listing  cliModListing
-	catErr   *Error
-	stateErr string
+	inst    Instance
+	all     []installedMod // including LeviLamina
+	visible []installedMod // without LeviLamina
+	enabled map[string]bool
+	index   *modindex.Index
+	// db is the LeviLamina database update targets are picked with; nil
+	// when it was not wanted or could not be loaded.
+	db       modindex.LoaderDB
+	dbErr    error // the LeviLamina database was wanted but not loaded
+	mapped   map[string]modindex.ModState
+	states   map[string]modindex.InstallState // by lookup key
+	loader   modindex.InstallState
+	listing  modindex.Listing
+	catErr   *Error // the catalogue could not be loaded
+	stateErr string // the workspace could not be queried
 }
 
 func modInfos(list []installedMod) []types.ModInfo {
@@ -292,19 +296,25 @@ func modInfos(list []installedMod) []types.ModInfo {
 	return out
 }
 
-func modLoadView(c *Ctx, inst Instance, loadCat, refresh, targets bool) (*modView, error) {
+// loadModView reads the mods of inst. With catalog, it also loads the
+// catalogue (fetching it when the cache is stale or refresh is set) and
+// maps the mods to it; a catalogue failure is kept in catErr and the mods
+// are shown as local ones, as the window does.
+// With targets, update targets are the newest versions that run on the
+// instance's game, which needs the LeviLamina database.
+func modLoadView(c *Ctx, inst Instance, catalog, refresh, targets bool) (*modView, error) {
 	all, err := modReadAll(inst)
 	if err != nil {
 		return nil, err
 	}
-	v := &modView{inst: inst, all: all, enabled: map[string]bool{}, states: map[string]cliInstallState{}}
+	v := &modView{inst: inst, all: all, enabled: map[string]bool{}, states: map[string]modindex.InstallState{}}
 	for _, m := range all {
-		v.enabled[cliModFolder(m.ModInfo)] = m.Enabled
-		if !cliIsLeviLaminaMod(m.ModInfo) {
+		v.enabled[modindex.ModFolder(m.ModInfo)] = m.Enabled
+		if !modindex.IsLeviLaminaMod(m.ModInfo) {
 			v.visible = append(v.visible, m)
 		}
 	}
-	if loadCat {
+	if catalog {
 		idx, err := modLoadCatalog(c, refresh)
 		if err != nil {
 			if e := FromError(err); e.Exit == ExitInterrupted {
@@ -314,6 +324,8 @@ func modLoadView(c *Ctx, inst Instance, loadCat, refresh, targets bool) (*modVie
 		}
 		v.index = idx
 		if targets && idx != nil && len(v.visible) > 0 && strings.TrimSpace(inst.Meta.GameVersion) != "" {
+			// Without the database the targets are the catalogue's latest
+			// versions.
 			if db, derr := modLoaderDB(c); derr == nil {
 				v.db = db
 			} else {
@@ -326,49 +338,54 @@ func modLoadView(c *Ctx, inst Instance, loadCat, refresh, targets bool) (*modVie
 	return v, nil
 }
 
+// remap maps the mods to the catalogue and queries the workspace.
 func (v *modView) remap(c *Ctx) {
 	infos := modInfos(v.visible)
-	var mapper *cliModMapper
+	var mapper *modindex.Mapper
 	if v.index != nil {
-		mapper = newCLIModMapper(v.index, v.inst.Meta.GameVersion, v.db)
+		mapper = modindex.NewMapper(v.index).ForGame(v.inst.Meta.GameVersion, v.db)
 	}
-	v.mapped = mapper.mapAll(infos)
-	ids := []string{cliLeviLaminaID}
+	v.mapped = mapper.Map(infos)
+	ids := []string{modindex.LeviLaminaID}
 	if v.index != nil {
-		ids = append(ids, cliCandidates(v.mapped)...)
+		ids = append(ids, modindex.Candidates(v.mapped)...)
 	}
 	v.states, v.stateErr = modQueryStates(c, v.inst, ids)
-	v.loader = v.states[cliLookupKey(cliLeviLaminaID)]
+	v.loader = v.states[modindex.LookupKey(modindex.LeviLaminaID)]
 	if v.index == nil || v.stateErr != "" {
-		v.listing = cliBuildListing(infos, modNoMapping(infos), nil, v.enabled)
+		v.listing = modindex.BuildListing(infos, modNoMapping(infos), nil, v.enabled)
 		return
 	}
-	v.listing = cliBuildListing(infos, v.mapped, v.states, v.enabled)
+	v.listing = modindex.BuildListing(infos, v.mapped, v.states, v.enabled)
 }
 
-func modNoMapping(modList []types.ModInfo) map[string]cliModState {
-	out := map[string]cliModState{}
-	for _, m := range modList {
-		out[cliModFolder(m)] = cliModState{Source: modSourceNone, Mapping: modMappingNone}
+// noMapping maps every mod to no package (catalogue unavailable).
+func modNoMapping(mods []types.ModInfo) map[string]modindex.ModState {
+	out := map[string]modindex.ModState{}
+	for _, m := range mods {
+		out[modindex.ModFolder(m)] = modindex.ModState{Source: modindex.SourceNone, Mapping: modindex.MappingNone}
 	}
 	return out
 }
 
-func modQueryStates(c *Ctx, inst Instance, ids []string) (map[string]cliInstallState, string) {
-	out := map[string]cliInstallState{}
+// queryInstallStates asks the instance's package workspace for the states
+// of ids, keyed by lookup key. The first per-package error is returned as
+// a code; UWP instances have no workspace.
+func modQueryStates(c *Ctx, inst Instance, ids []string) (map[string]modindex.InstallState, string) {
+	out := map[string]modindex.InstallState{}
 	if inst.IsUWP() {
 		return out, "ERR_UWP_UNSUPPORTED_FEATURE"
 	}
 	firstErr := ""
 	for _, e := range modOps.installStates(c.Context(), inst, ids) {
-		k := cliLookupKey(e.IdentifierKey)
+		k := modindex.LookupKey(e.IdentifierKey)
 		if k == "" {
 			continue
 		}
 		if _, dup := out[k]; dup {
 			continue
 		}
-		st := cliInstallState{Installed: e.State.Installed, Explicit: e.State.ExplicitInstalled,
+		st := modindex.InstallState{Installed: e.State.Installed, Explicit: e.State.ExplicitInstalled,
 			InstalledVersion: strings.TrimSpace(e.State.InstalledVersion), Error: strings.TrimSpace(e.State.Error)}
 		if st.Error != "" && firstErr == "" {
 			firstErr = st.Error
@@ -376,9 +393,9 @@ func modQueryStates(c *Ctx, inst Instance, ids []string) (map[string]cliInstallS
 		out[k] = st
 	}
 	for _, id := range ids {
-		k := cliLookupKey(id)
+		k := modindex.LookupKey(id)
 		if _, ok := out[k]; !ok && k != "" {
-			out[k] = cliInstallState{Error: "ERR_PKG_QUERY_FAILED"}
+			out[k] = modindex.InstallState{Error: "ERR_PKG_QUERY_FAILED"}
 			if firstErr == "" {
 				firstErr = "ERR_PKG_QUERY_FAILED"
 			}
@@ -387,48 +404,52 @@ func modQueryStates(c *Ctx, inst Instance, ids []string) (map[string]cliInstallS
 	return out, firstErr
 }
 
-func modLoadCatalog(c *Ctx, refresh bool) (*lipcatalog.CatalogIndex, error) {
+// loadCatalog loads the catalogue with a progress line. A stale cached
+// copy is used with a warning when fetching fails.
+func modLoadCatalog(c *Ctx, refresh bool) (*modindex.Index, error) {
 	p := c.Progress()
 	p.Phase("Loading the mod catalogue")
-	idx, err := modOps.catalog(c.Context(), refresh)
+	idx, at, stale, err := modOps.catalog(c.Context(), refresh)
 	p.Done()
 	if err != nil && idx == nil {
 		return nil, err
 	}
-	if idx != nil {
-		if idx.Stale {
-			c.Warn("cannot reach the mod catalogue; using the copy from %s", Ago(idx.Fetched))
-		} else if !idx.Fetched.IsZero() {
-			c.Verbosef("Mod catalogue from %s", Ago(idx.Fetched))
-		}
+	if stale {
+		c.Warn("cannot reach the mod catalogue; using the copy from %s", Ago(at))
+	} else if !at.IsZero() {
+		c.Verbosef("Mod catalogue from %s", Ago(at))
 	}
 	return idx, nil
 }
 
-func modFetchPackage(c *Ctx, ref modRef) (*lipcatalog.Package, []lipcatalog.Readme, error) {
+// fetchPackage loads one catalogue package, fresh: directly by its id,
+// then through the (cached) catalogue for other spellings. The READMEs come
+// with a direct fetch only.
+func modFetchPackage(c *Ctx, ref modindex.Reference) (*modindex.Package, []modindex.Readme, error) {
 	p := c.Progress()
 	p.Phase("Looking up %s", shortPackageID(ref.ID))
 	d, err := modOps.fetchDetail(c.Context(), ref.ID)
 	p.Done()
 	if err == nil {
-		if pkg, ok := cliDetailToPackage(d, cliTargetPlatform); ok {
+		if pkg, ok := modindex.ParsePackage(d); ok {
 			return pkg, d.Readmes, nil
 		}
 		return nil, nil, modNotClientMod(ref.ID)
 	}
-	if lip.CodeOf(err) != lip.CodeNotFound {
+	if !errors.Is(err, modindex.ErrPackageNotFound) {
 		return nil, nil, modCatalogError(err)
 	}
+	// The catalogue's paths are case-sensitive; find the exact spelling.
 	idx, cerr := modLoadCatalog(c, false)
 	if cerr != nil {
 		return nil, nil, modCatalogError(cerr)
 	}
-	pkg, ok := cliFindPackage(idx, ref.ID)
+	pkg, ok := idx.Find(ref.ID)
 	if !ok {
 		return nil, nil, modUnknownPackage(ref.ID, idx)
 	}
 	if d, err := modOps.fetchDetail(c.Context(), pkg.Identifier); err == nil {
-		if fresh, ok := cliDetailToPackage(d, cliTargetPlatform); ok {
+		if fresh, ok := modindex.ParsePackage(d); ok {
 			return fresh, d.Readmes, nil
 		}
 	}
@@ -446,11 +467,11 @@ func modFirstNonEmpty(s ...string) string {
 
 func modNotClientMod(id string) *Error {
 	return Errorf(ExitNotFound, "ERR_PKG_NOT_FOUND", "%s has no build for the client on %s (no variant has an entry with side client and platform %s)",
-		shortPackageID(id), cliTargetPlatform, cliTargetPlatform).
+		shortPackageID(id), modindex.TargetPlatform, modindex.TargetPlatform).
 		WithHint("%s mod search <words>", ProgramName)
 }
 
-func modUnknownPackage(id string, idx *lipcatalog.CatalogIndex) *Error {
+func modUnknownPackage(id string, idx *modindex.Index) *Error {
 	e := Errorf(ExitNotFound, "ERR_PKG_NOT_FOUND", "the mod catalogue has no mod %s", shortPackageID(id))
 	if idx != nil {
 		var names []string
@@ -477,12 +498,16 @@ func modRequireGDK(inst Instance) error {
 
 // modTarget is a mod reference resolved to folders of an instance.
 type modTarget struct {
-	ref       string
-	folders   []string
-	mods      []installedMod
-	group     *cliModGroup
+	ref     string
+	folders []string
+	mods    []installedMod
+	// group is set when the reference names a catalogue package installed
+	// in the instance, or a folder that belongs to one.
+	group *modindex.Group
+	// packageID is set for a package reference ("github.com/owner/repo").
 	packageID string
-	item      *cliModItem
+	// item is the mapping of a single local mod.
+	item *modindex.Item
 }
 
 func (t modTarget) label() string {
@@ -511,7 +536,7 @@ func (v *modView) modByFolder(folder string) (installedMod, bool) {
 	return installedMod{}, false
 }
 
-func (v *modView) groupOf(folder string) *cliModGroup {
+func (v *modView) groupOf(folder string) *modindex.Group {
 	for i := range v.listing.Groups {
 		for _, f := range v.listing.Groups[i].Folders {
 			if strings.EqualFold(f, folder) {
@@ -522,7 +547,7 @@ func (v *modView) groupOf(folder string) *cliModGroup {
 	return nil
 }
 
-func (v *modView) itemOf(folder string) *cliModItem {
+func (v *modView) itemOf(folder string) *modindex.Item {
 	for i := range v.listing.Items {
 		if strings.EqualFold(v.listing.Items[i].Folder, folder) {
 			return &v.listing.Items[i]
@@ -549,7 +574,7 @@ func (v *modView) resolveMod(ref string) (t modTarget, needCatalog bool, err err
 		return t, false, UsageError("empty mod reference")
 	}
 	single := func(m installedMod) (modTarget, bool, error) {
-		if cliIsLeviLaminaMod(m.ModInfo) {
+		if modindex.IsLeviLaminaMod(m.ModInfo) {
 			return t, false, modErrLoader()
 		}
 		t.folders, t.mods = []string{m.Folder}, []installedMod{m}
@@ -578,16 +603,16 @@ func (v *modView) resolveMod(ref string) (t modTarget, needCatalog bool, err err
 		return t, false, UsageError("several mods are named %q: folders %s", ref, strings.Join(folders, ", ")).
 			WithHint("name the folder instead").withCode("ERR_AMBIGUOUS_MOD")
 	}
-	pref, isPackage := cliParseModRef(ref)
+	pref, isPackage := modindex.ParseReference(ref)
 	if isPackage {
-		if cliIsLeviLaminaID(pref.ID) {
+		if modindex.IsLeviLamina(pref.ID) {
 			return t, false, modErrLoader()
 		}
 		t.packageID = pref.ID
-		key := cliLookupKey(pref.ID)
+		key := modindex.LookupKey(pref.ID)
 		for i := range v.listing.Groups {
 			g := &v.listing.Groups[i]
-			if cliLookupKey(g.Identifier) == key {
+			if modindex.LookupKey(g.Identifier) == key {
 				t.group = g
 				t.folders = append([]string(nil), g.Folders...)
 				for _, f := range g.Folders {
@@ -601,7 +626,7 @@ func (v *modView) resolveMod(ref string) (t modTarget, needCatalog bool, err err
 		// Local mods mapped to the package but not installed through it.
 		for i := range v.listing.Items {
 			it := &v.listing.Items[i]
-			if it.State.Source == modSourceUnique && cliLookupKey(it.State.Identifier) == key {
+			if it.State.Source == modindex.SourceUnique && modindex.LookupKey(it.State.Identifier) == key {
 				t.folders = append(t.folders, it.Folder)
 				if m, ok := v.modByFolder(it.Folder); ok {
 					t.mods = append(t.mods, m)
@@ -782,7 +807,7 @@ func modSoftInstance(c *Ctx) (Instance, bool, error) {
 }
 
 // loadLoaderDB fetches and normalises the LeviLamina version database.
-func modLoaderDB(c *Ctx) (catalog.LoaderDB, error) {
+func modLoaderDB(c *Ctx) (modindex.LoaderDB, error) {
 	p := c.Progress()
 	p.Phase("Loading the LeviLamina version list")
 	raw, err := modOps.loaderDB()
@@ -790,5 +815,5 @@ func modLoaderDB(c *Ctx) (catalog.LoaderDB, error) {
 	if err != nil {
 		return nil, modBackendError("ERR_FETCH_LL_DB").WithDetail(err.Error())
 	}
-	return catalog.NormalizeLoaderDB(raw), nil
+	return modindex.NormalizeLoaderDB(raw), nil
 }

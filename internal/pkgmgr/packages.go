@@ -30,7 +30,9 @@ type packageEngine interface {
 	Plan(ctx context.Context, requests []string, update bool) ([]engine.PlannedPackage, error)
 	Packages(ctx context.Context) ([]engine.InstalledPackage, error)
 	Adopt(ctx context.Context) ([]string, error)
+	ReadLocal(ctx context.Context, path string) (*engine.LocalPackage, error)
 	Store(ctx context.Context, pkg *engine.LocalPackage) (string, error)
+	ReleaseLocalOwner(ctx context.Context, pathPrefix string) (bool, error)
 	CacheClean(ctx context.Context) error
 	Close() error
 }
@@ -39,9 +41,9 @@ var _ packageEngine = (*engine.Engine)(nil)
 
 // BedrockLayoutFor is where the Bedrock content of packages of an instance
 // (an absolute workspace directory) goes: the instance's packs and worlds, the
-// worlds of the player when not "" (WithPlayer). nil leaves the engine's
-// server layout; mcservice sets it.
-var BedrockLayoutFor func(workDir, player string) *engine.BedrockLayout
+// worlds of the player when not "" (WithPlayer). nil leaves the default
+// layout; mcservice sets it.
+var BedrockLayoutFor func(workDir, player string) *BedrockLayout
 
 type playerKey struct{}
 
@@ -75,20 +77,28 @@ func openSDK(ctx context.Context, workDir string, r host.Reporter) (*engine.Engi
 		Side:               "client",
 		Platform:           HostPlatform(),
 		LegacyRoleVariants: true,
-		CurseForgeAPIKey:   optCurseForgeAPIKey(),
+		ProtectedDirs:      []string{modsDirName},
 	}
 	if proxy := EffectiveGithubProxy(); proxy != "" {
 		opts.GithubProxy = &proxy
 	}
+	var layout *BedrockLayout
 	if BedrockLayoutFor != nil && workDir != "" {
-		opts.BedrockLayout = BedrockLayoutFor(workDir, playerOf(ctx))
+		layout = BedrockLayoutFor(workDir, playerOf(ctx))
+	}
+	env := liphost.NewEnvironment(liphost.PackageCacheDir(), engineTransport)
+	apiKey := ""
+	if k := optCurseForgeAPIKey(); k != nil {
+		apiKey = *k
 	}
 	h := host.Host{
-		GameProvider:  launcherGameProvider{workDir: workDir},
-		CommandRunner: hostCommandRunner(),
-		Reporter:      r,
-		Confirmer:     confirmerFor(ctx),
-		Environment:   liphost.NewEnvironment(liphost.PackageCacheDir(), engineTransport),
+		GameProvider:   launcherGameProvider{workDir: workDir},
+		CommandRunner:  hostCommandRunner(),
+		Reporter:       r,
+		Confirmer:      confirmerFor(ctx),
+		AssetHandler:   newClientAssetHandler(layout),
+		SourceProvider: newClientSourceProvider(apiKey, env),
+		Environment:    env,
 	}
 	ws := workDir
 	if ws == "" {
@@ -368,7 +378,24 @@ func UninstallPackages(ctx context.Context, workDir string, packages []string, n
 	})
 }
 
-// StoreLocalPackage stores a LocalPackage read by engine.ReadLocal in
+// ReadLocalPackage reads a local content path as a *engine.LocalPackage via
+// Engine.ReadLocal (delegated to LeviLauncher's SourceProvider).
+func ReadLocalPackage(ctx context.Context, workDir, path string) (*engine.LocalPackage, error) {
+	dir, err := resolveWorkDir(workDir)
+	if err != nil {
+		return nil, err
+	}
+	ctx, cancel := normalizeCtx(ctx)
+	defer cancel()
+	eng, err := newEngine(ctx, dir, logReporter{})
+	if err != nil {
+		return nil, err
+	}
+	defer eng.Close()
+	return eng.ReadLocal(ctx, path)
+}
+
+// StoreLocalPackage stores a LocalPackage read by ReadLocalPackage in
 // <workDir>/.lip/local/<sha256> and returns its absolute path.
 func StoreLocalPackage(ctx context.Context, workDir string, pkg *engine.LocalPackage) (string, error) {
 	dir, err := resolveWorkDir(workDir)
@@ -383,6 +410,29 @@ func StoreLocalPackage(ctx context.Context, workDir string, pkg *engine.LocalPac
 	}
 	defer eng.Close()
 	return eng.Store(ctx, pkg)
+}
+
+// ReleaseLocalOwner drops the state record of a droppable locally-sourced
+// package owning files under pathPrefix (e.g. "mods/<folder>/") without
+// touching workspace files.
+func ReleaseLocalOwner(ctx context.Context, workDir, pathPrefix string) (bool, error) {
+	dir, err := resolveWorkDir(workDir)
+	if err != nil {
+		return false, err
+	}
+	ctx, cancel := normalizeCtx(ctx)
+	defer cancel()
+	unlock, err := lockDir(ctx, dir)
+	if err != nil {
+		return false, err
+	}
+	defer unlock()
+	eng, err := newEngine(ctx, dir, logReporter{})
+	if err != nil {
+		return false, err
+	}
+	defer eng.Close()
+	return eng.ReleaseLocalOwner(ctx, pathPrefix)
 }
 
 // PackageInstallState describes the installed package of a workspace with one
@@ -469,7 +519,7 @@ func buildPackageInstallStateIndex(packages []engine.InstalledPackage) map[strin
 	return buildPackageInstallStateIndexIn("", nil, packages)
 }
 
-func buildPackageInstallStateIndexIn(workDir string, layout *engine.BedrockLayout,
+func buildPackageInstallStateIndexIn(workDir string, layout *BedrockLayout,
 	packages []engine.InstalledPackage) map[string]PackageInstallState {
 	states := make(map[string]PackageInstallState)
 	filesByKey := make(map[string][]string)
@@ -481,7 +531,7 @@ func buildPackageInstallStateIndexIn(workDir string, layout *engine.BedrockLayou
 			}
 			key := PackageKey(p.ID)
 			filesByKey[key] = append(filesByKey[key], p.Files...)
-			worldsByKey[key] = append(worldsByKey[key], p.Worlds...)
+			worldsByKey[key] = append(worldsByKey[key], ReadWorldsFromAssetData(p.AssetData)...)
 			if _, exists := states[key]; exists {
 				continue
 			}
@@ -532,7 +582,7 @@ func modFolders(files []string) []string {
 	return out
 }
 
-func contentDirs(workDir string, layout *engine.BedrockLayout, files, worlds []string) []ContentDir {
+func contentDirs(workDir string, layout *BedrockLayout, files, worlds []string) []ContentDir {
 	roots := []struct{ kind, dir string }{
 		{"behavior", layout.BehaviorPacks}, {"resource", layout.ResourcePacks}, {"skin", layout.SkinPacks},
 	}
@@ -592,7 +642,7 @@ func ListPackageStates(ctx context.Context, workDir string) (map[string]PackageI
 	if err != nil {
 		return nil, err
 	}
-	var layout *engine.BedrockLayout
+	var layout *BedrockLayout
 	if BedrockLayoutFor != nil {
 		layout = BedrockLayoutFor(workDir, "")
 	}

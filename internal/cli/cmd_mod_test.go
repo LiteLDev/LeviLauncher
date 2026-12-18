@@ -14,8 +14,7 @@ import (
 	"testing"
 	"time"
 
-	lip "github.com/LiteLDev/lip/sdk/go"
-	lipcatalog "github.com/LiteLDev/lip/sdk/go/catalog"
+	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/versions"
@@ -23,13 +22,13 @@ import (
 
 // The catalogue fixtures are for Windows x64, the launcher's platform;
 // the tests run on any platform.
-func init() { cliTargetPlatform = "win-x64" }
+func init() { modindex.TargetPlatform = "win-x64" }
 
 // Catalogue documents for the mod command tests.
 var modTestDetails = map[string]string{
 	"github.com/LiteLDev/LegacyMoney": `{"id":"github.com/LiteLDev/LegacyMoney","name":"LegacyMoney","owner":"LiteLDev","stars":50,
 		"description":"Economy","tags":["money"],"license":"MIT","updated":"2026-01-01T00:00:00Z",
-		"side":["server","client"],"platform":["win-x64"],"games":{"client":["1.26.60","1.26.51"]},"versions":[
+		"side":["server","client"],"platform":["win-x64"],"gameVersions":["1.26.60","1.26.51"],"versions":[
 		{"version":"0.9.2","variants":{
 			"":[{"side":"server","platform":"win-x64","deps":{"github.com/LiteLDev/LeviLamina":"26.60.*"}}],
 			"client":[{"side":"client","platform":"win-x64","deps":{"github.com/LiteLDev/LeviLamina#client":"26.60.*"}}]}},
@@ -57,15 +56,15 @@ func newModWorld(t *testing.T) *fakeModWorld {
 	saved := modOps
 	t.Cleanup(func() { modOps = saved })
 	// In a fixed order: the catalogue's index order is the default order.
-	details := func() []*lipcatalog.Detail {
+	details := func() []*modindex.Detail {
 		ids := make([]string, 0, len(modTestDetails))
 		for id := range modTestDetails {
 			ids = append(ids, id)
 		}
 		sort.Strings(ids)
-		var out []*lipcatalog.Detail
+		var out []*modindex.Detail
 		for _, id := range ids {
-			var d lipcatalog.Detail
+			var d modindex.Detail
 			if err := json.Unmarshal([]byte(modTestDetails[id]), &d); err != nil {
 				t.Fatal(err)
 			}
@@ -83,22 +82,16 @@ func newModWorld(t *testing.T) *fakeModWorld {
 		return ""
 	}
 	modOps = modBackend{
-		catalog: func(ctx context.Context, refresh bool) (*lipcatalog.CatalogIndex, error) {
+		catalog: func(ctx context.Context, refresh bool) (*modindex.Index, time.Time, bool, error) {
 			if w.catErr != nil {
-				return nil, w.catErr
+				return nil, time.Time{}, false, w.catErr
 			}
-			var pkgs []lipcatalog.Package
-			for _, d := range details() {
-				if p, ok := cliDetailToPackage(d, cliTargetPlatform); ok {
-					pkgs = append(pkgs, *p)
-				}
-			}
-			return &lipcatalog.CatalogIndex{Packages: pkgs, Fetched: time.Now()}, nil
+			return modindex.Build(details()), time.Now(), false, nil
 		},
-		fetchDetail: func(ctx context.Context, id string) (*lipcatalog.Detail, error) {
+		fetchDetail: func(ctx context.Context, id string) (*modindex.Detail, error) {
 			for k, doc := range modTestDetails {
 				if k == id {
-					var d lipcatalog.Detail
+					var d modindex.Detail
 					_ = json.Unmarshal([]byte(doc), &d)
 					return &d, nil
 				}
@@ -106,12 +99,11 @@ func newModWorld(t *testing.T) *fakeModWorld {
 			if w.catErr != nil {
 				return nil, w.catErr
 			}
-			return nil, &lip.Error{Code: lip.CodeNotFound, Message: "not found"}
+			return nil, modindex.ErrPackageNotFound
 		},
-		indexStats: func(ctx context.Context) (map[string]lipcatalog.Stats, error) {
-			dl := int64(55912)
-			return map[string]lipcatalog.Stats{
-				"github.com/LiteLDev/LegacyMoney": {Downloads: &dl, Percentile: 0, Heat: 2600},
+		indexStats: func(ctx context.Context) (map[string]modindex.IndexStats, error) {
+			return map[string]modindex.IndexStats{
+				"github.com/LiteLDev/LegacyMoney": {Downloads: 55912, Rank: modindex.Rank{Percentile: 0, Heat: 2600}},
 			}, nil
 		},
 		loaderDB: func() (map[string][]string, error) {
@@ -123,7 +115,7 @@ func newModWorld(t *testing.T) *fakeModWorld {
 		installStates: func(ctx context.Context, inst Instance, ids []string) []types.PackageInstallStateEntry {
 			var out []types.PackageInstallStateEntry
 			for _, id := range ids {
-				out = append(out, types.PackageInstallStateEntry{IdentifierKey: id, State: w.states[inst.Name][cliLookupKey(id)]})
+				out = append(out, types.PackageInstallStateEntry{IdentifierKey: id, State: w.states[inst.Name][modindex.LookupKey(id)]})
 			}
 			return out
 		},

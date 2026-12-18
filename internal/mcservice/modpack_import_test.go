@@ -6,9 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	lipcatalog "github.com/LiteLDev/lip/sdk/go/catalog"
 	"github.com/liteldev/LeviLauncher/internal/gdkversions"
-	"github.com/liteldev/LeviLauncher/internal/liphost"
+	"github.com/liteldev/LeviLauncher/internal/modindex"
 )
 
 func writeModpackZip(t *testing.T, toml string) string {
@@ -50,8 +49,8 @@ func TestPrepareModpackImport(t *testing.T) {
 	t.Cleanup(func() {
 		modpackLoaderDB, modpackReleaseBuilds, modpackDownloadedInstaller = oldDB, oldBuilds, oldInstaller
 	})
-	modpackLoaderDB = func() (*lipcatalog.LoaderList, error) {
-		return liphost.LoaderListFromDB(map[string][]string{"1.21.120": {"1.9.3"}, "1.21.130": {"1.10.0"}}), nil
+	modpackLoaderDB = func() (modindex.LoaderDB, error) {
+		return modindex.NormalizeLoaderDB(map[string][]string{"1.21.120": {"1.9.3"}, "1.21.130": {"1.10.0"}}), nil
 	}
 	modpackReleaseBuilds = func() []gdkversions.Version {
 		return []gdkversions.Version{{Version: "Release 1.21.120", URLs: []string{"https://x/a.msixvc"}, MD5: "m"}}
@@ -77,7 +76,7 @@ platform = "win-x64"
 
 	// A modpack that depends on the client game alone sets up the newest
 	// release of its range, without LeviLamina and without its database.
-	modpackLoaderDB = func() (*lipcatalog.LoaderList, error) { t.Fatal("read the LeviLamina database"); return nil, nil }
+	modpackLoaderDB = func() (modindex.LoaderDB, error) { t.Fatal("read the LeviLamina database"); return nil, nil }
 	modpackReleaseBuilds = func() []gdkversions.Version {
 		return []gdkversions.Version{
 			{Version: "Release 1.21.130.3", URLs: []string{"https://x/c.msixvc"}, MD5: "c"},
@@ -95,8 +94,8 @@ platform = "win-x64"
 	}
 
 	// With LeviLamina too, the game range limits the games LeviLamina runs on.
-	modpackLoaderDB = func() (*lipcatalog.LoaderList, error) {
-		return liphost.LoaderListFromDB(map[string][]string{"1.21.120.4": {"1.6.1"}, "1.21.124.2": {"1.6.2", "1.6.1"},
+	modpackLoaderDB = func() (modindex.LoaderDB, error) {
+		return modindex.NormalizeLoaderDB(map[string][]string{"1.21.120.4": {"1.6.1"}, "1.21.124.2": {"1.6.2", "1.6.1"},
 			"1.21.130.3": {"1.7.0"}}), nil
 	}
 	both := PrepareModpackImport(writeModpackZip(t, gameModpackTOML(`"github.com/LiteLDev/minecraft" = "1.21.120"
@@ -134,9 +133,9 @@ func TestPrepareModpackImportWithGameDependency(t *testing.T) {
 		modpackLoaderDB, modpackReleaseBuilds, modpackDownloadedInstaller = oldDB, oldBuilds, oldInstaller
 	})
 	dbReads := 0
-	modpackLoaderDB = func() (*lipcatalog.LoaderList, error) {
+	modpackLoaderDB = func() (modindex.LoaderDB, error) {
 		dbReads++
-		return liphost.LoaderListFromDB(map[string][]string{
+		return modindex.NormalizeLoaderDB(map[string][]string{
 			"1.21.120.4": {"1.9.3"}, "1.21.124.2": {"1.9.3"}, "1.21.130.3": {"1.10.0"}}), nil
 	}
 	modpackReleaseBuilds = func() []gdkversions.Version {

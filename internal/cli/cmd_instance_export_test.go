@@ -9,11 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/LiteLDev/lip/sdk/go/modpack"
+	"github.com/liteldev/LeviLauncher/internal/modpack"
 	"github.com/liteldev/LeviLauncher/internal/types"
 )
-
-func strPtrCLI(s string) *string { return &s }
 
 func installFakeModpackExport(t *testing.T) *types.ModpackExportRequest {
 	t.Helper()
@@ -22,11 +20,11 @@ func installFakeModpackExport(t *testing.T) *types.ModpackExportRequest {
 	var got types.ModpackExportRequest
 	mpPlan = func(name, player string) types.ModpackExportPlan {
 		return types.ModpackExportPlan{Name: name, GameVersion: "1.21.50", Game: "1.21.50", LeviLamina: "1.9.3",
-			Player: "100", Items: []types.ModpackItem{
-				{ID: "dependency:github.com/LiteLDev/LeviLamina", Kind: string(modpack.KindDependency), Name: "github.com/LiteLDev/LeviLamina", Detail: strPtrCLI("1.9.3"), Required: true},
-				{ID: "dependency:github.com/a/foo", Kind: string(modpack.KindDependency), Name: "github.com/a/foo", Detail: strPtrCLI("2.0.1")},
-				{ID: "config:Foo", Kind: string(modpack.KindConfig), Name: "Foo", Owner: strPtrCLI("dependency:github.com/a/foo"), Size: 10},
-				{ID: "world:w1", Kind: string(modpack.KindWorld), Name: "Home", Size: 100},
+			Player: "100", Items: []modpack.Item{
+				{ID: "dependency:github.com/LiteLDev/LeviLamina", Kind: modpack.KindDependency, Name: "github.com/LiteLDev/LeviLamina", Detail: "1.9.3", Required: true},
+				{ID: "dependency:github.com/a/foo", Kind: modpack.KindDependency, Name: "github.com/a/foo", Detail: "2.0.1"},
+				{ID: "config:Foo", Kind: modpack.KindConfig, Name: "Foo", Owner: "dependency:github.com/a/foo", Size: 10},
+				{ID: "world:w1", Kind: modpack.KindWorld, Name: "Home", Size: 100},
 			}}
 	}
 	mpExport = func(_ context.Context, name string, req types.ModpackExportRequest) types.ModpackExportResult {

@@ -1,5 +1,5 @@
-github.com/LiteLDev/lip/sdk/go v0.49.1-0.20261218041013-2515e4695192 h1:fTYESTwIEFjbQDSf0ihzZ7be4QnTfwq7NXshoOvrbeA=
-github.com/LiteLDev/lip/sdk/go v0.49.1-0.20261218041013-2515e4695192/go.mod h1:eqkPrkh/VX0Gavm0e3gcVyTxT4TDwNuHcyQt6dXnuTY=
+github.com/LiteLDev/lip/sdk/go v0.49.1-0.20261218062807-488234591f78 h1:o0F0U++ObdlkMVJvwTWeyIxMqn2hWskNxR/gbrerOf0=
+github.com/LiteLDev/lip/sdk/go v0.49.1-0.20261218062807-488234591f78/go.mod h1:fJQm6jN4oPw2mVrpEw9vqgBqMonuPoOiCtPncKf24b4=
 github.com/Masterminds/semver/v3 v3.4.0 h1:Zog+i5UMtVoCU8oKka5P7i9q9HgrJeGzI9SA1Xbatp0=
 github.com/Masterminds/semver/v3 v3.4.0/go.mod h1:4V+yj/TJE1HU9XfppCwVMZq3I84lprf4nC11bSS5beM=
 github.com/adrg/xdg v0.5.3 h1:xRnxJXne7+oWDatRhR1JLnvuccuIeCoBu2rtuLqQB78=

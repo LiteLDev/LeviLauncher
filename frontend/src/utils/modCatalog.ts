@@ -8,7 +8,7 @@
 //
 // This module has no imports and no side effects: scripts/modCatalog.test.mjs
 // runs it under node --test against the shared fixture in
-// frontend/scripts/testdata/modCatalog.
+// internal/modindex/testdata (the same bytes the Go modindex tests read).
 
 // ------------------------------------------------------------------ JSON
 

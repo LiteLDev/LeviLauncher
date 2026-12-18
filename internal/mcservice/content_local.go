@@ -12,7 +12,6 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/LiteLDev/lip/sdk/go/engine"
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/resimport"
@@ -69,7 +68,7 @@ func localContentArgument(ctx context.Context, targetDir, filePath, player strin
 			readPath = staged
 		}
 	}
-	p, err := engine.ReadLocal(ctx, readPath, "client", pkgmgr.WorkspacePlatform(targetDir))
+	p, err := pkgmgr.ReadLocalPackage(ctx, targetDir, readPath)
 	if err != nil {
 		log.Printf("readLocalContent: %s: %v", abs, err)
 		return "", false, ErrContentUnreadable

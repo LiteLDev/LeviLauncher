@@ -307,6 +307,10 @@ jobs:
             ./internal/launch
             ./internal/leviloader
             ./internal/liphost
+            ./internal/modconfig
+            ./internal/modindex
+            ./internal/modorder
+            ./internal/modpack
             ./internal/pkgmgr
             ./internal/mods
             ./internal/nativeinstall

@@ -2,21 +2,20 @@ package mcservice
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"time"
 
-	lip "github.com/LiteLDev/lip/sdk/go"
-	lipcatalog "github.com/LiteLDev/lip/sdk/go/catalog"
-	"github.com/LiteLDev/lip/sdk/go/host"
-	"github.com/LiteLDev/lip/sdk/go/modpack"
-	"github.com/LiteLDev/lip/sdk/go/packagefile"
-	"github.com/LiteLDev/lip/sdk/go/versions"
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/eventsink"
-	"github.com/liteldev/LeviLauncher/internal/liphost"
+	"github.com/liteldev/LeviLauncher/internal/fsx"
+	"github.com/liteldev/LeviLauncher/internal/modindex"
+	"github.com/liteldev/LeviLauncher/internal/modpack"
+	"github.com/LiteLDev/lip/sdk/go/packagefile"
+	lipversions "github.com/LiteLDev/lip/sdk/go/versions"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/utils"
 )
@@ -26,52 +25,42 @@ import (
 const modpackPlatform = "win-x64"
 
 // modpackLoaderDB is the LeviLamina version database; replaced in tests.
-var modpackLoaderDB = func() (*lipcatalog.LoaderList, error) {
+var modpackLoaderDB = func() (modindex.LoaderDB, error) {
 	raw, err := FetchLeviLaminaVersionDB()
 	if err != nil {
 		return nil, err
 	}
-	return liphost.LoaderListFromDB(raw), nil
+	return modindex.NormalizeLoaderDB(raw), nil
 }
 
-type modpackExportSource struct {
-	instanceDir string
-	state       packagefile.StateFile
-	game        versions.GameVersion
-	options     modpack.PlanOptions
-}
-
-func modpackSource(name, player string) (modpackExportSource, types.ModpackExportPlan, string) {
+// modpackSource is what exporting the instance reads, for the player (""
+// picks one as installing a world does). The game version of the instance
+// is the game dependency of the export: an instance whose game version is
+// unknown, or cannot be written as a SemVer version a.b.c
+// (pkgmodel.ClientGameVersions: 1.21.130.3 is 1.21.130), cannot be exported (ERR_MODPACK_NO_GAME_VERSION).
+func modpackSource(name, player string) (modpack.Source, types.ModpackExportPlan, string) {
 	plan := types.ModpackExportPlan{Name: name}
 	meta := GetVersionMeta(name)
 	plan.GameVersion = meta.GameVersion
 	if meta.PackageType == "uwp" {
-		return modpackExportSource{}, plan, "ERR_UWP_UNSUPPORTED_FEATURE"
+		return modpack.Source{}, plan, "ERR_UWP_UNSUPPORTED_FEATURE"
 	}
-	gv, ok := versions.ParseGame(meta.GameVersion)
-	if !ok || strings.TrimSpace(gv.Release) == "" {
-		return modpackExportSource{}, plan, "ERR_MODPACK_NO_GAME_VERSION"
+	gv, ok := lipversions.ParseGame(meta.GameVersion)
+	if !ok {
+		return modpack.Source{}, plan, "ERR_MODPACK_NO_GAME_VERSION"
 	}
-	// Client modpacks depend on the release line a.b.c (e.g. 1.21.130 for
-	// 1.21.130.3), so drop Patch when building the modpack game dependency.
-	gv.Patch = nil
-	gv.BuildHint = ""
-
+	game := gv.Release
 	vdir, err := apppath.InstancesDir()
 	if err != nil || strings.TrimSpace(vdir) == "" {
-		return modpackExportSource{}, plan, "ERR_ACCESS_VERSIONS_DIR"
+		return modpack.Source{}, plan, "ERR_ACCESS_VERSIONS_DIR"
 	}
 	dir := filepath.Join(vdir, strings.TrimSpace(name))
 	if strings.TrimSpace(name) == "" || !utils.DirExists(dir) {
-		return modpackExportSource{}, plan, "ERR_TARGET_NOT_FOUND"
+		return modpack.Source{}, plan, "ERR_TARGET_NOT_FOUND"
 	}
-	sf, err := packagefile.ReadState(dir)
+	lock, err := packagefile.ReadState(dir)
 	if err != nil {
-		return modpackExportSource{}, plan, "ERR_MODPACK_PACKAGE_STATE"
-	}
-	state := packagefile.StateFile{Format: 4, Side: "client", Platform: modpackPlatform}
-	if sf != nil {
-		state = *sf
+		return modpack.Source{}, plan, "ERR_MODPACK_PACKAGE_STATE"
 	}
 	roots := GetContentRoots(name)
 	plan.Players = playerDirs(roots.UsersRoot)
@@ -79,60 +68,47 @@ func modpackSource(name, player string) (modpackExportSource, types.ModpackExpor
 		player, _ = pkgWorldPlayer(roots.UsersRoot)
 	}
 	plan.Player = player
-	opts := modpack.PlanOptions{
+	src := modpack.Source{
+		InstanceDir:   dir,
+		Lock:          lock,
+		Platform:      modpackPlatform,
+		Game:          game,
 		BehaviorPacks: roots.BehaviorPacks,
 		ResourcePacks: roots.ResourcePacks,
 		SkinPacks:     roots.SkinPacks,
 	}
 	if player != "" && roots.UsersRoot != "" {
-		opts.Worlds = filepath.Join(roots.UsersRoot, player, "games", "com.mojang", "minecraftWorlds")
+		src.WorldsDir = filepath.Join(roots.UsersRoot, player, "games", "com.mojang", "minecraftWorlds")
 	}
-	return modpackExportSource{
-		instanceDir: dir,
-		state:       state,
-		game:        gv,
-		options:     opts,
-	}, plan, ""
+	return src, plan, ""
 }
 
-// PlanModpackExport is what exporting the instance as a modpack shares.
+// PlanModpackExport is what exporting the instance as a modpack shares
+// (LiteLDev/LeviLauncher#311), the worlds those of the player. Every export
+// is a modpack of the game version of the instance, with LeviLamina when
+// the instance has it.
 func PlanModpackExport(name, player string) types.ModpackExportPlan {
 	src, result, code := modpackSource(name, player)
 	if code != "" {
 		result.ErrorCode = code
 		return result
 	}
-	plan, err := modpack.Plan(context.Background(), src.instanceDir, src.state, src.game, &src.options)
+	plan, err := modpack.BuildPlan(src)
 	if err != nil {
 		result.ErrorCode = "ERR_MODPACK_EXPORT"
 		return result
 	}
-	result.Items = make([]types.ModpackItem, len(plan.Items))
-	for i, it := range plan.Items {
-		result.Items[i] = types.ModpackItem{
-			ID:       it.ID,
-			Kind:     string(it.Kind),
-			Name:     it.Name,
-			Detail:   it.Detail,
-			Size:     it.Size,
-			Files:    it.Files,
-			Required: it.Required,
-			Owner:    it.Owner,
-		}
-	}
-	result.Game = src.game.Release
-	if plan.Loader != nil {
-		result.LeviLamina = *plan.Loader
-	}
-	if result.LeviLamina != "" {
-		if loaders, err := modpackLoaderDB(); err == nil && loaders != nil {
+	result.Items = plan.Items
+	result.Game = plan.Game
+	result.LeviLamina = plan.LeviLamina
+	if plan.LeviLamina != "" {
+		if db, err := modpackLoaderDB(); err == nil {
 			var gameRanges []string
-			if result.Game != "" {
-				gameRanges = []string{result.Game}
+			if plan.Game != "" {
+				gameRanges = []string{plan.Game}
 			}
-			games := liphost.ParseGameBuilds(loaders.Games())
-			if target, ok := lipcatalog.FindSetupTarget([]string{result.LeviLamina}, gameRanges, loaders, games); ok {
-				result.SetupGameVersion = target.Game.Build
+			if game, _, ok := modindex.SetupTarget([]string{plan.LeviLamina}, gameRanges, db, nil); ok {
+				result.SetupGameVersion = game
 			}
 		}
 	}
@@ -143,24 +119,10 @@ func PlanModpackExport(name, player string) types.ModpackExportPlan {
 // whose lip.toml depends on "@modpack".
 const ModpackFileExtension = ".mcmodpack"
 
-type modpackProgressReporter struct {
-	name string
-	sink eventsink.Sink
-	last time.Time
-}
-
-func (*modpackProgressReporter) Info(string)    {}
-func (*modpackProgressReporter) Success(string) {}
-func (*modpackProgressReporter) Warning(string) {}
-func (*modpackProgressReporter) Error(string)   {}
-func (r *modpackProgressReporter) Progress(p host.Progress) {
-	if now := time.Now(); p.Done || p.Current == p.Total || now.Sub(r.last) >= 100*time.Millisecond {
-		r.last = now
-		r.sink.Emit(EventModpackExportProgress, types.ModpackExportProgress{Name: r.name, Done: p.Current, Total: p.Total})
-	}
-}
-
-// ExportModpack writes the instance as a modpack to request.Output.
+// ExportModpack writes the instance as a modpack to request.Output, a ZIP
+// archive with the .mcmodpack extension (appended when the output has
+// another one), through a staging file so that a failure leaves no partial
+// file.
 func ExportModpack(ctx context.Context, name string, request types.ModpackExportRequest) types.ModpackExportResult {
 	result := types.ModpackExportResult{}
 	output := strings.TrimSpace(request.Output)
@@ -177,31 +139,55 @@ func ExportModpack(ctx context.Context, name string, request types.ModpackExport
 		result.ErrorCode = code
 		return result
 	}
-	plan, err := modpack.Plan(ctx, src.instanceDir, src.state, src.game, &src.options)
+	plan, err := modpack.BuildPlan(src)
 	if err != nil {
 		result.ErrorCode = "ERR_MODPACK_EXPORT"
 		return result
 	}
-	sdkMeta := modpack.ModpackMeta{
-		ID:          request.Meta.ID,
-		Version:     request.Meta.Version,
-		Name:        request.Meta.Name,
-		Description: request.Meta.Description,
-	}
-	if _, err := plan.Manifest(request.Exclude, sdkMeta, modpackPlatform); err != nil {
+	if _, err := plan.Manifest(modpack.Exclude(request.Exclude), request.Meta, modpackPlatform); err != nil {
 		result.ErrorCode = "ERR_MODPACK_INVALID_METADATA"
 		return result
 	}
-	rep := &modpackProgressReporter{name: name, sink: eventsink.From(ctx)}
-	if err := plan.Write(ctx, src.instanceDir, request.Exclude, sdkMeta, output, rep); err != nil {
-		switch lip.CodeOf(err) {
-		case lip.CodeTaskCancelled:
-			result.ErrorCode = "ERR_CANCELED"
-		case lip.CodeInvalidArgument:
-			result.ErrorCode = "ERR_MODPACK_INVALID_METADATA"
-		default:
-			result.ErrorCode = "ERR_MODPACK_EXPORT"
+
+	if err := os.MkdirAll(filepath.Dir(output), 0o755); err != nil {
+		result.ErrorCode = "ERR_MODPACK_OUTPUT"
+		return result
+	}
+	out, err := fsx.CreateTemp(filepath.Dir(output), output)
+	if err != nil {
+		result.ErrorCode = "ERR_MODPACK_OUTPUT"
+		return result
+	}
+	staging := out.Name()
+	defer os.Remove(staging) // a no-op once renamed
+
+	sink := eventsink.From(ctx)
+	var last time.Time
+	progress := func(done, total int64) {
+		if now := time.Now(); done == total || now.Sub(last) >= 100*time.Millisecond {
+			last = now
+			sink.Emit(EventModpackExportProgress, types.ModpackExportProgress{Name: name, Done: done, Total: total})
 		}
+	}
+	werr := plan.Write(ctx, src, modpack.Exclude(request.Exclude), request.Meta, out, progress)
+	cerr := out.Close()
+	switch {
+	case errors.Is(werr, context.Canceled):
+		result.ErrorCode = "ERR_CANCELED"
+		return result
+	case errors.Is(werr, modpack.ErrInvalidMeta):
+		result.ErrorCode = "ERR_MODPACK_INVALID_METADATA"
+		return result
+	case errors.Is(werr, modpack.ErrNoGameVersion):
+		result.ErrorCode = "ERR_MODPACK_NO_GAME_VERSION"
+		return result
+	case werr != nil || cerr != nil:
+		result.ErrorCode = "ERR_MODPACK_EXPORT"
+		return result
+	}
+	_ = os.Remove(output)
+	if err := os.Rename(staging, output); err != nil {
+		result.ErrorCode = "ERR_MODPACK_OUTPUT"
 		return result
 	}
 	if info, err := os.Stat(output); err == nil {

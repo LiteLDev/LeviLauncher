@@ -6,18 +6,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/LiteLDev/lip/sdk/go/engine"
 	cftypes "github.com/liteldev/LeviLauncher/internal/curseforge/client/types"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 )
 
 func TestCurseForgeLayoutPlaces(t *testing.T) {
-	full := &engine.BedrockLayout{BehaviorPacks: "b", ResourcePacks: "r", SkinPacks: "s", Worlds: "w"}
-	noSkinsNoWorlds := &engine.BedrockLayout{BehaviorPacks: "b", ResourcePacks: "r",
+	full := &pkgmgr.BedrockLayout{BehaviorPacks: "b", ResourcePacks: "r", SkinPacks: "s", Worlds: "w"}
+	noSkinsNoWorlds := &pkgmgr.BedrockLayout{BehaviorPacks: "b", ResourcePacks: "r",
 		WorldsUnavailableReason: strPtr("needs a player profile")}
-	unavailable := &engine.BedrockLayout{UnavailableReason: strPtr("turn on version isolation")}
+	unavailable := &pkgmgr.BedrockLayout{UnavailableReason: strPtr("turn on version isolation")}
 	for _, tc := range []struct {
-		layout *engine.BedrockLayout
+		layout *pkgmgr.BedrockLayout
 		file   string
 		want   bool
 	}{

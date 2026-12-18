@@ -95,30 +95,3 @@ func (e environment) Transport() http.RoundTripper {
 func NewEnvironment(cacheDir string, transport http.RoundTripper) host.Environment {
 	return environment{cacheDir: cacheDir, transport: transport}
 }
-
-// DefaultHost returns a host.Host configured for LeviLauncher's shared cache
-// and HTTP transport (used by catalog and general SDK calls).
-func DefaultHost() host.Host {
-	return host.Host{
-		Environment: NewEnvironment(PackageCacheDir(), httpx.DefaultClient().Transport),
-	}
-}
-
-// CatalogHost returns a host.Host whose cache directory is LeviLauncher's
-// catalog cache directory.
-func CatalogHost(cacheDir string, transport http.RoundTripper) host.Host {
-	if cacheDir == "" {
-		cacheDir = filepath.Join(apppath.CacheDir(), "ModIndex")
-	}
-	return host.Host{
-		Environment: NewEnvironment(cacheDir, transport),
-	}
-}
-
-// SchemaHost returns a host.Host whose cache directory is apppath.SchemasDir()
-// for modconfig JSON Schema downloads.
-func SchemaHost() host.Host {
-	return host.Host{
-		Environment: NewEnvironment(apppath.SchemasDir(), httpx.DefaultClient().Transport),
-	}
-}

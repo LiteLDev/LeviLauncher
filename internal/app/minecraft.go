@@ -11,7 +11,6 @@ import (
 	"strings"
 	"time"
 
-	lipcatalog "github.com/LiteLDev/lip/sdk/go/catalog"
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/contentmgr"
 	"github.com/liteldev/LeviLauncher/internal/curseforge"
@@ -24,8 +23,8 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/lang"
 	"github.com/liteldev/LeviLauncher/internal/launch"
 	"github.com/liteldev/LeviLauncher/internal/leviloader"
-	"github.com/liteldev/LeviLauncher/internal/liphost"
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
+	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/packages"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/registry"
@@ -330,15 +329,14 @@ func NewMinecraftWithDeps(deps MinecraftDeps) *Minecraft {
 // newResourceMetaService describes packages from the mod catalogue and
 // CurseForge (with curseClient), cached in the launcher's cache folder.
 func newResourceMetaService(curseClient client.CurseClient) *resourcemeta.Service {
-	catClient := lipcatalog.Open(lipcatalog.CatalogOptions{Side: "client", Platform: "win-x64"}, liphost.CatalogHost("", nil))
 	return &resourcemeta.Service{
 		Path: filepath.Join(apppath.CacheDir(), "resource-meta.v1.json"),
 		Fetch: resourcemeta.Fetchers{
-			Catalog: func(ctx context.Context, id string) (*lipcatalog.Detail, error) {
-				return catClient.Detail(ctx, id)
+			Catalog: func(ctx context.Context, id string) (*modindex.Detail, error) {
+				return modindex.NewClient().FetchDetail(ctx, id)
 			},
-			CatalogStats: func(ctx context.Context) (map[string]lipcatalog.Stats, error) {
-				return catClient.Stats(ctx)
+			CatalogStats: func(ctx context.Context) (map[string]modindex.IndexStats, error) {
+				return modindex.NewClient().FetchIndexStats(ctx)
 			},
 			CurseForge: func(ctx context.Context, ids []int64) ([]cursetypes.ModData, error) {
 				res, err := curseClient.GetModsByIDs(ctx, &client.GetModsByIdsListRequest{ModIds: ids})

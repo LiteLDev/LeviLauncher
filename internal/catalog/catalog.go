@@ -18,6 +18,7 @@ import (
 	"strings"
 
 	"github.com/liteldev/LeviLauncher/internal/gdkversions"
+	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/uwpdownload"
 )
 
@@ -235,54 +236,12 @@ const Latest = "latest"
 
 // VersionEqual reports whether two versions are the same build number,
 // segment by segment, so "1.21.50.7" equals "1.21.50.07".
-func VersionEqual(a, b string) bool {
-	pa, pb := splitVersionParts(a), splitVersionParts(b)
-	if len(pa) == 0 || len(pa) != len(pb) {
-		return false
-	}
-	for i := range pa {
-		if !versionSegmentEqual(pa[i], pb[i]) {
-			return false
-		}
-	}
-	return true
-}
+func VersionEqual(a, b string) bool { return modindex.VersionEqual(a, b) }
 
 // HasVersionPrefix reports whether prefix names version on dotted segment
 // boundaries: "1.21.50" matches "1.21.50.07", "1.21.5" does not, and a
 // version is a prefix of itself.
-func HasVersionPrefix(version, prefix string) bool {
-	pv, pp := splitVersionParts(version), splitVersionParts(prefix)
-	if len(pp) == 0 || len(pv) < len(pp) {
-		return false
-	}
-	for i := range pp {
-		if !versionSegmentEqual(pv[i], pp[i]) {
-			return false
-		}
-	}
-	return true
-}
-
-func splitVersionParts(v string) []string {
-	v = strings.TrimSpace(v)
-	if len(v) > 0 && (v[0] == 'v' || v[0] == 'V') {
-		v = v[1:]
-	}
-	if v == "" {
-		return nil
-	}
-	return strings.Split(v, ".")
-}
-
-func versionSegmentEqual(a, b string) bool {
-	na, ea := strconv.ParseUint(a, 10, 64)
-	nb, eb := strconv.ParseUint(b, 10, 64)
-	if ea == nil && eb == nil {
-		return na == nb
-	}
-	return strings.EqualFold(a, b)
-}
+func HasVersionPrefix(version, prefix string) bool { return modindex.HasVersionPrefix(version, prefix) }
 
 // Resolution errors. Resolve wraps them with the spec.
 var (

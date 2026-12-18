@@ -32,7 +32,7 @@ import (
 
 	json "github.com/goccy/go-json"
 
-	"github.com/LiteLDev/lip/sdk/go/modconfig"
+	"github.com/liteldev/LeviLauncher/internal/modconfig"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/utils"
 )

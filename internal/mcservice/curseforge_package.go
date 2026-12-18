@@ -6,9 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/LiteLDev/lip/sdk/go/curseforge"
-	"github.com/LiteLDev/lip/sdk/go/engine"
 	cftypes "github.com/liteldev/LeviLauncher/internal/curseforge/client/types"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 )
 
 func curseForgePackageID(projectID int64) string {
@@ -23,7 +22,7 @@ func CurseForgeInstallsAsPackage(targetName, fileName string) bool {
 	return curseForgeLayoutPlaces(pkgBedrockLayout(targetDir, ""), fileName)
 }
 
-func curseForgeLayoutPlaces(layout *engine.BedrockLayout, fileName string) bool {
+func curseForgeLayoutPlaces(layout *pkgmgr.BedrockLayout, fileName string) bool {
 	if layout == nil || (layout.UnavailableReason != nil && *layout.UnavailableReason != "") {
 		return false
 	}
@@ -43,22 +42,22 @@ func InstallCurseForgeFile(ctx context.Context, targetName string, projectID, fi
 		return "ERR_PKG_INVALID_IDENTIFIER"
 	}
 	return InstallPackage(ctx, targetName, curseForgePackageID(projectID),
-		curseforge.FileVersion(fileID, int(releaseType)))
+		pkgmgr.CurseForgeFileVersion(fileID, releaseType))
 }
 
 func CurseForgeFileGroups(files []cftypes.File) map[int64][]int64 {
-	infos := make([]curseforge.CurseForgeFile, 0, len(files))
+	infos := make([]pkgmgr.CurseForgeFileInfo, 0, len(files))
 	for _, f := range files {
 		if !f.IsAvailable || !strings.HasPrefix(f.DownloadURL, "https://") {
 			continue
 		}
-		infos = append(infos, curseforge.CurseForgeFile{
+		infos = append(infos, pkgmgr.CurseForgeFileInfo{
 			ID:           int64(f.ID),
 			FileName:     f.FileName,
-			ReleaseType:  int(f.ReleaseType),
+			ReleaseType:  int64(f.ReleaseType),
 			GameVersions: f.GameVersions,
 			FileDate:     f.FileDate,
 		})
 	}
-	return curseforge.FileGroups(infos)
+	return pkgmgr.CurseForgeFileGroups(infos)
 }

@@ -3,54 +3,24 @@ package mcservice
 import (
 	"context"
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
-	lipcatalog "github.com/LiteLDev/lip/sdk/go/catalog"
+	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 )
 
-const arkeFixtureJSON = `{
-  "id": "github.com/LiteLDev/Arke",
-  "name": "Arke",
-  "owner": "LiteLDev",
-  "side": ["client"],
-  "platform": ["win-x64"],
-  "latest": {"variant": "client", "version": "0.1.1"},
-  "versions": [
-    {
-      "version": "0.1.1",
-      "released": "2026-11-08T03:02:57Z",
-      "variants": {
-        "client": [
-          {
-            "side": "client",
-            "platform": "win-x64",
-            "deps": {"github.com/LiteLDev/LeviLamina#client": "26.60.*"}
-          }
-        ]
-      }
-    },
-    {
-      "version": "0.1.0",
-      "released": "2026-11-07T15:01:40Z",
-      "variants": {
-        "client": [
-          {
-            "side": "client",
-            "platform": "win-x64",
-            "deps": {"github.com/LiteLDev/LeviLamina#client": "26.60.*"}
-          }
-        ]
-      }
-    }
-  ]
-}`
-
-func arkeDetail(t *testing.T) *lipcatalog.Detail {
+// arkeDetail is the catalogue detail of Arke in the catalogue fixtures.
+func arkeDetail(t *testing.T) *modindex.Detail {
 	t.Helper()
-	var d lipcatalog.Detail
-	if err := json.Unmarshal([]byte(arkeFixtureJSON), &d); err != nil {
+	b, err := os.ReadFile(filepath.Join("..", "modindex", "testdata", "github.com", "LiteLDev", "Arke", "index.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var d modindex.Detail
+	if err := json.Unmarshal(b, &d); err != nil {
 		t.Fatal(err)
 	}
 	return &d
@@ -86,14 +56,16 @@ func TestEnsureArkeInstallsArkeForTheInstalledLeviLamina(t *testing.T) {
 	}
 	detail := arkeDetail(t)
 	originalFetch, originalDB, originalPlatform, originalGame := pkgFetchDetail, fetchLeviLaminaVersionDB,
-		pkgTargetPlatform, arkeGameVersion
+		modindex.TargetPlatform, arkeGameVersion
 	t.Cleanup(func() {
-		pkgFetchDetail, fetchLeviLaminaVersionDB, pkgTargetPlatform, arkeGameVersion = originalFetch, originalDB,
+		pkgFetchDetail, fetchLeviLaminaVersionDB, modindex.TargetPlatform, arkeGameVersion = originalFetch, originalDB,
 			originalPlatform, originalGame
 	})
-	pkgTargetPlatform = "osx-arm64"
+	// The launcher's own platform does not matter: macOS runs the Windows
+	// game, and Arke is built for Windows only.
+	modindex.TargetPlatform = "osx-arm64"
 	arkeGameVersion = func(string) string { return "1.26.60.4" }
-	pkgFetchDetail = func(context.Context, string) (*lipcatalog.Detail, error) { return detail, nil }
+	pkgFetchDetail = func(context.Context, string) (*modindex.Detail, error) { return detail, nil }
 	fetchLeviLaminaVersionDB = func() (map[string][]string, error) {
 		return map[string][]string{"1.26.60.4": {"26.60.8"}}, nil
 	}

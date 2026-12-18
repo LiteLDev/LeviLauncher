@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/LiteLDev/lip/sdk/go/ids"
-	"github.com/LiteLDev/lip/sdk/go/modpack"
 	"github.com/liteldev/LeviLauncher/internal/catalog"
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
 	"github.com/liteldev/LeviLauncher/internal/resimport"
@@ -67,8 +66,8 @@ type instanceExportResult struct {
 	Instance string `json:"instance"`
 	// Game is the version of the modpack's game dependency.
 	Game       string                `json:"game"`
-	LeviLamina string                `json:"leviLamina,omitempty"`
-	Items      []modpack.ModpackItem `json:"items"`
+	LeviLamina string              `json:"leviLamina,omitempty"`
+	Items      []types.ModpackItem `json:"items"`
 	Path       string                `json:"path,omitempty"`
 	Bytes      int64                 `json:"bytes,omitempty"`
 }
@@ -129,7 +128,7 @@ func runInstanceExport(c *Ctx) error {
 		}
 		excluded[id] = true
 	}
-	var items []modpack.ModpackItem
+	var items []types.ModpackItem
 	for _, it := range plan.Items {
 		owner := ""
 		if it.Owner != nil {
@@ -146,7 +145,7 @@ func runInstanceExport(c *Ctx) error {
 	}
 
 	if !c.Bool("dry-run") {
-		meta := modpack.ModpackMeta{
+		meta := types.ModpackMeta{
 			ID:          strings.TrimSpace(c.String("id")),
 			Version:     strings.TrimSpace(c.String("pack-version")),
 			Name:        strings.TrimSpace(c.String("title")),

@@ -9,8 +9,13 @@ import (
 )
 
 // HookConfirmation is a package whose hook commands need the user's
-// confirmation before they run (host.HookConfirmation).
-type HookConfirmation = host.HookConfirmation
+// confirmation before they run.
+type HookConfirmation struct {
+	Identity  string   `json:"identity"`
+	Version   string   `json:"version"`
+	Uninstall bool     `json:"uninstall"`
+	Commands  []string `json:"commands"`
+}
 
 // ConfirmHooksFunc asks the user, once for all the packages, whether to run
 // their hook commands.
@@ -63,7 +68,16 @@ func (c launcherConfirmer) ConfirmHooks(ctx context.Context, packages []host.Hoo
 	if c.hooks == nil {
 		return true, nil
 	}
-	return c.hooks(ctx, packages)
+	out := make([]HookConfirmation, len(packages))
+	for i, p := range packages {
+		out[i] = HookConfirmation{
+			Identity:  p.Identity,
+			Version:   p.Version,
+			Uninstall: p.Uninstall,
+			Commands:  p.Commands,
+		}
+	}
+	return c.hooks(ctx, out)
 }
 
 func (c launcherConfirmer) ConfirmGame(_ context.Context, _ *versions.GameVersion, _ versions.GameVersion) (bool, error) {

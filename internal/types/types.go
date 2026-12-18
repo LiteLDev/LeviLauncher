@@ -1,7 +1,5 @@
 package types
 
-import "github.com/LiteLDev/lip/sdk/go/modpack"
-
 type VersionJson struct {
 	Name        string `json:"name"`
 	Uuid        string `json:"uuid"`
@@ -440,12 +438,32 @@ type ModpackImportInfo struct {
 	ErrorCode     string   `json:"errorCode,omitempty"`
 }
 
+// ModpackItem is one exportable item of an instance modpack.
+type ModpackItem struct {
+	ID       string   `json:"id"`
+	Kind     string   `json:"kind"`
+	Name     string   `json:"name"`
+	Detail   *string  `json:"detail,omitempty"`
+	Size     int64    `json:"size"`
+	Files    []string `json:"files"`
+	Required bool     `json:"required"`
+	Owner    *string  `json:"owner,omitempty"`
+}
+
+// ModpackMeta holds metadata written into an exported modpack's lip.toml.
+type ModpackMeta struct {
+	ID          string `json:"id"`
+	Version     string `json:"version"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+}
+
 // ModpackExportPlan is what exporting an instance as a modpack shares
 // (mcservice.PlanModpackExport).
 type ModpackExportPlan struct {
-	Name        string                `json:"name"`
-	GameVersion string                `json:"gameVersion"`
-	Items       []modpack.ModpackItem `json:"items"`
+	Name        string        `json:"name"`
+	GameVersion string        `json:"gameVersion"`
+	Items       []ModpackItem `json:"items"`
 	// Game is the version of the game dependency of the modpack: GameVersion
 	// as a SemVer version a.b.c. Every export is a modpack of its game.
 	Game string `json:"game"`
@@ -464,10 +482,10 @@ type ModpackExportPlan struct {
 
 // ModpackExportRequest says what ExportModpack writes and where.
 type ModpackExportRequest struct {
-	Meta    modpack.ModpackMeta `json:"meta"`
-	Player  string              `json:"player"`
-	Exclude []string            `json:"exclude"`
-	Output  string              `json:"output"`
+	Meta    ModpackMeta `json:"meta"`
+	Player  string      `json:"player"`
+	Exclude []string    `json:"exclude"`
+	Output  string      `json:"output"`
 }
 
 // ModpackExportResult is the outcome of ExportModpack.

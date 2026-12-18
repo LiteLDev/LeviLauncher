@@ -26,21 +26,59 @@ type ModConfigNode struct {
 	Children []*ModConfigNode `json:"children,omitempty"`
 }
 
+// ModConfigIssue is one schema validation error at a location.
+type ModConfigIssue struct {
+	Key     string `json:"key"`
+	Message string `json:"message"`
+}
+
+// ModConfigReport holds schema titles, descriptions and errors keyed by JSON Pointer.
+type ModConfigReport struct {
+	Titles       map[string]string           `json:"titles"`
+	Descriptions map[string]string           `json:"descriptions"`
+	Errors       map[string][]ModConfigIssue `json:"errors"`
+}
+
+func toModConfigReport(r *modconfig.Report) *ModConfigReport {
+	if r == nil {
+		return nil
+	}
+	out := &ModConfigReport{
+		Titles:       r.Titles,
+		Descriptions: r.Descriptions,
+		Errors:       make(map[string][]ModConfigIssue, len(r.Errors)),
+	}
+	if out.Titles == nil {
+		out.Titles = map[string]string{}
+	}
+	if out.Descriptions == nil {
+		out.Descriptions = map[string]string{}
+	}
+	for ptr, issues := range r.Errors {
+		mapped := make([]ModConfigIssue, len(issues))
+		for i, iss := range issues {
+			mapped[i] = ModConfigIssue{Key: iss.Key, Message: iss.Message}
+		}
+		out.Errors[ptr] = mapped
+	}
+	return out
+}
+
 // ModConfigReadResult is a configuration file as the editor shows it.
 type ModConfigReadResult struct {
-	Format       string            `json:"format"`
-	Value        *ModConfigNode    `json:"value"`
-	SchemaRef    string            `json:"schemaRef"`
-	SchemaMember bool              `json:"schemaMember"`
-	SchemaError  string            `json:"schemaError"`
-	Report       *modconfig.Report `json:"report"`
+	Format       string           `json:"format"`
+	Value        *ModConfigNode   `json:"value"`
+	SchemaRef    string           `json:"schemaRef"`
+	SchemaMember bool             `json:"schemaMember"`
+	SchemaError  string           `json:"schemaError"`
+	Report       *ModConfigReport `json:"report"`
 }
 
 // ModConfigCheckResult is the result of a change.
 type ModConfigCheckResult struct {
-	Reason string            `json:"reason"`
-	Null   bool              `json:"null"`
-	Report *modconfig.Report `json:"report"`
+	Reason string           `json:"reason"`
+	Null   bool             `json:"null"`
+	Report *ModConfigReport `json:"report"`
 }
 
 // ModConfigRead is a configuration file as the editor shows it.
@@ -158,7 +196,7 @@ func (s *ModsService) ReadModConfig(instance string, folder string, file string)
 		Format:       res.Format,
 		Value:        toModConfigNode(res.Value),
 		SchemaMember: hasSchemaMember(res.Value),
-		Report:       res.Report,
+		Report:       toModConfigReport(res.Report),
 	}
 	if res.SchemaRef != nil {
 		out.SchemaRef = *res.SchemaRef
@@ -190,7 +228,7 @@ func (s *ModsService) CheckModConfig(instance string, folder string, file string
 		Result: &ModConfigCheckResult{
 			Reason: reason,
 			Null:   strings.Contains(reason, "TOML holds no null"),
-			Report: res.Report,
+			Report: toModConfigReport(res.Report),
 		},
 	}
 }

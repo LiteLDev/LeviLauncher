@@ -107,7 +107,19 @@ func PlanModpackExport(name, player string) types.ModpackExportPlan {
 		result.ErrorCode = "ERR_MODPACK_EXPORT"
 		return result
 	}
-	result.Items = plan.Items
+	result.Items = make([]types.ModpackItem, len(plan.Items))
+	for i, it := range plan.Items {
+		result.Items[i] = types.ModpackItem{
+			ID:       it.ID,
+			Kind:     string(it.Kind),
+			Name:     it.Name,
+			Detail:   it.Detail,
+			Size:     it.Size,
+			Files:    it.Files,
+			Required: it.Required,
+			Owner:    it.Owner,
+		}
+	}
 	result.Game = src.game.Release
 	if plan.Loader != nil {
 		result.LeviLamina = *plan.Loader
@@ -170,12 +182,18 @@ func ExportModpack(ctx context.Context, name string, request types.ModpackExport
 		result.ErrorCode = "ERR_MODPACK_EXPORT"
 		return result
 	}
-	if _, err := plan.Manifest(request.Exclude, request.Meta, modpackPlatform); err != nil {
+	sdkMeta := modpack.ModpackMeta{
+		ID:          request.Meta.ID,
+		Version:     request.Meta.Version,
+		Name:        request.Meta.Name,
+		Description: request.Meta.Description,
+	}
+	if _, err := plan.Manifest(request.Exclude, sdkMeta, modpackPlatform); err != nil {
 		result.ErrorCode = "ERR_MODPACK_INVALID_METADATA"
 		return result
 	}
 	rep := &modpackProgressReporter{name: name, sink: eventsink.From(ctx)}
-	if err := plan.Write(ctx, src.instanceDir, request.Exclude, request.Meta, output, rep); err != nil {
+	if err := plan.Write(ctx, src.instanceDir, request.Exclude, sdkMeta, output, rep); err != nil {
 		switch lip.CodeOf(err) {
 		case lip.CodeTaskCancelled:
 			result.ErrorCode = "ERR_CANCELED"

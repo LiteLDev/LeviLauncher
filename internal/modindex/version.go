@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
+	"github.com/LiteLDev/lip/sdk/go/versions"
 )
 
 // Semver is a parsed MAJOR.MINOR.PATCH[-PRE] version.
@@ -307,15 +307,18 @@ func Compatible(version string, ranges []string) bool {
 
 // GameCompatible reports whether the game version of an instance
 // ("1.21.50.07") satisfies any of the ranges of dependencies on the client
-// game: as pkgmodel.ClientGameSatisfies, its version a.b.c, or a.b.c-patch.d
-// for a range naming a patch, in a range read as InRange reads one, with
-// "||" between alternatives.
+// game: its version a.b.c, or a.b.c-patch.d for a range naming a patch,
+// in a range read as InRange reads one, with "||" between alternatives.
 func GameCompatible(game string, ranges []string) bool {
-	if strings.TrimSpace(game) == "" {
+	gv, ok := versions.ParseGame(strings.TrimSpace(game))
+	if !ok {
 		return false
 	}
 	for _, r := range ranges {
-		if pkgmodel.ClientGameSatisfies(game, r, inAnyRange) {
+		if inAnyRange(gv.Release, r) {
+			return true
+		}
+		if gv.Patch != nil && *gv.Patch != "" && strings.Contains(r, "-patch") && inAnyRange(*gv.Patch, r) {
 			return true
 		}
 	}

@@ -306,10 +306,12 @@ jobs:
             ./internal/httpx
             ./internal/launch
             ./internal/leviloader
+            ./internal/liphost
+            ./internal/modconfig
+            ./internal/modindex
+            ./internal/modorder
+            ./internal/modpack
             ./internal/pkgmgr
-            ./internal/pkgcore/archive
-            ./internal/pkgcore/install
-            ./internal/pkgcore/dirs
             ./internal/mods
             ./internal/nativeinstall
             ./internal/oslang

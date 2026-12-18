@@ -38,7 +38,7 @@ var (
 		_, err := winreg.GetAppxInfo("Microsoft.GamingServices")
 		return err == nil
 	}
-	launchSleep          = func(ctx context.Context, d time.Duration) {
+	launchSleep = func(ctx context.Context, d time.Duration) {
 		t := time.NewTimer(d)
 		defer t.Stop()
 		select {

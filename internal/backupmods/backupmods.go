@@ -17,10 +17,10 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/LiteLDev/lip/sdk/go/ids"
+	"github.com/LiteLDev/lip/sdk/go/packagefile"
 	json "github.com/goccy/go-json"
 	"github.com/liteldev/LeviLauncher/internal/fsx"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgfile"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/utils"
@@ -254,7 +254,7 @@ func ScanMods(modsDir string) []Mod {
 // Seams replaced by tests.
 var (
 	listPackageStates = pkgmgr.ListPackageStates
-	loadWorkspace     = pkgfile.LoadWorkspace
+	loadWorkspace     = packagefile.ReadState
 )
 
 // InstalledPackages returns the packages installed in instanceDir with
@@ -270,10 +270,13 @@ func InstalledPackages(ctx context.Context, instanceDir string) ([]Package, erro
 	}
 	folders := map[string][]string{}
 	recorded := map[string]bool{}
-	if lf, ok, err := loadWorkspace(instanceDir); err == nil && ok && lf != nil {
-		for i := range lf.Packages {
-			p := &lf.Packages[i]
-			spec, ok := pkgmgr.ParsePackageSpec(install.LockedIdentity(p))
+	if sf, err := loadWorkspace(instanceDir); err == nil && sf != nil {
+		for i := range sf.Packages {
+			p := &sf.Packages[i]
+			if p.Manifest == nil {
+				continue
+			}
+			spec, ok := pkgmgr.ParsePackageSpec(ids.Identity(p.Manifest.ID, p.Variant))
 			if !ok {
 				continue
 			}

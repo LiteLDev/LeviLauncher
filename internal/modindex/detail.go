@@ -7,8 +7,6 @@ import (
 	"sort"
 	"strings"
 	"unicode"
-
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 )
 
 // DependencyRef is a value of a detail's "dependencies" (keyed by the
@@ -129,7 +127,7 @@ func orderedDeps(variants json.RawMessage) ([]depPair, error) {
 				return nil, err
 			}
 			for j, k := range keys {
-				if pkgmodel.IsVirtualDependency(k) {
+				if strings.HasPrefix(k, "@") {
 					continue
 				}
 				var r string

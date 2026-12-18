@@ -3,19 +3,15 @@ package modpack
 import (
 	"archive/zip"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"regexp"
-	"strconv"
 	"strings"
 
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/doc"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgfile"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
+	"github.com/LiteLDev/lip/sdk/go/packagefile"
 )
 
 // The layout of an exported archive, the one lip writes: lip.toml at its
@@ -117,6 +113,10 @@ func (p *Plan) Manifest(sel Selection, meta Meta, platform string) ([]byte, erro
 	return manifest(p.chosen(sel), meta, platform, p.Game)
 }
 
+func escapeTemplate(s string) string {
+	return strings.ReplaceAll(s, "{{", `{{"{{"}}`)
+}
+
 // manifest is the lip.toml of a modpack: one client entry that depends on
 // "@modpack", on the game version game (the game dependency) and on the
 // chosen dependencies.
@@ -124,16 +124,24 @@ func manifest(chosen []entry, meta Meta, platform, game string) ([]byte, error) 
 	if strings.TrimSpace(game) == "" {
 		return nil, ErrNoGameVersion
 	}
-	deps := doc.NewObject()
-	deps.Set(pkgmodel.ModpackKey, pkgmodel.ModpackRange)
-	deps.Set(pkgmodel.MinecraftID, strings.TrimSpace(game))
-	var assets []any
-	var preserve []any
+	deps := []packagefile.Dependency{
+		{Key: modpackKey, Range: "*"},
+		{Key: minecraftID, Range: escapeTemplate(strings.TrimSpace(game))},
+	}
+	var assets []packagefile.Asset
+	var preserve []string
 	hasConfigs, hasFiles := false, false
+	typedAsset := func(typ, src string) packagefile.Asset {
+		escaped := escapeTemplate(src)
+		return packagefile.Asset{Type: typ, Src: &escaped}
+	}
 	for _, e := range chosen {
 		switch e.item.Kind {
 		case KindDependency:
-			deps.Set(e.item.dep.Key, e.item.dep.Range)
+			deps = append(deps, packagefile.Dependency{
+				Key:   e.item.dep.Key,
+				Range: escapeTemplate(e.item.dep.Range),
+			})
 		case KindWorld:
 			assets = append(assets, typedAsset("mcworld", e.archive))
 		case KindBehaviorPack, KindResourcePack, KindSkinPack:
@@ -145,98 +153,69 @@ func manifest(chosen []entry, meta Meta, platform, game string) ([]byte, error) 
 		case KindConfig:
 			hasConfigs = true
 			for _, f := range e.item.Files {
-				preserve = append(preserve, escapeGlob(f))
+				preserve = append(preserve, escapeTemplate(escapeGlob(f)))
 			}
 		case KindLocalPackage:
 			hasFiles = true
 		}
 	}
 	if hasConfigs || hasFiles {
-		var places []any
-		addPlace := func(src, dest string) {
-			place := doc.NewObject()
-			place.Set("src", src)
-			place.Set("dest", dest)
-			places = append(places, place)
-		}
+		var places []packagefile.Place
 		if hasConfigs {
-			addPlace(configPrefix, "mods/")
+			places = append(places, packagefile.Place{Src: configPrefix, Dest: "mods/"})
 		}
 		if hasFiles {
-			addPlace(filesPrefix, "")
+			places = append(places, packagefile.Place{Src: filesPrefix, Dest: ""})
 		}
-		self := doc.NewObject()
-		self.Set("type", "self")
-		self.Set("place", places)
-		assets = append(assets, self)
+		assets = append(assets, packagefile.Asset{
+			Type:  "self",
+			Place: places,
+		})
 	}
 
-	e := doc.NewObject()
-	e.Set("side", pkgmodel.SideClient)
-	e.Set("platform", platform)
-	e.Set("deps", deps)
-	if len(assets) > 0 {
-		e.Set("assets", assets)
+	doc := &packagefile.Document{
+		Format:  4,
+		ID:      escapeTemplate(strings.TrimSpace(meta.ID)),
+		Version: escapeTemplate(strings.TrimSpace(meta.Version)),
+		Variants: []packagefile.VariantEntries{
+			{
+				Name: "",
+				Entries: []packagefile.Entry{
+					{
+						Side:     sideClient,
+						Platform: escapeTemplate(platform),
+						Deps:     deps,
+						Modpack:  true,
+						Assets:   assets,
+						Preserve: preserve,
+					},
+				},
+			},
+		},
 	}
-	if len(preserve) > 0 {
-		e.Set("preserve", preserve)
+	name := strings.TrimSpace(meta.Name)
+	desc := strings.TrimSpace(meta.Description)
+	if name != "" || desc != "" {
+		info := &packagefile.Info{}
+		if name != "" {
+			n := escapeTemplate(name)
+			info.Name = &n
+		}
+		if desc != "" {
+			d := escapeTemplate(desc)
+			info.Description = &d
+		}
+		doc.Info = info
 	}
-	variants := doc.NewObject()
-	variants.Set("", []any{e})
 
-	root := doc.NewObject()
-	root.Set(pkgmodel.FormatKey, json.Number(strconv.Itoa(pkgmodel.Format)))
-	root.Set("id", strings.TrimSpace(meta.ID))
-	root.Set("version", strings.TrimSpace(meta.Version))
-	info := doc.NewObject()
-	if name := strings.TrimSpace(meta.Name); name != "" {
-		info.Set("name", name)
-	}
-	if desc := strings.TrimSpace(meta.Description); desc != "" {
-		info.Set("description", desc)
-	}
-	if info.Len() > 0 {
-		root.Set("info", info)
-	}
-	root.Set("variants", variants)
-	escapeTemplates(root)
-
-	data, err := doc.MarshalTOML(root)
+	data, err := doc.Serialize()
 	if err != nil {
 		return nil, err
 	}
-	if _, err := pkgfile.ParseTOML(data); err != nil {
+	if _, err := packagefile.Parse(data); err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrInvalidMeta, err)
 	}
 	return data, nil
-}
-
-func typedAsset(typ, src string) *doc.Object {
-	a := doc.NewObject()
-	a.Set("type", typ)
-	a.Set("src", src)
-	return a
-}
-
-// escapeTemplates makes every string of the package file stand for itself:
-// strings are Scriban templates (lip.toml(5)), in which "{{" opens code.
-func escapeTemplates(v any) any {
-	switch t := v.(type) {
-	case string:
-		return strings.ReplaceAll(t, "{{", `{{"{{"}}`)
-	case *doc.Object:
-		for _, k := range t.Keys() {
-			val, _ := t.Get(k)
-			t.Set(k, escapeTemplates(val))
-		}
-		return t
-	case []any:
-		for i := range t {
-			t[i] = escapeTemplates(t[i])
-		}
-		return t
-	}
-	return v
 }
 
 // escapeGlob makes a path a glob that matches only itself.
@@ -276,7 +255,7 @@ func (p *Plan) Write(ctx context.Context, src Source, sel Selection, meta Meta, 
 	w := &progressWriter{ctx: ctx, total: total, progress: progress}
 
 	zw := zip.NewWriter(out)
-	f, err := zw.Create(pkgmodel.PackageFileName)
+	f, err := zw.Create("lip.toml")
 	if err != nil {
 		return err
 	}

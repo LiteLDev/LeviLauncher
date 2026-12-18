@@ -9,19 +9,16 @@ package modorder
 
 import (
 	"bytes"
+	"container/heap"
 	"errors"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 
+	"github.com/LiteLDev/lip/sdk/go/ids"
+	"github.com/LiteLDev/lip/sdk/go/packagefile"
 	json "github.com/goccy/go-json"
-
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/graph"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgfile"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/ref"
 )
 
 // FileName is the order file, relative to the mods directory.
@@ -58,17 +55,17 @@ func Compute(instanceDir string) ([]string, error) {
 		}
 		folders = append(folders, name)
 	}
-	var packages []pkgmodel.LockedPackage
+	var packages []packagefile.StatePackage
 	side, platform := "", ""
-	if lf, ok, err := pkgfile.LoadWorkspace(instanceDir); err == nil && ok && lf != nil {
-		packages = lf.Packages
-		side, platform = lf.Side, lf.Platform
+	if sf, err := packagefile.ReadState(instanceDir); err == nil && sf != nil {
+		packages = sf.Packages
+		side, platform = sf.Side, sf.Platform
 	}
 	return order(folders, packages, side, platform), nil
 }
 
 // order sorts folders by dependency, ties by folder name.
-func order(folders []string, packages []pkgmodel.LockedPackage, side, platform string) []string {
+func order(folders []string, packages []packagefile.StatePackage, side, platform string) []string {
 	owner := map[string]int{} // folded folder name -> package index
 	for i, p := range packages {
 		for _, f := range p.Files {
@@ -78,22 +75,23 @@ func order(folders []string, packages []pkgmodel.LockedPackage, side, platform s
 			}
 			folder, _, _ := strings.Cut(rest, "/")
 			if folder != "" {
-				if _, seen := owner[ref.Fold(folder)]; !seen {
-					owner[ref.Fold(folder)] = i
+				key := ids.PackageKey(folder)
+				if _, seen := owner[key]; !seen {
+					owner[key] = i
 				}
 			}
 		}
 	}
 	nodes := make([]node, len(folders))
 	for i, f := range folders {
-		pkg, ok := owner[ref.Fold(f)]
+		pkg, ok := owner[ids.PackageKey(f)]
 		if !ok {
 			pkg = -1
 		}
 		nodes[i] = node{folder: f, pkg: pkg}
 	}
 	slices.SortStableFunc(nodes, func(a, b node) int {
-		if c := strings.Compare(ref.Fold(a.folder), ref.Fold(b.folder)); c != 0 {
+		if c := strings.Compare(ids.PackageKey(a.folder), ids.PackageKey(b.folder)); c != 0 {
 			return c
 		}
 		return strings.Compare(a.folder, b.folder)
@@ -104,12 +102,12 @@ func order(folders []string, packages []pkgmodel.LockedPackage, side, platform s
 	for i := range packages {
 		deps[i] = dependencyIDs(&packages[i], side, platform)
 	}
-	ids := make([]string, len(packages))
+	pkgIDs := make([]string, len(packages))
 	for i := range packages {
-		ids[i] = ref.Fold(packageID(&packages[i]))
+		pkgIDs[i] = ids.PackageKey(packageID(&packages[i]))
 	}
 
-	order := graph.InstallOrderIndices(len(nodes), func(i int) []int {
+	indices := installOrderIndices(len(nodes), func(i int) []int {
 		p := nodes[i].pkg
 		if p < 0 {
 			return nil
@@ -117,47 +115,44 @@ func order(folders []string, packages []pkgmodel.LockedPackage, side, platform s
 		var out []int
 		for _, dep := range deps[p] {
 			for j, n := range nodes {
-				if n.pkg >= 0 && n.pkg != p && ids[n.pkg] == dep {
+				if n.pkg >= 0 && n.pkg != p && pkgIDs[n.pkg] == dep {
 					out = append(out, j)
 				}
 			}
 		}
 		return out
 	})
-	result := make([]string, len(order))
-	for k, i := range order {
+	result := make([]string, len(indices))
+	for k, i := range indices {
 		result[k] = nodes[i].folder
 	}
 	return result
 }
 
-func packageID(p *pkgmodel.LockedPackage) string {
-	id := install.LockedIdentity(p)
-	if k := strings.IndexByte(id, '#'); k >= 0 {
-		id = id[:k]
+func packageID(p *packagefile.StatePackage) string {
+	if p == nil || p.Manifest == nil {
+		return ""
 	}
-	return id
+	return p.Manifest.ID
 }
 
 // dependencyIDs are the folded package ids (without variant) a package
 // depends on in the entry for the workspace environment.
-func dependencyIDs(p *pkgmodel.LockedPackage, side, platform string) []string {
-	document, err := pkgfile.Parse(p.Manifest)
-	if err != nil || document == nil {
+func dependencyIDs(p *packagefile.StatePackage, side, platform string) []string {
+	if p == nil || p.Manifest == nil {
 		return nil
 	}
-	entry := document.SelectEntry(p.Variant, side, platform)
+	entry := p.Manifest.SelectEntry(p.Variant, side, platform)
 	if entry == nil {
 		return nil
 	}
 	var out []string
 	for _, d := range entry.Deps {
-		key := pkgmodel.ExpandBare(d.Key)
-		source, err := ref.Parse(key, true)
-		if err != nil {
+		ck, err := ids.ClassifyDependency(d.Key, d.Range)
+		if err != nil || ck.Kind != "normal" || ck.ID == nil {
 			continue
 		}
-		out = append(out, ref.Fold(source.Target))
+		out = append(out, ids.PackageKey(*ck.ID))
 	}
 	return out
 }
@@ -195,4 +190,140 @@ func Write(instanceDir string) error {
 		return err
 	}
 	return nil
+}
+
+func installOrderIndices(count int, dependenciesOf func(int) []int) []int {
+	edges := make([][]int, count)
+	for i := range count {
+		var e []int
+		for _, j := range dependenciesOf(i) {
+			if j >= 0 && j < count && j != i {
+				e = append(e, j)
+			}
+		}
+		slices.Sort(e)
+		edges[i] = slices.Compact(e)
+	}
+
+	componentOf, componentCount := stronglyConnectedComponents(edges)
+
+	members := make([][]int, componentCount)
+	rank := make([]int, componentCount)
+	for i := range count {
+		c := componentOf[i]
+		if len(members[c]) == 0 {
+			rank[c] = i
+		}
+		members[c] = append(members[c], i)
+	}
+
+	pending := make([]int, componentCount)
+	dependers := make([][]int, componentCount)
+	seen := map[[2]int]bool{}
+	for i := range count {
+		for _, j := range edges[i] {
+			from, to := componentOf[i], componentOf[j]
+			if from != to && !seen[[2]int{from, to}] {
+				seen[[2]int{from, to}] = true
+				pending[from]++
+				dependers[to] = append(dependers[to], from)
+			}
+		}
+	}
+	ready := &rankHeap{rank: rank}
+	for c := range componentCount {
+		if pending[c] == 0 {
+			heap.Push(ready, c)
+		}
+	}
+	out := make([]int, 0, count)
+	for ready.Len() > 0 {
+		c := heap.Pop(ready).(int)
+		out = append(out, members[c]...)
+		for _, d := range dependers[c] {
+			pending[d]--
+			if pending[d] == 0 {
+				heap.Push(ready, d)
+			}
+		}
+	}
+	return out
+}
+
+type rankHeap struct {
+	items []int
+	rank  []int
+}
+
+func (h *rankHeap) Len() int           { return len(h.items) }
+func (h *rankHeap) Less(i, j int) bool { return h.rank[h.items[i]] < h.rank[h.items[j]] }
+func (h *rankHeap) Swap(i, j int)      { h.items[i], h.items[j] = h.items[j], h.items[i] }
+func (h *rankHeap) Push(x any)         { h.items = append(h.items, x.(int)) }
+func (h *rankHeap) Pop() any {
+	x := h.items[len(h.items)-1]
+	h.items = h.items[:len(h.items)-1]
+	return x
+}
+
+func stronglyConnectedComponents(edges [][]int) ([]int, int) {
+	n := len(edges)
+	index := make([]int, n)
+	lowLink := make([]int, n)
+	component := make([]int, n)
+	onStack := make([]bool, n)
+	for i := range index {
+		index[i] = -1
+	}
+	var stack []int
+	type frame struct{ node, edge int }
+	var work []frame
+	nextIndex, count := 0, 0
+
+	for root := range n {
+		if index[root] != -1 {
+			continue
+		}
+		work = append(work, frame{root, 0})
+		for len(work) > 0 {
+			f := work[len(work)-1]
+			work = work[:len(work)-1]
+			v := f.node
+			if f.edge == 0 {
+				index[v], lowLink[v] = nextIndex, nextIndex
+				nextIndex++
+				stack = append(stack, v)
+				onStack[v] = true
+			} else {
+				child := edges[v][f.edge-1]
+				lowLink[v] = min(lowLink[v], lowLink[child])
+			}
+
+			descended := false
+			for e := f.edge; e < len(edges[v]); e++ {
+				w := edges[v][e]
+				if index[w] == -1 {
+					work = append(work, frame{v, e + 1}, frame{w, 0})
+					descended = true
+					break
+				}
+				if onStack[w] {
+					lowLink[v] = min(lowLink[v], index[w])
+				}
+			}
+			if descended || lowLink[v] != index[v] {
+				continue
+			}
+			for {
+				member := stack[len(stack)-1]
+				stack = stack[:len(stack)-1]
+				onStack[member] = false
+				component[member] = count
+				if member == v {
+					break
+				}
+			}
+			count++
+		}
+	}
+	return component, count
 }

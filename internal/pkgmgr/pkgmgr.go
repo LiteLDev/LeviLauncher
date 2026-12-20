@@ -1,15 +1,16 @@
-// Package pkgmgr adapts the package engine (internal/pkgcore) to the
-// launcher: it runs package operations per instance directory, forwards
-// engine reports as package_task_* events and exposes package states keyed by
-// package id. Workspaces follow the LeviMC package protocol (lip.toml
-// packages, .lip/state.json) on the client side.
+// Package pkgmgr adapts the lip Go SDK (github.com/LiteLDev/lip/sdk/go) to the
+// launcher: it runs package operations per instance directory, forwards engine
+// reports as package_task_* events and exposes package states keyed by package
+// id. Workspaces follow the LeviMC package protocol (lip.toml packages,
+// .lip/state.json) on the client side.
 package pkgmgr
 
 import (
 	"fmt"
-	"net/url"
 	"strings"
 
+	lip "github.com/LiteLDev/lip/sdk/go"
+	lipconfig "github.com/LiteLDev/lip/sdk/go/config"
 	"github.com/liteldev/LeviLauncher/internal/config"
 	"github.com/liteldev/LeviLauncher/internal/eventsink"
 	"github.com/liteldev/LeviLauncher/internal/utils"
@@ -62,18 +63,11 @@ func normalizeGithubProxy(raw string) (string, error) {
 	if trimmed == "" {
 		return defaultGithubProxy, nil
 	}
-
-	parsed, err := url.Parse(trimmed)
-	if err != nil || !parsed.IsAbs() || parsed.Host == "" {
-		return "", fmt.Errorf("ERR_PKG_INVALID_GITHUB_PROXY")
+	normalized, err := lipconfig.NormalizeGithubProxy(trimmed)
+	if err != nil {
+		return "", fmt.Errorf("%s", lip.CodeInvalidGithubProxy)
 	}
-	if !strings.EqualFold(parsed.Scheme, "http") && !strings.EqualFold(parsed.Scheme, "https") {
-		return "", fmt.Errorf("ERR_PKG_INVALID_GITHUB_PROXY")
-	}
-
-	parsed.Path = strings.TrimRight(parsed.Path, "/")
-	parsed.RawPath = ""
-	return parsed.String(), nil
+	return normalized, nil
 }
 
 // SetGithubProxy validates and persists the GitHub proxy. It applies to the
@@ -106,6 +100,9 @@ func extractErrCode(err error) string {
 	if strings.HasPrefix(msg, "ERR_") {
 		return msg
 	}
+	if code := lip.CodeOf(err); code != "" && code != lip.CodeOperationFailed {
+		return code
+	}
 	return "ERR_LEVILAMINA_INSTALL_FAILED"
 }
 
@@ -116,10 +113,9 @@ func ErrorCode(err error) string {
 }
 
 // ErrorResult is the result string handed to the GUI for a failed package
-// operation: code, then the engine's full message for err (the failure, its
-// causes and its "hint:" lines, as the command line prints them), so the
-// launcher can explain the failure instead of showing a bare code. Without a message it is just
-// code.
+// operation: code, then the engine's full message for err, so the launcher can
+// explain the failure instead of showing a bare code. Without a message it is
+// just code.
 func ErrorResult(code string, err error) string {
 	msg := strings.TrimSpace(formatEngineError(err))
 	if msg == "" {

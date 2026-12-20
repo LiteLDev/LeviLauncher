@@ -13,7 +13,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/doc"
+	"github.com/liteldev/LeviLauncher/internal/modconfig/internal/doc"
 	"github.com/santhosh-tekuri/jsonschema/v6"
 )
 

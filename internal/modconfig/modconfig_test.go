@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/doc"
+	"github.com/liteldev/LeviLauncher/internal/modconfig/internal/doc"
 )
 
 func write(t *testing.T, dir, rel, text string) {

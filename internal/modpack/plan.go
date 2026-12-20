@@ -3,22 +3,30 @@ package modpack
 import (
 	"archive/zip"
 	"bufio"
+	"bytes"
+	"encoding/json"
+	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
 
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/doc"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgfile"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/ref"
+	"github.com/LiteLDev/lip/sdk/go/ids"
+	"github.com/LiteLDev/lip/sdk/go/packagefile"
 )
 
 // LeviLaminaID is the package id of the loader, an optional dependency of an
 // exported modpack.
 const LeviLaminaID = "github.com/LiteLDev/LeviLamina"
+
+const (
+	minecraftID = "github.com/LiteLDev/minecraft"
+	modpackKey  = "@modpack"
+	sideClient  = "client"
+	metaDir     = ".lip"
+)
 
 // Kind is what an item of a plan is.
 type Kind string
@@ -69,8 +77,8 @@ type Item struct {
 	// mod it configures; leaving that dependency out leaves it out.
 	Owner string `json:"owner,omitempty"`
 
-	dir string       // the source folder of a world, pack or mod
-	dep pkgmodel.Dep // the dependency of a KindDependency item
+	dir string                 // the source folder of a world, pack or mod
+	dep packagefile.Dependency // the dependency of a KindDependency item
 	// archive and src are, for a content package of levimc.internal, its
 	// archive in the instance (.lip/local/<sha256>) and the path in it of
 	// its embedded asset, which the export embeds as it is (unless dir is
@@ -79,8 +87,8 @@ type Item struct {
 }
 
 // Plan is what exporting an instance shares. Every export is a modpack
-// ("@modpack") whose game dependency (pkgmodel.MinecraftID) is the game
-// version of the instance, with LeviLamina when the instance has it.
+// ("@modpack") whose game dependency (github.com/LiteLDev/minecraft) is the
+// game version of the instance, with LeviLamina when the instance has it.
 type Plan struct {
 	Items []Item `json:"items"`
 	// Game is the version of the game dependency, the game version of the
@@ -96,12 +104,12 @@ type Source struct {
 	// InstanceDir is the instance folder, the package workspace.
 	InstanceDir string
 	// Lock is the package state of the instance; nil when it has none.
-	Lock *pkgmodel.LockFile
+	Lock *packagefile.StateFile
 	// Platform is the platform of the exported entry, e.g. "win-x64".
 	Platform string
-	// Game is the game version of the instance as a SemVer version a.b.c
-	// (pkgmodel.ClientGameVersions), the version of the game dependency of the
-	// export; an export without one fails with ErrNoGameVersion.
+	// Game is the game version of the instance as a SemVer version a.b.c,
+	// the version of the game dependency of the export; an export without one
+	// fails with ErrNoGameVersion.
 	Game string
 	// BehaviorPacks, ResourcePacks and SkinPacks are the shared pack
 	// folders; WorldsDir is the worlds folder of the exported player. A
@@ -119,16 +127,16 @@ func BuildPlan(src Source) (*Plan, error) {
 	remoteFiles := map[string]bool{} // folded files of remote packages
 	ownedWorlds := map[string]bool{} // folded world folders of packages
 	localFiles := map[string]bool{}  // folded files of local packages
-	var locals, contents []*pkgmodel.LockedPackage
-	remotes := map[string]*pkgmodel.LockedPackage{} // by folded id
-	fileOwner := map[string]string{}                // folded file -> identity of its remote package
-	var packages []pkgmodel.LockedPackage
+	var locals, contents []*packagefile.StatePackage
+	remotes := map[string]*packagefile.StatePackage{} // by folded id
+	fileOwner := map[string]string{}                  // folded file -> identity of its remote package
+	var packages []packagefile.StatePackage
 	if src.Lock != nil {
 		packages = src.Lock.Packages
 	}
 	for i := range packages {
 		p := &packages[i]
-		for _, w := range p.Worlds {
+		for _, w := range worldsOfStatePackage(p) {
 			ownedWorlds[fold(strings.TrimSuffix(w, "/"))] = true
 		}
 		if isContent(p) || isLocal(p) {
@@ -145,24 +153,24 @@ func BuildPlan(src Source) (*Plan, error) {
 		remotes[fold(lockedID(p))] = p
 		for _, f := range p.Files {
 			remoteFiles[fold(f)] = true
-			fileOwner[fold(f)] = install.LockedIdentity(p)
+			fileOwner[fold(f)] = stateIdentity(p)
 		}
 	}
 
 	// Dependencies: every explicit remote package, and the remote packages a
 	// local package depends on, each at its installed version.
 	pinned := map[string]bool{}
-	pin := func(p *pkgmodel.LockedPackage) {
-		identity := install.LockedIdentity(p)
+	pin := func(p *packagefile.StatePackage) {
+		identity := stateIdentity(p)
 		if pinned[fold(identity)] {
 			return
 		}
 		pinned[fold(identity)] = true
-		version := install.LockedVersion(p)
+		version := stateVersion(p)
 		loader := strings.EqualFold(lockedID(p), LeviLaminaID)
 		plan.Items = append(plan.Items, Item{
 			ID: "dependency:" + identity, Kind: KindDependency, Name: displayIdentity(identity), Detail: version,
-			Required: loader, dep: pkgmodel.Dep{Key: identity, Range: version},
+			Required: loader, dep: packagefile.Dependency{Key: identity, Range: version},
 		})
 		if loader {
 			plan.LeviLamina = version
@@ -259,11 +267,11 @@ func BuildPlan(src Source) (*Plan, error) {
 
 	// Local packages: their files, but not configuration (above).
 	for _, p := range locals {
-		identity := install.LockedIdentity(p)
+		identity := stateIdentity(p)
 		item := Item{ID: "localPackage:" + identity, Kind: KindLocalPackage, Name: displayIdentity(identity),
-			Detail: install.LockedVersion(p)}
+			Detail: stateVersion(p)}
 		for _, f := range p.Files {
-			if IsConfigPath(f) || strings.HasPrefix(f, pkgmodel.MetaDir+"/") || filepath.IsAbs(filepath.FromSlash(f)) {
+			if IsConfigPath(f) || strings.HasPrefix(f, metaDir+"/") || filepath.IsAbs(filepath.FromSlash(f)) {
 				continue
 			}
 			size := fileSize(filepath.Join(src.InstanceDir, filepath.FromSlash(f)))
@@ -324,38 +332,36 @@ func BuildPlan(src Source) (*Plan, error) {
 // contentItem is the item of a content package of levimc.internal: its
 // embedded asset, from the archive the instance keeps; a world as it is now
 // when it is still there.
-func contentItem(p *pkgmodel.LockedPackage, src Source, key func(string) string) (Item, bool) {
-	identity := install.LockedIdentity(p)
-	typ := pkgmodel.ContentType(lockedID(p))
-	parsed, err := pkgfile.Parse(p.Manifest)
-	if err != nil {
+func contentItem(p *packagefile.StatePackage, src Source, key func(string) string) (Item, bool) {
+	if p == nil || p.Manifest == nil {
 		return Item{}, false
 	}
-	item := Item{ID: "package:" + identity, Name: pkgmodel.DisplayID(identity), Detail: install.LockedVersion(p)}
-	if parsed.Info != nil && strings.TrimSpace(parsed.Info.Name) != "" {
-		item.Name = strings.TrimSpace(parsed.Info.Name)
+	identity := stateIdentity(p)
+	typ := contentTypeOfID(lockedID(p))
+	parsed := p.Manifest
+	item := Item{ID: "package:" + identity, Name: ids.DisplayID(identity), Detail: stateVersion(p)}
+	if parsed.Info != nil && parsed.Info.Name != nil && strings.TrimSpace(*parsed.Info.Name) != "" {
+		item.Name = strings.TrimSpace(*parsed.Info.Name)
 	}
-	if source, _, ok := ref.TryParse(p.Ref, true); ok && source.Kind == ref.KindFile {
-		if local, err := source.LocalPath(); err == nil && isFile(local) {
-			item.archive = local
-		}
+	if local, ok := localPathFromFileRef(p.Ref); ok && isFile(local) {
+		item.archive = local
 	}
-	if entry := parsed.SelectEntry(p.Variant, pkgmodel.SideClient, src.Platform); entry != nil {
+	if entry := parsed.SelectEntry(p.Variant, sideClient, src.Platform); entry != nil {
 		for _, a := range entry.Assets {
-			if a.Type == typ && a.Embedded() {
-				item.src = a.Src
+			if a.Type == typ && a.Src != nil && *a.Src != "" {
+				item.src = *a.Src
 				break
 			}
 		}
 	}
 	switch typ {
-	case pkgmodel.AssetMcmod:
+	case "mcmod":
 		item.Kind = KindMod
-	case pkgmodel.AssetMcaddon:
+	case "mcaddon":
 		item.Kind = KindAddon
-	case pkgmodel.AssetMcworld:
+	case "mcworld":
 		item.Kind = KindWorld
-		for _, w := range p.Worlds {
+		for _, w := range worldsOfStatePackage(p) {
 			dir := filepath.FromSlash(w)
 			if !filepath.IsAbs(dir) {
 				dir = filepath.Join(src.InstanceDir, dir)
@@ -376,6 +382,78 @@ func contentItem(p *pkgmodel.LockedPackage, src Source, key func(string) string)
 		item.Size = embeddedSize(item.archive, item.src)
 	}
 	return item, true
+}
+
+func worldsOfStatePackage(p *packagefile.StatePackage) []string {
+	if p == nil || len(p.AssetData) == 0 {
+		return nil
+	}
+	raw, ok := p.AssetData["mcworld"]
+	if !ok || len(raw) == 0 {
+		return nil
+	}
+	var doc struct {
+		Worlds []string `json:"worlds"`
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		return nil
+	}
+	return doc.Worlds
+}
+
+func localPathFromFileRef(rawRef string) (string, bool) {
+	if !strings.HasPrefix(strings.ToLower(strings.TrimSpace(rawRef)), "file:") {
+		return "", false
+	}
+	u, err := url.Parse(strings.TrimSpace(rawRef))
+	if err != nil || !strings.EqualFold(u.Scheme, "file") {
+		return "", false
+	}
+	p := u.Path
+	if runtime.GOOS == "windows" {
+		if u.Host != "" && !strings.EqualFold(u.Host, "localhost") {
+			return `\\` + u.Host + filepath.FromSlash(p), true
+		}
+		if len(p) >= 3 && p[0] == '/' && p[2] == ':' {
+			p = p[1:]
+		}
+	}
+	return filepath.FromSlash(p), p != ""
+}
+
+func stateIdentity(p *packagefile.StatePackage) string {
+	if p == nil || p.Manifest == nil {
+		return ""
+	}
+	return ids.Identity(p.Manifest.ID, p.Variant)
+}
+
+func stateVersion(p *packagefile.StatePackage) string {
+	if p == nil || p.Manifest == nil {
+		return ""
+	}
+	return p.Manifest.Version
+}
+
+func contentTypeOfID(id string) string {
+	lower := strings.ToLower(id)
+	rest, ok := strings.CutPrefix(lower, "levimc.internal/")
+	if !ok {
+		return ""
+	}
+	typ, key, ok := strings.Cut(rest, "/")
+	if !ok || key == "" {
+		return ""
+	}
+	switch typ {
+	case "mcmod", "mcpack", "mcaddon", "mcworld":
+		return typ
+	}
+	return ""
+}
+
+func isInternalID(id string) bool {
+	return strings.HasPrefix(strings.ToLower(id), "levimc.internal/")
 }
 
 // packKindOf is the kind of a pack by the folders its files are in.
@@ -420,33 +498,35 @@ func depOrder(name string) int {
 	return 1
 }
 
-func isLocal(p *pkgmodel.LockedPackage) bool {
+func isLocal(p *packagefile.StatePackage) bool {
 	return strings.HasPrefix(strings.ToLower(p.Ref), "file:")
 }
 
 // isContent reports whether a package is a content package of
 // levimc.internal, which is never a dependency of an export.
-func isContent(p *pkgmodel.LockedPackage) bool {
-	return pkgmodel.ContentType(lockedID(p)) != ""
+func isContent(p *packagefile.StatePackage) bool {
+	return contentTypeOfID(lockedID(p)) != ""
 }
 
-func lockedID(p *pkgmodel.LockedPackage) string {
-	return strings.SplitN(install.LockedIdentity(p), "#", 2)[0]
+func lockedID(p *packagefile.StatePackage) string {
+	if p == nil || p.Manifest == nil {
+		return ""
+	}
+	return p.Manifest.ID
 }
 
 // localDeps are the dependency keys of the client entry of a local package.
-func localDeps(p *pkgmodel.LockedPackage, platform string) []string {
-	parsed, err := pkgfile.Parse(p.Manifest)
-	if err != nil {
+func localDeps(p *packagefile.StatePackage, platform string) []string {
+	if p == nil || p.Manifest == nil {
 		return nil
 	}
-	entry := parsed.SelectEntry(p.Variant, pkgmodel.SideClient, platform)
+	entry := p.Manifest.SelectEntry(p.Variant, sideClient, platform)
 	if entry == nil {
 		return nil
 	}
 	keys := make([]string, 0, len(entry.Deps))
 	for _, d := range entry.Deps {
-		if !pkgmodel.IsInternalID(d.Key) {
+		if !isInternalID(d.Key) {
 			keys = append(keys, d.Key)
 		}
 	}
@@ -510,60 +590,88 @@ func levelName(dir string) string {
 // pack.
 func packHeader(dir string) (name, version string) {
 	obj := readLenientObject(filepath.Join(dir, "manifest.json"))
-	header, _ := memberObject(obj, "header")
-	name, _ = memberString(header, "name")
+	header, _ := obj["header"].(map[string]any)
+	name, _ = header["name"].(string)
 	return name, versionText(header)
 }
 
 // modVersion is the "version" of the manifest.json of a mod.
 func modVersion(dir string) string {
-	v, _ := memberString(readLenientObject(filepath.Join(dir, "manifest.json")), "version")
+	obj := readLenientObject(filepath.Join(dir, "manifest.json"))
+	v, _ := obj["version"].(string)
 	return v
 }
 
-func readLenientObject(p string) *doc.Object {
+func readLenientObject(p string) map[string]any {
 	b, err := os.ReadFile(p)
 	if err != nil {
 		return nil
 	}
-	v, err := install.ParseLenientJSON(b)
-	if err != nil {
+	var obj map[string]any
+	dec := json.NewDecoder(bytes.NewReader(stripLenientJSON(b)))
+	dec.UseNumber()
+	if err := dec.Decode(&obj); err != nil {
 		return nil
 	}
-	obj, _ := v.(*doc.Object)
 	return obj
 }
 
-func memberObject(obj *doc.Object, key string) (*doc.Object, bool) {
-	if obj == nil {
-		return nil, false
+func stripLenientJSON(data []byte) []byte {
+	data = bytes.TrimPrefix(data, []byte{0xEF, 0xBB, 0xBF})
+	out := make([]byte, 0, len(data))
+	inString := false
+	for i := 0; i < len(data); i++ {
+		c := data[i]
+		if inString {
+			out = append(out, c)
+			if c == '\\' && i+1 < len(data) {
+				i++
+				out = append(out, data[i])
+			} else if c == '"' {
+				inString = false
+			}
+			continue
+		}
+		switch {
+		case c == '"':
+			inString = true
+			out = append(out, c)
+		case c == '/' && i+1 < len(data) && data[i+1] == '/':
+			for i < len(data) && data[i] != '\n' {
+				i++
+			}
+			if i < len(data) {
+				out = append(out, '\n')
+			}
+		case c == '/' && i+1 < len(data) && data[i+1] == '*':
+			i += 2
+			for i+1 < len(data) && !(data[i] == '*' && data[i+1] == '/') {
+				i++
+			}
+			i++
+			out = append(out, ' ')
+		case c == ']' || c == '}':
+			j := len(out) - 1
+			for j >= 0 && (out[j] == ' ' || out[j] == '\t' || out[j] == '\n' || out[j] == '\r') {
+				j--
+			}
+			if j >= 0 && out[j] == ',' {
+				out = append(out[:j], out[j+1:]...)
+			}
+			out = append(out, c)
+		default:
+			out = append(out, c)
+		}
 	}
-	v, ok := obj.Get(key)
-	if !ok {
-		return nil, false
-	}
-	o, ok := v.(*doc.Object)
-	return o, ok
-}
-
-func memberString(obj *doc.Object, key string) (string, bool) {
-	if obj == nil {
-		return "", false
-	}
-	v, ok := obj.Get(key)
-	if !ok {
-		return "", false
-	}
-	s, ok := v.(string)
-	return s, ok
+	return out
 }
 
 // versionText is header.version, a string or an array of numbers, as text.
-func versionText(header *doc.Object) string {
+func versionText(header map[string]any) string {
 	if header == nil {
 		return ""
 	}
-	v, ok := header.Get("version")
+	v, ok := header["version"]
 	if !ok {
 		return ""
 	}
@@ -573,8 +681,13 @@ func versionText(header *doc.Object) string {
 	case []any:
 		parts := make([]string, 0, len(t))
 		for _, n := range t {
-			if i, ok := doc.IntegerMember(n); ok {
-				parts = append(parts, strconv.FormatInt(i, 10))
+			switch num := n.(type) {
+			case json.Number:
+				if i, err := num.Int64(); err == nil {
+					parts = append(parts, strconv.FormatInt(i, 10))
+				}
+			case float64:
+				parts = append(parts, strconv.FormatInt(int64(num), 10))
 			}
 		}
 		return strings.Join(parts, ".")
@@ -584,12 +697,12 @@ func versionText(header *doc.Object) string {
 
 // displayIdentity is an identity as the launcher shows it (as
 // modindex.DisplayIdentity, which this package cannot import): without the
-// domain levimc.internal (pkgmodel.DisplayID), a tooth.json's
+// domain levimc.internal (ids.DisplayID), a tooth.json's
 // legacy client variant as the variant the catalogue folds it into,
 // "<id>#client" as "<id>", "<id>#client_<y>" as "<id>#<y>". The dependency
 // key written keeps the identity.
 func displayIdentity(identity string) string {
-	identity = pkgmodel.DisplayID(identity)
+	identity = ids.DisplayID(identity)
 	id, variant, found := strings.Cut(identity, "#")
 	switch {
 	case !found:

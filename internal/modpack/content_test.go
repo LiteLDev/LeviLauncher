@@ -1,10 +1,10 @@
-package modpack
+package modpack_test
 
 import (
 	"archive/zip"
-	"bytes"
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -12,12 +12,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/archive"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/engine"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/localcontent"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgfile"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
+	"github.com/LiteLDev/lip/sdk/go/engine"
+	"github.com/LiteLDev/lip/sdk/go/host"
+	"github.com/LiteLDev/lip/sdk/go/ids"
+	"github.com/LiteLDev/lip/sdk/go/packagefile"
+	"github.com/LiteLDev/lip/sdk/go/versions"
+	"github.com/liteldev/LeviLauncher/internal/liphost"
+	"github.com/liteldev/LeviLauncher/internal/modpack"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 )
 
 type noNetwork struct{ t *testing.T }
@@ -27,20 +29,54 @@ func (n noNetwork) RoundTrip(r *http.Request) (*http.Response, error) {
 	return nil, errors.New("no network")
 }
 
-func zipOf(t *testing.T, files map[string]string) archive.Source {
-	t.Helper()
-	var buf bytes.Buffer
-	zw := zip.NewWriter(&buf)
-	for name, content := range files {
-		w, _ := zw.Create(name)
-		w.Write([]byte(content))
+type staticGameProvider struct{ build string }
+
+func (g staticGameProvider) Installed(context.Context, string) (*versions.GameVersion, error) {
+	gv, ok := versions.ParseGame(g.build)
+	if !ok {
+		return nil, nil
 	}
-	zw.Close()
-	src, err := archive.OpenZipBytes(buf.Bytes())
+	return &gv, nil
+}
+
+func (g staticGameProvider) Install(context.Context, string, versions.GameVersion, string, host.Reporter) error {
+	return errors.New("not supported")
+}
+
+func writeFile(t *testing.T, root, rel, content string) {
+	t.Helper()
+	p := filepath.Join(root, filepath.FromSlash(rel))
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func writeZipFile(t *testing.T, dst string, files map[string]string) string {
+	t.Helper()
+	f, err := os.Create(dst)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return src
+	zw := zip.NewWriter(f)
+	for name, content := range files {
+		w, err := zw.Create(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := w.Write([]byte(content)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return dst
 }
 
 // TestExportContentPackagesAndModsInstallsBack exports an instance whose
@@ -50,57 +86,77 @@ func zipOf(t *testing.T, files map[string]string) archive.Source {
 func TestExportContentPackagesAndModsInstallsBack(t *testing.T) {
 	ctx := context.Background()
 	root := t.TempDir()
-	newEngine := func(dir string) *engine.Engine {
-		return engine.New(dir, engine.Options{Platform: "win-x64", GameVersion: "1.21.130.3",
-			HTTPClient: &http.Client{Transport: noNetwork{t}}}, nil)
+	openEng := func(dir string) *engine.Engine {
+		env := liphost.NewEnvironment(t.TempDir(), noNetwork{t})
+		eng, err := engine.Open(dir, engine.EngineOptions{
+			Side:          "client",
+			Platform:      "win-x64",
+			ProtectedDirs: []string{"mods"},
+		}, host.Host{
+			GameProvider:   staticGameProvider{build: "1.21.130.3"},
+			AssetHandler:   pkgmgr.NewClientAssetHandler(nil),
+			SourceProvider: pkgmgr.NewClientSourceProvider("", env),
+			Environment:    env,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = eng.Close() })
+		return eng
 	}
-	// Imported: a mod, a pack, an add-on and a world.
+
+	eng := openEng(root)
+	contentDir := t.TempDir()
 	var imported []string
-	for _, c := range []localcontent.Content{
-		{Type: pkgmodel.AssetMcmod, Name: "Chat.mcmod", Src: zipOf(t, map[string]string{
-			"manifest.json": `{"name":"Chat","entry":"chat.dll","version":"1.0.0","type":"native"}`, "chat.dll": "c"})},
-		{Type: pkgmodel.AssetMcpack, Name: "RP.mcpack", Src: zipOf(t, map[string]string{
-			"manifest.json": `{"header":{"name":"RP","uuid":"aaaaaaaa-0000-0000-0000-000000000001","version":[1,0,0]},"modules":[{"type":"resources"}]}`})},
-		{Type: pkgmodel.AssetMcaddon, Name: "Addon.mcaddon", Src: zipOf(t, map[string]string{
-			"BP/manifest.json": `{"header":{"name":"BP","uuid":"aaaaaaaa-0000-0000-0000-000000000002","version":[1,0,0]},"modules":[{"type":"data"}]}`})},
-		{Type: pkgmodel.AssetMcworld, Name: "Sky.mcworld", Src: zipOf(t, map[string]string{
-			"level.dat": "x", "levelname.txt": "Sky"})},
+	for _, spec := range []struct {
+		name  string
+		files map[string]string
+	}{
+		{"Chat.mcmod", map[string]string{
+			"manifest.json": `{"name":"Chat","entry":"chat.dll","version":"1.0.0","type":"native"}`, "chat.dll": "c"}},
+		{"RP.mcpack", map[string]string{
+			"manifest.json": `{"header":{"name":"RP","uuid":"aaaaaaaa-0000-0000-0000-000000000001","version":[1,0,0]},"modules":[{"type":"resources"}]}`}},
+		{"Addon.mcaddon", map[string]string{
+			"BP/manifest.json": `{"header":{"name":"BP","uuid":"aaaaaaaa-0000-0000-0000-000000000002","version":[1,0,0]},"modules":[{"type":"data"}]}`}},
+		{"Sky.mcworld", map[string]string{
+			"level.dat": "x", "levelname.txt": "Sky"}},
 	} {
-		p, err := localcontent.Read(c, "win-x64")
+		zpath := writeZipFile(t, filepath.Join(contentDir, spec.name), spec.files)
+		lp, err := eng.ReadLocal(ctx, zpath)
 		if err != nil {
-			t.Fatal(err)
+			t.Fatalf("ReadLocal(%s): %v", spec.name, err)
 		}
-		path, err := p.Store(root)
+		stored, err := eng.Store(ctx, lp)
 		if err != nil {
-			t.Fatal(err)
+			t.Fatalf("Store(%s): %v", spec.name, err)
 		}
-		imported = append(imported, path)
+		imported = append(imported, stored)
 	}
-	if err := newEngine(root).Install(ctx, imported, false, false, false); err != nil {
+	if err := eng.Install(ctx, imported, engine.OperationOptions{}); err != nil {
 		t.Fatal(err)
 	}
 	// Played since: the world changed.
-	write(t, root, "worlds/Sky/db/new", "progress")
+	writeFile(t, root, "worlds/Sky/db/new", "progress")
 	// Added by hand: two mods.
-	write(t, root, "mods/Raw/manifest.json", `{"name":"Raw","entry":"raw.dll","version":"0.1.0","type":"native"}`)
-	write(t, root, "mods/Raw/raw.dll", "raw")
-	write(t, root, "mods/Other/manifest.json", `{"name":"Other","entry":"o.dll","version":"0.2.0","type":"native"}`)
-	write(t, root, "mods/Other/o.dll", "o")
+	writeFile(t, root, "mods/Raw/manifest.json", `{"name":"Raw","entry":"raw.dll","version":"0.1.0","type":"native"}`)
+	writeFile(t, root, "mods/Raw/raw.dll", "raw")
+	writeFile(t, root, "mods/Other/manifest.json", `{"name":"Other","entry":"o.dll","version":"0.2.0","type":"native"}`)
+	writeFile(t, root, "mods/Other/o.dll", "o")
 
-	lock, _, err := pkgfile.LoadWorkspace(root)
+	lock, err := packagefile.ReadState(root)
 	if err != nil {
 		t.Fatal(err)
 	}
-	src := Source{InstanceDir: root, Lock: lock, Platform: "win-x64", Game: "1.21.130",
+	src := modpack.Source{InstanceDir: root, Lock: lock, Platform: "win-x64", Game: "1.21.130",
 		BehaviorPacks: filepath.Join(root, "behavior_packs"), ResourcePacks: filepath.Join(root, "resource_packs"),
 		WorldsDir: filepath.Join(root, "worlds")}
-	plan, err := BuildPlan(src)
+	plan, err := modpack.BuildPlan(src)
 	if err != nil {
 		t.Fatal(err)
 	}
 	var kinds []string
 	for _, it := range plan.Items {
-		if it.Kind == KindDependency || strings.Contains(it.Name, "levimc.internal") {
+		if it.Kind == modpack.KindDependency || strings.Contains(it.Name, "levimc.internal") {
 			t.Fatalf("item %+v", it)
 		}
 		kinds = append(kinds, string(it.Kind)+":"+it.Name)
@@ -116,27 +172,37 @@ func TestExportContentPackagesAndModsInstallsBack(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := plan.Write(ctx, src, nil, Meta{ID: "modpack.local/p", Version: "1.0.0"}, f, nil); err != nil {
+	if err := plan.Write(ctx, src, nil, modpack.Meta{ID: "modpack.local/p", Version: "1.0.0"}, f, nil); err != nil {
 		t.Fatal(err)
 	}
 	f.Close()
-	d, err := pkgfile.ParseTOML(readEntry(t, out, "lip.toml"))
+	d, err := packagefile.Parse(readEntry(t, out, "lip.toml"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	e := d.SelectEntry("", pkgmodel.SideClient, "win-x64")
-	if len(e.McmodAssets()) != 3 || len(e.Deps) != 0 {
-		t.Fatalf("entry %+v", e)
-	}
+	e := d.SelectEntry("", "client", "win-x64")
+	var mcmodCount int
 	for _, a := range e.Assets {
-		if !a.Embedded() || a.Type == pkgmodel.AssetSelf {
+		if a.Type == "mcmod" {
+			mcmodCount++
+		}
+		if a.Src == nil || *a.Src == "" || a.Type == "self" {
 			t.Fatalf("asset %+v", a)
 		}
+	}
+	var nonGameDeps int
+	for _, dep := range e.Deps {
+		if dep.Key != "github.com/LiteLDev/minecraft" {
+			nonGameDeps++
+		}
+	}
+	if mcmodCount != 3 || nonGameDeps != 0 {
+		t.Fatalf("entry %+v", e)
 	}
 
 	// It installs back.
 	target := t.TempDir()
-	if err := newEngine(target).Install(ctx, []string{out}, false, false, false); err != nil {
+	if err := openEng(target).Install(ctx, []string{out}, engine.OperationOptions{}); err != nil {
 		t.Fatal(err)
 	}
 	for _, p := range []string{"mods/Chat/chat.dll", "mods/Raw/raw.dll", "mods/Other/o.dll",
@@ -146,35 +212,33 @@ func TestExportContentPackagesAndModsInstallsBack(t *testing.T) {
 			t.Errorf("%s: %v", p, err)
 		}
 	}
-	installed, _, _ := pkgfile.LoadWorkspace(target)
-	if len(installed.Packages) != 1 || install.LockedIdentity(&installed.Packages[0]) != "modpack.local/p" {
-		t.Fatalf("installed %+v", installed.Packages)
+	installed, _ := packagefile.ReadState(target)
+	if installed == nil || len(installed.Packages) != 1 || ids.Identity(installed.Packages[0].Manifest.ID, installed.Packages[0].Variant) != "modpack.local/p" {
+		t.Fatalf("installed %+v", installed)
 	}
 }
 
-func readEntry(t *testing.T, path, name string) []byte {
+func readEntry(t *testing.T, zipPath, name string) []byte {
 	t.Helper()
-	src, err := archive.OpenLocalZip(path)
+	zr, err := zip.OpenReader(zipPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	r, err := src.Open(name)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer r.Close()
-	var buf bytes.Buffer
-	buf.ReadFrom(r)
-	return buf.Bytes()
-}
-
-func TestDisplayIdentityHidesLevimcInternal(t *testing.T) {
-	for in, want := range map[string]string{
-		"levimc.internal/mcworld/sky": "mcworld/sky",
-		"github.com/a/b#client":       "github.com/a/b",
-	} {
-		if got := displayIdentity(in); got != want {
-			t.Errorf("displayIdentity(%q) = %q, want %q", in, got, want)
+	defer zr.Close()
+	for _, f := range zr.File {
+		if f.Name == name {
+			rc, err := f.Open()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer rc.Close()
+			b, err := io.ReadAll(rc)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return b
 		}
 	}
+	t.Fatalf("%s has no %s", zipPath, name)
+	return nil
 }

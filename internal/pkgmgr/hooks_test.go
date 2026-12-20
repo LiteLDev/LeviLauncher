@@ -13,8 +13,11 @@ func TestHookPolicyAndRunHooks(t *testing.T) {
 	ConfirmHooksUI = nil
 
 	ctx := context.Background()
-	if skipHooks(ctx) || confirmHooksFor(ctx) != nil {
-		t.Fatal("default: hooks run, no question (yes)")
+	if skipHooks(ctx) {
+		t.Fatal("default: hooks run")
+	}
+	if yes, err := confirmerFor(ctx).ConfirmHooks(ctx, nil); err != nil || !yes {
+		t.Fatalf("default confirmer = %v, %v; want true, nil", yes, err)
 	}
 	if !skipHooks(WithHookPolicy(ctx, HookPolicy{NoHooks: true})) {
 		t.Fatal("--no-hooks")
@@ -25,11 +28,11 @@ func TestHookPolicyAndRunHooks(t *testing.T) {
 	}
 	asked := 0
 	ConfirmHooksUI = func(context.Context, []HookConfirmation) (bool, error) { asked++; return false, nil }
-	if yes, _ := confirmHooksFor(ctx)(ctx, nil); yes || asked != 1 {
+	if yes, _ := confirmerFor(ctx).ConfirmHooks(ctx, nil); yes || asked != 1 {
 		t.Fatal("window confirmation not used")
 	}
 	cli := WithHookPolicy(ctx, HookPolicy{Confirm: func(context.Context, []HookConfirmation) (bool, error) { return true, nil }})
-	if yes, _ := confirmHooksFor(cli)(cli, nil); !yes || asked != 1 {
+	if yes, _ := confirmerFor(cli).ConfirmHooks(cli, nil); !yes || asked != 1 {
 		t.Fatal("the caller's confirmation wins")
 	}
 }

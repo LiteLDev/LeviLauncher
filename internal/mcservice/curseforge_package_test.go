@@ -7,18 +7,16 @@ import (
 	"time"
 
 	cftypes "github.com/liteldev/LeviLauncher/internal/curseforge/client/types"
-
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 )
 
 func TestCurseForgeLayoutPlaces(t *testing.T) {
-	full := &install.BedrockLayout{BehaviorPacks: "b", ResourcePacks: "r", SkinPacks: "s", Worlds: "w"}
-	noSkinsNoWorlds := &install.BedrockLayout{BehaviorPacks: "b", ResourcePacks: "r",
-		WorldsUnavailable: "needs a player profile"}
-	unavailable := &install.BedrockLayout{Unavailable: "turn on version isolation"}
+	full := &pkgmgr.BedrockLayout{BehaviorPacks: "b", ResourcePacks: "r", SkinPacks: "s", Worlds: "w"}
+	noSkinsNoWorlds := &pkgmgr.BedrockLayout{BehaviorPacks: "b", ResourcePacks: "r",
+		WorldsUnavailableReason: strPtr("needs a player profile")}
+	unavailable := &pkgmgr.BedrockLayout{UnavailableReason: strPtr("turn on version isolation")}
 	for _, tc := range []struct {
-		layout *install.BedrockLayout
+		layout *pkgmgr.BedrockLayout
 		file   string
 		want   bool
 	}{

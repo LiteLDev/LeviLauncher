@@ -13,7 +13,6 @@ import (
 
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/nativeinstall"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/xbox"
@@ -28,8 +27,7 @@ func init() {
 var excludedPackagePlayerDirs = map[string]bool{"shared": true, "9556213259376595538": true}
 
 // signedInPackageGamertag is the gamertag of the launcher's signed-in account,
-// or "" when signed out or when it takes more than 3 seconds (as the CLI's
-// lookupSignedInGamertag); replaced in tests.
+// or "" when signed out or when it takes more than 3 seconds; replaced in tests.
 var signedInPackageGamertag = func() string {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
@@ -53,22 +51,21 @@ var signedInPackageGamertag = func() string {
 	}
 }
 
-// pkgBedrockLayout is where the Bedrock content of packages of an
-// instance goes (assets of the types "mcpack", "mcaddon" and "mcworld"):
-// the shared packs of the instance, the worlds of a player as importing a
-// .mcworld does (of player when not ""), and every world of every player as
-// the worlds whose pack lists activating packs changes. An isolated GDK
-// instance keeps them inside its folder, the package workspace; any other
-// instance (not isolated, or UWP) keeps them in the shared game data
-// (games/com.mojang), which the layout names by absolute paths.
-func pkgBedrockLayout(workDir, player string) *install.BedrockLayout {
+func strPtr(s string) *string {
+	if s == "" {
+		return nil
+	}
+	return &s
+}
+
+// pkgBedrockLayout is where the Bedrock content of packages of an instance
+// goes (assets of the types "mcpack", "mcaddon" and "mcworld").
+func pkgBedrockLayout(workDir, player string) *pkgmgr.BedrockLayout {
 	name := filepath.Base(workDir)
 	return bedrockLayoutFor(workDir, GetContentRoots(name), GetVersionMeta(name).GameVersion, player)
 }
 
-func bedrockLayoutFor(workDir string, roots types.ContentRoots, gameVersion, player string) *install.BedrockLayout {
-	// A directory of the instance is named relative to it, any other by its
-	// absolute path.
+func bedrockLayoutFor(workDir string, roots types.ContentRoots, gameVersion, player string) *pkgmgr.BedrockLayout {
 	place := func(p string) (string, bool) {
 		if strings.TrimSpace(p) == "" {
 			return "", false
@@ -84,31 +81,27 @@ func bedrockLayoutFor(workDir string, roots types.ContentRoots, gameVersion, pla
 		}
 		return filepath.ToSlash(r), true
 	}
+	noGameData := "this instance cannot hold, as the launcher cannot find its game data"
 	behavior, okB := place(roots.BehaviorPacks)
 	resource, okR := place(roots.ResourcePacks)
 	if !okB || !okR {
-		return &install.BedrockLayout{Unavailable: "this instance cannot hold, as the launcher cannot find" +
-			" its game data"}
+		return &pkgmgr.BedrockLayout{UnavailableReason: &noGameData}
 	}
-	layout := &install.BedrockLayout{BehaviorPacks: behavior, ResourcePacks: resource}
+	layout := &pkgmgr.BedrockLayout{BehaviorPacks: behavior, ResourcePacks: resource}
 	if roots.PackageType == "uwp" {
-		// UWP keeps one com.mojang, without player profiles.
 		worlds, ok := place(roots.Worlds)
 		if !ok {
-			layout.WorldsUnavailable = "needs the worlds folder of the game, which the launcher cannot find"
+			layout.WorldsUnavailableReason = strPtr("needs the worlds folder of the game, which the launcher cannot find")
 		} else {
 			layout.Worlds = worlds
 		}
-		worldsDir := roots.Worlds
-		layout.TargetWorlds = func(string) ([]string, error) {
-			var out []string
-			for _, w := range subdirNames(worldsDir) {
-				if p, ok := place(filepath.Join(worldsDir, w)); ok {
-					out = append(out, p)
-				}
+		var targetWorlds []string
+		for _, w := range subdirNames(roots.Worlds) {
+			if p, ok := place(filepath.Join(roots.Worlds, w)); ok {
+				targetWorlds = append(targetWorlds, p)
 			}
-			return out, nil
 		}
+		layout.TargetWorlds = targetWorlds
 		if s, ok := place(roots.SkinPacks); ok && gameVersionAbove(gameVersion, "1.26.0.0") {
 			layout.SkinPacks = s
 		}
@@ -116,13 +109,9 @@ func bedrockLayoutFor(workDir string, roots types.ContentRoots, gameVersion, pla
 	}
 	users, okU := place(roots.UsersRoot)
 	if !okU {
-		return &install.BedrockLayout{Unavailable: "this instance cannot hold, as the launcher cannot find" +
-			" its game data"}
+		return &pkgmgr.BedrockLayout{UnavailableReason: &noGameData}
 	}
-	usersRoot := roots.UsersRoot
-	layout.TargetWorlds = func(root string) ([]string, error) {
-		return allPlayerWorlds(usersRoot, users), nil
-	}
+	layout.TargetWorlds = allPlayerWorlds(roots.UsersRoot, users)
 	if gameVersionAbove(gameVersion, "1.26.0.0") {
 		layout.SkinPacks = path.Join(path.Dir(resource), "skin_packs")
 	}
@@ -131,14 +120,13 @@ func bedrockLayoutFor(workDir string, roots types.ContentRoots, gameVersion, pla
 		player, reason = pkgWorldPlayer(roots.UsersRoot)
 	}
 	if player == "" {
-		layout.WorldsUnavailable = reason
+		layout.WorldsUnavailableReason = strPtr(reason)
 	} else {
 		layout.Worlds = users + "/" + player + "/games/com.mojang/minecraftWorlds"
 	}
 	return layout
 }
 
-// subdirNames are the names of the directories in dir, sorted.
 func subdirNames(dir string) []string {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
@@ -154,7 +142,6 @@ func subdirNames(dir string) []string {
 	return out
 }
 
-// playerDirs are the player profiles of an instance, sorted.
 func playerDirs(usersRoot string) []string {
 	entries, err := os.ReadDir(usersRoot)
 	if err != nil {
@@ -170,10 +157,6 @@ func playerDirs(usersRoot string) []string {
 	return out
 }
 
-// pkgWorldPlayer picks the player whose worlds get the world of an
-// "mcworld" asset, as importing a world without choosing a player does: the
-// only profile, else the profile of the signed-in account. It returns ""
-// and the reason when there is none.
 func pkgWorldPlayer(usersRoot string) (string, string) {
 	players := playerDirs(usersRoot)
 	switch len(players) {
@@ -197,9 +180,6 @@ func pkgWorldPlayer(usersRoot string) (string, string) {
 		" the account to use, or import the world on the content page"
 }
 
-// allPlayerWorlds are the worlds of every player of the instance, below the
-// Users folder usersRoot, which the layout names users (workspace-relative,
-// or absolute).
 func allPlayerWorlds(usersRoot, users string) []string {
 	var worlds []string
 	for _, p := range playerDirs(usersRoot) {
@@ -217,7 +197,6 @@ func allPlayerWorlds(usersRoot, users string) []string {
 	return worlds
 }
 
-// gameVersionAbove compares dotted numeric versions.
 func gameVersionAbove(v, than string) bool {
 	a, b := strings.Split(strings.TrimSpace(v), "."), strings.Split(than, ".")
 	for i := 0; i < len(a) || i < len(b); i++ {

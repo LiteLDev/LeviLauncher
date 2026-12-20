@@ -2,53 +2,55 @@ package pkgmgr
 
 import (
 	"context"
-	"fmt"
-	"io"
-	"net/http"
-	"time"
+	"strings"
 
+	lip "github.com/LiteLDev/lip/sdk/go"
+	"github.com/LiteLDev/lip/sdk/go/host"
+	"github.com/LiteLDev/lip/sdk/go/versions"
 	"github.com/liteldev/LeviLauncher/internal/curseforge"
 )
 
 // GameVersionFor is the game version of an instance (an absolute workspace
-// directory), which selects the files of CurseForge packages made for it;
-// mcservice sets it.
+// directory), which satisfies client game dependencies and selects CurseForge
+// files; mcservice sets it.
 var GameVersionFor func(workDir string) string
 
 // curseForgeAPIKey is LeviLauncher's CurseForge API key; replaced in tests.
 var curseForgeAPIKey = curseforge.APIKey
 
-// curseForgeTimeout bounds one request to the CurseForge API.
-const curseForgeTimeout = 30 * time.Second
-
-// readCurseForge is the engine's reader of the CurseForge API, or nil
-// without an API key (the engine then says it cannot read CurseForge).
-func readCurseForge() func(ctx context.Context, url string) ([]byte, error) {
-	key := curseForgeAPIKey()
+func optCurseForgeAPIKey() *string {
+	key := strings.TrimSpace(curseForgeAPIKey())
 	if key == "" {
 		return nil
 	}
-	return func(ctx context.Context, url string) ([]byte, error) {
-		ctx, cancel := context.WithTimeout(ctx, curseForgeTimeout)
-		defer cancel()
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
-		if err != nil {
-			return nil, err
-		}
-		req.Header.Set("x-api-key", key)
-		req.Header.Set("Accept", "application/json")
-		resp, err := engineHTTPClient.Do(req)
-		if err != nil {
-			return nil, err
-		}
-		defer resp.Body.Close()
-		body, err := io.ReadAll(io.LimitReader(resp.Body, 32<<20))
-		if err != nil {
-			return nil, err
-		}
-		if resp.StatusCode != http.StatusOK {
-			return nil, fmt.Errorf("HTTP %d", resp.StatusCode)
-		}
-		return body, nil
+	return &key
+}
+
+type launcherGameProvider struct {
+	workDir string
+}
+
+func (p launcherGameProvider) Installed(_ context.Context, workspace string) (*versions.GameVersion, error) {
+	if GameVersionFor == nil {
+		return nil, nil
+	}
+	dir := workspace
+	if dir == "" {
+		dir = p.workDir
+	}
+	raw := strings.TrimSpace(GameVersionFor(dir))
+	if raw == "" {
+		return nil, nil
+	}
+	if gv, ok := versions.ParseGame(raw); ok {
+		return &gv, nil
+	}
+	return &versions.GameVersion{Build: raw}, nil
+}
+
+func (p launcherGameProvider) Install(_ context.Context, _ string, _ versions.GameVersion, _ string, _ host.Reporter) error {
+	return &lip.Error{
+		Code:    lip.CodeGameVersionUnsupported,
+		Message: "installing or changing the game version is managed by LeviLauncher",
 	}
 }

@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/doc"
+	"github.com/liteldev/LeviLauncher/internal/modconfig/internal/doc"
 )
 
 // errUnsupported is returned when a change cannot be made in the text of a

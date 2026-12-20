@@ -13,16 +13,18 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/LiteLDev/lip/sdk/go/ids"
+	"github.com/LiteLDev/lip/sdk/go/packagefile"
 	json "github.com/goccy/go-json"
 
 	"github.com/liteldev/LeviLauncher/internal/content"
 	"github.com/liteldev/LeviLauncher/internal/mods"
 	"github.com/liteldev/LeviLauncher/internal/packages"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgfile"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/utils"
 )
+
+const packageFileName = "lip.toml"
 
 // Extensions are the file extensions an import accepts; directories are
 // accepted too.
@@ -226,7 +228,7 @@ func ArchiveIsLeviMC(zr *zip.Reader) bool {
 
 func archiveIsLeviMC(zr *zip.Reader) bool {
 	for _, f := range zr.File {
-		if normalizeEntry(f.Name) == pkgmodel.PackageFileName {
+		if normalizeEntry(f.Name) == packageFileName {
 			return true
 		}
 	}
@@ -334,7 +336,7 @@ func dirSkeleton(dir string) (*zip.Reader, error) {
 			return err
 		}
 		base := strings.ToLower(d.Name())
-		if base != "manifest.json" && base != pkgmodel.PackageFileName && !strings.HasSuffix(base, ".mcpack") {
+		if base != "manifest.json" && base != packageFileName && !strings.HasSuffix(base, ".mcpack") {
 			return nil
 		}
 		info, err := d.Info()
@@ -364,14 +366,14 @@ const ModpackPlatform = "win-x64"
 
 // ReadPackage reads the package file of a LeviMC package: lip.toml at the
 // root of a ZIP archive or a directory, or a .toml file itself.
-func ReadPackage(p string) (*pkgmodel.Document, error) {
+func ReadPackage(p string) (*packagefile.Document, error) {
 	var data []byte
 	info, err := os.Stat(p)
 	switch {
 	case err != nil:
 		return nil, err
 	case info.IsDir():
-		data, err = os.ReadFile(filepath.Join(p, pkgmodel.PackageFileName))
+		data, err = os.ReadFile(filepath.Join(p, packageFileName))
 	case strings.EqualFold(filepath.Ext(p), ".toml"):
 		data, err = os.ReadFile(p)
 	default:
@@ -379,7 +381,7 @@ func ReadPackage(p string) (*pkgmodel.Document, error) {
 		if zr, err = openZip(p); err == nil {
 			err = fs.ErrNotExist
 			for _, f := range zr.File {
-				if normalizeEntry(f.Name) == pkgmodel.PackageFileName {
+				if normalizeEntry(f.Name) == packageFileName {
 					var rc io.ReadCloser
 					if rc, err = f.Open(); err == nil {
 						data, err = io.ReadAll(rc)
@@ -393,24 +395,40 @@ func ReadPackage(p string) (*pkgmodel.Document, error) {
 	if err != nil {
 		return nil, err
 	}
-	return pkgfile.ParseTOML(data)
+	return packagefile.Parse(data)
 }
 
 // ClientEntry is the client entry of the default variant of a package.
-func ClientEntry(d *pkgmodel.Document) *pkgmodel.Entry {
-	return d.SelectEntry("", pkgmodel.SideClient, ModpackPlatform)
+func ClientEntry(d *packagefile.Document) *packagefile.Entry {
+	return d.SelectEntry("", "client", ModpackPlatform)
+}
+
+// EntryHasClientGame reports whether e declares a virtual dependency on the
+// client game (github.com/LiteLDev/minecraft or legacy alias bds with empty
+// build hint).
+func EntryHasClientGame(e *packagefile.Entry) bool {
+	if e == nil {
+		return false
+	}
+	for _, dep := range e.Deps {
+		if ck, err := ids.ClassifyDependency(dep.Key, dep.Range); err == nil &&
+			ck.Kind == "virtual" && (ck.BuildHint == nil || *ck.BuildHint == "") {
+			return true
+		}
+	}
+	return false
 }
 
 // IsMcmodpack reports whether the path is what a .mcmodpack file must be: a
 // LeviMC package whose client entry is that of a modpack ("@modpack") with
-// a game dependency (pkgmodel.MinecraftID). A server entry is ignored.
+// a game dependency. A server entry is ignored.
 func IsMcmodpack(p string) bool {
 	d, err := ReadPackage(p)
 	if err != nil {
 		return false
 	}
 	e := ClientEntry(d)
-	return e != nil && e.Modpack && e.Game != ""
+	return e != nil && e.Modpack && EntryHasClientGame(e)
 }
 
 // IsModpack reports whether the path is a LeviMC package whose client entry

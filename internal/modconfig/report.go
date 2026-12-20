@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/doc"
+	"github.com/liteldev/LeviLauncher/internal/modconfig/internal/doc"
 	"github.com/santhosh-tekuri/jsonschema/v6"
 	"golang.org/x/text/language"
 	"golang.org/x/text/message"

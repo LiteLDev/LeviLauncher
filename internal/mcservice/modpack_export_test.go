@@ -136,7 +136,8 @@ func TestExportedModpackInstallsOnItsGame(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if e := resimport.ClientEntry(d); e == nil || !e.Modpack || e.Game != "1.21.130" || len(e.Deps) != 0 {
+	e := resimport.ClientEntry(d)
+	if e == nil || !e.Modpack || len(e.Deps) != 1 || e.Deps[0].Key != "github.com/LiteLDev/minecraft" || e.Deps[0].Range != "1.21.130" {
 		t.Fatalf("entry %+v", e)
 	}
 

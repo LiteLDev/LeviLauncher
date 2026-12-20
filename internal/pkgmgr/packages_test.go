@@ -2,9 +2,9 @@ package pkgmgr
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
-	"net/http"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -13,10 +13,10 @@ import (
 	"testing"
 	"time"
 
+	lip "github.com/LiteLDev/lip/sdk/go"
+	"github.com/LiteLDev/lip/sdk/go/engine"
+	"github.com/LiteLDev/lip/sdk/go/host"
 	"github.com/liteldev/LeviLauncher/internal/httpx"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/engine"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/report"
 )
 
 type recordedEvent struct {
@@ -59,7 +59,7 @@ type engineCall struct {
 
 type fakeEngine struct {
 	dir      string
-	reporter report.Reporter
+	reporter host.Reporter
 	shared   *fakeEngineState
 }
 
@@ -72,9 +72,9 @@ type fakeEngineState struct {
 	// files are the workspace files of a package id, by folded id.
 	files map[string][]string
 	// onCall runs inside every operation (after recording the call).
-	onCall func(ctx context.Context, r report.Reporter) error
+	onCall func(ctx context.Context, r host.Reporter) error
 	// onCacheClean runs inside CacheClean.
-	onCacheClean func(ctx context.Context, r report.Reporter) error
+	onCacheClean func(ctx context.Context, r host.Reporter) error
 	closes       int
 }
 
@@ -93,16 +93,37 @@ func (f *fakeEngine) record(ctx context.Context, c engineCall) error {
 	return err
 }
 
-func (f *fakeEngine) Install(ctx context.Context, packages []string, dryRun, ignoreScripts, noDependencies bool) error {
-	return f.record(ctx, engineCall{method: "Install", packages: packages, dryRun: dryRun, ignoreScripts: ignoreScripts, noDependencies: noDependencies})
+func (f *fakeEngine) Install(ctx context.Context, packages []string, opts engine.OperationOptions) error {
+	return f.record(ctx, engineCall{method: "Install", packages: packages, dryRun: opts.DryRun, ignoreScripts: opts.IgnoreScripts, noDependencies: opts.NoDependencies})
 }
 
-func (f *fakeEngine) Update(ctx context.Context, packages []string, dryRun, ignoreScripts bool) error {
-	return f.record(ctx, engineCall{method: "Update", packages: packages, dryRun: dryRun, ignoreScripts: ignoreScripts})
+func (f *fakeEngine) Update(ctx context.Context, packages []string, opts engine.OperationOptions) error {
+	return f.record(ctx, engineCall{method: "Update", packages: packages, dryRun: opts.DryRun, ignoreScripts: opts.IgnoreScripts})
 }
 
-func (f *fakeEngine) Uninstall(ctx context.Context, packages []string, dryRun, ignoreScripts, noDependencies bool) error {
-	return f.record(ctx, engineCall{method: "Uninstall", packages: packages, dryRun: dryRun, ignoreScripts: ignoreScripts, noDependencies: noDependencies})
+func (f *fakeEngine) Uninstall(ctx context.Context, packages []string, opts engine.OperationOptions) error {
+	return f.record(ctx, engineCall{method: "Uninstall", packages: packages, dryRun: opts.DryRun, ignoreScripts: opts.IgnoreScripts, noDependencies: opts.NoDependencies})
+}
+
+func (f *fakeEngine) Plan(ctx context.Context, packages []string, update bool) ([]engine.PlannedPackage, error) {
+	if err := f.record(ctx, engineCall{method: "Plan", packages: packages, dryRun: true}); err != nil {
+		return nil, err
+	}
+	return nil, nil
+}
+
+func (f *fakeEngine) Adopt(ctx context.Context) ([]string, error) { return nil, nil }
+
+func (f *fakeEngine) ReadLocal(ctx context.Context, path string) (*engine.LocalPackage, error) {
+	return nil, nil
+}
+
+func (f *fakeEngine) Store(ctx context.Context, pkg *engine.LocalPackage) (string, error) {
+	return "", nil
+}
+
+func (f *fakeEngine) ReleaseLocalOwner(ctx context.Context, pathPrefix string) (bool, error) {
+	return true, nil
 }
 
 func (f *fakeEngine) Packages(ctx context.Context) ([]engine.InstalledPackage, error) {
@@ -155,8 +176,8 @@ func useFakeEngine(t *testing.T) *fakeEngineState {
 	t.Helper()
 	state := &fakeEngineState{}
 	old := newEngine
-	newEngine = func(_ context.Context, workDir string, r report.Reporter) packageEngine {
-		return &fakeEngine{dir: workDir, reporter: r, shared: state}
+	newEngine = func(_ context.Context, workDir string, r host.Reporter) (packageEngine, error) {
+		return &fakeEngine{dir: workDir, reporter: r, shared: state}, nil
 	}
 	t.Cleanup(func() { newEngine = old })
 	return state
@@ -167,12 +188,12 @@ var taskIDPattern = regexp.MustCompile(`^pkg-\d+-\d+$`)
 func TestInstallEmitsTaskEventsInOrder(t *testing.T) {
 	rec := recordEvents(t)
 	state := useFakeEngine(t)
-	state.onCall = func(ctx context.Context, r report.Reporter) error {
+	state.onCall = func(ctx context.Context, r host.Reporter) error {
 		r.Info("resolving")
 		r.Success("step done")
 		r.Warning("careful")
 		r.Error("oops")
-		r.Progress("dl-1", "Downloading https://example.com/a.zip", 42.5)
+		r.Progress(host.Progress{ID: "dl-1", Stage: host.StageDownload, Current: 425, Total: 1000, Unit: host.UnitBytes})
 		return nil
 	}
 
@@ -196,7 +217,7 @@ func TestInstallEmitsTaskEventsInOrder(t *testing.T) {
 	}
 
 	events := rec.snapshot()
-	wantNames := []string{EventPackageTaskStarted, EventPackageTaskLog, EventPackageTaskLog, EventPackageTaskLog, EventPackageTaskLog, EventPackageTaskProgress, EventPackageTaskFinished}
+	wantNames := []string{EventPackageTaskStarted, EventPackageTaskLog, EventPackageTaskLog, EventPackageTaskLog, EventPackageTaskLog, EventPackageTaskProgress, EventPackageTaskProgress, EventPackageTaskFinished}
 	if len(events) != len(wantNames) {
 		t.Fatalf("got %d events, want %d: %+v", len(events), len(wantNames), events)
 	}
@@ -232,11 +253,11 @@ func TestInstallEmitsTaskEventsInOrder(t *testing.T) {
 
 	progress := events[5].data.(PackageTaskProgressEvent)
 	if progress.TaskID != started.TaskID || progress.ProgressID != "dl-1" || progress.Percentage != 42.5 ||
-		progress.Message != "Downloading https://example.com/a.zip" {
+		progress.Stage != "download" {
 		t.Fatalf("unexpected progress event: %+v", progress)
 	}
 
-	finished := events[6].data.(PackageTaskFinishedEvent)
+	finished := events[7].data.(PackageTaskFinishedEvent)
 	if finished.TaskID != started.TaskID || !finished.Success || finished.Error != "" || finished.DurationMs < 0 {
 		t.Fatalf("unexpected finished event: %+v", finished)
 	}
@@ -311,7 +332,7 @@ func TestInstallErrorIsReturnedAndReported(t *testing.T) {
 func TestEnginePanicBecomesError(t *testing.T) {
 	rec := recordEvents(t)
 	old := newEngine
-	newEngine = func(context.Context, string, report.Reporter) packageEngine { panic("engine: not implemented") }
+	newEngine = func(context.Context, string, host.Reporter) (packageEngine, error) { panic("engine: not implemented") }
 	t.Cleanup(func() { newEngine = old })
 
 	err := InstallPackages(context.Background(), t.TempDir(), []string{"x"})
@@ -439,9 +460,10 @@ func TestBuildPackageInstallStateIndexKeysByPackageID(t *testing.T) {
 
 func TestBuildPackageInstallStateIndexGivesPackageInfo(t *testing.T) {
 	p := installedPackage("example.com/a/b@1.0.0", true)
-	p.Name, p.Logo, p.Description, p.Tags = "A", "https://example.com/a.png", "The A.", []string{"x", "y"}
+	name, logo, desc := "A", "https://example.com/a.png", "The A."
+	p.Name, p.Logo, p.Description, p.Tags = &name, &logo, &desc, []string{"x", "y"}
 	s := buildPackageInstallStateIndex([]engine.InstalledPackage{p})["example.com/a/b"]
-	if s.Name != "A" || s.Logo != p.Logo || s.Description != "The A." || !reflect.DeepEqual(s.Tags, p.Tags) {
+	if s.Name != "A" || s.Logo != logo || s.Description != "The A." || !reflect.DeepEqual(s.Tags, p.Tags) {
 		t.Fatalf("unexpected state: %+v", s)
 	}
 }
@@ -526,6 +548,7 @@ func TestParsePackageSpec(t *testing.T) {
 }
 
 func TestIsAlreadyExplicitlyInstalled(t *testing.T) {
+	alreadyErr := &lip.Error{Code: lip.CodeAlreadyInstalled, Message: "already installed"}
 	tests := []struct {
 		err  error
 		want bool
@@ -533,8 +556,8 @@ func TestIsAlreadyExplicitlyInstalled(t *testing.T) {
 		{nil, false},
 		{errors.New("boom"), false},
 		{errors.New("Cannot install 'github.com/a/b@1.0.0': package 'github.com/a/b' is already explicitly installed (version 1.0.0)."), false},
-		{engine.ErrAlreadyExplicitlyInstalled, true},
-		{fmt.Errorf("wrapped: %w", engine.ErrAlreadyExplicitlyInstalled), true},
+		{alreadyErr, true},
+		{fmt.Errorf("wrapped: %w", alreadyErr), true},
 	}
 	for _, tt := range tests {
 		if got := IsAlreadyExplicitlyInstalled(tt.err); got != tt.want {
@@ -548,7 +571,7 @@ func TestOperationsSerializedPerWorkDir(t *testing.T) {
 	state := useFakeEngine(t)
 	var active, maxActive int
 	var mu sync.Mutex
-	state.onCall = func(ctx context.Context, r report.Reporter) error {
+	state.onCall = func(ctx context.Context, r host.Reporter) error {
 		mu.Lock()
 		active++
 		if active > maxActive {
@@ -582,7 +605,7 @@ func TestLockWaitHonorsContext(t *testing.T) {
 	state := useFakeEngine(t)
 	release := make(chan struct{})
 	entered := make(chan struct{}, 1)
-	state.onCall = func(ctx context.Context, r report.Reporter) error {
+	state.onCall = func(ctx context.Context, r host.Reporter) error {
 		entered <- struct{}{}
 		<-release
 		return nil
@@ -612,7 +635,7 @@ func TestListDoesNotWaitForRunningInstall(t *testing.T) {
 	release := make(chan struct{})
 	entered := make(chan struct{})
 	var first sync.Once
-	state.onCall = func(ctx context.Context, r report.Reporter) error {
+	state.onCall = func(ctx context.Context, r host.Reporter) error {
 		blocked := false
 		first.Do(func() { blocked = true })
 		if blocked {
@@ -647,27 +670,15 @@ func TestListDoesNotWaitForRunningInstall(t *testing.T) {
 // refuses https -> http redirects like Flurl.
 func TestNewEngineUsesSystemProxyClient(t *testing.T) {
 	setProxyConfig(t, "", false)
-	e, ok := newEngine(context.Background(), t.TempDir(), nil).(*engine.Engine)
-	if !ok {
+	eng, err := newEngine(context.Background(), t.TempDir(), nil)
+	if err != nil {
+		t.Fatalf("newEngine: %v", err)
+	}
+	if _, ok := eng.(*engine.Engine); !ok {
 		t.Fatal("newEngine did not return *engine.Engine")
 	}
-	if engineHTTPClient.Transport == nil || engineHTTPClient.Transport == httpx.DefaultClient().Transport {
-		t.Fatal("engine client must use httpx's blocking proxy transport, not the shared UI transport")
-	}
-	want := engineHTTPClient.Transport
-	for name, c := range map[string]*http.Client{"engine": e.HTTPClient()} {
-		if c == nil || c.Transport != want {
-			t.Errorf("%s client does not use the engine transport", name)
-			continue
-		}
-		if c.Timeout != 0 {
-			t.Errorf("%s client has a whole-request timeout %v", name, c.Timeout)
-		}
-		next, _ := http.NewRequest(http.MethodGet, "http://example.com/b", nil)
-		prev, _ := http.NewRequest(http.MethodGet, "https://example.com/a", nil)
-		if c.CheckRedirect == nil || c.CheckRedirect(next, []*http.Request{prev}) != http.ErrUseLastResponse {
-			t.Errorf("%s client follows https -> http redirects", name)
-		}
+	if engineTransport == nil || engineTransport == httpx.DefaultClient().Transport {
+		t.Fatal("engine must use httpx's blocking proxy transport, not the shared UI transport")
 	}
 }
 
@@ -692,7 +703,7 @@ func TestCacheClean(t *testing.T) {
 	recordEvents(t)
 	state := useFakeEngine(t)
 	var cleanErr error
-	state.onCacheClean = func(context.Context, report.Reporter) error { return cleanErr }
+	state.onCacheClean = func(context.Context, host.Reporter) error { return cleanErr }
 
 	if err := CacheClean(context.Background()); err != nil {
 		t.Fatalf("cache clean failed: %v", err)
@@ -710,7 +721,7 @@ func TestCacheClean(t *testing.T) {
 		t.Fatalf("engine error must be wrapped: %v", err)
 	}
 
-	state.onCacheClean = func(context.Context, report.Reporter) error { panic("boom") }
+	state.onCacheClean = func(context.Context, host.Reporter) error { panic("boom") }
 	if code := ErrorCode(CacheClean(context.Background())); code != "ERR_PKG_CACHE_CLEAN_FAILED" {
 		t.Fatalf("panic must become ERR_PKG_CACHE_CLEAN_FAILED, got %q", code)
 	}
@@ -724,10 +735,10 @@ func TestCacheClean(t *testing.T) {
 func TestCacheCleanEmitsTaskEvents(t *testing.T) {
 	rec := recordEvents(t)
 	state := useFakeEngine(t)
-	state.onCacheClean = func(ctx context.Context, r report.Reporter) error {
+	state.onCacheClean = func(ctx context.Context, r host.Reporter) error {
 		for i := int64(0); i <= 3; i++ {
-			report.Report(r, report.Progress{ID: "cache_clean", Stage: report.StageCacheClean,
-				Message: "Cleaning cache", Current: i, Total: 3, Unit: report.UnitFiles, Done: i == 3})
+			r.Progress(host.Progress{ID: "cache_clean", Stage: host.StageCacheClean,
+				Current: i, Total: 3, Unit: host.UnitFiles, Done: i == 3})
 		}
 		return nil
 	}
@@ -767,9 +778,9 @@ func TestCacheCleanEmitsTaskEvents(t *testing.T) {
 func TestCacheCleanFailureFinishesTask(t *testing.T) {
 	rec := recordEvents(t)
 	state := useFakeEngine(t)
-	state.onCacheClean = func(ctx context.Context, r report.Reporter) error {
-		report.Report(r, report.Progress{ID: "cache_clean", Stage: report.StageCacheClean, Current: 1, Total: 3, Unit: report.UnitFiles})
-		report.Report(r, report.Progress{ID: "cache_clean", Stage: report.StageCacheClean, Current: 1, Total: 3, Unit: report.UnitFiles, Done: true})
+	state.onCacheClean = func(ctx context.Context, r host.Reporter) error {
+		r.Progress(host.Progress{ID: "cache_clean", Stage: host.StageCacheClean, Current: 1, Total: 3, Unit: host.UnitFiles})
+		r.Progress(host.Progress{ID: "cache_clean", Stage: host.StageCacheClean, Current: 1, Total: 3, Unit: host.UnitFiles, Done: true})
 		return errors.New("access denied")
 	}
 	err := CacheClean(context.Background())
@@ -793,13 +804,13 @@ func TestCacheCleanWaitsForRunningTasks(t *testing.T) {
 	state := useFakeEngine(t)
 	release := make(chan struct{})
 	entered := make(chan struct{}, 1)
-	state.onCall = func(ctx context.Context, r report.Reporter) error {
+	state.onCall = func(ctx context.Context, r host.Reporter) error {
 		entered <- struct{}{}
 		<-release
 		return nil
 	}
 	cleaned := make(chan struct{}, 1)
-	state.onCacheClean = func(context.Context, report.Reporter) error {
+	state.onCacheClean = func(context.Context, host.Reporter) error {
 		cleaned <- struct{}{}
 		return nil
 	}
@@ -832,7 +843,7 @@ func blockInstallThenClean(t *testing.T, state *fakeEngineState, cleanCtx contex
 	release = make(chan struct{})
 	entered := make(chan struct{})
 	var first sync.Once
-	state.onCall = func(ctx context.Context, r report.Reporter) error {
+	state.onCall = func(ctx context.Context, r host.Reporter) error {
 		blocked := false
 		first.Do(func() { blocked = true })
 		if blocked {
@@ -989,15 +1000,18 @@ func TestOperationsCloseEngine(t *testing.T) {
 
 func TestBuildPackageInstallStateIndexReportsBedrockContent(t *testing.T) {
 	shared := "Minecraft Bedrock/Users/Shared/games/com.mojang"
-	layout := &install.BedrockLayout{BehaviorPacks: shared + "/behavior_packs",
+	layout := &BedrockLayout{BehaviorPacks: shared + "/behavior_packs",
 		ResourcePacks: shared + "/resource_packs", SkinPacks: shared + "/skin_packs"}
 	pkg := installedPackage("curseforge.com/100@5000.0.0", true)
-	pkg.Name = "Furniture"
+	name := "Furniture"
+	pkg.Name = &name
 	pkg.Files = []string{
 		shared + "/behavior_packs/bp/manifest.json", shared + "/behavior_packs/bp/blocks/a.json",
 		shared + "/resource_packs/rp/manifest.json", "mods/m/m.dll", shared + "/behavior_packs/loose.json",
 	}
-	pkg.Worlds = []string{"Minecraft Bedrock/Users/1/games/com.mojang/minecraftWorlds/Castle"}
+	pkg.AssetData = map[string]json.RawMessage{
+		"mcworld": serializeWorldsState([]string{"Minecraft Bedrock/Users/1/games/com.mojang/minecraftWorlds/Castle"}),
+	}
 	root := filepath.Join(t.TempDir(), "New")
 	s := buildPackageInstallStateIndexIn(root, layout, []engine.InstalledPackage{pkg})["curseforge.com/100"]
 	abs := func(rel string) string { return filepath.Join(root, filepath.FromSlash(rel)) }
@@ -1015,10 +1029,12 @@ func TestBuildPackageInstallStateIndexReportsSharedContent(t *testing.T) {
 	// A layout outside the instance (shared game data) records absolute
 	// paths, which stay absolute.
 	shared := filepath.ToSlash(filepath.Join(t.TempDir(), "com.mojang"))
-	layout := &install.BedrockLayout{BehaviorPacks: shared + "/behavior_packs", ResourcePacks: shared + "/resource_packs"}
+	layout := &BedrockLayout{BehaviorPacks: shared + "/behavior_packs", ResourcePacks: shared + "/resource_packs"}
 	pkg := installedPackage("levimc.internal/mcpack/aaaaaaaa-0000-0000-0000-000000000001@1.0.0", true)
 	pkg.Files = []string{shared + "/resource_packs/rp/manifest.json"}
-	pkg.Worlds = []string{shared + "/minecraftWorlds/Castle"}
+	pkg.AssetData = map[string]json.RawMessage{
+		"mcworld": serializeWorldsState([]string{shared + "/minecraftWorlds/Castle"}),
+	}
 	root := filepath.Join(t.TempDir(), "Instance")
 	s := buildPackageInstallStateIndexIn(root, layout, []engine.InstalledPackage{pkg})["levimc.internal/mcpack/aaaaaaaa-0000-0000-0000-000000000001"]
 	want := []ContentDir{

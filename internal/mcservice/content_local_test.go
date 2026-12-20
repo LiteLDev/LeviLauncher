@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/LiteLDev/lip/sdk/go/ids"
+	"github.com/LiteLDev/lip/sdk/go/packagefile"
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/config"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgfile"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/versions"
 )
@@ -53,13 +53,20 @@ func setupContentInstance(t *testing.T) string {
 
 func installedIDs(t *testing.T, dir string) []string {
 	t.Helper()
-	lf, _, err := pkgfile.LoadWorkspace(dir)
+	sf, err := packagefile.ReadState(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
 	var out []string
-	for i := range lf.Packages {
-		out = append(out, install.LockedIdentity(&lf.Packages[i])+"@"+install.LockedVersion(&lf.Packages[i]))
+	if sf == nil {
+		return out
+	}
+	for i := range sf.Packages {
+		p := &sf.Packages[i]
+		if p.Manifest == nil {
+			continue
+		}
+		out = append(out, ids.Identity(p.Manifest.ID, p.Variant)+"@"+p.Manifest.Version)
 	}
 	sort.Strings(out)
 	return out
@@ -185,15 +192,15 @@ func TestInstallContentIntoSharedUWPData(t *testing.T) {
 		}
 	}
 	// The state records the files outside the instance by their absolute paths.
-	lf, _, _ := pkgfile.LoadWorkspace(dir)
+	sf, _ := packagefile.ReadState(dir)
 	found := false
-	for _, p := range lf.Packages {
+	for _, p := range sf.Packages {
 		for _, f := range p.Files {
 			found = found || f == filepath.ToSlash(filepath.Join(com, "resource_packs", "aaaaaaaa-0000-0000-0000-000000000009", "manifest.json"))
 		}
 	}
 	if !found {
-		t.Fatalf("state %+v", lf.Packages)
+		t.Fatalf("state %+v", sf.Packages)
 	}
 	// A mod needs GDK.
 	mod := filepath.Join(files, "m.mcmod")

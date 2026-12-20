@@ -8,8 +8,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/doc"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
+	"github.com/LiteLDev/lip/sdk/go/packagefile"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 )
 
@@ -143,14 +142,12 @@ func TestInstalledPackages(t *testing.T) {
 			pkgmgr.PackageKey("github.com/o/legacy"):             {ID: "github.com/o/legacy", Installed: true, InstalledVersion: "1.0.0"},
 		}, nil
 	}
-	manifest := doc.NewObject()
-	manifest.Set("id", "github.com/LiteLDev/LegacyMoney")
-	manifest.Set("version", "0.9.1")
-	loadWorkspace = func(string) (*pkgmodel.LockFile, bool, error) {
-		return &pkgmodel.LockFile{Packages: []pkgmodel.LockedPackage{{
-			Manifest: manifest, Explicit: true,
-			Files: []string{"mods/LegacyMoney/LegacyMoney.dll", "mods/LegacyMoney/manifest.json", "config/x.json"},
-		}}}, true, nil
+	loadWorkspace = func(string) (*packagefile.StateFile, error) {
+		return &packagefile.StateFile{Packages: []packagefile.StatePackage{{
+			Manifest: &packagefile.Document{ID: "github.com/LiteLDev/LegacyMoney", Version: "0.9.1"},
+			Explicit: true,
+			Files:    []string{"mods/LegacyMoney/LegacyMoney.dll", "mods/LegacyMoney/manifest.json", "config/x.json"},
+		}}}, nil
 	}
 	got, err := InstalledPackages(context.Background(), t.TempDir())
 	if err != nil {

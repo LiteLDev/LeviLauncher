@@ -2,10 +2,8 @@ package pkgmgr
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io"
-	"log"
 	"net/http"
 	"path/filepath"
 	"runtime"
@@ -14,38 +12,44 @@ import (
 	"sync"
 	"time"
 
+	lip "github.com/LiteLDev/lip/sdk/go"
+	"github.com/LiteLDev/lip/sdk/go/engine"
+	"github.com/LiteLDev/lip/sdk/go/host"
+	"github.com/LiteLDev/lip/sdk/go/ids"
 	"github.com/liteldev/LeviLauncher/internal/httpx"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/engine"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/httpclient"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/ref"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/report"
+	"github.com/liteldev/LeviLauncher/internal/liphost"
 )
 
 const defaultTaskTimeout = 5 * time.Minute
 
 // packageEngine is the subset of *engine.Engine the adapter uses.
 type packageEngine interface {
-	Install(ctx context.Context, packages []string, dryRun, ignoreScripts, noDependencies bool) error
-	Update(ctx context.Context, packages []string, dryRun, ignoreScripts bool) error
-	Uninstall(ctx context.Context, packages []string, dryRun, ignoreScripts, noDependencies bool) error
+	Install(ctx context.Context, requests []string, options engine.OperationOptions) error
+	Update(ctx context.Context, requests []string, options engine.OperationOptions) error
+	Uninstall(ctx context.Context, requests []string, options engine.OperationOptions) error
+	Plan(ctx context.Context, requests []string, update bool) ([]engine.PlannedPackage, error)
 	Packages(ctx context.Context) ([]engine.InstalledPackage, error)
+	Adopt(ctx context.Context) ([]string, error)
+	ReadLocal(ctx context.Context, path string) (*engine.LocalPackage, error)
+	Store(ctx context.Context, pkg *engine.LocalPackage) (string, error)
+	ReleaseLocalOwner(ctx context.Context, pathPrefix string) (bool, error)
 	CacheClean(ctx context.Context) error
+	Close() error
 }
 
 var _ packageEngine = (*engine.Engine)(nil)
 
-// BedrockLayoutFor is where the Bedrock content of packages of an
-// instance (an absolute workspace directory) goes: the instance's packs
-// and worlds, the worlds of the player when not "" (WithPlayer). nil leaves
-// the engine's server layout; mcservice sets it.
-var BedrockLayoutFor func(workDir, player string) *install.BedrockLayout
+// BedrockLayoutFor is where the Bedrock content of packages of an instance
+// (an absolute workspace directory) goes: the instance's packs and worlds, the
+// worlds of the player when not "" (WithPlayer). nil leaves the default
+// layout; mcservice sets it.
+var BedrockLayoutFor func(workDir, player string) *BedrockLayout
 
 type playerKey struct{}
 
-// WithPlayer is a context whose package operations put the worlds of
-// "mcworld" assets into the worlds of the player (a folder under the Users
-// folder of the game data), instead of the player the layout picks.
+// WithPlayer is a context whose package operations put the worlds of "mcworld"
+// assets into the worlds of the player (a folder under the Users folder of the
+// game data), instead of the player the layout picks.
 func WithPlayer(ctx context.Context, player string) context.Context {
 	if ctx == nil {
 		ctx = context.Background()
@@ -62,60 +66,69 @@ func playerOf(ctx context.Context) string {
 	return p
 }
 
-// newEngine builds the engine for an absolute workspace directory (empty
-// for directory-independent calls such as CacheClean); replaced in tests.
-// It turns on the engine's temporary compatibility layer for tooth.json
-// dependencies on "X#client" (internal/pkgcore/engine/compat_legacy_variants.go).
-var newEngine = func(ctx context.Context, workDir string, r report.Reporter) packageEngine {
-	options := engine.Options{GithubProxy: EffectiveGithubProxy(), HTTPClient: engineHTTPClient, LegacyRoleVariants: true}
+// engineTransport carries the engine's git requests and downloads. Its
+// transport follows the Windows system proxy and waits for PAC/WPAD resolution
+// instead of falling back to a direct connection.
+var engineTransport http.RoundTripper = httpx.NewBlockingProxyTransport()
+
+// openSDK opens a real lip SDK Engine for workDir.
+func openSDK(ctx context.Context, workDir string, r host.Reporter) (*engine.Engine, error) {
+	opts := engine.EngineOptions{
+		Side:               "client",
+		Platform:           HostPlatform(),
+		LegacyRoleVariants: true,
+		ProtectedDirs:      []string{modsDirName},
+	}
+	if proxy := EffectiveGithubProxy(); proxy != "" {
+		opts.GithubProxy = &proxy
+	}
+	var layout *BedrockLayout
 	if BedrockLayoutFor != nil && workDir != "" {
-		options.BedrockLayout = BedrockLayoutFor(workDir, playerOf(ctx))
+		layout = BedrockLayoutFor(workDir, playerOf(ctx))
 	}
-	if GameVersionFor != nil && workDir != "" {
-		options.GameVersion = GameVersionFor(workDir)
+	env := liphost.NewEnvironment(liphost.PackageCacheDir(), engineTransport)
+	apiKey := ""
+	if k := optCurseForgeAPIKey(); k != nil {
+		apiKey = *k
 	}
-	if read := readCurseForge(); read != nil {
-		options.ReadCurseForge = read
+	h := host.Host{
+		GameProvider:   launcherGameProvider{workDir: workDir},
+		CommandRunner:  hostCommandRunner(),
+		Reporter:       r,
+		Confirmer:      confirmerFor(ctx),
+		AssetHandler:   newClientAssetHandler(layout),
+		SourceProvider: newClientSourceProvider(apiKey, env),
+		Environment:    env,
 	}
-	options.ConfirmHooks = confirmHooksFor(ctx)
-	configureHostEngine(&options)
-	return engine.New(workDir, options, r)
+	ws := workDir
+	if ws == "" {
+		ws = liphost.PackageCacheDir()
+	}
+	return engine.Open(ws, opts, h)
 }
 
-// engineHTTPClient carries the engine's git requests and downloads. Its
-// transport follows the Windows system proxy and
-// waits for PAC/WPAD resolution instead of
-// falling back to a direct connection. It has no overall timeout (downloads
-// use an idle timeout, git requests their own contexts) and, like Flurl,
-// refuses https -> http redirects.
-var engineHTTPClient = &http.Client{
-	Transport:     httpx.NewBlockingProxyTransport(),
-	CheckRedirect: httpclient.CheckRedirect,
+// newEngine builds the SDK engine for an absolute workspace directory (empty
+// for directory-independent calls such as CacheClean); replaced in tests.
+var newEngine = func(ctx context.Context, workDir string, r host.Reporter) (packageEngine, error) {
+	return openSDK(ctx, workDir, r)
 }
 
 // dirLocks serializes writing operations per workspace so the workspace
-// (.lip/state.json) has one writer at a time. List does not take it:
-// a List during an install reads the last saved state file, which the
-// engine replaces atomically.
+// (.lip/state.json) has one writer at a time.
 var dirLocks sync.Map // lock key -> chan struct{} (capacity 1)
 
-// cacheLock lets package operations share the download cache while
-// CacheClean waits for them and removes it exclusively. List does not take
-// it: it never touches the cache.
+// cacheLock lets package operations share the download cache while CacheClean
+// waits for them and removes it exclusively.
 var cacheLock ctxRWLock
 
-// ctxRWLock is a writer-preferring read/write lock whose waits honour a
-// context. Like sync.RWMutex, a waiting writer holds back new readers so
-// CacheClean is not starved by back-to-back installs.
 type ctxRWLock struct {
 	mu             sync.Mutex
 	readers        int
 	writer         bool
 	writersWaiting int
-	changed        chan struct{} // closed and dropped on every state change
+	changed        chan struct{}
 }
 
-// waitCh returns the channel closed on the next state change; l.mu is held.
 func (l *ctxRWLock) waitCh() chan struct{} {
 	if l.changed == nil {
 		l.changed = make(chan struct{})
@@ -123,7 +136,6 @@ func (l *ctxRWLock) waitCh() chan struct{} {
 	return l.changed
 }
 
-// notify wakes all waiters; l.mu is held.
 func (l *ctxRWLock) notify() {
 	if l.changed != nil {
 		close(l.changed)
@@ -174,7 +186,6 @@ func (l *ctxRWLock) Lock(ctx context.Context) error {
 		case <-ctx.Done():
 			l.mu.Lock()
 			l.writersWaiting--
-			// Readers held back by this writer may proceed now.
 			l.notify()
 			l.mu.Unlock()
 			return ctx.Err()
@@ -195,7 +206,6 @@ func (l *ctxRWLock) Unlock() {
 }
 
 func dirLockKey(dir string) string {
-	// Resolve junctions/symlinks so aliases of one instance share a lock.
 	if resolved, err := filepath.EvalSymlinks(dir); err == nil {
 		dir = resolved
 	}
@@ -238,9 +248,8 @@ func resolveWorkDir(workDir string) (string, error) {
 }
 
 // callEngine builds an engine and runs fn, turning panics raised on the
-// calling goroutine into errors. With usesCache, it holds cacheLock (shared)
-// for the call.
-func callEngine(ctx context.Context, workDir string, r report.Reporter, usesCache bool, fn func(context.Context, packageEngine) error) (err error) {
+// calling goroutine into errors.
+func callEngine(ctx context.Context, workDir string, r host.Reporter, usesCache bool, fn func(context.Context, packageEngine) error) (err error) {
 	if usesCache {
 		if err := cacheLock.RLock(ctx); err != nil {
 			return err
@@ -252,17 +261,17 @@ func callEngine(ctx context.Context, workDir string, r report.Reporter, usesCach
 			err = fmt.Errorf("package engine panic: %v", p)
 		}
 	}()
-	eng := newEngine(ctx, workDir, r)
+	eng, err := newEngine(ctx, workDir, r)
+	if err != nil {
+		return err
+	}
 	if c, ok := eng.(io.Closer); ok {
 		defer c.Close()
 	}
 	return fn(ctx, eng)
 }
 
-// runPackageTask runs one operation on workDir. With track, it emits
-// package_task_started, forwards reports as package_task_log/package_task_progress and
-// ends with package_task_finished. With exclusive (a writing operation), it
-// holds workDir's lock and a shared cacheLock for the whole operation.
+// runPackageTask runs one operation on workDir.
 func runPackageTask(ctx context.Context, method string, workDir string, packages []string, track, exclusive bool, fn func(context.Context, packageEngine) error) error {
 	dir, err := resolveWorkDir(workDir)
 	if err != nil {
@@ -273,7 +282,7 @@ func runPackageTask(ctx context.Context, method string, workDir string, packages
 
 	var meta packageTaskMeta
 	var tracker *taskReporter
-	var reporter report.Reporter = logReporter{}
+	var reporter host.Reporter = logReporter{}
 	if track {
 		meta = newTaskMeta(method, dir, packages)
 		tracker = newTaskReporter(meta)
@@ -289,8 +298,6 @@ func runPackageTask(ctx context.Context, method string, workDir string, packages
 			}
 			defer unlock()
 		}
-		// An installation written by an earlier launcher version, which used
-		// older state file key names, is converted before the engine reads it.
 		migrated, err := migrateWorkspaceState(dir)
 		if err != nil {
 			return err
@@ -298,22 +305,10 @@ func runPackageTask(ctx context.Context, method string, workDir string, packages
 		if migrated {
 			message := "Converted the state file of this instance from the keys of the package manager before v0.40" +
 				" (\"platform\" and \"runtime\") to \"side\" and \"platform\"."
-			if tracker != nil {
-				tracker.Info(message)
-			} else {
-				log.Printf("pkg info: %s", message)
-			}
+			reporter.Info(message)
 		}
-		// Before an operation changes the instance, the content no package
-		// owns is recorded as the content packages it is (adoption).
 		if exclusive {
-			adoptLocked(dir, func(msg string) {
-				if tracker != nil {
-					tracker.Info(msg)
-				} else {
-					log.Printf("pkg info: %s", msg)
-				}
-			})
+			adoptLocked(ctx, dir, reporter)
 		}
 		return callEngine(ctx, dir, reporter, exclusive, fn)
 	}()
@@ -324,7 +319,6 @@ func runPackageTask(ctx context.Context, method string, workDir string, packages
 	return err
 }
 
-// finishTask ends the bars r still has open, then sends package_task_finished.
 func finishTask(meta packageTaskMeta, r *taskReporter, err error) {
 	r.close()
 	if err != nil {
@@ -335,9 +329,7 @@ func finishTask(meta packageTaskMeta, r *taskReporter, err error) {
 }
 
 // CacheClean clears the package download cache once running package operations
-// have finished. It is a tracked task with Method "CacheClean", an empty
-// Target (the cache is shared by all instances) and no packages; it starts
-// before waiting for those operations, so the wait shows as a running task.
+// have finished.
 func CacheClean(ctx context.Context) error {
 	if ctx == nil {
 		ctx = context.Background()
@@ -366,7 +358,7 @@ func CacheClean(ctx context.Context) error {
 func InstallPackages(ctx context.Context, workDir string, packages []string) error {
 	pkgs := normalizePackages(packages)
 	return runPackageTask(ctx, "Install", workDir, pkgs, true, true, func(ctx context.Context, e packageEngine) error {
-		return e.Install(ctx, pkgs, false, skipHooks(ctx), false)
+		return e.Install(ctx, pkgs, engine.OperationOptions{IgnoreScripts: skipHooks(ctx)})
 	})
 }
 
@@ -374,91 +366,127 @@ func InstallPackages(ctx context.Context, workDir string, packages []string) err
 func UpdatePackages(ctx context.Context, workDir string, packages []string) error {
 	pkgs := normalizePackages(packages)
 	return runPackageTask(ctx, "Update", workDir, pkgs, true, true, func(ctx context.Context, e packageEngine) error {
-		return e.Update(ctx, pkgs, false, skipHooks(ctx))
+		return e.Update(ctx, pkgs, engine.OperationOptions{IgnoreScripts: skipHooks(ctx)})
 	})
 }
 
-// UninstallPackages uninstalls packages (identities or sources) from workDir. With
-// noDependencies, dependencies that become unused are kept.
+// UninstallPackages uninstalls packages (identities or sources) from workDir.
 func UninstallPackages(ctx context.Context, workDir string, packages []string, noDependencies bool) error {
 	pkgs := normalizePackages(packages)
 	return runPackageTask(ctx, "Uninstall", workDir, pkgs, true, true, func(ctx context.Context, e packageEngine) error {
-		return e.Uninstall(ctx, pkgs, false, skipHooks(ctx), noDependencies)
+		return e.Uninstall(ctx, pkgs, engine.OperationOptions{IgnoreScripts: skipHooks(ctx), NoDependencies: noDependencies})
 	})
 }
 
-// PackageInstallState describes the installed package of a workspace with
-// one package id.
+// ReadLocalPackage reads a local content path as a *engine.LocalPackage via
+// Engine.ReadLocal (delegated to LeviLauncher's SourceProvider).
+func ReadLocalPackage(ctx context.Context, workDir, path string) (*engine.LocalPackage, error) {
+	dir, err := resolveWorkDir(workDir)
+	if err != nil {
+		return nil, err
+	}
+	ctx, cancel := normalizeCtx(ctx)
+	defer cancel()
+	eng, err := newEngine(ctx, dir, logReporter{})
+	if err != nil {
+		return nil, err
+	}
+	defer eng.Close()
+	return eng.ReadLocal(ctx, path)
+}
+
+// StoreLocalPackage stores a LocalPackage read by ReadLocalPackage in
+// <workDir>/.lip/local/<sha256> and returns its absolute path.
+func StoreLocalPackage(ctx context.Context, workDir string, pkg *engine.LocalPackage) (string, error) {
+	dir, err := resolveWorkDir(workDir)
+	if err != nil {
+		return "", err
+	}
+	ctx, cancel := normalizeCtx(ctx)
+	defer cancel()
+	eng, err := newEngine(ctx, dir, logReporter{})
+	if err != nil {
+		return "", err
+	}
+	defer eng.Close()
+	return eng.Store(ctx, pkg)
+}
+
+// ReleaseLocalOwner drops the state record of a droppable locally-sourced
+// package owning files under pathPrefix (e.g. "mods/<folder>/") without
+// touching workspace files.
+func ReleaseLocalOwner(ctx context.Context, workDir, pathPrefix string) (bool, error) {
+	dir, err := resolveWorkDir(workDir)
+	if err != nil {
+		return false, err
+	}
+	ctx, cancel := normalizeCtx(ctx)
+	defer cancel()
+	unlock, err := lockDir(ctx, dir)
+	if err != nil {
+		return false, err
+	}
+	defer unlock()
+	eng, err := newEngine(ctx, dir, logReporter{})
+	if err != nil {
+		return false, err
+	}
+	defer eng.Close()
+	return eng.ReleaseLocalOwner(ctx, pathPrefix)
+}
+
+// PackageInstallState describes the installed package of a workspace with one
+// package id.
 type PackageInstallState struct {
-	// Identity is the identity the workspace records (<id>[#<variant>]),
-	// e.g. "github.com/LiteLDev/LeviLamina#client" for a workspace migrated
-	// from tooth_lock.json. Update and uninstall the package by it.
-	Identity string
-	// ID is the package id as recorded, Variant the variant ("" for none).
+	Identity          string
 	ID                string
 	Variant           string
 	Installed         bool
 	ExplicitInstalled bool
 	InstalledVersion  string
-	// Folders are the mod folders the workspace records as the package's
-	// files ("mods/<folder>/..."), sorted case-insensitively; nil when it
-	// records none.
-	Folders []string
-	// Name is the name the package file gives the package; "" for none.
-	Name string
-	// Logo, Description and Tags are the info.logo, info.description and
-	// info.tags of the package file; empty for none.
-	Logo        string
-	Description string
-	Tags        []string
-	// Content is the Bedrock content the package installed: the folders of
-	// its packs and the worlds of its "mcworld" assets, as absolute paths;
-	// nil when it installed none (or the layout of the workspace is
-	// unknown).
-	Content []ContentDir
+	Folders           []string
+	Name              string
+	Logo              string
+	Description       string
+	Tags              []string
+	Content           []ContentDir
 }
 
 // ContentDir is a folder of Bedrock content of a package.
 type ContentDir struct {
-	// Kind is "behavior", "resource" or "skin" for a pack, "world" for a
-	// world.
 	Kind string
 	Path string
 }
 
-// PackageSpec is a package argument "<id>[#<variant>][@<version>]" or an
-// entry of List ("<identity>@<version>").
+// PackageSpec is a package argument "<id>[#<variant>][@<version>]" or an entry
+// of List ("<identity>@<version>").
 type PackageSpec struct {
 	ID      string
 	Variant string
-	// Version is the part after "@" (a version, or another ref
-	// such as "branch:main"); "" when there is none.
 	Version string
 }
 
-// Identity is the identity of s: its id, followed by "#" and the variant
-// when there is one.
+// Identity is the identity of s: its id, followed by "#" and the variant when
+// there is one.
 func (s PackageSpec) Identity() string {
-	return ref.Identity(s.ID, s.Variant)
+	return ids.Identity(s.ID, s.Variant)
 }
 
-// ParsePackageSpec parses "<id>[#<variant>][@<version>]" as the engine parses
-// a remote repository source: everything after the first "@" is the ref,
-// and a "#" before it starts the variant.
+// ParsePackageSpec parses "<id>[#<variant>][@<version>]" as the SDK parses a
+// remote repository source.
 func ParsePackageSpec(raw string) (PackageSpec, bool) {
 	spec := strings.TrimSpace(raw)
 	if spec == "" {
 		return PackageSpec{}, false
 	}
-	if r, _, ok := ref.TryParse(spec, false); ok && r.Kind == ref.KindSpec {
-		out := PackageSpec{ID: r.Target, Variant: r.Variant}
-		if r.GitRef != nil {
-			out.Version = r.GitRef.String()
+	if parsed, ok := ids.ParseSpec(spec); ok {
+		out := PackageSpec{ID: parsed.ID, Variant: parsed.Variant}
+		if parsed.Version != nil {
+			out.Version = *parsed.Version
 		}
 		return out, true
 	}
-	// List entries come from the engine; split them leniently so a version
-	// or variant the engine would not accept as an argument still yields a state.
+	// List entries may contain arbitrary refs or legacy variants; split leniently.
 	head, version := spec, ""
 	if at := strings.IndexByte(spec, '@'); at >= 0 {
 		head, version = spec[:at], strings.TrimSpace(spec[at+1:])
@@ -477,23 +505,23 @@ func ParsePackageSpec(raw string) (PackageSpec, bool) {
 // PackageKey is the key of a package id in ListPackageStates: the id folded
 // ASCII case-insensitively, as the engine compares package ids.
 func PackageKey(id string) string {
-	return ref.Fold(strings.TrimSpace(id))
+	return ids.PackageKey(strings.TrimSpace(id))
 }
 
-// buildPackageInstallStateIndex indexes installed packages by package id
-// (PackageKey). When several variants of one id are installed, the
-// explicitly installed one is kept, otherwise the first.
+func optString(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}
+
 func buildPackageInstallStateIndex(packages []engine.InstalledPackage) map[string]PackageInstallState {
 	return buildPackageInstallStateIndexIn("", nil, packages)
 }
 
-// buildPackageInstallStateIndexIn is buildPackageInstallStateIndex with the
-// Bedrock content of the packages of the workspace workDir with layout.
-func buildPackageInstallStateIndexIn(workDir string, layout *install.BedrockLayout,
+func buildPackageInstallStateIndexIn(workDir string, layout *BedrockLayout,
 	packages []engine.InstalledPackage) map[string]PackageInstallState {
 	states := make(map[string]PackageInstallState)
-	// Every variant of a package id keeps its folders: the retained state
-	// stands for all of them.
 	filesByKey := make(map[string][]string)
 	worldsByKey := make(map[string][]string)
 	merge := func(explicit bool) {
@@ -503,9 +531,8 @@ func buildPackageInstallStateIndexIn(workDir string, layout *install.BedrockLayo
 			}
 			key := PackageKey(p.ID)
 			filesByKey[key] = append(filesByKey[key], p.Files...)
-			worldsByKey[key] = append(worldsByKey[key], p.Worlds...)
+			worldsByKey[key] = append(worldsByKey[key], ReadWorldsFromAssetData(p.AssetData)...)
 			if _, exists := states[key]; exists {
-				// Explicit packages are merged first, so the first one wins.
 				continue
 			}
 			states[key] = PackageInstallState{
@@ -515,9 +542,9 @@ func buildPackageInstallStateIndexIn(workDir string, layout *install.BedrockLayo
 				Installed:         true,
 				ExplicitInstalled: p.Explicit,
 				InstalledVersion:  p.Version,
-				Name:              p.Name,
-				Logo:              p.Logo,
-				Description:       p.Description,
+				Name:              optString(p.Name),
+				Logo:              optString(p.Logo),
+				Description:       optString(p.Description),
 				Tags:              append([]string(nil), p.Tags...),
 			}
 		}
@@ -534,11 +561,6 @@ func buildPackageInstallStateIndexIn(workDir string, layout *install.BedrockLayo
 	return states
 }
 
-// modFolders returns the folders of the "mods/<folder>/<file>" paths in
-// files, without duplicates and sorted case-insensitively. Only files at the
-// top of a mod folder count: a package with files deeper in another mod's
-// folder only (a shader pack in mods/arke/shaderpacks/<pack>/) adds to that
-// mod rather than being it.
 func modFolders(files []string) []string {
 	seen := make(map[string]bool)
 	var out []string
@@ -560,10 +582,7 @@ func modFolders(files []string) []string {
 	return out
 }
 
-// contentDirs are the folders of the packs among files (workspace-relative
-// paths "<pack folder of layout>/<pack>/...") and the worlds, as absolute
-// paths under workDir, without duplicates and in order.
-func contentDirs(workDir string, layout *install.BedrockLayout, files, worlds []string) []ContentDir {
+func contentDirs(workDir string, layout *BedrockLayout, files, worlds []string) []ContentDir {
 	roots := []struct{ kind, dir string }{
 		{"behavior", layout.BehaviorPacks}, {"resource", layout.ResourcePacks}, {"skin", layout.SkinPacks},
 	}
@@ -577,7 +596,7 @@ func contentDirs(workDir string, layout *install.BedrockLayout, files, worlds []
 		seen[key] = true
 		p := filepath.FromSlash(rel)
 		if !filepath.IsAbs(p) {
-			p = filepath.Join(workDir, p) // a layout outside the instance records absolute paths
+			p = filepath.Join(workDir, p)
 		}
 		out = append(out, ContentDir{Kind: kind, Path: filepath.Clean(p)})
 	}
@@ -601,7 +620,6 @@ func contentDirs(workDir string, layout *install.BedrockLayout, files, worlds []
 	return out
 }
 
-// modFolderOf returns <folder> of a workspace path "mods/<folder>/...".
 func modFolderOf(file string) (string, bool) {
 	f := strings.ReplaceAll(strings.TrimSpace(file), `\`, "/")
 	parts := strings.Split(f, "/")
@@ -611,12 +629,9 @@ func modFolderOf(file string) (string, bool) {
 	return parts[1], true
 }
 
-// ListPackageStates returns the installed packages of workDir keyed by
-// package id (PackageKey), with the mod folders their files record; the
-// first call for an instance adopts its content first (AdoptContentOnce).
+// ListPackageStates returns the installed packages of workDir keyed by package
+// id (PackageKey), with the mod folders their files record.
 func ListPackageStates(ctx context.Context, workDir string) (map[string]PackageInstallState, error) {
-	// The first time the launcher opens the instance, the content no package
-	// owns is recorded as the content packages it is.
 	AdoptContentOnce(ctx, workDir)
 	var packages []engine.InstalledPackage
 	err := runPackageTask(ctx, "List", workDir, nil, false, false, func(ctx context.Context, e packageEngine) error {
@@ -627,7 +642,7 @@ func ListPackageStates(ctx context.Context, workDir string) (map[string]PackageI
 	if err != nil {
 		return nil, err
 	}
-	var layout *install.BedrockLayout
+	var layout *BedrockLayout
 	if BedrockLayoutFor != nil {
 		layout = BedrockLayoutFor(workDir, "")
 	}
@@ -635,8 +650,7 @@ func ListPackageStates(ctx context.Context, workDir string) (map[string]PackageI
 }
 
 // GetPackageInstallState returns the state of the package with the id of
-// packageRef ("<id>[#<variant>][@<version>]"; variant and version are
-// ignored) in workDir; zero when no variant of it is installed.
+// packageRef in workDir; zero when no variant of it is installed.
 func GetPackageInstallState(ctx context.Context, workDir string, packageRef string) (PackageInstallState, error) {
 	spec, ok := ParsePackageSpec(packageRef)
 	if !ok {
@@ -650,7 +664,7 @@ func GetPackageInstallState(ctx context.Context, workDir string, packageRef stri
 }
 
 // IsPackageExplicitlyInstalled reports whether a package with the id of
-// packageRef is installed explicitly (not only as a dependency) in workDir.
+// packageRef is installed explicitly in workDir.
 func IsPackageExplicitlyInstalled(ctx context.Context, workDir string, packageRef string) (bool, error) {
 	state, err := GetPackageInstallState(ctx, workDir, packageRef)
 	if err != nil {
@@ -659,99 +673,81 @@ func IsPackageExplicitlyInstalled(ctx context.Context, workDir string, packageRe
 	return state.ExplicitInstalled, nil
 }
 
-// isAlreadyExplicitlyInstalled reports whether err is the engine's refusal to
-// install a package that is already explicitly installed.
 func isAlreadyExplicitlyInstalled(err error) bool {
-	return errors.Is(err, engine.ErrAlreadyExplicitlyInstalled)
+	return lip.CodeOf(err) == lip.CodeAlreadyInstalled
 }
 
 // IsAlreadyExplicitlyInstalled reports whether err is the engine's refusal to
-// install a package that is already explicitly installed (the engine asks to run
-// update instead).
+// install a package that is already explicitly installed.
 func IsAlreadyExplicitlyInstalled(err error) bool {
 	return isAlreadyExplicitlyInstalled(err)
 }
 
-// The checks of LeviLauncher's compatibility with tooth.json packages
-// (internal/pkgcore/engine/compat_legacy_variants.go):
-//   - IsClientVariantNotInPackageToml: a request "X#client" ("X#client_<y>")
-//     found nothing because the release is read from a lip.toml, which keeps
-//     the client build in "X" ("X#<y>"); IsClientVariantNotInToothJSON: a
-//     tooth.json release without that label.
-//   - IsClientBuildInRoleVariant: a request "X" over an installed lip.toml
-//     "X" whose release is read from a tooth.json keeping its client build
-//     in "X#client".
-//   - IsRoleBuildClash: a failure to solve because a tooth.json "X#client"
-//     and a lip.toml "X" cannot both be installed.
 func IsClientVariantNotInPackageToml(err error) bool {
-	return errors.Is(err, engine.ErrClientVariantNotInPackageToml)
+	return lip.CodeOf(err) == lip.CodeClientVariantInTOML
 }
 
 func IsClientVariantNotInToothJSON(err error) bool {
-	return errors.Is(err, engine.ErrClientVariantNotInToothJSON)
+	return lip.CodeOf(err) == lip.CodeClientVariantInTooth
 }
 
 func IsClientBuildInRoleVariant(err error) bool {
-	return errors.Is(err, engine.ErrClientBuildInRoleVariant)
+	return lip.CodeOf(err) == lip.CodeClientBuildInRole
 }
 
 func IsRoleBuildClash(err error) bool {
-	return errors.Is(err, engine.ErrRoleBuildClash)
+	return lip.CodeOf(err) == lip.CodeRoleBuildClash
 }
 
 // PlannedPackage is a package an install or update would leave installed
 // (PlanPackages).
 type PlannedPackage struct {
 	Identity, ID, Variant, Version string
-	// FromToothJSON: read from a tooth.json (as LeviLauncher's compatibility
-	// layer records it).
-	FromToothJSON bool
-}
-
-// planner is the dry run of LeviLauncher's compatibility layer
-// (internal/pkgcore/engine/compat_legacy_variants.go).
-type planner interface {
-	Plan(ctx context.Context, update bool, packages []string) ([]engine.PlannedPackage, error)
+	Action                         string
+	FromToothJSON                  bool
 }
 
 // PlanPackages runs an install (or, with update, an update) of packages in
-// workDir as a dry run and returns the packages it would leave installed.
+// workDir as a dry run and returns the planned package changes.
 func PlanPackages(ctx context.Context, workDir string, update bool, packages []string) ([]PlannedPackage, error) {
 	pkgs := normalizePackages(packages)
 	var out []PlannedPackage
 	err := runPackageTask(ctx, "Plan", workDir, pkgs, false, true, func(ctx context.Context, e packageEngine) error {
-		p, ok := e.(planner)
-		if !ok {
-			return errors.New("pkg: the engine cannot plan")
-		}
-		planned, err := p.Plan(ctx, update, pkgs)
+		planned, err := e.Plan(ctx, pkgs, update)
 		for _, pp := range planned {
-			out = append(out, PlannedPackage{Identity: pp.Identity, ID: pp.ID, Variant: pp.Variant,
-				Version: pp.Version, FromToothJSON: pp.FromToothJSON})
+			id, variant, _ := strings.Cut(pp.Identity, "#")
+			out = append(out, PlannedPackage{
+				Identity:      pp.Identity,
+				ID:            id,
+				Variant:       variant,
+				Version:       pp.Version,
+				Action:        pp.Action,
+				FromToothJSON: pp.FromToothJSON,
+			})
 		}
 		return err
 	})
 	return out, err
 }
 
-// IsNoPackageFound reports whether err is the engine's failure to find a package
-// that can be installed in the workspace for a package argument (for
-// example a variant the package does not have).
+// IsNoPackageFound reports whether err is the engine's failure to find a
+// package that can be installed in the workspace for a package argument.
 func IsNoPackageFound(err error) bool {
-	return errors.Is(err, engine.ErrNoPackageFound)
+	switch lip.CodeOf(err) {
+	case lip.CodeUnresolved, lip.CodeClientVariantInTOML, lip.CodeClientVariantInTooth:
+		return true
+	}
+	return false
 }
 
-// formatEngineError is the full message of an engine error, as the engine reports
-// it.
 func formatEngineError(err error) string {
 	if err == nil {
 		return ""
 	}
-	return engine.FormatError(err)
+	return err.Error()
 }
 
-// ErrorMessage is the full message of an error of a package operation, as
-// the engine reports it.
+// ErrorMessage is the full message of an error of a package operation.
 func ErrorMessage(err error) string {
 	return formatEngineError(err)
 }

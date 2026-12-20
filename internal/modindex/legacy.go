@@ -4,8 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
-	pkgref "github.com/liteldev/LeviLauncher/internal/pkgcore/ref"
+	lipids "github.com/LiteLDev/lip/sdk/go/ids"
 )
 
 // Legacy client variants. A release read from a tooth.json (format 3 and
@@ -32,7 +31,7 @@ func LegacyClientBase(name string) (base string, ok bool) {
 	if name == legacyClientVariant {
 		return "", true
 	}
-	if rest, found := strings.CutPrefix(name, legacyClientVariant+"_"); found && pkgref.IsValidVariant(rest) {
+	if rest, found := strings.CutPrefix(name, legacyClientVariant+"_"); found && lipids.IsValidVariant(rest) {
 		return rest, true
 	}
 	return "", false
@@ -63,12 +62,12 @@ func SameVariant(a, b string) bool {
 }
 
 // DisplayIdentity is an identity ("<id>[#<variant>]") as the launcher shows
-// it: without the domain levimc.internal (pkgmodel.DisplayID),
+// it: without the domain levimc.internal (ids.DisplayID),
 // "<id>#client" as "<id>", "<id>#client_<y>" as "<id>#<y>". The identity
 // itself (what the workspace records) is never rewritten, and the result is
 // never a key to look a package up by.
 func DisplayIdentity(identity string) string {
-	identity = pkgmodel.DisplayID(identity)
+	identity = lipids.DisplayID(identity)
 	id, variant, found := strings.Cut(identity, "#")
 	if !found {
 		return identity

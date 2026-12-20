@@ -234,7 +234,7 @@ func TestHandToLipStartsLipWithURI(t *testing.T) {
 	if err := HandToLip(r); err != nil {
 		t.Fatal(err)
 	}
-	if gotLip != "/opt/lip" || gotLink != "levimc://install/github.com/a/b?side=server&version=1.0.0" {
+	if gotLip != "/opt/lip" || gotLink != "levimc://install/github.com/a/b?version=1.0.0&side=server" {
 		t.Fatalf("started %q %q", gotLip, gotLink)
 	}
 	findLip = func() (string, error) { return "", ErrLipNotFound }

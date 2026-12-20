@@ -9,7 +9,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/gdkversions"
 	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/modpack"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
+	"github.com/LiteLDev/lip/sdk/go/ids"
 	"github.com/liteldev/LeviLauncher/internal/resimport"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/utils"
@@ -49,10 +49,12 @@ func PrepareModpackImport(path string) types.ModpackImportInfo {
 	info.ID, info.Version = d.ID, d.Version
 	info.Name = d.ID
 	if d.Info != nil {
-		if strings.TrimSpace(d.Info.Name) != "" {
-			info.Name = d.Info.Name
+		if d.Info.Name != nil && strings.TrimSpace(*d.Info.Name) != "" {
+			info.Name = *d.Info.Name
 		}
-		info.Description = d.Info.Description
+		if d.Info.Description != nil {
+			info.Description = *d.Info.Description
+		}
 	}
 	entry := resimport.ClientEntry(d)
 	if entry == nil {
@@ -60,21 +62,23 @@ func PrepareModpackImport(path string) types.ModpackImportInfo {
 		return info
 	}
 	info.Modpack = entry.Modpack
-	if strings.EqualFold(filepath.Ext(info.Path), ModpackFileExtension) && (!entry.Modpack || entry.Game == "") {
+	if strings.EqualFold(filepath.Ext(info.Path), ModpackFileExtension) && (!entry.Modpack || !resimport.EntryHasClientGame(entry)) {
 		info.ErrorCode = resimport.ErrNotAModpack
 		return info
 	}
-	// The game dependency (pkgmodel.MinecraftID) is Game, not one of Deps.
 	var ranges, gameRanges []string
-	if entry.Game != "" {
-		gameRanges = append(gameRanges, entry.Game)
-	}
 	for _, dep := range entry.Deps {
-		switch {
-		case strings.EqualFold(strings.SplitN(dep.Key, "#", 2)[0], modpack.LeviLaminaID):
-			ranges = append(ranges, dep.Range)
-		case pkgmodel.IsClientGame(dep.Key):
+		ck, err := ids.ClassifyDependency(dep.Key, dep.Range)
+		if err != nil {
+			continue
+		}
+		switch ck.Kind {
+		case "virtual":
 			gameRanges = append(gameRanges, dep.Range)
+		case "normal":
+			if ck.ID != nil && strings.EqualFold(*ck.ID, modpack.LeviLaminaID) {
+				ranges = append(ranges, dep.Range)
+			}
 		}
 	}
 	info.LeviLaminaRange = strings.Join(ranges, " ")

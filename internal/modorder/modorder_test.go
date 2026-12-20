@@ -6,32 +6,40 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/LiteLDev/lip/sdk/go/packagefile"
 	json "github.com/goccy/go-json"
-
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/doc"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 )
 
-func lockedPackage(t *testing.T, id, deps, folder string) pkgmodel.LockedPackage {
-	t.Helper()
-	entry := `{"side":"client","platform":"win-x64"`
-	if deps != "" {
-		entry += `,"deps":{` + deps + `}`
+func statePackage(id string, deps []packagefile.Dependency, folder string) packagefile.StatePackage {
+	return packagefile.StatePackage{
+		Manifest: &packagefile.Document{
+			Format:  4,
+			ID:      id,
+			Version: "1.0.0",
+			Variants: []packagefile.VariantEntries{
+				{
+					Name: "",
+					Entries: []packagefile.Entry{
+						{
+							Side:     "client",
+							Platform: "win-x64",
+							Deps:     deps,
+						},
+					},
+				},
+			},
+		},
+		Explicit: true,
+		Ref:      id,
+		Files:    []string{"mods/" + folder + "/manifest.json", "mods/" + folder + "/x.dll"},
 	}
-	entry += `}`
-	v, err := doc.ParseJSON([]byte(`{"format":4,"id":"`+id+`","version":"1.0.0","variants":{"":[`+entry+`]}}`), "x")
-	if err != nil {
-		t.Fatal(err)
-	}
-	return pkgmodel.LockedPackage{Manifest: v.(*doc.Object), Explicit: true, Ref: id,
-		Files: []string{"mods/" + folder + "/manifest.json", "mods/" + folder + "/x.dll"}}
 }
 
 func TestOrderDependenciesFirstTiesByName(t *testing.T) {
-	packages := []pkgmodel.LockedPackage{
-		lockedPackage(t, "github.com/a/Zeta", `"github.com/a/Core":"*"`, "Zeta"),
-		lockedPackage(t, "github.com/a/Core", "", "Core"),
-		lockedPackage(t, "github.com/a/Alpha", `"github.com/a/Zeta":"^1.0.0"`, "Alpha"),
+	packages := []packagefile.StatePackage{
+		statePackage("github.com/a/Zeta", []packagefile.Dependency{{Key: "github.com/a/Core", Range: "*"}}, "Zeta"),
+		statePackage("github.com/a/Core", nil, "Core"),
+		statePackage("github.com/a/Alpha", []packagefile.Dependency{{Key: "github.com/a/Zeta", Range: "^1.0.0"}}, "Alpha"),
 	}
 	got := order([]string{"Alpha", "Core", "Loose", "Zeta", "beta"}, packages, "client", "win-x64")
 	want := []string{"beta", "Core", "Loose", "Zeta", "Alpha"}

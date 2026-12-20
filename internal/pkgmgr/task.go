@@ -10,7 +10,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/report"
+	"github.com/LiteLDev/lip/sdk/go/host"
 )
 
 const (
@@ -43,9 +43,8 @@ type PackageTaskLogEvent struct {
 
 // PackageTaskProgressEvent is one update of a progress bar of a task; updates
 // with the same ProgressID replace each other. Structured updates carry
-// Stage (a report.Stage), Current and Total counted in Unit, and Done on the
-// bar's last update. Legacy updates (Reporter.Progress) carry only Message
-// and Percentage, with an empty Stage.
+// Stage (a host.ProgressStage), Current and Total counted in Unit, and Done on
+// the bar's last update.
 type PackageTaskProgressEvent struct {
 	TaskID     string   `json:"taskId"`
 	Method     string   `json:"method"`
@@ -152,20 +151,27 @@ func emitTaskLog(meta packageTaskMeta, level string, message string, raw string)
 	})
 }
 
-func emitTaskProgress(meta packageTaskMeta, progressID string, message string, percentage float64) {
-	emitEvent(EventPackageTaskProgress, PackageTaskProgressEvent{
-		TaskID:     meta.TaskID,
-		Method:     meta.Method,
-		Target:     meta.Target,
-		Packages:   append([]string{}, meta.Packages...),
-		Timestamp:  currentUnixMilli(),
-		ProgressID: strings.TrimSpace(progressID),
-		Message:    strings.TrimSpace(message),
-		Percentage: percentage,
-	})
+func progressPercentage(p host.Progress) float64 {
+	if p.Total <= 0 {
+		if p.Done {
+			return 100
+		}
+		return 0
+	}
+	if p.Current <= 0 {
+		return 0
+	}
+	if p.Current >= p.Total {
+		return 100
+	}
+	return float64(p.Current) * 100 / float64(p.Total)
 }
 
-func emitTaskStructuredProgress(meta packageTaskMeta, p report.Progress) {
+func emitTaskStructuredProgress(meta packageTaskMeta, p host.Progress) {
+	pkg := ""
+	if p.Package != nil {
+		pkg = *p.Package
+	}
 	emitEvent(EventPackageTaskProgress, PackageTaskProgressEvent{
 		TaskID:        meta.TaskID,
 		Method:        meta.Method,
@@ -173,14 +179,12 @@ func emitTaskStructuredProgress(meta packageTaskMeta, p report.Progress) {
 		Packages:      append([]string{}, meta.Packages...),
 		Timestamp:     currentUnixMilli(),
 		ProgressID:    strings.TrimSpace(p.ID),
-		Message:       strings.TrimSpace(p.Message),
-		Percentage:    p.Percentage(),
+		Percentage:    progressPercentage(p),
 		Stage:         string(p.Stage),
-		Package:       p.Package,
+		Package:       pkg,
 		Current:       p.Current,
 		Total:         p.Total,
 		Unit:          string(p.Unit),
-		Item:          p.Item,
 		Done:          p.Done,
 		Indeterminate: p.Total <= 0 && !p.Done && p.Stage != "",
 	})
@@ -204,10 +208,7 @@ func emitTaskFinished(meta packageTaskMeta, success bool, taskError string) {
 }
 
 // progressInterval is the minimum time between two forwarded updates of one
-// bar that only advance Current or change Item. It limits how often a bar is
-// redrawn, never what it shows: every forwarded value is a measured one, and
-// an update held back goes out at most progressInterval after the last one
-// forwarded.
+// bar that only advance Current.
 const progressInterval = 100 * time.Millisecond
 
 // progressNow is the clock of the progress throttle; replaced in tests.
@@ -221,11 +222,11 @@ var progressAfterFunc = func(d time.Duration, f func()) (stop func() bool) {
 
 // barState is what a taskReporter remembers of one open bar.
 type barState struct {
-	last    report.Progress  // last forwarded update
-	sentAt  time.Time        // when last was forwarded
-	pending *report.Progress // latest update held back since, if any
-	stop    func() bool      // cancels the scheduled send of pending, if any
-	seq     uint64           // numbers scheduled sends, so a stale one is ignored
+	last    host.Progress  // last forwarded update
+	sentAt  time.Time      // when last was forwarded
+	pending *host.Progress // latest update held back since, if any
+	stop    func() bool    // cancels the scheduled send of pending, if any
+	seq     uint64         // numbers scheduled sends, so a stale one is ignored
 }
 
 // taskReporter forwards engine reports of one task as package_task_* events.
@@ -258,20 +259,8 @@ func (r *taskReporter) Warning(message string) { r.logMessage("warning", message
 
 func (r *taskReporter) Error(message string) { r.logMessage("error", message) }
 
-// Progress forwards a legacy update as is; its sources throttle themselves
-// (download progress moves in steps of at least 0.1%).
-func (r *taskReporter) Progress(id string, message string, percentage float64) {
-	emitTaskProgress(r.meta, id, message, percentage)
-}
-
-// ReportProgress forwards structured progress. It always forwards the first
-// update of a bar, its Done update, an update that reaches a known total and
-// one that changes the bar's Stage or Total; other updates of a bar (a new
-// Current or Item, as per-file bars send for every file) go out at most once
-// per progressInterval. The latest update held back is sent when that
-// interval ends, unless a later update of its bar went out first, so a bar
-// never shows a value older than progressInterval.
-func (r *taskReporter) ReportProgress(p report.Progress) {
+// Progress forwards structured host.Progress updates with per-bar throttling.
+func (r *taskReporter) Progress(p host.Progress) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.closed {
@@ -306,8 +295,7 @@ func (r *taskReporter) ReportProgress(p report.Progress) {
 	emitTaskStructuredProgress(r.meta, p)
 }
 
-// cancel stops the scheduled send of bar's held-back update. A nil bar (one
-// not open yet) has nothing scheduled.
+// cancel stops the scheduled send of bar's held-back update.
 func (bar *barState) cancel() {
 	if bar != nil && bar.stop != nil {
 		bar.stop()
@@ -315,9 +303,7 @@ func (bar *barState) cancel() {
 	}
 }
 
-// sendPending is the scheduled send of bar's held-back update. It does
-// nothing if the reporter was closed, bar finished, or the send numbered seq
-// was cancelled because bar forwarded an update since.
+// sendPending is the scheduled send of bar's held-back update.
 func (r *taskReporter) sendPending(id string, bar *barState, seq uint64) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -334,9 +320,7 @@ func (r *taskReporter) sendPending(id string, bar *barState, seq uint64) {
 }
 
 // close ends every bar still open with one Done update carrying its latest
-// measured values (the one held back, if any), so a bar the engine left open
-// still ends Done, and drops structured updates from then on. finishTask
-// calls it before package_task_finished.
+// measured values (the one held back, if any).
 func (r *taskReporter) close() {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -365,14 +349,13 @@ func (r *taskReporter) close() {
 // logReporter writes engine reports of untracked (quiet) calls to the log.
 type logReporter struct{}
 
-func (logReporter) Info(message string)              { log.Printf("pkg info: %s", message) }
-func (logReporter) Success(message string)           { log.Printf("pkg success: %s", message) }
-func (logReporter) Warning(message string)           { log.Printf("pkg warning: %s", message) }
-func (logReporter) Error(message string)             { log.Printf("pkg error: %s", message) }
-func (logReporter) Progress(string, string, float64) {}
-func (logReporter) ReportProgress(report.Progress)   {}
+func (logReporter) Info(message string)    { log.Printf("pkg info: %s", message) }
+func (logReporter) Success(message string) { log.Printf("pkg success: %s", message) }
+func (logReporter) Warning(message string) { log.Printf("pkg warning: %s", message) }
+func (logReporter) Error(message string)   { log.Printf("pkg error: %s", message) }
+func (logReporter) Progress(host.Progress) {}
 
 var (
-	_ report.ProgressReporter = (*taskReporter)(nil)
-	_ report.ProgressReporter = logReporter{}
+	_ host.Reporter = (*taskReporter)(nil)
+	_ host.Reporter = logReporter{}
 )

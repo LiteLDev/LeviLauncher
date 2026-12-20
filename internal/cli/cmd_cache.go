@@ -10,7 +10,7 @@ import (
 	"strings"
 
 	"github.com/liteldev/LeviLauncher/internal/apppath"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/dirs"
+	"github.com/liteldev/LeviLauncher/internal/liphost"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 )
 
@@ -34,7 +34,7 @@ type cacheResult struct {
 
 // Seams replaced by tests.
 var (
-	cachePackageDir   = dirs.CacheDir
+	cachePackageDir   = liphost.PackageCacheDir
 	cachePackageClean = pkgmgr.CacheClean
 	// cacheDownloadDirs hold files downloaded or copied for an import.
 	cacheDownloadDirs = func() []string { return []string{apppath.DownloadsDir(), apppath.ImportsDir()} }

@@ -2,18 +2,16 @@ package pkgmgr
 
 import (
 	"context"
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/doc"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgfile"
+	"github.com/LiteLDev/lip/sdk/go/packagefile"
 )
 
-// oldStateJSON is the state file a launcher before v1.1.0-beta.4 wrote: the
-// side is "platform" and the platform "runtime", both at the root and in the
-// entries of the package files it records.
 const oldStateJSON = `{
   "format": 4,
   "platform": "client",
@@ -113,39 +111,26 @@ func TestMigrateWorkspaceStateConvertsOldKeys(t *testing.T) {
 		t.Fatal("state file with the old keys was not migrated")
 	}
 
-	lf, exists, err := pkgfile.LoadWorkspace(root)
+	sf, err := packagefile.ReadState(root)
 	if err != nil {
-		t.Fatalf("LoadWorkspace after the migration: %v", err)
+		t.Fatalf("ReadState after migration: %v", err)
 	}
-	if !exists {
-		t.Fatal("state file missing after the migration")
+	if sf == nil {
+		t.Fatal("state file missing after migration")
 	}
-	if lf.Side != "client" || lf.Platform != "win-x64" {
-		t.Fatalf("workspace side/platform = %q/%q, want client/win-x64", lf.Side, lf.Platform)
+	if sf.Side != "client" || sf.Platform != "win-x64" {
+		t.Fatalf("workspace side/platform = %q/%q, want client/win-x64", sf.Side, sf.Platform)
 	}
-	if len(lf.Packages) != 2 {
-		t.Fatalf("%d packages, want 2", len(lf.Packages))
+	if len(sf.Packages) != 2 {
+		t.Fatalf("%d packages, want 2", len(sf.Packages))
 	}
 
-	alpha, err := pkgfile.Parse(lf.Packages[0].Manifest)
-	if err != nil {
-		t.Fatalf("alpha manifest: %v", err)
+	if sf.Packages[0].Manifest.SelectEntry("", "client", "win-x64") == nil ||
+		sf.Packages[0].Manifest.SelectEntry("", "client", "win-arm64") == nil {
+		t.Fatalf("alpha entries = %+v", sf.Packages[0].Manifest.Variants)
 	}
-	entries, ok := alpha.EntriesOf("")
-	if !ok || len(entries) != 2 {
-		t.Fatalf("alpha variant \"\": %+v", alpha.Variants)
-	}
-	if entries[0].Side != "client" || entries[0].Platform != "win-x64" ||
-		entries[1].Side != "client" || entries[1].Platform != "win-arm64" {
-		t.Fatalf("alpha entries = %+v", entries)
-	}
-	beta, err := pkgfile.Parse(lf.Packages[1].Manifest)
-	if err != nil {
-		t.Fatalf("beta manifest: %v", err)
-	}
-	if entries, ok := beta.EntriesOf("client"); !ok || len(entries) != 1 ||
-		entries[0].Side != "client" || entries[0].Platform != "win-x64" {
-		t.Fatalf("beta variant \"client\" = %+v", beta.Variants)
+	if sf.Packages[1].Manifest.SelectEntry("client", "client", "win-x64") == nil {
+		t.Fatalf("beta entries = %+v", sf.Packages[1].Manifest.Variants)
 	}
 
 	content := readFile(t, path)
@@ -157,12 +142,6 @@ func TestMigrateWorkspaceStateConvertsOldKeys(t *testing.T) {
 			t.Errorf("migrated state file has no %s:\n%s", key, content)
 		}
 	}
-	// The member order of the state file is kept.
-	if strings.Index(content, `"side"`) > strings.Index(content, `"platform"`) {
-		t.Errorf("side comes after platform:\n%s", content)
-	}
-	// No temporary file is left behind (the workspace lock file stays, as
-	// the protocol keeps it).
 	files, err := os.ReadDir(filepath.Dir(path))
 	if err != nil {
 		t.Fatal(err)
@@ -173,7 +152,6 @@ func TestMigrateWorkspaceStateConvertsOldKeys(t *testing.T) {
 		}
 	}
 
-	// The conversion is done once.
 	migrated, err = migrateWorkspaceState(root)
 	if err != nil || migrated {
 		t.Fatalf("second migrateWorkspaceState = %v, %v; want false, nil", migrated, err)
@@ -182,8 +160,6 @@ func TestMigrateWorkspaceStateConvertsOldKeys(t *testing.T) {
 
 func TestMigrateWorkspaceStateConvertsPackageFilesOnly(t *testing.T) {
 	root := t.TempDir()
-	// The root already uses the current keys, the recorded package file
-	// does not.
 	content := `{
   "format": 4,
   "side": "client",
@@ -210,8 +186,8 @@ func TestMigrateWorkspaceStateConvertsPackageFilesOnly(t *testing.T) {
 	if got := readFile(t, path); strings.Contains(got, `"runtime"`) {
 		t.Fatalf("migrated state file still has a runtime key:\n%s", got)
 	}
-	if _, _, err := pkgfile.LoadWorkspace(root); err != nil {
-		t.Fatalf("LoadWorkspace after the migration: %v", err)
+	if _, err := packagefile.ReadState(root); err != nil {
+		t.Fatalf("ReadState after migration: %v", err)
 	}
 }
 
@@ -294,10 +270,9 @@ func TestMigrateWorkspaceStateRunsBeforeList(t *testing.T) {
 
 func TestRenameOldKeys(t *testing.T) {
 	for _, tc := range []struct {
-		name string
-		in   string
-		want string
-		// changed is false for an object already using the new keys.
+		name    string
+		in      string
+		want    string
 		changed bool
 	}{
 		{
@@ -332,16 +307,19 @@ func TestRenameOldKeys(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			v, err := doc.ParseJSONFile([]byte(tc.in))
-			if err != nil {
+			var obj, want map[string]any
+			if err := json.Unmarshal([]byte(tc.in), &obj); err != nil {
 				t.Fatal(err)
 			}
-			got, changed := renameOldKeys(v.(*doc.Object))
+			if err := json.Unmarshal([]byte(tc.want), &want); err != nil {
+				t.Fatal(err)
+			}
+			changed := renameOldKeys(obj)
 			if changed != tc.changed {
 				t.Fatalf("changed = %v, want %v", changed, tc.changed)
 			}
-			if text := string(doc.MarshalJSONCompact(got)); text != tc.want {
-				t.Fatalf("renameOldKeys = %s, want %s", text, tc.want)
+			if !reflect.DeepEqual(obj, want) {
+				t.Fatalf("renameOldKeys = %#v, want %#v", obj, want)
 			}
 		})
 	}

@@ -9,8 +9,8 @@ import (
 	"reflect"
 	"testing"
 
+	lip "github.com/LiteLDev/lip/sdk/go"
 	"github.com/liteldev/LeviLauncher/internal/apppath"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/engine"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 )
 
@@ -135,7 +135,7 @@ func TestInstallLeviLaminaSwitchesToUpdateWhenAlreadyExplicit(t *testing.T) {
 	}
 	ws := &fakePackageWorkspace{
 		states:     map[string]pkgmgr.PackageInstallState{},
-		installErr: []error{fmt.Errorf("Cannot install 'github.com/LiteLDev/LeviLamina@0.13.1': package 'github.com/LiteLDev/LeviLamina' is already explicitly installed (version 0.13.0). %w", engine.ErrAlreadyExplicitlyInstalled)},
+		installErr: []error{fmt.Errorf("Cannot install 'github.com/LiteLDev/LeviLamina@0.13.1': package 'github.com/LiteLDev/LeviLamina' is already explicitly installed (version 0.13.0). %w", &lip.Error{Code: lip.CodeAlreadyInstalled, Message: "already explicitly installed"})},
 	}
 	useFakePackageWorkspace(t, ws)
 	pkgResolveTargetDir = resolvePackageTargetDir
@@ -162,7 +162,7 @@ func TestInstallLeviLaminaFallsBackToBareRepositoryWithoutClientVariant(t *testi
 	}
 	ws := &fakePackageWorkspace{
 		states:     map[string]pkgmgr.PackageInstallState{},
-		installErr: []error{wrapNoClientVariant("github.com/LiteLDev/LeviLamina#client@0.13.1", engine.ErrClientVariantNotInPackageToml)},
+		installErr: []error{wrapNoClientVariant("github.com/LiteLDev/LeviLamina#client@0.13.1", lip.CodeClientVariantInTOML)},
 	}
 	useFakePackageWorkspace(t, ws)
 	pkgResolveTargetDir = resolvePackageTargetDir
@@ -191,7 +191,7 @@ func TestInstallLeviLaminaMovesClientIdentityToPackageTomlRelease(t *testing.T) 
 		states: map[string]pkgmgr.PackageInstallState{
 			"github.com/liteldev/levilamina": migratedState("github.com/LiteLDev/LeviLamina", "client", "0.13.0", true),
 		},
-		updateErrs: []error{wrapNoClientVariant("github.com/LiteLDev/LeviLamina#client@0.14.0", engine.ErrClientVariantNotInPackageToml)},
+		updateErrs: []error{wrapNoClientVariant("github.com/LiteLDev/LeviLamina#client@0.14.0", lip.CodeClientVariantInTOML)},
 	}
 	useFakePackageWorkspace(t, ws)
 	pkgResolveTargetDir = resolvePackageTargetDir
@@ -234,7 +234,7 @@ func TestInstallLeviLaminaMovesToToothJSONClientVariant(t *testing.T) {
 
 	ws = &fakePackageWorkspace{
 		states:     map[string]pkgmgr.PackageInstallState{},
-		installErr: []error{wrapNoClientVariant("github.com/LiteLDev/LeviLamina#client@0.13.0", engine.ErrClientVariantNotInToothJSON)},
+		installErr: []error{wrapNoClientVariant("github.com/LiteLDev/LeviLamina#client@0.13.0", lip.CodeClientVariantInTooth)},
 	}
 	useFakePackageWorkspace(t, ws)
 	pkgResolveTargetDir = resolvePackageTargetDir

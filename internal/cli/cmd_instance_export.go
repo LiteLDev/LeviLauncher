@@ -10,7 +10,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
 	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/modpack"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
+	"github.com/LiteLDev/lip/sdk/go/ids"
 	"github.com/liteldev/LeviLauncher/internal/resimport"
 	"github.com/liteldev/LeviLauncher/internal/types"
 )
@@ -231,20 +231,22 @@ func (g *giCreate) planModpack(path string) (string, error) {
 		return "", UsageError("%s is not a modpack: it sets up no game", filepath.Base(abs)).
 			WithHint("install it into an instance: %s mod install %s", ProgramName, quoteArg(abs))
 	}
-	if strings.EqualFold(filepath.Ext(abs), mcservice.ModpackFileExtension) && entry.Game == "" {
+	if strings.EqualFold(filepath.Ext(abs), mcservice.ModpackFileExtension) && !resimport.EntryHasClientGame(entry) {
 		return "", Backend(resimport.ErrNotAModpack)
 	}
-	// The game dependency (pkgmodel.MinecraftID) is Game, not one of Deps.
 	var ranges, gameRanges []string
-	if entry.Game != "" {
-		gameRanges = append(gameRanges, entry.Game)
-	}
 	for _, dep := range entry.Deps {
-		switch {
-		case strings.EqualFold(strings.SplitN(dep.Key, "#", 2)[0], modpack.LeviLaminaID):
-			ranges = append(ranges, dep.Range)
-		case pkgmodel.IsClientGame(dep.Key):
+		ck, err := ids.ClassifyDependency(dep.Key, dep.Range)
+		if err != nil {
+			continue
+		}
+		switch ck.Kind {
+		case "virtual":
 			gameRanges = append(gameRanges, dep.Range)
+		case "normal":
+			if ck.ID != nil && strings.EqualFold(*ck.ID, modpack.LeviLaminaID) {
+				ranges = append(ranges, dep.Range)
+			}
 		}
 	}
 	if len(ranges) == 0 && len(gameRanges) == 0 {
@@ -264,8 +266,8 @@ func (g *giCreate) planModpack(path string) (string, error) {
 	if loader != "" {
 		g.loader, g.loaderWant = true, loader
 	}
-	if d.Info != nil && strings.TrimSpace(d.Info.Name) != "" {
-		g.packName = strings.TrimSpace(d.Info.Name)
+	if d.Info != nil && d.Info.Name != nil && strings.TrimSpace(*d.Info.Name) != "" {
+		g.packName = strings.TrimSpace(*d.Info.Name)
 	}
 	if loader != "" {
 		c.Notice("The modpack %s %s needs Minecraft %s with LeviLamina %s.", d.ID, d.Version, game, loader)

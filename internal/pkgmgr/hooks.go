@@ -3,13 +3,19 @@ package pkgmgr
 import (
 	"context"
 
+	"github.com/LiteLDev/lip/sdk/go/host"
+	"github.com/LiteLDev/lip/sdk/go/versions"
 	"github.com/liteldev/LeviLauncher/internal/config"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/engine"
 )
 
 // HookConfirmation is a package whose hook commands need the user's
-// confirmation before they run (engine.HookConfirmation).
-type HookConfirmation = engine.HookConfirmation
+// confirmation before they run.
+type HookConfirmation struct {
+	Identity  string   `json:"identity"`
+	Version   string   `json:"version"`
+	Uninstall bool     `json:"uninstall"`
+	Commands  []string `json:"commands"`
+}
 
 // ConfirmHooksFunc asks the user, once for all the packages, whether to run
 // their hook commands.
@@ -54,14 +60,37 @@ func skipHooks(ctx context.Context) bool {
 	return hookPolicyOf(ctx).NoHooks || !runHooksSetting()
 }
 
-// confirmHooksFor is the engine's ConfirmHooks for an operation run with ctx.
-func confirmHooksFor(ctx context.Context) func(context.Context, []engine.HookConfirmation) (bool, error) {
+type launcherConfirmer struct {
+	hooks ConfirmHooksFunc
+}
+
+func (c launcherConfirmer) ConfirmHooks(ctx context.Context, packages []host.HookConfirmation) (bool, error) {
+	if c.hooks == nil {
+		return true, nil
+	}
+	out := make([]HookConfirmation, len(packages))
+	for i, p := range packages {
+		out[i] = HookConfirmation{
+			Identity:  p.Identity,
+			Version:   p.Version,
+			Uninstall: p.Uninstall,
+			Commands:  p.Commands,
+		}
+	}
+	return c.hooks(ctx, out)
+}
+
+func (c launcherConfirmer) ConfirmGame(_ context.Context, _ *versions.GameVersion, _ versions.GameVersion) (bool, error) {
+	// Client game installs/upgrades are orchestrated by the launcher UI/CLI,
+	// never silently by the package engine.
+	return false, nil
+}
+
+// confirmerFor builds the host.Confirmer for an operation run with ctx.
+func confirmerFor(ctx context.Context) host.Confirmer {
 	confirm := hookPolicyOf(ctx).Confirm
 	if confirm == nil {
 		confirm = ConfirmHooksUI
 	}
-	if confirm == nil {
-		return nil
-	}
-	return func(ctx context.Context, p []engine.HookConfirmation) (bool, error) { return confirm(ctx, p) }
+	return launcherConfirmer{hooks: confirm}
 }

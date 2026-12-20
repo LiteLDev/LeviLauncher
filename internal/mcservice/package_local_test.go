@@ -4,14 +4,13 @@ import (
 	"archive/zip"
 	"context"
 	"errors"
-	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
 
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/engine"
+	lip "github.com/LiteLDev/lip/sdk/go"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 )
 
@@ -136,7 +135,7 @@ func TestInstallLocalPackageInstallsThenUpdatesAnExplicitOne(t *testing.T) {
 	}
 
 	pkgInstallPackages = func(context.Context, string, []string) error {
-		return fmt.Errorf("package is already explicitly installed. %w", engine.ErrAlreadyExplicitlyInstalled)
+		return &lip.Error{Code: lip.CodeAlreadyInstalled, Message: "package is already explicitly installed."}
 	}
 	if got := InstallLocalPackage(context.Background(), "Demo", src); got != "" {
 		t.Fatalf("code %q", got)

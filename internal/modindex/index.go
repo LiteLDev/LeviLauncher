@@ -6,8 +6,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/engine"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
+	lipids "github.com/LiteLDev/lip/sdk/go/ids"
+	"github.com/liteldev/LeviLauncher/internal/liphost"
 )
 
 // LeviLaminaID is the catalogue identifier of LeviLamina.
@@ -25,10 +25,10 @@ const (
 const TargetSide = SideClient
 
 // TargetPlatform is the platform the launcher installs for, the .NET RID of
-// this process (engine.CurrentPlatform: "win-x64" on Windows x64). Packages
+// this process (liphost.HostPlatform: "win-x64" on Windows x64). Packages
 // and variants without an entry for TargetSide and TargetPlatform are not
 // offered. Tests set it to the platform of their fixtures.
-var TargetPlatform = engine.CurrentPlatform()
+var TargetPlatform = liphost.HostPlatform()
 
 // Package is a catalogue package as the launcher sees it: only packages
 // with a variant that has an entry for TargetSide and TargetPlatform are
@@ -282,7 +282,7 @@ type Entry struct {
 
 // UnmarshalJSON decodes an entry, taking the virtual dependencies and the
 // game dependency out of Deps: "@modpack" sets Modpack and
-// pkgmodel.MinecraftID sets Game.
+// github.com/LiteLDev/minecraft sets Game.
 func (e *Entry) UnmarshalJSON(b []byte) error {
 	type plain Entry
 	var p plain
@@ -290,25 +290,40 @@ func (e *Entry) UnmarshalJSON(b []byte) error {
 		return err
 	}
 	*e = Entry(p)
-	// A name without a path prefix is github.com/LiteLDev/<name>.
-	for k, v := range e.Deps {
-		if full := pkgmodel.ExpandBare(k); full != k {
-			delete(e.Deps, k)
-			e.Deps[full] = v
-		}
+	if len(e.Deps) == 0 {
+		return nil
 	}
+	cleaned := make(map[string]string, len(e.Deps))
 	for k, v := range e.Deps {
-		switch {
-		case pkgmodel.IsVirtualDependency(k):
-			if k == pkgmodel.ModpackKey {
+		if strings.HasPrefix(k, "@") {
+			if k == "@modpack" {
 				e.Modpack = true
 			}
-			delete(e.Deps, k)
-		case pkgmodel.IsGameDependency(k):
+			continue
+		}
+		ck, err := lipids.ClassifyDependency(k, v)
+		if err != nil {
+			// Fallback for bare short names or non-standard keys
+			if !strings.Contains(k, "/") && !strings.HasPrefix(k, "@") {
+				cleaned["github.com/LiteLDev/"+k] = v
+			} else {
+				cleaned[k] = v
+			}
+			continue
+		}
+		switch ck.Kind {
+		case "fake":
+			if k == "@modpack" {
+				e.Modpack = true
+			}
+		case "ignored":
+		case "virtual":
 			e.Game = v
-			delete(e.Deps, k)
+		default:
+			cleaned[ck.Expanded] = v
 		}
 	}
+	e.Deps = cleaned
 	return nil
 }
 
@@ -464,7 +479,7 @@ func variantsOf(d *Detail, identifier, side, platform string) []Variant {
 			// A pre-release is a version with a "-", whatever the flag says.
 			f := File{Version: version, Prerelease: !IsStable(version), Dependencies: map[string]string{}, LLRanges: []string{},
 				GameRanges: []string{}, OtherDependencies: map[string]string{}}
-			if side == pkgmodel.SideClient && ver.Games != nil && len(ver.Games.Client) > 0 {
+			if side == SideClient && ver.Games != nil && len(ver.Games.Client) > 0 {
 				f.Games = append([]string{}, ver.Games.Client...)
 			}
 			for _, e := range ver.Variants[key] {
@@ -475,7 +490,7 @@ func variantsOf(d *Detail, identifier, side, platform string) []Variant {
 				f.Modpack = f.Modpack || e.Modpack
 				// The game dependency is Game, not one of Deps (UnmarshalJSON);
 				// that of a client entry is the client game.
-				if g := strings.TrimSpace(e.Game); side == pkgmodel.SideClient && g != "" && !contains(f.GameRanges, g) {
+				if g := strings.TrimSpace(e.Game); side == SideClient && g != "" && !contains(f.GameRanges, g) {
 					f.GameRanges = append(f.GameRanges, g)
 				}
 				depKeys := make([]string, 0, len(e.Deps))
@@ -495,7 +510,7 @@ func variantsOf(d *Detail, identifier, side, platform string) []Variant {
 						}
 						continue
 					}
-					if pkgmodel.IsClientGame(nk) {
+					if strings.EqualFold(nk, "github.com/LiteLDev/minecraft") || strings.EqualFold(nk, "minecraft") {
 						if !contains(f.GameRanges, rng) {
 							f.GameRanges = append(f.GameRanges, rng)
 						}

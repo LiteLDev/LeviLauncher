@@ -8,10 +8,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/resimport"
 )
+
+const packageFileName = "lip.toml"
 
 // IsPackageFileName reports whether a file name is that of a package file:
 // any .toml file, read as a lip.toml, compared ignoring case.
@@ -38,7 +39,7 @@ func ZipReaderIsPackage(r *zip.Reader) bool {
 
 // DirIsPackage reports whether a directory has lip.toml at its root.
 func DirIsPackage(dir string) bool {
-	info, err := os.Stat(filepath.Join(dir, pkgmodel.PackageFileName))
+	info, err := os.Stat(filepath.Join(dir, packageFileName))
 	return err == nil && !info.IsDir()
 }
 

@@ -11,6 +11,7 @@ import {
   useOpenResource,
 } from "@/components/resource/ResourceItemCard";
 import { resourceFromPackage } from "@/utils/resourceItem";
+import { stripMcText } from "@/utils/mcformat";
 import { displayPackageId } from "@/utils/modCatalog";
 import {
   type InstalledPackageInfo,
@@ -45,14 +46,14 @@ export const PackagesSection: React.FC<{
       .filter(
         ({ pkg, item }) =>
           !q ||
-          item.title.toLowerCase().includes(q) ||
-          pkg.name.toLowerCase().includes(q) ||
+          stripMcText(item.title).toLowerCase().includes(q) ||
+          stripMcText(pkg.name).toLowerCase().includes(q) ||
           pkg.identifier.toLowerCase().includes(q) ||
           (item.author?.name || "").toLowerCase().includes(q),
       )
       .sort((a, b) => {
         if (a.pkg.explicit !== b.pkg.explicit) return a.pkg.explicit ? -1 : 1;
-        return a.item.title.localeCompare(b.item.title);
+        return stripMcText(a.item.title).localeCompare(stripMcText(b.item.title));
       });
   }, [packages, metaFor, query]);
 
@@ -105,6 +106,7 @@ export const PackagesSection: React.FC<{
                 <ResourceItemCard
                   key={pkg.identifier}
                   testId="package-card"
+                  mcText
                   item={item}
                   onOpen={() => openResource(item)}
                   badges={

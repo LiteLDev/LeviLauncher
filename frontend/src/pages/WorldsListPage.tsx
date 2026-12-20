@@ -84,6 +84,7 @@ import { useContentSort } from "@/hooks/useContentSort";
 import { formatBytes } from "@/utils/formatting";
 import { compareVersions } from "@/utils/version";
 import { getPathBaseName } from "@/utils/fs";
+import { stripMcText } from "@/utils/mcformat";
 import { System } from "@wailsio/runtime";
 
 interface WorldInfo {
@@ -183,7 +184,7 @@ export default function WorldsListPage() {
   const sort = useContentSort(
     "content.worlds.sort",
     worlds,
-    (w: WorldInfo) => w.FolderName,
+    (w: WorldInfo) => stripMcText(w.FolderName),
     (w: WorldInfo) => Number(w.LastModified || 0),
   );
   useScrollManager(scrollRef, [worlds], [sort.currentPage]);
@@ -501,7 +502,7 @@ export default function WorldsListPage() {
     const worldNameMap = new Map<string, string>(
       worlds.map((w) => [
         w.Path,
-        w.FolderName || getPathBaseName(w.Path) || w.Path,
+        stripMcText(w.FolderName || getPathBaseName(w.Path) || w.Path),
       ]),
     );
 

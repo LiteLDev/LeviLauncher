@@ -25,6 +25,7 @@ import { ModalDescription, ModalNotice } from "@/components/ModalPrimitives";
 import { AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 import { COMPONENT_STYLES } from "@/constants/componentStyles";
 import { cn } from "@/utils/cn";
+import { renderMcText } from "@/utils/mcformat";
 import { formatBytes } from "@/utils/formatting";
 import {
   defaultModpackId,
@@ -300,7 +301,7 @@ export const ModpackExportModal: React.FC<ModpackExportModalProps> = ({
                               <Checkbox.Indicator />
                             </Checkbox.Control>
                             <span className="min-w-0 truncate text-sm text-foreground dark:text-zinc-200">
-                              {item.name}
+                              {renderMcText(item.name)}
                             </span>
                             {item.detail ? (
                               <span className="font-mono text-xs text-muted">{item.detail}</span>

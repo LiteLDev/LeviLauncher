@@ -21,7 +21,7 @@ import {
   formatRelativeDate,
 } from "@/utils/formatting";
 import type { ResourceItem } from "@/utils/resourceItem";
-import { renderMcText } from "@/utils/mcformat";
+import { renderMcText, stripMcText } from "@/utils/mcformat";
 
 /**
  * The statistics a list row of the Resource Hub (LeviMC and CurseForge) shows, in this order:
@@ -152,13 +152,14 @@ export const ResourceItemCard: React.FC<Props> = ({
   const { t } = useTranslation();
   const stats = [...useResourceStats(item), ...(extraStats || [])];
   const text = (value: string) => (mcText ? renderMcText(value) : value);
+  const name = mcText ? stripMcText(item.title) : item.title;
   return (
     <ResourceListCard
       onOpen={onOpen}
-      ariaLabel={t("audit.mods.view_details", { name: item.title })}
-      icon={<ResourceIcon srcs={item.icons} kind={item.kind} alt={item.title} />}
+      ariaLabel={t("audit.mods.view_details", { name })}
+      icon={<ResourceIcon srcs={item.icons} kind={item.kind} alt={name} />}
       leading={leading}
-      title={<span title={item.title}>{text(item.title)}</span>}
+      title={<span title={name}>{text(item.title)}</span>}
       author={
         item.author
           ? {

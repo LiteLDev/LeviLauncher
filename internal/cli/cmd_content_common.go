@@ -15,6 +15,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/contentmgr"
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
 	"github.com/liteldev/LeviLauncher/internal/packages"
+	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/resimport"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/versions"
@@ -46,6 +47,20 @@ func init() {
 // window's but without a window.
 func contentManager() *contentmgr.Manager {
 	return contentmgr.New(contentmgr.Deps{
+		BeforeDeletePack: func(name, target string) string {
+			inst, err := LookupInstance(name)
+			if err != nil {
+				return "ERR_TARGET_NOT_FOUND"
+			}
+			return pkgmgr.UninstallLocalPack(inst.Dir, target)
+		},
+		BeforeDeleteWorld: func(name, target string) string {
+			inst, err := LookupInstance(name)
+			if err != nil {
+				return "ERR_TARGET_NOT_FOUND"
+			}
+			return pkgmgr.UninstallLocalWorld(inst.Dir, target)
+		},
 		PackLoader:      packages.PackManager{},
 		GetContentRoots: func(name string) types.ContentRoots { return contentRootsByName(name) },
 		GetVersionGameInfo: func(name string) string {

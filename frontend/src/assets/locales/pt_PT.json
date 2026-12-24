@@ -470,7 +470,7 @@
       "theme_end_time": "Hora de fim do modo escuro",
       "theme_schedule_desc": "Alternar automaticamente para modo escuro durante o período especificado",
       "theme_auto_desc": "Alterar automaticamente o tema com base nos horários locais de nascer e pôr do sol",
-      "theme_system_desc": "Seguir as definições do sistema Windows",
+      "theme_system_desc": "Seguir as definições do sistema {{system}}",
       "theme_color": "Cor do tema",
       "theme_color_desc": "A cor de destaque principal da aplicação",
       "theme_standard": "Cores predefinidas",

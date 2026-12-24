@@ -8,7 +8,48 @@ type NavLockListener = (locked: boolean) => void;
 const navLockReasons = new Set<string>();
 const navLockListeners = new Set<NavLockListener>();
 
+// Navigation also locks for prompts and onboarding. Only operations that
+// write data should keep the native close button from quitting the app.
+const criticalOperations = new Set([
+  "install-flow",
+  "instance-upgrade",
+  "launcher-update",
+  "resource-import",
+  "content-import",
+]);
+
+let activePackageTasks = 0;
+let lastBlocked: boolean | undefined;
+let closeSync = Promise.resolve();
+const syncCloseGuard = () => {
+  const blocked =
+    activePackageTasks > 0 ||
+    [...navLockReasons].some((key) => criticalOperations.has(key));
+  if (blocked === lastBlocked) return;
+  lastBlocked = blocked;
+  // Wails dispatches calls concurrently. A late lock must never overtake
+  // its release, including during route changes and StrictMode remounts.
+  closeSync = closeSync
+    .then(() => minecraft.SetCloseBlocked(blocked))
+    .catch((error) => {
+      lastBlocked = undefined;
+      console.warn("Failed to sync the window close guard", error);
+    });
+};
+
+// Console sessions can overlap. Background tasks need close protection
+// without disabling navigation or relying on the visible session's state.
+export const beginPackageTask = () => {
+  activePackageTasks++;
+  syncCloseGuard();
+  return () => {
+    activePackageTasks--;
+    syncCloseGuard();
+  };
+};
+
 const emitNavLockChange = () => {
+  syncCloseGuard();
   const locked = navLockReasons.size > 0;
   navLockListeners.forEach((listener) => {
     try {
@@ -89,6 +130,8 @@ export const useAppNavigation = () => {
   );
 
   useEffect(() => {
+    syncCloseGuard();
+    setNavLockedState(getNavLockState());
     return subscribeNavLock(setNavLockedState);
   }, []);
 

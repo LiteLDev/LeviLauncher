@@ -5,7 +5,7 @@ import { usePackageUninstall } from "@/hooks/usePackageUninstall";
 import { useResourcePackages } from "@/utils/resourcePackages";
 
 /**
- * useManagedContent keeps the packs and worlds a package installed from
+ * useManagedContent keeps the packs a package installed from
  * being deleted behind the package manager's back: deleting one asks to
  * uninstall its package instead (a dependency's cannot be), and a batch
  * delete leaves them, failed with the reason.

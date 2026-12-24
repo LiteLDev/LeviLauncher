@@ -522,10 +522,13 @@ func main() {
 	}
 	a.OnShutdown(persistWindowSize)
 	w.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
-		persistWindowSize()
 		if launch.CloseBlocked() && !launch.QuitRequested() {
+			// Keep writes alive and give immediate feedback on a red-button close.
 			event.Cancel()
+			w.Minimise()
+			return
 		}
+		persistWindowSize()
 	})
 
 	user.Attach(w)

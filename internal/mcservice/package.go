@@ -126,6 +126,12 @@ func canonicalizePackageIdentifier(identifier string) packageIdentifierParts {
 	}
 
 	parts := strings.FieldsFunc(normalized, func(r rune) bool { return r == '/' })
+	if strings.HasPrefix(strings.ToLower(normalized), "levimc.internal/") {
+		if len(parts) != 3 || strings.Join(parts, "/") != normalized || contentPackageType(normalized) == "" {
+			return packageIdentifierParts{}
+		}
+		return packageIdentifierParts{base: normalized, variant: variant, named: named}
+	}
 	if len(parts) == 2 {
 		return packageIdentifierParts{base: strings.Join(parts, "/"), variant: variant, named: named}
 	}
@@ -197,21 +203,25 @@ func choosePackageVariant(ctx context.Context, packageID, version string) (varia
 // modindex.InstallVariant), so that is asked for, and orNoLabel lets
 // pkgRunSwitching fall back to the variant when the release has no such
 // label.
-func isContentPackageID(id string) bool {
+func contentPackageType(id string) string {
 	lower := strings.ToLower(id)
 	rest, ok := strings.CutPrefix(lower, "levimc.internal/")
 	if !ok {
-		return false
+		return ""
 	}
 	typ, key, ok := strings.Cut(rest, "/")
-	if !ok || key == "" {
-		return false
+	if !ok || key == "" || strings.Contains(key, "/") {
+		return ""
 	}
 	switch typ {
 	case "mcmod", "mcpack", "mcaddon", "mcworld":
-		return true
+		return typ
 	}
-	return false
+	return ""
+}
+
+func isContentPackageID(id string) bool {
+	return contentPackageType(id) != ""
 }
 
 func pkgInstallRef(d *modindex.Detail, packageID, version, variant string) (ref string, orNoLabel bool) {
@@ -654,6 +664,9 @@ func UninstallPackage(ctx context.Context, targetName string, identifier string)
 	}
 
 	targetDir, errCode := pkgResolveTargetDir(targetName)
+	if typ := contentPackageType(req.packageID); errCode == "ERR_UWP_UNSUPPORTED_FEATURE" && typ != "" && typ != "mcmod" {
+		targetDir, errCode = contentTargetDir(targetName)
+	}
 	if errCode != "" {
 		return errCode
 	}
@@ -721,6 +734,10 @@ func GetPackageInstallState(ctx context.Context, targetName string, identifier s
 // names, as without install records.
 func GetInstalledPackageStates(ctx context.Context, targetName string) []types.PackageInstallStateEntry {
 	targetDir, errCode := pkgResolveTargetDir(targetName)
+	if errCode == "ERR_UWP_UNSUPPORTED_FEATURE" {
+		// UWP has no mods, but its imported packs and worlds have owners.
+		targetDir, errCode = contentTargetDir(targetName)
+	}
 	if errCode != "" {
 		return []types.PackageInstallStateEntry{}
 	}

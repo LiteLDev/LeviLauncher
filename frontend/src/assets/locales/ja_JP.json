@@ -470,7 +470,7 @@
       "theme_end_time": "ダークモード終了時間",
       "theme_schedule_desc": "指定された期間中に自動的にダークモードに切り替えます",
       "theme_auto_desc": "現地の日の出と日の入り時刻に基づいてテーマを自動的に切り替えます",
-      "theme_system_desc": "Windows システムの設定に従う",
+      "theme_system_desc": "{{system}} システムの設定に従う",
       "theme_color": "テーマカラー",
       "theme_color_desc": "アプリケーションの主要なアクセントカラー",
       "theme_standard": "プリセットカラー",

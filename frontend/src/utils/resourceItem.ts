@@ -381,3 +381,13 @@ export const pickReadme = (
     list[0];
   return pick.text;
 };
+
+// Both paths come from the backend. Preserve POSIX spelling (including
+// literal backslashes); Windows drive and UNC paths accept either separator.
+export function contentPathKey(path: string): string {
+  const value = String(path || "");
+  if (/^(?:[a-z]:[\\/]|[\\/]{2})/i.test(value)) {
+    return value.replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
+  }
+  return value.replace(/\/+$/, "");
+}

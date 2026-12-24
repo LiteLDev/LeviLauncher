@@ -470,7 +470,7 @@
       "theme_end_time": "Endzeit Dunkelmodus",
       "theme_schedule_desc": "Automatisch während des angegebenen Zeitraums in den Dunkelmodus wechseln",
       "theme_auto_desc": "Design basierend auf lokalen Sonnenaufgangs- und Sonnenuntergangszeiten automatisch wechseln",
-      "theme_system_desc": "Windows-Systemeinstellungen folgen",
+      "theme_system_desc": "{{system}}-Systemeinstellungen folgen",
       "theme_color": "Designfarbe",
       "theme_color_desc": "Die primäre Akzentfarbe der Anwendung",
       "theme_standard": "Voreingestellte Farben",

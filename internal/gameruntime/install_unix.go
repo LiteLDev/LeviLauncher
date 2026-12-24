@@ -23,10 +23,10 @@ import (
 	"syscall"
 	"time"
 
+	lipconfig "github.com/LiteLDev/lip/sdk/go/config"
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/downloader"
 	"github.com/liteldev/LeviLauncher/internal/fsx"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/fetch"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/utils"
 )
@@ -218,8 +218,10 @@ func fetchReleaseSHA256(ctx context.Context, release types.WineRuntimeRelease, d
 	}
 	candidates := make([]string, 0, 2)
 	if downloadSettings.Mirror {
-		if mirror, ok := fetch.RewriteGithub(downloadSettings.GithubProxy, release.SHA256URL); ok {
-			candidates = append(candidates, mirror)
+		if parsed, err := url.Parse(release.SHA256URL); err == nil {
+			if rewritten := lipconfig.Rewrite(downloadSettings.GithubProxy, parsed); rewritten != nil {
+				candidates = append(candidates, rewritten.String())
+			}
 		}
 	}
 	candidates = append(candidates, release.SHA256URL)
@@ -909,13 +911,15 @@ func downloadWineAsset(ctx context.Context, dest string, asset runtimeAsset, set
 	}
 	update("downloading", 0, 0)
 	if settings.Mirror {
-		if mirror, ok := fetch.RewriteGithub(settings.GithubProxy, asset.url); ok {
-			if err := download(mirror); err == nil {
-				return nil
-			} else if ctx.Err() != nil || errors.Is(err, downloader.ErrBusy) {
-				return err
+		if parsed, err := url.Parse(asset.url); err == nil {
+			if rewritten := lipconfig.Rewrite(settings.GithubProxy, parsed); rewritten != nil {
+				if err := download(rewritten.String()); err == nil {
+					return nil
+				} else if ctx.Err() != nil || errors.Is(err, downloader.ErrBusy) {
+					return err
+				}
+				update("fallback", 0, 0)
 			}
-			update("fallback", 0, 0)
 		}
 	}
 	return download(asset.url)

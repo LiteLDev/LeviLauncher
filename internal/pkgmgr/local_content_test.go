@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgfile"
+	"github.com/LiteLDev/lip/sdk/go/ids"
+	"github.com/LiteLDev/lip/sdk/go/packagefile"
 )
 
 const localPackID = "levimc.internal/mcpack/aaaaaaaa-0000-0000-0000-000000000001"
@@ -19,7 +19,7 @@ const localPackSnapshot = `{"format":4,"side":"client","platform":"win-x64","pac
     "variants":{"":[{"side":"client","platform":"win-x64","assets":[{"type":"mcpack","src":"content/RP.mcpack"}]}]}},
    "variant":"","explicit":true,"ref":"file:///tmp/RP.mcpack",
    "files":["Minecraft Bedrock/Users/Shared/games/com.mojang/resource_packs/UJ9NDcYQovw=/manifest.json",
-     "Minecraft Bedrock/Users/Shared/games/com.mojang/resource_packs/UJ9NDcYQovw=/textures/a.png"],"worlds":[]},
+     "Minecraft Bedrock/Users/Shared/games/com.mojang/resource_packs/UJ9NDcYQovw=/textures/a.png"]},
   {"manifest":{"format":4,"id":"github.com/example/remote","version":"1.0.0",
     "variants":{"":[{"side":"client","platform":"win-x64","assets":[{"type":"mcmod","urls":["https://example.invalid/mod.mcmod"]}]}]}},
    "variant":"","explicit":true,"ref":"github.com/example/remote","commit":"0123456789abcdef0123456789abcdef01234567","files":["mods/remote/mod.dll"]}
@@ -37,13 +37,7 @@ func writeLocalPack(t *testing.T, snapshot string) (dir, target string) {
 			t.Fatal(err)
 		}
 	}
-	lf, err := pkgfile.ParseWorkspace([]byte(snapshot), "state.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := pkgfile.SaveWorkspace(dir, lf); err != nil {
-		t.Fatal(err)
-	}
+	writeLocalContentState(t, dir, snapshot)
 	return dir, target
 }
 
@@ -55,14 +49,14 @@ func TestLocalPackRemovalOffline(t *testing.T) {
 		if code := UninstallLocalPack(dir, target); code != "" {
 			t.Fatal(code)
 		}
-		lf, _, err := pkgfile.LoadWorkspace(dir)
+		sf, err := packagefile.ReadState(dir)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(lf.Packages) != 1 || lf.Packages[0].Manifest == nil {
-			t.Fatalf("packages %+v", lf.Packages)
+		if sf == nil || len(sf.Packages) != 1 || sf.Packages[0].Manifest == nil {
+			t.Fatalf("packages %+v", sf)
 		}
-		if id := install.LockedIdentity(&lf.Packages[0]); id != "github.com/example/remote" {
+		if id := ids.Identity(sf.Packages[0].Manifest.ID, sf.Packages[0].Variant); id != "github.com/example/remote" {
 			t.Fatalf("kept %s", id)
 		}
 		if state.closes != 0 {
@@ -106,12 +100,12 @@ func TestLocalPackRemovalOffline(t *testing.T) {
 		if code := UninstallLocalPack(dir, target); code != "" {
 			t.Fatal(code)
 		}
-		lf, _, err := pkgfile.LoadWorkspace(dir)
+		sf, err := packagefile.ReadState(dir)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(lf.Packages) != 2 {
-			t.Fatalf("detached a pack that writes outside its folder: %+v", lf.Packages)
+		if len(sf.Packages) != 2 {
+			t.Fatalf("detached a pack that writes outside its folder: %+v", sf.Packages)
 		}
 	})
 
@@ -140,12 +134,12 @@ func TestLocalPackRemovalOffline(t *testing.T) {
 		if code := UninstallLocalPack(dir, target); code != "" {
 			t.Fatal(code)
 		}
-		lf, _, err := pkgfile.LoadWorkspace(dir)
+		sf, err := packagefile.ReadState(dir)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(lf.Packages) != 2 {
-			t.Fatalf("detached part of an add-on: %+v", lf.Packages)
+		if len(sf.Packages) != 2 {
+			t.Fatalf("detached part of an add-on: %+v", sf.Packages)
 		}
 	})
 
@@ -162,12 +156,12 @@ func TestLocalPackRemovalOffline(t *testing.T) {
 		if code := UninstallLocalPack(dir, other); code != "" {
 			t.Fatal(code)
 		}
-		lf, _, err := pkgfile.LoadWorkspace(dir)
+		sf, err := packagefile.ReadState(dir)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(lf.Packages) != 1 || install.LockedIdentity(&lf.Packages[0]) != "github.com/example/remote" {
-			t.Fatalf("add-on left: %+v", lf.Packages)
+		if len(sf.Packages) != 1 || ids.Identity(sf.Packages[0].Manifest.ID, sf.Packages[0].Variant) != "github.com/example/remote" {
+			t.Fatalf("add-on left: %+v", sf.Packages)
 		}
 	})
 
@@ -176,12 +170,12 @@ func TestLocalPackRemovalOffline(t *testing.T) {
 		if code := UninstallLocalPack(dir, target); code != "" {
 			t.Fatal(code)
 		}
-		lf, _, err := pkgfile.LoadWorkspace(dir)
+		sf, err := packagefile.ReadState(dir)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(lf.Packages) != 1 || install.LockedIdentity(&lf.Packages[0]) != "github.com/example/remote" {
-			t.Fatalf("add-on left: %+v", lf.Packages)
+		if len(sf.Packages) != 1 || ids.Identity(sf.Packages[0].Manifest.ID, sf.Packages[0].Variant) != "github.com/example/remote" {
+			t.Fatalf("add-on left: %+v", sf.Packages)
 		}
 	})
 

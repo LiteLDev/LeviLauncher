@@ -14,8 +14,8 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/fsx"
 	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/modpack"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgfile"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
+	"github.com/LiteLDev/lip/sdk/go/packagefile"
+	lipversions "github.com/LiteLDev/lip/sdk/go/versions"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/utils"
 )
@@ -45,10 +45,11 @@ func modpackSource(name, player string) (modpack.Source, types.ModpackExportPlan
 	if meta.PackageType == "uwp" {
 		return modpack.Source{}, plan, "ERR_UWP_UNSUPPORTED_FEATURE"
 	}
-	game, _, ok := pkgmodel.ClientGameVersions(meta.GameVersion)
+	gv, ok := lipversions.ParseGame(meta.GameVersion)
 	if !ok {
 		return modpack.Source{}, plan, "ERR_MODPACK_NO_GAME_VERSION"
 	}
+	game := gv.Release
 	vdir, err := apppath.InstancesDir()
 	if err != nil || strings.TrimSpace(vdir) == "" {
 		return modpack.Source{}, plan, "ERR_ACCESS_VERSIONS_DIR"
@@ -57,7 +58,7 @@ func modpackSource(name, player string) (modpack.Source, types.ModpackExportPlan
 	if strings.TrimSpace(name) == "" || !utils.DirExists(dir) {
 		return modpack.Source{}, plan, "ERR_TARGET_NOT_FOUND"
 	}
-	lock, _, err := pkgfile.LoadWorkspace(dir)
+	lock, err := packagefile.ReadState(dir)
 	if err != nil {
 		return modpack.Source{}, plan, "ERR_MODPACK_PACKAGE_STATE"
 	}

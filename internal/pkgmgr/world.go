@@ -5,29 +5,30 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"time"
 
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgfile"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/ref"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/txn"
+	"github.com/LiteLDev/lip/sdk/go/engine"
+	"github.com/LiteLDev/lip/sdk/go/host"
+	"github.com/LiteLDev/lip/sdk/go/ids"
+	"github.com/LiteLDev/lip/sdk/go/packagefile"
+	"github.com/liteldev/LeviLauncher/internal/liphost"
 )
 
 // UninstallLocalWorld reverses adoption of a single standalone save. Its
-// package owns no files. Running the general solver here would download
-// unrelated mods just to discover their names. Use only the locked manifests.
+// package owns no files. Detach it without running the general solver or
+// opening unrelated remote packages.
 func UninstallLocalWorld(dir, target string) string {
-	return detachLocalContent(dir, target, pkgmodel.AssetMcworld)
+	return detachLocalContent(dir, target, "mcworld")
 }
 
 // UninstallLocalPack detaches a standalone local pack, or an add-on whose
 // last folder this deletion takes, before the folder is deleted.
 func UninstallLocalPack(dir, target string) string {
-	return detachLocalContent(dir, target, pkgmodel.AssetMcpack, pkgmodel.AssetMcaddon)
+	return detachLocalContent(dir, target, "mcpack", "mcaddon")
 }
 
-func detachLocalContent(dir, target string, kinds ...pkgmodel.AssetType) string {
+func detachLocalContent(dir, target string, kinds ...string) string {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	unlock, err := lockDir(ctx, dir)
@@ -36,55 +37,85 @@ func detachLocalContent(dir, target string, kinds ...pkgmodel.AssetType) string 
 	}
 	defer unlock()
 
-	if _, err := os.Stat(filepath.Join(dir, txn.MetaDirectory)); os.IsNotExist(err) {
+	statePath := filepath.Join(dir, filepath.FromSlash(packagefile.StateFileName))
+	if _, err := os.Stat(statePath); os.IsNotExist(err) {
 		return ""
 	}
-	mutex, err := txn.Lock(dir)
-	if err != nil {
-		return ErrorResult("ERR_PKG_UNINSTALL_FAILED", err)
-	}
-	defer mutex.Close()
 	// A pending transaction owns the staged state. Never overwrite it.
-	if txn.HasJournal(dir) {
+	if _, err := os.Stat(filepath.Join(dir, filepath.FromSlash(packagefile.JournalFileName))); err == nil {
 		return "ERR_PKG_UNINSTALL_FAILED"
 	}
-	lf, exists, err := pkgfile.LoadWorkspace(dir)
+	sf, err := packagefile.ReadState(dir)
 	if err != nil {
 		return ErrorResult("ERR_PKG_UNINSTALL_FAILED", err)
 	}
-	if !exists {
+	if sf == nil {
 		return ""
 	}
 	selected, err := os.Lstat(target)
 	if err != nil || !selected.IsDir() {
 		return "ERR_INVALID_PATH"
 	}
-	for i := range lf.Packages {
-		p := &lf.Packages[i]
-		id := install.LockedIdentity(p)
-		kind := pkgmodel.ContentType(id)
+	for i := range sf.Packages {
+		p := &sf.Packages[i]
+		if p.Manifest == nil {
+			continue
+		}
+		id := ids.Identity(p.Manifest.ID, p.Variant)
+		kind := localContentType(id)
 		if !slices.Contains(kinds, kind) {
 			continue
 		}
-		if kind == pkgmodel.AssetMcworld {
-			if len(p.Worlds) != 1 || len(p.Files) != 0 {
+		worlds := ReadWorldsFromAssetData(p.AssetData)
+		if kind == "mcworld" {
+			if len(worlds) != 1 || len(p.Files) != 0 {
 				continue
 			}
-			info, err := os.Lstat(contentPath(dir, p.Worlds[0]))
+			info, err := os.Lstat(contentPath(dir, worlds[0]))
 			if err != nil || !os.SameFile(selected, info) {
 				continue
 			}
-		} else if len(p.Worlds) != 0 || !removesPackContent(dir, target, p.Files) {
+		} else if len(worlds) != 0 || !removesPackContent(dir, target, p.Files) {
 			continue
 		}
-		if code := checkStandaloneContent(lf, i, id, kind); code != "" {
+		if code := checkStandaloneContent(sf, i, id, kind); code != "" {
 			return code
 		}
-		lf.Packages = slices.Delete(lf.Packages, i, i+1)
-		if err := pkgfile.SaveWorkspace(dir, lf); err != nil {
+		eng, err := engine.Open(dir, engine.EngineOptions{
+			Side:               sf.Side,
+			Platform:           sf.Platform,
+			LegacyRoleVariants: true,
+			ProtectedDirs:      []string{modsDirName},
+		}, host.Host{
+			Reporter:    logReporter{},
+			Environment: liphost.NewEnvironment(liphost.PackageCacheDir(), nil),
+		})
+		if err != nil {
 			return ErrorResult("ERR_PKG_UNINSTALL_FAILED", err)
 		}
+		uninstallErr := eng.Uninstall(ctx, []string{id}, engine.OperationOptions{NoDependencies: true})
+		_ = eng.Close()
+		if uninstallErr != nil {
+			return ErrorResult("ERR_PKG_UNINSTALL_FAILED", uninstallErr)
+		}
 		break
+	}
+	return ""
+}
+
+func localContentType(id string) string {
+	lower := strings.ToLower(id)
+	rest, ok := strings.CutPrefix(lower, "levimc.internal/")
+	if !ok {
+		return ""
+	}
+	typ, key, ok := strings.Cut(rest, "/")
+	if !ok || key == "" || strings.Contains(key, "/") {
+		return ""
+	}
+	switch typ {
+	case "mcmod", "mcpack", "mcaddon", "mcworld":
+		return typ
 	}
 	return ""
 }
@@ -127,36 +158,36 @@ func removesPackContent(dir, target string, files []string) bool {
 	return true
 }
 
-func checkStandaloneContent(lf *pkgmodel.LockFile, index int, id string, kind pkgmodel.AssetType) string {
-	if !lf.Packages[index].Explicit {
+func checkStandaloneContent(sf *packagefile.StateFile, index int, id, kind string) string {
+	if !sf.Packages[index].Explicit {
 		return "ERR_PKG_REQUIRED_BY_DEPENDENTS"
 	}
-	for i := range lf.Packages {
-		p := &lf.Packages[i]
-		doc, err := pkgfile.Parse(p.Manifest)
-		if err != nil {
-			return ErrorResult("ERR_PKG_UNINSTALL_FAILED", err)
+	for i := range sf.Packages {
+		p := &sf.Packages[i]
+		if p.Manifest == nil {
+			return "ERR_PKG_UNINSTALL_FAILED"
 		}
-		entry := doc.SelectEntry(p.Variant, lf.Side, lf.Platform)
+		entry := p.Manifest.SelectEntry(p.Variant, sf.Side, sf.Platform)
 		if entry == nil {
 			return "ERR_PKG_UNINSTALL_FAILED"
 		}
 		if i == index {
-			// Only localcontent.makeManifest's single embedded asset can
+			// Only a standalone local content package with a single embedded asset can
 			// be detached without executing any other package operations.
-			if lf.Side != pkgmodel.SideClient || p.Variant != "" || len(p.Overrides) != 0 ||
-				len(entry.Assets) != 1 || entry.Assets[0].Type != kind || !entry.Assets[0].Embedded() ||
+			if sf.Side != "client" || p.Variant != "" || len(p.Overrides) != 0 ||
+				len(entry.Assets) != 1 || entry.Assets[0].Type != kind ||
+				entry.Assets[0].Src == nil || *entry.Assets[0].Src == "" ||
 				entry.Modpack || len(entry.Deps)+len(entry.Purge)+len(entry.Hooks.PreUninstall)+len(entry.Hooks.PostUninstall) != 0 {
 				return "ERR_PKG_UNINSTALL_FAILED"
 			}
 			continue
 		}
 		for _, dep := range entry.Deps {
-			source, err := ref.Parse(dep.Key, false)
+			classified, err := ids.ClassifyDependency(dep.Key, dep.Range)
 			if err != nil {
 				return ErrorResult("ERR_PKG_UNINSTALL_FAILED", err)
 			}
-			if ref.NamesEqual(source.Target, id) {
+			if classified.ID != nil && ids.PackageKey(*classified.ID) == ids.PackageKey(id) {
 				return "ERR_PKG_REQUIRED_BY_DEPENDENTS"
 			}
 		}

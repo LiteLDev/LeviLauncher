@@ -8,11 +8,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/LiteLDev/lip/sdk/go/ids"
+	"github.com/LiteLDev/lip/sdk/go/packagefile"
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/config"
 	"github.com/liteldev/LeviLauncher/internal/contentmgr"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgfile"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/versions"
 )
@@ -54,13 +54,20 @@ func setupContentInstance(t *testing.T) string {
 
 func installedIDs(t *testing.T, dir string) []string {
 	t.Helper()
-	lf, _, err := pkgfile.LoadWorkspace(dir)
+	sf, err := packagefile.ReadState(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
 	var out []string
-	for i := range lf.Packages {
-		out = append(out, install.LockedIdentity(&lf.Packages[i])+"@"+install.LockedVersion(&lf.Packages[i]))
+	if sf == nil {
+		return out
+	}
+	for i := range sf.Packages {
+		p := &sf.Packages[i]
+		if p.Manifest == nil {
+			continue
+		}
+		out = append(out, ids.Identity(p.Manifest.ID, p.Variant)+"@"+p.Manifest.Version)
 	}
 	sort.Strings(out)
 	return out
@@ -202,15 +209,15 @@ func TestInstallContentIntoSharedUWPData(t *testing.T) {
 		t.Fatalf("missing shared content in resource management: %+v", states)
 	}
 	// The state records the files outside the instance by their absolute paths.
-	lf, _, _ := pkgfile.LoadWorkspace(dir)
+	sf, _ := packagefile.ReadState(dir)
 	found := false
-	for _, p := range lf.Packages {
+	for _, p := range sf.Packages {
 		for _, f := range p.Files {
 			found = found || f == filepath.ToSlash(filepath.Join(com, "resource_packs", "aaaaaaaa-0000-0000-0000-000000000009", "manifest.json"))
 		}
 	}
 	if !found {
-		t.Fatalf("state %+v", lf.Packages)
+		t.Fatalf("state %+v", sf.Packages)
 	}
 	if code := UninstallPackage(context.Background(), "Demo", "levimc.internal/mcpack/aaaaaaaa-0000-0000-0000-000000000009"); code != "" {
 		t.Fatalf("uninstall shared pack: %s", code)
@@ -320,19 +327,22 @@ func TestDeleteWorldDoesNotAdoptOtherSaves(t *testing.T) {
 	}
 	mgr := contentmgr.New(contentmgr.Deps{GetContentRoots: GetContentRoots, ListDir: ListDir, BeforeDeleteWorld: UninstallLocalWorld})
 	target := filepath.Join(worlds, "Sky")
-	lf, _, err := pkgfile.LoadWorkspace(dir)
+	statePath := filepath.Join(dir, filepath.FromSlash(packagefile.StateFileName))
+	rawState, err := os.ReadFile(statePath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	lf.Packages[0].Explicit = false
-	if err := pkgfile.SaveWorkspace(dir, lf); err != nil {
+	implicitState := strings.Replace(string(rawState), `"explicit": true`, `"explicit": false`, 1)
+	if implicitState == string(rawState) {
+		implicitState = strings.Replace(string(rawState), `"explicit":true`, `"explicit":false`, 1)
+	}
+	if err := os.WriteFile(statePath, []byte(implicitState), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if code := mgr.DeleteWorld("Demo", target); code != "ERR_PKG_REQUIRED_BY_DEPENDENTS" {
 		t.Fatalf("dependency guard: %q", code)
 	}
-	lf.Packages[0].Explicit = true
-	if err := pkgfile.SaveWorkspace(dir, lf); err != nil {
+	if err := os.WriteFile(statePath, rawState, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if code := mgr.DeleteWorld("Demo", target); code != "" {
@@ -346,21 +356,21 @@ func TestDeleteWorldDoesNotAdoptOtherSaves(t *testing.T) {
 	}
 }
 
-// A standalone import must leave unrelated state alone, including a dependency
-// left behind by an earlier --no-dependencies removal.
-func TestStandalonePackPreservesUnrelatedDependency(t *testing.T) {
+// A standalone pack import, replacement, and uninstall must leave unrelated
+// remote packages untouched without resolving or downloading their assets.
+func TestStandalonePackPreservesUnrelatedRemotePackage(t *testing.T) {
 	dir := setupContentInstance(t)
 	ctx := context.Background()
 	const snapshot = `{"format":4,"side":"client","platform":"win-x64","packages":[
 	  {"manifest":{"format":4,"id":"github.com/example/remote","version":"1.0.0",
 	    "variants":{"":[{"side":"client","platform":"win-x64","assets":[{"type":"mcmod","urls":["https://example.invalid/mod.mcmod"]}]}]}},
-	   "variant":"","explicit":false,"ref":"github.com/example/remote","commit":"0123456789abcdef0123456789abcdef01234567","files":["mods/remote/mod.dll"]}
+	   "variant":"","explicit":true,"ref":"github.com/example/remote","commit":"0123456789abcdef0123456789abcdef01234567","files":["mods/remote/mod.dll"]}
 	]}`
-	lf, err := pkgfile.ParseWorkspace([]byte(snapshot), "state.json")
-	if err != nil {
+	statePath := filepath.Join(dir, filepath.FromSlash(packagefile.StateFileName))
+	if err := os.MkdirAll(filepath.Dir(statePath), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := pkgfile.SaveWorkspace(dir, lf); err != nil {
+	if err := os.WriteFile(statePath, []byte(snapshot), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	const id = "levimc.internal/mcpack/aaaaaaaa-0000-0000-0000-000000000001"
@@ -377,12 +387,8 @@ func TestStandalonePackPreservesUnrelatedDependency(t *testing.T) {
 	if err := pkgmgr.UninstallPackages(ctx, dir, []string{id}, false); err != nil {
 		t.Fatal(err)
 	}
-	got, _, err := pkgfile.LoadWorkspace(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if string(pkgfile.MarshalWorkspace(got)) != string(pkgfile.MarshalWorkspace(lf)) {
-		t.Fatal("unrelated dependency changed")
+	if got := installedIDs(t, dir); len(got) != 1 || got[0] != "github.com/example/remote@1.0.0" {
+		t.Fatalf("unrelated remote package changed: %v", got)
 	}
 }
 

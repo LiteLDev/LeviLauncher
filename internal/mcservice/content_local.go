@@ -1,17 +1,18 @@
 package mcservice
 
 import (
+	"archive/zip"
+	"bufio"
 	"context"
+	"io"
+	"io/fs"
 	"log"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 
 	"github.com/liteldev/LeviLauncher/internal/apppath"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/archive"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/install"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/localcontent"
-	"github.com/liteldev/LeviLauncher/internal/pkgcore/pkgmodel"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/resimport"
 	"github.com/liteldev/LeviLauncher/internal/types"
@@ -19,104 +20,91 @@ import (
 )
 
 // ErrWorldExistsSkipped is the result of importing a world when a world of
-// its name is in the instance already: the package engine records the
-// world's content package but leaves the world there as it is.
+// its name is in the instance already: the package engine records the world's
+// content package but leaves the world there as it is.
 const ErrWorldExistsSkipped = "ERR_WORLD_EXISTS_SKIPPED"
 
-// ErrContentUnreadable is the error code of a mod, pack, add-on or world
-// whose identity cannot be read to make its content package: its manifest
-// (or level.dat) is missing or invalid.
+// ErrContentUnreadable is the error code of a mod, pack, add-on or world whose
+// identity cannot be read to make its content package: its manifest (or
+// level.dat) is missing or invalid.
 const ErrContentUnreadable = "ERR_INVALID_MANIFEST"
 
-// contentTypes are the asset types of the content packages of the kinds of
-// import.
-var contentTypes = map[types.ImportKind]pkgmodel.AssetType{
-	types.ImportKindMod:   pkgmodel.AssetMcmod,
-	types.ImportKindPack:  pkgmodel.AssetMcpack,
-	types.ImportKindAddon: pkgmodel.AssetMcaddon,
-	types.ImportKindWorld: pkgmodel.AssetMcworld,
+var contentKinds = map[types.ImportKind]bool{
+	types.ImportKindMod:   true,
+	types.ImportKindPack:  true,
+	types.ImportKindAddon: true,
+	types.ImportKindWorld: true,
 }
 
-// readLocalContent reads a mod, pack, add-on or world (a file or folder that
-// is no LeviMC package; resimport.Classify) as its content package of
-// levimc.internal, with an entry for the platform. The error is an error
-// code.
-func readLocalContent(path, platform string) (*localcontent.Package, string) {
-	item := resimport.Classify(path)
+// localContentArgument reads a mod, pack, add-on or world as a content package
+// via lip SDK engine.ReadLocal and stores its archive in targetDir
+// (.lip/local/<sha256>), returning the package argument that installs it and
+// whether it is a world that is in the instance already.
+func localContentArgument(ctx context.Context, targetDir, filePath, player string) (arg string, worldExists bool, code string) {
+	item := resimport.Classify(filePath)
 	if item.Err != "" {
-		return nil, item.Err
+		return "", false, item.Err
 	}
-	typ, ok := contentTypes[item.Kind]
-	if !ok {
-		return nil, "ERR_PKG_LOCAL_NOT_A_PACKAGE"
+	if !contentKinds[item.Kind] {
+		return "", false, "ERR_PKG_LOCAL_NOT_A_PACKAGE"
 	}
 	abs, err := filepath.Abs(item.Path)
 	if err != nil {
-		return nil, "ERR_PKG_LOCAL_NOT_FOUND"
+		return "", false, "ERR_PKG_LOCAL_NOT_FOUND"
 	}
-	c := localcontent.Content{Type: typ, Name: filepath.Base(abs)}
-	if info, err := os.Stat(abs); err == nil && info.IsDir() {
-		c.Folder = true
-		src, err := archive.NewDirectorySource(abs)
-		if err != nil {
-			return nil, "ERR_OPEN_ZIP"
+	readPath := abs
+	if item.Kind == types.ImportKindMod {
+		dir, c := resimport.ModManifestDir(abs)
+		if c != "" {
+			return "", false, c
 		}
-		c.Src = src
-	} else {
-		src, err := archive.OpenZipFile(abs)
-		if err != nil {
-			return nil, "ERR_OPEN_ZIP"
+		if dir != "" {
+			staged, cleanup, err := stageModSubdir(abs, dir)
+			if err != nil {
+				log.Printf("readLocalContent: stage %s (%s): %v", abs, dir, err)
+				return "", false, ErrContentUnreadable
+			}
+			defer cleanup()
+			readPath = staged
 		}
-		c.Src = src
 	}
-	if typ == pkgmodel.AssetMcmod {
-		dir, code := resimport.ModManifestDir(abs)
-		if code != "" {
-			return nil, code
-		}
-		c.Dir = dir
-	}
-	p, err := localcontent.Read(c, platform)
+	p, err := pkgmgr.ReadLocalPackage(ctx, targetDir, readPath)
 	if err != nil {
 		log.Printf("readLocalContent: %s: %v", abs, err)
-		return nil, ErrContentUnreadable
+		return "", false, ErrContentUnreadable
 	}
-	return p, ""
-}
-
-// localContentArgument makes the content package of a mod, pack, add-on or
-// world and stores its archive in the instance targetDir
-// (.lip/local/<sha256>), returning the package argument that installs it
-// and whether it is a world that is in the instance already (worldExists,
-// with the player whose worlds get it, "" for the layout's).
-func localContentArgument(targetDir, path, player string) (arg string, worldExists bool, code string) {
-	p, code := readLocalContent(path, pkgmgr.WorkspacePlatform(targetDir))
-	if code != "" {
-		return "", false, code
+	if p.Type == "mcworld" {
+		worldExists = worldOfPathExists(targetDir, abs, player)
 	}
-	if p.Type == pkgmodel.AssetMcworld {
-		worldExists = worldOfPackageExists(targetDir, p, player)
-	}
-	stored, err := p.Store(targetDir)
+	stored, err := pkgmgr.StoreLocalPackage(ctx, targetDir, p)
 	if err != nil {
-		log.Printf("localContentArgument: storing %s in %s: %v", path, targetDir, err)
+		log.Printf("localContentArgument: storing %s in %s: %v", filePath, targetDir, err)
 		return "", false, "ERR_WRITE_FILE"
 	}
 	return stored, worldExists, ""
 }
 
-// worldOfPackageExists reports whether the world of the content package of
-// a world is in the worlds folder it installs to.
-func worldOfPackageExists(targetDir string, p *localcontent.Package, player string) bool {
+// worldOfPathExists reports whether the world archive or directory at abs
+// maps to a world folder that already exists in targetDir's worlds directory.
+func worldOfPathExists(targetDir, abs, player string) bool {
 	layout := pkgBedrockLayout(targetDir, player)
 	if layout == nil || layout.Worlds == "" {
 		return false
 	}
-	_, levelName, ok, err := install.FindWorld(p.ContentSource())
-	if err != nil || !ok {
+	levelName, ok := readWorldLevelName(abs)
+	if !ok {
 		return false
 	}
-	dir := layout.Worlds + "/" + install.WorldName(levelName, p.Src())
+	name := cleanWorldName(levelName)
+	if name == "" {
+		base := filepath.Base(abs)
+		ext := filepath.Ext(base)
+		name = cleanWorldName(strings.TrimSuffix(base, ext))
+	}
+	if name == "" {
+		name = "world"
+	}
+	dir := layout.Worlds + "/" + name
 	full := filepath.FromSlash(dir)
 	if !filepath.IsAbs(full) {
 		full = filepath.Join(targetDir, full)
@@ -125,20 +113,109 @@ func worldOfPackageExists(targetDir string, p *localcontent.Package, player stri
 	return statErr == nil
 }
 
-// installLocalContent installs a mod, pack, add-on or world into an
-// instance as its content package. The error is an error code; a world that
-// is there already is ErrWorldExistsSkipped once its package is installed.
+func cleanWorldName(s string) string {
+	s = strings.TrimSpace(strings.TrimPrefix(s, "\uFEFF"))
+	s = strings.Map(func(r rune) rune {
+		if r < 0x20 || strings.ContainsRune(`<>:"/\|?*`, r) {
+			return '_'
+		}
+		return r
+	}, s)
+	return strings.TrimRight(strings.TrimSpace(s), ". ")
+}
+
+func readWorldLevelName(abs string) (string, bool) {
+	info, err := os.Stat(abs)
+	if err != nil {
+		return "", false
+	}
+	if info.IsDir() {
+		var bestDir string
+		bestDepth := -1
+		_ = filepath.WalkDir(abs, func(p string, d fs.DirEntry, err error) error {
+			if err != nil || d.IsDir() {
+				return nil
+			}
+			if !strings.EqualFold(d.Name(), "level.dat") {
+				return nil
+			}
+			rel, err := filepath.Rel(abs, filepath.Dir(p))
+			if err != nil {
+				return nil
+			}
+			depth := 0
+			if rel != "." {
+				depth = strings.Count(filepath.ToSlash(rel), "/") + 1
+			}
+			if bestDepth < 0 || depth < bestDepth || (depth == bestDepth && rel < bestDir) {
+				bestDepth = depth
+				bestDir = filepath.Dir(p)
+			}
+			return nil
+		})
+		if bestDepth < 0 {
+			return "", false
+		}
+		if f, err := os.Open(filepath.Join(bestDir, "levelname.txt")); err == nil {
+			defer f.Close()
+			line, _ := bufio.NewReader(f).ReadString('\n')
+			return line, true
+		}
+		return "", true
+	}
+	zr, err := zip.OpenReader(abs)
+	if err != nil {
+		return "", false
+	}
+	defer zr.Close()
+	bestPrefix := ""
+	bestDepth := -1
+	for _, f := range zr.File {
+		if f.FileInfo().IsDir() {
+			continue
+		}
+		norm := strings.TrimPrefix(strings.TrimPrefix(strings.ReplaceAll(f.Name, `\`, "/"), "./"), "/")
+		if !strings.EqualFold(path.Base(norm), "level.dat") {
+			continue
+		}
+		dir := path.Dir(norm)
+		depth := 0
+		prefix := ""
+		if dir != "." {
+			depth = strings.Count(dir, "/") + 1
+			prefix = dir + "/"
+		}
+		if bestDepth < 0 || depth < bestDepth || (depth == bestDepth && prefix < bestPrefix) {
+			bestDepth = depth
+			bestPrefix = prefix
+		}
+	}
+	if bestDepth < 0 {
+		return "", false
+	}
+	want := bestPrefix + "levelname.txt"
+	for _, f := range zr.File {
+		norm := strings.TrimPrefix(strings.TrimPrefix(strings.ReplaceAll(f.Name, `\`, "/"), "./"), "/")
+		if strings.EqualFold(norm, want) {
+			if rc, err := f.Open(); err == nil {
+				line, _ := bufio.NewReader(rc).ReadString('\n')
+				_ = rc.Close()
+				return line, true
+			}
+		}
+	}
+	return "", true
+}
+
 func installLocalContent(ctx context.Context, targetName, player, path string) string {
 	targetDir, code := pkgResolveTargetDir(targetName)
 	if code == "ERR_UWP_UNSUPPORTED_FEATURE" && !isModPath(path) {
-		// A UWP instance holds no mods, but packs, add-ons and worlds go to
-		// its shared game data like those of any other instance.
 		targetDir, code = contentTargetDir(targetName)
 	}
 	if code != "" {
 		return code
 	}
-	arg, worldExists, code := localContentArgument(targetDir, path, player)
+	arg, worldExists, code := localContentArgument(ctx, targetDir, path, player)
 	if code != "" {
 		return code
 	}
@@ -151,26 +228,96 @@ func installLocalContent(ctx context.Context, targetName, player, path string) s
 	return ""
 }
 
-// IsLocalContentKind reports whether an import of the kind installs a
-// content package (a mod, pack, add-on or world).
 func IsLocalContentKind(kind types.ImportKind) bool {
-	_, ok := contentTypes[kind]
-	return ok
+	return contentKinds[kind]
 }
 
-// isNotAPackage reports whether an error code of localPackageArgument says
-// the path is no LeviMC package, which may still be content.
 func isNotAPackage(code string) bool {
 	return strings.EqualFold(code, "ERR_PKG_LOCAL_NOT_A_PACKAGE")
 }
 
-// isModPath reports whether a path picked for import is a mod.
 func isModPath(path string) bool {
 	return resimport.Classify(path).Kind == types.ImportKindMod
 }
 
-// contentTargetDir is the folder of an instance, whatever its kind: the
-// package workspace of its content packages.
+// stageModSubdir materializes a mod whose manifest.json sits in a subdirectory
+// dir inside abs (a directory or ZIP archive) with manifest.json at its root so
+// engine.ReadLocal reads it per prot/lip-package.7.scd.
+func stageModSubdir(abs, dir string) (string, func(), error) {
+	info, err := os.Stat(abs)
+	if err != nil {
+		return "", nil, err
+	}
+	if info.IsDir() {
+		return filepath.Join(abs, filepath.FromSlash(dir)), func() {}, nil
+	}
+	zr, err := zip.OpenReader(abs)
+	if err != nil {
+		return "", nil, err
+	}
+	defer zr.Close()
+	tmpDir, err := os.MkdirTemp("", "levi-mcmod-*")
+	if err != nil {
+		return "", nil, err
+	}
+	outPath := filepath.Join(tmpDir, filepath.Base(abs))
+	if !strings.EqualFold(filepath.Ext(outPath), ".mcmod") {
+		outPath += ".mcmod"
+	}
+	out, err := os.Create(outPath)
+	if err != nil {
+		_ = os.RemoveAll(tmpDir)
+		return "", nil, err
+	}
+	zw := zip.NewWriter(out)
+	prefix := strings.Trim(dir, "/") + "/"
+	for _, f := range zr.File {
+		if f.FileInfo().IsDir() {
+			continue
+		}
+		norm := strings.TrimPrefix(strings.TrimPrefix(strings.ReplaceAll(f.Name, `\`, "/"), "./"), "/")
+		if !strings.HasPrefix(norm, prefix) {
+			continue
+		}
+		rel := strings.TrimPrefix(norm, prefix)
+		if rel == "" {
+			continue
+		}
+		w, err := zw.Create(rel)
+		if err != nil {
+			_ = zw.Close()
+			_ = out.Close()
+			_ = os.RemoveAll(tmpDir)
+			return "", nil, err
+		}
+		rc, err := f.Open()
+		if err != nil {
+			_ = zw.Close()
+			_ = out.Close()
+			_ = os.RemoveAll(tmpDir)
+			return "", nil, err
+		}
+		_, copyErr := io.Copy(w, rc)
+		_ = rc.Close()
+		if copyErr != nil {
+			_ = zw.Close()
+			_ = out.Close()
+			_ = os.RemoveAll(tmpDir)
+			return "", nil, copyErr
+		}
+	}
+	if err := zw.Close(); err != nil {
+		_ = out.Close()
+		_ = os.RemoveAll(tmpDir)
+		return "", nil, err
+	}
+	if err := out.Close(); err != nil {
+		_ = os.RemoveAll(tmpDir)
+		return "", nil, err
+	}
+	return outPath, func() { _ = os.RemoveAll(tmpDir) }, nil
+}
+
 func contentTargetDir(targetName string) (string, string) {
 	vdir, err := apppath.InstancesDir()
 	if err != nil || strings.TrimSpace(vdir) == "" {

@@ -3,7 +3,6 @@ package mcservice
 import (
 	"os"
 	"path/filepath"
-	"reflect"
 	"strings"
 	"testing"
 
@@ -57,9 +56,8 @@ func TestBedrockLayoutForIsolatedGDKInstance(t *testing.T) {
 	if layout.Worlds != "Minecraft Bedrock/Users/123/games/com.mojang/minecraftWorlds" {
 		t.Errorf("worlds: %q (%s)", layout.Worlds, optStrVal(layout.WorldsUnavailableReason))
 	}
-	want := []string{layout.Worlds + "/abc", layout.Worlds + "/def"}
-	if !reflect.DeepEqual(layout.TargetWorlds, want) {
-		t.Errorf("targets %v, want %v", layout.TargetWorlds, want)
+	if len(layout.TargetWorlds) != 0 {
+		t.Errorf("targets %v, want empty so existing worlds are not modified", layout.TargetWorlds)
 	}
 }
 
@@ -110,8 +108,8 @@ func TestBedrockLayoutForNotIsolatedInstanceIsShared(t *testing.T) {
 	if layout.Worlds != abs(worlds) {
 		t.Errorf("worlds: %q (%s)", layout.Worlds, optStrVal(layout.WorldsUnavailableReason))
 	}
-	if !reflect.DeepEqual(layout.TargetWorlds, []string{abs(filepath.Join(worlds, "w"))}) {
-		t.Errorf("targets %v", layout.TargetWorlds)
+	if len(layout.TargetWorlds) != 0 {
+		t.Errorf("targets %v, want empty so existing worlds are not modified", layout.TargetWorlds)
 	}
 }
 
@@ -128,8 +126,8 @@ func TestBedrockLayoutForUWPInstance(t *testing.T) {
 		layout.BehaviorPacks != filepath.ToSlash(roots.BehaviorPacks) || layout.SkinPacks != "" {
 		t.Fatalf("layout %+v", layout)
 	}
-	if !reflect.DeepEqual(layout.TargetWorlds, []string{filepath.ToSlash(filepath.Join(roots.Worlds, "a"))}) {
-		t.Errorf("targets %v", layout.TargetWorlds)
+	if len(layout.TargetWorlds) != 0 {
+		t.Errorf("targets %v, want empty so existing worlds are not modified", layout.TargetWorlds)
 	}
 }
 

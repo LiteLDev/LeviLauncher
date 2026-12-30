@@ -59,7 +59,11 @@ func strPtr(s string) *string {
 }
 
 // pkgBedrockLayout is where the Bedrock content of packages of an instance
-// goes (assets of the types "mcpack", "mcaddon" and "mcworld").
+// goes (assets of the types "mcpack", "mcaddon" and "mcworld"). TargetWorlds
+// is intentionally left empty so installing or importing packs does not
+// silently activate them across existing player worlds; packs bundled with an
+// mcworld in the same operation are still activated in that world by
+// FinalizeAssets.
 func pkgBedrockLayout(workDir, player string) *pkgmgr.BedrockLayout {
 	name := filepath.Base(workDir)
 	return bedrockLayoutFor(workDir, GetContentRoots(name), GetVersionMeta(name).GameVersion, player)
@@ -95,13 +99,6 @@ func bedrockLayoutFor(workDir string, roots types.ContentRoots, gameVersion, pla
 		} else {
 			layout.Worlds = worlds
 		}
-		var targetWorlds []string
-		for _, w := range subdirNames(roots.Worlds) {
-			if p, ok := place(filepath.Join(roots.Worlds, w)); ok {
-				targetWorlds = append(targetWorlds, p)
-			}
-		}
-		layout.TargetWorlds = targetWorlds
 		if s, ok := place(roots.SkinPacks); ok && gameVersionAbove(gameVersion, "1.26.0.0") {
 			layout.SkinPacks = s
 		}
@@ -111,7 +108,6 @@ func bedrockLayoutFor(workDir string, roots types.ContentRoots, gameVersion, pla
 	if !okU {
 		return &pkgmgr.BedrockLayout{UnavailableReason: &noGameData}
 	}
-	layout.TargetWorlds = allPlayerWorlds(roots.UsersRoot, users)
 	if gameVersionAbove(gameVersion, "1.26.0.0") {
 		layout.SkinPacks = path.Join(path.Dir(resource), "skin_packs")
 	}
@@ -125,21 +121,6 @@ func bedrockLayoutFor(workDir string, roots types.ContentRoots, gameVersion, pla
 		layout.Worlds = users + "/" + player + "/games/com.mojang/minecraftWorlds"
 	}
 	return layout
-}
-
-func subdirNames(dir string) []string {
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		return nil
-	}
-	var out []string
-	for _, e := range entries {
-		if e.IsDir() {
-			out = append(out, e.Name())
-		}
-	}
-	sort.Strings(out)
-	return out
 }
 
 func playerDirs(usersRoot string) []string {
@@ -178,23 +159,6 @@ func pkgWorldPlayer(usersRoot string) (string, string) {
 	}
 	return "", "needs one player profile to put it in, and this instance has several; sign in with" +
 		" the account to use, or import the world on the content page"
-}
-
-func allPlayerWorlds(usersRoot, users string) []string {
-	var worlds []string
-	for _, p := range playerDirs(usersRoot) {
-		dir := filepath.Join(usersRoot, p, "games", "com.mojang", "minecraftWorlds")
-		entries, err := os.ReadDir(dir)
-		if err != nil {
-			continue
-		}
-		for _, e := range entries {
-			if e.IsDir() {
-				worlds = append(worlds, users+"/"+p+"/games/com.mojang/minecraftWorlds/"+e.Name())
-			}
-		}
-	}
-	return worlds
 }
 
 func gameVersionAbove(v, than string) bool {

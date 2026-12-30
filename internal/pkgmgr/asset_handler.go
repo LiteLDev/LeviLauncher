@@ -47,8 +47,12 @@ type BedrockLayout struct {
 	SkinPacks               string
 	Worlds                  string
 	WorldsUnavailableReason *string
-	TargetWorlds            []string
-	UnavailableReason       *string
+	// TargetWorlds are worlds whose pack lists FinalizeAssets updates in
+	// addition to mcworld directories installed in the same operation. Client
+	// instances leave this empty so installing packs does not modify existing
+	// player saves.
+	TargetWorlds      []string
+	UnavailableReason *string
 }
 
 func defaultBedrockLayout() BedrockLayout {

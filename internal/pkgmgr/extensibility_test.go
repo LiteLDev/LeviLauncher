@@ -139,6 +139,102 @@ func TestAssetHandlerPackActivationAndUninstall(t *testing.T) {
 	}
 }
 
+func TestAssetHandlerWithoutTargetWorldsOnlyActivatesBundledWorlds(t *testing.T) {
+	ctx := context.Background()
+	ws := t.TempDir()
+	existingWorld := filepath.Join(ws, "worlds", "ExistingWorld")
+	if err := os.MkdirAll(existingWorld, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(existingWorld, "level.dat"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	layout := &BedrockLayout{
+		BehaviorPacks: "behavior_packs",
+		ResourcePacks: "resource_packs",
+		SkinPacks:     "skin_packs",
+		Worlds:        "worlds",
+	}
+	env := liphost.NewEnvironment(t.TempDir(), nil)
+	eng, err := engine.Open(ws, engine.EngineOptions{
+		Side:          "client",
+		Platform:      "win-x64",
+		ProtectedDirs: []string{"mods"},
+	}, host.Host{
+		AssetHandler:   NewClientAssetHandler(layout),
+		SourceProvider: NewClientSourceProvider("", env),
+		Environment:    env,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer eng.Close()
+
+	// Installing a standalone add-on must not touch pre-existing worlds.
+	addonPath := makeZipFile(t, filepath.Join(t.TempDir(), "Standalone.mcaddon"), map[string]string{
+		"BP/manifest.json": `{"header":{"name":"BP","uuid":"11111111-1111-1111-1111-111111111111","version":[1,0,0]},"modules":[{"type":"data"}]}`,
+		"RP/manifest.json": `{"header":{"name":"RP","uuid":"22222222-2222-2222-2222-222222222222","version":[1,0,0]},"modules":[{"type":"resources"}]}`,
+	})
+	lpAddon, err := eng.ReadLocal(ctx, addonPath)
+	if err != nil {
+		t.Fatalf("ReadLocal addon: %v", err)
+	}
+	storedAddon, err := eng.Store(ctx, lpAddon)
+	if err != nil {
+		t.Fatalf("Store addon: %v", err)
+	}
+	if err := eng.Install(ctx, []string{storedAddon}, engine.OperationOptions{}); err != nil {
+		t.Fatalf("Install addon: %v", err)
+	}
+	for _, listFile := range []string{behaviorPackList, resourcePackList} {
+		if _, err := os.Stat(filepath.Join(existingWorld, listFile)); !os.IsNotExist(err) {
+			t.Fatalf("standalone addon unexpectedly modified existing world %s", listFile)
+		}
+	}
+
+	// Installing a pack together with a world in the same operation activates
+	// the pack only in the newly installed world, still leaving existing worlds
+	// untouched.
+	worldPath := makeZipFile(t, filepath.Join(t.TempDir(), "Bundled.mcworld"), map[string]string{
+		"level.dat":     "x",
+		"levelname.txt": "BundledWorld",
+	})
+	packPath := makeZipFile(t, filepath.Join(t.TempDir(), "Bundled.mcpack"), map[string]string{
+		"manifest.json": `{"header":{"name":"BundledBP","uuid":"33333333-3333-3333-3333-333333333333","version":[1,0,0]},"modules":[{"type":"data"}]}`,
+	})
+	lpWorld, err := eng.ReadLocal(ctx, worldPath)
+	if err != nil {
+		t.Fatalf("ReadLocal world: %v", err)
+	}
+	storedWorld, err := eng.Store(ctx, lpWorld)
+	if err != nil {
+		t.Fatalf("Store world: %v", err)
+	}
+	lpPack, err := eng.ReadLocal(ctx, packPath)
+	if err != nil {
+		t.Fatalf("ReadLocal pack: %v", err)
+	}
+	storedPack, err := eng.Store(ctx, lpPack)
+	if err != nil {
+		t.Fatalf("Store pack: %v", err)
+	}
+	if err := eng.Install(ctx, []string{storedWorld, storedPack}, engine.OperationOptions{}); err != nil {
+		t.Fatalf("Install world+pack: %v", err)
+	}
+
+	bundledBP, err := os.ReadFile(filepath.Join(ws, "worlds", "BundledWorld", behaviorPackList))
+	if err != nil {
+		t.Fatalf("expected pack activated in bundled world: %v", err)
+	}
+	if !strings.Contains(string(bundledBP), "33333333-3333-3333-3333-333333333333") {
+		t.Fatalf("bundled world missing activated pack: %s", bundledBP)
+	}
+	if _, err := os.Stat(filepath.Join(existingWorld, behaviorPackList)); !os.IsNotExist(err) {
+		t.Fatalf("bundled install unexpectedly modified existing world")
+	}
+}
+
 func TestAdoptSkipsDisabledModAndReleaseLocalOwnerWorks(t *testing.T) {
 	ctx := context.Background()
 	ws := t.TempDir()

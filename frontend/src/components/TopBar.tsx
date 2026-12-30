@@ -145,13 +145,15 @@ export const TopBar: React.FC<TopBarProps> = ({
             {pathnames.map((_, index) => {
               const to = `/${pathnames.slice(0, index + 1).join("/")}`;
               const isLast = index === pathnames.length - 1;
+              // Intermediate path segments without a real page (e.g. /mods-catalog/package
+              // or /curseforge/mod) are URL prefixes rather than navigable parent pages.
+              if (!isLast && !ROUTE_LABEL_KEYS[to]) return null;
               const name = isLast && currentTitle ? currentTitle : t(getRouteLabelKey(to));
-              const isNonClickable = !ROUTE_LABEL_KEYS[to];
 
               return (
                 <React.Fragment key={to}>
                   <IoChevronForward className="mx-1 text-muted shrink-0" />
-                  {isLast || navLocked || isNonClickable ? (
+                  {isLast || navLocked ? (
                     <span
                       title={name}
                       aria-current={isLast ? "page" : undefined}

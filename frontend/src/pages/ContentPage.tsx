@@ -4,7 +4,6 @@ import { ModalDescription, ModalPanel, ModalProgress } from "@/components/ModalP
 import {
   Button,
   Card,
-  Dropdown,
   Label,
   ListBox, Select,
   Tooltip,
@@ -21,7 +20,6 @@ import {
   FaSync,
   FaExchangeAlt,
 } from "react-icons/fa";
-import { resolvePlayerDisplayName } from "@/utils/content";
 import { FiUploadCloud } from "react-icons/fi";
 import { PageHeader } from "@/components/PageHeader";
 import { PageContainer } from "@/components/PageContainer";
@@ -43,7 +41,7 @@ import { useSortable, useStoredOrder } from "@/utils/sortableOrder";
 import { cn } from "@/utils/cn";
 import { COMPONENT_STYLES } from "@/constants/componentStyles";
 
-import { AdaptiveDropdownPopover, AdaptiveSelectPopover } from "@/components/AdaptivePopover";
+import { AdaptiveSelectPopover } from "@/components/AdaptivePopover";
 export default function ContentPage() {
   const { t } = useTranslation();
   const scrollRef = React.useRef<HTMLDivElement>(null);
@@ -87,8 +85,8 @@ export default function ContentPage() {
         transition={{ duration: 0.4 }}
       >
         <Card className={LAYOUT.GLASS_CARD.BASE}>
-          <Card.Content className="p-6">
-            <div className="flex flex-col gap-6">
+          <Card.Content className="p-5">
+            <div className="flex flex-col gap-4">
               <div className="flex flex-col xl:flex-row items-start xl:items-center justify-between gap-4">
                 <div className="min-w-0 w-full xl:flex-1">
                   <div className="flex items-center gap-3">
@@ -97,90 +95,16 @@ export default function ContentPage() {
                       titleClassName="pb-1"
                     />
                   </div>
-                  <div className="mt-3 rounded-2xl border border-border bg-surface-secondary px-4 py-3 text-sm flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <span>{t("contentpage.current_version")}:</span>
-                    <span className="font-medium text-foreground dark:text-zinc-200 bg-surface-secondary px-2 py-0.5 rounded-md">
-                      {cp.currentVersionName || t("contentpage.none")}
-                    </span>
-                    <span className="text-muted dark:text-zinc-600">|</span>
+                  <div className="mt-2 rounded-2xl border border-border bg-surface-secondary px-3.5 py-2 text-sm flex flex-wrap items-center gap-x-3 gap-y-2">
                     <span>{t("contentpage.isolation")}:</span>
                     <span className="font-medium text-foreground dark:text-zinc-200 bg-surface-secondary px-2 py-0.5 rounded-md">
                       {cp.roots.isIsolation ? t("common.yes") : t("common.no")}
                     </span>
-                    <span className="text-muted dark:text-zinc-600">|</span>
-                    {cp.roots.packageType !== "uwp" && <>
-                    <span>{t("contentpage.select_player")}:</span>
-                    <Dropdown>
-                      <Button
-                        size="sm"
-                        variant={"secondary"}
-                        className={cn(
-                          COMPONENT_STYLES.dropdownTriggerButton,
-                          "h-6 min-w-0 px-2 text-sm font-medium text-foreground dark:text-zinc-200",
-                        )}
-                      >
-                        {cp.selectedPlayer
-                          ? resolvePlayerDisplayName(
-                              cp.selectedPlayer,
-                              cp.playerGamertagMap,
-                            )
-                          : t("contentpage.no_players")}
-                      </Button>
-                      <AdaptiveDropdownPopover
-                        className={COMPONENT_STYLES.dropdown.content}
-                      >
-                        <Dropdown.Menu
-                          aria-label="Players"
-                          selectionMode="single"
-                          selectedKeys={new Set([cp.selectedPlayer])}
-                          onSelectionChange={(keys) => {
-                            const arr = Array.from(
-                              keys as unknown as Set<string>,
-                            );
-                            const next = arr[0] || "";
-                            if (typeof next === "string")
-                              cp.onChangePlayer(next);
-                          }}
-                        >
-                          {cp.players.length ? (
-                            cp.players.map((p) => (
-                              <Dropdown.Item
-                                key={p}
-                                id={p}
-                                textValue={resolvePlayerDisplayName(
-                                  p,
-                                  cp.playerGamertagMap,
-                                )}
-                              >
-                                <Label>
-                                  {resolvePlayerDisplayName(
-                                    p,
-                                    cp.playerGamertagMap,
-                                  )}
-                                </Label>
-                                <Dropdown.ItemIndicator />
-                              </Dropdown.Item>
-                            ))
-                          ) : (
-                            <Dropdown.Item
-                              key="none"
-                              isDisabled
-                              id={"none"}
-                              textValue={t("contentpage.no_players")}
-                            >
-                              <Label>{t("contentpage.no_players")}</Label>
-                              <Dropdown.ItemIndicator />
-                            </Dropdown.Item>
-                          )}
-                        </Dropdown.Menu>
-                      </AdaptiveDropdownPopover>
-                    </Dropdown>
-                    {!cp.selectedPlayer && (
+                    {cp.roots.packageType !== "uwp" && !cp.selectedPlayer && (
                       <span className="text-rose-500 text-xs">
                         ({t("contentpage.require_player_for_world_import")})
                       </span>
                     )}
-                    </>}
                     {cp.roots.packageType === "uwp" && !cp.roots.isIsolation && <span>{t("uwp.shared_content")}</span>}
                   </div>
                 </div>

@@ -17,6 +17,11 @@ import { GetContentRoots } from "bindings/github.com/liteldev/LeviLauncher/inter
 import { PackType } from "bindings/github.com/liteldev/LeviLauncher/internal/packages/models";
 import * as types from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
 import { readCurrentVersionName } from "@/utils/currentVersion";
+import {
+  readSelectedPlayer,
+  saveSelectedPlayer,
+  subscribeSelectedPlayer,
+} from "@/utils/selectedPlayer";
 import { compareVersions } from "@/utils/version";
 import {
   countDirectories,
@@ -178,8 +183,11 @@ export const useContentPage = (t: TFunc) => {
           setBpCount(sharedPackCounts.behavior);
 
           let nextPlayer = names[0] || "";
+          const storedPlayer = readSelectedPlayer(name);
           const currentPlayer =
-            playerToRefresh !== undefined ? playerToRefresh : selectedPlayer;
+            playerToRefresh !== undefined
+              ? playerToRefresh
+              : selectedPlayer || storedPlayer;
 
           if (names.includes(currentPlayer)) {
             nextPlayer = currentPlayer;
@@ -187,8 +195,10 @@ export const useContentPage = (t: TFunc) => {
 
           if (playerToRefresh !== undefined) {
             setSelectedPlayer(playerToRefresh);
-          } else if (!names.includes(currentPlayer)) {
+            saveSelectedPlayer(name, playerToRefresh);
+          } else if (!names.includes(selectedPlayer)) {
             setSelectedPlayer(nextPlayer);
+            if (nextPlayer) saveSelectedPlayer(name, nextPlayer);
           }
 
           const loadCounts = async (player: string) => {
@@ -274,8 +284,9 @@ export const useContentPage = (t: TFunc) => {
   const onChangePlayer = async (player: string) => {
     setLoading(true);
     setSelectedPlayer(player);
+    const name = currentVersionName || readCurrentVersionName();
+    if (name && player) saveSelectedPlayer(name, player);
     try {
-      const name = currentVersionName || readCurrentVersionName();
       setSkinCount((await countPacksByType(name, isSharedMode ? "" : player)).skins);
       if (!roots.usersRoot || !player) {
         setWorldsCount(0);
@@ -523,6 +534,15 @@ export const useContentPage = (t: TFunc) => {
       localStorage.setItem("content.selectedPlayer", selectedPlayer);
     }
   }, [selectedPlayer]);
+
+  React.useEffect(() => {
+    const name = currentVersionName || readCurrentVersionName();
+    return subscribeSelectedPlayer(name, (next) => {
+      if (next !== selectedPlayer) {
+        void onChangePlayer(next);
+      }
+    });
+  }, [currentVersionName, selectedPlayer, roots, isSharedMode]);
 
   React.useEffect(() => {
     return Events.On("files-dropped", (event) => {

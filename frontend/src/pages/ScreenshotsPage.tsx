@@ -39,7 +39,18 @@ import { GetContentRoots } from "bindings/github.com/liteldev/LeviLauncher/inter
 import * as contentService from "bindings/github.com/liteldev/LeviLauncher/internal/app/contentservice";
 import * as types from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
 import { readCurrentVersionName } from "@/utils/currentVersion";
-import { PageHeader } from "@/components/PageHeader";
+import {
+  readSelectedPlayer,
+  saveSelectedPlayer,
+  subscribeSelectedPlayer,
+} from "@/utils/selectedPlayer";
+import { listPlayers } from "@/utils/content";
+import {
+  RESOURCE_ACTION_BUTTON_CLASS,
+  ResourcePageHeader,
+  ResourceRefreshButton,
+  ResourceSelectModeButton,
+} from "@/components/ResourcePageHeader";
 import { PageContainer } from "@/components/PageContainer";
 import { LAYOUT } from "@/constants/layout";
 import { cn } from "@/utils/cn";
@@ -97,7 +108,18 @@ export default function ScreenshotsPage() {
   const [deletingMany, setDeletingMany] = React.useState(false);
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
 
-  const player = (location.state as any)?.player || "";
+  const statePlayer = String((location.state as any)?.player || "");
+  const [selectedPlayer, setSelectedPlayer] = React.useState<string>(
+    () => statePlayer || readSelectedPlayer(readCurrentVersionName()),
+  );
+  React.useEffect(() => {
+    if (statePlayer) setSelectedPlayer(statePlayer);
+  }, [statePlayer]);
+  React.useEffect(() => {
+    const name = currentVersionName || readCurrentVersionName();
+    return subscribeSelectedPlayer(name, (next) => setSelectedPlayer(next));
+  }, [currentVersionName]);
+  const player = selectedPlayer;
 
   const contentScope = JSON.stringify([currentVersionName, player]);
   const contentScopeRef = React.useRef(contentScope);
@@ -131,14 +153,25 @@ export default function ScreenshotsPage() {
       if (generation !== loadGeneration.current) return;
       const safe = r || EMPTY_CONTENT_ROOTS;
       setRoots(safe);
-      if (!player && safe.packageType !== "uwp") {
+      let activePlayer = selectedPlayer;
+      if (safe.packageType !== "uwp" && safe.usersRoot) {
+        const list = await listPlayers(safe.usersRoot).catch(() => [] as string[]);
+        if (generation !== loadGeneration.current) return;
+        if (!list.includes(activePlayer)) {
+          const stored = readSelectedPlayer(name);
+          activePlayer = list.includes(stored) ? stored : list[0] || "";
+          setSelectedPlayer(activePlayer);
+          if (activePlayer) saveSelectedPlayer(name, activePlayer);
+        }
+      }
+      if (!activePlayer && safe.packageType !== "uwp") {
         setScreenshots([]);
         return;
       }
 
       const list: any[] = await (contentService as any)?.ListScreenshots?.(
         name,
-        player,
+        activePlayer,
       );
       if (generation !== loadGeneration.current) return;
       if (!list || !Array.isArray(list)) {
@@ -248,79 +281,35 @@ export default function ScreenshotsPage() {
   );
 
   return (
-    <PageContainer className={LAYOUT.LIST_PAGE.PAGE}>
-      <Card className={cn(LAYOUT.LIST_PAGE.HEADER, LAYOUT.GLASS_CARD.BASE)}>
-        <Card.Content className="p-6 flex flex-col gap-6">
-          <PageHeader
-            title={t("contentpage.screenshots")}
-            endContent={
-              <div className="flex items-center gap-2">
-                <Button
-                  onPress={() => {
-                    if (screenshotsRoot) openDirectory(screenshotsRoot);
-                  }}
-                  isDisabled={!screenshotsRoot}
-                  variant={"secondary"}
-                  className={cn(
-                    "rounded-full",
-                    "bg-surface-secondary text-foreground dark:text-zinc-200 font-medium",
-                  )}
-                >
-                  {<FaFolderOpen />}
-                  {t("common.open")}
-                </Button>
-                <Tooltip>
-                  <Button
-                    isIconOnly
-                    aria-label={t("common.select_mode")}
-                    onPress={selection.toggleSelectMode}
-                    variant={"secondary"}
-                    className={cn(
-                      "rounded-full",
-                      "bg-surface-secondary text-foreground dark:text-zinc-200",
-                    )}
-                  >
-                    <FaCheckSquare />
-                  </Button>
-                  <Tooltip.Content>{t("common.select_mode")}</Tooltip.Content>
-                </Tooltip>
-                <Tooltip>
-                  <Button
-                    isIconOnly
-                    aria-label={t("common.refresh")}
-                    onPress={() => refreshAll()}
-                    isDisabled={loading}
-                    variant={"secondary"}
-                    className={cn(
-                      "rounded-full",
-                      "bg-surface-secondary text-foreground dark:text-zinc-200",
-                    )}
-                  >
-                    <FaSync
-                      className={loading ? "animate-spin" : ""}
-                      size={18}
-                    />
-                  </Button>
-                  <Tooltip.Content>
-                    {t("common.refresh") as unknown as string}
-                  </Tooltip.Content>
-                </Tooltip>
-              </div>
-            }
-          />
-          <div className="mt-2 text-muted dark:text-zinc-400 text-sm flex flex-wrap items-center gap-2">
-            <span>{t("contentpage.current_version")}:</span>
-            <span className="font-medium text-foreground dark:text-zinc-200 bg-surface-secondary px-2 py-0.5 rounded-md">
-              {currentVersionName || t("contentpage.none")}
-            </span>
-            <span className="text-muted dark:text-zinc-700">|</span>
-            <span>{t("contentpage.isolation")}:</span>
-            <span className="font-medium text-foreground dark:text-zinc-200 bg-surface-secondary px-2 py-0.5 rounded-md">
-              {roots.isIsolation ? t("common.yes") : t("common.no")}
-            </span>
-          </div>
-        </Card.Content>
-      </Card>
+    <PageContainer ref={scrollRef} className={LAYOUT.LIST_PAGE.PAGE}>
+      <ResourcePageHeader
+        title={t("contentpage.screenshots")}
+        count={screenshots.length}
+        actions={
+          <>
+            <Button
+              onPress={() => {
+                if (screenshotsRoot) openDirectory(screenshotsRoot);
+              }}
+              isDisabled={!screenshotsRoot}
+              variant="secondary"
+              className={RESOURCE_ACTION_BUTTON_CLASS}
+            >
+              <FaFolderOpen />
+              {t("common.open")}
+            </Button>
+            <ResourceSelectModeButton
+              active={selection.isSelectMode}
+              onPress={selection.toggleSelectMode}
+            />
+            <ResourceRefreshButton
+              spinning={loading}
+              isDisabled={loading}
+              onPress={() => refreshAll()}
+            />
+          </>
+        }
+      />
 
       <SelectionBar
         hiddenSelectedCount={selection.hiddenSelectedCount}
@@ -331,7 +320,7 @@ export default function ScreenshotsPage() {
         isSelectMode={selection.isSelectMode}
       />
 
-      <div ref={scrollRef} className={LAYOUT.LIST_PAGE.SCROLL}>
+      <div className={LAYOUT.LIST_PAGE.SCROLL}>
       {(!player && roots.packageType !== "uwp") || (!loading && !currentVersionName) ? (
         <div role="status" className="flex flex-col items-center gap-4 py-16 text-muted">
           <p>{t(!player ? "contentpage.screenshot_select_player" : "contentpage.screenshot_no_instance")}</p>

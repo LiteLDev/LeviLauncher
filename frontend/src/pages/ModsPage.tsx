@@ -1,12 +1,10 @@
 import { ModalDescription, ModalAction, ModalNotice, ModalDetails } from "@/components/ModalPrimitives";
 import {
   Button,
-  Card,
   Checkbox,
   Chip,
   Dropdown,
   Input,
-  InputGroup,
   Label, Spinner,
   Switch,
   TextField,
@@ -34,7 +32,7 @@ import {
 } from "react-icons/fa6";
 import {
   FaSync,
-  FaSearch,
+  FaFolderOpen,
   FaTimes,
   FaInfoCircle,
 } from "react-icons/fa";
@@ -53,10 +51,13 @@ import {
   useFreshResourcePackages,
   useModResource,
 } from "@/utils/resourcePackages";
-import { PageHeader } from "@/components/PageHeader";
+import {
+  RESOURCE_ACTION_BUTTON_CLASS,
+  ResourcePageHeader,
+  ResourceSearchInput,
+} from "@/components/ResourcePageHeader";
 import { useOpenResource } from "@/components/resource/ResourceItemCard";
 import { PageContainer } from "@/components/PageContainer";
-import { LAYOUT } from "@/constants/layout";
 import { cn } from "@/utils/cn";
 import { displayPackageId } from "@/utils/modCatalog";
 import { COMPONENT_STYLES } from "@/constants/componentStyles";
@@ -167,80 +168,27 @@ export const ModsPage: React.FC = () => {
         }}
       />
 
-      <Card className={cn("shrink-0", LAYOUT.GLASS_CARD.BASE)}>
-        <Card.Content className="p-6 flex flex-col gap-6">
-          <PageHeader
-            title={t("moddedcard.title")}
-            description={
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="truncate" title={mp.currentVersionName}>
-                  {mp.currentVersionName || "No Version Selected"}
-                </span>
-                <Chip
-                  size="sm"
-                  variant="soft"
-                  className="h-5 text-xs bg-surface-secondary shrink-0"
-                >
-                  <Chip.Label>{mp.visibleItems.length}</Chip.Label>
-                </Chip>
-              </div>
-            }
-            endContent={
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                <TextField
-                  aria-label={t("common.search_placeholder")}
-                  className={cn(
-                    "group",
-                    COMPONENT_STYLES.input.mainWrapper,
-                    "w-44 min-w-0 sm:w-48",
-                  )}
-                  value={mp.query}
-                  onChange={mp.setQuery}
-                >
-                  <InputGroup
-                    className={cn(
-                      COMPONENT_STYLES.input.inputWrapper,
-                      COMPONENT_STYLES.input.innerWrapper,
-                      "h-8 rounded-full",
-                    )}
-                  >
-                    <InputGroup.Prefix>
-                      <FaSearch size={13} className="text-muted" />
-                    </InputGroup.Prefix>
-                    <InputGroup.Input
-                      placeholder={t("common.search_placeholder")}
-                      className={cn(COMPONENT_STYLES.input.input, "min-w-0 text-sm")}
-                    />
-                    <InputGroup.Suffix>
-                      {mp.query && (
-                        <button
-                          type="button"
-                          aria-label={t("audit.mods.clear_search")}
-                          title={t("audit.mods.clear_search")}
-                          onClick={() => mp.setQuery("")}
-                        >
-                          <FaTimes />
-                        </button>
-                      )}
-                    </InputGroup.Suffix>
-                  </InputGroup>
-                </TextField>
-                <ImportResourceButton
-                  onImport={(paths) => mp.importer.importFromPaths(paths)}
-                  isDisabled={mp.importing}
-                />
-                <Button
-                  onPress={mp.openFolder}
-                  variant={"secondary"}
-                  className={"bg-surface-secondary "}
-                >
-                  {t("downloadmodal.open_folder")}
-                </Button>
-              </div>
-            }
-          />
-        </Card.Content>
-      </Card>
+      <ResourcePageHeader
+        title={t("moddedcard.title")}
+        count={mp.visibleItems.length}
+        actions={
+          <>
+            <ResourceSearchInput value={mp.query} onChange={mp.setQuery} />
+            <ImportResourceButton
+              onImport={(paths) => mp.importer.importFromPaths(paths)}
+              isDisabled={mp.importing}
+            />
+            <Button
+              onPress={mp.openFolder}
+              variant="secondary"
+              className={RESOURCE_ACTION_BUTTON_CLASS}
+            >
+              <FaFolderOpen />
+              {t("downloadmodal.open_folder")}
+            </Button>
+          </>
+        }
+      />
 
       {(mp.pkgInfoPending || (mp.pkgInfoWarning && mp.pkgInfoWarning !== dismissedWarning)) && (
         <div
@@ -490,6 +438,11 @@ export const ModsPage: React.FC = () => {
                     onSelect={() => mp.onSelectionChange(item.key)}
                     onOpen={canOpenDetails ? () => openResource(resource) : undefined}
                     onFolder={() => mp.openModFolder(mod)}
+                    hoverDetails={{
+                      folders: [folder],
+                      entry: mod.entry,
+                      type: mod.type,
+                    }}
                     busy={updating}
                     active={mp.isCurrentUpdate(modItem)}
                     enabled={!!mp.enabledByFolder.get(folder)}
@@ -592,6 +545,12 @@ export const ModsPage: React.FC = () => {
                   onSelect={() => mp.onSelectionChange(item.key)}
                   onOpen={() => openResource(resource)}
                   onFolder={() => void mp.openPackageGroupFolder(pkgItem)}
+                  hoverDetails={{
+                    folders: pkgItem.folders,
+                    entry: pkgItem.mods.length === 1 ? pkgItem.mods[0].entry : undefined,
+                    type: pkgItem.mods.length === 1 ? pkgItem.mods[0].type : undefined,
+                    explicit: pkgItem.explicitInstalled,
+                  }}
                   busy={pkgUpdating}
                   active={mp.isCurrentUpdate(pkgItem)}
                   enabled={pkgItem.allEnabled}

@@ -18,7 +18,14 @@ import {
 } from "@heroui/react";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { PageHeader } from "@/components/PageHeader";
+import {
+  RESOURCE_ACTION_BUTTON_CLASS,
+  ResourcePageHeader,
+  ResourceRefreshButton,
+  ResourceSearchInput,
+  ResourceSelectModeButton,
+  ResourceSortDropdown,
+} from "@/components/ResourcePageHeader";
 import { routeTo } from "@/constants/routes";
 
 import {
@@ -59,6 +66,11 @@ import {
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/versionservice";
 import { GetLocalUserGamertag } from "bindings/github.com/liteldev/LeviLauncher/internal/app/userservice";
 import { readCurrentVersionName } from "@/utils/currentVersion";
+import {
+  readSelectedPlayer,
+  saveSelectedPlayer,
+  subscribeSelectedPlayer,
+} from "@/utils/selectedPlayer";
 import { deleteContentItems } from "@/utils/contentDeletion";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { UnifiedModal } from "@/components/UnifiedModal";
@@ -71,7 +83,6 @@ import DefaultWorldPreview from "@/assets/images/world-preview-default.jpg";
 import {
   getPlayerGamertagMap,
   listPlayers,
-  resolvePlayerDisplayName,
 } from "@/utils/content";
 import { PageContainer } from "@/components/PageContainer";
 import { LAYOUT } from "@/constants/layout";
@@ -112,16 +123,12 @@ export default function WorldsListPage() {
   const currentVersionName =
     location.state?.versionName || readCurrentVersionName();
 
-  const [selectedPlayer, setSelectedPlayer] = useState<string>(
-    location.state?.player || "",
-  );
+  const initialPlayer =
+    location.state?.player || readSelectedPlayer(currentVersionName);
+  const [selectedPlayer, setSelectedPlayer] = useState<string>(initialPlayer);
   const selectedPlayerRef = React.useRef(selectedPlayer);
   selectedPlayerRef.current = selectedPlayer;
-  const playerWasChosen = React.useRef(Boolean(location.state?.player));
-  const [players, setPlayers] = useState<string[]>([]);
-  const [playerGamertagMap, setPlayerGamertagMap] = useState<
-    Record<string, string>
-  >({});
+  const playerWasChosen = React.useRef(Boolean(initialPlayer));
   const [worlds, setWorlds] = useState<WorldInfo[]>([]);
   const worldsLoadGeneration = React.useRef(0);
   const [loading, setLoading] = useState(false);
@@ -208,7 +215,6 @@ export default function WorldsListPage() {
         if (r.usersRoot) {
           const pList = await listPlayers(r.usersRoot, true);
           if (cancelled) return;
-          setPlayers(pList);
           if (pList.length === 0) setSelectedPlayer("");
 
           let defaultP = "";
@@ -216,13 +222,13 @@ export default function WorldsListPage() {
             defaultP = pList[0];
             playerWasChosen.current = false;
             setSelectedPlayer(defaultP);
+            saveSelectedPlayer(currentVersionName, defaultP);
           }
 
           (async () => {
             try {
               const map = await getPlayerGamertagMap(r.usersRoot);
               if (cancelled) return;
-              setPlayerGamertagMap(map);
 
               const tag = await GetLocalUserGamertag();
               if (cancelled || playerWasChosen.current) return;
@@ -234,6 +240,7 @@ export default function WorldsListPage() {
                       (!selectedPlayerRef.current || selectedPlayerRef.current === defaultP)
                     ) {
                       setSelectedPlayer(p);
+                      saveSelectedPlayer(currentVersionName, p);
                     }
                     break;
                   }
@@ -242,22 +249,25 @@ export default function WorldsListPage() {
             } catch {}
           })();
         } else {
-          setPlayers([]);
           setSelectedPlayer("");
-          setPlayerGamertagMap({});
         }
       } catch (e) {
         if (cancelled) return;
         console.error("Failed to list players", e);
         setPlayerLoadError(String(e));
-        setPlayers([]);
-        setPlayerGamertagMap({});
       } finally {
         if (!cancelled) setPlayersLoading(false);
       }
     };
     fetchPlayers();
-    return () => { cancelled = true; };
+    const unsubscribe = subscribeSelectedPlayer(currentVersionName, (next) => {
+      playerWasChosen.current = true;
+      setSelectedPlayer(next);
+    });
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
   }, [currentVersionName, playerRefresh]);
 
   const refreshAll = useCallback(() => {
@@ -589,258 +599,45 @@ export default function WorldsListPage() {
   ]);
 
   return (
-    <PageContainer className={LAYOUT.LIST_PAGE.PAGE}>
-      <Card className={cn(LAYOUT.LIST_PAGE.HEADER, LAYOUT.GLASS_CARD.BASE)}>
-        <Card.Content className="p-6 flex flex-col gap-6">
-          <PageHeader
-            title={t("contentpage.worlds_list")}
-            endContent={
-              <div className="flex items-center gap-2">
-                {roots.packageType !== "uwp" && <Dropdown>
-                  <Button
-                    isDisabled={!players.length}
-                    variant={"secondary"}
-                    className={cn(
-                      "rounded-full",
-                      "w-full sm:w-auto sm:min-w-[200px] bg-surface-secondary text-foreground dark:text-zinc-200 font-medium",
-                    )}
-                  >
-                    {<FaUser />}
-                    {selectedPlayer
-                      ? resolvePlayerDisplayName(
-                          selectedPlayer,
-                          playerGamertagMap,
-                        )
-                      : t("contentpage.select_player")}
-                  </Button>
-                  <AdaptiveDropdownPopover
-                    className={COMPONENT_STYLES.dropdown.content}
-                  >
-                    <Dropdown.Menu
-                      aria-label={
-                        t("contentpage.players_aria") as unknown as string
-                      }
-                      selectionMode="single"
-                      selectedKeys={
-                        selectedPlayer ? new Set([selectedPlayer]) : new Set()
-                      }
-                      onSelectionChange={(keys) => {
-                        const arr = Array.from(keys as unknown as Set<string>);
-                        const next = arr[0] || "";
-                        if (typeof next === "string" && next)
-                          playerWasChosen.current = true;
-                          setSelectedPlayer(next);
-                      }}
-                    >
-                      {players.length ? (
-                        players.map((p) => (
-                          <Dropdown.Item
-                            key={p}
-                            id={p}
-                            textValue={resolvePlayerDisplayName(
-                              p,
-                              playerGamertagMap,
-                            )}
-                          >
-                            <Label>
-                              {resolvePlayerDisplayName(p, playerGamertagMap)}
-                            </Label>
-                            <Dropdown.ItemIndicator />
-                          </Dropdown.Item>
-                        ))
-                      ) : (
-                        <Dropdown.Item
-                          key="none"
-                          isDisabled
-                          id={"none"}
-                          textValue={t("contentpage.no_players")}
-                        >
-                          <Label>{t("contentpage.no_players")}</Label>
-                          <Dropdown.ItemIndicator />
-                        </Dropdown.Item>
-                      )}
-                    </Dropdown.Menu>
-                  </AdaptiveDropdownPopover>
-                </Dropdown>}
-                <Button
-                  onPress={() => {
-                    if (currentWorldsPath) openDirectory(currentWorldsPath);
-                  }}
-                  isDisabled={!currentWorldsPath}
-                  variant={"secondary"}
-                  className={cn(
-                    "rounded-full",
-                    "bg-surface-secondary text-foreground dark:text-zinc-200 font-medium",
-                  )}
-                >
-                  {<FaFolderOpen />}
-                  {t("common.open")}
-                </Button>
-                <Tooltip>
-                  <Button
-                    isIconOnly
-                    aria-label={t("common.select_mode")}
-                    onPress={selection.toggleSelectMode}
-                    variant={"secondary"}
-                    className={cn(
-                      "rounded-full",
-                      "bg-surface-secondary text-foreground dark:text-zinc-200",
-                    )}
-                  >
-                    <FaCheckSquare />
-                  </Button>
-                  <Tooltip.Content>{t("common.select_mode")}</Tooltip.Content>
-                </Tooltip>
-                <Tooltip>
-                  <Button
-                    isIconOnly
-                    aria-label={t("common.refresh")}
-                    onPress={() => {
-                      void refreshPackages({ markets: true });
-                      refreshAll();
-                    }}
-                    isDisabled={loading}
-                    variant={"secondary"}
-                    className={cn(
-                      "rounded-full",
-                      "bg-surface-secondary text-foreground dark:text-zinc-200",
-                    )}
-                  >
-                    <FaSync
-                      className={loading ? "animate-spin" : ""}
-                      size={18}
-                    />
-                  </Button>
-                  <Tooltip.Content>
-                    {t("common.refresh") as unknown as string}
-                  </Tooltip.Content>
-                </Tooltip>
-              </div>
-            }
-          />
-          <div className="flex flex-col md:flex-row gap-4 items-end md:items-center justify-between">
-            <TextField
-              aria-label={t("common.search_placeholder") as string}
-              className={cn(
-                "group",
-                COMPONENT_STYLES.input.mainWrapper,
-                "w-full md:max-w-xs",
-              )}
-              value={sort.query}
-              onChange={sort.setQuery}
+    <PageContainer ref={scrollRef} className={LAYOUT.LIST_PAGE.PAGE}>
+      <ResourcePageHeader
+        title={t("contentpage.worlds_list")}
+        count={sort.filtered.length}
+        actions={
+          <>
+            <ResourceSearchInput value={sort.query} onChange={sort.setQuery} />
+            <ResourceSortDropdown
+              sortKey={sort.sortKey}
+              sortAsc={sort.sortAsc}
+              onSortKeyChange={(k) => sort.setSort(k, sort.sortAsc)}
+              onSortAscChange={(asc) => sort.setSort(sort.sortKey, asc)}
+            />
+            <Button
+              onPress={() => {
+                if (currentWorldsPath) openDirectory(currentWorldsPath);
+              }}
+              isDisabled={!currentWorldsPath}
+              variant="secondary"
+              className={RESOURCE_ACTION_BUTTON_CLASS}
             >
-              <InputGroup
-                className={cn(
-                  COMPONENT_STYLES.input.inputWrapper,
-                  COMPONENT_STYLES.input.innerWrapper,
-                  "rounded-full",
-                )}
-              >
-                <InputGroup.Prefix>
-                  {<FaFilter className="text-muted" />}
-                </InputGroup.Prefix>
-                <InputGroup.Input
-                  placeholder={t("common.search_placeholder") as string}
-                  className={COMPONENT_STYLES.input.input}
-                />
-                <InputGroup.Suffix>
-                  {sort.query && (
-                    <button onClick={() => sort.setQuery("")}>
-                      <FaTimes />
-                    </button>
-                  )}
-                </InputGroup.Suffix>
-              </InputGroup>
-            </TextField>
-
-            <div className="flex items-center gap-3">
-              <Dropdown>
-                <Button
-                  variant={"secondary"}
-                  className={cn(
-                    "rounded-full",
-                    "min-w-[120px] bg-surface-secondary text-foreground dark:text-zinc-200 font-medium",
-                  )}
-                >
-                  {sort.sortAsc ? <FaSortAmountDown /> : <FaSortAmountUp />}
-                  {sort.sortKey === "name"
-                    ? (t("filemanager.sort.name") as string)
-                    : (t("contentpage.sort_time") as string)}
-                  {" / "}
-                  {sort.sortAsc
-                    ? t("contentpage.sort_asc")
-                    : t("contentpage.sort_desc")}
-                </Button>
-                <AdaptiveDropdownPopover className={COMPONENT_STYLES.dropdown.content}>
-                  <Dropdown.Menu
-                    selectionMode="single"
-                    selectedKeys={
-                      new Set([
-                        `${sort.sortKey}-${sort.sortAsc ? "asc" : "desc"}`,
-                      ])
-                    }
-                    onSelectionChange={(keys) => {
-                      const val = Array.from(keys)[0] as string;
-                      const [k, order] = val.split("-");
-                      const nextKey = (k as "name" | "time") || "name";
-                      const nextAsc = order === "asc";
-                      sort.setSort(nextKey, nextAsc);
-                    }}
-                  >
-                    <Dropdown.Item
-                      key="name-asc"
-                      id={"name-asc"}
-                      textValue={String("name-asc")}
-                    >
-                      {<FaSortAmountDown />}
-                      <Label>{t("filemanager.sort.name")}(A-Z)</Label>
-                      <Dropdown.ItemIndicator />
-                    </Dropdown.Item>
-                    <Dropdown.Item
-                      key="name-desc"
-                      id={"name-desc"}
-                      textValue={String("name-desc")}
-                    >
-                      {<FaSortAmountUp />}
-                      <Label>{t("filemanager.sort.name")}(Z-A)</Label>
-                      <Dropdown.ItemIndicator />
-                    </Dropdown.Item>
-                    <Dropdown.Item
-                      key="time-asc"
-                      id={"time-asc"}
-                      textValue={String("time-asc")}
-                    >
-                      {<FaSortAmountDown />}
-                      <Label>{t("contentpage.sort_old_new")}</Label>
-                      <Dropdown.ItemIndicator />
-                    </Dropdown.Item>
-                    <Dropdown.Item
-                      key="time-desc"
-                      id={"time-desc"}
-                      textValue={String("time-desc")}
-                    >
-                      {<FaSortAmountUp />}
-                      <Label>{t("contentpage.sort_new_old")}</Label>
-                      <Dropdown.ItemIndicator />
-                    </Dropdown.Item>
-                  </Dropdown.Menu>
-                </AdaptiveDropdownPopover>
-              </Dropdown>
-            </div>
-          </div>
-          <div className="mt-2 text-muted dark:text-zinc-400 text-sm flex flex-wrap items-center gap-2">
-            <span>{t("contentpage.current_version")}:</span>
-            <span className="font-medium text-foreground dark:text-zinc-200 bg-surface-secondary px-2 py-0.5 rounded-md">
-              {currentVersionName || t("contentpage.none")}
-            </span>
-            <span className="text-muted dark:text-zinc-600">|</span>
-            <span>{t("contentpage.isolation")}:</span>
-            <span className="font-medium text-foreground dark:text-zinc-200 bg-surface-secondary px-2 py-0.5 rounded-md">
-              {roots.isIsolation ? t("common.yes") : t("common.no")}
-            </span>
-          </div>
-        </Card.Content>
-      </Card>
+              <FaFolderOpen />
+              {t("common.open")}
+            </Button>
+            <ResourceSelectModeButton
+              active={selection.isSelectMode}
+              onPress={selection.toggleSelectMode}
+            />
+            <ResourceRefreshButton
+              spinning={loading}
+              isDisabled={loading}
+              onPress={() => {
+                void refreshPackages({ markets: true });
+                refreshAll();
+              }}
+            />
+          </>
+        }
+      />
 
       <SelectionBar
         hiddenSelectedCount={selection.hiddenSelectedCount}
@@ -855,7 +652,7 @@ export default function WorldsListPage() {
         }
       />
 
-      <div ref={scrollRef} className={LAYOUT.LIST_PAGE.SCROLL}>
+      <div className={LAYOUT.LIST_PAGE.SCROLL}>
       {(loadError || playerLoadError) && (
         <ModalNotice role="alert" tone="danger">
           <p>{t("audit.usability.content_load_failed")}</p>

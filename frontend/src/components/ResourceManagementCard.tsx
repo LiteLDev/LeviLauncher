@@ -12,6 +12,7 @@ import {
   type ResourceEntryId,
 } from "@/constants/resourceEntries";
 import { ROUTES } from "@/constants/routes";
+import { readLastManageRoute } from "@/utils/selectedPlayer";
 import { cn } from "@/utils/cn";
 import { useSortable, useStoredOrder } from "@/utils/sortableOrder";
 
@@ -50,7 +51,13 @@ export const ResourceManagementCard: React.FC<{
         <Button
           size="sm"
           aria-label={t("common.view_all")}
-          onPress={() => navigate(ROUTES.content)}
+          onPress={() => {
+            const last = readLastManageRoute();
+            const fallback =
+              RESOURCE_ENTRIES[order[0] as ResourceEntryId]?.route ||
+              ROUTES.content;
+            navigate(last && last.startsWith(`${ROUTES.content}/`) ? last : fallback);
+          }}
           variant={"ghost"}
           className={
             "shrink-0 -mr-2.5 text-xs text-foreground dark:text-zinc-300 data-[hovered]:text-foreground dark:data-[hovered]:text-zinc-200"

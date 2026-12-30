@@ -157,7 +157,7 @@
       "backup_worlds": "在嘗試新的資源包、行為包或模組前，建議先備份重要世界。"
     },
     "edition": "基岩版",
-    "updating_plugins": "外掛更新中..."
+    "updating_mods": "模組更新中..."
   },
   "moddedcard": {
     "title": "模組",
@@ -3004,7 +3004,7 @@
   },
   "task_center": {
     "title": "任務中心",
-    "description": "統一檢視與管理背景外掛更新、資源包安裝及遊戲下載任務。",
+    "description": "統一檢視與管理背景模組更新、資源包安裝及遊戲下載任務。",
     "indicator": {
       "running": "{{count}} 個背景任務進行中",
       "failed": "{{count}} 個任務失敗"
@@ -3014,7 +3014,7 @@
     "run_in_background": "背景執行",
     "category": {
       "all": "全部",
-      "packages": "外掛與資源",
+      "packages": "模組與資源",
       "downloads": "遊戲下載"
     },
     "started_in_background": "背景執行",

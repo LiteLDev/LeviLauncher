@@ -157,7 +157,7 @@
       "backup_worlds": "在尝试新的资源包、行为包或模组前，建议先备份重要世界。"
     },
     "edition": "基岩版",
-    "updating_plugins": "插件更新中..."
+    "updating_mods": "模组更新中..."
   },
   "moddedcard": {
     "title": "模组",
@@ -3005,7 +3005,7 @@
   },
   "task_center": {
     "title": "任务中心",
-    "description": "统一查看和管理后台插件更新、资源包安装与游戏本体下载任务。",
+    "description": "统一查看和管理后台模组更新、资源包安装与游戏本体下载任务。",
     "indicator": {
       "running": "{{count}} 个后台任务进行中",
       "failed": "{{count}} 个任务失败"
@@ -3015,7 +3015,7 @@
     "run_in_background": "后台运行",
     "category": {
       "all": "全部",
-      "packages": "插件与资源",
+      "packages": "模组与资源",
       "downloads": "游戏下载"
     },
     "started_in_background": "后台运行",

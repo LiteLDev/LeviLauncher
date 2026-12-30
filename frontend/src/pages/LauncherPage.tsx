@@ -703,7 +703,7 @@ export const LauncherPage = (args: any) => {
                           )}
                           {t(
                             isCurrentInstanceUpdating
-                              ? "launcherpage.updating_plugins"
+                              ? "launcherpage.updating_mods"
                               : registrationPendingAction === "register"
                                 ? "uwp.registering"
                                 : registrationPendingAction === "unregister"

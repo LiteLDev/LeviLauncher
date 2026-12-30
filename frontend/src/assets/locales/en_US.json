@@ -157,7 +157,7 @@
       "backup_worlds": "Back up important worlds regularly before testing new resource packs, behavior packs, or mods."
     },
     "edition": "Bedrock Edition",
-    "updating_plugins": "Updating plugins..."
+    "updating_mods": "Updating mods..."
   },
   "moddedcard": {
     "title": "Mods",
@@ -3008,7 +3008,7 @@
   },
   "task_center": {
     "title": "Task Center",
-    "description": "Manage background plugin updates, package installations, and game downloads.",
+    "description": "Manage background mod updates, package installations, and game downloads.",
     "indicator": {
       "running": "{{count}} background task(s) running",
       "failed": "{{count}} task(s) failed"
@@ -3018,7 +3018,7 @@
     "run_in_background": "Run in background",
     "category": {
       "all": "All",
-      "packages": "Plugins & Packs",
+      "packages": "Mods & Packs",
       "downloads": "Game Downloads"
     },
     "started_in_background": "Running in background",

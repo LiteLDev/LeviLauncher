@@ -19,6 +19,7 @@ const criticalOperations = new Set([
 ]);
 
 let activePackageTasks = 0;
+export const hasActivePackageTasks = () => activePackageTasks > 0;
 let lastBlocked: boolean | undefined;
 let closeSync = Promise.resolve();
 const syncCloseGuard = () => {

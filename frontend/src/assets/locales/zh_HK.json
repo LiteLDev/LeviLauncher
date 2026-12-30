@@ -156,7 +156,8 @@
       "open_source": "LeviLauncher 是開源專案；遇到啟動器問題或有改進建議時，可前往 GitHub 提交回饋。",
       "backup_worlds": "在嘗試新的資源包、行為包或模組前，建議先備份重要世界。"
     },
-    "edition": "基岩版"
+    "edition": "基岩版",
+    "updating_plugins": "外掛更新中..."
   },
   "moddedcard": {
     "title": "模組",
@@ -194,7 +195,8 @@
     },
     "indicator": {
       "tooltip": "下載：{{active}} 個進行中，{{queued}} 個排隊，{{paused}} 個暫停"
-    }
+    },
+    "cancelling": "正在取消..."
   },
   "updating": {
     "title": "正在更新 LeviLauncher",
@@ -1571,7 +1573,12 @@
     "pkg_open_package": "打開套件詳情",
     "pkg_sync_loading": "本機模組已載入，正在取得線上資訊…",
     "pkg_sync_error": "暫時無法取得線上資訊，目前僅顯示本機模組。",
-    "overwrite_and_import": "覆寫並匯入"
+    "overwrite_and_import": "覆寫並匯入",
+    "unignore_version": "取消忽略此版本",
+    "ignored_version": "已忽略",
+    "update_all_button": "一鍵更新",
+    "only_updatable": "僅看可更新",
+    "updatable_badge": "{{count}} 個可更新"
   },
   "terms": {
     "title": "LeviLauncher 使用者協議",
@@ -2970,5 +2977,49 @@
     "saved": "已儲存 {{count}} 項選項",
     "failed": "無法更新選項（{{code}}）",
     "backup_hint": "每次儲存前的檔案會以 options.txt.backup 保留在同一資料夾。"
+  },
+  "app_update": {
+    "busy": "請等待目前工作完成後再更新啟動器",
+    "card": {
+      "available_title": "發現啟動器新版本",
+      "downloading_title": "正在下載",
+      "ready_title": "更新已就緒",
+      "applying_title": "正在套用更新...",
+      "ready_hint": "更新檔已下載完成，點擊下方按鈕重新啟動即可完成更新。",
+      "ready_hint_mac": "安裝套件已儲存，下次啟動時仍可使用。",
+      "full_changelog": "更新日誌"
+    },
+    "actions": {
+      "remind_hour": "一小時後提醒",
+      "resume": "繼續下載",
+      "update": "更新",
+      "cancel_download": "取消下載",
+      "restart_and_update": "立即重啟並更新",
+      "open_installer_mac": "開啟安裝程式"
+    },
+    "toast_ready_title": "啟動器更新已就緒",
+    "toast_ready_body": "LeviLauncher {{version}} 已下載完成，點擊左下角更新圖示即可重啟更新。",
+    "toast_ready_body_mac": "LeviLauncher {{version}} 已下載完成，點擊左下角更新圖示即可開啟安裝程式。",
+    "mac_dmg_opened_title": "已開啟安裝映像"
+  },
+  "task_center": {
+    "title": "任務中心",
+    "description": "統一檢視與管理背景外掛更新、資源包安裝及遊戲下載任務。",
+    "indicator": {
+      "running": "{{count}} 個背景任務進行中",
+      "failed": "{{count}} 個任務失敗"
+    },
+    "clear_completed": "清除已完成",
+    "view_logs": "檢視日誌",
+    "run_in_background": "背景執行",
+    "category": {
+      "all": "全部",
+      "packages": "外掛與資源",
+      "downloads": "遊戲下載"
+    },
+    "started_in_background": "背景執行",
+    "batch_update_title": "更新 {{count}} 個項目",
+    "batch_done_summary": "已完成 {{count}} 個項目更新",
+    "batch_partial_summary": "成功 {{success}} 個，失敗 {{failed}} 個"
   }
 }

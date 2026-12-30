@@ -44,6 +44,7 @@ type ModManifestJson struct {
 }
 
 type ModInfo struct {
+	Enabled bool   `json:"enabled"`
 	Name    string `json:"name"`
 	Entry   string `json:"entry"`
 	Version string `json:"version"`
@@ -58,9 +59,11 @@ type LanguageJson struct {
 }
 
 type CheckUpdate struct {
+	Ready    bool   `json:"ready,omitempty"`
 	IsUpdate bool   `json:"isUpdate"`
 	Version  string `json:"version"`
 	Body     string `json:"body"`
+	IsBeta   bool   `json:"isBeta,omitempty"`
 }
 
 type FileEntry struct {

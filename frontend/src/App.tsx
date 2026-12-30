@@ -1,3 +1,4 @@
+import { System } from "@wailsio/runtime";
 import { OpenedContentFiles } from "@/hooks/useOpenedContentFiles";
 import { Spinner, ToastProvider } from "@heroui/react";
 
@@ -24,7 +25,9 @@ import { useThemeManager } from "@/utils/useThemeManager";
 import { DownloadsProvider } from "@/utils/DownloadsContext";
 import { PackageTaskConsoleProvider } from "@/utils/PackageTaskConsoleContext";
 import { DiagnosticsProvider } from "@/utils/DiagnosticsContext";
+import { AppUpdateProvider, useAppUpdate } from "@/utils/AppUpdateContext";
 import { CurrentVersionProvider } from "@/utils/CurrentVersionContext";
+import { CornerActions } from "@/components/CornerActions";
 import { CurrentResourcePackagesProvider } from "@/utils/resourcePackages";
 import { ModIntelligenceProvider } from "@/utils/ModIntelligenceContext";
 import { useLayoutMode } from "@/hooks/useLayoutMode";
@@ -161,10 +164,11 @@ const GlobalShortcuts = ({
   return null;
 };
 
-function App() {
+function AppContent() {
   const { t } = useTranslation();
   const { resolvedTheme } = useTheme();
   const { themeMode } = useThemeManager();
+  const appUpdate = useAppUpdate();
 
   // The tray menu is built in Go, which has no access to the resolved
   // language, so the rendered labels are pushed down on every change.
@@ -174,7 +178,7 @@ function App() {
 
   // Extracted hooks
   const { layoutMode } = useLayoutMode();
-  useAnimations();
+  const { disableAnimations } = useAnimations();
   const { themeColorsReady } = useThemeColors(resolvedTheme);
   const background = useBackgroundImage();
   const { backgroundReady } = background;
@@ -200,12 +204,6 @@ function App() {
     analyticsPromptOpen,
     acceptAnalytics,
     declineAnalytics,
-    updateOpen,
-    updateVersion,
-    updateBody,
-    updateLoading,
-    setUpdateOpen,
-    setUpdateLoading,
     sponsorLaunchCount,
     dismissSponsor,
   } = useAppModals({
@@ -305,7 +303,7 @@ function App() {
                         }
                         className={`app-backdrop relative isolate w-full h-dvh flex ${
                           layoutMode === "sidebar" ? "flex-row" : "flex-col"
-                        } overflow-x-hidden bg-background text-foreground ${updateOpen ? "overflow-y-hidden" : ""}`}
+                        } overflow-x-hidden bg-background text-foreground ${appUpdate.changelogModalOpen ? "overflow-y-hidden" : ""}`}
                       >
                         <BackgroundLayers background={background} mode={appearanceMode} />
                         {layoutMode === "navbar" ? (
@@ -320,6 +318,7 @@ function App() {
                           <>
                             <NavigationFrame />
                             <Sidebar
+                              showCornerActions={!isOnboardingMode && !isUpdatingMode}
                               navLocked={effectiveNavLocked}
                               themeMode={themeMode}
                               tryNavigate={tryNavigate}
@@ -499,7 +498,19 @@ function App() {
                           </Suspense>
                         ) : null}
 
-                        {updateOpen && !isOnboardingMode && !isUpdatingMode ? (
+                        {!isOnboardingMode &&
+                        !isUpdatingMode &&
+                        layoutMode === "navbar" ? (
+                          <CornerActions
+                            floating
+                            navLocked={effectiveNavLocked}
+                            tryNavigate={tryNavigate}
+                          />
+                        ) : null}
+
+                        {appUpdate.changelogModalOpen &&
+                        !isOnboardingMode &&
+                        !isUpdatingMode ? (
                           <Suspense
                             fallback={
                               <ModalLoadingFallback
@@ -509,28 +520,25 @@ function App() {
                           >
                             <UpdateModal
                               isOpen
-                              version={updateVersion}
-                              body={updateBody}
-                              loading={updateLoading}
-                              onDismiss={() => {
-                                setUpdateOpen(false);
-                              }}
-                              onIgnore={() => {
-                                try {
-                                  localStorage.setItem(
-                                    "ll.ignoreVersion",
-                                    updateVersion || "",
-                                  );
-                                } catch {}
-                                setUpdateOpen(false);
-                              }}
-                              onUpdate={async () => {
-                                setUpdateLoading(true);
-                                try {
-                                  setUpdateOpen(false);
-                                  navigate(ROUTES.updating, { replace: true });
-                                } finally {
-                                  setUpdateLoading(false);
+                              version={appUpdate.version}
+                              body={appUpdate.body}
+                              loading={
+                                appUpdate.phase === "downloading" ||
+                                appUpdate.phase === "applying"
+                              }
+                              primaryLabel={
+                                appUpdate.phase === "ready"
+                                  ? t(System.IsMac() ? "app_update.actions.open_installer_mac" : "app_update.actions.restart_and_update")
+                                  : t("app_update.actions.update")
+                              }
+                              onDismiss={appUpdate.closeChangelogModal}
+                              onIgnore={appUpdate.ignoreUpdate}
+                              onUpdate={() => {
+                                appUpdate.closeChangelogModal();
+                                if (appUpdate.phase === "ready") {
+                                  void appUpdate.applyUpdate();
+                                } else {
+                                  void appUpdate.startDownload();
                                 }
                               }}
                             />
@@ -550,6 +558,14 @@ function App() {
       </CurrentVersionProvider>
     </KeybindingProvider>
     </BackgroundContext.Provider>
+  );
+}
+
+function App() {
+  return (
+    <AppUpdateProvider>
+      <AppContent />
+    </AppUpdateProvider>
   );
 }
 

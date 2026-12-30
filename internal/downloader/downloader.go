@@ -50,6 +50,7 @@ type Manager struct {
 }
 
 type state struct {
+	expectedSize     int64
 	ctx              context.Context
 	url              string
 	dest             string
@@ -293,6 +294,16 @@ func (m *Manager) run(s *state) {
 				cur = fi.Size()
 			}
 		}
+		if local.expectedSize > 0 && cur >= local.expectedSize {
+			if cur == local.expectedSize {
+				m.mu.Lock()
+				local.downloaded, local.total = cur, cur
+				m.mu.Unlock()
+				m.verifyAndPublish(local, downloadDest)
+				return
+			}
+			cur = 0
+		}
 		m.mu.Lock()
 		local.downloaded = cur
 		m.mu.Unlock()
@@ -335,6 +346,26 @@ func (m *Manager) run(s *state) {
 			return
 		}
 
+		if local.expectedSize > 0 && resp.StatusCode == http.StatusPartialContent {
+			want := fmt.Sprintf("bytes %d-%d/%d", cur, local.expectedSize-1, local.expectedSize)
+			if resp.Header.Get("Content-Range") != want {
+				resp.Body.Close()
+				cancel()
+				m.emitError("invalid download range", local.dest)
+				m.finishRunning(local)
+				return
+			}
+		}
+		if local.expectedSize > 0 && cur > 0 && resp.StatusCode == http.StatusRequestedRangeNotSatisfiable {
+			resp.Body.Close()
+			cancel()
+			if err := os.Remove(downloadDest); err != nil {
+				m.emitError(err.Error(), local.dest)
+				m.finishRunning(local)
+				return
+			}
+			continue
+		}
 		if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusPartialContent {
 			resp.Body.Close()
 			m.emitError(fmt.Sprintf("HTTP %s", resp.Status), local.dest)
@@ -453,6 +484,13 @@ func (m *Manager) run(s *state) {
 			return
 		}
 
+		if local.expectedSize > 0 {
+			if fi, err := os.Stat(downloadDest); err != nil || fi.Size() < local.expectedSize {
+				m.emitError("incomplete download", local.dest)
+				m.finishRunning(local)
+				return
+			}
+		}
 		m.mu.Lock()
 		local.transferComplete = true
 		m.mu.Unlock()

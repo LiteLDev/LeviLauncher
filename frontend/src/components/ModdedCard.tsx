@@ -1,3 +1,4 @@
+import { useModUpdatePreferences } from "@/utils/modUpdatePreferences";
 import { Button, Card, Chip, ScrollShadow } from "@heroui/react";
 import React, { useEffect } from "react";
 
@@ -13,6 +14,7 @@ import { useModIntelligence } from "@/utils/ModIntelligenceContext";
 import { resolveModFolder } from "@/utils/modIntelligenceResolver";
 import { fetchPackageModsSource } from "@/utils/content";
 import { useModResource } from "@/utils/resourcePackages";
+import { isExcludedFromUpdateAll } from "@/hooks/usePackageUpdates";
 
 // catalogKey matches a package id of the mod catalogue whatever its form:
 // "github.com/<owner>/<repo>", "<owner>/<repo>", with or without a variant.
@@ -92,6 +94,36 @@ export const ModCard = (args: {
       Boolean(enabledMap.get(resolveModFolder(mod))),
     );
   }, [snapshot]);
+  const { isIgnored } = useModUpdatePreferences(currentVersionName);
+  const updatableCount = React.useMemo(() => {
+    if (!snapshot) return 0;
+    const seen = new Set<string>();
+    for (const item of snapshot.normalItems || []) {
+      const st = item.pkgState;
+      if (
+        st?.sourceType === "unique" &&
+        st.canUpdate && !isIgnored(st) &&
+        !isExcludedFromUpdateAll(st.identifier) &&
+        !isExcludedFromUpdateAll(st.identifierKey) &&
+        !isExcludedFromUpdateAll(item.mod?.name)
+      ) {
+        seen.add((st.identifierKey || st.identifier || item.key).toLowerCase());
+      }
+    }
+    for (const group of snapshot.pkgGroupItems || []) {
+      const st = group.pkgState;
+      if (
+        st?.sourceType === "unique" &&
+        st.canUpdate && !isIgnored(st) &&
+        !isExcludedFromUpdateAll(group.identifier) &&
+        !isExcludedFromUpdateAll(group.identifierKey) &&
+        !isExcludedFromUpdateAll(group.packageName)
+      ) {
+        seen.add((group.identifierKey || group.identifier || group.key).toLowerCase());
+      }
+    }
+    return seen.size;
+  }, [snapshot, isIgnored]);
   const navigate = useNavigate();
   const logos = useCatalogLogos();
   const modResource = useModResource();
@@ -138,6 +170,24 @@ export const ModCard = (args: {
             <Chip size="sm" variant="soft" color={"accent"} className={"h-6"}>
               <Chip.Label>{modsInfo.length}</Chip.Label>
             </Chip>
+          )}
+          {updatableCount > 0 && (
+            <button
+              type="button"
+              onClick={() => navigate(ROUTES.mods)}
+              className="shrink-0 focus-visible:outline-none"
+            >
+              <Chip
+                size="sm"
+                variant="soft"
+                color="success"
+                className="h-6 cursor-pointer hover:opacity-85 transition-opacity"
+              >
+                <Chip.Label>
+                  {t("mods.updatable_badge", { count: updatableCount })}
+                </Chip.Label>
+              </Chip>
+            </button>
           )}
         </div>
         <Button

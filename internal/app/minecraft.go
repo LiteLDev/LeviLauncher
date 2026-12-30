@@ -136,6 +136,16 @@ func (a *Minecraft) InstallPackage(targetName string, identifier string, version
 	return mcservice.InstallPackage(a.ctx, targetName, identifier, version)
 }
 
+// Background updates bind every engine event (including internal retries)
+// to the session that actually requested it.
+func (a *Minecraft) UpdatePackageTask(sessionID, targetName, identifier, version string) string {
+	return mcservice.InstallPackage(pkgmgr.WithUpdateSession(a.ctx, sessionID), targetName, identifier, version)
+}
+
+func (a *Minecraft) UpdateCurseForgeTask(sessionID, targetName string, projectID, fileID, releaseType int64) string {
+	return mcservice.InstallCurseForgeFile(pkgmgr.WithUpdateSession(a.ctx, sessionID), targetName, projectID, fileID, releaseType)
+}
+
 // CurseForgeInstallsAsPackage reports whether a CurseForge file named
 // fileName installs into the instance as a package (InstallCurseForgeFile);
 // otherwise it is downloaded and imported.
@@ -169,6 +179,11 @@ func (a *Minecraft) InstallLocalPackage(targetName string, path string) string {
 
 func (a *Minecraft) UninstallPackage(targetName string, identifier string) string {
 	return mcservice.UninstallPackage(a.ctx, targetName, identifier)
+}
+
+// CancelPackageTask cancels a running package task by its backend task ID.
+func (a *Minecraft) CancelPackageTask(taskID string) bool {
+	return pkgmgr.CancelTask(taskID)
 }
 
 func (a *Minecraft) GetPackageInstallState(targetName string, identifier string) types.PackageInstallState {
@@ -582,6 +597,39 @@ func (a *Minecraft) Update() bool {
 	}
 	return true
 }
+
+// DownloadUpdate downloads the newest launcher release in the background
+// without installing or restarting. Returns "" on success, "ERR_UPDATE_CANCELLED"
+// if cancelled, or an error code string on failure.
+func (a *Minecraft) DownloadUpdate(expected string) string {
+	_, err := update.DownloadUpdate(a.ctx, update.GetAppVersion(), expected)
+	if err != nil {
+		log.Println(err)
+		return err.Error()
+	}
+	return ""
+}
+
+// CancelUpdateDownload aborts an active background launcher update download.
+func (a *Minecraft) CancelUpdateDownload() bool {
+	return update.CancelUpdateDownload()
+}
+
+// ApplyDownloadedUpdate installs the previously downloaded launcher update and
+// restarts the launcher (or opens the macOS DMG).
+func (a *Minecraft) ApplyDownloadedUpdate(expected string) string {
+	if launch.CloseBlocked() {
+		return "ERR_UPDATE_BUSY"
+	}
+	err := update.ApplyDownloadedUpdate(update.GetAppVersion(), expected)
+	if err != nil {
+		log.Println(err)
+		return err.Error()
+	}
+	return ""
+}
+
+func (a *Minecraft) GetDownloadedUpdate() types.CheckUpdate { return update.DownloadedUpdate() }
 
 func (a *Minecraft) TestMirrorLatencies(urls []string, timeoutMs int) []map[string]interface{} {
 	return mcservice.TestMirrorLatencies(urls, timeoutMs)

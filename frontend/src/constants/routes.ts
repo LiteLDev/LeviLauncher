@@ -85,6 +85,10 @@ export const isRouteActive = (pathname: string, route: string): boolean => {
 
   if (!targetRoute) return false;
   if (targetRoute === ROUTES.home) return currentPath === ROUTES.home;
+  // The task manager has its own navigation entry under the download route.
+  if (targetRoute === ROUTES.download && isRouteActive(currentPath, ROUTES.downloadTasks)) {
+    return false;
+  }
 
   return (
     currentPath === targetRoute || currentPath.startsWith(`${targetRoute}/`)

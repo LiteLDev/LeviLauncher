@@ -50,6 +50,7 @@ import { ROUTES } from "@/constants/routes";
 import { useLauncher } from "@/hooks/useLauncher";
 import { useModIntelligence } from "@/utils/ModIntelligenceContext";
 import { useLeviLamina } from "@/utils/LeviLaminaContext";
+import { usePackageTaskConsole } from "@/utils/PackageTaskConsoleContext";
 import { resolveInstallError } from "@/utils/installError";
 import { explainErrorDetail, splitErrorResult } from "@/utils/errorDetail";
 import { ErrorDetail, TroubleshootGuide } from "@/components/ErrorDetail";
@@ -80,6 +81,7 @@ export const LauncherPage = (args: any) => {
   const { ensureInstanceHydrated, getInstanceSnapshot, snapshotRevision } =
     useModIntelligence();
   const { getLatestLLVersion, compareLLVersions } = useLeviLamina();
+  const { isTargetBusy } = usePackageTaskConsole();
 
   const {
     // State
@@ -215,6 +217,7 @@ export const LauncherPage = (args: any) => {
     () => (currentVersionName ? getInstanceSnapshot(currentVersionName) : null),
     [currentVersionName, getInstanceSnapshot, snapshotRevision],
   );
+  const isCurrentInstanceUpdating = isTargetBusy(currentVersionName);
   const isCurrentVersionRegistered = Boolean(currentVersionInfo?.isRegistered);
   const currentVersionHasLeviLamina = Boolean(
     currentVersionInfo?.packageType !== "uwp" && currentVersionInfo?.isLeviLaminaInstalled,
@@ -678,8 +681,8 @@ export const LauncherPage = (args: any) => {
                       size="lg"
                       onPress={doPrimaryAction}
                       variant={"secondary"}
-                      isPending={registrationPendingAction !== null || launchPending || mcLaunchLoadingDisclosure.isOpen}
-                      isDisabled={registrationPendingAction !== null || launchPending || (Boolean(currentVersion) && !currentVersionInfo)}
+                      isPending={registrationPendingAction !== null || launchPending || mcLaunchLoadingDisclosure.isOpen || isCurrentInstanceUpdating}
+                      isDisabled={registrationPendingAction !== null || launchPending || isCurrentInstanceUpdating || (Boolean(currentVersion) && !currentVersionInfo)}
                       className={
                         "h-14 px-8 text-lg font-bold brand-primary-foreground shadow-brand-900/20 shadow-lg bg-brand-500 hover:bg-brand-500 rounded-2xl w-full sm:w-auto"
                       }
@@ -699,17 +702,19 @@ export const LauncherPage = (args: any) => {
                             <FaList className="mb-0.5" />
                           )}
                           {t(
-                            registrationPendingAction === "register"
-                              ? "uwp.registering"
-                              : registrationPendingAction === "unregister"
-                                ? "uwp.unregistering"
-                                : launchPending || mcLaunchLoadingDisclosure.isOpen
-                                  ? "uwp.launching"
-                                    : requiresUWPRegistration
-                                      ? "uwp.register_button"
-                                      : currentVersion
-                                        ? "launcherpage.launch_button"
-                                        : "audit.primary.download_minecraft",
+                            isCurrentInstanceUpdating
+                              ? "launcherpage.updating_plugins"
+                              : registrationPendingAction === "register"
+                                ? "uwp.registering"
+                                : registrationPendingAction === "unregister"
+                                  ? "uwp.unregistering"
+                                  : launchPending || mcLaunchLoadingDisclosure.isOpen
+                                    ? "uwp.launching"
+                                      : requiresUWPRegistration
+                                        ? "uwp.register_button"
+                                        : currentVersion
+                                          ? "launcherpage.launch_button"
+                                          : "audit.primary.download_minecraft",
                           )}
                         </>
                       )}

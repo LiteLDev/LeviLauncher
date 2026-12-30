@@ -379,3 +379,49 @@ func TestLogReporterIgnoresProgress(t *testing.T) {
 		t.Fatalf("logReporter emitted %+v", rec.snapshot())
 	}
 }
+
+func TestCancelTaskCancelsRegisteredContext(t *testing.T) {
+	if CancelTask("non-existent") {
+		t.Fatal("expected CancelTask on unknown id to return false")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	registerTaskCancel("pkg-test-cancel", cancel)
+	defer unregisterTaskCancel("pkg-test-cancel")
+
+	if !CancelTask("pkg-test-cancel") {
+		t.Fatal("expected CancelTask to return true for registered task")
+	}
+	if ctx.Err() != context.Canceled {
+		t.Fatalf("expected context.Canceled, got %v", ctx.Err())
+	}
+}
+
+func TestUpdateSessionOwnsEventsAndCancellation(t *testing.T) {
+	rec := recordEvents(t)
+	state := useFakeEngine(t)
+	var taskID string
+	state.onCall = func(ctx context.Context, r host.Reporter) error {
+		events := rec.snapshot()
+		started := events[0].data.(PackageTaskStartedEvent)
+		taskID = started.TaskID
+		const session = "pkg-session-42/"
+		if len(taskID) <= len(session) || taskID[:len(session)] != session || !taskIDPattern.MatchString(taskID[len(session):]) {
+			t.Fatalf("wrong session %q", taskID)
+		}
+		if CancelTask(taskID[len(session):]) || ctx.Err() != nil {
+			t.Fatal("cancelled another session")
+		}
+		if !CancelTask(taskID) || ctx.Err() == nil {
+			t.Fatal("did not cancel the matching task")
+		}
+		return ctx.Err()
+	}
+	err := UpdatePackages(WithUpdateSession(context.Background(), "pkg-session-42"), t.TempDir(), []string{"a@1.0.0"})
+	if err == nil || taskID == "" || CancelTask(taskID) {
+		t.Fatalf("unexpected result %v, task %q", err, taskID)
+	}
+	events := rec.snapshot()
+	if last := events[len(events)-1].data.(PackageTaskFinishedEvent); last.TaskID != taskID || last.Success {
+		t.Fatal("wrong finished event")
+	}
+}

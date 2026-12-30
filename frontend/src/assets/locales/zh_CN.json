@@ -156,7 +156,8 @@
       "open_source": "LeviLauncher 是开源项目；遇到启动器问题或有改进建议时，可前往 GitHub 提交反馈。",
       "backup_worlds": "在尝试新的资源包、行为包或模组前，建议先备份重要世界。"
     },
-    "edition": "基岩版"
+    "edition": "基岩版",
+    "updating_plugins": "插件更新中..."
   },
   "moddedcard": {
     "title": "模组",
@@ -194,7 +195,8 @@
     },
     "indicator": {
       "tooltip": "下载：{{active}} 个进行中，{{queued}} 个排队，{{paused}} 个暂停"
-    }
+    },
+    "cancelling": "正在取消..."
   },
   "updating": {
     "title": "正在更新 LeviLauncher",
@@ -1581,7 +1583,12 @@
     "pkg_open_package": "打开包详情",
     "pkg_sync_loading": "本地模组已加载，正在获取在线信息…",
     "pkg_sync_error": "暂时无法获取在线信息，当前仅显示本地模组。",
-    "overwrite_and_import": "覆盖并导入"
+    "overwrite_and_import": "覆盖并导入",
+    "unignore_version": "取消忽略此版本",
+    "ignored_version": "已忽略",
+    "update_all_button": "一键更新",
+    "only_updatable": "仅看可更新",
+    "updatable_badge": "{{count}} 个可更新"
   },
   "terms": {
     "title": "LeviLauncher 用户协议",
@@ -2971,5 +2978,49 @@
     "saved": "已保存 {{count}} 项选项",
     "failed": "无法更新选项（{{code}}）",
     "backup_hint": "每次保存前的文件会以 options.txt.backup 保存在同一目录。"
+  },
+  "app_update": {
+    "busy": "请等当前任务完成后再更新启动器",
+    "card": {
+      "available_title": "发现启动器新版本",
+      "downloading_title": "正在下载",
+      "ready_title": "更新已就绪",
+      "applying_title": "正在应用更新...",
+      "ready_hint": "更新包已下载完成，点击下方按钮重启即可完成更新。",
+      "ready_hint_mac": "安装包已保存，下次启动时仍可使用。",
+      "full_changelog": "更新日志"
+    },
+    "actions": {
+      "remind_hour": "一小时后提醒",
+      "resume": "继续下载",
+      "update": "更新",
+      "cancel_download": "取消下载",
+      "restart_and_update": "立即重启并更新",
+      "open_installer_mac": "打开安装包"
+    },
+    "toast_ready_title": "启动器更新已就绪",
+    "toast_ready_body": "LeviLauncher {{version}} 已下载完成，点击左下角更新图标即可重启更新。",
+    "toast_ready_body_mac": "LeviLauncher {{version}} 已下载完成，点击左下角更新图标即可打开安装包。",
+    "mac_dmg_opened_title": "已打开安装镜像"
+  },
+  "task_center": {
+    "title": "任务中心",
+    "description": "统一查看和管理后台插件更新、资源包安装与游戏本体下载任务。",
+    "indicator": {
+      "running": "{{count}} 个后台任务进行中",
+      "failed": "{{count}} 个任务失败"
+    },
+    "clear_completed": "清除已完成",
+    "view_logs": "查看日志",
+    "run_in_background": "后台运行",
+    "category": {
+      "all": "全部",
+      "packages": "插件与资源",
+      "downloads": "游戏下载"
+    },
+    "started_in_background": "后台运行",
+    "batch_update_title": "更新 {{count}} 个项目",
+    "batch_done_summary": "已完成 {{count}} 个项目更新",
+    "batch_partial_summary": "成功 {{success}} 个，失败 {{failed}} 个"
   }
 }

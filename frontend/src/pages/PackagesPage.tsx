@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Button, Card, InputGroup, TextField, Tooltip } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import { FaFilter, FaSync, FaTimes } from "react-icons/fa";
+import { UpdateAllButton } from "@/components/UpdateAllButton";
 import { PageContainer } from "@/components/PageContainer";
 import { PageHeader } from "@/components/PageHeader";
 import { PackagesSection } from "@/components/PackagesSection";
@@ -9,6 +10,7 @@ import { COMPONENT_STYLES } from "@/constants/componentStyles";
 import { LAYOUT } from "@/constants/layout";
 import { cn } from "@/utils/cn";
 import { useFreshResourcePackages } from "@/utils/resourcePackages";
+import { usePackageUpdates } from "@/hooks/usePackageUpdates";
 
 // PackagesPage lists the packages installed in the current instance (mods,
 // add-ons, packs and worlds of LeviMC and CurseForge) as their markets
@@ -17,6 +19,7 @@ const PackagesPage: React.FC = () => {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const { refresh, loading, instanceName } = useFreshResourcePackages();
+  const pkgUpdates = usePackageUpdates(instanceName);
 
   return (
     <PageContainer className={LAYOUT.LIST_PAGE.PAGE}>
@@ -26,22 +29,31 @@ const PackagesPage: React.FC = () => {
             title={t("contentpage.packages")}
             description={instanceName || t("contentpage.none")}
             endContent={
-              <Tooltip>
-                <Button
-                  isIconOnly
-                  aria-label={t("common.refresh")}
-                  onPress={() => void refresh({ markets: true })}
-                  isDisabled={loading}
-                  variant={"secondary"}
-                  className={cn(
-                    "rounded-full",
-                    "bg-surface-secondary text-foreground dark:text-zinc-200",
-                  )}
-                >
-                  <FaSync className={loading ? "animate-spin" : ""} size={18} />
-                </Button>
-                <Tooltip.Content>{t("common.refresh")}</Tooltip.Content>
-              </Tooltip>
+              <div className="flex items-center gap-2">
+                <UpdateAllButton count={pkgUpdates.updatablePackages.length} task={pkgUpdates.updateTask} onPress={pkgUpdates.updateAllPackages}/>
+                <Tooltip>
+                  <Button
+                    isIconOnly
+                    aria-label={t("common.refresh")}
+                    onPress={() => {
+                      void refresh({ markets: true });
+                      void pkgUpdates.recheck();
+                    }}
+                    isDisabled={loading}
+                    variant={"secondary"}
+                    className={cn(
+                      "rounded-full",
+                      "bg-surface-secondary text-foreground dark:text-zinc-200",
+                    )}
+                  >
+                    <FaSync
+                      className={loading || pkgUpdates.checking ? "animate-spin" : ""}
+                      size={18}
+                    />
+                  </Button>
+                  <Tooltip.Content>{t("common.refresh")}</Tooltip.Content>
+                </Tooltip>
+              </div>
             }
           />
           <TextField
@@ -88,6 +100,9 @@ const PackagesPage: React.FC = () => {
         instanceName={instanceName}
         query={query}
         onChanged={() => refresh()}
+        updatesByIdentifier={pkgUpdates.updatesByIdentifier}
+        onUpdatePackage={pkgUpdates.updatePackage}
+        isPackageUpdating={pkgUpdates.isPackageUpdating}
       />
     </PageContainer>
   );

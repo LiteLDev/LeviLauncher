@@ -215,6 +215,10 @@ func installLocalContent(ctx context.Context, targetName, player, path string) s
 	if code != "" {
 		return code
 	}
+	// Adopt unmanaged content before staging the new archive into .lip/local/
+	// so Adopt's pruneLocal pass does not delete the newly staged archive
+	// before InstallPackages reads it.
+	pkgmgr.AdoptContent(pkgmgr.WithPlayer(ctx, player), targetDir)
 	arg, worldExists, code := localContentArgument(ctx, targetDir, path, player)
 	if code != "" {
 		return code

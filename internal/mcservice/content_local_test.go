@@ -428,3 +428,61 @@ func TestDeleteLocalPackByPath(t *testing.T) {
 		t.Fatalf("reimport installed %v", got)
 	}
 }
+
+func TestInstallingPacksDoesNotModifyExistingWorlds(t *testing.T) {
+	_ = setupContentInstance(t)
+	ctx := context.Background()
+	roots := GetContentRoots("Demo")
+	worldsRoot := filepath.Join(roots.UsersRoot, "111", "games", "com.mojang", "minecraftWorlds")
+	worldA := filepath.Join(worldsRoot, "WorldA")
+	worldB := filepath.Join(worldsRoot, "WorldB")
+	for _, w := range []string{worldA, worldB} {
+		if err := os.MkdirAll(w, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(w, "level.dat"), []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const existingBP = `[ { "pack_id": "99999999-9999-9999-9999-999999999999", "version": [1, 0, 0] } ]`
+	if err := os.WriteFile(filepath.Join(worldA, "world_behavior_packs.json"), []byte(existingBP), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	addon := filepath.Join(t.TempDir(), "Heavy.mcaddon")
+	writeZip(t, addon, map[string]string{
+		"BP/manifest.json": `{"header":{"name":"HeavyBP","uuid":"11111111-1111-1111-1111-111111111111","version":[1,0,0]},"modules":[{"type":"data"}]}`,
+		"RP/manifest.json": `{"header":{"name":"HeavyRP","uuid":"22222222-2222-2222-2222-222222222222","version":[1,0,0]},"modules":[{"type":"resources"}]}`,
+	})
+	if code := InstallLocalPackageFor(ctx, "Demo", "", addon); code != "" {
+		t.Fatalf("install addon: %s", code)
+	}
+
+	// Both packs are installed into the instance's pack folders.
+	for _, p := range []string{
+		filepath.Join(roots.BehaviorPacks, "11111111-1111-1111-1111-111111111111", "manifest.json"),
+		filepath.Join(roots.ResourcePacks, "22222222-2222-2222-2222-222222222222", "manifest.json"),
+	} {
+		if _, err := os.Stat(p); err != nil {
+			t.Fatalf("expected installed pack %s: %v", p, err)
+		}
+	}
+
+	// Existing worlds must remain untouched.
+	gotA, err := os.ReadFile(filepath.Join(worldA, "world_behavior_packs.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(gotA) != existingBP {
+		t.Fatalf("WorldA world_behavior_packs.json was modified: %s", gotA)
+	}
+	for _, untouched := range []string{
+		filepath.Join(worldA, "world_resource_packs.json"),
+		filepath.Join(worldB, "world_behavior_packs.json"),
+		filepath.Join(worldB, "world_resource_packs.json"),
+	} {
+		if _, err := os.Stat(untouched); !os.IsNotExist(err) {
+			t.Fatalf("unexpected pack list written to existing world: %s", untouched)
+		}
+	}
+}

@@ -1,10 +1,12 @@
 import React, { useMemo, useState } from "react";
 import { Button, Chip, Spinner } from "@heroui/react";
 import { useTranslation } from "react-i18next";
-import { LuChevronDown, LuChevronRight, LuPackage } from "react-icons/lu";
+import { LuChevronDown, LuChevronRight, LuDownload, LuPackage } from "react-icons/lu";
 import { FaTrash } from "react-icons/fa";
 import { LAYOUT } from "@/constants/layout";
 import { usePackageUninstall } from "@/hooks/usePackageUninstall";
+import type { ManagedPackageUpdate } from "@/hooks/usePackageUpdates";
+import { normalizeIdentifierLookupKey } from "@/utils/modIntelligenceResolver";
 import {
   ResourceItemCard,
   ResourceSourceChip,
@@ -31,7 +33,17 @@ export const PackagesSection: React.FC<{
   instanceName: string;
   query: string;
   onChanged?: () => void | Promise<void>;
-}> = ({ instanceName, query, onChanged }) => {
+  updatesByIdentifier?: Map<string, ManagedPackageUpdate>;
+  onUpdatePackage?: (item: ManagedPackageUpdate) => void;
+  isPackageUpdating?: (identifier: string) => boolean;
+}> = ({
+  instanceName,
+  query,
+  onChanged,
+  updatesByIdentifier,
+  onUpdatePackage,
+  isPackageUpdating,
+}) => {
   const { t } = useTranslation();
   const openResource = useOpenResource();
   const { packages, loading, metaFor } = useResourcePackages();
@@ -101,6 +113,10 @@ export const PackagesSection: React.FC<{
                 t("packagespage.file_label", { id }),
               );
               const counts = summary(pkg);
+              const updateInfo = updatesByIdentifier?.get(
+                normalizeIdentifierLookupKey(pkg.identifier),
+              );
+              const updating = isPackageUpdating?.(pkg.identifier) ?? false;
               return (
                 <ResourceItemCard
                   key={pkg.identifier}
@@ -109,10 +125,11 @@ export const PackagesSection: React.FC<{
                   onOpen={() => openResource(item)}
                   badges={
                     <>
-                      {version && (
-                        <Chip size="sm" variant="soft">
-                          <Chip.Label>{version}</Chip.Label>
-                        </Chip>
+                      {(version || updateInfo) && (
+                        <span className="text-xs tabular-nums text-muted">
+                          {version}
+                          {updateInfo && <>{version && " → "}<span className="font-semibold text-foreground">{updateInfo.targetLabel}</span></>}
+                        </span>
                       )}
                       {!pkg.explicit && (
                         <Chip size="sm" variant="soft" color="warning">
@@ -123,16 +140,31 @@ export const PackagesSection: React.FC<{
                     </>
                   }
                   actions={
-                    pkg.explicit ? (
-                      <Button
-                        size="sm"
-                        variant="danger-soft"
-                        onPress={() => requestUninstall(pkg)}
-                      >
-                        <FaTrash />
-                        {t("packagespage.uninstall_package")}
-                      </Button>
-                    ) : undefined
+                    <div className="flex items-center gap-2">
+                      {updateInfo && onUpdatePackage && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          isIconOnly
+                          aria-label={t(updating ? "common.updating" : "mods.action_update") + " " + item.title}
+                          isDisabled={updating}
+                          onPress={() => onUpdatePackage(updateInfo)}
+                        >
+                          {updating ? <Spinner size="sm" /> : <LuDownload size={16} />}
+                        </Button>
+                      )}
+                      {pkg.explicit ? (
+                        <Button
+                          size="sm"
+                          variant="danger-soft"
+                          isDisabled={updating}
+                          onPress={() => requestUninstall(pkg)}
+                        >
+                          <FaTrash />
+                          {t("packagespage.uninstall_package")}
+                        </Button>
+                      ) : null}
+                    </div>
                   }
                   footer={
                     members.length > 0 ? (

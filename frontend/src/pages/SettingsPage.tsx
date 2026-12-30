@@ -134,6 +134,9 @@ export const SettingsPage: React.FC = () => {
     appVersion,
     checkingUpdate,
     updating,
+    updatePhase,
+    updatePercent,
+    onCancelUpdateDownload,
     newVersion,
     hasUpdate,
     changelog,
@@ -3048,20 +3051,36 @@ export const SettingsPage: React.FC = () => {
                             <p className="text-sm font-bold text-brand-600 dark:text-brand-500">
                               {t("settings.body.version.hasnew")} {newVersion}
                             </p>
-                            <Button
-                              onPress={onUpdate}
-                              isDisabled={updating}
-                              variant={"primary"}
-                              className={cn(
-                                "rounded-full",
-                                "bg-brand-500 hover:bg-brand-500 brand-primary-foreground font-bold shadow-lg shadow-brand-900/20",
+                            <div className="flex items-center gap-2">
+                              {updatePhase === "downloading" && (
+                                <Button
+                                  onPress={onCancelUpdateDownload}
+                                  variant="danger-soft"
+                                  size="sm"
+                                  className="rounded-full"
+                                >
+                                  {t("app_update.actions.cancel_download")}
+                                </Button>
                               )}
-                            >
-                              {<RxUpdate />}
-                              {updating
-                                ? t("common.updating")
-                                : t("settings.modal.2.footer.download_button")}
-                            </Button>
+                              <Button
+                                onPress={onUpdate}
+                                isDisabled={updating}
+                                variant={"primary"}
+                                className={cn(
+                                  "rounded-full",
+                                  "bg-brand-500 hover:bg-brand-500 brand-primary-foreground font-bold shadow-lg shadow-brand-900/20",
+                                )}
+                              >
+                                {<RxUpdate />}
+                                {updatePhase === "downloading"
+                                  ? `${t("common.downloading")}${updatePercent !== undefined ? ` ${updatePercent}%` : ""}`
+                                  : updatePhase === "ready"
+                                    ? t(System.IsMac() ? "app_update.actions.open_installer_mac" : "app_update.actions.restart_and_update")
+                                    : updatePhase === "applying"
+                                      ? t("app_update.card.applying_title")
+                                      : t("app_update.actions.update")}
+                              </Button>
+                            </div>
                           </div>
 
                           {changelog && (

@@ -1,3 +1,4 @@
+import { useModUpdatePreferences } from "@/utils/modUpdatePreferences";
 import { useOpenedContentImport } from "@/hooks/useOpenedContentFiles";
 import { openDirectory, openModsDirectory } from "@/utils/explorer";
 import { toast, useOverlayState } from "@heroui/react";
@@ -7,6 +8,7 @@ import { useNavigate, useBlocker } from "react-router-dom";
 import { Events } from "@wailsio/runtime";
 import {
   InstallPackage,
+  UpdatePackageTask,
   ListDir,
   UninstallPackage,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
@@ -36,6 +38,8 @@ import { useCurrentVersion } from "@/utils/CurrentVersionContext";
 import { useModIntelligence } from "@/utils/ModIntelligenceContext";
 import { usePackageTaskConsole } from "@/utils/PackageTaskConsoleContext";
 import { useResourceImport } from "@/hooks/useResourceImport";
+import { isExcludedFromUpdateAll } from "@/hooks/usePackageUpdates";
+import { useResourcePackages } from "@/utils/resourcePackages";
 import { ROUTES, routeTo } from "@/constants/routes";
 import { normalizeDroppedFiles } from "@/utils/fs";
 import { explainErrorDetail, splitErrorResult } from "@/utils/errorDetail";
@@ -89,12 +93,14 @@ export const useModsPage = (
   scrollRef: React.RefObject<HTMLDivElement | null>,
 ) => {
   const navigate = useNavigate();
-  const { runWithPackageTask } = usePackageTaskConsole();
+  const { runWithPackageTask, isItemBusy, tasks } = usePackageTaskConsole();
+  const { refresh: refreshResourcePackages } = useResourcePackages();
   const { currentVersionName } = useCurrentVersion();
   const {
     ensureInstanceHydrated,
     getInstanceSnapshot,
     ensurePackageInstallState,
+    patchEnabledStates,
     refreshInstance,
     snapshotRevision,
   } = useModIntelligence();
@@ -128,6 +134,7 @@ export const useModsPage = (
     new Map(),
   );
   const [onlyEnabled, setOnlyEnabled] = useState<boolean>(false);
+  const [onlyUpdatable, setOnlyUpdatable] = useState<boolean>(false);
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
   const [sortConfig, setSortConfig] = useState<{
     key: string;
@@ -206,6 +213,8 @@ export const useModsPage = (
     () => currentVersionName || readCurrentVersionName(),
     [currentVersionName],
   );
+  const {isIgnored, toggleIgnored} = useModUpdatePreferences(activeVersionName);
+  const updateTask = tasks.find((task) => task.status === "running" && task.action === "update" && task.target === activeVersionName);
   const currentSnapshot = useMemo(
     () => (activeVersionName ? getInstanceSnapshot(activeVersionName) : null),
     [activeVersionName, getInstanceSnapshot, snapshotRevision],
@@ -307,8 +316,6 @@ export const useModsPage = (
       const installState = pkgInstallStateByIdentifier.get(
         normalizeIdentifierLookupKey(group.identifierKey),
       );
-      if (!installState) return group;
-
       const uniqueModVersions = Array.from(
         new Set(
           group.mods
@@ -317,18 +324,25 @@ export const useModsPage = (
         ),
       );
       const installedVersion =
-        String(installState.installedVersion || "").trim() ||
+        String(installState?.installedVersion || "").trim() ||
         (uniqueModVersions.length === 1
           ? uniqueModVersions[0]
           : group.installedVersion);
+      const explicitInstalled = installState
+        ? Boolean(installState.explicitInstalled)
+        : group.explicitInstalled;
 
+      if (!installState) return group;
       return {
         ...group,
         installedVersion,
-        explicitInstalled: Boolean(installState.explicitInstalled),
+        explicitInstalled,
       };
     });
-  }, [basePackageGroupItems, pkgInstallStateByIdentifier]);
+  }, [
+    basePackageGroupItems,
+    pkgInstallStateByIdentifier,
+  ]);
 
   const pkgGroupByIdentifier = useMemo(() => {
     const map = new Map<string, PackageGroupItem>();
@@ -397,19 +411,24 @@ export const useModsPage = (
     return sortedNormalMods.map((mod) => {
       const folder = resolveModFolder(mod);
       const baseItem = baseNormalItemsByFolder.get(folder);
-      const pkgState =
-        (folder && modPackageStateByFolder.get(folder)) ||
+      const rawPkgState =
         baseItem?.pkgState ||
+        (folder && modPackageStateByFolder.get(folder)) ||
         buildDefaultModPackageState();
-      return {
+      const item: ModListItem = {
         kind: "mod",
         key: baseItem?.key || `mod:${folder}`,
         folder,
         mod,
-        pkgState,
+        pkgState: rawPkgState,
       };
+      return item;
     });
-  }, [baseNormalItemsByFolder, modPackageStateByFolder, sortedNormalMods]);
+  }, [
+    baseNormalItemsByFolder,
+    modPackageStateByFolder,
+    sortedNormalMods,
+  ]);
 
   const filteredPackageItems = useMemo(() => {
     let list = allPackageGroupItems;
@@ -446,11 +465,49 @@ export const useModsPage = (
     return items;
   }, [filteredPackageItems, sortConfig.direction]);
 
+  const eligible = React.useCallback((item: VisibleItem) => {
+    const state = item.pkgState;
+    return state.sourceType === "unique" && state.canUpdate && !isIgnored(state) &&
+      !isExcludedFromUpdateAll(state.identifier) && !isExcludedFromUpdateAll(state.identifierKey) &&
+      !isExcludedFromUpdateAll(item.kind === "mod" ? item.mod.name : item.packageName);
+  }, [isIgnored]);
+
   const visibleItems = useMemo<VisibleItem[]>(() => {
-    if (tabKey === "normal") return normalItems;
-    if (tabKey === "packages") return pkgGroupItems;
-    return [...normalItems, ...pkgGroupItems];
-  }, [pkgGroupItems, normalItems, tabKey]);
+    const base =
+      tabKey === "normal"
+        ? normalItems
+        : tabKey === "packages"
+          ? pkgGroupItems
+          : [...normalItems, ...pkgGroupItems];
+    if (!onlyUpdatable) return base;
+    return base.filter(eligible);
+  }, [pkgGroupItems, normalItems, tabKey, onlyUpdatable, eligible]);
+
+  const allUpdatableItems = useMemo<VisibleItem[]>(() => {
+    const unique = new Map<string, VisibleItem>();
+    for (const item of [...baseNormalItems, ...allPackageGroupItems]) {
+      if (!eligible(item)) continue;
+      const id = normalizeIdentifierLookupKey(item.pkgState.identifierKey || item.pkgState.identifier);
+      if (id) unique.set(id, item);
+    }
+    return [...unique.values()];
+  }, [baseNormalItems, allPackageGroupItems, eligible]);
+
+  const allUpdatableCount = allUpdatableItems.length;
+
+  useEffect(() => { if (!allUpdatableCount) setOnlyUpdatable(false); }, [allUpdatableCount]);
+
+  const itemKey = (item: VisibleItem) =>
+      item.kind === "mod"
+        ? item.pkgState.identifierKey || item.pkgState.identifier || item.key
+        : item.identifierKey || item.identifier || item.key;
+  const isItemUpdating = (item: VisibleItem) => isItemBusy(activeVersionName, itemKey(item));
+  // Queued mods are locked too, but only the current download gets a spinner.
+  const isCurrentUpdate = (item: VisibleItem) => {
+    const key = normalizeIdentifierLookupKey(itemKey(item));
+    return tasks.some((task) => task.status === "running" && task.action === "update" &&
+      task.target === activeVersionName && task.itemKeys[task.outer?.completed ?? 0] === key);
+  };
 
   const listHydrating =
     Boolean(activeVersionName) &&
@@ -488,8 +545,8 @@ export const useModsPage = (
   );
 
   const selectedUpdatableCount = useMemo(
-    () => selectedItems.filter((item) => item.pkgState.canUpdate).length,
-    [selectedItems],
+    () => selectedItems.filter(eligible).length,
+    [selectedItems, eligible],
   );
 
   const activePackageGroup = useMemo(() => {
@@ -855,77 +912,6 @@ ${t(`errors.explain.${cause}`)}` : message,
     setSelectedKeys(new Set());
   };
 
-  const installPackageIdentifier = async (
-    identifier: string,
-    identifierKey: string,
-    targetVersion: string,
-    onLog?: TaskLogger,
-  ): Promise<string> => {
-    const name = activeVersionName;
-    const requestIdentifier = resolvePackageIdentifierForRequest(
-      identifier,
-      identifierKey,
-    );
-    if (!name) return "ERR_INVALID_NAME";
-    if (!requestIdentifier || !targetVersion) return ERR_NO_UPDATE_SOURCE;
-
-    try {
-      onLog?.("info", t("catalog.task_console.stage_install_pkg"));
-      const err = await InstallPackage(
-        name,
-        requestIdentifier,
-        targetVersion,
-      );
-      return String(err || "").trim();
-    } catch (error) {
-      return parseErrorCode(error) || "ERR_PKG_INSTALL_FAILED";
-    }
-  };
-
-  const installModByPackage = async (
-    mod: types.ModInfo,
-    onLog?: TaskLogger,
-  ): Promise<string> => {
-    if (isLeviLaminaMod(mod)) {
-      return ERR_LL_MANAGED_IN_VERSION_SETTINGS;
-    }
-
-    const folder = resolveModFolder(mod);
-    const state = modPackageStateByFolder.get(folder);
-    if (!state || state.sourceType !== "unique") {
-      return ERR_NO_UPDATE_SOURCE;
-    }
-    if (!state.targetVersion) {
-      return ERR_NO_UPDATE_SOURCE;
-    }
-    if (!state.canUpdate) {
-      return ERR_ALREADY_LATEST;
-    }
-
-    return installPackageIdentifier(
-      state.identifier,
-      state.identifierKey,
-      state.targetVersion,
-      onLog,
-    );
-  };
-
-  const installPackageGroupByPackage = async (
-    group: PackageGroupItem,
-    onLog?: TaskLogger,
-  ): Promise<string> => {
-    const state = group.pkgState;
-    if (state.sourceType !== "unique") return ERR_NO_UPDATE_SOURCE;
-    if (!state.targetVersion) return ERR_NO_UPDATE_SOURCE;
-    if (!state.canUpdate) return ERR_ALREADY_LATEST;
-    return installPackageIdentifier(
-      state.identifier,
-      state.identifierKey,
-      state.targetVersion,
-      onLog,
-    );
-  };
-
   // Whether uninstallModWithFallback runs a package task for this mod (the other
   // mods are deleted directly, with nothing for a progress bar to measure).
   const uninstallRunsPackageTask = (mod: types.ModInfo): boolean => {
@@ -1085,12 +1071,16 @@ ${t(`errors.explain.${cause}`)}` : message,
       }
     }
 
+    const updates: Record<string, boolean> = {};
     for (const folder of folders) {
       try {
-        await (EnableMod as any)?.(name, folder);
+        const err = await (EnableMod as any)?.(name, folder);
+        if (!err) updates[folder] = true;
       } catch {}
     }
-    await refreshEnabledStates(name);
+    if (Object.keys(updates).length > 0) {
+      patchEnabledStates(name, updates);
+    }
   };
 
   const handleBatchDisable = async () => {
@@ -1106,12 +1096,16 @@ ${t(`errors.explain.${cause}`)}` : message,
       }
     }
 
+    const updates: Record<string, boolean> = {};
     for (const folder of folders) {
       try {
-        await (DisableMod as any)?.(name, folder);
+        const err = await (DisableMod as any)?.(name, folder);
+        if (!err) updates[folder] = false;
       } catch {}
     }
-    await refreshEnabledStates(name);
+    if (Object.keys(updates).length > 0) {
+      patchEnabledStates(name, updates);
+    }
   };
 
   const openBatchUpdateConfirm = () => {
@@ -1124,7 +1118,10 @@ ${t(`errors.explain.${cause}`)}` : message,
     batchUninstallOnOpen();
   };
 
-  const handleBatchUpdate = async () => {
+  const runBackgroundUpdateItems = (
+    itemsToUpdate: VisibleItem[],
+    opts?: { clearSelection?: boolean },
+  ) => {
     const name = activeVersionName;
     if (!name) {
       toast(t("common.error"), {
@@ -1135,102 +1132,153 @@ ${t(`errors.explain.${cause}`)}` : message,
       return;
     }
 
-    const updatableItems = selectedItems.filter(
-      (item) =>
-        item.pkgState.sourceType === "unique" && item.pkgState.canUpdate,
-    );
-    if (updatableItems.length === 0) {
-      batchUpdateOnClose();
-      return;
+    const seen = new Set<string>();
+    const updatableItems = itemsToUpdate.filter((item) => {
+      if (isItemUpdating(item) || (opts?.clearSelection && !eligible(item))) return false;
+      const state = item.pkgState;
+      if (state.sourceType !== "unique" || !state.canUpdate || !state.targetVersion ||
+        isExcludedFromUpdateAll(state.identifier) || isExcludedFromUpdateAll(state.identifierKey) ||
+        isExcludedFromUpdateAll(item.kind === "mod" ? item.mod.name : item.packageName) ||
+        (item.kind === "mod" && isLeviLaminaMod(item.mod))) return false;
+      const id = normalizeIdentifierLookupKey(state.identifierKey || state.identifier);
+      if (!id || seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    });
+    if (updatableItems.length === 0) return;
+
+    if (opts?.clearSelection) {
+      setSelectedKeys(new Set());
     }
 
-    setBatchUpdating(true);
+    const isSingle = updatableItems.length === 1;
+    const firstLabel =
+      updatableItems[0].kind === "mod"
+        ? updatableItems[0].mod.name
+        : updatableItems[0].packageName;
+    const taskTitle = isSingle
+      ? `${t("mods.action_update")}: ${firstLabel}`
+      : t("task_center.batch_update_title", { count: updatableItems.length });
+
+    const itemKeys = updatableItems.map(itemKey);
+
+    toast(t("task_center.started_in_background"), {
+      description: taskTitle,
+      variant: "default",
+      timeout: 2200,
+    });
+
     const success: string[] = [];
+    const failedItems: VisibleItem[] = [];
     const failed: Array<{ name: string; err: string }> = [];
-    const handledIdentifiers = new Set<string>();
-    let hasSuccess = false;
 
-    try {
-      try {
-        await runWithPackageTask(
-          {
-            action: "update",
-            target: name,
-            methods: ["Install", "Update"],
-            feedbackMode: "progress",
-            errorConsole: false,
-          },
-          async ({ addLog, setOuter }) => {
-            for (const [index, item] of updatableItems.entries()) {
-              setOuter(
-                index,
-                updatableItems.length,
-                item.kind === "mod" ? item.mod.name : item.packageName,
-              );
-              if (item.kind === "mod") {
-                const identifierKey = item.pkgState.identifierKey;
-                if (identifierKey && handledIdentifiers.has(identifierKey))
-                  continue;
+    void runWithPackageTask(
+      {
+        action: "update",
+        title: taskTitle,
+        target: name,
+        methods: ["Install", "Update"],
+        feedbackMode: "background",
+        errorConsole: false,
+        itemKeys,
+        onRetry: () => {
+          if (failedItems.length > 0) {
+            runBackgroundUpdateItems([...failedItems]);
+          } else {
+            runBackgroundUpdateItems(updatableItems);
+          }
+        },
+      },
+      async ({ sessionId, addLog, setOuter, setSummary, signal }) => {
+        for (const [index, item] of updatableItems.entries()) {
+          if (signal.aborted) {
+            throw new Error("ERR_PKG_TASK_CANCELLED");
+          }
+          const displayName =
+            item.kind === "mod" ? item.mod.name : item.packageName;
+          if (!isSingle) {
+            setOuter(index, updatableItems.length, displayName);
+          }
 
-                addLog("info", `${t("mods.action_update")}: ${item.mod.name}`);
-                const err = await installModByPackage(item.mod, addLog);
-                if (err) {
-                  addLog("error", `${item.mod.name}: ${err}`);
-                  failed.push({ name: item.mod.name, err });
-                  continue;
-                }
-                if (identifierKey) handledIdentifiers.add(identifierKey);
-                hasSuccess = true;
-                success.push(item.mod.name);
-                addLog("success", `${item.mod.name}: ok`);
-                continue;
-              }
+          const state = item.pkgState;
+          const id = resolvePackageIdentifierForRequest(state.identifier, state.identifierKey);
+          addLog("info", `${t("mods.action_update")}: ${displayName}`);
+          const err = await UpdatePackageTask(sessionId, name, id, state.targetVersion)
+            .catch((e) => parseErrorCode(e) || "ERR_PKG_INSTALL_FAILED");
+          if (signal.aborted) throw new Error("ERR_PKG_TASK_CANCELLED");
+          if (err) {
+            addLog("error", `${displayName}: ${err}`);
+            failed.push({name: displayName, err});
+            failedItems.push(item);
+          } else {
+            success.push(displayName);
+            addLog("success", `${displayName}: ok`);
+          }
+        }
 
-              if (
-                item.identifierKey &&
-                handledIdentifiers.has(item.identifierKey)
-              ) {
-                continue;
-              }
+        if (!isSingle) {
+          setOuter(updatableItems.length, updatableItems.length);
+        }
 
-              addLog("info", `${t("mods.action_update")}: ${item.packageName}`);
-              const err = await installPackageGroupByPackage(item, addLog);
-              if (err) {
-                addLog("error", `${item.packageName}: ${err}`);
-                failed.push({ name: item.packageName, err });
-                continue;
-              }
-              handledIdentifiers.add(item.identifierKey);
-              hasSuccess = true;
-              success.push(item.packageName);
-              addLog("success", `${item.packageName}: ok`);
-            }
-            setOuter(updatableItems.length, updatableItems.length);
+        if (success.length > 0 || failed.length > 0) {
+          setSummary(
+            failed.length > 0
+              ? t("task_center.batch_partial_summary", {
+                  success: success.length,
+                  failed: failed.length,
+                })
+              : t("task_center.batch_done_summary", { count: success.length }),
+          );
+        }
 
-            if (failed.length > 0) {
-              throw new Error(
-                failed[0].err || "ERR_PKG_INSTALL_FAILED",
-              );
-            }
-          },
-        );
-      } catch {}
-
-      if (hasSuccess) await refreshAll();
-      setSelectedKeys(new Set());
-      batchUpdateOnClose();
-      if (failed.length > 0) {
-        showActionResult(success, failed);
-      } else if (hasSuccess) {
+        if (failed.length > 0) {
+          throw new Error(failed[0].err || "ERR_PKG_INSTALL_FAILED");
+        }
+      },
+    )
+      .then(async () => {
+        await Promise.allSettled([refreshInstance(name, "mods-bg-update"), refreshResourcePackages()]);
         toast(t("common.success"), {
           variant: "success",
-          description: `${t("mods.action_update")} x${success.length}`,
-          timeout: 2000,
+          description: isSingle
+            ? `${t("mods.action_update")}: ${firstLabel}`
+            : `${t("mods.action_update")} x${success.length}`,
+          timeout: 2500,
         });
-      }
-    } finally {
-      setBatchUpdating(false);
-    }
+      })
+      .catch(async (error) => {
+        await Promise.allSettled([refreshInstance(name, "mods-bg-update"), refreshResourcePackages()]);
+        const code = parseErrorCode(error);
+        if (code === "ERR_PKG_TASK_CANCELLED") {
+          toast(t("common.cancelled"), {
+            variant: "warning",
+            description: taskTitle,
+            timeout: 2200,
+          });
+          return;
+        }
+        toast(t("common.error"), {
+          variant: "danger",
+          description:
+            failed.length > 0
+              ? t("task_center.batch_partial_summary", {
+                  success: success.length,
+                  failed: failed.length,
+                })
+              : resolveErrorText(t, error),
+          timeout: 4000,
+        });
+      });
+  };
+
+  const handleUpdateAll = () => {
+    if (allUpdatableItems.length === 0) return;
+    runBackgroundUpdateItems(allUpdatableItems);
+  };
+
+  const handleBatchUpdate = async () => {
+    batchUpdateOnClose();
+    runBackgroundUpdateItems(selectedItems, { clearSelection: true });
   };
 
   const handleBatchUninstall = async () => {
@@ -1388,46 +1436,16 @@ ${t(`errors.explain.${cause}`)}` : message,
   };
 
   const executeUpdateMod = async (mod: types.ModInfo) => {
-    const name = activeVersionName;
-    if (!name) {
-      toast(t("common.error"), {
-        variant: "danger",
-        description: t("launcherpage.currentVersion_none"),
-        timeout: 2000,
-      });
-      return;
-    }
-
-    const pos = scrollRef.current?.scrollTop || 0;
-    lastScrollTopRef.current = pos;
-    restorePendingRef.current = true;
-
-    try {
-      await runWithPackageTask(
-        {
-          action: "update",
-          target: name,
-          methods: ["Install", "Update"],
-          feedbackMode: "progress",
-        },
-        async ({ addLog }) => {
-          addLog("info", `${t("mods.action_update")}: ${mod.name}`);
-          const err = await installModByPackage(mod, addLog);
-          if (err) throw new Error(err);
-        },
-      );
-    } catch (error) {
-      showActionToast(
-        "error",
-        t("mods.action_update"),
-        mod.name,
-        parseErrorCode(error) || "ERR_PKG_INSTALL_FAILED",
-      );
-      return;
-    }
-
-    await refreshAll();
-    showActionToast("success", t("mods.action_update"), mod.name);
+    const folder = resolveModFolder(mod);
+    const pkgState = getModPackageState(mod);
+    const modItem: ModListItem = {
+      kind: "mod",
+      key: `mod:${folder}`,
+      folder,
+      mod,
+      pkgState,
+    };
+    runBackgroundUpdateItems([modItem]);
   };
 
   const handleUpdateMod = async (mod: types.ModInfo) => {
@@ -1451,57 +1469,11 @@ ${t(`errors.explain.${cause}`)}` : message,
       return;
     }
 
-    openInstallActionConfirm(
-      mod.name,
-      pkgState.targetVersion || mod.version || "-",
-      t("mods.action_update"),
-      async () => {
-        await executeUpdateMod(mod);
-      },
-    );
+    await executeUpdateMod(mod);
   };
 
   const executeUpdatePackageGroup = async (group: PackageGroupItem) => {
-    const name = activeVersionName;
-    if (!name) {
-      toast(t("common.error"), {
-        variant: "danger",
-        description: t("launcherpage.currentVersion_none"),
-        timeout: 2000,
-      });
-      return;
-    }
-
-    const pos = scrollRef.current?.scrollTop || 0;
-    lastScrollTopRef.current = pos;
-    restorePendingRef.current = true;
-
-    try {
-      await runWithPackageTask(
-        {
-          action: "update",
-          target: name,
-          methods: ["Install", "Update"],
-          feedbackMode: "progress",
-        },
-        async ({ addLog }) => {
-          addLog("info", `${t("mods.action_update")}: ${group.packageName}`);
-          const err = await installPackageGroupByPackage(group, addLog);
-          if (err) throw new Error(err);
-        },
-      );
-    } catch (error) {
-      showActionToast(
-        "error",
-        t("mods.action_update"),
-        group.packageName,
-        parseErrorCode(error) || "ERR_PKG_INSTALL_FAILED",
-      );
-      return;
-    }
-
-    await refreshAll();
-    showActionToast("success", t("mods.action_update"), group.packageName);
+    runBackgroundUpdateItems([group]);
   };
 
   const handleUpdatePackageGroup = async (group: PackageGroupItem) => {
@@ -1524,14 +1496,7 @@ ${t(`errors.explain.${cause}`)}` : message,
       return;
     }
 
-    openInstallActionConfirm(
-      group.packageName,
-      group.pkgState.targetVersion || group.installedVersion || "-",
-      t("mods.action_update"),
-      async () => {
-        await executeUpdatePackageGroup(group);
-      },
-    );
+    await executeUpdatePackageGroup(group);
   };
 
   const executePromotePackageGroup = async (
@@ -1858,7 +1823,7 @@ ${t(`errors.explain.${cause}`)}` : message,
         const err = await (DisableMod as any)?.(name, modFolder);
         if (err) return;
       }
-      await refreshInstance(name, val ? "mods-enable" : "mods-disable");
+      patchEnabledStates(name, { [modFolder]: val });
     } catch {}
   };
 
@@ -1866,27 +1831,29 @@ ${t(`errors.explain.${cause}`)}` : message,
     const name = activeVersionName;
     if (!name) return;
 
+    const updates: Record<string, boolean> = {};
     for (const folder of group.folders) {
       try {
-        if (val) {
-          await (EnableMod as any)?.(name, folder);
-        } else {
-          await (DisableMod as any)?.(name, folder);
+        const err = val
+          ? await (EnableMod as any)?.(name, folder)
+          : await (DisableMod as any)?.(name, folder);
+        if (!err) {
+          updates[folder] = val;
         }
       } catch {}
     }
-    await refreshInstance(
-      name,
-      val ? "mods-group-enable" : "mods-group-disable",
-    );
+    if (Object.keys(updates).length > 0) {
+      patchEnabledStates(name, updates);
+    }
   };
 
   const getModPackageState = (mod: types.ModInfo): ModPackageState => {
     const folder = resolveModFolder(mod);
-    if (!folder || !pkgManagedFolderSet.has(folder)) {
-      return buildDefaultModPackageState();
-    }
-    return modPackageStateByFolder.get(folder) || buildDefaultModPackageState();
+    const baseState =
+      folder && pkgManagedFolderSet.has(folder)
+        ? modPackageStateByFolder.get(folder) || buildDefaultModPackageState()
+        : buildDefaultModPackageState();
+    return baseState;
   };
 
   const activeDeleteName = activePackageGroup
@@ -1961,6 +1928,15 @@ ${t(`errors.explain.${cause}`)}` : message,
     selectedMods,
     selectedItems,
     selectedUpdatableCount,
+    allUpdatableCount,
+    updateTask,
+    isIgnored,
+    toggleIgnored,
+    onlyUpdatable,
+    setOnlyUpdatable,
+    isItemUpdating,
+    isCurrentUpdate,
+    handleUpdateAll,
 
     lastScrollTopRef,
     restorePendingRef,

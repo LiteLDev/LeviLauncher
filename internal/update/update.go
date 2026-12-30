@@ -16,6 +16,7 @@ import (
 	"regexp"
 	"runtime"
 	"strings"
+	"sync"
 
 	"time"
 
@@ -25,7 +26,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/config"
 	"github.com/liteldev/LeviLauncher/internal/eventsink"
-	"github.com/liteldev/LeviLauncher/internal/fsx"
+
 	"github.com/liteldev/LeviLauncher/internal/httpx"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/utils"
@@ -52,6 +53,8 @@ type githubRelease struct {
 }
 
 type githubReleaseAsset struct {
+	ID                 int64  `json:"id"`
+	Digest             string `json:"digest"`
 	Name               string `json:"name"`
 	BrowserDownloadURL string `json:"browser_download_url"`
 	Size               int64  `json:"size"`
@@ -66,7 +69,6 @@ const (
 
 const (
 	updateMetadataTimeout = 20 * time.Second
-	updateChecksumTimeout = 20 * time.Second
 	updateDownloadTimeout = 20 * time.Minute
 )
 
@@ -284,110 +286,6 @@ func calculateSHA256(path string) (string, error) {
 	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
-func verifyFileSHA256(path string, expected string) error {
-	actual, err := calculateSHA256(path)
-	if err != nil {
-		return err
-	}
-	if !strings.EqualFold(strings.TrimSpace(actual), strings.TrimSpace(expected)) {
-		return fmt.Errorf("sha256 mismatch: expected %s got %s", expected, actual)
-	}
-	return nil
-}
-
-func downloadUpdateAsset(ctx context.Context, urls []string, dest string) error {
-	var lastErr error
-	tmp := fsx.PartialPath(dest)
-	for _, target := range urls {
-		_ = os.Remove(tmp)
-		req, cancel, err := newTimedRequest(ctx, http.MethodGet, target, updateDownloadTimeout)
-		if err != nil {
-			lastErr = err
-			continue
-		}
-		if strings.HasSuffix(strings.ToLower(dest), ".zip") {
-			req.Header.Set("Accept", "application/zip")
-		} else {
-			req.Header.Set("Accept", "application/octet-stream")
-		}
-		resp, err := httpx.Do(req)
-		if err != nil {
-			cancel()
-			lastErr = err
-			continue
-		}
-		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-			resp.Body.Close()
-			cancel()
-			lastErr = fmt.Errorf("HTTP %s", resp.Status)
-			continue
-		}
-		eventsink.From(ctx).Emit(EventAppUpdateStatus, "downloading")
-		f, ferr := os.Create(tmp)
-		if ferr != nil {
-			resp.Body.Close()
-			cancel()
-			lastErr = ferr
-			continue
-		}
-		var downloaded int64
-		total := resp.ContentLength
-		buf := make([]byte, 32*1024)
-		lastEmit := time.Now().Add(-time.Second)
-		for {
-			n, rerr := resp.Body.Read(buf)
-			if n > 0 {
-				wn, werr := f.Write(buf[:n])
-				if werr != nil {
-					ferr = werr
-					break
-				}
-				downloaded += int64(wn)
-				if time.Since(lastEmit) >= 250*time.Millisecond {
-					eventsink.From(ctx).Emit(EventAppUpdateProgress, AppUpdateProgress{Phase: "download", Downloaded: downloaded, Total: total})
-					lastEmit = time.Now()
-				}
-			}
-			if rerr != nil {
-				if rerr == io.EOF {
-					break
-				}
-				ferr = rerr
-				break
-			}
-		}
-		// A chunked response has no Content-Length (-1); once the body is fully
-		// read the size is known, so report a complete bar instead of an
-		// unknown total.
-		if ferr == nil && total <= 0 {
-			total = downloaded
-		}
-		eventsink.From(ctx).Emit(EventAppUpdateProgress, AppUpdateProgress{Phase: "download", Downloaded: downloaded, Total: total})
-		cerr := f.Close()
-		resp.Body.Close()
-		cancel()
-		if ferr != nil || cerr != nil {
-			_ = os.Remove(tmp)
-			if ferr != nil {
-				lastErr = ferr
-			} else {
-				lastErr = cerr
-			}
-			continue
-		}
-		if err := os.Rename(tmp, dest); err != nil {
-			_ = os.Remove(tmp)
-			lastErr = err
-			continue
-		}
-		return nil
-	}
-	if lastErr == nil {
-		lastErr = fmt.Errorf("download failed")
-	}
-	return lastErr
-}
-
 func buildMirrorCandidateURLs(oriUrl string) []string {
 	if utils.IsMirrorEnabled() {
 		return []string{
@@ -401,11 +299,6 @@ func buildMirrorCandidateURLs(oriUrl string) []string {
 	return []string{
 		oriUrl,
 	}
-}
-
-func buildSelfUpdateCandidateURLs(ver string) []string {
-	oriUrl := "https://github.com/LiteLDev/LeviLauncher/releases/download/" + ver + "/LeviLauncher.zip"
-	return buildMirrorCandidateURLs(oriUrl)
 }
 
 func selectMacDMGAsset(release githubRelease, arch string) (githubReleaseAsset, bool) {
@@ -441,23 +334,187 @@ func selectMacDMGAsset(release githubRelease, arch string) (githubReleaseAsset, 
 
 func CheckUpdate(version string) types.CheckUpdate {
 	releases, err := fetchReleases(context.Background())
-	if err != nil || len(releases) == 0 {
-		if err != nil {
-			log.Printf("CheckUpdate failed: %v", err)
-		}
-		return types.CheckUpdate{IsUpdate: false, Version: version}
+	if err != nil {
+		log.Printf("CheckUpdate failed: %v", err)
+		return DownloadedUpdate()
 	}
 	release, ok := selectUpdateRelease(releases, version)
-	if ok {
-		return types.CheckUpdate{IsUpdate: true, Version: release.TagName, Body: release.Body}
+	if !ok {
+		return types.CheckUpdate{Version: version}
 	}
-
-	return types.CheckUpdate{IsUpdate: false, Version: version}
+	expected, _ := stageFor(release)
+	cached, valid := readStage(apppath.UpdatesDir(), version, getAcceptBeta())
+	info := expected.Release
+	info.Ready = valid && cached.path("") == expected.path("")
+	return info
 }
+
+// ErrUpdateCancelled reports that the user cancelled an in-progress background
+// launcher update download.
+var ErrUpdateCancelled = errors.New("ERR_UPDATE_CANCELLED")
+
+var (
+	downloadMu     sync.Mutex
+	downloadCancel context.CancelFunc
+)
 
 // errNeedsElevation reports that the install directory is not writable by
 // this process.
 var errNeedsElevation = errors.New("ERR_UPDATE_ADMIN_REQUIRED: the launcher folder is not writable; run as administrator")
+
+// CancelUpdateDownload cancels any active background launcher update download.
+func CancelUpdateDownload() bool {
+	downloadMu.Lock()
+	cancel := downloadCancel
+	downloadMu.Unlock()
+	if cancel == nil {
+		return false
+	}
+	cancel()
+	return true
+}
+
+// DownloadUpdate downloads the newest release package into the updates cache
+// without applying or restarting. It can be cancelled via CancelUpdateDownload.
+func DownloadUpdate(parent context.Context, version, expected string) (ApplyResult, error) {
+	if parent == nil {
+		parent = context.Background()
+	}
+	ctx, cancel := context.WithCancel(parent)
+	downloadMu.Lock()
+	if downloadCancel != nil {
+		downloadMu.Unlock()
+		cancel()
+		return ApplyResult{}, errors.New("ERR_UPDATE_BUSY")
+	}
+	downloadCancel = cancel
+	downloadMu.Unlock()
+	defer func() {
+		cancel()
+		downloadMu.Lock()
+		downloadCancel = nil
+		downloadMu.Unlock()
+	}()
+
+	sink := eventsink.From(ctx)
+	sink.Emit(EventAppUpdateStatus, "checking")
+
+	cur := strings.TrimSpace(version)
+	if cur == "" {
+		cur = GetAppVersion()
+	}
+	curVer := cur
+	if !strings.HasPrefix(curVer, "v") {
+		curVer = "v" + curVer
+	}
+	res := ApplyResult{From: curVer}
+
+	if ctx.Err() != nil {
+		return res, ErrUpdateCancelled
+	}
+	releases, err := fetchReleases(ctx)
+	if err != nil {
+		if errors.Is(err, context.Canceled) || ctx.Err() != nil {
+			sink.Emit(EventAppUpdateStatus, "cancelled")
+			return res, ErrUpdateCancelled
+		}
+		return res, emitUpdateErrorTo(ctx, "ERR_UPDATE_RELEASE_UNAVAILABLE", err)
+	}
+	release, ok := selectUpdateReleaseFor(releases, cur, getAcceptBeta())
+	target := strings.TrimSpace(release.TagName)
+	if !ok || target == "" {
+		return res, emitUpdateErrorTo(ctx, "ERR_UPDATE_NOT_AVAILABLE", fmt.Errorf("no update available"))
+	}
+	if target != expected {
+		return res, emitUpdateErrorTo(ctx, "ERR_UPDATE_RELEASE_UNAVAILABLE", errors.New("release changed"))
+	}
+	stage, found := stageFor(release)
+	if !found {
+		return res, emitUpdateErrorTo(ctx, "ERR_UPDATE_ASSET_MISSING", nil)
+	}
+	res.To = target
+	if err := stage.download(ctx, apppath.UpdatesDir(), buildMirrorCandidateURLs(stage.Asset.BrowserDownloadURL)); err != nil {
+		if ctx.Err() != nil {
+			return res, ErrUpdateCancelled
+		}
+		return res, emitUpdateErrorTo(ctx, "ERR_UPDATE_DOWNLOAD_FAILED", err)
+	}
+	if runtime.GOOS == "darwin" {
+		res.InstallerPath = stage.path(apppath.UpdatesDir())
+	}
+	return res, nil
+}
+
+// ApplyDownloadedUpdate only applies the exact release reviewed by the user.
+func ApplyDownloadedUpdate(version, expected string) error {
+	ctx := context.Background()
+	sink := eventsink.From(ctx)
+	stage, ok := readStage(apppath.UpdatesDir(), version, getAcceptBeta())
+	if !ok || stage.Release.Version != expected {
+		return emitUpdateError("ERR_UPDATE_VERIFY_FAILED", nil)
+	}
+	path := stage.path(apppath.UpdatesDir())
+	if runtime.GOOS == "darwin" {
+		if err := openMacInstaller(path); err != nil {
+			return emitUpdateError("ERR_UPDATE_INSTALL_FAILED", err)
+		}
+		sink.Emit(EventAppUpdateStatus, "installed")
+		return nil
+	}
+
+	cur := strings.TrimSpace(version)
+	if cur == "" {
+		cur = GetAppVersion()
+	}
+	curVer := cur
+	if !strings.HasPrefix(curVer, "v") {
+		curVer = "v" + curVer
+	}
+
+	exePath, _ := os.Executable()
+	instDir := filepath.Dir(exePath)
+	if runtime.GOOS == "windows" && !utils.CanWriteDir(instDir) {
+		sink.Emit(EventAppUpdateStatus, "elevating")
+		if err := startSelfUpdateElevated(exePath, curVer, filepath.Base(path)); err != nil {
+			return emitUpdateError("ERR_UPDATE_ADMIN_REQUIRED", err)
+		}
+		os.Exit(0)
+		return nil
+	}
+
+	execName := "LeviLauncher"
+	if runtime.GOOS == "windows" {
+		execName += ".exe"
+	}
+
+	u := &updater.Updater{
+		Provider:       &provider.Zip{Path: path},
+		ExecutableName: execName,
+		Version:        curVer,
+	}
+
+	sink.Emit(EventAppUpdateStatus, "installing")
+	status, err := u.Update()
+	if err != nil {
+		return emitUpdateError("ERR_UPDATE_INSTALL_FAILED", err)
+	}
+
+	_ = u.CleanUp()
+	_ = os.RemoveAll(apppath.UpdatesDir())
+
+	log.Printf("Update status: %+v", status)
+	sink.Emit(EventAppUpdateStatus, "installed")
+
+	exe, err := os.Executable()
+	if err != nil {
+		return emitUpdateError("ERR_UPDATE_RESTART_FAILED", err)
+	}
+	sink.Emit(EventAppUpdateStatus, "restarting")
+	if err := restartProgram(exe); err != nil {
+		return emitUpdateError("ERR_UPDATE_RESTART_FAILED", err)
+	}
+	return nil
+}
 
 // Update applies the newest release for the GUI: when the install directory
 // is not writable it relaunches itself elevated and exits; after installing
@@ -465,10 +522,18 @@ var errNeedsElevation = errors.New("ERR_UPDATE_ADMIN_REQUIRED: the launcher fold
 func Update(version string) error {
 	ctx := context.Background()
 	exePath, _ := os.Executable()
-	res, err := apply(ctx, version, getAcceptBeta())
+	// After Windows elevation, re-resolve the release from its source and
+	// verify it still names the exact asset selected before the UAC prompt.
+	var expectedAsset string
+	for _, arg := range os.Args[1:] {
+		if strings.HasPrefix(arg, "--update-asset=") {
+			expectedAsset = strings.TrimPrefix(arg, "--update-asset=")
+		}
+	}
+	res, err := apply(ctx, version, getAcceptBeta(), expectedAsset)
 	if errors.Is(err, errNeedsElevation) {
 		eventsink.From(ctx).Emit(EventAppUpdateStatus, "elevating")
-		if err := startSelfUpdateElevated(exePath, res.From); err != nil {
+		if err := startSelfUpdateElevated(exePath, res.From, ""); err != nil {
 			return emitUpdateError("ERR_UPDATE_ADMIN_REQUIRED", err)
 		}
 		os.Exit(0)
@@ -529,7 +594,7 @@ func CheckUpdateErr(ctx context.Context, version string, includeBeta bool) (type
 		return types.CheckUpdate{Version: cur}, fmt.Errorf("ERR_UPDATE_RELEASE_UNAVAILABLE: %w", err)
 	}
 	if release, ok := selectUpdateReleaseFor(releases, cur, includeBeta || getAcceptBeta()); ok {
-		return types.CheckUpdate{IsUpdate: true, Version: release.TagName, Body: release.Body}, nil
+		return types.CheckUpdate{IsUpdate: true, Version: release.TagName, Body: release.Body, IsBeta: release.Prerelease}, nil
 	}
 	return types.CheckUpdate{IsUpdate: false, Version: cur}, nil
 }
@@ -542,10 +607,10 @@ func CheckUpdateErr(ctx context.Context, version string, includeBeta bool) (type
 // with their ERR_UPDATE_* code; ERR_UPDATE_NOT_AVAILABLE means the running
 // version is already the newest. An empty version means the running one.
 func Apply(ctx context.Context, version string, includeBeta bool) (ApplyResult, error) {
-	return apply(ctx, version, includeBeta || getAcceptBeta())
+	return apply(ctx, version, includeBeta || getAcceptBeta(), "")
 }
 
-func apply(ctx context.Context, version string, acceptBeta bool) (ApplyResult, error) {
+func apply(ctx context.Context, version string, acceptBeta bool, expectedAsset string) (ApplyResult, error) {
 	sink := eventsink.From(ctx)
 	sink.Emit(EventAppUpdateStatus, "checking")
 	exePath, _ := os.Executable()
@@ -575,57 +640,29 @@ func apply(ctx context.Context, version string, acceptBeta bool) (ApplyResult, e
 	}
 	res.To = ver
 
-	if runtime.GOOS == "darwin" {
-		asset, found := selectMacDMGAsset(release, runtime.GOARCH)
-		if !found {
-			return res, emitUpdateErrorTo(ctx, "ERR_UPDATE_ASSET_MISSING", fmt.Errorf("no macOS DMG asset found for %s in release %s", runtime.GOARCH, ver))
-		}
-		updDir := apppath.UpdatesDir()
-		if err := os.MkdirAll(updDir, 0o755); err != nil {
-			return res, emitUpdateErrorTo(ctx, "ERR_UPDATE_WRITE_FAILED", err)
-		}
-		dmgName := filepath.Base(strings.TrimSpace(asset.Name))
-		if dmgName == "" || dmgName == "." || dmgName == string(filepath.Separator) {
-			dmgName = fmt.Sprintf("LeviLauncher-macos-%s-installer.dmg", runtime.GOARCH)
-		}
-		dmgPath := filepath.Join(updDir, dmgName)
-		if fi, statErr := os.Stat(dmgPath); statErr == nil && fi.Size() > 0 && (asset.Size <= 0 || fi.Size() == asset.Size) {
-			sink.Emit(EventAppUpdateStatus, "downloaded")
-			sink.Emit(EventAppUpdateProgress, AppUpdateProgress{Phase: "download", Downloaded: fi.Size(), Total: fi.Size()})
-		} else {
-			if err := downloadUpdateAsset(ctx, buildMirrorCandidateURLs(asset.BrowserDownloadURL), dmgPath); err != nil {
-				return res, emitUpdateErrorTo(ctx, "ERR_UPDATE_DOWNLOAD_FAILED", err)
-			}
-		}
-		res.InstallerPath = dmgPath
-		return res, nil
-	}
-
 	if runtime.GOOS == "windows" && !utils.CanWriteDir(instDir) {
 		return res, errNeedsElevation
 	}
-
-	archName := fmt.Sprintf("%s.zip", ver)
-
+	stage, found := stageFor(release)
+	if !found {
+		return res, emitUpdateErrorTo(ctx, "ERR_UPDATE_ASSET_MISSING", nil)
+	}
+	if expectedAsset != "" && expectedAsset != stage.path("") {
+		return res, emitUpdateErrorTo(ctx, "ERR_UPDATE_RELEASE_UNAVAILABLE", errors.New("release changed"))
+	}
+	updDir := apppath.UpdatesDir()
+	if err := stage.download(ctx, updDir, buildMirrorCandidateURLs(stage.Asset.BrowserDownloadURL)); err != nil {
+		return res, emitUpdateErrorTo(ctx, "ERR_UPDATE_DOWNLOAD_FAILED", err)
+	}
+	zipPath := stage.path(updDir)
+	if runtime.GOOS == "darwin" {
+		res.InstallerPath = zipPath
+		return res, nil
+	}
 	execName := "LeviLauncher"
 	if runtime.GOOS == "windows" {
 		execName += ".exe"
 	}
-
-	updDir := apppath.UpdatesDir()
-	if err := os.MkdirAll(updDir, 0o755); err != nil {
-		return res, emitUpdateErrorTo(ctx, "ERR_UPDATE_WRITE_FAILED", err)
-	}
-	zipPath := filepath.Join(updDir, archName)
-	if fi, statErr := os.Stat(zipPath); statErr == nil && fi.Size() > 0 {
-		sink.Emit(EventAppUpdateStatus, "downloaded")
-		sink.Emit(EventAppUpdateProgress, AppUpdateProgress{Phase: "download", Downloaded: fi.Size(), Total: fi.Size()})
-	} else {
-		if err := downloadUpdateAsset(ctx, buildSelfUpdateCandidateURLs(ver), zipPath); err != nil {
-			return res, emitUpdateErrorTo(ctx, "ERR_UPDATE_DOWNLOAD_FAILED", err)
-		}
-	}
-
 	u := &updater.Updater{
 		Provider:       &provider.Zip{Path: zipPath},
 		ExecutableName: execName,

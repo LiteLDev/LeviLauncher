@@ -12,6 +12,8 @@ import (
 
 // SyncOptions configure Download.
 type SyncOptions struct {
+	// ExpectedSize enables strict range checks for assets of a known size.
+	ExpectedSize int64
 	// MD5 is the expected digest of the finished file; empty skips the check.
 	MD5 string
 	// Verify, when set, checks the complete staging file before it is
@@ -96,7 +98,7 @@ func Download(ctx context.Context, src, dest string, o SyncOptions) error {
 		return true
 	}
 
-	local := &state{ctx: ctx, url: src, dest: dest, expectedMD5: o.MD5, verify: o.Verify, running: true}
+	local := &state{expectedSize: o.ExpectedSize, ctx: ctx, url: src, dest: dest, expectedMD5: o.MD5, verify: o.Verify, running: true}
 	m.tasks[dest] = local
 	if o.Status != nil {
 		o.Status("started")

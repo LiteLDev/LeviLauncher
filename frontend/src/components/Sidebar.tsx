@@ -13,17 +13,20 @@ import {
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
+import { CornerActions } from "@/components/CornerActions";
 import { ROUTES, isRouteActive } from "@/constants/routes";
 
 interface SidebarProps {
   navLocked: boolean;
   themeMode: string;
+  showCornerActions: boolean;
   tryNavigate: (path: string | number) => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
   navLocked,
   themeMode,
+  showCornerActions,
   tryNavigate,
 }) => {
   const { t } = useTranslation();
@@ -63,10 +66,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ];
 
   return (
-    <div
-      className="fixed left-0 top-14 bottom-0 z-50 flex flex-col w-14"
-    >
-      <nav aria-label={t("audit.usability.main_nav")} className="flex-1 flex flex-col items-center gap-4 [@media(max-height:520px)]:gap-1 w-full px-2 overflow-y-auto overflow-x-hidden scrollbar-hide py-4 [@media(max-height:520px)]:py-2">
+    <div className="fixed left-0 top-14 bottom-0 z-50 flex flex-col w-14">
+      <nav
+        aria-label={t("audit.usability.main_nav")}
+        className="flex-1 min-h-0 flex flex-col items-center gap-4 [@media(max-height:560px)]:gap-1 w-full px-2 overflow-y-auto overflow-x-hidden scrollbar-hide py-4 [@media(max-height:560px)]:py-2"
+      >
         {navItems.map((item) => {
           const isActive = isRouteActive(location.pathname, item.path);
           return (
@@ -95,7 +99,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     }
                   }}
                   variant={isActive ? "secondary" : "ghost"}
-                  className={`w-12 h-12 [@media(max-height:520px)]:h-10 rounded-xl transition-all duration-200 ${
+                  className={`w-12 h-12 [@media(max-height:560px)]:h-10 rounded-xl transition-all duration-200 ${
                     isActive
                       ? "bg-brand-500/10 text-brand-600 dark:text-brand-400"
                       : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-surface-secondary "
@@ -104,16 +108,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {item.icon}
                 </Button>
               </div>
-              <Tooltip.Content placement={"right"}>
-                {item.label}
-              </Tooltip.Content>
+              <Tooltip.Content placement="right">{item.label}</Tooltip.Content>
             </Tooltip>
           );
         })}
       </nav>
 
       {/* On short windows (a 640x480 screen) the entries tighten so all of them fit. */}
-      <div className="flex flex-col items-center gap-4 pb-6 [@media(max-height:520px)]:pb-2 w-full px-2">
+      <div className="flex shrink-0 flex-col items-center gap-2 pb-4 [@media(max-height:560px)]:gap-1 [@media(max-height:560px)]:pb-2 w-full px-2">
+        {showCornerActions && (
+          <CornerActions navLocked={navLocked} tryNavigate={tryNavigate} />
+        )}
         {themeMode !== "auto" &&
           themeMode !== "schedule" &&
           themeMode !== "system" && (
@@ -121,11 +126,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div>
                 <ThemeSwitcher
                   isDisabled={navLocked}
-                  className="w-12 h-12 [@media(max-height:520px)]:h-10 rounded-xl text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-surface-secondary transition-all duration-200"
+                  className="w-12 h-12 [@media(max-height:560px)]:h-10 rounded-xl text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-surface-secondary transition-all duration-200"
                   iconSize={20}
                 />
               </div>
-              <Tooltip.Content placement={"right"}>
+              <Tooltip.Content placement="right">
                 {t("theme.toggle")}
               </Tooltip.Content>
             </Tooltip>

@@ -63,6 +63,7 @@ func GetMods(mcname string) (result []types.ModInfo) {
 		modinfo.Type = ManifestJson.Type
 		modinfo.Author = ManifestJson.Author
 		modinfo.Folder = modDir
+		modinfo.Enabled = manifestPath == jsonfile && !utils.FileExists(jsonClosed)
 		result = append(result, modinfo)
 	}
 	return result

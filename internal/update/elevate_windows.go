@@ -9,7 +9,7 @@ import (
 	"unsafe"
 )
 
-func startSelfUpdateElevated(exePath string, curVer string) error {
+func startSelfUpdateElevated(exePath string, curVer, expectedAsset string) error {
 	verb, err := syscall.UTF16PtrFromString("runas")
 	if err != nil {
 		return err
@@ -19,6 +19,9 @@ func startSelfUpdateElevated(exePath string, curVer string) error {
 		return err
 	}
 	arg := "--self-update=" + strings.TrimPrefix(strings.TrimSpace(curVer), "v")
+	if expectedAsset != "" {
+		arg += " --update-asset=" + expectedAsset
+	}
 	args, err := syscall.UTF16PtrFromString(arg)
 	if err != nil {
 		return err

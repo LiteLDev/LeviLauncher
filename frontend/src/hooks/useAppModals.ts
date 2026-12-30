@@ -6,6 +6,7 @@ import {
   persistAnalyticsChoice,
 } from "@/utils/analyticsConsent";
 import { useStartupInteractive } from "@/utils/startupState";
+import { useAppUpdate } from "@/utils/AppUpdateContext";
 
 interface UseAppModalsOptions {
   isUpdatingMode: boolean;
@@ -17,40 +18,23 @@ export const useAppModals = ({
   isOnboardingMode,
 }: UseAppModalsOptions) => {
   const startupInteractive = useStartupInteractive();
+  const { checkUpdate: checkAppUpdate, changelogModalOpen } = useAppUpdate();
   const previousOnboardingModeRef = useRef<boolean>(isOnboardingMode);
   const startupFlowArmedRef = useRef<boolean>(true);
   const [termsOpen, setTermsOpen] = useState<boolean>(false);
   const [termsCountdown, setTermsCountdown] = useState<number>(0);
   const [analyticsPromptOpen, setAnalyticsPromptOpen] = useState<boolean>(false);
-  const [updateOpen, setUpdateOpen] = useState<boolean>(false);
-  const [updateVersion, setUpdateVersion] = useState<string>("");
-  const [updateBody, setUpdateBody] = useState<string>("");
-  const [updateLoading, setUpdateLoading] = useState<boolean>(false);
   const [startupChecksComplete, setStartupChecksComplete] = useState(false);
   const [sponsorLaunchCount, setSponsorLaunchCount] = useState(0);
   const sponsorCheckedRef = useRef(false);
 
+  // Silent startup update check: lights up the bottom-left update badge without
+  // popping up a blocking modal.
   const checkUpdate = useCallback(() => {
-    try {
-      const ignored = localStorage.getItem("ll.ignoreVersion") || "";
-      minecraft
-        ?.CheckUpdate?.()
-        .then((res: any) => {
-          const ver = String(res?.version || "");
-          const body = String(res?.body || "");
-          const is = Boolean(res?.isUpdate);
-          if (is && ver && ver !== ignored) {
-            setUpdateVersion(ver);
-            setUpdateBody(body);
-            setUpdateOpen(true);
-          }
-        })
-        .catch(() => {})
-        .finally(() => setStartupChecksComplete(true));
-    } catch {
-      setStartupChecksComplete(true);
-    }
-  }, []);
+    void checkAppUpdate({ manual: false })
+      .catch(() => {})
+      .finally(() => setStartupChecksComplete(true));
+  }, [checkAppUpdate]);
 
   const runPostTermsFlow = useCallback(() => {
     try {
@@ -143,7 +127,7 @@ export const useAppModals = ({
       isOnboardingMode ||
       termsOpen ||
       analyticsPromptOpen ||
-      updateOpen ||
+      changelogModalOpen ||
       sponsorCheckedRef.current
     ) {
       return;
@@ -164,7 +148,7 @@ export const useAppModals = ({
     isOnboardingMode,
     termsOpen,
     analyticsPromptOpen,
-    updateOpen,
+    changelogModalOpen,
   ]);
 
   const dismissSponsor = useCallback(() => setSponsorLaunchCount(0), []);
@@ -173,7 +157,7 @@ export const useAppModals = ({
     const modalLocked =
       termsOpen ||
       analyticsPromptOpen ||
-      updateOpen ||
+      changelogModalOpen ||
       sponsorLaunchCount > 0;
     setNavLockReason("app-modal", modalLocked);
     return () => {
@@ -181,7 +165,7 @@ export const useAppModals = ({
         setNavLockReason("app-modal", false);
       }
     };
-  }, [termsOpen, analyticsPromptOpen, updateOpen, sponsorLaunchCount]);
+  }, [termsOpen, analyticsPromptOpen, changelogModalOpen, sponsorLaunchCount]);
 
   useEffect(() => {
     if (!termsOpen) return;
@@ -194,7 +178,7 @@ export const useAppModals = ({
 
   useEffect(() => {
     try {
-      if (updateOpen) {
+      if (changelogModalOpen) {
         document.body.style.overflow = "hidden";
         document.documentElement.style.overflow = "hidden";
         const root = document.getElementById("root");
@@ -214,7 +198,7 @@ export const useAppModals = ({
         if (root) (root as HTMLElement).style.overflow = "";
       } catch {}
     };
-  }, [updateOpen]);
+  }, [changelogModalOpen]);
 
   return {
     termsOpen,
@@ -223,12 +207,6 @@ export const useAppModals = ({
     analyticsPromptOpen,
     acceptAnalytics,
     declineAnalytics,
-    updateOpen,
-    updateVersion,
-    updateBody,
-    updateLoading,
-    setUpdateOpen,
-    setUpdateLoading,
     sponsorLaunchCount,
     dismissSponsor,
   };

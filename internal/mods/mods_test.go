@@ -615,3 +615,30 @@ func TestImportDllToModsWithManifestWritesTheFilledManifest(t *testing.T) {
 		t.Fatalf("second import = %q, want ERR_DUPLICATE_FOLDER", got)
 	}
 }
+
+func TestGetModsIncludesEnabledState(t *testing.T) {
+	root := filepath.Join(setupModsTestVersionsDir(t), "Test", "mods")
+	for _, folder := range []string{"enabled", "disabled", "both"} {
+		dir := filepath.Join(root, folder)
+		if err := os.MkdirAll(dir, 0755); err != nil {
+			t.Fatal(err)
+		}
+		for _, file := range []string{"manifest.json", "manifest.json.close"} {
+			if (folder == "enabled" && file == "manifest.json.close") || (folder == "disabled" && file == "manifest.json") {
+				continue
+			}
+			if err := os.WriteFile(filepath.Join(dir, file), []byte(`{"name":"Test","version":"1.0.0","type":"native","entry":"test.dll"}`), 0644); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	mods := GetMods("Test")
+	if len(mods) != 3 {
+		t.Fatal(mods)
+	}
+	for _, mod := range mods {
+		if mod.Enabled != IsModEnabled("Test", mod.Folder) || mod.Enabled != (mod.Folder == "enabled") {
+			t.Fatalf("incorrect state for %v", mod)
+		}
+	}
+}

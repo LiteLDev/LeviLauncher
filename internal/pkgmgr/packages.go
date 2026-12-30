@@ -2,6 +2,7 @@ package pkgmgr
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -271,6 +272,15 @@ func callEngine(ctx context.Context, workDir string, r host.Reporter, usesCache 
 	return fn(ctx, eng)
 }
 
+type updateSessionKey struct{}
+
+func WithUpdateSession(ctx context.Context, sessionID string) context.Context {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	return context.WithValue(ctx, updateSessionKey{}, sessionID)
+}
+
 // runPackageTask runs one operation on workDir.
 func runPackageTask(ctx context.Context, method string, workDir string, packages []string, track, exclusive bool, fn func(context.Context, packageEngine) error) error {
 	dir, err := resolveWorkDir(workDir)
@@ -278,13 +288,20 @@ func runPackageTask(ctx context.Context, method string, workDir string, packages
 		return err
 	}
 	ctx, cancel := normalizeCtx(ctx)
+	ctx, taskCancel := context.WithCancel(ctx)
 	defer cancel()
+	defer taskCancel()
 
 	var meta packageTaskMeta
 	var tracker *taskReporter
 	var reporter host.Reporter = logReporter{}
 	if track {
 		meta = newTaskMeta(method, dir, packages)
+		if id, _ := ctx.Value(updateSessionKey{}).(string); id != "" {
+			meta.TaskID = id + "/" + meta.TaskID
+		}
+		registerTaskCancel(meta.TaskID, taskCancel)
+		defer unregisterTaskCancel(meta.TaskID)
 		tracker = newTaskReporter(meta)
 		reporter = tracker
 		emitTaskStarted(meta)
@@ -322,6 +339,10 @@ func runPackageTask(ctx context.Context, method string, workDir string, packages
 func finishTask(meta packageTaskMeta, r *taskReporter, err error) {
 	r.close()
 	if err != nil {
+		if errors.Is(err, context.Canceled) {
+			emitTaskFinished(meta, false, "ERR_PKG_TASK_CANCELLED")
+			return
+		}
 		emitTaskFinished(meta, false, formatEngineError(err))
 	} else {
 		emitTaskFinished(meta, true, "")
@@ -334,7 +355,11 @@ func CacheClean(ctx context.Context) error {
 	if ctx == nil {
 		ctx = context.Background()
 	}
+	ctx, taskCancel := context.WithCancel(ctx)
+	defer taskCancel()
 	meta := newTaskMeta("CacheClean", "", nil)
+	registerTaskCancel(meta.TaskID, taskCancel)
+	defer unregisterTaskCancel(meta.TaskID)
 	tracker := newTaskReporter(meta)
 	emitTaskStarted(meta)
 	err := func() error {
@@ -346,7 +371,7 @@ func CacheClean(ctx context.Context) error {
 			return e.CacheClean(ctx)
 		})
 	}()
-	if err != nil {
+	if err != nil && !errors.Is(err, context.Canceled) {
 		err = fmt.Errorf("ERR_PKG_CACHE_CLEAN_FAILED: %w", err)
 	}
 	finishTask(meta, tracker, err)

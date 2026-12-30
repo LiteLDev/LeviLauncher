@@ -1300,25 +1300,42 @@ const ModPackagePage: React.FC = () => {
         ? String(pkg.identifier || "").trim() || activePackageIdentifier
         : activePackageIdentifier;
 
+    const selectedInstance = installDialogSelectedInstance;
+    const triggerVersion = installDialogTriggerVersion;
+    const actionKind = installDialogActionKind;
+    const actionLabel = t(installDialogActionLabelKey);
+    const successDesc = t(installDialogSuccessKey);
+    const pkgDisplayName = String(pkg?.name || requestIdentifier).trim();
+    const taskTitle = `${actionLabel}: ${pkgDisplayName}`;
+
+    // Close the dialog immediately and run the install/update in the background
+    // so the user can keep browsing without being blocked.
+    setInstallDialogOpen(false);
+    setInstallDialogTriggerVersion("");
+    toast(t("task_center.started_in_background"), {
+      description: taskTitle,
+      variant: "default",
+      timeout: 2200,
+    });
+
     setActionRunning(true);
     try {
       await runWithPackageTask(
         {
-          action: installDialogActionKind,
-          target: installDialogSelectedInstance,
+          action: actionKind,
+          title: taskTitle,
+          target: selectedInstance,
           methods: ["Install", "Update"],
-          feedbackMode: "inline",
+          feedbackMode: "background",
+          itemKeys: [requestIdentifier, activePackageIdentifier],
         },
         async ({ addLog }) => {
-          addLog(
-            "info",
-            `${t(installDialogActionLabelKey)} ${requestIdentifier}@${installDialogTriggerVersion}`,
-          );
+          addLog("info", `${actionLabel} ${requestIdentifier}@${triggerVersion}`);
 
           const err = await InstallPackage(
-            installDialogSelectedInstance,
+            selectedInstance,
             requestIdentifier,
-            installDialogTriggerVersion,
+            triggerVersion,
           );
           if (String(err || "").trim()) {
             throw new Error(String(err));
@@ -1328,41 +1345,43 @@ const ModPackagePage: React.FC = () => {
 
       toast(t("common.success"), {
         variant: "success",
-        description: t(installDialogSuccessKey),
-        timeout: 2000,
+        description: successDesc,
+        timeout: 2500,
       });
-      await refreshInstance(
-        installDialogSelectedInstance,
-        "pkg-package-install",
-      );
-      const latestSnapshot = getInstanceSnapshot(installDialogSelectedInstance);
+      await refreshInstance(selectedInstance, "pkg-package-install");
+      const latestSnapshot = getInstanceSnapshot(selectedInstance);
       if (latestSnapshot?.llState) {
         setInstanceLLStates((prev) => ({
           ...prev,
-          [installDialogSelectedInstance]: toInstanceState(
-            latestSnapshot.llState,
-          ),
+          [selectedInstance]: toInstanceState(latestSnapshot.llState),
         }));
       }
       const packageState = await ensurePackageInstallState(
-        installDialogSelectedInstance,
+        selectedInstance,
         activePackageIdentifier,
       );
       setInstancePackageStates((prev) => ({
         ...prev,
-        [installDialogSelectedInstance]: toInstanceState(packageState),
+        [selectedInstance]: toInstanceState(packageState),
       }));
       void refreshPackages();
-      setInstallDialogOpen(false);
-      setInstallDialogTriggerVersion("");
     } catch (actionError) {
-      toast(t("common.error"), {
-        variant: "danger",
-        description: t("catalog.files.action_failed", {
-          error: resolveErrorText(actionError),
-        }),
-        timeout: 2000,
-      });
+      const errText = resolveErrorText(actionError);
+      if (String(errText).includes("ERR_PKG_TASK_CANCELLED")) {
+        toast(t("common.cancelled"), {
+          variant: "warning",
+          description: taskTitle,
+          timeout: 2200,
+        });
+      } else {
+        toast(t("common.error"), {
+          variant: "danger",
+          description: t("catalog.files.action_failed", {
+            error: errText,
+          }),
+          timeout: 3500,
+        });
+      }
     } finally {
       setActionRunning(false);
     }

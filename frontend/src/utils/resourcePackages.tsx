@@ -3,6 +3,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -126,6 +127,7 @@ export const ResourcePackagesProvider: React.FC<{
   const [loading, setLoading] = useState(false);
   // seq drops the results of a load a later one replaced.
   const seq = useRef(0);
+  const activeInstance = useRef(instanceName);
   // metaRequest is the last request for descriptions, by the instance and
   // package ids it asked for: reading the same packages again shares it.
   const metaRequest = useRef<{ key: string; promise: Promise<ResourceMeta[]> } | null>(null);
@@ -133,6 +135,7 @@ export const ResourcePackagesProvider: React.FC<{
   const refresh = useCallback(
     async (options?: { markets?: boolean }) => {
       const name = String(instanceName || "").trim();
+      if (instanceName !== activeInstance.current) return;
       const mine = ++seq.current;
       if (!name) {
         setPackages([]);
@@ -175,12 +178,14 @@ export const ResourcePackagesProvider: React.FC<{
     [instanceName],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    activeInstance.current = instanceName;
+    setLoading(false);
     setPackages([]);
     setMetas([]);
     metaRequest.current = null;
     void refresh();
-  }, [refresh]);
+  }, [instanceName, refresh]);
 
   const metaIndex = useMemo(() => indexMetas(metas), [metas]);
   const metaFor = useCallback(

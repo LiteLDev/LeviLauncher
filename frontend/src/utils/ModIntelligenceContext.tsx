@@ -14,16 +14,14 @@ import {
   GetPackageInstallStates,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
 import { GetVersionMeta } from "bindings/github.com/liteldev/LeviLauncher/internal/app/versionservice";
-import {
-  GetMods,
-  IsModEnabled,
-} from "bindings/github.com/liteldev/LeviLauncher/internal/app/modsservice";
+import { GetMods } from "bindings/github.com/liteldev/LeviLauncher/internal/app/modsservice";
 import * as types from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
 import {
   fetchPackageModsSource,
   isPackageIndexCacheFresh,
   type PackageBasicInfo,
 } from "@/utils/content";
+import { LAUNCHER_PLATFORM } from "@/utils/modCatalog";
 import { useCurrentVersion } from "@/utils/CurrentVersionContext";
 import {
   buildInstalledPackageFolders,
@@ -73,6 +71,10 @@ type ModIntelligenceContextValue = {
     identifier: string,
   ) => Promise<PackageInstallState>;
   invalidateInstance: (instanceName: string, reason?: string) => void;
+  patchEnabledStates: (
+    instanceName: string,
+    updates: Record<string, boolean>,
+  ) => void;
   /** `reloadSource` also refetches the package index (the mods page's refresh button). */
   refreshInstance: (
     instanceName: string,
@@ -282,6 +284,40 @@ const buildFallbackSnapshot = (args: {
   };
 };
 
+// Only keep the data needed for version matching. Recheck against the online
+// catalogue on every launch, even when the local snapshot is still usable.
+const indexKey = "ll.modSource.v1." + LAUNCHER_PLATFORM;
+type ModSource = Awaited<ReturnType<typeof fetchPackageModsSource>>;
+
+function cacheModSource(source: ModSource) {
+  try {
+    const packages = source.packages.map(
+      ({ name, identifier, versions, files }) => ({
+        name,
+        identifier,
+        versions,
+        files: files?.map(
+          ({ version, llDependencyRanges, gameDependencyRanges }) => ({
+            version,
+            llDependencyRanges,
+            gameDependencyRanges,
+          }),
+        ),
+      }),
+    );
+    localStorage.setItem(
+      indexKey,
+      JSON.stringify({
+        at: Date.now(),
+        packages,
+        selfVariantRelations: source.selfVariantRelations,
+      }),
+    );
+  } catch {
+    /* The live catalogue also works when storage is full. */
+  }
+}
+
 export const ModIntelligenceProvider: React.FC<{
   children: React.ReactNode;
 }> = ({ children }) => {
@@ -296,9 +332,7 @@ export const ModIntelligenceProvider: React.FC<{
     new Map(),
   );
 
-  const pkgPackagesByNameRef = useRef<Record<string, PackageBasicInfo[]>>(
-    {},
-  );
+  const pkgPackagesByNameRef = useRef<Record<string, PackageBasicInfo[]>>({});
   const pkgPackageByIdentifierRef = useRef<Record<string, PackageBasicInfo>>(
     {},
   );
@@ -395,8 +429,7 @@ export const ModIntelligenceProvider: React.FC<{
 
         return nextMap;
       } catch (error) {
-        const errorCode =
-          parseErrorCode(error) || "ERR_PKG_QUERY_FAILED";
+        const errorCode = parseErrorCode(error) || "ERR_PKG_QUERY_FAILED";
         const nextMap = new Map<string, PackageInstallState>();
 
         for (const request of identifiers) {
@@ -482,7 +515,7 @@ export const ModIntelligenceProvider: React.FC<{
       const currentBaseSnapshot =
         snapshotsRef.current.get(normalizedName) || baseSnapshot;
 
-      if (!pkgSourceLoaded) {
+      if (!pkgSourceLoaded && !pkgSourceVersionRef.current) {
         // LeviLamina state only needs the local package state, not the remote index.
         const llState = await queryInstallState(
           normalizedName,
@@ -492,7 +525,9 @@ export const ModIntelligenceProvider: React.FC<{
           ...buildFallbackSnapshot({
             base: snapshotsRef.current.get(normalizedName) || baseSnapshot,
             modsInfo: currentBaseSnapshot.modsInfo,
-            enabledByFolder: currentBaseSnapshot.enabledByFolder,
+            enabledByFolder:
+              snapshotsRef.current.get(normalizedName)?.enabledByFolder ||
+              currentBaseSnapshot.enabledByFolder,
             pkgSyncStatus: "loading",
           }),
           llState,
@@ -512,7 +547,9 @@ export const ModIntelligenceProvider: React.FC<{
           ...buildFallbackSnapshot({
             base: currentSnapshot,
             modsInfo: currentSnapshot.modsInfo,
-            enabledByFolder: currentSnapshot.enabledByFolder,
+            enabledByFolder:
+              snapshotsRef.current.get(normalizedName)?.enabledByFolder ||
+              currentSnapshot.enabledByFolder,
             pkgSyncStatus: "error",
             pkgSyncError: pkgSourceErrorRef.current,
           }),
@@ -535,8 +572,9 @@ export const ModIntelligenceProvider: React.FC<{
         installedPackageFolders,
       });
 
-      const candidateIdentifiers =
-        collectCandidatePackageIdentifiers(modPackageStateByFolder);
+      const candidateIdentifiers = collectCandidatePackageIdentifiers(
+        modPackageStateByFolder,
+      );
       const llCandidate: CandidatePackageIdentifier = {
         identifier: LEVILAMINA_IDENTIFIER,
         identifierKey: LEVILAMINA_IDENTIFIER,
@@ -591,15 +629,17 @@ export const ModIntelligenceProvider: React.FC<{
         const firstError =
           (llBlockingError
             ? llState.error
-            : Array.from(pkgInstallStateByIdentifier.values()).find(
-                (state) => Boolean(state.error),
+            : Array.from(pkgInstallStateByIdentifier.values()).find((state) =>
+                Boolean(state.error),
               )?.error) || "ERR_PKG_QUERY_FAILED";
 
         setSnapshot(normalizedName, {
           ...buildFallbackSnapshot({
             base: currentSnapshot,
             modsInfo: currentSnapshot.modsInfo,
-            enabledByFolder: currentSnapshot.enabledByFolder,
+            enabledByFolder:
+              snapshotsRef.current.get(normalizedName)?.enabledByFolder ||
+              currentSnapshot.enabledByFolder,
             pkgSyncStatus: "error",
             pkgSyncError: String(firstError || "").trim(),
           }),
@@ -608,16 +648,18 @@ export const ModIntelligenceProvider: React.FC<{
         return;
       }
 
+      const latest =
+        snapshotsRef.current.get(normalizedName) || currentSnapshot;
       const { pkgGroupItems, normalItems } = buildListItems({
-        modsInfo: currentSnapshot.modsInfo,
+        modsInfo: latest.modsInfo,
         modPackageStateByFolder: compatibleModPackageStateByFolder,
         pkgInstallStateByIdentifier,
-        enabledByFolder: currentSnapshot.enabledByFolder,
+        enabledByFolder: latest.enabledByFolder,
         sortDirection: "asc",
       });
 
       setSnapshot(normalizedName, {
-        ...currentSnapshot,
+        ...latest,
         status: "ready",
         pkgSyncStatus: "ready",
         pkgSyncError: "",
@@ -639,6 +681,40 @@ export const ModIntelligenceProvider: React.FC<{
     ],
   );
 
+  const installSource = useCallback(
+    ({ packages, selfVariantRelations: relations }: ModSource) => {
+      const groupedByName: Record<string, PackageBasicInfo[]> = {};
+      const groupedByIdentifier: Record<string, PackageBasicInfo> = {};
+
+      for (const pkg of packages || []) {
+        const normalizedName = String(pkg?.name || "")
+          .trim()
+          .toLowerCase();
+        if (normalizedName) {
+          if (!Array.isArray(groupedByName[normalizedName])) {
+            groupedByName[normalizedName] = [];
+          }
+          groupedByName[normalizedName].push(pkg);
+        }
+
+        const identifierLookupKey = normalizeIdentifierLookupKey(
+          String(pkg?.identifier || ""),
+        );
+        if (identifierLookupKey && !groupedByIdentifier[identifierLookupKey]) {
+          groupedByIdentifier[identifierLookupKey] = pkg;
+        }
+      }
+
+      pkgSourceErrorRef.current = "";
+      pkgPackagesByNameRef.current = groupedByName;
+      pkgPackageByIdentifierRef.current = groupedByIdentifier;
+      selfVariantCandidatesRef.current = buildSelfVariantCandidates(
+        Array.isArray(relations) ? relations : [],
+      );
+    },
+    [],
+  );
+
   /**
    * Loads the package index into the refs (content.ts refetches it once stale, or
    * when forced). Concurrent calls share one load; a forced call does not
@@ -656,46 +732,30 @@ export const ModIntelligenceProvider: React.FC<{
       load.promise = (async () => {
         if (pending) await pending.promise.catch(() => {});
         pkgSourceAttemptAtRef.current = Date.now();
+        if (!pkgSourceVersionRef.current) {
+          try {
+            const cached = JSON.parse(localStorage.getItem(indexKey) || "null");
+            if (
+              Array.isArray(cached?.packages) &&
+              Date.now() - cached.at < 86400000
+            ) {
+              installSource(cached);
+              pkgSourceVersionRef.current++;
+              setPackageSourceLoaded(true);
+            }
+          } catch {
+            /* Ignore a damaged or unavailable cache. */
+          }
+        }
         try {
-          const { packages, selfVariantRelations: relations } =
-            await fetchPackageModsSource({ forceRefresh });
+          const source = await fetchPackageModsSource({ forceRefresh });
           if (!mountedRef.current) return;
 
-          const groupedByName: Record<string, PackageBasicInfo[]> = {};
-          const groupedByIdentifier: Record<string, PackageBasicInfo> = {};
-
-          for (const pkg of packages || []) {
-            const normalizedName = String(pkg?.name || "")
-              .trim()
-              .toLowerCase();
-            if (normalizedName) {
-              if (!Array.isArray(groupedByName[normalizedName])) {
-                groupedByName[normalizedName] = [];
-              }
-              groupedByName[normalizedName].push(pkg);
-            }
-
-            const identifierLookupKey = normalizeIdentifierLookupKey(
-              String(pkg?.identifier || ""),
-            );
-            if (
-              identifierLookupKey &&
-              !groupedByIdentifier[identifierLookupKey]
-            ) {
-              groupedByIdentifier[identifierLookupKey] = pkg;
-            }
-          }
-
-          pkgSourceErrorRef.current = "";
-          pkgPackagesByNameRef.current = groupedByName;
-          pkgPackageByIdentifierRef.current = groupedByIdentifier;
-          selfVariantCandidatesRef.current = buildSelfVariantCandidates(
-            Array.isArray(relations) ? relations : [],
-          );
+          installSource(source);
+          cacheModSource(source);
         } catch (error) {
           if (!mountedRef.current) return;
-          // Only reached with no index loaded at all: content.ts keeps
-          // serving a previously loaded one when a refetch fails.
+          if (pkgSourceVersionRef.current > 0) return;
           pkgSourceErrorRef.current =
             parseErrorCode(error) || "ERR_PKG_PACKAGE_QUERY_FAILED";
           pkgPackagesByNameRef.current = {};
@@ -726,7 +786,7 @@ export const ModIntelligenceProvider: React.FC<{
       pkgSourceLoadRef.current = load;
       return load.promise;
     },
-    [bumpRevision],
+    [bumpRevision, installSource],
   );
 
   /** Whether the loaded package index is stale and due for an automatic reload. */
@@ -759,7 +819,7 @@ export const ModIntelligenceProvider: React.FC<{
       // the instances matched against the previous one.
       if (shouldReloadPackageSource()) void loadPackageSource(false);
       const sourceOutdated =
-        pkgSourceLoaded &&
+        pkgSourceVersionRef.current > 0 &&
         syncedSourceVersionRef.current.get(normalizedName) !==
           pkgSourceVersionRef.current;
       if (
@@ -776,7 +836,12 @@ export const ModIntelligenceProvider: React.FC<{
       }
 
       const pending = inFlightRef.current.get(normalizedName);
-      if (pending) return pending;
+      if (pending) {
+        if (!force) return pending;
+        await pending;
+        const followUp = inFlightRef.current.get(normalizedName);
+        if (followUp) return followUp;
+      }
 
       const run = (async () => {
         let syncedVersion: number | null = null;
@@ -790,36 +855,48 @@ export const ModIntelligenceProvider: React.FC<{
 
         try {
           const mods = filterVisibleMods(await GetMods(normalizedName));
-          const enabledEntries = await Promise.all(
-            mods.map(async (mod) => {
-              const folder =
-                String((mod as any)?.folder || "").trim() ||
-                String(mod?.name || "").trim();
-              if (!folder) return ["", false] as const;
-              try {
-                const enabled = await (IsModEnabled as any)?.(
-                  normalizedName,
-                  folder,
-                );
-                return [folder, Boolean(enabled)] as const;
-              } catch {
-                return [folder, false] as const;
-              }
-            }),
-          );
-
           const enabledByFolder = new Map<string, boolean>();
-          for (const [folder, enabled] of enabledEntries) {
+          const latest = snapshotsRef.current.get(normalizedName);
+          for (const mod of mods) {
+            const folder = (mod.folder || mod.name || "").trim();
             if (!folder) continue;
-            enabledByFolder.set(folder, enabled);
+            // Preserve toggles committed while the filesystem scan was in flight.
+            const changed = latest?.enabledByFolder.get(folder);
+            enabledByFolder.set(
+              folder,
+              changed !== undefined &&
+                changed !== previous.enabledByFolder.get(folder)
+                ? changed
+                : !!mod.enabled,
+            );
           }
 
-          const localSnapshot = buildFallbackSnapshot({
-            base: previous,
-            modsInfo: mods,
-            enabledByFolder,
-            pkgSyncStatus: "loading",
-          });
+          const preserveSyncedState = previous.pkgSyncStatus === "ready";
+          const localSnapshot: InstanceModSnapshot = preserveSyncedState
+            ? {
+                ...previous,
+                status: "ready",
+                modsInfo: mods,
+                enabledByFolder,
+                pkgGroupItems: previous.pkgGroupItems.map((group) => ({
+                  ...group,
+                  allEnabled:
+                    group.folders.length > 0 &&
+                    group.folders.every((folder) =>
+                      Boolean(enabledByFolder.get(folder)),
+                    ),
+                  anyEnabled: group.folders.some((folder) =>
+                    Boolean(enabledByFolder.get(folder)),
+                  ),
+                })),
+                error: "",
+              }
+            : buildFallbackSnapshot({
+                base: previous,
+                modsInfo: mods,
+                enabledByFolder,
+                pkgSyncStatus: "loading",
+              });
           setSnapshot(normalizedName, localSnapshot);
 
           syncedVersion = pkgSourceVersionRef.current;
@@ -903,6 +980,43 @@ export const ModIntelligenceProvider: React.FC<{
     };
   }, [loadPackageSource, shouldReloadPackageSource, startupInteractive]);
 
+  const patchEnabledStates = useCallback<
+    ModIntelligenceContextValue["patchEnabledStates"]
+  >(
+    (instanceName, updates) => {
+      const normalizedName = String(instanceName || "").trim();
+      if (!normalizedName) return;
+      const entries = Object.entries(updates || {});
+      if (entries.length === 0) return;
+
+      const previous = snapshotsRef.current.get(normalizedName);
+      if (!previous) return;
+
+      const nextEnabled = new Map(previous.enabledByFolder);
+      for (const [folder, enabled] of entries) {
+        if (!folder) continue;
+        nextEnabled.set(folder, Boolean(enabled));
+      }
+
+      const nextPkgGroupItems = previous.pkgGroupItems.map((group) => ({
+        ...group,
+        allEnabled:
+          group.folders.length > 0 &&
+          group.folders.every((folder) => Boolean(nextEnabled.get(folder))),
+        anyEnabled: group.folders.some((folder) =>
+          Boolean(nextEnabled.get(folder)),
+        ),
+      }));
+
+      setSnapshot(normalizedName, {
+        ...previous,
+        enabledByFolder: nextEnabled,
+        pkgGroupItems: nextPkgGroupItems,
+      });
+    },
+    [setSnapshot],
+  );
+
   const invalidateInstance = useCallback<
     ModIntelligenceContextValue["invalidateInstance"]
   >(
@@ -944,7 +1058,8 @@ export const ModIntelligenceProvider: React.FC<{
 
       const snapshot = snapshotsRef.current.get(normalizedName);
       if (snapshot) {
-        const fromSnapshot = snapshot.pkgInstallStateByIdentifier.get(lookupKey);
+        const fromSnapshot =
+          snapshot.pkgInstallStateByIdentifier.get(lookupKey);
         if (fromSnapshot) return fromSnapshot;
       }
 
@@ -957,7 +1072,7 @@ export const ModIntelligenceProvider: React.FC<{
       const state = await queryInstallState(normalizedName, rawIdentifier);
       packageStateCacheRef.current.set(cacheKey, { at: Date.now(), state });
 
-      if (snapshot) {
+      if (snapshot && snapshot === snapshotsRef.current.get(normalizedName)) {
         const nextInstallMap = new Map(snapshot.pkgInstallStateByIdentifier);
         nextInstallMap.set(lookupKey, state);
         setSnapshot(normalizedName, {
@@ -987,6 +1102,9 @@ export const ModIntelligenceProvider: React.FC<{
           : (event as any);
       if (!payload || typeof payload !== "object") return;
 
+      // A background batch refreshes once after its final item, including
+      // partial success and cancellation.
+      if (String(payload.taskId || "").startsWith("pkg-session-")) return;
       const success = Boolean((payload as any).success);
       if (!success) return;
 
@@ -1016,6 +1134,7 @@ export const ModIntelligenceProvider: React.FC<{
       getInstanceSnapshot,
       ensurePackageInstallState,
       invalidateInstance,
+      patchEnabledStates,
       refreshInstance,
       reloadPackageSource,
     }),
@@ -1026,6 +1145,7 @@ export const ModIntelligenceProvider: React.FC<{
       getInstanceSnapshot,
       ensurePackageInstallState,
       invalidateInstance,
+      patchEnabledStates,
       refreshInstance,
       reloadPackageSource,
     ],

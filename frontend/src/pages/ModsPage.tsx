@@ -40,6 +40,8 @@ import {
   FaFolderOpen,
   FaInfoCircle,
 } from "react-icons/fa";
+import { ModListRow } from "@/components/ModListRow";
+import { UpdateAllButton } from "@/components/UpdateAllButton";
 import { LuDownload } from "react-icons/lu";
 import { FiAlertTriangle } from "react-icons/fi";
 import { FileDropOverlay } from "@/components/FileDropOverlay";
@@ -50,7 +52,6 @@ import { ResourceImportModals } from "@/components/ResourceImportModals";
 import type { PackageGroupItem, ModListItem } from "@/utils/modIntelligenceResolver";
 import { PageHeader } from "@/components/PageHeader";
 import {
-  ResourceItemCard,
   useOpenResource,
 } from "@/components/resource/ResourceItemCard";
 import { resourceFromPackage } from "@/utils/resourceItem";
@@ -66,7 +67,6 @@ import { displayPackageId } from "@/utils/modCatalog";
 import { COMPONENT_STYLES } from "@/constants/componentStyles";
 
 import { AdaptiveDropdownPopover } from "@/components/AdaptivePopover";
-import { BalancedTabList } from "@/components/BalancedTabList";
 const resolvePackageChildrenSummary = (
   t: (key: string, opts?: Record<string, unknown>) => string,
   item: PackageGroupItem,
@@ -85,9 +85,23 @@ const resolvePackageChildrenSummary = (
 
 export const ModsPage: React.FC = () => {
   const { t } = useTranslation();
+  const dropZoneRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const isDragActive = useFileDrag(scrollRef as React.RefObject<HTMLElement>);
+  const isDragActive = useFileDrag(dropZoneRef as React.RefObject<HTMLElement>);
   const mp = useModsPage(t as any, scrollRef);
+  const ignoreAction = (state: ModListItem["pkgState"], busy: boolean) => {
+    if (!state.canUpdate || state.sourceType !== "unique") return null;
+    const ignored = mp.isIgnored(state);
+    const label = t(ignored ? "mods.unignore_version" : "settings.body.version.ignore");
+    return (
+      <Dropdown.Item id="ignore-version" textValue={label} isDisabled={busy}
+        onAction={() => mp.toggleIgnored(state)}>
+        {ignored ? <FaCheck /> : <FaBan />}
+        <Label>{label}</Label>
+        <Dropdown.ItemIndicator />
+      </Dropdown.Item>
+    );
+  };
   const [configOpen, setConfigOpen] = React.useState(false);
   const activeModFolder = mp.activeMod ? mp.resolveModFolder(mp.activeMod) : "";
   const configFiles = useModConfigFiles(
@@ -134,10 +148,10 @@ export const ModsPage: React.FC = () => {
 
   return (
     <PageContainer
-      ref={scrollRef}
+      ref={dropZoneRef}
       id="mods-drop-zone"
       {...({ "data-file-drop-target": true } as any)}
-      className={cn("relative", LAYOUT.LIST_PAGE.OPEN_PAGE)}
+      className={cn("relative", LAYOUT.LIST_PAGE.PAGE)}
     >
       <FileDropOverlay isDragActive={isDragActive} text={t("import.drop_hint")} />
 
@@ -198,14 +212,14 @@ export const ModsPage: React.FC = () => {
         </Card.Content>
       </Card>
 
-      <div className="flex flex-col gap-3 px-2">
-        <div className="flex flex-col sm:flex-row items-center gap-3">
+      <div className="shrink-0 flex flex-col gap-2.5 px-2">
+        <div className="flex flex-wrap items-center gap-3">
           <TextField
             aria-label={t("common.search_placeholder")}
             className={cn(
               "group",
               COMPONENT_STYLES.input.mainWrapper,
-              "w-full sm:max-w-xs",
+              "w-full sm:w-56 md:w-64 shrink-0",
             )}
             value={mp.query}
             onChange={mp.setQuery}
@@ -232,71 +246,112 @@ export const ModsPage: React.FC = () => {
                     title={t("audit.mods.clear_search")}
                     onClick={() => mp.setQuery("")}
                   >
-                      <FaTimes />
+                    <FaTimes />
                   </button>
                 )}
               </InputGroup.Suffix>
             </InputGroup>
           </TextField>
-          <div className="w-px h-6 bg-surface-tertiary dark:bg-surface/10 hidden sm:block" />
-          <Checkbox
-            isSelected={mp.onlyEnabled}
-            onChange={mp.setOnlyEnabled}
-            className={cn("group", "m-0")}
-          >
-            <Checkbox.Content>
-              <Checkbox.Control>
-                <Checkbox.Indicator />
-              </Checkbox.Control>
-              <span className={"text-muted dark:text-zinc-400"}>
-                {t("mods.only_enabled") as string}
-              </span>
-            </Checkbox.Content>
-          </Checkbox>
-        </div>
 
-        <Tabs
-          selectedKey={mp.tabKey}
-          onSelectionChange={(key) => mp.setTabKey(key as any)}
-          variant="primary"
-        >
-          <Tabs.ListContainer>
-            <BalancedTabList
-              aria-label={"Mods Tabs"}
-              className={COMPONENT_STYLES.tabs.tabList}
+          <Tabs
+            selectedKey={mp.tabKey}
+            onSelectionChange={(key) => mp.setTabKey(key as any)}
+            variant="primary"
+            className="w-fit shrink-0"
+          >
+            <Tabs.ListContainer className="w-fit">
+              <Tabs.List
+                aria-label={"Mods Tabs"}
+                className={cn(
+                  COMPONENT_STYLES.tabs.tabList,
+                  "w-fit rounded-full p-1",
+                )}
+              >
+                <Tabs.Tab
+                  key="all"
+                  id={"all"}
+                  className={cn(
+                    COMPONENT_STYLES.tabs.tabContent,
+                    "w-auto flex-none px-3.5 whitespace-nowrap",
+                  )}
+                >
+                  {t("mods.tab_all") as string}
+                  <Tabs.Indicator
+                    className={cn(COMPONENT_STYLES.tabs.cursor, "rounded-full")}
+                  />
+                </Tabs.Tab>
+                <Tabs.Tab
+                  key="normal"
+                  id={"normal"}
+                  className={cn(
+                    COMPONENT_STYLES.tabs.tabContent,
+                    "w-auto flex-none px-3.5 whitespace-nowrap",
+                  )}
+                >
+                  {t("mods.tab_normal") as string}
+                  <Tabs.Indicator
+                    className={cn(COMPONENT_STYLES.tabs.cursor, "rounded-full")}
+                  />
+                </Tabs.Tab>
+                <Tabs.Tab
+                  key="packages"
+                  id={"packages"}
+                  className={cn(
+                    COMPONENT_STYLES.tabs.tabContent,
+                    "w-auto flex-none px-3.5 whitespace-nowrap",
+                  )}
+                >
+                  {t("mods.tab_packages") as string}
+                  <Tabs.Indicator
+                    className={cn(COMPONENT_STYLES.tabs.cursor, "rounded-full")}
+                  />
+                </Tabs.Tab>
+              </Tabs.List>
+            </Tabs.ListContainer>
+          </Tabs>
+
+          <div className="w-px h-5 bg-surface-tertiary dark:bg-surface/10 hidden lg:block shrink-0" />
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <Checkbox
+              isSelected={mp.onlyEnabled}
+              onChange={mp.setOnlyEnabled}
+              className={cn("group", "m-0")}
             >
-              <Tabs.Tab
-                key="all"
-                id={"all"}
-                className={COMPONENT_STYLES.tabs.tabContent}
+              <Checkbox.Content>
+                <Checkbox.Control>
+                  <Checkbox.Indicator />
+                </Checkbox.Control>
+                <span className={"text-muted dark:text-zinc-400"}>
+                  {t("mods.only_enabled") as string}
+                </span>
+              </Checkbox.Content>
+            </Checkbox>
+            {mp.allUpdatableCount > 0 && (
+              <Checkbox
+                isSelected={mp.onlyUpdatable}
+                onChange={mp.setOnlyUpdatable}
+                className={cn("group", "m-0")}
               >
-                {t("mods.tab_all") as string}
-                <Tabs.Indicator className={COMPONENT_STYLES.tabs.cursor} />
-              </Tabs.Tab>
-              <Tabs.Tab
-                key="normal"
-                id={"normal"}
-                className={COMPONENT_STYLES.tabs.tabContent}
-              >
-                {t("mods.tab_normal") as string}
-                <Tabs.Indicator className={COMPONENT_STYLES.tabs.cursor} />
-              </Tabs.Tab>
-              <Tabs.Tab
-                key="packages"
-                id={"packages"}
-                className={COMPONENT_STYLES.tabs.tabContent}
-              >
-                {t("mods.tab_packages") as string}
-                <Tabs.Indicator className={COMPONENT_STYLES.tabs.cursor} />
-              </Tabs.Tab>
-            </BalancedTabList>
-          </Tabs.ListContainer>
-        </Tabs>
+                <Checkbox.Content>
+                  <Checkbox.Control>
+                    <Checkbox.Indicator />
+                  </Checkbox.Control>
+                  <span
+                    className="text-muted"
+                  >
+                    {t("mods.only_updatable")}
+                  </span>
+                </Checkbox.Content>
+              </Checkbox>
+            )}
+          </div>
+        </div>
 
         {(mp.pkgInfoPending || mp.pkgInfoWarning) && (
           <div
             className={cn(
-              "rounded-2xl border px-4 py-3 flex items-start gap-3 launcher-material-blur",
+              "shrink-0 rounded-2xl border px-3.5 py-2.5 flex items-start gap-3 launcher-material-blur",
               mp.pkgInfoWarning
                 ? "border-amber-200/60 bg-amber-50/70 dark:border-amber-900/30 dark:bg-amber-900/10"
                 : "border-brand-200/60 bg-brand-50/70 dark:border-brand-900/30 dark:bg-brand-900/10",
@@ -332,8 +387,8 @@ export const ModsPage: React.FC = () => {
         )}
       </div>
 
-      <div className={LAYOUT.LIST_PAGE.BODY}>
-        <div className="px-4 py-2 text-sm text-muted dark:text-zinc-400 font-semibold">
+      <div className="flex-1 min-h-0 overflow-hidden flex flex-col [@media(max-height:560px)]:flex-none [@media(max-height:560px)]:overflow-visible">
+        <div className="shrink-0 px-4 py-2 text-sm text-muted dark:text-zinc-400 font-semibold">
           {selectedCount > 0 ? (
             <div className="flex items-center gap-3 animate-in fade-in slide-in-from-left-2 duration-200">
               <div className="w-8 flex justify-center">
@@ -429,24 +484,23 @@ export const ModsPage: React.FC = () => {
                     <FaChevronDown className="text-xs" />
                   ))}
               </button>
-              <div className="ml-auto">
-                <button
-                  className="flex items-center gap-1.5 text-xs hover:text-foreground dark:hover:text-zinc-300 transition-colors"
-                  onClick={() => {
-                    void refreshPackages({ markets: true });
-                    mp.refreshAll();
-                  }}
-                  disabled={mp.loading}
-                >
-                  <FaSync className={mp.loading ? "animate-spin" : ""} />
-                  {t("common.refresh")}
-                </button>
+              <div className="ml-auto flex items-center gap-3">
+                <UpdateAllButton count={mp.allUpdatableCount} task={mp.updateTask} onPress={mp.handleUpdateAll}/>
+                <Tooltip>
+                <Button isIconOnly size="sm" variant="ghost" aria-label={t("common.refresh")}
+                  className="text-muted hover:text-foreground"
+                  onPress={() => { void refreshPackages({markets: true}); void mp.refreshAll(); }}
+                  isDisabled={mp.loading}>
+                  <FaSync className={mp.loading ? "animate-spin" : ""} size={14} />
+                </Button>
+                <Tooltip.Content>{t("common.refresh")}</Tooltip.Content>
+                </Tooltip>
               </div>
             </div>
           )}
         </div>
 
-        <div className={cn(LAYOUT.LIST_PAGE.SCROLL, "p-2 gap-2")}>
+        <div ref={scrollRef} className={cn(LAYOUT.LIST_PAGE.SCROLL, "px-2 gap-0")}>
           {!mp.currentVersionName ? (
             <div className="flex flex-col items-center justify-center h-full text-muted gap-2">
               <FiAlertTriangle className="w-8 h-8 opacity-50" />
@@ -487,87 +541,24 @@ export const ModsPage: React.FC = () => {
                 const mod = modItem.mod;
                 const folder = modItem.folder;
                 const pkgState = modItem.pkgState;
+                const updating = mp.isItemUpdating(modItem);
 
                 return (
-                  <ResourceItemCard
+                  <ModListRow
                     key={item.key || `${mod.name}-${mod.version}-${idx}`}
-                    testId="mod-card"
                     item={modResource(mod, folder)}
-                    onOpen={() => openModResource(mod, folder)}
+                    version={mod.version}
+                    nextVersion={pkgState.sourceType === "unique" && pkgState.canUpdate ? pkgState.targetVersion : undefined}
+                    ignored={mp.isIgnored(pkgState)}
                     selected={mp.selectedKeys.has(item.key)}
-                    leading={
-                      <Checkbox
-                        aria-label={`${t("common.select_mode")}: ${item.key}`}
-                        isSelected={mp.selectedKeys.has(item.key)}
-                        onChange={() => mp.onSelectionChange(item.key)}
-                        className={"group"}
-                      >
-                        <Checkbox.Content>
-                          <Checkbox.Control>
-                            <Checkbox.Indicator />
-                          </Checkbox.Control>
-                          <span></span>
-                        </Checkbox.Content>
-                      </Checkbox>
-                    }
-                    badges={
-                      <>
-                        {mod.version ? (
-                          <Chip size="sm" variant="soft">
-                            <Chip.Label>{mod.version.replace(/^v/i, "")}</Chip.Label>
-                          </Chip>
-                        ) : null}
-                        {pkgState.sourceType === "unique" ? (
-                          pkgState.canUpdate ? (
-                            <Chip size="sm" variant="soft" color={"success"}>
-                              <Chip.Label>
-                                {t("mods.update_available", {
-                                  version: pkgState.targetVersion,
-                                })}
-                              </Chip.Label>
-                            </Chip>
-                          ) : (
-                            <Chip size="sm" variant="soft">
-                              <Chip.Label>{t("mods.update_latest")}</Chip.Label>
-                            </Chip>
-                          )
-                        ) : null}
-                      </>
-                    }
-                    actions={
-                      <div className="flex items-center gap-2">
-                        {pkgState.sourceType === "unique" &&
-                        pkgState.canUpdate ? (
-                          <Button
-                            isIconOnly
-                            size="sm"
-                            onPress={() => void mp.handleUpdateMod(mod)}
-                            aria-label={t("mods.action_update") as string}
-                            variant={"ghost"}
-                            className={"text-brand-600 dark:text-brand-400"}
-                          >
-                            <LuDownload />
-                          </Button>
-                        ) : null}
-                        <Switch
-                          size="sm"
-                          isSelected={!!mp.enabledByFolder.get(folder)}
-                          aria-label={t("mods.toggle_label") as string}
-                          onChange={(value: boolean) => {
-                            mp.toggleModEnabled(folder, value);
-                          }}
-                          className={"group"}
-                        >
-                          <Switch.Content>
-                            <Switch.Control
-                              className={"group-data-[selected]:bg-brand-500"}
-                            >
-                              <Switch.Thumb></Switch.Thumb>
-                            </Switch.Control>
-                            <span></span>
-                          </Switch.Content>
-                        </Switch>
-
+                    onSelect={() => mp.onSelectionChange(item.key)}
+                    onOpen={() => openModResource(mod, folder)}
+                    busy={updating}
+                    active={mp.isCurrentUpdate(modItem)}
+                    enabled={!!mp.enabledByFolder.get(folder)}
+                    onToggle={(value) => void mp.toggleModEnabled(folder, value)}
+                    onUpdate={() => void mp.handleUpdateMod(mod)}
+                    menu={
                         <Dropdown>
                           <Tooltip>
                             <Button
@@ -604,7 +595,7 @@ export const ModsPage: React.FC = () => {
                                 key="update"
                                 isDisabled={
                                   pkgState.sourceType !== "unique" ||
-                                  !pkgState.canUpdate
+                                  updating || !pkgState.canUpdate
                                 }
                                 id={"update"}
                                 textValue={t("mods.action_update")}
@@ -614,6 +605,7 @@ export const ModsPage: React.FC = () => {
                                 <Label>{t("mods.action_update")}</Label>
                                 <Dropdown.ItemIndicator />
                               </Dropdown.Item>
+                              {ignoreAction(pkgState, updating)}
                               <Dropdown.Item
                                 key="edit"
                                 id={"edit"}
@@ -647,7 +639,6 @@ export const ModsPage: React.FC = () => {
                             </Dropdown.Menu>
                           </AdaptiveDropdownPopover>
                         </Dropdown>
-                      </div>
                     }
                   />
                 );
@@ -655,94 +646,29 @@ export const ModsPage: React.FC = () => {
 
               const pkgItem = item as PackageGroupItem;
               const pkgState = pkgItem.pkgState;
+              const pkgUpdating = mp.isItemUpdating(pkgItem);
               const childrenSummary = resolvePackageChildrenSummary(
                 t as any,
                 pkgItem,
               );
 
               return (
-                <ResourceItemCard
+                <ModListRow
                   key={item.key || `${pkgItem.identifier}-${idx}`}
-                  testId="mod-package-card"
                   item={packageGroupResource(pkgItem)}
-                  onOpen={() => openResource(packageGroupResource(pkgItem))}
+                  version={pkgItem.installedVersion}
+                  nextVersion={pkgState.canUpdate ? pkgState.targetVersion : undefined}
+                  ignored={mp.isIgnored(pkgState)}
+                  groupDetails={childrenSummary || displayPackageId(pkgItem.displayIdentifier)}
                   selected={mp.selectedKeys.has(item.key)}
-                  leading={
-                    <Checkbox
-                      aria-label={`${t("common.select_mode")}: ${item.key}`}
-                      isSelected={mp.selectedKeys.has(item.key)}
-                      onChange={() => mp.onSelectionChange(item.key)}
-                      className={"group"}
-                    >
-                      <Checkbox.Content>
-                        <Checkbox.Control>
-                          <Checkbox.Indicator />
-                        </Checkbox.Control>
-                        <span></span>
-                      </Checkbox.Content>
-                    </Checkbox>
-                  }
-                  badges={
-                    <>
-                      {pkgItem.installedVersion ? (
-                        <Chip size="sm" variant="soft">
-                          <Chip.Label>{pkgItem.installedVersion.replace(/^v/i, "")}</Chip.Label>
-                        </Chip>
-                      ) : null}
-                      {pkgState.canUpdate ? (
-                        <Chip size="sm" variant="soft" color={"success"}>
-                          <Chip.Label>
-                            {t("mods.update_available", {
-                              version: pkgState.targetVersion,
-                            })}
-                          </Chip.Label>
-                        </Chip>
-                      ) : (
-                        <Chip size="sm" variant="soft">
-                          <Chip.Label>{t("mods.update_latest")}</Chip.Label>
-                        </Chip>
-                      )}
-                    </>
-                  }
-                  footer={
-                    <div className="text-xs text-muted dark:text-zinc-400 truncate">
-                      <span className="font-mono">{displayPackageId(pkgItem.displayIdentifier)}</span>
-                      {childrenSummary ? <span> · {childrenSummary}</span> : null}
-                    </div>
-                  }
-                  actions={
-                    <div className="flex items-center gap-2">
-                      {pkgState.canUpdate ? (
-                        <Button
-                          isIconOnly
-                          size="sm"
-                          onPress={() => void mp.handleUpdatePackageGroup(pkgItem)}
-                          aria-label={t("mods.action_update") as string}
-                          variant={"ghost"}
-                          className={"text-brand-600 dark:text-brand-400"}
-                        >
-                          <LuDownload />
-                        </Button>
-                      ) : null}
-                      <Switch
-                        size="sm"
-                        isSelected={pkgItem.allEnabled}
-                        aria-label={t("mods.toggle_label") as string}
-                        onChange={(value: boolean) => {
-                          void mp.togglePackageGroupEnabled(pkgItem, value);
-                        }}
-                        className={"group"}
-                      >
-                        <Switch.Content>
-                          <Switch.Control
-                            className={"group-data-[selected]:bg-brand-500"}
-                          >
-                            <Switch.Thumb></Switch.Thumb>
-                          </Switch.Control>
-                          <span></span>
-                        </Switch.Content>
-                      </Switch>
-
+                  onSelect={() => mp.onSelectionChange(item.key)}
+                  onOpen={() => openResource(packageGroupResource(pkgItem))}
+                  busy={pkgUpdating}
+                  active={mp.isCurrentUpdate(pkgItem)}
+                  enabled={pkgItem.allEnabled}
+                  onToggle={(value) => void mp.togglePackageGroupEnabled(pkgItem, value)}
+                  onUpdate={() => void mp.handleUpdatePackageGroup(pkgItem)}
+                  menu={
                       <Dropdown>
                         <Tooltip>
                           <Button
@@ -795,7 +721,7 @@ export const ModsPage: React.FC = () => {
                             ) : null}
                             <Dropdown.Item
                               key="update"
-                              isDisabled={!pkgState.canUpdate}
+                              isDisabled={pkgUpdating || !pkgState.canUpdate}
                               id={"update"}
                               textValue={t("mods.action_update")}
                               onAction={() =>
@@ -806,7 +732,8 @@ export const ModsPage: React.FC = () => {
                               <Label>{t("mods.action_update")}</Label>
                               <Dropdown.ItemIndicator />
                             </Dropdown.Item>
-                            <Dropdown.Item
+                            {ignoreAction(pkgState, pkgUpdating)}
+                              <Dropdown.Item
                               key="openPackage"
                               id={"openPackage"}
                               textValue={t("mods.pkg_open_package")}
@@ -821,7 +748,6 @@ export const ModsPage: React.FC = () => {
                           </Dropdown.Menu>
                         </AdaptiveDropdownPopover>
                       </Dropdown>
-                    </div>
                   }
                 />
               );

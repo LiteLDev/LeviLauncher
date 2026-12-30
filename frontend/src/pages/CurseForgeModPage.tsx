@@ -28,6 +28,7 @@ import {
   Spinner,
   Table,
   Tooltip,
+  toast,
 } from "@heroui/react";
 
 import { cn } from "@/utils/cn";
@@ -321,26 +322,28 @@ const CurseForgeModPage: React.FC = () => {
   };
 
   // installAsPackage installs the file as the package curseforge.com/<id>
-  // of the project, which the package manager tracks (with the required
-  // dependencies of the file).
+  // of the project in the background, closing the modal immediately so the
+  // user can continue browsing while progress is tracked in the task center.
   const installAsPackage = async (file: ModFile, version: string) => {
     const projectId = Number(file.modId || id);
-    const siblings = (fileGroups[String(file.id)] || [])
-      .filter((sibling) => sibling !== file.id)
-      .map((sibling) => files.find((f) => f.id === sibling))
-      .filter((f): f is ModFile => Boolean(f))
-      .map((f) => f.displayName || f.fileName);
-    setAlsoInstalled(siblings);
-    setInstallStep("installing_package");
-    setInstallError("");
+    const displayName = mod?.name || file.displayName || file.fileName;
+    const taskTitle = `${t("curseforge.install.installing_title")}: ${displayName}`;
+    setInstallModalOpen(false);
+    toast(t("task_center.started_in_background"), {
+      description: taskTitle,
+      variant: "default",
+      timeout: 2200,
+    });
     try {
       await runWithPackageTask(
         {
           action: "install",
+          title: taskTitle,
           target: version,
           methods: ["Install", "Update"],
-          feedbackMode: "inline",
+          feedbackMode: "background",
           errorConsole: false,
+          itemKeys: [`curseforge.com/${projectId}`],
         },
         async ({ addLog }) => {
           addLog(
@@ -358,12 +361,27 @@ const CurseForgeModPage: React.FC = () => {
           }
         },
       );
-      setInstalledAsPackage(true);
-      setInstallStep("success");
       void refreshPackages();
+      toast(t("curseforge.install.success_title"), {
+        description: displayName,
+        variant: "success",
+        timeout: 2500,
+      });
     } catch (e: any) {
-      setInstallError(e?.message || String(e) || "Install failed");
-      setInstallStep("error");
+      const msg = String(e?.message || e || "Install failed");
+      if (msg.includes("ERR_PKG_TASK_CANCELLED")) {
+        toast(t("common.cancelled"), {
+          description: taskTitle,
+          variant: "warning",
+          timeout: 2200,
+        });
+      } else {
+        toast(t("curseforge.install.error_title"), {
+          description: msg,
+          variant: "danger",
+          timeout: 4000,
+        });
+      }
     }
   };
 
@@ -485,35 +503,70 @@ const CurseForgeModPage: React.FC = () => {
 
   // installShaderPack installs Arke into the instance unless it has it (with
   // the LeviLamina of the instance's game), then the shader pack as the
-  // package curseforge.com/<id>, which depends on Arke.
+  // package curseforge.com/<id>, running in the background.
   const installShaderPack = async (file: ModFile, version: string) => {
-    setAlsoInstalled([]);
-    setInstallingArke(true);
-    setInstallStep("installing_package");
-    setInstallError("");
+    const projectId = Number(file.modId || id);
+    const displayName = mod?.name || file.displayName || file.fileName;
+    const taskTitle = `${t("curseforge.install.installing_title")}: ${displayName}`;
+    setInstallModalOpen(false);
+    toast(t("task_center.started_in_background"), {
+      description: taskTitle,
+      variant: "default",
+      timeout: 2200,
+    });
     try {
       await runWithPackageTask(
         {
           action: "install",
+          title: taskTitle,
           target: version,
           methods: ["Install", "Update"],
-          feedbackMode: "inline",
+          feedbackMode: "background",
           errorConsole: false,
+          itemKeys: [`curseforge.com/${projectId}`],
         },
-        async ({ addLog }) => {
+        async ({ addLog, signal }) => {
           addLog("info", t("curseforge.install.arke_check"));
-          const err = String((await EnsureArke(version)) || "").trim();
-          if (err) throw new Error(errorText(err));
+          const arkeErr = String((await EnsureArke(version)) || "").trim();
+          if (arkeErr) throw new Error(errorText(arkeErr));
+          if (signal.aborted) throw new Error("ERR_PKG_TASK_CANCELLED");
+          addLog(
+            "info",
+            `${t("curseforge.install.installing_title")} curseforge.com/${projectId} (${file.fileName})`,
+          );
+          const err = await InstallCurseForgeFile(
+            version,
+            projectId,
+            file.id,
+            file.releaseType || 0,
+          );
+          if (String(err || "").trim()) {
+            throw new Error(String(err));
+          }
         },
       );
+      void refreshPackages();
+      toast(t("curseforge.install.success_title"), {
+        description: displayName,
+        variant: "success",
+        timeout: 2500,
+      });
     } catch (e: any) {
-      setInstallError(e?.message || String(e) || "Install failed");
-      setInstallStep("error");
-      return;
-    } finally {
-      setInstallingArke(false);
+      const msg = String(e?.message || e || "Install failed");
+      if (msg.includes("ERR_PKG_TASK_CANCELLED")) {
+        toast(t("common.cancelled"), {
+          description: taskTitle,
+          variant: "warning",
+          timeout: 2200,
+        });
+      } else {
+        toast(t("curseforge.install.error_title"), {
+          description: msg,
+          variant: "danger",
+          timeout: 4000,
+        });
+      }
     }
-    await installAsPackage(file, version);
   };
 
   // continueImport imports a downloaded file into the instance version,

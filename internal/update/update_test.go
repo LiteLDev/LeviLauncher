@@ -1,6 +1,9 @@
 package update
 
-import "testing"
+import (
+	"context"
+	"testing"
+)
 
 func TestSelectUpdateReleaseSkipsMissingMacDMG(t *testing.T) {
 	dmg := githubReleaseAsset{
@@ -60,5 +63,20 @@ func TestSelectMacDMGAsset(t *testing.T) {
 	}
 	if _, ok := selectMacDMGAsset(noDMG, "arm64"); ok {
 		t.Fatal("expected no DMG to be matched")
+	}
+}
+
+func TestCancelUpdateDownloadWhenIdle(t *testing.T) {
+	if CancelUpdateDownload() {
+		t.Fatal("expected CancelUpdateDownload to return false when idle")
+	}
+}
+
+func TestDownloadUpdateRespectsCancelledContext(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	_, err := DownloadUpdate(ctx, "v0.0.1", "v1.0.0")
+	if err != ErrUpdateCancelled {
+		t.Fatalf("expected ErrUpdateCancelled, got %v", err)
 	}
 }

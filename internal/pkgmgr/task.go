@@ -1,6 +1,7 @@
 package pkgmgr
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"path/filepath"
@@ -21,6 +22,45 @@ const (
 )
 
 var packageTaskCounter uint64
+
+var (
+	activeTaskCancelsMu sync.Mutex
+	activeTaskCancels   = make(map[string]context.CancelFunc)
+)
+
+func registerTaskCancel(taskID string, cancel context.CancelFunc) {
+	if taskID == "" || cancel == nil {
+		return
+	}
+	activeTaskCancelsMu.Lock()
+	activeTaskCancels[taskID] = cancel
+	activeTaskCancelsMu.Unlock()
+}
+
+func unregisterTaskCancel(taskID string) {
+	if taskID == "" {
+		return
+	}
+	activeTaskCancelsMu.Lock()
+	delete(activeTaskCancels, taskID)
+	activeTaskCancelsMu.Unlock()
+}
+
+// CancelTask cancels a running package task by its TaskID.
+func CancelTask(taskID string) bool {
+	id := strings.TrimSpace(taskID)
+	if id == "" {
+		return false
+	}
+	activeTaskCancelsMu.Lock()
+	cancel := activeTaskCancels[id]
+	activeTaskCancelsMu.Unlock()
+	if cancel == nil {
+		return false
+	}
+	cancel()
+	return true
+}
 
 type PackageTaskStartedEvent struct {
 	TaskID    string   `json:"taskId"`

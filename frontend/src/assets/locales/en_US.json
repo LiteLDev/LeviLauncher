@@ -156,7 +156,8 @@
       "open_source": "LeviLauncher is open source. Use GitHub issues to report launcher problems or suggest improvements.",
       "backup_worlds": "Back up important worlds regularly before testing new resource packs, behavior packs, or mods."
     },
-    "edition": "Bedrock Edition"
+    "edition": "Bedrock Edition",
+    "updating_mods": "Updating mods..."
   },
   "moddedcard": {
     "title": "Mods",
@@ -194,7 +195,8 @@
     },
     "indicator": {
       "tooltip": "Downloads: {{active}} running, {{queued}} queued, {{paused}} paused"
-    }
+    },
+    "cancelling": "Cancelling..."
   },
   "updating": {
     "title": "Updating LeviLauncher",
@@ -1581,7 +1583,12 @@
     "pkg_open_package": "Open Package",
     "pkg_sync_loading": "Local mods are ready. Loading online details…",
     "pkg_sync_error": "Online details are temporarily unavailable. Showing local mods only.",
-    "overwrite_and_import": "Overwrite and import"
+    "overwrite_and_import": "Overwrite and import",
+    "unignore_version": "Stop ignoring this version",
+    "ignored_version": "Ignored",
+    "update_all_button": "Update All",
+    "only_updatable": "Updatable only",
+    "updatable_badge": "{{count}} update(s)"
   },
   "terms": {
     "title": "LeviLauncher License Agreement",
@@ -2974,5 +2981,49 @@
     "saved": "Saved {{count}} options",
     "failed": "Could not update the options ({{code}})",
     "backup_hint": "The file before each save is kept as options.txt.backup next to it."
+  },
+  "app_update": {
+    "busy": "Wait for the current task to finish before updating the launcher",
+    "card": {
+      "available_title": "Launcher update available",
+      "downloading_title": "Downloading",
+      "ready_title": "Update ready",
+      "applying_title": "Applying update...",
+      "ready_hint": "The update package has been downloaded. Restart the launcher to finish updating.",
+      "ready_hint_mac": "Your installer is saved for the next launch.",
+      "full_changelog": "Changelog"
+    },
+    "actions": {
+      "remind_hour": "Remind me in an hour",
+      "resume": "Resume download",
+      "update": "Update",
+      "cancel_download": "Cancel download",
+      "restart_and_update": "Restart & Update",
+      "open_installer_mac": "Open Installer"
+    },
+    "toast_ready_title": "Launcher update ready",
+    "toast_ready_body": "LeviLauncher {{version}} is downloaded. Click the bottom-left update icon to restart and apply.",
+    "toast_ready_body_mac": "LeviLauncher {{version}} is downloaded. Click the bottom-left update icon to open the installer.",
+    "mac_dmg_opened_title": "Installer opened"
+  },
+  "task_center": {
+    "title": "Task Center",
+    "description": "Manage background mod updates, package installations, and game downloads.",
+    "indicator": {
+      "running": "{{count}} background task(s) running",
+      "failed": "{{count}} task(s) failed"
+    },
+    "clear_completed": "Clear completed",
+    "view_logs": "View logs",
+    "run_in_background": "Run in background",
+    "category": {
+      "all": "All",
+      "packages": "Mods & Packs",
+      "downloads": "Game Downloads"
+    },
+    "started_in_background": "Running in background",
+    "batch_update_title": "Update {{count}} item(s)",
+    "batch_done_summary": "Updated {{count}} item(s)",
+    "batch_partial_summary": "{{success}} updated, {{failed}} failed"
   }
 }

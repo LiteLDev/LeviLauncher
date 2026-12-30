@@ -14,6 +14,7 @@ interface UpdateModalProps {
   version: string;
   body: string;
   loading: boolean;
+  primaryLabel?: string;
   onDismiss: () => void;
   onIgnore: () => void;
   onUpdate: () => void;
@@ -24,6 +25,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
   version,
   body,
   loading,
+  primaryLabel,
   onDismiss,
   onIgnore,
   onUpdate,
@@ -35,12 +37,11 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
       size="wide"
       isOpen={isOpen}
       onOpenChange={(open) => { if (!open) onDismiss(); }}
-      isPending={loading}
       icon={<FaRocket />}
       title={<>{t("settings.body.version.hasnew")}{version}</>}
       footer={<>
         <div className="flex w-full flex-wrap justify-end gap-2">
-          <ModalAction onPress={onDismiss} isDisabled={loading} variant="secondary">
+          <ModalAction onPress={onDismiss} variant="secondary">
             {t("common.cancel")}
           </ModalAction>
           <ModalAction onPress={onIgnore} isDisabled={loading} variant={"secondary"}>
@@ -58,7 +59,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({
                   color="current"
                   className={isPending ? "" : "hidden"}
                 />
-                {t("settings.modal.2.footer.download_button")}
+                {primaryLabel || t("app_update.actions.update")}
               </>
             )}
           </ModalAction>

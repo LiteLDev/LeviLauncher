@@ -1,4 +1,9 @@
-import { ModalAction, ModalDescription, ModalNotice } from "@/components/ModalPrimitives";
+import { normalizeIdentifierLookupKey } from "@/utils/modIntelligenceResolver";
+import {
+  ModalAction,
+  ModalDescription,
+  ModalNotice,
+} from "@/components/ModalPrimitives";
 import { PackageTaskProgressView } from "@/components/PackageTaskProgressView";
 import { beginPackageTask } from "@/hooks/useAppNavigation";
 import { FailureHelp } from "@/components/FailureHelp";
@@ -20,6 +25,7 @@ import { useTranslation } from "react-i18next";
 import { getIntlLocale } from "@/utils/intlLocale";
 import { LuChevronDown, LuChevronRight, LuTerminal } from "react-icons/lu";
 import { UnifiedModal } from "@/components/UnifiedModal";
+import * as minecraft from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
 import {
   EMPTY_PKG_PROGRESS_BARS,
   applyPackageProgressEvent,
@@ -43,10 +49,15 @@ export type PackageTaskAction =
   | "update"
   | "uninstall"
   | "generic";
-type PackageTaskStatus = "idle" | "running" | "success" | "failed";
-type PackageTaskLogLevel = "info" | "success" | "warning" | "error";
+export type PackageTaskStatus =
+  | "idle"
+  | "running"
+  | "success"
+  | "failed"
+  | "cancelled";
+export type PackageTaskLogLevel = "info" | "success" | "warning" | "error";
 
-type PackageTaskLogItem = {
+export type PackageTaskLogItem = {
   id: string;
   timestamp: number;
   level: PackageTaskLogLevel;
@@ -54,35 +65,63 @@ type PackageTaskLogItem = {
 };
 
 // How a session is shown while it runs:
-// - "progress" (default): a compact progress dialog, closed on success;
-// - "inline": nothing while running (the caller renders <PackageTaskProgress/>);
-// - "always": the full console, closed shortly after success;
-// - "on_error": nothing while running;
-// - "never": nothing, not even on failure.
-// Except for "never", a failure opens the console unless errorConsole is false.
+// - "progress" / "background" (default): runs in the background task queue
+//   tracked by the bottom-left task indicator & task manager without blocking the UI;
+// - "inline": also feeds <PackageTaskProgress/> inline on the caller's page;
+// - "always": opens the inspect console immediately (dismissable to background);
+// - "on_error": silent while running, recorded in background queue;
+// - "never": silent, not opened on error.
 export type PackageTaskFeedbackMode =
+  | "background"
   | "progress"
   | "inline"
   | "always"
   | "on_error"
   | "never";
 
+export type PackageBackgroundTask = {
+  id: string;
+  title: string;
+  action: PackageTaskAction;
+  target: string;
+  status: Exclude<PackageTaskStatus, "idle">;
+  startedAt: number;
+  finishedAt?: number;
+  bars: PackageProgressBarsState;
+  outer: PackageOuterProgress | null;
+  legacy: PackageLegacyProgress | null;
+  logs: PackageTaskLogItem[];
+  errorText: string;
+  activeBackendTaskIds: string[];
+  itemKeys: string[];
+  canRetry: boolean;
+  summaryText?: string;
+};
+
 type RunWithPackageTaskOptions = {
   action?: PackageTaskAction;
+  title?: string;
   // Instance name the tasks run in; "" matches tasks of any target (e.g. the
   // cache clean, whose target is empty).
   target: string;
   methods?: string[];
   feedbackMode?: PackageTaskFeedbackMode;
   errorConsole?: boolean;
+  itemKeys?: string[];
+  onRetry?: () => Promise<void> | void;
+  silentStartToast?: boolean;
 };
 
 type RunWithPackageTaskTools = {
+  sessionId: string;
   addLog: (level: PackageTaskLogLevel, message: string) => void;
   setProgress: (percentage: number, message?: string) => void;
   // Outer count of a caller running one task per item: completed items
   // finished out of total; label names the item being worked on.
   setOuter: (completed: number, total: number, label?: string) => void;
+  setTitle: (title: string) => void;
+  setSummary: (summary: string) => void;
+  signal: AbortSignal;
 };
 
 type PackageTaskConsoleContextValue = {
@@ -90,6 +129,16 @@ type PackageTaskConsoleContextValue = {
     options: RunWithPackageTaskOptions,
     runner: (tools: RunWithPackageTaskTools) => Promise<T>,
   ) => Promise<T>;
+  tasks: PackageBackgroundTask[];
+  activeCount: number;
+  failedCount: number;
+  isTargetBusy: (target: string) => boolean;
+  isItemBusy: (target: string, itemKey: string) => boolean;
+  cancelTask: (taskId: string) => void;
+  retryTask: (taskId: string) => void;
+  removeTask: (taskId: string) => void;
+  clearCompletedTasks: () => void;
+  inspectTask: (taskId: string) => void;
 };
 
 type RuntimeEventEnvelope<T> = {
@@ -135,25 +184,25 @@ type PackageTaskFinishedEvent = {
 };
 
 type SessionMeta = {
-  id: number;
+  id: string;
   startedAt: number;
   targetNorm: string;
+  itemKeys: string[];
+  sessionBound: boolean;
   methodNormSet: Set<string>;
   trackedTaskIDs: Set<string>;
-  // Tasks of a batch item that has ended (setOuter moved on): their late
-  // progress updates must not be shown under the next item.
   retiredTaskIDs: Set<string>;
   feedbackMode: PackageTaskFeedbackMode;
   errorConsole: boolean;
-};
-
-type PendingFailure = {
-  message: string;
+  abortController: AbortController;
+  onRetry?: () => Promise<void> | void;
+  running: boolean;
+  pendingFailureMessage: string;
 };
 
 const MAX_LOG_COUNT = 800;
-const SUCCESS_AUTO_CLOSE_MS = 700;
-const DEFAULT_FEEDBACK_MODE: PackageTaskFeedbackMode = "progress";
+const MAX_STORED_TASKS = 40;
+const DEFAULT_FEEDBACK_MODE: PackageTaskFeedbackMode = "background";
 
 const PackageTaskConsoleContext = createContext<PackageTaskConsoleContextValue>({
   runWithPackageTask: async <T,>(
@@ -161,10 +210,24 @@ const PackageTaskConsoleContext = createContext<PackageTaskConsoleContextValue>(
     runner: (tools: RunWithPackageTaskTools) => Promise<T>,
   ) =>
     runner({
+      sessionId: "",
       addLog: () => {},
       setProgress: () => {},
       setOuter: () => {},
+      setTitle: () => {},
+      setSummary: () => {},
+      signal: new AbortController().signal,
     }),
+  tasks: [],
+  activeCount: 0,
+  failedCount: 0,
+  isTargetBusy: () => false,
+  isItemBusy: () => false,
+  cancelTask: () => {},
+  retryTask: () => {},
+  removeTask: () => {},
+  clearCompletedTasks: () => {},
+  inspectTask: () => {},
 });
 
 const IDLE_PROGRESS_SNAPSHOT: PackageTaskProgressSnapshot = {
@@ -208,208 +271,197 @@ const parseErrorText = (error: unknown): string => {
   return normalizeString(error);
 };
 
+export const buildTaskProgressSnapshot = (
+  task: PackageBackgroundTask | null | undefined,
+): PackageTaskProgressSnapshot => {
+  if (!task) return IDLE_PROGRESS_SNAPSHOT;
+  return {
+    status: task.status === "cancelled" ? "failed" : task.status,
+    target: task.target,
+    primary: selectPackagePrimaryBar(task.bars),
+    secondary: selectPackageSecondaryBars(task.bars),
+    outer: task.outer,
+    legacy: task.legacy,
+  };
+};
+
+export const estimatePackageTaskPercent = (
+  task: PackageBackgroundTask,
+): number | undefined => {
+  if (task.status === "success") return 100;
+  if (task.outer && task.outer.total > 0) {
+    const primary = selectPackagePrimaryBar(task.bars);
+    const subFraction =
+      primary?.percentage !== undefined ? primary.percentage / 100 : 0;
+    const combined =
+      ((Math.min(task.outer.completed, task.outer.total) +
+        (task.outer.completed < task.outer.total ? subFraction : 0)) /
+        task.outer.total) *
+      100;
+    return clampPercentage(combined);
+  }
+  const primary = selectPackagePrimaryBar(task.bars);
+  if (primary?.percentage !== undefined) {
+    return clampPercentage(primary.percentage);
+  }
+  const secondary = selectPackageSecondaryBars(task.bars);
+  const measuredSecondary = secondary.filter(
+    (b) => b.percentage !== undefined,
+  );
+  if (measuredSecondary.length > 0) {
+    const avg =
+      measuredSecondary.reduce((sum, b) => sum + (b.percentage || 0), 0) /
+      measuredSecondary.length;
+    return clampPercentage(avg);
+  }
+  if (task.legacy) {
+    return clampPercentage(task.legacy.percentage);
+  }
+  return undefined;
+};
+
 export const PackageTaskConsoleProvider: React.FC<{
   children: React.ReactNode;
 }> = ({ children }) => {
   const { t } = useTranslation();
 
-  const [open, setOpen] = useState<boolean>(false);
-  const [running, setRunning] = useState<boolean>(false);
-  const [status, setStatus] = useState<PackageTaskStatus>("idle");
-  const [action, setAction] = useState<PackageTaskAction>("generic");
-  const [target, setTarget] = useState<string>("");
-  const [logs, setLogs] = useState<PackageTaskLogItem[]>([]);
-  const [errorText, setErrorText] = useState<string>("");
-  const [feedbackMode, setFeedbackMode] =
-    useState<PackageTaskFeedbackMode>(DEFAULT_FEEDBACK_MODE);
-  const [logExpanded, setLogExpanded] = useState<boolean>(false);
-  const [legacyProgress, setLegacyProgress] =
-    useState<PackageLegacyProgress | null>(null);
-  const [bars, setBars] = useState<PackageProgressBarsState>(
-    EMPTY_PKG_PROGRESS_BARS,
-  );
-  const [outer, setOuter] = useState<PackageOuterProgress | null>(null);
+  const [tasks, setTasks] = useState<PackageBackgroundTask[]>([]);
+  const [inspectedTaskId, setInspectedTaskId] = useState<string | null>(null);
+  const [inlineSessionId, setInlineSessionId] = useState<string | null>(null);
+  const [logExpanded, setLogExpanded] = useState<boolean>(true);
 
-  const sessionRef = useRef<SessionMeta | null>(null);
+  const sessionsRef = useRef<Map<string, SessionMeta>>(new Map());
+  const taskIdToSessionIdRef = useRef<Map<string, string>>(new Map());
   const sessionSeqRef = useRef<number>(0);
-  const closeTimerRef = useRef<number | null>(null);
   const logSeqRef = useRef<number>(0);
   const logContainerRef = useRef<HTMLDivElement | null>(null);
-  const runningRef = useRef<boolean>(false);
-  const pendingFailureRef = useRef<PendingFailure | null>(null);
 
-  const clearCloseTimer = useCallback(() => {
-    if (closeTimerRef.current !== null) {
-      window.clearTimeout(closeTimerRef.current);
-      closeTimerRef.current = null;
+  const defaultTitleForAction = useCallback(
+    (action: PackageTaskAction, target: string) => {
+      const base =
+        action === "install"
+          ? t("catalog.task_console.title_install")
+          : action === "upgrade"
+            ? t("catalog.task_console.title_upgrade")
+            : action === "downgrade"
+              ? t("catalog.task_console.title_downgrade")
+              : action === "reinstall"
+                ? t("catalog.task_console.title_reinstall")
+                : action === "update"
+                  ? t("catalog.task_console.title_update")
+                  : action === "uninstall"
+                    ? t("catalog.task_console.title_uninstall")
+                    : t("catalog.task_console.title_generic");
+      return target ? `${base} · ${target}` : base;
+    },
+    [t],
+  );
+
+  const updateTask = useCallback(
+    (
+      sessionId: string,
+      updater: (task: PackageBackgroundTask) => PackageBackgroundTask,
+    ) => {
+      setTasks((prev) => {
+        const idx = prev.findIndex((item) => item.id === sessionId);
+        if (idx === -1) return prev;
+        const next = [...prev];
+        next[idx] = updater(prev[idx]);
+        return next;
+      });
+    },
+    [],
+  );
+
+  const appendLogToSession = useCallback(
+    (sessionId: string, level: PackageTaskLogLevel, message: string) => {
+      const normalizedMessage = normalizeString(message);
+      if (!normalizedMessage) return;
+      const logItem: PackageTaskLogItem = {
+        id: `${Date.now()}-${++logSeqRef.current}`,
+        timestamp: Date.now(),
+        level,
+        message: normalizedMessage,
+      };
+      updateTask(sessionId, (task) => {
+        const nextLogs = [...task.logs, logItem];
+        return {
+          ...task,
+          logs:
+            nextLogs.length <= MAX_LOG_COUNT
+              ? nextLogs
+              : nextLogs.slice(nextLogs.length - MAX_LOG_COUNT),
+        };
+      });
+    },
+    [updateTask],
+  );
+
+  useEffect(() => {
+    const retained = new Set(tasks.map((task) => task.id));
+    for (const [id, session] of sessionsRef.current) {
+      if (session.running || retained.has(id)) continue;
+      for (const taskId of session.trackedTaskIDs) taskIdToSessionIdRef.current.delete(taskId);
+      sessionsRef.current.delete(id);
     }
-  }, []);
+  }, [tasks]);
 
-  const appendLog = useCallback((level: PackageTaskLogLevel, message: string) => {
-    const normalizedMessage = normalizeString(message);
-    if (!normalizedMessage) return;
-    const logItem: PackageTaskLogItem = {
-      id: `${Date.now()}-${++logSeqRef.current}`,
-      timestamp: Date.now(),
-      level,
-      message: normalizedMessage,
-    };
-    setLogs((prev) => {
-      const next = [...prev, logItem];
-      if (next.length <= MAX_LOG_COUNT) return next;
-      return next.slice(next.length - MAX_LOG_COUNT);
-    });
-  }, []);
-
-  const setProgressValue = useCallback(
-    (percentage: number, message?: string) => {
-      setLegacyProgress({
-        percentage: clampPercentage(percentage),
-        message: normalizeString(message),
-      });
-    },
-    [],
-  );
-
-  const setOuterValue = useCallback(
-    (completed: number, total: number, label?: string) => {
-      const safeTotal = Math.max(0, Math.floor(Number(total) || 0));
-      if (safeTotal <= 0) {
-        setOuter(null);
-        return;
-      }
-      const safeCompleted = Math.max(
-        0,
-        Math.min(safeTotal, Math.floor(Number(completed) || 0)),
-      );
-      const session = sessionRef.current;
-      if (session) {
-        // The previous item's tasks are over: ignore their late updates
-        // (Wails events can arrive after the call that ran them returned).
-        for (const id of session.trackedTaskIDs) session.retiredTaskIDs.add(id);
-      }
-      if (safeCompleted < safeTotal) {
-        // A new item starts: the bars of the previous item's tasks no longer
-        // describe what is running.
-        setBars(EMPTY_PKG_PROGRESS_BARS);
-        setLegacyProgress(null);
-      }
-      setOuter({
-        completed: safeCompleted,
-        current: Math.min(safeTotal, safeCompleted + 1),
-        total: safeTotal,
-        label: normalizeString(label),
-      });
-    },
-    [],
-  );
-
-  const resetProgressState = useCallback(() => {
-    setLegacyProgress(null);
-    setBars(EMPTY_PKG_PROGRESS_BARS);
-    setOuter(null);
-  }, []);
-
-  const resetSessionState = useCallback(() => {
-    sessionRef.current = null;
-    runningRef.current = false;
-    pendingFailureRef.current = null;
-    setRunning(false);
-    setStatus("idle");
-    setAction("generic");
-    setTarget("");
-    setLogs([]);
-    setErrorText("");
-    setLogExpanded(false);
-    resetProgressState();
-  }, [resetProgressState]);
-
-  const closeConsole = useCallback(() => {
-    if (running) return;
-    clearCloseTimer();
-    setOpen(false);
-    resetSessionState();
-  }, [clearCloseTimer, resetSessionState, running]);
-
-  const setFailedState = useCallback(
-    (message: string) => {
-      clearCloseTimer();
-      runningRef.current = false;
-      setRunning(false);
-      setStatus("failed");
-      if (normalizeString(message)) {
-        setErrorText(normalizeString(message));
-      }
-      setOpen(true);
-    },
-    [clearCloseTimer],
-  );
-
-  const completeSuccess = useCallback(() => {
-    clearCloseTimer();
-    runningRef.current = false;
-    setRunning(false);
-    setStatus("success");
-    closeTimerRef.current = window.setTimeout(() => {
-      setOpen(false);
-      resetSessionState();
-    }, SUCCESS_AUTO_CLOSE_MS);
-  }, [clearCloseTimer, resetSessionState]);
-
-  const matchSessionBase = useCallback(
+  const matchSessionForEvent = useCallback(
     (
+      backendTaskId: string,
       targetValue: string,
       methodValue: string,
       timestampValue: number,
-    ): boolean => {
-      const session = sessionRef.current;
-      if (!session) return false;
-
-      if (timestampValue > 0 && timestampValue + 50 < session.startedAt) {
-        return false;
+    ): SessionMeta | null => {
+      if (backendTaskId) {
+        const mappedId = taskIdToSessionIdRef.current.get(backendTaskId);
+        if (mappedId) {
+          const existing = sessionsRef.current.get(mappedId);
+          if (existing) return existing.running ? existing : null;
+        }
       }
 
+      const separator = backendTaskId.indexOf("/");
+      if (separator >= 0) {
+        const session = sessionsRef.current.get(backendTaskId.slice(0, separator));
+        if (!session?.running) return null;
+        session.trackedTaskIDs.add(backendTaskId);
+        taskIdToSessionIdRef.current.set(backendTaskId, session.id);
+        if (session.abortController.signal.aborted) void minecraft.CancelPackageTask(backendTaskId);
+        return session;
+      }
       const targetNorm = normalizeTarget(targetValue);
-      if (session.targetNorm && targetNorm !== session.targetNorm) {
-        return false;
+      const methodNorm = normalizeMethod(methodValue);
+
+      // Prefer a currently running session whose target and method match.
+      let best: SessionMeta | null = null;
+      for (const session of sessionsRef.current.values()) {
+        if (!session.running || session.sessionBound) continue;
+        if (timestampValue > 0 && timestampValue + 50 < session.startedAt) {
+          continue;
+        }
+        if (session.targetNorm && targetNorm !== session.targetNorm) {
+          continue;
+        }
+        if (
+          session.methodNormSet.size > 0 &&
+          methodNorm &&
+          !session.methodNormSet.has(methodNorm)
+        ) {
+          continue;
+        }
+        if (!best || session.startedAt > best.startedAt) {
+          best = session;
+        }
       }
 
-      const methodNorm = normalizeMethod(methodValue);
-      if (
-        session.methodNormSet.size > 0 &&
-        !session.methodNormSet.has(methodNorm)
-      ) {
-        return false;
+      if (best && backendTaskId) {
+        best.trackedTaskIDs.add(backendTaskId);
+        taskIdToSessionIdRef.current.set(backendTaskId, best.id);
       }
-      return true;
+      return best;
     },
     [],
-  );
-
-  const isTrackedEvent = useCallback(
-    (
-      taskID: string,
-      targetValue: string,
-      methodValue: string,
-      timestampValue: number,
-    ): boolean => {
-      const session = sessionRef.current;
-      if (!session) return false;
-
-      if (taskID && session.trackedTaskIDs.has(taskID)) {
-        return true;
-      }
-
-      if (!matchSessionBase(targetValue, methodValue, timestampValue)) {
-        return false;
-      }
-
-      if (taskID) {
-        session.trackedTaskIDs.add(taskID);
-      }
-      return true;
-    },
-    [matchSessionBase],
   );
 
   const runWithPackageTask = useCallback(
@@ -417,110 +469,174 @@ export const PackageTaskConsoleProvider: React.FC<{
       options: RunWithPackageTaskOptions,
       runner: (tools: RunWithPackageTaskTools) => Promise<T>,
     ): Promise<T> => {
-      clearCloseTimer();
       const startedAt = Date.now();
       const targetName = normalizeString(options.target);
+      const action: PackageTaskAction = options.action || "generic";
+      const feedbackMode: PackageTaskFeedbackMode =
+        options.feedbackMode || DEFAULT_FEEDBACK_MODE;
+      const errorConsole =
+        feedbackMode !== "never" && options.errorConsole !== false;
       const methodNormSet = new Set(
         (options.methods || [])
           .map((method) => normalizeMethod(method))
           .filter(Boolean),
       );
+      const sessionId = `pkg-session-${startedAt}-${++sessionSeqRef.current}`;
+      const abortController = new AbortController();
 
-      const feedbackMode = options.feedbackMode || DEFAULT_FEEDBACK_MODE;
-      const errorConsole =
-        feedbackMode !== "never" && options.errorConsole !== false;
-      const sessionId = ++sessionSeqRef.current;
-      // Another runWithPackageTask call can start while this one runs (e.g. the
-      // non-blocking cache clean); only the latest session owns the state.
-      const isCurrentSession = () => sessionRef.current?.id === sessionId;
-      sessionRef.current = {
+      const meta: SessionMeta = {
         id: sessionId,
         startedAt,
         targetNorm: normalizeTarget(targetName),
+        itemKeys: (options.itemKeys || []).map(normalizeIdentifierLookupKey).filter(Boolean),
+        sessionBound: action === "update",
         methodNormSet,
         trackedTaskIDs: new Set(),
         retiredTaskIDs: new Set(),
         feedbackMode,
         errorConsole,
+        abortController,
+        onRetry: options.onRetry,
+        running: true,
+        pendingFailureMessage: "",
+      };
+      sessionsRef.current.set(sessionId, meta);
+
+      const initialTask: PackageBackgroundTask = {
+        id: sessionId,
+        title:
+          normalizeString(options.title) ||
+          defaultTitleForAction(action, targetName),
+        action,
+        target: targetName,
+        status: "running",
+        startedAt,
+        bars: EMPTY_PKG_PROGRESS_BARS,
+        outer: null,
+        legacy: null,
+        logs: [
+          {
+            id: `${startedAt}-${++logSeqRef.current}`,
+            timestamp: startedAt,
+            level: "info",
+            message: t("catalog.task_console.waiting_start"),
+          },
+        ],
+        errorText: "",
+        activeBackendTaskIds: [],
+        itemKeys: meta.itemKeys,
+        canRetry: typeof options.onRetry === "function",
       };
 
-      pendingFailureRef.current = null;
-      setFeedbackMode(feedbackMode);
-      setLogExpanded(false);
-      setOpen(feedbackMode === "always" || feedbackMode === "progress");
-      runningRef.current = true;
-      setRunning(true);
-      setStatus("running");
-      setAction(options.action || "generic");
-      setTarget(targetName);
-      setLogs([
-        {
-          id: `${Date.now()}-${++logSeqRef.current}`,
-          timestamp: Date.now(),
-          level: "info",
-          message: t("catalog.task_console.waiting_start"),
-        },
-      ]);
-      setErrorText("");
-      resetProgressState();
+      setTasks((prev) => {
+        const next = [initialTask, ...prev];
+        if (next.length <= MAX_STORED_TASKS) return next;
+        // Keep all running tasks plus the newest completed ones.
+        const runningList = next.filter((item) => item.status === "running");
+        const settledList = next
+          .filter((item) => item.status !== "running")
+          .slice(0, Math.max(0, MAX_STORED_TASKS - runningList.length));
+        return [...runningList, ...settledList];
+      });
+
+      if (feedbackMode === "inline") {
+        setInlineSessionId(sessionId);
+      } else if (feedbackMode === "always") {
+        setInspectedTaskId(sessionId);
+      }
 
       const tools: RunWithPackageTaskTools = {
+        sessionId,
         addLog: (level, message) => {
-          if (isCurrentSession()) appendLog(level, message);
+          appendLogToSession(sessionId, level, message);
         },
         setProgress: (percentage, message) => {
-          if (isCurrentSession()) {
-            setProgressValue(Number(percentage || 0), message);
-          }
+          updateTask(sessionId, (task) => ({
+            ...task,
+            legacy: {
+              percentage: clampPercentage(percentage),
+              message: normalizeString(message),
+            },
+          }));
         },
         setOuter: (completed, total, label) => {
-          if (isCurrentSession()) setOuterValue(completed, total, label);
+          const safeTotal = Math.max(0, Math.floor(Number(total) || 0));
+          if (safeTotal <= 0) {
+            updateTask(sessionId, (task) => ({ ...task, outer: null }));
+            return;
+          }
+          const safeCompleted = Math.max(
+            0,
+            Math.min(safeTotal, Math.floor(Number(completed) || 0)),
+          );
+          for (const id of meta.trackedTaskIDs) meta.retiredTaskIDs.add(id);
+          updateTask(sessionId, (task) => ({
+            ...task,
+            bars:
+              safeCompleted < safeTotal ? EMPTY_PKG_PROGRESS_BARS : task.bars,
+            legacy: safeCompleted < safeTotal ? null : task.legacy,
+            outer: {
+              completed: safeCompleted,
+              current: Math.min(safeTotal, safeCompleted + 1),
+              total: safeTotal,
+              label: normalizeString(label),
+            },
+          }));
         },
+        setTitle: (title) => {
+          const nextTitle = normalizeString(title);
+          if (!nextTitle) return;
+          updateTask(sessionId, (task) => ({ ...task, title: nextTitle }));
+        },
+        setSummary: (summary) => {
+          const nextSummary = normalizeString(summary);
+          updateTask(sessionId, (task) => ({
+            ...task,
+            summaryText: nextSummary,
+          }));
+        },
+        signal: abortController.signal,
       };
 
       const endTask = beginPackageTask();
       try {
         const result = await runner(tools);
-        if (!isCurrentSession()) return result;
-        if (feedbackMode === "always") {
-          completeSuccess();
-        } else {
-          setOpen(false);
-          resetSessionState();
-        }
+        meta.running = false;
+        const wasAborted = abortController.signal.aborted;
+        updateTask(sessionId, (task) => ({
+          ...task,
+          status: wasAborted ? "cancelled" : "success",
+          finishedAt: Date.now(),
+          activeBackendTaskIds: [],
+        }));
         return result;
       } catch (error) {
-        if (!isCurrentSession()) throw error;
-        const pendingFailure =
-          pendingFailureRef.current as PendingFailure | null;
-        const pendingMessage = pendingFailure ? pendingFailure.message : "";
-        const message =
+        meta.running = false;
+        const parsed =
           parseErrorText(error) ||
-          normalizeString(pendingMessage) ||
+          normalizeString(meta.pendingFailureMessage) ||
           t("common.error");
-        appendLog("error", message);
-        if (errorConsole) {
-          setFailedState(message);
-        } else {
-          setOpen(false);
-          resetSessionState();
-        }
+        const isCancelled =
+          abortController.signal.aborted ||
+          parsed.includes("ERR_PKG_TASK_CANCELLED");
+        appendLogToSession(
+          sessionId,
+          isCancelled ? "warning" : "error",
+          isCancelled ? t("common.cancelled") : parsed,
+        );
+        updateTask(sessionId, (task) => ({
+          ...task,
+          status: isCancelled ? "cancelled" : "failed",
+          finishedAt: Date.now(),
+          errorText: isCancelled ? "" : parsed,
+          activeBackendTaskIds: [],
+        }));
         throw error;
       } finally {
         endTask();
       }
     },
-    [
-      appendLog,
-      clearCloseTimer,
-      completeSuccess,
-      resetProgressState,
-      resetSessionState,
-      setFailedState,
-      setOuterValue,
-      setProgressValue,
-      t,
-    ],
+    [appendLogToSession, defaultTitleForAction, t, updateTask],
   );
 
   useEffect(() => {
@@ -536,22 +652,28 @@ export const PackageTaskConsoleProvider: React.FC<{
         const targetValue = normalizeString(data.target);
         const timestampValue = Number(data.timestamp || 0);
 
-        if (!taskID || !matchSessionBase(targetValue, method, timestampValue)) {
-          return;
-        }
-
-        const session = sessionRef.current;
+        if (!taskID) return;
+        const session = matchSessionForEvent(
+          taskID,
+          targetValue,
+          method,
+          timestampValue,
+        );
         if (!session || session.retiredTaskIDs.has(taskID)) return;
-        session.trackedTaskIDs.add(taskID);
-        // A composite call runs its tasks one after another: show the bars
-        // of the latest one.
-        setBars((prev) => beginPackageTaskBars(prev, taskID));
+
+        updateTask(session.id, (task) => ({
+          ...task,
+          bars: beginPackageTaskBars(task.bars, taskID),
+          activeBackendTaskIds: task.activeBackendTaskIds.includes(taskID)
+            ? task.activeBackendTaskIds
+            : [...task.activeBackendTaskIds, taskID],
+        }));
 
         const packages = Array.isArray(data.packages)
           ? data.packages.map((item) => normalizeString(item)).filter(Boolean)
           : [];
         const packageText = packages.length > 0 ? packages.join(", ") : method;
-        appendLog("info", packageText);
+        appendLogToSession(session.id, "info", packageText);
       }),
     );
 
@@ -565,14 +687,18 @@ export const PackageTaskConsoleProvider: React.FC<{
         const targetValue = normalizeString(data.target);
         const timestampValue = Number(data.timestamp || 0);
 
-        if (!isTrackedEvent(taskID, targetValue, method, timestampValue)) {
-          return;
-        }
+        const session = matchSessionForEvent(
+          taskID,
+          targetValue,
+          method,
+          timestampValue,
+        );
+        if (!session) return;
 
         const message =
           normalizeString(data.message) || normalizeString(data.raw);
         if (!message) return;
-        appendLog(normalizeLogLevel(data.level), message);
+        appendLogToSession(session.id, normalizeLogLevel(data.level), message);
       }),
     );
 
@@ -586,19 +712,29 @@ export const PackageTaskConsoleProvider: React.FC<{
         const targetValue = normalizeString(data.target);
         const timestampValue = Number(data.timestamp || 0);
 
-        if (!isTrackedEvent(taskID, targetValue, method, timestampValue)) {
-          return;
-        }
-        if (taskID && sessionRef.current?.retiredTaskIDs.has(taskID)) return;
+        const session = matchSessionForEvent(
+          taskID,
+          targetValue,
+          method,
+          timestampValue,
+        );
+        if (!session) return;
+        if (taskID && session.retiredTaskIDs.has(taskID)) return;
 
         if (isLegacyPackageProgress(data)) {
-          setProgressValue(
-            Number(data.percentage || 0),
-            normalizeString(data.message),
-          );
+          updateTask(session.id, (task) => ({
+            ...task,
+            legacy: {
+              percentage: clampPercentage(data.percentage || 0),
+              message: normalizeString(data.message),
+            },
+          }));
           return;
         }
-        setBars((prev) => applyPackageProgressEvent(prev, data));
+        updateTask(session.id, (task) => ({
+          ...task,
+          bars: applyPackageProgressEvent(task.bars, data),
+        }));
       }),
     );
 
@@ -612,30 +748,39 @@ export const PackageTaskConsoleProvider: React.FC<{
         const targetValue = normalizeString(data.target);
         const timestampValue = Number(data.timestamp || 0);
 
-        if (!isTrackedEvent(taskID, targetValue, method, timestampValue)) {
-          return;
+        const session = matchSessionForEvent(
+          taskID,
+          targetValue,
+          method,
+          timestampValue,
+        );
+        if (!session) return;
+
+        if (taskID) {
+          updateTask(session.id, (task) => ({
+            ...task,
+            activeBackendTaskIds: task.activeBackendTaskIds.filter(
+              (id) => id !== taskID,
+            ),
+          }));
         }
 
         if (data.success) {
-          pendingFailureRef.current = null;
-          appendLog("info", `${method || "task"} finished`);
+          session.pendingFailureMessage = "";
+          appendLogToSession(session.id, "info", `${method || "task"} finished`);
           return;
         }
 
         const eventError = normalizeString(data.error);
         const failureMessage = eventError || t("common.error");
-
         if (eventError) {
-          appendLog("error", eventError);
+          appendLogToSession(
+            session.id,
+            eventError.includes("ERR_PKG_TASK_CANCELLED") ? "warning" : "error",
+            eventError,
+          );
         }
-
-        pendingFailureRef.current = {
-          message: failureMessage,
-        };
-
-        if (!runningRef.current && sessionRef.current?.errorConsole) {
-          setFailedState(failureMessage);
-        }
+        session.pendingFailureMessage = failureMessage;
       }),
     );
 
@@ -646,73 +791,142 @@ export const PackageTaskConsoleProvider: React.FC<{
         } catch {}
       }
     };
-  }, [
-    appendLog,
-    isTrackedEvent,
-    matchSessionBase,
-    setFailedState,
-    setProgressValue,
-    t,
-  ]);
+  }, [appendLogToSession, matchSessionForEvent, t, updateTask]);
+
+  const cancelTask = useCallback(
+    (taskId: string) => {
+      const session = sessionsRef.current.get(taskId);
+      if (!session || !session.running) return;
+      session.abortController.abort();
+      appendLogToSession(taskId, "warning", t("download_manager.cancelling"));
+      for (const backendId of session.trackedTaskIDs) {
+        if (!session.retiredTaskIDs.has(backendId)) {
+          void minecraft?.CancelPackageTask?.(backendId);
+        }
+      }
+    },
+    [appendLogToSession, t],
+  );
+
+  const retryTask = useCallback((taskId: string) => {
+    const session = sessionsRef.current.get(taskId);
+    if (!session?.onRetry) return;
+    void session.onRetry();
+  }, []);
+
+  const removeTask = useCallback((taskId: string) => {
+    setTasks((prev) =>
+      prev.filter((item) => item.id !== taskId || item.status === "running"),
+    );
+    setInspectedTaskId((prev) => (prev === taskId ? null : prev));
+  }, []);
+
+  const clearCompletedTasks = useCallback(() => {
+    setTasks((prev) => prev.filter((item) => item.status === "running" || item.status === "failed"));
+  }, []);
+
+  const inspectTask = useCallback((taskId: string) => {
+    setInspectedTaskId(taskId);
+    setLogExpanded(true);
+  }, []);
+
+  const activeCount = useMemo(
+    () => tasks.filter((item) => item.status === "running").length,
+    [tasks],
+  );
+
+  const failedCount = useMemo(
+    () => tasks.filter((item) => item.status === "failed").length,
+    [tasks],
+  );
+
+  const busyTargets = useMemo(() => {
+    const set = new Set<string>();
+    for (const task of tasks) {
+      if (task.status === "running" && task.target) {
+        set.add(normalizeTarget(task.target));
+      }
+    }
+    return set;
+  }, [tasks]);
+
+  const isTargetBusy = useCallback(
+    (target: string) => {
+      const norm = normalizeTarget(target);
+      return Boolean(norm && busyTargets.has(norm));
+    },
+    [busyTargets],
+  );
+
+  const isItemBusy = useCallback(
+    (target: string, itemKey: string) => {
+      const targetNorm = normalizeTarget(target);
+      const keyNorm = normalizeIdentifierLookupKey(itemKey);
+      if (!targetNorm || !keyNorm) return false;
+      // Reserve keys synchronously, including a second click before React commits.
+      for (const session of sessionsRef.current.values()) {
+        if (session.running && session.targetNorm === targetNorm && session.itemKeys.includes(keyNorm)) return true;
+      }
+      return false;
+    },
+    [],
+  );
+
+  const inspectedTask = useMemo(
+    () =>
+      inspectedTaskId
+        ? tasks.find((item) => item.id === inspectedTaskId) || null
+        : null,
+    [inspectedTaskId, tasks],
+  );
+
+  const inlineTask = useMemo(() => {
+    if (inlineSessionId) {
+      const found = tasks.find((item) => item.id === inlineSessionId);
+      if (found && found.status === "running") return found;
+    }
+    return tasks.find((item) => item.status === "running") || null;
+  }, [inlineSessionId, tasks]);
+
+  const inlineSnapshot = useMemo(
+    () => buildTaskProgressSnapshot(inlineTask),
+    [inlineTask],
+  );
+
+  const inspectedSnapshot = useMemo(
+    () => buildTaskProgressSnapshot(inspectedTask),
+    [inspectedTask],
+  );
 
   useEffect(() => {
     if (!logContainerRef.current) return;
     logContainerRef.current.scrollTop = logContainerRef.current.scrollHeight;
-  }, [logs, logExpanded]);
-
-  useEffect(
-    () => () => {
-      clearCloseTimer();
-    },
-    [clearCloseTimer],
-  );
-
-  const modalType = useMemo(() => {
-    if (status === "failed") return "error" as const;
-    if (status === "success") return "success" as const;
-    return "primary" as const;
-  }, [status]);
-
-  const statusText = useMemo(() => {
-    if (status === "failed") return t("catalog.task_console.status_failed");
-    if (status === "success") return t("catalog.task_console.status_success");
-    return t("catalog.task_console.status_running");
-  }, [status, t]);
-
-  const statusChipColor = useMemo(() => {
-    if (status === "failed") return "danger" as const;
-    if (status === "success") return "success" as const;
-    return "primary" as const;
-  }, [status]);
-
-  const modalTitle = useMemo(() => {
-    const base =
-      action === "install"
-        ? t("catalog.task_console.title_install")
-        : action === "upgrade"
-          ? t("catalog.task_console.title_upgrade")
-          : action === "downgrade"
-            ? t("catalog.task_console.title_downgrade")
-            : action === "reinstall"
-              ? t("catalog.task_console.title_reinstall")
-              : action === "update"
-                ? t("catalog.task_console.title_update")
-                : action === "uninstall"
-                  ? t("catalog.task_console.title_uninstall")
-                  : t("catalog.task_console.title_generic");
-    if (!target) return base;
-    return `${base} - ${target}`;
-  }, [action, target, t]);
+  }, [inspectedTask?.logs, logExpanded]);
 
   const handleCopyLogs = useCallback(async () => {
+    if (!inspectedTask) return;
+    const statusLabel =
+      inspectedTask.status === "failed"
+        ? t("catalog.task_console.status_failed")
+        : inspectedTask.status === "success"
+          ? t("catalog.task_console.status_success")
+          : inspectedTask.status === "cancelled"
+            ? t("common.cancelled")
+            : t("catalog.task_console.status_running");
+
     const lines: string[] = [];
-    lines.push(`${t("catalog.task_console.target_label")}: ${target || "-"}`);
-    lines.push(`${t("catalog.task_console.status_running")}: ${statusText}`);
-    if (errorText) {
-      lines.push(`${t("catalog.task_console.status_failed")}: ${errorText}`);
+    lines.push(`${inspectedTask.title}`);
+    lines.push(
+      `${t("catalog.task_console.target_label")}: ${inspectedTask.target || "-"}`,
+    );
+    lines.push(`${t("catalog.task_console.status_running")}: ${statusLabel}`);
+    if (inspectedTask.errorText) {
+      lines.push(
+        `${t("catalog.task_console.status_failed")}: ${inspectedTask.errorText}`,
+      );
     }
     lines.push("");
-    for (const item of logs) {
+    for (const item of inspectedTask.logs) {
       const time = new Date(item.timestamp).toLocaleTimeString(getIntlLocale());
       lines.push(`[${time}] [${item.level}] ${item.message}`);
     }
@@ -731,200 +945,222 @@ export const PackageTaskConsoleProvider: React.FC<{
         timeout: 2000,
       });
     }
-  }, [errorText, logs, statusText, t, target]);
+  }, [inspectedTask, t]);
 
   const contextValue = useMemo<PackageTaskConsoleContextValue>(
     () => ({
       runWithPackageTask,
+      tasks,
+      activeCount,
+      failedCount,
+      isTargetBusy,
+      isItemBusy,
+      cancelTask,
+      retryTask,
+      removeTask,
+      clearCompletedTasks,
+      inspectTask,
     }),
-    [runWithPackageTask],
+    [
+      activeCount,
+      cancelTask,
+      clearCompletedTasks,
+      failedCount,
+      inspectTask,
+      isItemBusy,
+      isTargetBusy,
+      removeTask,
+      retryTask,
+      runWithPackageTask,
+      tasks,
+    ],
   );
 
-  const progressSnapshot = useMemo<PackageTaskProgressSnapshot>(
-    () => ({
-      status,
-      target,
-      primary: selectPackagePrimaryBar(bars),
-      secondary: selectPackageSecondaryBars(bars),
-      outer,
-      legacy: legacyProgress,
-    }),
-    [bars, legacyProgress, outer, status, target],
-  );
+  const modalType =
+    inspectedTask?.status === "failed"
+      ? ("error" as const)
+      : inspectedTask?.status === "success"
+        ? ("success" as const)
+        : ("primary" as const);
 
-  // The compact view shows a running "progress" session; a failure, or a
-  // session in "always" mode, shows the full console.
-  const compact = feedbackMode === "progress" && status !== "failed";
+  const modalStatusText =
+    inspectedTask?.status === "failed"
+      ? t("catalog.task_console.status_failed")
+      : inspectedTask?.status === "success"
+        ? t("catalog.task_console.status_success")
+        : inspectedTask?.status === "cancelled"
+          ? t("common.cancelled")
+          : t("catalog.task_console.status_running");
 
-  const logPanel = (
-    <div
-      ref={logContainerRef}
-      className="min-h-0 flex-1 overflow-y-auto custom-scrollbar rounded-xl border border-border dark:border-zinc-700 bg-surface-secondary/50 dark:bg-surface-secondary/60 px-3 py-2"
-    >
-      {logs.length === 0 ? (
-        <div className="text-xs text-muted dark:text-zinc-500">
-          {t("catalog.task_console.no_output")}
-        </div>
-      ) : (
-        <div className="flex flex-col gap-1">
-          {logs.map((item) => (
-            <div
-              key={item.id}
-              className={`text-xs font-mono whitespace-pre-wrap break-all ${
-                item.level === "error"
-                  ? "text-rose-600 dark:text-rose-400"
-                  : item.level === "warning"
-                    ? "text-amber-600 dark:text-amber-400"
-                    : item.level === "success"
-                      ? "text-green-600 dark:text-green-400"
-                      : "text-foreground dark:text-zinc-200"
-              }`}
-            >
-              [{new Date(item.timestamp).toLocaleTimeString(getIntlLocale())}]{" "}
-              {item.message}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+  const modalChipColor =
+    inspectedTask?.status === "failed"
+      ? ("danger" as const)
+      : inspectedTask?.status === "success"
+        ? ("success" as const)
+        : inspectedTask?.status === "cancelled"
+          ? ("warning" as const)
+          : ("accent" as const);
 
-  const statusHeader = (
-    <div className="flex min-w-0 items-center gap-2 text-sm">
-      <span className="shrink-0 text-muted dark:text-zinc-400">
-        {t("catalog.task_console.target_label")}:
-      </span>
-      <span className="min-w-0 truncate font-mono">{target || "-"}</span>
-      <Chip
-        size="sm"
-        variant="soft"
-        color={statusChipColor === "primary" ? "accent" : statusChipColor}
-      >
-        <Chip.Label>{statusText}</Chip.Label>
-      </Chip>
-    </div>
-  );
+  const closeInspectModal = useCallback(() => {
+    setInspectedTaskId(null);
+  }, []);
 
   return (
     <PackageTaskConsoleContext.Provider value={contextValue}>
-      <PackageTaskProgressContext.Provider value={progressSnapshot}>
+      <PackageTaskProgressContext.Provider value={inlineSnapshot}>
         {children}
         <UnifiedModal
-          size={compact ? "standard" : "wide"}
-          isOpen={open}
+          size="wide"
+          isOpen={Boolean(inspectedTask)}
           onOpenChange={(nextOpen) => {
-            if (nextOpen) {
-              setOpen(true);
-              return;
-            }
-            closeConsole();
+            if (!nextOpen) closeInspectModal();
           }}
           type={modalType}
           scrollBehavior="inside"
           icon={<LuTerminal size={24} />}
-          title={modalTitle}
-          isDismissable={!running}
+          title={inspectedTask?.title || t("catalog.task_console.title_generic")}
+          isDismissable
           footer={
-            compact ? null : (
-              <>
+            inspectedTask ? (
+              <div className="flex w-full flex-wrap items-center justify-end gap-2">
                 <ModalAction
                   onPress={() => void handleCopyLogs()}
-                  variant={"secondary"}
+                  variant="secondary"
                 >
                   {t("catalog.task_console.copy_logs")}
                 </ModalAction>
+                {inspectedTask.status === "running" ? (
+                  <ModalAction
+                    onPress={() => cancelTask(inspectedTask.id)}
+                    variant="danger-soft"
+                  >
+                    {t("common.cancel")}
+                  </ModalAction>
+                ) : inspectedTask.status === "failed" &&
+                  inspectedTask.canRetry ? (
+                  <ModalAction
+                    onPress={() => {
+                      const id = inspectedTask.id;
+                      closeInspectModal();
+                      retryTask(id);
+                    }}
+                    variant="primary"
+                  >
+                    {t("common.retry")}
+                  </ModalAction>
+                ) : null}
                 <ModalAction
-                  onPress={() => closeConsole()}
-                  isDisabled={running}
-                  variant="primary"
+                  onPress={closeInspectModal}
+                  variant={
+                    inspectedTask.status === "running" ? "primary" : "secondary"
+                  }
                 >
-                  {t("catalog.task_console.close")}
+                  {inspectedTask.status === "running"
+                    ? t("task_center.run_in_background")
+                    : t("catalog.task_console.close")}
                 </ModalAction>
-              </>
-            )
+              </div>
+            ) : null
           }
         >
-          {compact ? (
-            <div className="flex min-w-0 flex-col gap-4">
-              {statusHeader}
-              {/* The bars get their own bounded scroll region (tighter while
-                  the log is open) so a long list of step bars never pushes
-                  the modal body into a second scrollbar at 960x600. */}
-              <div
-                className={cn(
-                  "min-w-0 overflow-y-auto custom-scrollbar",
-                  logExpanded
-                    ? "max-h-[clamp(4.5rem,calc(100vh-30rem),16rem)]"
-                    : "max-h-[clamp(6rem,calc(100vh-18rem),28rem)]",
-                )}
-              >
-                <PackageTaskProgressView snapshot={progressSnapshot} />
+          {inspectedTask ? (
+            <div className="flex h-[min(54vh,32rem)] min-h-[15rem] flex-col gap-3">
+              <div className="flex min-w-0 shrink-0 items-center gap-2 text-sm">
+                <span className="shrink-0 text-muted dark:text-zinc-400">
+                  {t("catalog.task_console.target_label")}:
+                </span>
+                <span className="min-w-0 truncate font-mono">
+                  {inspectedTask.target || "-"}
+                </span>
+                <Chip size="sm" variant="soft" color={modalChipColor}>
+                  <Chip.Label>{modalStatusText}</Chip.Label>
+                </Chip>
               </div>
-              <div className="flex min-w-0 flex-col gap-2">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="self-start"
-                  aria-expanded={logExpanded}
-                  onPress={() => setLogExpanded((prev) => !prev)}
-                >
-                  {logExpanded ? (
-                    <LuChevronDown size={14} />
-                  ) : (
-                    <LuChevronRight size={14} />
-                  )}
-                  {logExpanded
-                    ? t("catalog.task_progress.hide_log")
-                    : t("catalog.task_progress.show_log")}
-                </Button>
-                {logExpanded ? (
-                  <div className="flex h-[min(30vh,16rem)] min-h-[8rem] flex-col">
-                    {logPanel}
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          ) : (
-            <div className="flex h-[min(52vh,32rem)] min-h-[15rem] flex-col gap-3">
-              <div className="shrink-0">{statusHeader}</div>
-              {/* Bars shrink and scroll on their own before the log loses its
-                  guaranteed minimum height. */}
+
               <div className="flex min-h-0 shrink flex-col gap-2">
                 <div className="shrink-0 text-xs text-muted dark:text-zinc-400">
                   {t("catalog.task_console.progress_label")}
                 </div>
                 <div className="min-h-0 overflow-y-auto custom-scrollbar">
-                  <PackageTaskProgressView snapshot={progressSnapshot} />
+                  <PackageTaskProgressView snapshot={inspectedSnapshot} />
                 </div>
               </div>
 
-              {errorText ? (
-                <div className="flex max-h-[55%] shrink-0 flex-col gap-2 overflow-y-auto custom-scrollbar">
+              {inspectedTask.errorText ? (
+                <div className="flex max-h-[50%] shrink-0 flex-col gap-2 overflow-y-auto custom-scrollbar">
                   <ModalNotice
                     tone="danger"
                     role="alert"
                     className="whitespace-pre-wrap break-all"
                   >
-                    {errorText}
+                    {inspectedTask.errorText}
                   </ModalNotice>
                   <FailureHelp
-                    error={errorText}
+                    error={inspectedTask.errorText}
                     topic="packages"
-                    instance={target || undefined}
+                    instance={inspectedTask.target || undefined}
                     fallback="pkg_install"
-                    onLeave={closeConsole}
+                    onLeave={closeInspectModal}
                   />
                 </div>
               ) : null}
 
               <div className="flex min-h-[7rem] flex-1 flex-col space-y-1">
-                <ModalDescription>
-                  {t("catalog.task_console.log_title")}
-                </ModalDescription>
-                {logPanel}
+                <div className="flex items-center justify-between">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="-ml-2 h-7 px-2 text-xs text-muted"
+                    onPress={() => setLogExpanded((v) => !v)}
+                  >
+                    {logExpanded ? (
+                      <LuChevronDown size={14} />
+                    ) : (
+                      <LuChevronRight size={14} />
+                    )}
+                    {t("catalog.task_console.log_title")} (
+                    {inspectedTask.logs.length})
+                  </Button>
+                </div>
+                {logExpanded ? (
+                  <div
+                    ref={logContainerRef}
+                    className="min-h-0 flex-1 overflow-y-auto custom-scrollbar rounded-xl border border-border dark:border-zinc-700 bg-surface-secondary/50 dark:bg-surface-secondary/60 px-3 py-2"
+                  >
+                    {inspectedTask.logs.length === 0 ? (
+                      <div className="text-xs text-muted dark:text-zinc-500">
+                        {t("catalog.task_console.no_output")}
+                      </div>
+                    ) : (
+                      <div className="flex flex-col gap-1">
+                        {inspectedTask.logs.map((item) => (
+                          <div
+                            key={item.id}
+                            className={cn(
+                              "text-xs font-mono whitespace-pre-wrap break-all",
+                              item.level === "error"
+                                ? "text-rose-600 dark:text-rose-400"
+                                : item.level === "warning"
+                                  ? "text-amber-600 dark:text-amber-400"
+                                  : item.level === "success"
+                                    ? "text-green-600 dark:text-green-400"
+                                    : "text-foreground dark:text-zinc-200",
+                            )}
+                          >
+                            [
+                            {new Date(item.timestamp).toLocaleTimeString(
+                              getIntlLocale(),
+                            )}
+                            ] {item.message}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : null}
               </div>
             </div>
-          )}
+          ) : null}
         </UnifiedModal>
       </PackageTaskProgressContext.Provider>
     </PackageTaskConsoleContext.Provider>
@@ -934,13 +1170,9 @@ export const PackageTaskConsoleProvider: React.FC<{
 export const usePackageTaskConsole = (): PackageTaskConsoleContextValue =>
   useContext(PackageTaskConsoleContext);
 
-// Live progress of the running package task session, for pages that show it
-// inline (feedbackMode "inline").
 export const usePackageTaskProgress = (): PackageTaskProgressSnapshot =>
   useContext(PackageTaskProgressContext);
 
-// Inline progress of the running package task session; renders nothing unless a
-// session is running.
 export const PackageTaskProgress: React.FC<{ className?: string }> = ({
   className,
 }) => {

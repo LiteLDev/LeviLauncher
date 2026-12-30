@@ -329,8 +329,8 @@ const CurseForgeModPage: React.FC = () => {
     const displayName = mod?.name || file.displayName || file.fileName;
     const taskTitle = `${t("curseforge.install.installing_title")}: ${displayName}`;
     setInstallModalOpen(false);
-    toast(t("task_center.started_in_background"), {
-      description: taskTitle,
+    toast(t("curseforge.install.installing_title"), {
+      description: displayName,
       variant: "default",
       timeout: 2200,
     });
@@ -509,8 +509,8 @@ const CurseForgeModPage: React.FC = () => {
     const displayName = mod?.name || file.displayName || file.fileName;
     const taskTitle = `${t("curseforge.install.installing_title")}: ${displayName}`;
     setInstallModalOpen(false);
-    toast(t("task_center.started_in_background"), {
-      description: taskTitle,
+    toast(t("curseforge.install.installing_title"), {
+      description: displayName,
       variant: "default",
       timeout: 2200,
     });

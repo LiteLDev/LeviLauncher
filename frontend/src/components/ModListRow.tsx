@@ -1,6 +1,6 @@
-import { Button, Checkbox, Spinner, Switch } from "@heroui/react";
+import { Button, Checkbox, Spinner, Switch, Tooltip } from "@heroui/react";
 import { useTranslation } from "react-i18next";
-import { LuDownload } from "react-icons/lu";
+import { LuDownload, LuFolderOpen } from "react-icons/lu";
 import type { ReactNode } from "react";
 import type { ResourceItem } from "@/utils/resourceItem";
 import { ResourceIcon } from "@/components/resource/ResourceIcon";
@@ -16,7 +16,8 @@ type Props = {
   busy: boolean;
   active: boolean;
   onSelect: () => void;
-  onOpen: () => void;
+  onOpen?: () => void;
+  onFolder?: () => void;
   onToggle: (enabled: boolean) => void;
   onUpdate: () => void;
   menu: ReactNode;
@@ -34,6 +35,7 @@ export function ModListRow({
   active,
   onSelect,
   onOpen,
+  onFolder,
   onToggle,
   onUpdate,
   menu,
@@ -66,12 +68,21 @@ export function ModListRow({
           </Checkbox.Control>
         </Checkbox.Content>
       </Checkbox>
-      <button
-        type="button"
-        onClick={onOpen}
+      <div
+        onDoubleClick={onOpen}
+        onKeyDown={
+          onOpen
+            ? (e) => {
+                if (e.key === "Enter") onOpen();
+              }
+            : undefined
+        }
+        tabIndex={onOpen ? 0 : undefined}
         title={hint}
-        aria-label={t("audit.mods.view_details", { name })}
-        className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-left focus-visible:outline-focus"
+        className={cn(
+          "flex min-w-0 flex-1 items-center gap-3 rounded-lg text-left select-none focus-visible:outline-focus",
+          onOpen && "cursor-pointer",
+        )}
       >
         <ResourceIcon
           srcs={item.icons}
@@ -103,8 +114,17 @@ export function ModListRow({
             </span>
           )}
         </span>
-      </button>
-      <div className="flex shrink-0 items-center gap-2">
+      </div>
+      <div className="flex shrink-0 items-center gap-1 text-muted">
+        {onFolder && (
+          <Tooltip>
+            <Button isIconOnly size="sm" variant="ghost" onPress={onFolder}
+              aria-label={t("common.open_folder") + " " + name}>
+              <LuFolderOpen size={16} />
+            </Button>
+            <Tooltip.Content>{t("common.open_folder")}</Tooltip.Content>
+          </Tooltip>
+        )}
         {active ? (
           <span
             role="status"

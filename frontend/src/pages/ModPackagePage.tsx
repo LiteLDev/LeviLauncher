@@ -1312,8 +1312,8 @@ const ModPackagePage: React.FC = () => {
     // so the user can keep browsing without being blocked.
     setInstallDialogOpen(false);
     setInstallDialogTriggerVersion("");
-    toast(t("task_center.started_in_background"), {
-      description: taskTitle,
+    toast(actionLabel, {
+      description: pkgDisplayName,
       variant: "default",
       timeout: 2200,
     });

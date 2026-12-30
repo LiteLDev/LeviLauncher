@@ -1055,9 +1055,7 @@ export const PackageTaskConsoleProvider: React.FC<{
                     inspectedTask.status === "running" ? "primary" : "secondary"
                   }
                 >
-                  {inspectedTask.status === "running"
-                    ? t("task_center.run_in_background")
-                    : t("catalog.task_console.close")}
+                  {t("catalog.task_console.close")}
                 </ModalAction>
               </div>
             ) : null

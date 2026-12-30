@@ -8,7 +8,10 @@ import {
   UpdatePackageTask,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
 import { useModIntelligence } from "@/utils/ModIntelligenceContext";
-import { normalizeIdentifierLookupKey } from "@/utils/modIntelligenceResolver";
+import {
+  isNewerVersion,
+  normalizeIdentifierLookupKey,
+} from "@/utils/modIntelligenceResolver";
 import { usePackageTaskConsole } from "@/utils/PackageTaskConsoleContext";
 import {
   curseForgeProjectOf,
@@ -165,7 +168,15 @@ export function usePackageUpdates(instanceName: string) {
       });
     };
 
+    const groupedKeys = new Set<string>();
     for (const group of snapshot.pkgGroupItems || []) {
+      const groupKey = normalizeIdentifierLookupKey(
+        group.pkgState?.identifierKey ||
+          group.pkgState?.identifier ||
+          group.identifierKey ||
+          group.identifier,
+      );
+      if (groupKey) groupedKeys.add(groupKey);
       if (
         group.pkgState?.sourceType === "unique" &&
         group.pkgState?.canUpdate
@@ -179,16 +190,20 @@ export function usePackageUpdates(instanceName: string) {
         );
       }
     }
-    for (const state of snapshot.modPackageStateByFolder?.values() || []) {
-      if (state.sourceType === "unique" && state.canUpdate) {
-        addFromState(
-          state.identifier,
-          state.identifierKey,
-          state.packageName,
-          "",
-          state.targetVersion,
-        );
-      }
+    for (const item of snapshot.normalItems || []) {
+      const state = item.pkgState;
+      if (state.sourceType !== "unique" || !state.canUpdate) continue;
+      const key = normalizeIdentifierLookupKey(
+        state.identifierKey || state.identifier,
+      );
+      if (key && groupedKeys.has(key)) continue;
+      addFromState(
+        state.identifier,
+        state.identifierKey,
+        state.packageName,
+        item.mod?.version || "",
+        state.targetVersion,
+      );
     }
     return map;
   }, [getInstanceSnapshot, normalizedInstance, snapshotRevision]);
@@ -302,10 +317,14 @@ export function usePackageUpdates(instanceName: string) {
       }
       const cat = catalogUpdates.get(key);
       if (cat?.kind === "catalog" && !isIgnored(cat)) {
+        const currentVersion = pkg.version || cat.currentVersion;
+        if (!isNewerVersion(cat.targetVersion, currentVersion)) {
+          continue;
+        }
         map.set(key, {
           ...cat,
           name: metaFor(pkg.identifier)?.name || pkg.name || cat.name,
-          currentVersion: pkg.version || cat.currentVersion,
+          currentVersion,
         });
         continue;
       }
@@ -356,8 +375,8 @@ export function usePackageUpdates(instanceName: string) {
         ? `${t("mods.action_update")}: ${items[0].name}`
         : t("task_center.batch_update_title", { count: items.length });
 
-      toast(t("task_center.started_in_background"), {
-        description: taskTitle,
+      toast(isSingle ? t("mods.action_update") : taskTitle, {
+        description: isSingle ? items[0].name : undefined,
         variant: "default",
         timeout: 2200,
       });

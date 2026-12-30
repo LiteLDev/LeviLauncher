@@ -52,7 +52,6 @@ const ERR_PKG_REQUIRED_BY_DEPENDENTS =
 const ERR_PKG_DEMOTED_TO_DEPENDENCY =
   "ERR_PKG_DEMOTED_TO_DEPENDENCY";
 type TFunc = (key: string, opts?: Record<string, unknown>) => string;
-export type TabKey = "all" | "normal" | "packages";
 export type VisibleItem = ModListItem | PackageGroupItem;
 
 type TaskLogLevel = "info" | "success" | "warning" | "error";
@@ -140,7 +139,6 @@ export const useModsPage = (
     key: string;
     direction: "asc" | "desc";
   }>({ key: "name", direction: "asc" });
-  const [tabKey, setTabKey] = useState<TabKey>("all");
   const [gameVersion, setGameVersion] = useState("");
   const [pkgInstallStateByIdentifier, setPackageInstallStateByIdentifier] =
     useState<Map<string, PackageInstallState>>(new Map());
@@ -385,20 +383,6 @@ export const useModsPage = (
     );
   }, [normalMods, onlyEnabled, enabledByFolder, query]);
 
-  const sortedNormalMods = useMemo(() => {
-    const items = [...filteredNormalMods];
-    if (sortConfig.key === "name") {
-      items.sort((a, b) => {
-        const nameA = String(a.name || "").toLowerCase();
-        const nameB = String(b.name || "").toLowerCase();
-        if (nameA < nameB) return sortConfig.direction === "asc" ? -1 : 1;
-        if (nameA > nameB) return sortConfig.direction === "asc" ? 1 : -1;
-        return 0;
-      });
-    }
-    return items;
-  }, [filteredNormalMods, sortConfig]);
-
   const baseNormalItemsByFolder = useMemo(() => {
     const map = new Map<string, ModListItem>();
     for (const item of baseNormalItems) {
@@ -408,7 +392,7 @@ export const useModsPage = (
   }, [baseNormalItems]);
 
   const normalItems = useMemo<ModListItem[]>(() => {
-    return sortedNormalMods.map((mod) => {
+    return filteredNormalMods.map((mod) => {
       const folder = resolveModFolder(mod);
       const baseItem = baseNormalItemsByFolder.get(folder);
       const rawPkgState =
@@ -427,7 +411,7 @@ export const useModsPage = (
   }, [
     baseNormalItemsByFolder,
     modPackageStateByFolder,
-    sortedNormalMods,
+    filteredNormalMods,
   ]);
 
   const filteredPackageItems = useMemo(() => {
@@ -453,18 +437,6 @@ export const useModsPage = (
     });
   }, [allPackageGroupItems, onlyEnabled, query]);
 
-  const pkgGroupItems = useMemo(() => {
-    const items = [...filteredPackageItems];
-    items.sort((a, b) => {
-      const nameA = String(a.packageName || "").toLowerCase();
-      const nameB = String(b.packageName || "").toLowerCase();
-      if (nameA < nameB) return sortConfig.direction === "asc" ? -1 : 1;
-      if (nameA > nameB) return sortConfig.direction === "asc" ? 1 : -1;
-      return 0;
-    });
-    return items;
-  }, [filteredPackageItems, sortConfig.direction]);
-
   const eligible = React.useCallback((item: VisibleItem) => {
     const state = item.pkgState;
     return state.sourceType === "unique" && state.canUpdate && !isIgnored(state) &&
@@ -473,15 +445,15 @@ export const useModsPage = (
   }, [isIgnored]);
 
   const visibleItems = useMemo<VisibleItem[]>(() => {
-    const base =
-      tabKey === "normal"
-        ? normalItems
-        : tabKey === "packages"
-          ? pkgGroupItems
-          : [...normalItems, ...pkgGroupItems];
-    if (!onlyUpdatable) return base;
-    return base.filter(eligible);
-  }, [pkgGroupItems, normalItems, tabKey, onlyUpdatable, eligible]);
+    const items: VisibleItem[] = [...normalItems, ...filteredPackageItems];
+    const name = (item: VisibleItem) =>
+      item.kind === "mod" ? item.mod.name : item.packageName;
+    const direction = sortConfig.direction === "asc" ? 1 : -1;
+    const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+    return (onlyUpdatable ? items.filter(eligible) : items).sort(
+      (a, b) => direction * collator.compare(name(a), name(b)),
+    );
+  }, [filteredPackageItems, normalItems, onlyUpdatable, eligible, sortConfig.direction]);
 
   const allUpdatableItems = useMemo<VisibleItem[]>(() => {
     const unique = new Map<string, VisibleItem>();
@@ -575,10 +547,6 @@ export const useModsPage = (
     if (!activeDeleteBlocked) return "";
     return resolveErrorText(t, ERR_PKG_REQUIRED_BY_DEPENDENTS);
   }, [activeDeleteBlocked, t]);
-
-  useEffect(() => {
-    setSelectedKeys(new Set());
-  }, [tabKey]);
 
   useEffect(() => {
     setSelectedKeys((prev) => {
@@ -885,7 +853,6 @@ ${t(`errors.explain.${cause}`)}` : message,
   }, [modsInfo, scrollRef]);
 
   const filtered = filteredNormalMods;
-  const sortedItems = sortedNormalMods;
 
   const handleSort = (key: string) => {
     let direction: "asc" | "desc" = "asc";
@@ -1162,8 +1129,8 @@ ${t(`errors.explain.${cause}`)}` : message,
 
     const itemKeys = updatableItems.map(itemKey);
 
-    toast(t("task_center.started_in_background"), {
-      description: taskTitle,
+    toast(isSingle ? t("mods.action_update") : taskTitle, {
+      description: isSingle ? firstLabel : undefined,
       variant: "default",
       timeout: 2200,
     });
@@ -1792,12 +1759,13 @@ ${t(`errors.explain.${cause}`)}` : message,
     void openModsDirectory(name);
   };
 
-  const openModFolder = async (mod: types.ModInfo) => {
+  const openFolderByName = async (folder: string) => {
     const name = activeVersionName;
     if (!name) return;
-
-    const folder = resolveModFolder(mod);
-    if (!folder) return;
+    if (!folder) {
+      await openModsDirectory(name);
+      return;
+    }
 
     let modPath: string;
     try {
@@ -1810,6 +1778,19 @@ ${t(`errors.explain.${cause}`)}` : message,
       return;
     }
     await openDirectory(modPath);
+  };
+
+  const openModFolder = async (mod: types.ModInfo) => {
+    const folder = resolveModFolder(mod);
+    if (!folder) return;
+    await openFolderByName(folder);
+  };
+
+  const openPackageGroupFolder = async (group: PackageGroupItem) => {
+    const folder =
+      group.folders[0] ||
+      (group.mods[0] ? resolveModFolder(group.mods[0]) : "");
+    await openFolderByName(folder);
   };
 
   const toggleModEnabled = async (modFolder: string, val: boolean) => {
@@ -1916,8 +1897,6 @@ ${t(`errors.explain.${cause}`)}` : message,
     setOnlyEnabled,
     selectedKeys,
     sortConfig,
-    tabKey,
-    setTabKey,
     gameVersion,
     pkgSourceLoaded,
     pkgSyncStatus,
@@ -1977,9 +1956,6 @@ ${t(`errors.explain.${cause}`)}` : message,
     ERR_ALREADY_LATEST,
 
     filtered,
-    sortedItems,
-    normalItems,
-    pkgGroupItems,
     visibleItems,
     hasInstalledItems: baseNormalItems.length > 0 || allPackageGroupItems.length > 0,
     modsByFolder,
@@ -2011,6 +1987,7 @@ ${t(`errors.explain.${cause}`)}` : message,
     handleDeleteCurrentTarget,
     openFolder,
     openModFolder,
+    openPackageGroupFolder,
     toggleModEnabled,
     togglePackageGroupEnabled,
     getModPackageState,

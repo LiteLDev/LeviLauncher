@@ -26,7 +26,7 @@ async function run() {
     assert.equal(await catalogCard.locator("img").getAttribute("src"), "/src/assets/images/LeviLamina.png");
     const curseCard = packageCards.filter({ hasText: "Fixture CF Addon" });
     await curseCard.getByText(source.curseforge, { exact: true }).waitFor();
-    await curseCard.getByText("12.3K").waitFor();
+    await curseCard.getByText("1.2万", { exact: true }).waitFor();
     // A package no market has is described by its package file.
     const localCard = packageCards.filter({ hasText: "Local package" });
     await localCard.getByText(source["lip-local"], { exact: true }).waitFor();
@@ -76,11 +76,32 @@ async function run() {
     await navigate("/mods");
     const modCards = page.getByTestId("mod-card");
     await modCards.filter({ hasText: "Hand mod" }).waitFor();
-    const managedMod = modCards.filter({ has: page.getByRole("heading", { name: "Managed Mod" }) });
+    const managedMod = modCards.filter({ hasText: "Managed Mod" });
     await managedMod.waitFor();
     assert.equal(await managedMod.getByText("ManagedModDll", { exact: true }).count(), 0);
     assert.equal(await managedMod.locator("img").getAttribute("src"), "/src/assets/images/LeviLamina.png");
     assert.equal(await modCards.filter({ hasText: "Hand mod" }).locator("img").count(), 0);
+
+    const modsPage = page.locator("#mods-drop-zone");
+    assert.equal(await modsPage.getByRole("tab").count(), 0);
+    const search = modsPage.getByRole("textbox");
+    await search.fill("Hand");
+    await managedMod.waitFor({ state: "hidden" });
+    await modsPage.getByRole("button", { name: translations.audit.mods.clear_search }).click();
+    await managedMod.waitFor();
+    await modsPage.getByText(translations.mods.only_enabled, { exact: true }).click();
+    await modsPage.getByRole("button", { name: translations.audit.mods.clear_filters }).click();
+    await managedMod.waitFor();
+
+    const handMod = modCards.filter({ hasText: "Hand mod" });
+    await managedMod.getByText("Managed Mod").click();
+    assert.equal(await managedMod.getByRole("checkbox").isChecked(), false);
+    assert.equal(new URL(page.url()).hash, "#/mods");
+    await handMod.getByText("Hand mod").dblclick();
+    assert.equal(new URL(page.url()).hash, "#/mods");
+    await managedMod.getByText("Managed Mod").dblclick();
+    await page.waitForFunction(() => location.hash !== "#/mods");
+    assert.notEqual(new URL(page.url()).hash, "#/mods");
 
     // A CurseForge project's page tells it is installed, shows the README of
     // its GitHub source, and sanitizes its description.

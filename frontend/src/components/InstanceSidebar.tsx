@@ -99,6 +99,22 @@ export const InstanceSidebar: React.FC<InstanceSidebarProps> = ({
   const [players, setPlayers] = useState<string[]>([]);
   const [playerGamertagMap, setPlayerGamertagMap] = useState<Record<string, string>>({});
   const [selectedPlayer, setSelectedPlayer] = useState("");
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(min-width: 768px)").matches
+      : true,
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return;
+    }
+    const mq = window.matchMedia("(min-width: 768px)");
+    const onChange = (event: MediaQueryListEvent) => setIsDesktop(event.matches);
+    setIsDesktop(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   const stateInstance =
     location.pathname === ROUTES.instanceSettings
@@ -407,10 +423,10 @@ export const InstanceSidebar: React.FC<InstanceSidebarProps> = ({
     <img
       src={logoUrl}
       alt=""
-      className="size-6 shrink-0 rounded-lg object-cover shadow-xs"
+      className="size-7 shrink-0 rounded-lg object-cover shadow-xs"
     />
   ) : (
-    <LuBox size={16} className="shrink-0 text-brand-600 dark:text-brand-400" />
+    <LuBox size={18} className="shrink-0 text-brand-600 dark:text-brand-400" />
   );
 
   const instanceMenu = (
@@ -457,16 +473,16 @@ export const InstanceSidebar: React.FC<InstanceSidebarProps> = ({
         aria-current={active ? "page" : undefined}
         onClick={() => handleSelectNav(item.route)}
         className={cn(
-          "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-[13px] transition-colors duration-150 select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
+          "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-sm transition-colors duration-150 select-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
           active
             ? "bg-brand-500/12 text-brand-700 dark:text-brand-300 font-semibold"
-            : "text-muted hover:bg-surface-secondary/75 hover:text-foreground font-medium",
+            : "text-foreground/75 hover:bg-surface-secondary/75 hover:text-foreground font-medium",
         )}
       >
         {item.icon}
         <span className="min-w-0 flex-1 truncate">{item.label}</span>
         {item.badge ? (
-          <span className="shrink-0 rounded-full bg-brand-500/15 px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular-nums text-brand-700 dark:text-brand-300">
+          <span className="shrink-0 rounded-full bg-brand-500/15 px-1.5 py-0.5 text-xs font-semibold leading-none tabular-nums text-brand-700 dark:text-brand-300">
             {item.badge}
           </span>
         ) : null}
@@ -474,10 +490,10 @@ export const InstanceSidebar: React.FC<InstanceSidebarProps> = ({
     );
   };
 
-  return (
-    <>
-      {/* Narrow window compact bar (< 768px) */}
-      <div className="flex md:hidden shrink-0 items-center gap-2 px-4 pt-[var(--content-pt)] pb-1">
+  if (!isDesktop) {
+    return (
+      /* Narrow window compact bar (< 768px) */
+      <div className="flex shrink-0 items-center gap-2 px-4 pt-[var(--content-pt)] pb-1">
         <Dropdown>
           <Button
             size="sm"
@@ -589,11 +605,14 @@ export const InstanceSidebar: React.FC<InstanceSidebarProps> = ({
           </span>
         ) : null}
       </div>
+    );
+  }
 
-      {/* Desktop secondary instance sidebar (>= 768px) */}
+  return (
+      /* Desktop secondary instance sidebar (>= 768px) */
       <aside
         aria-label={t("launcherpage.content_manage")}
-        className="hidden md:flex w-[168px] shrink-0 pt-[var(--content-pt)] pb-4 pl-4"
+        className="flex w-[184px] shrink-0 pt-[var(--content-pt)] pb-4 pl-4"
       >
         <div
           className={cn(
@@ -604,17 +623,17 @@ export const InstanceSidebar: React.FC<InstanceSidebarProps> = ({
           <div className="shrink-0 border-b border-border/60 p-2 dark:border-white/10">
             {(() => {
               const info = (
-                <div className="flex min-w-0 flex-1 items-center gap-2">
+                <div className="flex min-w-0 flex-1 items-center gap-2.5">
                   {instanceIcon}
                   <div className="min-w-0 flex-1">
                     <div
-                      className="truncate text-sm font-semibold text-foreground leading-tight"
+                      className="truncate text-[15px] font-bold text-foreground leading-tight"
                       title={activeInstance}
                     >
                       {activeInstance || t("contentpage.none")}
                     </div>
                     {activeMeta?.gameVersion && (
-                      <div className="mt-0.5 truncate text-[11px] tabular-nums text-muted leading-tight">
+                      <div className="mt-0.5 truncate text-xs tabular-nums text-muted leading-tight">
                         {activeMeta.gameVersion}
                       </div>
                     )}
@@ -646,24 +665,24 @@ export const InstanceSidebar: React.FC<InstanceSidebarProps> = ({
                       variant="ghost"
                       size="sm"
                       isDisabled={navLocked}
-                      className="flex h-7 w-full items-center justify-between gap-2 rounded-xl px-2 text-left text-xs font-medium text-muted hover:bg-surface-secondary hover:text-foreground"
+                      className="flex h-8 w-full items-center justify-between gap-2 rounded-xl px-2 text-left text-[13px] font-medium text-foreground/75 hover:bg-surface-secondary hover:text-foreground"
                     >
                       <span className="flex min-w-0 flex-1 items-center gap-2">
-                        <LuUser size={13} className="shrink-0" />
+                        <LuUser size={14} className="shrink-0" />
                         <span className="truncate" title={playerDisplayName}>
                           {playerDisplayName}
                         </span>
                       </span>
-                      <LuChevronsUpDown size={12} className="shrink-0 opacity-70" />
+                      <LuChevronsUpDown size={13} className="shrink-0 opacity-70" />
                     </Button>
                     {playerMenu}
                   </Dropdown>
                 ) : (
                   <div
-                    className="flex h-7 items-center gap-2 rounded-xl px-2 text-xs text-muted"
+                    className="flex h-7 items-center gap-2 rounded-xl px-2 text-[13px] text-foreground/75"
                     title={playerDisplayName}
                   >
-                    <LuUser size={13} className="shrink-0 opacity-80" />
+                    <LuUser size={14} className="shrink-0 opacity-80" />
                     <span className="truncate">{playerDisplayName}</span>
                   </div>
                 )}
@@ -686,11 +705,11 @@ export const InstanceSidebar: React.FC<InstanceSidebarProps> = ({
                   type="button"
                   disabled={navLocked}
                   onClick={() => tryNavigate(entry.route)}
-                  className="flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left text-[13px] font-medium text-muted transition-colors duration-150 hover:bg-surface-secondary/75 hover:text-foreground select-none cursor-pointer disabled:opacity-50"
+                  className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-sm font-medium text-foreground/75 transition-colors duration-150 hover:bg-surface-secondary/75 hover:text-foreground select-none cursor-pointer disabled:opacity-50"
                 >
                   <Icon className={cn("h-4 w-4 shrink-0", entry.color)} />
                   <span className="min-w-0 flex-1 truncate">{label}</span>
-                  <LuArrowUpRight size={13} className="shrink-0 opacity-50" />
+                  <LuArrowUpRight size={14} className="shrink-0 opacity-50" />
                 </button>
               );
             })}
@@ -701,7 +720,6 @@ export const InstanceSidebar: React.FC<InstanceSidebarProps> = ({
           </div>
         </div>
       </aside>
-    </>
   );
 };
 

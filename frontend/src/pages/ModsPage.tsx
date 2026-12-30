@@ -450,22 +450,17 @@ export const ModsPage: React.FC = () => {
                     onUpdate={() => void mp.handleUpdateMod(mod)}
                     menu={
                         <Dropdown>
-                          <Tooltip>
-                            <Button
-                              isIconOnly
-                              size="sm"
-                              variant={"ghost"}
-                              className={"text-muted"}
-                              aria-label={t("audit.mods.more_actions", {
-                                name: mod.name,
-                              })}
-                            >
-                              <FaEllipsisVertical />
-                            </Button>
-                            <Tooltip.Content>
-                              {t("audit.mods.more_actions", { name: mod.name })}
-                            </Tooltip.Content>
-                          </Tooltip>
+                          <Button
+                            isIconOnly
+                            size="sm"
+                            variant={"ghost"}
+                            className={"text-muted"}
+                            aria-label={t("audit.mods.more_actions", {
+                              name: mod.name,
+                            })}
+                          >
+                            <FaEllipsisVertical />
+                          </Button>
                           <AdaptiveDropdownPopover
                             className={COMPONENT_STYLES.dropdown.content}
                           >
@@ -558,24 +553,17 @@ export const ModsPage: React.FC = () => {
                   onUpdate={() => void mp.handleUpdatePackageGroup(pkgItem)}
                   menu={
                       <Dropdown>
-                        <Tooltip>
-                          <Button
-                            isIconOnly
-                            size="sm"
-                            variant={"ghost"}
-                            className={"text-muted"}
-                            aria-label={t("audit.mods.more_actions", {
-                              name: pkgItem.packageName,
-                            })}
-                          >
-                            <FaEllipsisVertical />
-                          </Button>
-                          <Tooltip.Content>
-                            {t("audit.mods.more_actions", {
-                              name: pkgItem.packageName,
-                            })}
-                          </Tooltip.Content>
-                        </Tooltip>
+                        <Button
+                          isIconOnly
+                          size="sm"
+                          variant={"ghost"}
+                          className={"text-muted"}
+                          aria-label={t("audit.mods.more_actions", {
+                            name: pkgItem.packageName,
+                          })}
+                        >
+                          <FaEllipsisVertical />
+                        </Button>
                         <AdaptiveDropdownPopover
                           className={COMPONENT_STYLES.dropdown.content}
                         >

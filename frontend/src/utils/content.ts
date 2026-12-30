@@ -44,6 +44,10 @@ type ContentPathRoots = {
   screenshots?: string;
 };
 
+export function usesSharedSkinPacks(packageType?: string, gameVersion?: string): boolean {
+  return packageType === "uwp" || Boolean(gameVersion && compareVersions(gameVersion, "1.26.0") > 0);
+}
+
 export function isContentTransferTarget(
   source: { packageType?: string; isIsolation?: boolean; isPreview?: boolean },
   target: { packageType?: string; enableIsolation?: boolean; type?: string },

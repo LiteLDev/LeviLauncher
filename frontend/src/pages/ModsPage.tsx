@@ -370,7 +370,11 @@ export const ModsPage: React.FC = () => {
                 <Tooltip>
                 <Button isIconOnly size="sm" variant="ghost" aria-label={t("common.refresh")}
                   className="text-muted hover:text-foreground"
-                  onPress={() => { setDismissedWarning(""); void refreshPackages({markets: true}); void mp.refreshAll(); }}
+                  onPress={() => {
+                    setDismissedWarning("");
+                    void refreshPackages({ markets: true });
+                    void mp.refreshAll({ reloadSource: true });
+                  }}
                   isDisabled={mp.loading}>
                   <FaSync className={mp.loading ? "animate-spin" : ""} size={14} />
                 </Button>

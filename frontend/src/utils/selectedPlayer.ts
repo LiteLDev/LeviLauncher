@@ -1,6 +1,5 @@
 const PLAYER_KEY = "ll.selectedPlayerByInstance.v1";
 const LAST_ROUTE_KEY = "ll.lastInstanceManageRoute.v1";
-const PLAYER_EVENT = "ll:selected-player-changed";
 
 const readMap = (): Record<string, string> => {
   try {
@@ -24,34 +23,10 @@ export const saveSelectedPlayer = (instanceName: string, player: string): void =
   if (!key || !value) return;
   try {
     const map = readMap();
-    const changed = map[key] !== value;
+    if (map[key] === value) return;
     map[key] = value;
     localStorage.setItem(PLAYER_KEY, JSON.stringify(map));
-    localStorage.setItem("content.selectedPlayer", value);
-    if (changed && typeof window !== "undefined") {
-      window.dispatchEvent(
-        new CustomEvent(PLAYER_EVENT, {
-          detail: { instanceName: key, player: value },
-        }),
-      );
-    }
   } catch {}
-};
-
-export const subscribeSelectedPlayer = (
-  instanceName: string,
-  listener: (player: string) => void,
-): (() => void) => {
-  const key = String(instanceName || "").trim();
-  if (!key || typeof window === "undefined") return () => {};
-  const handler = (event: Event) => {
-    const detail = (event as CustomEvent<{ instanceName?: string; player?: string }>).detail;
-    if (detail?.instanceName === key && detail.player) {
-      listener(detail.player);
-    }
-  };
-  window.addEventListener(PLAYER_EVENT, handler);
-  return () => window.removeEventListener(PLAYER_EVENT, handler);
 };
 
 export const readLastManageRoute = (): string => {

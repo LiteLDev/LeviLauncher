@@ -1,5 +1,5 @@
 import DefaultAppIcon from "@/assets/images/appicon.png";
-import { EMPTY_CONTENT_ROOTS, isContentTransferTarget } from "@/utils/content";
+import { isContentTransferTarget, usesSharedSkinPacks } from "@/utils/content";
 import { openDirectory } from "@/utils/explorer";
 import { ModalDescription, ModalPanel, ModalProgress } from "@/components/ModalPrimitives";
 import { PagePagination } from "@/components/PagePagination";
@@ -49,33 +49,21 @@ import { UnifiedModal } from "@/components/UnifiedModal";
 import { useFreshResourcePackages } from "@/utils/resourcePackages";
 import { useManagedContent } from "@/hooks/useManagedContent";
 import { ContentResourceCard } from "@/components/resource/ContentResourceCard";
-import { useLocation } from "react-router-dom";
 import {
   GetVersionMeta,
   GetVersionLogoDataUrl,
   ListVersionMetas,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/versionservice";
-import { GetLocalUserGamertag } from "bindings/github.com/liteldev/LeviLauncher/internal/app/userservice";
 import {
-  GetContentRoots,
   GetSkinPackDirectories,
   ListPackDetailsForVersion,
   DeletePack,
   TransferPackToVersion,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/contentservice";
 import { PackType } from "bindings/github.com/liteldev/LeviLauncher/internal/packages/models";
-import * as types from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
 import { readCurrentVersionName } from "@/utils/currentVersion";
-import {
-  readSelectedPlayer,
-  saveSelectedPlayer,
-  subscribeSelectedPlayer,
-} from "@/utils/selectedPlayer";
+import { useInstancePlayer } from "@/utils/InstancePlayerContext";
 import { compareVersions } from "@/utils/version";
-import {
-  getPlayerGamertagMap,
-  listPlayers,
-} from "@/utils/content";
 import * as minecraft from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
 import { PageContainer } from "@/components/PageContainer";
 import { LAYOUT } from "@/constants/layout";
@@ -104,13 +92,10 @@ export default function SkinPacksPage() {
   const { refresh: refreshPackages } = useFreshResourcePackages();
   const { uninstallInstead, guard, uninstallModal } = useManagedContent(() => void refreshAll());
   const { t } = useTranslation();
-  const location = useLocation();
   const [loading, setLoading] = React.useState<boolean>(true);
-  const [currentVersionName, setCurrentVersionName] =
-    React.useState<string>("");
-  const [roots, setRoots] = React.useState<types.ContentRoots>(EMPTY_CONTENT_ROOTS);
-  const [selectedPlayer, setSelectedPlayer] = React.useState<string>("");
-  const playerWasChosen = React.useRef(Boolean(location.state?.player));
+  const {
+    currentVersionName, roots, selectedPlayer: instancePlayer, playersLoading, refreshPlayers,
+  } = useInstancePlayer();
   const [packs, setPacks] = React.useState<any[]>([]);
   const [skinPackDirectories, setSkinPackDirectories] = React.useState<string[]>([]);
   const packsLoadGeneration = React.useRef(0);
@@ -125,6 +110,7 @@ export default function SkinPacksPage() {
     setOpen: delCfmOnOpenChange,
   } = useOverlayState();
   const [isSharedMode, setIsSharedMode] = React.useState<boolean>(false);
+  const selectedPlayer = isSharedMode ? "" : instancePlayer;
   const {
     isOpen: delManyCfmOpen,
     open: delManyCfmOnOpen,
@@ -180,85 +166,20 @@ export default function SkinPacksPage() {
 
 
   const refreshAll = React.useCallback(
-    async (silent?: boolean, forcePlayer?: string) => {
+    async (silent?: boolean) => {
       const generation = ++packsLoadGeneration.current;
       if (!silent) setLoading(true);
-      const name = readCurrentVersionName();
-      setCurrentVersionName(name);
+      const name = currentVersionName;
       try {
         if (!name) {
-          setRoots(EMPTY_CONTENT_ROOTS);
-          setSelectedPlayer("");
           setPacks([]);
           setSkinPackDirectories([]);
         } else {
-          const r = await GetContentRoots(name);
+          const meta = await GetVersionMeta(name).catch(() => null);
           if (generation !== packsLoadGeneration.current) return;
-          const safe = r || EMPTY_CONTENT_ROOTS;
-          setRoots(safe);
-
-          let meta: any = {};
-          try {
-            meta = await GetVersionMeta(name);
-          } catch {}
-          if (generation !== packsLoadGeneration.current) return;
-          const isShared =
-            safe.packageType === "uwp" || (meta.gameVersion && compareVersions(meta.gameVersion, "1.26.0") > 0);
+          const isShared = usesSharedSkinPacks(roots.packageType, meta?.gameVersion);
           setIsSharedMode(isShared);
-
-          let nextPlayer = forcePlayer;
-          let names: string[] = [];
-
-          if (isShared) {
-            setSelectedPlayer("");
-            nextPlayer = "";
-          } else {
-            names = safe.usersRoot ? await listPlayers(safe.usersRoot) : [];
-            if (generation !== packsLoadGeneration.current) return;
-
-            if (nextPlayer === undefined) {
-              const passedPlayer =
-                location?.state?.player || readSelectedPlayer(name);
-              if (passedPlayer && names.includes(passedPlayer)) {
-                playerWasChosen.current = true;
-              }
-              nextPlayer =
-                selectedPlayer && names.includes(selectedPlayer)
-                  ? selectedPlayer
-                  : names.includes(passedPlayer)
-                    ? passedPlayer
-                    : names[0] || "";
-              setSelectedPlayer(nextPlayer || "");
-              if (nextPlayer) saveSelectedPlayer(name, nextPlayer);
-            }
-
-            (async () => {
-              if (safe.usersRoot) {
-                const map = await getPlayerGamertagMap(safe.usersRoot);
-                if (generation !== packsLoadGeneration.current) return;
-
-                if (forcePlayer === undefined && !playerWasChosen.current) {
-                  try {
-                    const tag = await GetLocalUserGamertag();
-                    if (generation !== packsLoadGeneration.current || playerWasChosen.current) return;
-                    if (tag) {
-                      for (const p of names) {
-                        if (map[p] === tag) {
-                          if (p !== nextPlayer) {
-                            setSelectedPlayer(p);
-                            saveSelectedPlayer(name, p);
-                          }
-                          break;
-                        }
-                      }
-                    }
-                  } catch {}
-                }
-              }
-            })();
-          }
-
-          const player = nextPlayer || "";
+          const player = isShared ? "" : instancePlayer;
           const [withTime, directories] = await Promise.all([
             ListPackDetailsForVersion(name, player, PackType.PackTypeSkins),
             GetSkinPackDirectories(name, player),
@@ -333,26 +254,15 @@ export default function SkinPacksPage() {
         if (!silent && generation === packsLoadGeneration.current) setLoading(false);
       }
     },
-    [location?.state?.player, selectedPlayer, t],
+    [currentVersionName, instancePlayer, roots.packageType, t],
   );
 
   React.useEffect(() => {
     setPacks([]);
     setSkinPackDirectories([]);
-    refreshAll();
-    if (selectedPlayer) {
-      localStorage.setItem("content.selectedPlayer", selectedPlayer);
-    }
+    if (!playersLoading) void refreshAll();
     return () => { packsLoadGeneration.current++; };
-  }, [refreshAll, selectedPlayer]);
-
-  React.useEffect(() => {
-    const name = currentVersionName || readCurrentVersionName();
-    return subscribeSelectedPlayer(name, (next) => {
-      playerWasChosen.current = true;
-      setSelectedPlayer(next);
-    });
-  }, [currentVersionName]);
+  }, [refreshAll, playersLoading]);
 
   const openTransferTargetModal = React.useCallback(async () => {
     if (!isSharedMode || transferring || selection.selectedCount === 0) return;
@@ -599,11 +509,11 @@ export default function SkinPacksPage() {
                 onPress={selection.toggleSelectMode}
               />
               <ResourceRefreshButton
-                spinning={loading}
-                isDisabled={loading}
+                spinning={loading || playersLoading}
+                isDisabled={loading || playersLoading}
                 onPress={() => {
                   void refreshPackages({ markets: true });
-                  refreshAll();
+                  void refreshPlayers();
                 }}
               />
             </>
@@ -626,7 +536,7 @@ export default function SkinPacksPage() {
         />
 
         <div className={cn(LAYOUT.LIST_PAGE.SCROLL, "pb-12")}>
-        {loading ? (
+        {loading || playersLoading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-4">
             <Spinner size="lg" />
             <span className="text-muted dark:text-zinc-400">
@@ -724,7 +634,7 @@ export default function SkinPacksPage() {
         )}
         </div>
 
-        {!loading && sort.totalPages > 1 && (
+        {!loading && !playersLoading && sort.totalPages > 1 && (
           <div className={LAYOUT.LIST_PAGE.FOOTER}>
             <PagePagination
               size="sm"

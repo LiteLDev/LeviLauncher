@@ -34,17 +34,9 @@ import {
   FaClock,
   FaTag,
 } from "react-icons/fa";
-import { useLocation } from "react-router-dom";
 import * as minecraft from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
-import { GetContentRoots } from "bindings/github.com/liteldev/LeviLauncher/internal/app/contentservice";
-import { readCurrentVersionName } from "@/utils/currentVersion";
-import {
-  readSelectedPlayer,
-  saveSelectedPlayer,
-  subscribeSelectedPlayer,
-} from "@/utils/selectedPlayer";
+import { useInstancePlayer } from "@/utils/InstancePlayerContext";
 import { motion } from "framer-motion";
-import { listPlayers } from "@/utils/content";
 import { McText } from "@/utils/mcformat";
 import { PageContainer } from "@/components/PageContainer";
 import { LAYOUT } from "@/constants/layout";
@@ -208,20 +200,13 @@ const ServerRow = React.memo(({ server }: { server: Server }) => {
 
 export default function ServersPage() {
   const { t } = useTranslation();
-  const location = useLocation();
-  const currentVersionName =
-    location.state?.versionName || readCurrentVersionName();
-  const [selectedPlayer, setSelectedPlayer] = useState<string>(
-    location.state?.player || readSelectedPlayer(currentVersionName),
-  );
+  const {
+    currentVersionName, selectedPlayer, roots, playersLoading, playerLoadError, refreshPlayers,
+  } = useInstancePlayer();
   const [servers, setServers] = useState<Server[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState("");
-  const [playerLoadError, setPlayerLoadError] = useState("");
-  const [playersLoading, setPlayersLoading] = useState(true);
-  const [playerRefresh, setPlayerRefresh] = useState(0);
   const loadGeneration = React.useRef(0);
-  const [roots, setRoots] = useState<any>({});
   const [query, setQuery] = useState("");
   const [sortKey, setSortKey] = useState<"name" | "time">("name");
   const [sortAsc, setSortAsc] = useState<boolean>(true);
@@ -231,10 +216,7 @@ export default function ServersPage() {
     setLoading(true);
     setLoadError("");
     try {
-      const r = await GetContentRoots(currentVersionName || "");
-      if (generation !== loadGeneration.current) return;
-      setRoots(r);
-      if (!selectedPlayer && r.packageType !== "uwp") {
+      if (!selectedPlayer && roots.packageType !== "uwp") {
         setServers([]);
         return;
       }
@@ -250,12 +232,11 @@ export default function ServersPage() {
     } finally {
       if (generation === loadGeneration.current) setLoading(false);
     }
-  }, [currentVersionName, selectedPlayer]);
+  }, [currentVersionName, selectedPlayer, roots.packageType]);
 
   const handleOpenFolder = async () => {
     try {
-      const r = await GetContentRoots(currentVersionName || "");
-      const path = resolveContentPath(r, "minecraftpe", selectedPlayer);
+      const path = resolveContentPath(roots, "minecraftpe", selectedPlayer);
       if (path) {
         await openDirectory(path);
       }
@@ -265,48 +246,10 @@ export default function ServersPage() {
   };
 
   useEffect(() => {
-    let cancelled = false;
-    const fetchPlayers = async () => {
-      setPlayersLoading(true);
-      setPlayerLoadError("");
-      try {
-        const r = await GetContentRoots(currentVersionName || "");
-        if (cancelled) return;
-        setRoots(r);
-        if (r.usersRoot) {
-          const pList = await listPlayers(r.usersRoot, true);
-          if (cancelled) return;
-          setSelectedPlayer((current) => {
-            const next = pList.includes(current) ? current : pList[0] || "";
-            if (next && next !== current) saveSelectedPlayer(currentVersionName, next);
-            return next;
-          });
-        } else {
-          setSelectedPlayer("");
-        }
-      } catch (e) {
-        if (cancelled) return;
-        console.error("Failed to list players", e);
-        setPlayerLoadError(String(e));
-      } finally {
-        if (!cancelled) setPlayersLoading(false);
-      }
-    };
-    fetchPlayers();
-    const unsubscribe = subscribeSelectedPlayer(currentVersionName, (next) => {
-      setSelectedPlayer(next);
-    });
-    return () => {
-      cancelled = true;
-      unsubscribe();
-    };
-  }, [currentVersionName, playerRefresh]);
-
-  useEffect(() => {
     setServers([]);
-    void refreshAll();
+    if (!playersLoading) void refreshAll();
     return () => { loadGeneration.current++; };
-  }, [refreshAll]);
+  }, [playersLoading, refreshAll]);
 
   const filteredServers = useMemo(() => {
     let list = [...servers];
@@ -354,9 +297,9 @@ export default function ServersPage() {
               {t("common.open")}
             </Button>
             <ResourceRefreshButton
-              spinning={loading}
-              isDisabled={loading}
-              onPress={refreshAll}
+              spinning={loading || playersLoading}
+              isDisabled={loading || playersLoading}
+              onPress={refreshPlayers}
             />
           </>
         }
@@ -368,8 +311,7 @@ export default function ServersPage() {
           <p>{t("audit.usability.content_load_failed")}</p>
           <p className="mt-1 text-xs select-text">{playerLoadError || loadError}</p>
           <Button className="mt-3" variant="secondary" size="sm" isDisabled={loading || playersLoading} onPress={() => {
-            setPlayerRefresh((value) => value + 1);
-            void refreshAll();
+            void refreshPlayers();
           }}>{t("common.retry")}</Button>
         </ModalNotice>
       )}

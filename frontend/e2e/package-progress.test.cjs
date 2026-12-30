@@ -101,15 +101,15 @@ async function run(label, check) {
       await page.evaluate(() => { window.__audit.pkgFail = true; });
       await removeDialog.getByRole('button', { name: translations.common.remove, exact: true }).click();
 
-      // The progress dialog opens over the pending confirmation.
+      await removeDialog.waitFor({ state: 'detached' });
       await paused(page, 3);
-      const title = `${translations.catalog.task_console.title_uninstall} - UI test instance`;
+      const title = `${translations.catalog.task_console.title_uninstall} · UI test instance`;
       const progressDialog = page.getByRole('dialog', { name: title, exact: true });
       await progressDialog.getByText(progress.stage_remove, { exact: true }).waitFor();
       await progressDialog.getByText(progress.amount_unknown.replace('{{unit}}', progress.unit_files).replace('{{current}}', '152')).waitFor();
       assert.equal(await progressDialog.evaluate(element => !!element.closest('[inert]')), false, 'the progress dialog must be the active one');
       await shot(page, 'll-remove-progress-modal');
-      await progressDialog.getByRole('button', { name: progress.show_log, exact: true }).click();
+      assert.equal(await page.getByRole('dialog').count(), 1);
       await progressDialog.getByText('Fixture task Uninstall', { exact: false }).waitFor();
       await shot(page, 'll-remove-progress-modal-log');
 
@@ -117,6 +117,18 @@ async function run(label, check) {
       await progressDialog.getByText(translations.catalog.task_console.status_failed, { exact: true }).waitFor();
       await progressDialog.getByRole('button', { name: translations.catalog.task_console.copy_logs, exact: true }).waitFor();
       await shot(page, 'll-remove-error-console');
+
+      // Retry after closing the failed task. Success must leave no dialog behind.
+      await progressDialog.getByRole('button', { name: translations.catalog.task_console.close, exact: true }).click();
+      await page.evaluate(() => { window.__audit.pkgFail = false; });
+      await page.getByRole('button', { name: translations.common.remove, exact: true }).click();
+      await removeDialog.getByRole('button', { name: translations.common.remove, exact: true }).click();
+      await paused(page, 4);
+      await progressDialog.getByText(progress.stage_remove, { exact: true }).waitFor();
+      await page.evaluate(() => window.__audit.pkgContinue());
+      await progressDialog.waitFor({ state: 'detached' });
+      await page.getByRole('button', { name: translations.catalog.files.install, exact: true }).waitFor();
+      assert.equal(await page.getByRole('dialog').count(), 0);
     });
 
     await run('install-page-levilamina-step', async page => {
@@ -148,7 +160,7 @@ async function run(label, check) {
       const confirm = page.getByRole('dialog', { name: translations.mods.batch_uninstall_title, exact: true });
       await confirm.getByRole('button', { name: translations.common.confirm, exact: true }).click();
 
-      const title = `${translations.catalog.task_console.title_uninstall} - UI test instance`;
+      const title = `${translations.catalog.task_console.title_uninstall} · UI test instance`;
       const progressDialog = page.getByRole('dialog', { name: title, exact: true });
       for (const [index, mod] of ['Fixture mod A', 'Fixture mod B', 'Fixture mod C'].entries()) {
         await paused(page, index + 1);
@@ -172,7 +184,7 @@ async function run(label, check) {
       const confirm = page.getByRole('dialog', { name: translations.mods.batch_uninstall_title, exact: true });
       await confirm.getByRole('button', { name: translations.common.confirm, exact: true }).click();
 
-      const title = `${translations.catalog.task_console.title_uninstall} - UI test instance`;
+      const title = `${translations.catalog.task_console.title_uninstall} · UI test instance`;
       const progressDialog = page.getByRole('dialog', { name: title, exact: true });
       await paused(page, 1);
       await progressDialog.getByText(progress.stage_task, { exact: true }).waitFor();
@@ -201,10 +213,11 @@ async function run(label, check) {
       await paused(page, 1);
       // A plain folder delete has nothing to measure: no progress dialog.
       await page.waitForTimeout(300);
-      const title = `${translations.catalog.task_console.title_uninstall} - UI test instance`;
+      const title = `${translations.catalog.task_console.title_uninstall} · UI test instance`;
       assert.equal(await page.getByRole('dialog', { name: title, exact: true }).count(), 0);
       await page.evaluate(() => window.__audit.pkgContinue());
       await confirm.waitFor({ state: 'detached' });
+      await page.getByText('Fixture mod B', { exact: true }).waitFor({ state: 'detached' });
       assert.equal(await page.getByText(translations.catalog.task_console.waiting_start, { exact: true }).count(), 0);
     });
 
@@ -223,7 +236,7 @@ async function run(label, check) {
       await page.getByRole('button', { name: translations.mods.action_uninstall, exact: true }).click();
       const confirm = page.getByRole('dialog', { name: translations.mods.batch_uninstall_title, exact: true });
       await confirm.getByRole('button', { name: translations.common.confirm, exact: true }).click();
-      const title = `${translations.catalog.task_console.title_uninstall} - UI test instance`;
+      const title = `${translations.catalog.task_console.title_uninstall} · UI test instance`;
       const progressDialog = page.getByRole('dialog', { name: title, exact: true });
       await paused(page, 2);
       const files = progress.amount.replace('{{unit}}', progress.unit_files).replace('{{current}}', '30').replace('{{total}}', '120');

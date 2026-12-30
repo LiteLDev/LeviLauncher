@@ -1,5 +1,5 @@
 import DefaultAppIcon from "@/assets/images/appicon.png";
-import { resolveContentPath, isContentTransferTarget } from "@/utils/content";
+import { listPlayers, resolveContentPath, isContentTransferTarget } from "@/utils/content";
 import { openDirectory } from "@/utils/explorer";
 import { ModalDescription, ModalProgress, ModalNotice } from "@/components/ModalPrimitives";
 import { PagePagination } from "@/components/PagePagination";
@@ -45,7 +45,7 @@ import {
   FaHdd,
   FaExchangeAlt,
 } from "react-icons/fa";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   ListDir,
   GetWorldLevelName,
@@ -64,13 +64,8 @@ import {
   GetVersionLogoDataUrl,
   ListVersionMetas,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/versionservice";
-import { GetLocalUserGamertag } from "bindings/github.com/liteldev/LeviLauncher/internal/app/userservice";
 import { readCurrentVersionName } from "@/utils/currentVersion";
-import {
-  readSelectedPlayer,
-  saveSelectedPlayer,
-  subscribeSelectedPlayer,
-} from "@/utils/selectedPlayer";
+import { useInstancePlayer } from "@/utils/InstancePlayerContext";
 import { deleteContentItems } from "@/utils/contentDeletion";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { UnifiedModal } from "@/components/UnifiedModal";
@@ -80,10 +75,6 @@ import { getIntlLocale } from "@/utils/intlLocale";
 import { useFreshResourcePackages } from "@/utils/resourcePackages";
 import { ContentResourceCard } from "@/components/resource/ContentResourceCard";
 import DefaultWorldPreview from "@/assets/images/world-preview-default.jpg";
-import {
-  getPlayerGamertagMap,
-  listPlayers,
-} from "@/utils/content";
 import { PageContainer } from "@/components/PageContainer";
 import { LAYOUT } from "@/constants/layout";
 import { cn } from "@/utils/cn";
@@ -119,25 +110,14 @@ export default function WorldsListPage() {
   const { t } = useTranslation();
   const isMac = System.IsMac();
   const navigate = useNavigate();
-  const location = useLocation();
-  const currentVersionName =
-    location.state?.versionName || readCurrentVersionName();
-
-  const initialPlayer =
-    location.state?.player || readSelectedPlayer(currentVersionName);
-  const [selectedPlayer, setSelectedPlayer] = useState<string>(initialPlayer);
-  const selectedPlayerRef = React.useRef(selectedPlayer);
-  selectedPlayerRef.current = selectedPlayer;
-  const playerWasChosen = React.useRef(Boolean(initialPlayer));
+  const {
+    currentVersionName, selectedPlayer, roots, playersLoading, playerLoadError, refreshPlayers,
+  } = useInstancePlayer();
   const [worlds, setWorlds] = useState<WorldInfo[]>([]);
   const worldsLoadGeneration = React.useRef(0);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [failedWorlds, setFailedWorlds] = useState<string[]>([]);
-  const [playerLoadError, setPlayerLoadError] = useState("");
-  const [playersLoading, setPlayersLoading] = useState(true);
-  const [playerRefresh, setPlayerRefresh] = useState(0);
-  const [roots, setRoots] = useState<any>({});
 
   const [deletingOne, setDeletingOne] = useState<boolean>(false);
   const [deletingMany, setDeletingMany] = useState<boolean>(false);
@@ -202,74 +182,6 @@ export default function WorldsListPage() {
     setActiveWorld(null);
   }, [currentVersionName, selectedPlayer]);
 
-
-  useEffect(() => {
-    let cancelled = false;
-    const fetchPlayers = async () => {
-      setPlayersLoading(true);
-      setPlayerLoadError("");
-      try {
-        const r = await GetContentRoots(currentVersionName || "");
-        if (cancelled) return;
-        setRoots(r);
-        if (r.usersRoot) {
-          const pList = await listPlayers(r.usersRoot, true);
-          if (cancelled) return;
-          if (pList.length === 0) setSelectedPlayer("");
-
-          let defaultP = "";
-          if (!pList.includes(selectedPlayerRef.current) && pList.length > 0) {
-            defaultP = pList[0];
-            playerWasChosen.current = false;
-            setSelectedPlayer(defaultP);
-            saveSelectedPlayer(currentVersionName, defaultP);
-          }
-
-          (async () => {
-            try {
-              const map = await getPlayerGamertagMap(r.usersRoot);
-              if (cancelled) return;
-
-              const tag = await GetLocalUserGamertag();
-              if (cancelled || playerWasChosen.current) return;
-              if (tag) {
-                for (const p of pList) {
-                  if (map[p] === tag) {
-                    if (
-                      p !== defaultP &&
-                      (!selectedPlayerRef.current || selectedPlayerRef.current === defaultP)
-                    ) {
-                      setSelectedPlayer(p);
-                      saveSelectedPlayer(currentVersionName, p);
-                    }
-                    break;
-                  }
-                }
-              }
-            } catch {}
-          })();
-        } else {
-          setSelectedPlayer("");
-        }
-      } catch (e) {
-        if (cancelled) return;
-        console.error("Failed to list players", e);
-        setPlayerLoadError(String(e));
-      } finally {
-        if (!cancelled) setPlayersLoading(false);
-      }
-    };
-    fetchPlayers();
-    const unsubscribe = subscribeSelectedPlayer(currentVersionName, (next) => {
-      playerWasChosen.current = true;
-      setSelectedPlayer(next);
-    });
-    return () => {
-      cancelled = true;
-      unsubscribe();
-    };
-  }, [currentVersionName, playerRefresh]);
-
   const refreshAll = useCallback(() => {
     const generation = ++worldsLoadGeneration.current;
     setLoading(true);
@@ -278,10 +190,7 @@ export default function WorldsListPage() {
 
     const fetchWorlds = async () => {
       try {
-        const r = await GetContentRoots(currentVersionName || "");
-        if (generation !== worldsLoadGeneration.current) return;
-        setRoots(r);
-        const worldsPath = resolveContentPath(r, "minecraftWorlds", selectedPlayer);
+        const worldsPath = resolveContentPath(roots, "minecraftWorlds", selectedPlayer);
         if (!worldsPath) {
           setCurrentWorldsPath("");
           setWorlds([]);
@@ -336,16 +245,14 @@ export default function WorldsListPage() {
     };
 
     return fetchWorlds();
-  }, [selectedPlayer, currentVersionName]);
+  }, [selectedPlayer, roots]);
 
   useEffect(() => {
     setWorlds([]);
-    refreshAll();
-    if (selectedPlayer) {
-      localStorage.setItem("content.selectedPlayer", selectedPlayer);
-    }
+    setCurrentWorldsPath("");
+    if (!playersLoading) void refreshAll();
     return () => { worldsLoadGeneration.current++; };
-  }, [selectedPlayer, refreshAll]);
+  }, [playersLoading, refreshAll]);
 
   // A full reload walks every remaining save to calculate its size. Remove
   // only confirmed deletions and discard any older in-flight listing.
@@ -628,11 +535,11 @@ export default function WorldsListPage() {
               onPress={selection.toggleSelectMode}
             />
             <ResourceRefreshButton
-              spinning={loading}
-              isDisabled={loading}
+              spinning={loading || playersLoading}
+              isDisabled={loading || playersLoading}
               onPress={() => {
                 void refreshPackages({ markets: true });
-                refreshAll();
+                void refreshPlayers();
               }}
             />
           </>
@@ -658,8 +565,7 @@ export default function WorldsListPage() {
           <p>{t("audit.usability.content_load_failed")}</p>
           <p className="mt-1 text-xs select-text">{playerLoadError || loadError}</p>
           <Button className="mt-3" variant="secondary" size="sm" isDisabled={loading || playersLoading} onPress={() => {
-            setPlayerRefresh((value) => value + 1);
-            void refreshAll();
+            void refreshPlayers();
           }}>{t("common.retry")}</Button>
         </ModalNotice>
       )}
@@ -667,7 +573,7 @@ export default function WorldsListPage() {
         <ModalNotice role="alert" tone="warning">
           <p>{t("audit.usability.worlds_partial", { count: failedWorlds.length })}</p>
           <p className="mt-1 text-xs select-text">{failedWorlds.join("、")}</p>
-          <Button className="mt-3" variant="secondary" size="sm" isDisabled={loading} onPress={() => void refreshAll()}>{t("common.retry")}</Button>
+          <Button className="mt-3" variant="secondary" size="sm" isDisabled={loading || playersLoading} onPress={() => void refreshAll()}>{t("common.retry")}</Button>
         </ModalNotice>
       )}
       {loading || playersLoading ? (

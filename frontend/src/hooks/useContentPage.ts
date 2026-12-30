@@ -1,34 +1,26 @@
 import { useOpenedContentImport } from "@/hooks/useOpenedContentFiles";
 import { setNavLockReason } from "@/hooks/useAppNavigation";
 import { useResourceImport } from "@/hooks/useResourceImport";
-import { EMPTY_CONTENT_ROOTS, isContentTransferTarget } from "@/utils/content";
 import { useOverlayState } from "@heroui/react";
 import React from "react";
 
 import { Events } from "@wailsio/runtime";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   GetVersionMeta,
   ListVersionMetas,
   GetVersionLogoDataUrl,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/versionservice";
-import { GetLocalUserGamertag } from "bindings/github.com/liteldev/LeviLauncher/internal/app/userservice";
-import { GetContentRoots } from "bindings/github.com/liteldev/LeviLauncher/internal/app/contentservice";
 import { PackType } from "bindings/github.com/liteldev/LeviLauncher/internal/packages/models";
-import * as types from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
 import { readCurrentVersionName } from "@/utils/currentVersion";
-import {
-  readSelectedPlayer,
-  saveSelectedPlayer,
-  subscribeSelectedPlayer,
-} from "@/utils/selectedPlayer";
+import { useInstancePlayer } from "@/utils/InstancePlayerContext";
 import { compareVersions } from "@/utils/version";
 import {
   countDirectories,
   getPathBaseName,
   normalizeDroppedFiles,
 } from "@/utils/fs";
-import { getPlayerGamertagMap, listPlayers, resolveContentPath } from "@/utils/content";
+import { isContentTransferTarget, resolveContentPath, usesSharedSkinPacks } from "@/utils/content";
 import * as minecraft from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
 import * as contentService from "bindings/github.com/liteldev/LeviLauncher/internal/app/contentservice";
 
@@ -64,20 +56,13 @@ const countPacksByType = async (versionName: string, player: string) => {
 
 export const useContentPage = (t: TFunc) => {
   const navigate = useNavigate();
-  const location = useLocation() as any;
 
   // --- State ---
   const [loading, setLoading] = React.useState<boolean>(true);
   const [error, setError] = React.useState<string>("");
-  const [currentVersionName, setCurrentVersionName] =
-    React.useState<string>("");
-  const [roots, setRoots] = React.useState<types.ContentRoots>(EMPTY_CONTENT_ROOTS);
-  const [players, setPlayers] = React.useState<string[]>([]);
-  const [selectedPlayer, setSelectedPlayer] = React.useState<string>("");
-  const [isSharedMode, setIsSharedMode] = React.useState<boolean>(false);
-  const [playerGamertagMap, setPlayerGamertagMap] = React.useState<
-    Record<string, string>
-  >({});
+  const {
+    currentVersionName, roots, selectedPlayer, selectPlayer, playersLoading, playerLoadError, refreshPlayers,
+  } = useInstancePlayer();
   const [worldsCount, setWorldsCount] = React.useState<number>(0);
   const [resCount, setResCount] = React.useState<number>(0);
   const [bpCount, setBpCount] = React.useState<number>(0);
@@ -126,194 +111,44 @@ export const useContentPage = (t: TFunc) => {
   } = useOverlayState();
 
   // --- Handlers ---
-  const refreshAll = async (playerToRefresh?: string) => {
-    setLoading(true);
-    setError("");
-    const name = readCurrentVersionName();
-    setCurrentVersionName(name);
-    try {
-      if (!name) {
-        setRoots(EMPTY_CONTENT_ROOTS);
-        setPlayers([]);
-        setSelectedPlayer("");
-        setPlayerGamertagMap({});
-        setWorldsCount(0);
-        setResCount(0);
-        setBpCount(0);
-        setSkinCount(0);
-        setServersCount(0);
-        setScreenshotsCount(0);
-      } else {
-        const r = await GetContentRoots(name);
-        const safe = r || EMPTY_CONTENT_ROOTS;
-        setRoots(safe);
-
-        let isShared = false;
-        try {
-          const meta: any = await GetVersionMeta(name);
-          isShared =
-            meta.gameVersion && compareVersions(meta.gameVersion, "1.26.0") > 0;
-        } catch {}
-        isShared = isShared || safe.packageType === "uwp";
-        setIsSharedMode(isShared);
-
-        if (safe.packageType === "uwp") {
-          setPlayers([]);
-          setSelectedPlayer("");
-          setPlayerGamertagMap({});
-          const [worlds, packCounts, servers, screenshots] = await Promise.all([
-            countDirectories(safe.worlds || ""),
-            countPacksByType(name, ""),
-            minecraft.ListServers(name, ""),
-            contentService.ListScreenshots(name, ""),
-          ]);
-          setWorldsCount(worlds);
-          setResCount(packCounts.resources);
-          setBpCount(packCounts.behavior);
-          setSkinCount(packCounts.skins);
-          setServersCount(servers?.length || 0);
-          setScreenshotsCount(screenshots?.length || 0);
-        } else if (safe.usersRoot) {
-          const [names, sharedPackCounts] = await Promise.all([
-            listPlayers(safe.usersRoot),
-            countPacksByType(name, ""),
-          ]);
-          setPlayers(names);
-          setResCount(sharedPackCounts.resources);
-          setBpCount(sharedPackCounts.behavior);
-
-          let nextPlayer = names[0] || "";
-          const storedPlayer = readSelectedPlayer(name);
-          const currentPlayer =
-            playerToRefresh !== undefined
-              ? playerToRefresh
-              : selectedPlayer || storedPlayer;
-
-          if (names.includes(currentPlayer)) {
-            nextPlayer = currentPlayer;
-          }
-
-          if (playerToRefresh !== undefined) {
-            setSelectedPlayer(playerToRefresh);
-            saveSelectedPlayer(name, playerToRefresh);
-          } else if (!names.includes(selectedPlayer)) {
-            setSelectedPlayer(nextPlayer);
-            if (nextPlayer) saveSelectedPlayer(name, nextPlayer);
-          }
-
-          const loadCounts = async (player: string) => {
-            const skinPlayer = isShared ? "" : player;
-            if (skinPlayer) {
-              setSkinCount((await countPacksByType(name, skinPlayer)).skins);
-            } else {
-              setSkinCount(sharedPackCounts.skins);
-            }
-            if (player) {
-              const wp = resolveContentPath(safe, "minecraftWorlds", player);
-              setWorldsCount(await countDirectories(wp));
-              const srvs = await (minecraft as any)?.ListServers?.(
-                name,
-                player,
-              );
-              setServersCount(srvs?.length || 0);
-              try {
-                const shots = await (contentService as any)?.ListScreenshots?.(
-                  name,
-                  player,
-                );
-                setScreenshotsCount(Array.isArray(shots) ? shots.length : 0);
-              } catch {
-                setScreenshotsCount(0);
-              }
-            } else {
-              setWorldsCount(0);
-              setServersCount(0);
-              setScreenshotsCount(0);
-            }
-          };
-
-          await loadCounts(
-            names.includes(currentPlayer) ? currentPlayer : nextPlayer,
-          );
-
-          (async () => {
-            try {
-              const map = await getPlayerGamertagMap(safe.usersRoot);
-              setPlayerGamertagMap(map);
-
-              if (
-                playerToRefresh === undefined &&
-                !names.includes(currentPlayer)
-              ) {
-                const tag = await GetLocalUserGamertag();
-                if (tag) {
-                  let matched = "";
-                  for (const p of names) {
-                    if (map[p] === tag) {
-                      matched = p;
-                      break;
-                    }
-                  }
-                  if (matched && matched !== nextPlayer) {
-                    setSelectedPlayer(matched);
-                    await loadCounts(matched);
-                  }
-                }
-              }
-            } catch {}
-          })();
-        } else {
-          setPlayers([]);
-          setSelectedPlayer("");
-          setPlayerGamertagMap({});
-          setWorldsCount(0);
-          setResCount(0);
-          setBpCount(0);
-          setSkinCount(0);
-          setServersCount(0);
-          setScreenshotsCount(0);
-        }
-      }
-    } catch (e) {
-      setError(t("contentpage.error_resolve_paths") as string);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const onChangePlayer = async (player: string) => {
-    setLoading(true);
-    setSelectedPlayer(player);
-    const name = currentVersionName || readCurrentVersionName();
-    if (name && player) saveSelectedPlayer(name, player);
-    try {
-      setSkinCount((await countPacksByType(name, isSharedMode ? "" : player)).skins);
-      if (!roots.usersRoot || !player) {
-        setWorldsCount(0);
-        setServersCount(0);
-        setScreenshotsCount(0);
-        return;
-      }
-      const wp = resolveContentPath(roots, "minecraftWorlds", player);
-      setWorldsCount(await countDirectories(wp));
-      const srvs = await (minecraft as any)?.ListServers?.(
-        name,
-        player,
-      );
-      setServersCount(srvs?.length || 0);
+  React.useEffect(() => {
+    if (playersLoading) return;
+    let cancelled = false;
+    const loadCounts = async () => {
+      setLoading(true);
+      setError("");
       try {
-        const shots = await (contentService as any)?.ListScreenshots?.(
-          name,
-          player,
-        );
-        setScreenshotsCount(Array.isArray(shots) ? shots.length : 0);
+        const name = currentVersionName;
+        const uwp = roots.packageType === "uwp";
+        const hasPlayer = Boolean(name && (uwp || selectedPlayer));
+        const worldsPath = resolveContentPath(roots, "minecraftWorlds", selectedPlayer);
+        const [packs, meta, worlds, servers, shots] = await Promise.all([
+          countPacksByType(name, ""),
+          name && !uwp ? GetVersionMeta(name).catch(() => null) : null,
+          worldsPath ? countDirectories(worldsPath) : 0,
+          hasPlayer ? minecraft.ListServers(name, selectedPlayer) : [],
+          hasPlayer ? contentService.ListScreenshots(name, selectedPlayer).catch(() => []) : [],
+        ]);
+        const sharedSkins = usesSharedSkinPacks(roots.packageType, meta?.gameVersion);
+        const skins = !sharedSkins && selectedPlayer
+          ? (await countPacksByType(name, selectedPlayer)).skins
+          : packs.skins;
+        if (cancelled) return;
+        setWorldsCount(worlds);
+        setResCount(packs.resources);
+        setBpCount(packs.behavior);
+        setSkinCount(skins);
+        setServersCount(servers?.length || 0);
+        setScreenshotsCount(shots?.length || 0);
       } catch {
-        setScreenshotsCount(0);
+        if (!cancelled) setError(t("contentpage.error_resolve_paths"));
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
+    void loadCounts();
+    return () => { cancelled = true; };
+  }, [currentVersionName, roots, selectedPlayer, playersLoading, t]);
 
   const openResourceTransferModal = async () => {
     if (importing) return;
@@ -496,7 +331,9 @@ export const useContentPage = (t: TFunc) => {
     currentInstance: () => currentVersionName || readCurrentVersionName(),
     onImported: async ({ instance, player }) => {
       const current = currentVersionName || readCurrentVersionName();
-      if (instance === current) await refreshAll(player || undefined);
+      if (instance !== current) return;
+      if (player) selectPlayer(player);
+      await refreshPlayers();
     },
   });
   const doImportRef = React.useRef(importer.importFromPaths);
@@ -511,40 +348,6 @@ export const useContentPage = (t: TFunc) => {
   }, [importing]);
 
   React.useEffect(() => {
-    let passedPlayer = location?.state?.player;
-    if (!passedPlayer) {
-      passedPlayer = localStorage.getItem("content.selectedPlayer") || "";
-    }
-
-    if (passedPlayer) {
-      refreshAll(passedPlayer);
-      if (location?.state?.player) {
-        navigate(location.pathname, {
-          replace: true,
-          state: { ...(location.state || {}), player: undefined },
-        });
-      }
-    } else {
-      refreshAll();
-    }
-  }, []);
-
-  React.useEffect(() => {
-    if (selectedPlayer) {
-      localStorage.setItem("content.selectedPlayer", selectedPlayer);
-    }
-  }, [selectedPlayer]);
-
-  React.useEffect(() => {
-    const name = currentVersionName || readCurrentVersionName();
-    return subscribeSelectedPlayer(name, (next) => {
-      if (next !== selectedPlayer) {
-        void onChangePlayer(next);
-      }
-    });
-  }, [currentVersionName, selectedPlayer, roots, isSharedMode]);
-
-  React.useEffect(() => {
     return Events.On("files-dropped", (event) => {
       const data = (event.data as { files: string[] }) || {};
       const files = normalizeDroppedFiles(data.files);
@@ -556,14 +359,11 @@ export const useContentPage = (t: TFunc) => {
 
   return {
     // state
-    loading,
-    error,
+    loading: loading || playersLoading,
+    error: playerLoadError || error,
     currentVersionName,
     roots,
-    players,
     selectedPlayer,
-    isSharedMode,
-    playerGamertagMap,
     worldsCount,
     resCount,
     bpCount,
@@ -604,8 +404,7 @@ export const useContentPage = (t: TFunc) => {
     transferTargetOnOpenChange,
 
     // handlers
-    refreshAll,
-    onChangePlayer,
+    refreshAll: refreshPlayers,
     importer,
     openResourceTransferModal,
     transferResourcesToTargets,

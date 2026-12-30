@@ -1,4 +1,3 @@
-import { EMPTY_CONTENT_ROOTS } from "@/utils/content";
 import { resolveContentPath } from "@/utils/content";
 import { openDirectory } from "@/utils/explorer";
 import { ModalDescription, ModalAction } from "@/components/ModalPrimitives";
@@ -19,7 +18,7 @@ import { useTranslation } from "react-i18next";
 import { deleteContentItems } from "@/utils/contentDeletion";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { motion, AnimatePresence } from "framer-motion";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { ROUTES } from "@/constants/routes";
 import {
   FaSync,
@@ -35,16 +34,8 @@ import {
 import {
   GetImageURL,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
-import { GetContentRoots } from "bindings/github.com/liteldev/LeviLauncher/internal/app/contentservice";
 import * as contentService from "bindings/github.com/liteldev/LeviLauncher/internal/app/contentservice";
-import * as types from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
-import { readCurrentVersionName } from "@/utils/currentVersion";
-import {
-  readSelectedPlayer,
-  saveSelectedPlayer,
-  subscribeSelectedPlayer,
-} from "@/utils/selectedPlayer";
-import { listPlayers } from "@/utils/content";
+import { useInstancePlayer } from "@/utils/InstancePlayerContext";
 import {
   RESOURCE_ACTION_BUTTON_CLASS,
   ResourcePageHeader,
@@ -77,15 +68,14 @@ import { SelectionBar } from "@/components/SelectionBar";
 
 export default function ScreenshotsPage() {
   const { t } = useTranslation();
-  const location = useLocation();
   const navigate = useNavigate();
   const [loading, setLoading] = React.useState<boolean>(true);
   const [loadError, setLoadError] = React.useState("");
   const loadGeneration = React.useRef(0);
   const [screenshots, setScreenshots] = React.useState<ScreenshotItem[]>([]);
-  const [currentVersionName, setCurrentVersionName] =
-    React.useState<string>("");
-  const [roots, setRoots] = React.useState<types.ContentRoots>(EMPTY_CONTENT_ROOTS);
+  const {
+    currentVersionName, selectedPlayer: player, roots, playersLoading, playerLoadError, refreshPlayers,
+  } = useInstancePlayer();
   const [activeShot, setActiveShot] = React.useState<ScreenshotItem | null>(
     null,
   );
@@ -108,19 +98,6 @@ export default function ScreenshotsPage() {
   const [deletingMany, setDeletingMany] = React.useState(false);
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
 
-  const statePlayer = String((location.state as any)?.player || "");
-  const [selectedPlayer, setSelectedPlayer] = React.useState<string>(
-    () => statePlayer || readSelectedPlayer(readCurrentVersionName()),
-  );
-  React.useEffect(() => {
-    if (statePlayer) setSelectedPlayer(statePlayer);
-  }, [statePlayer]);
-  React.useEffect(() => {
-    const name = currentVersionName || readCurrentVersionName();
-    return subscribeSelectedPlayer(name, (next) => setSelectedPlayer(next));
-  }, [currentVersionName]);
-  const player = selectedPlayer;
-
   const contentScope = JSON.stringify([currentVersionName, player]);
   const contentScopeRef = React.useRef(contentScope);
   contentScopeRef.current = contentScope;
@@ -142,36 +119,15 @@ export default function ScreenshotsPage() {
     const generation = ++loadGeneration.current;
     setLoading(true);
     setLoadError("");
-    const name = readCurrentVersionName();
-    setCurrentVersionName(name);
     try {
-      if (!name) {
-        setScreenshots([]);
-        return;
-      }
-      const r = await GetContentRoots(name);
-      if (generation !== loadGeneration.current) return;
-      const safe = r || EMPTY_CONTENT_ROOTS;
-      setRoots(safe);
-      let activePlayer = selectedPlayer;
-      if (safe.packageType !== "uwp" && safe.usersRoot) {
-        const list = await listPlayers(safe.usersRoot).catch(() => [] as string[]);
-        if (generation !== loadGeneration.current) return;
-        if (!list.includes(activePlayer)) {
-          const stored = readSelectedPlayer(name);
-          activePlayer = list.includes(stored) ? stored : list[0] || "";
-          setSelectedPlayer(activePlayer);
-          if (activePlayer) saveSelectedPlayer(name, activePlayer);
-        }
-      }
-      if (!activePlayer && safe.packageType !== "uwp") {
+      if (!currentVersionName || (!player && roots.packageType !== "uwp")) {
         setScreenshots([]);
         return;
       }
 
       const list: any[] = await (contentService as any)?.ListScreenshots?.(
-        name,
-        activePlayer,
+        currentVersionName,
+        player,
       );
       if (generation !== loadGeneration.current) return;
       if (!list || !Array.isArray(list)) {
@@ -222,12 +178,17 @@ export default function ScreenshotsPage() {
     } finally {
       if (generation === loadGeneration.current) setLoading(false);
     }
-  }, [player, t]);
+  }, [currentVersionName, roots.packageType, player, t]);
 
   React.useEffect(() => {
-    refreshAll();
+    setScreenshots([]);
+    setActiveShot(null);
+    delCfmOnOpenChange(false);
+    delManyCfmOnOpenChange(false);
+    previewOnOpenChange(false);
+    if (!playersLoading) void refreshAll();
     return () => { loadGeneration.current++; };
-  }, [refreshAll]);
+  }, [playersLoading, refreshAll]);
 
   const retryImage = React.useCallback(async (shot: ScreenshotItem) => {
     const generation = loadGeneration.current;
@@ -303,9 +264,9 @@ export default function ScreenshotsPage() {
               onPress={selection.toggleSelectMode}
             />
             <ResourceRefreshButton
-              spinning={loading}
-              isDisabled={loading}
-              onPress={() => refreshAll()}
+              spinning={loading || playersLoading}
+              isDisabled={loading || playersLoading}
+              onPress={refreshPlayers}
             />
           </>
         }
@@ -321,24 +282,24 @@ export default function ScreenshotsPage() {
       />
 
       <div className={LAYOUT.LIST_PAGE.SCROLL}>
-      {(!player && roots.packageType !== "uwp") || (!loading && !currentVersionName) ? (
+      {!playersLoading && !playerLoadError && (!currentVersionName || (!player && roots.packageType !== "uwp")) ? (
         <div role="status" className="flex flex-col items-center gap-4 py-16 text-muted">
-          <p>{t(!player ? "contentpage.screenshot_select_player" : "contentpage.screenshot_no_instance")}</p>
+          <p>{t(currentVersionName ? "contentpage.screenshot_select_player" : "contentpage.screenshot_no_instance")}</p>
           <Button variant="secondary" onPress={() => navigate(ROUTES.content)}>{t("common.back")}</Button>
         </div>
-      ) : loading ? (
+      ) : loading || playersLoading ? (
         <div className="flex flex-col items-center justify-center py-20 gap-4">
           <Spinner size="lg" />
           <span className="text-muted dark:text-zinc-400">
             {t("common.loading")}
           </span>
         </div>
-      ) : loadError ? (
+      ) : loadError || playerLoadError ? (
         <div role="alert" className="flex flex-col items-center gap-4 py-16">
           <p className="font-medium">{t("contentpage.screenshot_load_failed")}</p>
-          <p className="text-sm text-muted select-text break-all">{loadError}</p>
+          <p className="text-sm text-muted select-text break-all">{playerLoadError || loadError}</p>
           <div className="flex gap-2">
-            <Button variant="primary" onPress={() => void refreshAll()}>{t("common.retry")}</Button>
+            <Button variant="primary" onPress={refreshPlayers}>{t("common.retry")}</Button>
             <Button variant="secondary" isDisabled={!screenshotsRoot} onPress={() => { if (screenshotsRoot) void openDirectory(screenshotsRoot); }}>{t("common.open")}</Button>
           </div>
         </div>

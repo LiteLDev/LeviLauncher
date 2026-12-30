@@ -7,6 +7,7 @@ import { HomeSortableRow } from "@/components/HomeSortableRow";
 import { LAYOUT } from "@/constants/layout";
 import {
   RESOURCE_ENTRIES,
+  isResourceRoute,
   RESOURCE_ENTRY_IDS,
   RESOURCE_ORDER_KEY,
   type ResourceEntryId,
@@ -56,7 +57,7 @@ export const ResourceManagementCard: React.FC<{
             const fallback =
               RESOURCE_ENTRIES[order[0] as ResourceEntryId]?.route ||
               ROUTES.content;
-            navigate(last && last.startsWith(`${ROUTES.content}/`) ? last : fallback);
+            navigate(isResourceRoute(last) ? last : fallback);
           }}
           variant={"ghost"}
           className={

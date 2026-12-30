@@ -570,12 +570,12 @@ export const useModsPage = (
     await refreshInstance(normalized, "mods-refresh-mods-and-states");
   };
 
-  const refreshAll = async () => {
+  const refreshAll = async ({ reloadSource = false } = {}) => {
     setLoading(true);
     const name = activeVersionName;
     if (name) {
       try {
-        await refreshInstance(name, "mods-refresh-all", { reloadSource: true });
+        await refreshInstance(name, "mods-refresh-all", { reloadSource });
       } catch {}
     }
     setLoading(false);
@@ -1260,6 +1260,7 @@ ${t(`errors.explain.${cause}`)}` : message,
     }
     if (selectedItems.length === 0) return;
 
+    batchUninstallOnClose();
     setBatchUninstalling(true);
     const success: string[] = [];
     const failed: Array<{ name: string; err: string }> = [];
@@ -1274,7 +1275,7 @@ ${t(`errors.explain.${cause}`)}` : message,
             action: "uninstall",
             target: name,
             methods: ["Uninstall"],
-            feedbackMode: "progress",
+            feedbackMode: "always",
             errorConsole: false,
           },
           async ({ addLog, setOuter }) => {
@@ -1357,7 +1358,6 @@ ${t(`errors.explain.${cause}`)}` : message,
 
       if (hasStateChanged) await refreshAll();
       setSelectedKeys(new Set());
-      batchUninstallOnClose();
       if (failed.length > 0) {
         showActionResult(success, failed);
       } else if (success.length > 0) {
@@ -1594,6 +1594,8 @@ ${t(`errors.explain.${cause}`)}` : message,
     }
 
     const pos = scrollRef.current?.scrollTop || 0;
+    const managed = uninstallRunsPackageTask(activeMod);
+    if (managed) delCfmOnClose();
     setDeleting(true);
     lastScrollTopRef.current = pos;
     restorePendingRef.current = true;
@@ -1605,9 +1607,7 @@ ${t(`errors.explain.${cause}`)}` : message,
           action: "uninstall",
           target: name,
           methods: ["Uninstall"],
-          feedbackMode: uninstallRunsPackageTask(activeMod)
-            ? "progress"
-            : "on_error",
+          feedbackMode: managed ? "always" : "on_error",
         },
         async ({ addLog }) => {
           addLog("info", `${t("mods.action_uninstall")}: ${activeMod.name}`);
@@ -1673,6 +1673,7 @@ ${t(`errors.explain.${cause}`)}` : message,
     }
 
     const pos = scrollRef.current?.scrollTop || 0;
+    delCfmOnClose();
     setDeleting(true);
     lastScrollTopRef.current = pos;
     restorePendingRef.current = true;
@@ -1684,7 +1685,7 @@ ${t(`errors.explain.${cause}`)}` : message,
           action: "uninstall",
           target: name,
           methods: ["Uninstall"],
-          feedbackMode: "progress",
+          feedbackMode: "always",
         },
         async ({ addLog }) => {
           addLog(

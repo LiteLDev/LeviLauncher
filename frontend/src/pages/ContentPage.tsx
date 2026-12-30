@@ -194,12 +194,7 @@ export default function ContentPage() {
               iconClassName={cn(entry.tint, entry.color)}
               label={t(entry.labelKey)}
               count={counts[entry.id]}
-              onPress={() =>
-                cp.navigate(
-                  entry.route,
-                  entry.forPlayer ? { state: { player: cp.selectedPlayer } } : undefined,
-                )
-              }
+              onPress={() => cp.navigate(entry.route)}
               sortableProps={sortable.itemProps(id)}
               isDragging={sortable.dragging === id}
             />

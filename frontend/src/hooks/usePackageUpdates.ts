@@ -4,10 +4,15 @@ import { toast } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import {
   GetCurseForgeModsByIDs,
+  GetCurseForgeModFiles,
   UpdateCurseForgeTask,
   UpdatePackageTask,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
-import { GetVersionMeta } from "bindings/github.com/liteldev/LeviLauncher/internal/app/versionservice";
+import {
+  getInstanceGameVersion,
+  parseCurseForgeInstalled,
+  resolveCurseForgeUpdate,
+} from "@/utils/curseForgeUpdates";
 import { useModIntelligence } from "@/utils/ModIntelligenceContext";
 import {
   isNewerVersion,
@@ -82,119 +87,6 @@ export type ManagedPackageUpdate =
       releaseType: number;
       targetLabel: string;
     };
-
-export const parseCurseForgeInstalled = (
-  version: string,
-): { fileId: number; releaseType: number } | null => {
-  const m = /^([0-9]+)\.0\.0(?:-(beta|alpha))?/i.exec(
-    String(version || "").trim(),
-  );
-  if (!m) return null;
-  const fileId = Number.parseInt(m[1], 10);
-  if (!Number.isFinite(fileId) || fileId <= 0) return null;
-  const tag = String(m[2] || "").toLowerCase();
-  const releaseType = tag === "alpha" ? 3 : tag === "beta" ? 2 : 1;
-  return { fileId, releaseType };
-};
-
-export const isCurseForgeFileInstallable = (
-  fileName: unknown,
-  isShader: boolean,
-): boolean => {
-  const lower = String(fileName || "").trim().toLowerCase();
-  if (!lower) return false;
-  if (isShader) return lower.endsWith(".zip") && lower.length > 4;
-  return (
-    lower.endsWith(".mcaddon") ||
-    lower.endsWith(".mcpack") ||
-    lower.endsWith(".mcworld")
-  );
-};
-
-type GameLine = { minor: number; from: number };
-
-const parseClientGameLine = (version: string): GameLine | null => {
-  const parts = String(version || "").trim().split(".");
-  if (parts.length < 3 || parts[0] !== "1") return null;
-  const minor = Number.parseInt(parts[1], 10);
-  let patch = Number.parseInt(parts[2], 10);
-  if (!Number.isFinite(minor) || !Number.isFinite(patch)) return null;
-  if (patch >= 1000) patch = Math.floor(patch / 100);
-  return { minor, from: patch };
-};
-
-const parseCurseForgeGameLines = (rawVersions: unknown): GameLine[] => {
-  if (!Array.isArray(rawVersions)) return [];
-  const lines: GameLine[] = [];
-  for (const v of rawVersions) {
-    if (typeof v !== "string") continue;
-    const m = /^([0-9]+)\.([0-9]+)(?:\.([0-9]+))?$/.exec(v.trim());
-    if (!m) continue;
-    const first = Number.parseInt(m[1], 10);
-    const second = Number.parseInt(m[2], 10);
-    const third = m[3] ? Number.parseInt(m[3], 10) : 0;
-    if (!Number.isFinite(first) || !Number.isFinite(second) || !Number.isFinite(third)) {
-      continue;
-    }
-    const minor = first === 1 ? second : first;
-    const patch = first === 1 ? third : second;
-    lines.push({ minor, from: Math.floor(patch / 10) * 10 });
-  }
-  return lines;
-};
-
-export const isCurseForgeFileGameCompatible = (
-  rawGameVersions: unknown,
-  instanceGameVersion: string,
-  isShader: boolean,
-): boolean => {
-  if (isShader || !instanceGameVersion) return true;
-  const game = parseClientGameLine(instanceGameVersion);
-  if (!game) return true;
-  const lines = parseCurseForgeGameLines(rawGameVersions);
-  if (lines.length === 0) return true;
-  return lines.some(
-    (line) =>
-      game.minor === line.minor &&
-      game.from >= line.from &&
-      game.from < line.from + 10,
-  );
-};
-
-export const pickCurseForgeUpdateFile = <
-  T extends {
-    id?: number;
-    releaseType?: number;
-    downloadUrl?: string;
-    isAvailable?: boolean;
-    fileName?: string;
-    gameVersions?: unknown;
-  },
->(
-  files: readonly T[],
-  installedVersion: string,
-  instanceGameVersion: string,
-  isShader: boolean,
-): T | null => {
-  const installed = parseCurseForgeInstalled(installedVersion);
-  if (!installed) return null;
-  let best: T | null = null;
-  let bestId = installed.fileId;
-  for (const f of files) {
-    const fid = Number(f?.id || 0);
-    const relType = Number(f?.releaseType || 1);
-    const url = String(f?.downloadUrl || "");
-    if (f?.isAvailable === false || !url.startsWith("https://")) continue;
-    if (fid <= bestId || relType > installed.releaseType) continue;
-    if (!isCurseForgeFileInstallable(f?.fileName, isShader)) continue;
-    if (!isCurseForgeFileGameCompatible(f?.gameVersions, instanceGameVersion, isShader)) {
-      continue;
-    }
-    best = f;
-    bestId = fid;
-  }
-  return best;
-};
 
 export const findSnapshotPackageUpdate = (
   snapshot:
@@ -382,7 +274,6 @@ export function usePackageUpdates(instanceName: string) {
     const cfEntries: Array<{
       pkg: InstalledPackageInfo;
       projectId: number;
-      installed: { fileId: number; releaseType: number };
     }> = [];
 
     for (const pkg of packages) {
@@ -393,7 +284,7 @@ export function usePackageUpdates(instanceName: string) {
       const projectId = Number.parseInt(projectIdStr, 10);
       const installed = parseCurseForgeInstalled(pkg.version);
       if (!Number.isFinite(projectId) || projectId <= 0 || !installed) continue;
-      cfEntries.push({ pkg, projectId, installed });
+      cfEntries.push({ pkg, projectId });
     }
 
     if (cfEntries.length === 0) {
@@ -407,38 +298,23 @@ export function usePackageUpdates(instanceName: string) {
       const projectIds = Array.from(
         new Set(cfEntries.map((item) => item.projectId)),
       );
-      const [res, versionMeta]: [any, any] = await Promise.all([
+      const [res, gameVersion] = await Promise.all([
         GetCurseForgeModsByIDs(projectIds),
-        normalizedInstance
-          ? GetVersionMeta(normalizedInstance).catch(() => null)
-          : Promise.resolve(null),
+        getInstanceGameVersion(normalizedInstance),
       ]);
       if (seq !== checkSeqRef.current) return;
 
-      const instanceGameVersion = String(versionMeta?.gameVersion || "").trim();
-
-      const byId = new Map<number, any>();
-      for (const mod of Array.isArray(res?.data) ? res.data : []) {
-        const id = Number(mod?.id || 0);
-        if (id > 0) byId.set(id, mod);
-      }
-
+      const byId = new Map(res?.data?.map((mod) => [mod.id, mod]));
       const next = new Map<string, ManagedPackageUpdate>();
-      for (const { pkg, projectId } of cfEntries) {
+      const checkProject = async ({ pkg, projectId }: typeof cfEntries[number]) => {
         const mod = byId.get(projectId);
-        const isShader =
-          Number(mod?.gameId || 0) === 432 &&
-          Number(mod?.classId || 0) === 6552;
-        const latestFiles: any[] = Array.isArray(mod?.latestFiles)
-          ? mod.latestFiles
-          : [];
-        const best = pickCurseForgeUpdateFile(
-          latestFiles,
-          pkg.version,
-          instanceGameVersion,
-          isShader,
-        );
-        if (!best) continue;
+        if (!mod) return;
+        let best = resolveCurseForgeUpdate(mod, pkg.version, gameVersion);
+        if (best === undefined) {
+          const files = await GetCurseForgeModFiles(projectId).catch(() => null);
+          best = resolveCurseForgeUpdate(mod, pkg.version, gameVersion, files?.data ?? []);
+        }
+        if (!best) return;
         const key = normalizeIdentifierLookupKey(pkg.identifier);
         const meta = metaFor(pkg.identifier);
         const fileId = Number(best.id);
@@ -454,10 +330,17 @@ export function usePackageUpdates(instanceName: string) {
           releaseType,
           targetLabel: t("packagespage.file_label", { id: String(fileId) }),
         });
+      };
+
+      // Limit concurrent requests for projects that need the file listing.
+      const batchSize = 4;
+      for (let i = 0; i < cfEntries.length; i += batchSize) {
+        await Promise.all(cfEntries.slice(i, i + batchSize).map(checkProject));
+        if (seq !== checkSeqRef.current) return;
       }
       setCfUpdates(next);
     } catch {
-      // Keep previous results on transient network error.
+      if (seq === checkSeqRef.current) setCfUpdates(new Map());
     } finally {
       if (seq === checkSeqRef.current) {
         setCheckingCf(false);
@@ -467,6 +350,7 @@ export function usePackageUpdates(instanceName: string) {
 
   useEffect(() => {
     void checkCurseForgeUpdates();
+    return () => { checkSeqRef.current++; };
   }, [checkCurseForgeUpdates]);
 
   // Combine catalog + CurseForge updates keyed by normalized package identifier,

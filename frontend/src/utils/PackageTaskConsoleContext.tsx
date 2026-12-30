@@ -68,7 +68,7 @@ export type PackageTaskLogItem = {
 // - "progress" / "background" (default): runs in the background task queue
 //   tracked by the bottom-left task indicator & task manager without blocking the UI;
 // - "inline": also feeds <PackageTaskProgress/> inline on the caller's page;
-// - "always": opens the inspect console immediately (dismissable to background);
+// - "always": show progress immediately, keeping failures open for inspection;
 // - "on_error": silent while running, recorded in background queue;
 // - "never": silent, not opened on error.
 export type PackageTaskFeedbackMode =
@@ -542,6 +542,7 @@ export const PackageTaskConsoleProvider: React.FC<{
       if (feedbackMode === "inline") {
         setInlineSessionId(sessionId);
       } else if (feedbackMode === "always") {
+        setLogExpanded(true);
         setInspectedTaskId(sessionId);
       }
 
@@ -599,6 +600,7 @@ export const PackageTaskConsoleProvider: React.FC<{
       };
 
       const endTask = beginPackageTask();
+      let keepErrorOpen = false;
       try {
         const result = await runner(tools);
         meta.running = false;
@@ -619,6 +621,7 @@ export const PackageTaskConsoleProvider: React.FC<{
         const isCancelled =
           abortController.signal.aborted ||
           parsed.includes("ERR_PKG_TASK_CANCELLED");
+        keepErrorOpen = !isCancelled && errorConsole;
         appendLogToSession(
           sessionId,
           isCancelled ? "warning" : "error",
@@ -633,6 +636,9 @@ export const PackageTaskConsoleProvider: React.FC<{
         }));
         throw error;
       } finally {
+        if (feedbackMode === "always" && !keepErrorOpen) {
+          setInspectedTaskId((id) => id === sessionId ? null : id);
+        }
         endTask();
       }
     },

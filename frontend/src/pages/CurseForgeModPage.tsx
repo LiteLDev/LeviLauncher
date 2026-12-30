@@ -6,7 +6,7 @@ import {
 } from "@/components/resource/MarkdownReadme";
 import { ResourceDetailActions } from "@/components/resource/InstalledPackagePanel";
 import { useFreshResourcePackages } from "@/utils/resourcePackages";
-import { pickCurseForgeUpdateFile } from "@/hooks/usePackageUpdates";
+import { getInstanceGameVersion, resolveCurseForgeUpdate } from "@/utils/curseForgeUpdates";
 import { ResourceIcon } from "@/components/resource/ResourceIcon";
 import {
   ResourceDetailHero,
@@ -62,7 +62,6 @@ import {
   IsMcpackSkinPackPath,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/contentservice";
 import {
-  GetVersionMeta,
   ListVersionMetasWithRegistered,
   GetVersionLogoDataUrl,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/versionservice";
@@ -72,6 +71,7 @@ import { VersionMeta } from "bindings/github.com/liteldev/LeviLauncher/internal/
 import { File as ModFile } from "bindings/github.com/liteldev/LeviLauncher/internal/curseforge/client/types";
 import {
   getPlayerGamertagMap,
+  usesSharedSkinPacks,
   listPlayers,
   resolvePlayerDisplayName,
 } from "@/utils/content";
@@ -120,26 +120,13 @@ const CurseForgeModPage: React.FC = () => {
     packageFor,
   } = useFreshResourcePackages();
   const { t } = useTranslation();
-  const [currentInstanceGameVersion, setCurrentInstanceGameVersion] =
-    useState("");
+  const [version, setVersion] = useState<{ instance: string; game: string }>();
   useEffect(() => {
     let cancelled = false;
-    if (!currentPackageInstance) {
-      setCurrentInstanceGameVersion("");
-      return;
-    }
-    void GetVersionMeta(currentPackageInstance)
-      .then((meta: any) => {
-        if (!cancelled) {
-          setCurrentInstanceGameVersion(String(meta?.gameVersion || "").trim());
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setCurrentInstanceGameVersion("");
-      });
-    return () => {
-      cancelled = true;
-    };
+    void getInstanceGameVersion(currentPackageInstance).then((game) => {
+      if (!cancelled) setVersion({ instance: currentPackageInstance, game });
+    });
+    return () => { cancelled = true; };
   }, [currentPackageInstance]);
 
   const [mod, setMod] = useState<any | null>(null);
@@ -612,22 +599,10 @@ const CurseForgeModPage: React.FC = () => {
       return;
     }
 
-    let skipPlayerSelect = false;
-    if (info.type === "skin_pack") {
-      const targetMeta = availableVersionsRef.current.find(
-        (v) => v.name === version,
-      );
-      if (
-        targetMeta &&
-        compareVersions(targetMeta.gameVersion || "0", "1.26.0") > 0
-      ) {
-        skipPlayerSelect = true;
-      }
-    }
-
+    const targetMeta = availableVersionsRef.current.find((v) => v.name === version);
     if (
       info.type === "mcworld" ||
-      (info.type === "skin_pack" && !skipPlayerSelect)
+      (info.type === "skin_pack" && !usesSharedSkinPacks(targetMeta?.packageType, targetMeta?.gameVersion))
     ) {
       setInstallStep("player_select");
       try {
@@ -863,21 +838,9 @@ const CurseForgeModPage: React.FC = () => {
 
   const cfIdentifier = mod?.id ? `curseforge.com/${mod.id}` : "";
   const installedPkg = cfIdentifier ? packageFor(cfIdentifier) : undefined;
-  const heroUpdateFile = React.useMemo<ModFile | null>(() => {
-    if (!installedPkg || !mod) return null;
-    const pool: ModFile[] =
-      files.length > 0
-        ? files
-        : Array.isArray(mod.latestFiles)
-          ? mod.latestFiles
-          : [];
-    return pickCurseForgeUpdateFile(
-      pool,
-      installedPkg.version,
-      currentInstanceGameVersion,
-      isCurseForgeShader(mod),
-    );
-  }, [currentInstanceGameVersion, files, installedPkg, mod]);
+  const heroUpdateFile = installedPkg && mod?.id === Number(id) && version?.instance === currentPackageInstance
+    ? resolveCurseForgeUpdate(mod, installedPkg.version, version.game, files)
+    : null;
 
   if (loading) {
     return (

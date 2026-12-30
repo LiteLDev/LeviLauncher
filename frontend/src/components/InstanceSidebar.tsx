@@ -15,8 +15,6 @@ import {
   GetVersionLogoDataUrl,
   ListVersionMetas,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/versionservice";
-import { GetContentRoots } from "bindings/github.com/liteldev/LeviLauncher/internal/app/contentservice";
-import { GetLocalUserGamertag } from "bindings/github.com/liteldev/LeviLauncher/internal/app/userservice";
 import { AdaptiveDropdownPopover } from "@/components/AdaptivePopover";
 import { COMPONENT_STYLES } from "@/constants/componentStyles";
 import { LAYOUT } from "@/constants/layout";
@@ -24,6 +22,7 @@ import {
   MARKET_ENTRIES,
   MARKET_ENTRY_IDS,
   RESOURCE_ENTRIES,
+  isResourceRoute,
   RESOURCE_ENTRY_IDS,
   RESOURCE_ORDER_KEY,
   type ResourceEntryId,
@@ -32,17 +31,9 @@ import { ROUTES, isRouteActive } from "@/constants/routes";
 import { useCurrentVersion } from "@/utils/CurrentVersionContext";
 import { useModIntelligence } from "@/utils/ModIntelligenceContext";
 import { useModUpdatePreferences } from "@/utils/modUpdatePreferences";
-import {
-  getPlayerGamertagMap,
-  listPlayers,
-  resolvePlayerDisplayName,
-} from "@/utils/content";
-import {
-  readSelectedPlayer,
-  saveLastManageRoute,
-  saveSelectedPlayer,
-  subscribeSelectedPlayer,
-} from "@/utils/selectedPlayer";
+import { resolvePlayerDisplayName } from "@/utils/content";
+import { InstancePlayerProvider, useInstancePlayer } from "@/utils/InstancePlayerContext";
+import { saveLastManageRoute } from "@/utils/selectedPlayer";
 import { useStoredOrder } from "@/utils/sortableOrder";
 import { cn } from "@/utils/cn";
 
@@ -95,10 +86,10 @@ export const InstanceSidebar: React.FC<InstanceSidebarProps> = ({
   const [resourceOrder] = useStoredOrder(RESOURCE_ORDER_KEY, RESOURCE_ENTRY_IDS);
   const [instances, setInstances] = useState<InstanceOption[]>([]);
   const [logoUrl, setLogoUrl] = useState("");
-  const [isGdkWithUsers, setIsGdkWithUsers] = useState(false);
-  const [players, setPlayers] = useState<string[]>([]);
-  const [playerGamertagMap, setPlayerGamertagMap] = useState<Record<string, string>>({});
-  const [selectedPlayer, setSelectedPlayer] = useState("");
+  const {
+    currentVersionName: activeInstance, roots, players, playerGamertagMap, selectedPlayer, selectPlayer,
+  } = useInstancePlayer();
+  const isGdkWithUsers = roots.packageType !== "uwp" && Boolean(roots.usersRoot);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== "undefined" && typeof window.matchMedia === "function"
       ? window.matchMedia("(min-width: 768px)").matches
@@ -116,24 +107,11 @@ export const InstanceSidebar: React.FC<InstanceSidebarProps> = ({
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  const stateInstance =
-    location.pathname === ROUTES.instanceSettings
-      ? String((location.state as any)?.name || "").trim()
-      : String((location.state as any)?.versionName || "").trim();
-  const activeInstance = stateInstance || currentVersionName;
   const { isIgnored } = useModUpdatePreferences(activeInstance);
 
   // Remember the last visited management sub-page so Home's "View All" lands directly there.
   useEffect(() => {
-    const p = location.pathname;
-    if (
-      p === ROUTES.mods ||
-      (p.startsWith(`${ROUTES.content}/`) &&
-        p !== ROUTES.contentWorldEditor &&
-        p !== ROUTES.contentItem)
-    ) {
-      saveLastManageRoute(p);
-    }
+    if (isResourceRoute(location.pathname)) saveLastManageRoute(location.pathname);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -176,73 +154,6 @@ export const InstanceSidebar: React.FC<InstanceSidebarProps> = ({
     void loadLogo();
     return () => {
       cancelled = true;
-    };
-  }, [activeInstance]);
-
-  useEffect(() => {
-    let cancelled = false;
-    if (!activeInstance) {
-      setIsGdkWithUsers(false);
-      setPlayers([]);
-      setPlayerGamertagMap({});
-      setSelectedPlayer("");
-      return;
-    }
-    const stored = readSelectedPlayer(activeInstance);
-    setSelectedPlayer(stored);
-    const loadPlayers = async () => {
-      try {
-        const roots = await GetContentRoots(activeInstance);
-        if (cancelled) return;
-        if (!roots || roots.packageType === "uwp" || !roots.usersRoot) {
-          setIsGdkWithUsers(false);
-          setPlayers([]);
-          setPlayerGamertagMap({});
-          setSelectedPlayer("");
-          return;
-        }
-        setIsGdkWithUsers(true);
-        const list = await listPlayers(roots.usersRoot).catch(() => [] as string[]);
-        if (cancelled) return;
-        setPlayers(list);
-        const latestStored = readSelectedPlayer(activeInstance);
-        const hasValidStored = Boolean(latestStored && list.includes(latestStored));
-        const nextPlayer = hasValidStored ? latestStored : list[0] || "";
-        setSelectedPlayer(nextPlayer);
-        if (nextPlayer && !hasValidStored) {
-          saveSelectedPlayer(activeInstance, nextPlayer);
-        }
-        const map: Record<string, string> = await getPlayerGamertagMap(
-          roots.usersRoot,
-        ).catch(() => ({} as Record<string, string>));
-        if (cancelled) return;
-        setPlayerGamertagMap(map);
-        if (!hasValidStored && list.length > 1) {
-          try {
-            const tag = await GetLocalUserGamertag();
-            if (cancelled || !tag) return;
-            const matched = list.find((p) => map[p] === tag);
-            if (matched && matched !== nextPlayer) {
-              setSelectedPlayer(matched);
-              saveSelectedPlayer(activeInstance, matched);
-            }
-          } catch {}
-        }
-      } catch {
-        if (!cancelled) {
-          setIsGdkWithUsers(false);
-          setPlayers([]);
-          setPlayerGamertagMap({});
-        }
-      }
-    };
-    void loadPlayers();
-    const unsubscribe = subscribeSelectedPlayer(activeInstance, (next) => {
-      setSelectedPlayer(next);
-    });
-    return () => {
-      cancelled = true;
-      unsubscribe();
     };
   }, [activeInstance]);
 
@@ -374,7 +285,7 @@ export const InstanceSidebar: React.FC<InstanceSidebarProps> = ({
       navigate(ROUTES.contentWorlds, { replace: true });
       return;
     }
-    if ((location.state as any)?.versionName || (location.state as any)?.player) {
+    if ((location.state as any)?.versionName) {
       navigate(location.pathname, { state: null, replace: true });
     }
   };
@@ -382,8 +293,7 @@ export const InstanceSidebar: React.FC<InstanceSidebarProps> = ({
   const handleSelectPlayer = (nextPlayer: string) => {
     const normalized = String(nextPlayer || "").trim();
     if (!normalized || normalized === selectedPlayer || navLocked || !activeInstance) return;
-    setSelectedPlayer(normalized);
-    saveSelectedPlayer(activeInstance, normalized);
+    selectPlayer(normalized);
   };
 
   const playerDisplayName = selectedPlayer
@@ -736,15 +646,20 @@ export const InstanceManageShell: React.FC<{
     return <>{children}</>;
   }
 
+  const stateInstance =
+    location.pathname === ROUTES.instanceSettings
+      ? String((location.state as any)?.name || "").trim()
+      : String((location.state as any)?.versionName || "").trim();
+  const activeInstance = stateInstance || currentVersionName;
+
   return (
-    <div className="flex h-full min-h-0 w-full flex-col md:flex-row overflow-hidden">
-      <InstanceSidebar navLocked={navLocked} tryNavigate={tryNavigate} />
-      <div
-        key={currentVersionName || "__none__"}
-        className="min-w-0 min-h-0 flex-1 h-full overflow-hidden max-md:[--content-pt:0.5rem]"
-      >
-        {children}
+    <InstancePlayerProvider key={activeInstance} instance={activeInstance}>
+      <div className="flex h-full min-h-0 w-full flex-col md:flex-row overflow-hidden">
+        <InstanceSidebar navLocked={navLocked} tryNavigate={tryNavigate} />
+        <div className="min-w-0 min-h-0 flex-1 h-full overflow-hidden max-md:[--content-pt:0.5rem]">
+          {children}
+        </div>
       </div>
-    </div>
+    </InstancePlayerProvider>
   );
 };

@@ -26,6 +26,8 @@ async function open({ scenario = 'normal', layout = 'sidebar', os, hash = '', re
   await page.goto(`${baseURL}?scenario=${scenario}${hash}`, { waitUntil: 'domcontentloaded' });
   await page.locator(ready).first().waitFor({ timeout: 30000 });
   await page.locator('#main-content').waitFor({ state: 'attached', timeout: 30000 });
+  // The loading screen covers the bar until the first page is ready.
+  await page.locator('#root > [role=status][aria-busy=true]').waitFor({ state: 'detached', timeout: 30000 });
   // How often the window is toggled by what action does.
   const count = async action => {
     const before = toggles;

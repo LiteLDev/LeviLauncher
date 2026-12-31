@@ -4,8 +4,9 @@ import {
   README_PROSE_CLASS,
   githubRepoRefOf,
 } from "@/components/resource/MarkdownReadme";
-import { InstalledPackagePanel } from "@/components/resource/InstalledPackagePanel";
+import { ResourceDetailActions } from "@/components/resource/InstalledPackagePanel";
 import { useFreshResourcePackages } from "@/utils/resourcePackages";
+import { getInstanceGameVersion, resolveCurseForgeUpdate } from "@/utils/curseForgeUpdates";
 import { ResourceIcon } from "@/components/resource/ResourceIcon";
 import {
   ResourceDetailHero,
@@ -70,6 +71,7 @@ import { VersionMeta } from "bindings/github.com/liteldev/LeviLauncher/internal/
 import { File as ModFile } from "bindings/github.com/liteldev/LeviLauncher/internal/curseforge/client/types";
 import {
   getPlayerGamertagMap,
+  usesSharedSkinPacks,
   listPlayers,
   resolvePlayerDisplayName,
 } from "@/utils/content";
@@ -112,8 +114,20 @@ type InstallFileInfo = { name: string; path: string; type: string };
 const CurseForgeModPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { refresh: refreshPackages } = useFreshResourcePackages();
+  const {
+    refresh: refreshPackages,
+    instanceName: currentPackageInstance,
+    packageFor,
+  } = useFreshResourcePackages();
   const { t } = useTranslation();
+  const [version, setVersion] = useState<{ instance: string; game: string }>();
+  useEffect(() => {
+    let cancelled = false;
+    void getInstanceGameVersion(currentPackageInstance).then((game) => {
+      if (!cancelled) setVersion({ instance: currentPackageInstance, game });
+    });
+    return () => { cancelled = true; };
+  }, [currentPackageInstance]);
 
   const [mod, setMod] = useState<any | null>(null);
   useRouteTitle(mod?.id === Number(id) ? mod?.name : undefined);
@@ -329,8 +343,8 @@ const CurseForgeModPage: React.FC = () => {
     const displayName = mod?.name || file.displayName || file.fileName;
     const taskTitle = `${t("curseforge.install.installing_title")}: ${displayName}`;
     setInstallModalOpen(false);
-    toast(t("task_center.started_in_background"), {
-      description: taskTitle,
+    toast(t("curseforge.install.installing_title"), {
+      description: displayName,
       variant: "default",
       timeout: 2200,
     });
@@ -509,8 +523,8 @@ const CurseForgeModPage: React.FC = () => {
     const displayName = mod?.name || file.displayName || file.fileName;
     const taskTitle = `${t("curseforge.install.installing_title")}: ${displayName}`;
     setInstallModalOpen(false);
-    toast(t("task_center.started_in_background"), {
-      description: taskTitle,
+    toast(t("curseforge.install.installing_title"), {
+      description: displayName,
       variant: "default",
       timeout: 2200,
     });
@@ -585,22 +599,10 @@ const CurseForgeModPage: React.FC = () => {
       return;
     }
 
-    let skipPlayerSelect = false;
-    if (info.type === "skin_pack") {
-      const targetMeta = availableVersionsRef.current.find(
-        (v) => v.name === version,
-      );
-      if (
-        targetMeta &&
-        compareVersions(targetMeta.gameVersion || "0", "1.26.0") > 0
-      ) {
-        skipPlayerSelect = true;
-      }
-    }
-
+    const targetMeta = availableVersionsRef.current.find((v) => v.name === version);
     if (
       info.type === "mcworld" ||
-      (info.type === "skin_pack" && !skipPlayerSelect)
+      (info.type === "skin_pack" && !usesSharedSkinPacks(targetMeta?.packageType, targetMeta?.gameVersion))
     ) {
       setInstallStep("player_select");
       try {
@@ -834,6 +836,12 @@ const CurseForgeModPage: React.FC = () => {
     };
   }, [id, filesRetry]);
 
+  const cfIdentifier = mod?.id ? `curseforge.com/${mod.id}` : "";
+  const installedPkg = cfIdentifier ? packageFor(cfIdentifier) : undefined;
+  const heroUpdateFile = installedPkg && mod?.id === Number(id) && version?.instance === currentPackageInstance
+    ? resolveCurseForgeUpdate(mod, installedPkg.version, version.game, files)
+    : null;
+
   if (loading) {
     return (
       <PageContainer animate={false}>
@@ -995,62 +1003,58 @@ const CurseForgeModPage: React.FC = () => {
           }
           description={mod.summary}
           aside={
-            <>
-              <Button
-                size="lg"
-                onPress={() => {
-                  setSelectedTab("files");
-                  setTimeout(() => {
-                    tabsRef.current?.scrollIntoView({
-                      behavior: shouldDisableAnimations() ? "auto" : "smooth",
-                      block: "start",
-                    });
-                  }, 100);
-                }}
-                variant={"secondary"}
-                className={
-                  "w-full font-semibold shadow-md shadow-brand-900/20 brand-primary-foreground bg-brand-500 hover:bg-brand-500"
-                }
-              >
-                {<LuDownload size={20} />}
-                {t("curseforge.install_action")}
-              </Button>
-              <div className="flex gap-2 justify-center">
-                {mod.links?.websiteUrl && (
-                  <Button
-                    onPress={() => Browser.OpenURL(mod.links.websiteUrl)}
-                    isIconOnly
-                    aria-label={t("curseforge.website")}
-                    variant={"secondary"}
-                  >
-                    <LuGlobe size={20} />
-                  </Button>
-                )}
-                {mod.links?.sourceUrl && (
-                  <Button
-                    onPress={() => Browser.OpenURL(mod.links.sourceUrl)}
-                    isIconOnly
-                    aria-label={t("curseforge.source")}
-                    variant={"secondary"}
-                  >
-                    <LuGithub size={20} />
-                  </Button>
-                )}
-                {mod.links?.issuesUrl && (
-                  <Button
-                    onPress={() => Browser.OpenURL(mod.links.issuesUrl)}
-                    isIconOnly
-                    aria-label={t("curseforge.issues")}
-                    variant={"secondary"}
-                  >
-                    <LuBug size={20} />
-                  </Button>
-                )}
-                <ProjectShareButton url={mod.links?.websiteUrl} />
-              </div>
-
-              <InstalledPackagePanel identifier={`curseforge.com/${mod.id}`} />
-            </>
+            <ResourceDetailActions
+              identifier={cfIdentifier}
+              installLabel={t("curseforge.install_action")}
+              hasUpdate={Boolean(heroUpdateFile)}
+              onUpdate={() => {
+                if (heroUpdateFile) void handleInstall(heroUpdateFile);
+              }}
+              onInstall={() => {
+                setSelectedTab("files");
+                setTimeout(() => {
+                  tabsRef.current?.scrollIntoView({
+                    behavior: shouldDisableAnimations() ? "auto" : "smooth",
+                    block: "start",
+                  });
+                }, 100);
+              }}
+              links={
+                <>
+                  {mod.links?.websiteUrl && (
+                    <Button
+                      onPress={() => Browser.OpenURL(mod.links.websiteUrl)}
+                      isIconOnly
+                      aria-label={t("curseforge.website")}
+                      variant={"secondary"}
+                    >
+                      <LuGlobe size={20} />
+                    </Button>
+                  )}
+                  {mod.links?.sourceUrl && (
+                    <Button
+                      onPress={() => Browser.OpenURL(mod.links.sourceUrl)}
+                      isIconOnly
+                      aria-label={t("curseforge.source")}
+                      variant={"secondary"}
+                    >
+                      <LuGithub size={20} />
+                    </Button>
+                  )}
+                  {mod.links?.issuesUrl && (
+                    <Button
+                      onPress={() => Browser.OpenURL(mod.links.issuesUrl)}
+                      isIconOnly
+                      aria-label={t("curseforge.issues")}
+                      variant={"secondary"}
+                    >
+                      <LuBug size={20} />
+                    </Button>
+                  )}
+                  <ProjectShareButton url={mod.links?.websiteUrl} />
+                </>
+              }
+            />
           }
         />
       </motion.div>

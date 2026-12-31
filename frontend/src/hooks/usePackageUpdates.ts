@@ -4,11 +4,20 @@ import { toast } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import {
   GetCurseForgeModsByIDs,
+  GetCurseForgeModFiles,
   UpdateCurseForgeTask,
   UpdatePackageTask,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
+import {
+  getInstanceGameVersion,
+  parseCurseForgeInstalled,
+  resolveCurseForgeUpdate,
+} from "@/utils/curseForgeUpdates";
 import { useModIntelligence } from "@/utils/ModIntelligenceContext";
-import { normalizeIdentifierLookupKey } from "@/utils/modIntelligenceResolver";
+import {
+  isNewerVersion,
+  normalizeIdentifierLookupKey,
+} from "@/utils/modIntelligenceResolver";
 import { usePackageTaskConsole } from "@/utils/PackageTaskConsoleContext";
 import {
   curseForgeProjectOf,
@@ -79,18 +88,73 @@ export type ManagedPackageUpdate =
       targetLabel: string;
     };
 
-const parseCurseForgeInstalled = (
-  version: string,
-): { fileId: number; releaseType: number } | null => {
-  const m = /^([0-9]+)\.0\.0(?:-(beta|alpha))?/i.exec(
-    String(version || "").trim(),
+export const findSnapshotPackageUpdate = (
+  snapshot:
+    | {
+        pkgGroupItems?: Array<{
+          identifier?: string;
+          identifierKey?: string;
+          pkgState?: {
+            sourceType?: string;
+            canUpdate?: boolean;
+            targetVersion?: string;
+            identifier?: string;
+            identifierKey?: string;
+          };
+        }>;
+        normalItems?: Array<{
+          pkgState?: {
+            sourceType?: string;
+            canUpdate?: boolean;
+            targetVersion?: string;
+            identifier?: string;
+            identifierKey?: string;
+          };
+        }>;
+      }
+    | null
+    | undefined,
+  identifiers: readonly string[],
+  installedVersion: string,
+): { found: boolean; targetVersion: string } => {
+  if (!snapshot || !installedVersion) return { found: false, targetVersion: "" };
+  const targetKeys = new Set(
+    identifiers.map((id) => normalizeIdentifierLookupKey(id)).filter(Boolean),
   );
-  if (!m) return null;
-  const fileId = Number.parseInt(m[1], 10);
-  if (!Number.isFinite(fileId) || fileId <= 0) return null;
-  const tag = String(m[2] || "").toLowerCase();
-  const releaseType = tag === "alpha" ? 3 : tag === "beta" ? 2 : 1;
-  return { fileId, releaseType };
+  if (targetKeys.size === 0) return { found: false, targetVersion: "" };
+
+  const resolve = (s?: {
+    sourceType?: string;
+    canUpdate?: boolean;
+    targetVersion?: string;
+  }) =>
+    s?.sourceType === "unique" &&
+    s.canUpdate &&
+    s.targetVersion &&
+    isNewerVersion(s.targetVersion, installedVersion)
+      ? s.targetVersion
+      : "";
+
+  for (const group of snapshot.pkgGroupItems || []) {
+    const keys = [
+      normalizeIdentifierLookupKey(
+        group.pkgState?.identifierKey || group.pkgState?.identifier || "",
+      ),
+      normalizeIdentifierLookupKey(group.identifierKey || group.identifier || ""),
+    ];
+    if (keys.some((k) => k && targetKeys.has(k))) {
+      return { found: true, targetVersion: resolve(group.pkgState) };
+    }
+  }
+  for (const item of snapshot.normalItems || []) {
+    const key = normalizeIdentifierLookupKey(
+      item.pkgState?.identifierKey || item.pkgState?.identifier || "",
+    );
+    if (key && targetKeys.has(key)) {
+      return { found: true, targetVersion: resolve(item.pkgState) };
+    }
+  }
+  return { found: false, targetVersion: "" };
 };
 
 export function usePackageUpdates(instanceName: string) {
@@ -165,7 +229,15 @@ export function usePackageUpdates(instanceName: string) {
       });
     };
 
+    const groupedKeys = new Set<string>();
     for (const group of snapshot.pkgGroupItems || []) {
+      const groupKey = normalizeIdentifierLookupKey(
+        group.pkgState?.identifierKey ||
+          group.pkgState?.identifier ||
+          group.identifierKey ||
+          group.identifier,
+      );
+      if (groupKey) groupedKeys.add(groupKey);
       if (
         group.pkgState?.sourceType === "unique" &&
         group.pkgState?.canUpdate
@@ -179,16 +251,20 @@ export function usePackageUpdates(instanceName: string) {
         );
       }
     }
-    for (const state of snapshot.modPackageStateByFolder?.values() || []) {
-      if (state.sourceType === "unique" && state.canUpdate) {
-        addFromState(
-          state.identifier,
-          state.identifierKey,
-          state.packageName,
-          "",
-          state.targetVersion,
-        );
-      }
+    for (const item of snapshot.normalItems || []) {
+      const state = item.pkgState;
+      if (state.sourceType !== "unique" || !state.canUpdate) continue;
+      const key = normalizeIdentifierLookupKey(
+        state.identifierKey || state.identifier,
+      );
+      if (key && groupedKeys.has(key)) continue;
+      addFromState(
+        state.identifier,
+        state.identifierKey,
+        state.packageName,
+        item.mod?.version || "",
+        state.targetVersion,
+      );
     }
     return map;
   }, [getInstanceSnapshot, normalizedInstance, snapshotRevision]);
@@ -198,7 +274,6 @@ export function usePackageUpdates(instanceName: string) {
     const cfEntries: Array<{
       pkg: InstalledPackageInfo;
       projectId: number;
-      installed: { fileId: number; releaseType: number };
     }> = [];
 
     for (const pkg of packages) {
@@ -209,7 +284,7 @@ export function usePackageUpdates(instanceName: string) {
       const projectId = Number.parseInt(projectIdStr, 10);
       const installed = parseCurseForgeInstalled(pkg.version);
       if (!Number.isFinite(projectId) || projectId <= 0 || !installed) continue;
-      cfEntries.push({ pkg, projectId, installed });
+      cfEntries.push({ pkg, projectId });
     }
 
     if (cfEntries.length === 0) {
@@ -223,36 +298,23 @@ export function usePackageUpdates(instanceName: string) {
       const projectIds = Array.from(
         new Set(cfEntries.map((item) => item.projectId)),
       );
-      const res: any = await GetCurseForgeModsByIDs(projectIds);
+      const [res, gameVersion] = await Promise.all([
+        GetCurseForgeModsByIDs(projectIds),
+        getInstanceGameVersion(normalizedInstance),
+      ]);
       if (seq !== checkSeqRef.current) return;
 
-      const byId = new Map<number, any>();
-      for (const mod of Array.isArray(res?.data) ? res.data : []) {
-        const id = Number(mod?.id || 0);
-        if (id > 0) byId.set(id, mod);
-      }
-
+      const byId = new Map(res?.data?.map((mod) => [mod.id, mod]));
       const next = new Map<string, ManagedPackageUpdate>();
-      for (const { pkg, projectId, installed } of cfEntries) {
+      const checkProject = async ({ pkg, projectId }: typeof cfEntries[number]) => {
         const mod = byId.get(projectId);
-        const latestFiles: any[] = Array.isArray(mod?.latestFiles)
-          ? mod.latestFiles
-          : [];
-        const candidates = latestFiles
-          .filter((f) => {
-            const fid = Number(f?.id || 0);
-            const relType = Number(f?.releaseType || 1);
-            const url = String(f?.downloadUrl || "");
-            const available =
-              f?.isAvailable !== false && url.startsWith("https://");
-            if (!available || fid <= installed.fileId) return false;
-            // Stay at or above the stability level of what is currently installed.
-            return relType <= installed.releaseType;
-          })
-          .sort((a, b) => Number(b?.id || 0) - Number(a?.id || 0));
-
-        const best = candidates[0];
-        if (!best) continue;
+        if (!mod) return;
+        let best = resolveCurseForgeUpdate(mod, pkg.version, gameVersion);
+        if (best === undefined) {
+          const files = await GetCurseForgeModFiles(projectId).catch(() => null);
+          best = resolveCurseForgeUpdate(mod, pkg.version, gameVersion, files?.data ?? []);
+        }
+        if (!best) return;
         const key = normalizeIdentifierLookupKey(pkg.identifier);
         const meta = metaFor(pkg.identifier);
         const fileId = Number(best.id);
@@ -268,19 +330,27 @@ export function usePackageUpdates(instanceName: string) {
           releaseType,
           targetLabel: t("packagespage.file_label", { id: String(fileId) }),
         });
+      };
+
+      // Limit concurrent requests for projects that need the file listing.
+      const batchSize = 4;
+      for (let i = 0; i < cfEntries.length; i += batchSize) {
+        await Promise.all(cfEntries.slice(i, i + batchSize).map(checkProject));
+        if (seq !== checkSeqRef.current) return;
       }
       setCfUpdates(next);
     } catch {
-      // Keep previous results on transient network error.
+      if (seq === checkSeqRef.current) setCfUpdates(new Map());
     } finally {
       if (seq === checkSeqRef.current) {
         setCheckingCf(false);
       }
     }
-  }, [metaFor, packages, t]);
+  }, [metaFor, normalizedInstance, packages, t]);
 
   useEffect(() => {
     void checkCurseForgeUpdates();
+    return () => { checkSeqRef.current++; };
   }, [checkCurseForgeUpdates]);
 
   // Combine catalog + CurseForge updates keyed by normalized package identifier,
@@ -302,10 +372,14 @@ export function usePackageUpdates(instanceName: string) {
       }
       const cat = catalogUpdates.get(key);
       if (cat?.kind === "catalog" && !isIgnored(cat)) {
+        const currentVersion = pkg.version || cat.currentVersion;
+        if (!isNewerVersion(cat.targetVersion, currentVersion)) {
+          continue;
+        }
         map.set(key, {
           ...cat,
           name: metaFor(pkg.identifier)?.name || pkg.name || cat.name,
-          currentVersion: pkg.version || cat.currentVersion,
+          currentVersion,
         });
         continue;
       }
@@ -356,8 +430,8 @@ export function usePackageUpdates(instanceName: string) {
         ? `${t("mods.action_update")}: ${items[0].name}`
         : t("task_center.batch_update_title", { count: items.length });
 
-      toast(t("task_center.started_in_background"), {
-        description: taskTitle,
+      toast(isSingle ? t("mods.action_update") : taskTitle, {
+        description: isSingle ? items[0].name : undefined,
         variant: "default",
         timeout: 2200,
       });

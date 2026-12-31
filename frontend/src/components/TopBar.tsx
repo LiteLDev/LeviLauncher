@@ -31,10 +31,76 @@ export const TopBar: React.FC<TopBarProps> = ({
   const isMac = System.IsMac();
   const showTrafficLightInset = useMacTrafficLightInset();
   const location = useLocation();
-  const { canGoBack, canGoForward, getBackEntry, getForwardEntry, currentTitle } =
-    useNavigationHistory();
+  const {
+    historyStack,
+    currentIndex,
+    canGoBack,
+    canGoForward,
+    getBackEntry,
+    getForwardEntry,
+    currentTitle,
+  } = useNavigationHistory();
 
   const pathnames = location.pathname.split("/").filter((x) => x);
+
+  const isDetailPath = (pathname: string) =>
+    pathname.startsWith("/mods-catalog/package/") ||
+    pathname.startsWith("/curseforge/mod/") ||
+    pathname === ROUTES.contentItem;
+
+  const breadcrumbItems = React.useMemo(() => {
+    if (pathnames.length === 0) return [];
+    const items: Array<{ to: string; name: string; isLast: boolean }> = [];
+
+    // On detail pages, derive parent crumbs from the nearest non-detail route
+    // in navigation history so breadcrumb and back navigation share one truth.
+    let originPath = "";
+    const explicitOrigin = String(
+      (location.state as { breadcrumbFrom?: string } | null)?.breadcrumbFrom || "",
+    );
+    if (isDetailPath(location.pathname) && ROUTE_LABEL_KEYS[explicitOrigin]) {
+      originPath = explicitOrigin;
+    }
+    if (!originPath && isDetailPath(location.pathname) && currentIndex > 0) {
+      for (let i = currentIndex - 1; i >= 0; i--) {
+        const p = historyStack[i]?.pathname || "";
+        if (!p || isDetailPath(p)) continue;
+        if (p !== ROUTES.home && ROUTE_LABEL_KEYS[p]) {
+          originPath = p;
+        }
+        break;
+      }
+    }
+
+    if (originPath) {
+      const originParts = originPath.split("/").filter((x) => x);
+      for (let i = 0; i < originParts.length; i++) {
+        const to = `/${originParts.slice(0, i + 1).join("/")}`;
+        if (!ROUTE_LABEL_KEYS[to]) continue;
+        items.push({ to, name: t(getRouteLabelKey(to)), isLast: false });
+      }
+      items.push({
+        to: location.pathname,
+        name: currentTitle || t(getRouteLabelKey(location.pathname)),
+        isLast: true,
+      });
+      return items;
+    }
+
+    for (let i = 0; i < pathnames.length; i++) {
+      const to = `/${pathnames.slice(0, i + 1).join("/")}`;
+      const isLast = i === pathnames.length - 1;
+      // Intermediate path segments without a real page (e.g. /mods-catalog/package
+      // or /curseforge/mod) are URL prefixes rather than navigable parent pages.
+      if (!isLast && !ROUTE_LABEL_KEYS[to]) continue;
+      items.push({
+        to,
+        name: isLast && currentTitle ? currentTitle : t(getRouteLabelKey(to)),
+        isLast,
+      });
+    }
+    return items;
+  }, [currentIndex, currentTitle, historyStack, location.pathname, pathnames, t]);
 
   const getHistoryTitle = (entry: ReturnType<typeof getBackEntry>, fallback: string) =>
     entry ? entry.title || t(getRouteLabelKey(entry.pathname)) : t(fallback);
@@ -142,16 +208,10 @@ export const TopBar: React.FC<TopBarProps> = ({
                 {pathnames.length === 0 ? "LeviLauncher" : t("nav.home")}
               </Link>
             )}
-            {pathnames.map((_, index) => {
-              const to = `/${pathnames.slice(0, index + 1).join("/")}`;
-              const isLast = index === pathnames.length - 1;
-              const name = isLast && currentTitle ? currentTitle : t(getRouteLabelKey(to));
-              const isNonClickable = !ROUTE_LABEL_KEYS[to];
-
-              return (
+            {breadcrumbItems.map(({ to, name, isLast }) => (
                 <React.Fragment key={to}>
                   <IoChevronForward className="mx-1 text-muted shrink-0" />
-                  {isLast || navLocked || isNonClickable ? (
+                  {isLast || navLocked ? (
                     <span
                       title={name}
                       aria-current={isLast ? "page" : undefined}
@@ -177,8 +237,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                     </Link>
                   )}
                 </React.Fragment>
-              );
-            })}
+            ))}
           </nav>
         </div>
 

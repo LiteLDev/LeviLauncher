@@ -566,7 +566,7 @@ export function WineSettingsPanel() {
           installError ? "settings.wine.managed.failed" : "settings.wine.managed.progress")}
         showCancelButton={needsConsent || !!installError}
         cancelText={t(installError ? "common.close" : "common.cancel")}
-        confirmText={t(installPending ? "settings.wine.managed.run_in_background" : needsConsent ? "settings.wine.managed.rosetta_confirm" :
+        confirmText={t(installPending ? "common.close" : needsConsent ? "settings.wine.managed.rosetta_confirm" :
           installError ? "settings.wine.managed.retry" : "common.close")}
         onConfirm={() => {
           if (needsConsent) void installWine(true, targetTag);

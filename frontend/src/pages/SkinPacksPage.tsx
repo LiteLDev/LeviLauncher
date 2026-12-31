@@ -1,5 +1,5 @@
 import DefaultAppIcon from "@/assets/images/appicon.png";
-import { EMPTY_CONTENT_ROOTS, isContentTransferTarget } from "@/utils/content";
+import { isContentTransferTarget, usesSharedSkinPacks } from "@/utils/content";
 import { openDirectory } from "@/utils/explorer";
 import { ModalDescription, ModalPanel, ModalProgress } from "@/components/ModalPrimitives";
 import { PagePagination } from "@/components/PagePagination";
@@ -19,7 +19,14 @@ import {
 
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { PageHeader } from "@/components/PageHeader";
+import {
+  RESOURCE_ACTION_BUTTON_CLASS,
+  ResourcePageHeader,
+  ResourceRefreshButton,
+  ResourceSearchInput,
+  ResourceSelectModeButton,
+  ResourceSortDropdown,
+} from "@/components/ResourcePageHeader";
 
 import {
   FaSync,
@@ -42,29 +49,21 @@ import { UnifiedModal } from "@/components/UnifiedModal";
 import { useFreshResourcePackages } from "@/utils/resourcePackages";
 import { useManagedContent } from "@/hooks/useManagedContent";
 import { ContentResourceCard } from "@/components/resource/ContentResourceCard";
-import { useLocation } from "react-router-dom";
 import {
   GetVersionMeta,
   GetVersionLogoDataUrl,
   ListVersionMetas,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/versionservice";
-import { GetLocalUserGamertag } from "bindings/github.com/liteldev/LeviLauncher/internal/app/userservice";
 import {
-  GetContentRoots,
   GetSkinPackDirectories,
   ListPackDetailsForVersion,
   DeletePack,
   TransferPackToVersion,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/contentservice";
 import { PackType } from "bindings/github.com/liteldev/LeviLauncher/internal/packages/models";
-import * as types from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
 import { readCurrentVersionName } from "@/utils/currentVersion";
+import { useInstancePlayer } from "@/utils/InstancePlayerContext";
 import { compareVersions } from "@/utils/version";
-import {
-  getPlayerGamertagMap,
-  listPlayers,
-  resolvePlayerDisplayName,
-} from "@/utils/content";
 import * as minecraft from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
 import { PageContainer } from "@/components/PageContainer";
 import { LAYOUT } from "@/constants/layout";
@@ -93,17 +92,10 @@ export default function SkinPacksPage() {
   const { refresh: refreshPackages } = useFreshResourcePackages();
   const { uninstallInstead, guard, uninstallModal } = useManagedContent(() => void refreshAll());
   const { t } = useTranslation();
-  const location = useLocation();
   const [loading, setLoading] = React.useState<boolean>(true);
-  const [currentVersionName, setCurrentVersionName] =
-    React.useState<string>("");
-  const [roots, setRoots] = React.useState<types.ContentRoots>(EMPTY_CONTENT_ROOTS);
-  const [players, setPlayers] = React.useState<string[]>([]);
-  const [selectedPlayer, setSelectedPlayer] = React.useState<string>("");
-  const playerWasChosen = React.useRef(Boolean(location.state?.player));
-  const [playerGamertagMap, setPlayerGamertagMap] = React.useState<
-    Record<string, string>
-  >({});
+  const {
+    currentVersionName, roots, selectedPlayer: instancePlayer, playersLoading, refreshPlayers,
+  } = useInstancePlayer();
   const [packs, setPacks] = React.useState<any[]>([]);
   const [skinPackDirectories, setSkinPackDirectories] = React.useState<string[]>([]);
   const packsLoadGeneration = React.useRef(0);
@@ -118,6 +110,7 @@ export default function SkinPacksPage() {
     setOpen: delCfmOnOpenChange,
   } = useOverlayState();
   const [isSharedMode, setIsSharedMode] = React.useState<boolean>(false);
+  const selectedPlayer = isSharedMode ? "" : instancePlayer;
   const {
     isOpen: delManyCfmOpen,
     open: delManyCfmOnOpen,
@@ -173,87 +166,20 @@ export default function SkinPacksPage() {
 
 
   const refreshAll = React.useCallback(
-    async (silent?: boolean, forcePlayer?: string) => {
+    async (silent?: boolean) => {
       const generation = ++packsLoadGeneration.current;
       if (!silent) setLoading(true);
-      const name = readCurrentVersionName();
-      setCurrentVersionName(name);
+      const name = currentVersionName;
       try {
         if (!name) {
-          setRoots(EMPTY_CONTENT_ROOTS);
-          setPlayers([]);
-          setSelectedPlayer("");
-          setPlayerGamertagMap({});
           setPacks([]);
           setSkinPackDirectories([]);
         } else {
-          const r = await GetContentRoots(name);
+          const meta = await GetVersionMeta(name).catch(() => null);
           if (generation !== packsLoadGeneration.current) return;
-          const safe = r || EMPTY_CONTENT_ROOTS;
-          setRoots(safe);
-
-          let meta: any = {};
-          try {
-            meta = await GetVersionMeta(name);
-          } catch {}
-          if (generation !== packsLoadGeneration.current) return;
-          const isShared =
-            safe.packageType === "uwp" || (meta.gameVersion && compareVersions(meta.gameVersion, "1.26.0") > 0);
+          const isShared = usesSharedSkinPacks(roots.packageType, meta?.gameVersion);
           setIsSharedMode(isShared);
-
-          let nextPlayer = forcePlayer;
-          let names: string[] = [];
-
-          if (isShared) {
-            setPlayers([]);
-            setSelectedPlayer("");
-            setPlayerGamertagMap({});
-            nextPlayer = "";
-          } else {
-            names = safe.usersRoot ? await listPlayers(safe.usersRoot) : [];
-            if (generation !== packsLoadGeneration.current) return;
-            setPlayers(names);
-
-            if (nextPlayer === undefined) {
-              const passedPlayer = location?.state?.player || "";
-              nextPlayer =
-                selectedPlayer && names.includes(selectedPlayer)
-                  ? selectedPlayer
-                  : names.includes(passedPlayer)
-                    ? passedPlayer
-                    : names[0] || "";
-              setSelectedPlayer(nextPlayer || "");
-            }
-
-            (async () => {
-              if (safe.usersRoot) {
-                const map = await getPlayerGamertagMap(safe.usersRoot);
-                if (generation !== packsLoadGeneration.current) return;
-                setPlayerGamertagMap(map);
-
-                if (forcePlayer === undefined && !playerWasChosen.current) {
-                  try {
-                    const tag = await GetLocalUserGamertag();
-                    if (generation !== packsLoadGeneration.current || playerWasChosen.current) return;
-                    if (tag) {
-                      for (const p of names) {
-                        if (map[p] === tag) {
-                          if (p !== nextPlayer) {
-                            setSelectedPlayer(p);
-                          }
-                          break;
-                        }
-                      }
-                    }
-                  } catch {}
-                }
-              } else {
-                setPlayerGamertagMap({});
-              }
-            })();
-          }
-
-          const player = nextPlayer || "";
+          const player = isShared ? "" : instancePlayer;
           const [withTime, directories] = await Promise.all([
             ListPackDetailsForVersion(name, player, PackType.PackTypeSkins),
             GetSkinPackDirectories(name, player),
@@ -328,23 +254,15 @@ export default function SkinPacksPage() {
         if (!silent && generation === packsLoadGeneration.current) setLoading(false);
       }
     },
-    [location?.state?.player, selectedPlayer, t],
+    [currentVersionName, instancePlayer, roots.packageType, t],
   );
 
   React.useEffect(() => {
     setPacks([]);
     setSkinPackDirectories([]);
-    refreshAll();
-    if (selectedPlayer) {
-      localStorage.setItem("content.selectedPlayer", selectedPlayer);
-    }
+    if (!playersLoading) void refreshAll();
     return () => { packsLoadGeneration.current++; };
-  }, [refreshAll, selectedPlayer]);
-
-  const onChangePlayer = async (player: string) => {
-    playerWasChosen.current = true;
-    setSelectedPlayer(player);
-  };
+  }, [refreshAll, playersLoading]);
 
   const openTransferTargetModal = React.useCallback(async () => {
     if (!isSharedMode || transferring || selection.selectedCount === 0) return;
@@ -529,287 +447,78 @@ export default function SkinPacksPage() {
   ]);
 
   return (
-    <PageContainer className={LAYOUT.LIST_PAGE.PAGE}>
-      <div className="w-full max-w-none min-h-0 flex-1 flex flex-col gap-6">
-        <Card className={cn(LAYOUT.LIST_PAGE.HEADER, LAYOUT.GLASS_CARD.BASE)}>
-          <Card.Content className="p-6 flex flex-col gap-6">
-            <PageHeader
-              title={t("contentpage.skin_packs")}
-              endContent={
-                <div className="flex items-center gap-2">
-                  {!isSharedMode && (
-                    <Dropdown>
-                      <Button
-                        isDisabled={!players.length}
-                        variant={"secondary"}
-                        className={cn(
-                          "rounded-full",
-                          "w-full sm:w-auto sm:min-w-[200px] bg-surface-secondary text-foreground dark:text-zinc-200 font-medium",
-                        )}
-                      >
-                        {<FaUser />}
-                        {selectedPlayer
-                          ? resolvePlayerDisplayName(
-                              selectedPlayer,
-                              playerGamertagMap,
-                            )
-                          : t("contentpage.select_player")}
-                      </Button>
-                      <AdaptiveDropdownPopover
-                        className={COMPONENT_STYLES.dropdown.content}
-                      >
-                        <Dropdown.Menu
-                          aria-label={
-                            t("contentpage.players_aria") as unknown as string
-                          }
-                          selectionMode="single"
-                          selectedKeys={new Set([selectedPlayer])}
-                          onSelectionChange={(keys) => {
-                            const arr = Array.from(
-                              keys as unknown as Set<string>,
-                            );
-                            const next = arr[0] || "";
-                            if (typeof next === "string") onChangePlayer(next);
-                          }}
-                        >
-                          {players.length ? (
-                            players.map((p) => (
-                              <Dropdown.Item
-                                key={p}
-                                id={p}
-                                textValue={resolvePlayerDisplayName(
-                                  p,
-                                  playerGamertagMap,
-                                )}
-                              >
-                                <Label>
-                                  {resolvePlayerDisplayName(
-                                    p,
-                                    playerGamertagMap,
-                                  )}
-                                </Label>
-                                <Dropdown.ItemIndicator />
-                              </Dropdown.Item>
-                            ))
-                          ) : (
-                            <Dropdown.Item
-                              key="none"
-                              isDisabled
-                              id={"none"}
-                              textValue={t("contentpage.no_players")}
-                            >
-                              <Label>{t("contentpage.no_players")}</Label>
-                              <Dropdown.ItemIndicator />
-                            </Dropdown.Item>
-                          )}
-                        </Dropdown.Menu>
-                      </AdaptiveDropdownPopover>
-                    </Dropdown>
-                  )}
-                  {skinPackDirectories.length > 1 ? (
-                    <Dropdown>
-                      <Button
-                        aria-label={t("common.open_folder")}
-                        variant="secondary"
-                        className="rounded-full bg-surface-secondary"
-                      >
-                        <FaFolderOpen />
-                        {t("common.open")}
-                      </Button>
-                      <AdaptiveDropdownPopover className={COMPONENT_STYLES.dropdown.content}>
-                        <Dropdown.Menu
-                          aria-label={t("common.open_folder")}
-                          onAction={(path) => void openDirectory(String(path))}
-                        >
-                          {skinPackDirectories.map((path) => {
-                            const relative = path.startsWith(roots.usersRoot + "/") ||
-                              path.startsWith(roots.usersRoot + "\\");
-                            const label = relative ? path.slice(roots.usersRoot.length + 1) : path;
-                            return (
-                              <Dropdown.Item key={path} id={path} textValue={label}>
-                                <Label>{label}</Label>
-                              </Dropdown.Item>
-                            );
-                          })}
-                        </Dropdown.Menu>
-                      </AdaptiveDropdownPopover>
-                    </Dropdown>
-                  ) : (
-                    <Button
-                      aria-label={t("common.open_folder")}
-                      onPress={() => void openDirectory(skinPackDirectories[0])}
-                      isDisabled={!skinPackDirectories.length}
-                      variant="secondary"
-                      className="rounded-full bg-surface-secondary"
-                    >
-                      <FaFolderOpen />
-                      {t("common.open")}
-                    </Button>
-                  )}
-                  <Tooltip>
-                    <Button
-                      isIconOnly
-                    aria-label={t("common.select_mode")}
-                      onPress={selection.toggleSelectMode}
-                      variant={"secondary"}
-                      className={cn(
-                        "rounded-full",
-                        "bg-surface-secondary text-foreground dark:text-zinc-200",
-                      )}
-                    >
-                      <FaCheckSquare />
-                    </Button>
-                    <Tooltip.Content>{t("common.select_mode")}</Tooltip.Content>
-                  </Tooltip>
-                  <Tooltip>
-                    <Button
-                      isIconOnly
-                    aria-label={t("common.refresh")}
-                      onPress={() => {
-                      void refreshPackages({ markets: true });
-                      refreshAll();
-                    }}
-                      isDisabled={loading}
-                      variant={"secondary"}
-                      className={cn(
-                        "rounded-full",
-                        "bg-surface-secondary text-foreground dark:text-zinc-200",
-                      )}
-                    >
-                      <FaSync
-                        className={loading ? "animate-spin" : ""}
-                        size={18}
-                      />
-                    </Button>
-                    <Tooltip.Content>
-                      {t("common.refresh") as unknown as string}
-                    </Tooltip.Content>
-                  </Tooltip>
-                </div>
-              }
-            />
-            <div className="flex flex-col md:flex-row gap-4 items-end md:items-center justify-between">
-              <TextField
-                aria-label={t("common.search_placeholder")}
-                className={cn(
-                  "group",
-                  COMPONENT_STYLES.input.mainWrapper,
-                  "w-full md:max-w-xs",
-                )}
-                value={sort.query}
-                onChange={sort.setQuery}
-              >
-                <InputGroup
-                  className={cn(
-                    COMPONENT_STYLES.input.inputWrapper,
-                    COMPONENT_STYLES.input.innerWrapper,
-                    "rounded-full",
-                  )}
-                >
-                  <InputGroup.Prefix>
-                    {<FaFilter className="text-muted" />}
-                  </InputGroup.Prefix>
-                  <InputGroup.Input
-                    placeholder={t("common.search_placeholder")}
-                    className={COMPONENT_STYLES.input.input}
-                  />
-                  <InputGroup.Suffix>
-                    {sort.query && (
-                      <button onClick={() => sort.setQuery("")}>
-                      <FaTimes />
-                      </button>
-                    )}
-                  </InputGroup.Suffix>
-                </InputGroup>
-              </TextField>
-
-              <div className="flex items-center gap-3">
+    <PageContainer ref={scrollRef} className={LAYOUT.LIST_PAGE.PAGE}>
+      <div className="w-full max-w-none shrink-0 flex flex-col gap-3">
+        <ResourcePageHeader
+          title={t("contentpage.skin_packs")}
+          count={sort.filtered.length}
+          actions={
+            <>
+              <ResourceSearchInput value={sort.query} onChange={sort.setQuery} />
+              <ResourceSortDropdown
+                sortKey={sort.sortKey}
+                sortAsc={sort.sortAsc}
+                onSortKeyChange={sort.setSortKey}
+                onSortAscChange={sort.setSortAsc}
+              />
+              {skinPackDirectories.length > 1 ? (
                 <Dropdown>
                   <Button
-                    variant={"secondary"}
-                    className={cn(
-                      "rounded-full",
-                      "min-w-[120px] bg-surface-secondary text-foreground dark:text-zinc-200 font-medium",
-                    )}
+                    aria-label={t("common.open_folder")}
+                    variant="secondary"
+                    className={RESOURCE_ACTION_BUTTON_CLASS}
                   >
-                    {sort.sortAsc ? <FaSortAmountDown /> : <FaSortAmountUp />}
-                    {sort.sortKey === "name"
-                      ? (t("filemanager.sort.name") as string)
-                      : (t("contentpage.sort_time") as string)}
-                    {" / "}
-                    {sort.sortAsc
-                      ? t("contentpage.sort_asc")
-                      : t("contentpage.sort_desc")}
+                    <FaFolderOpen />
+                    {t("common.open")}
                   </Button>
-                  <AdaptiveDropdownPopover>
+                  <AdaptiveDropdownPopover className={COMPONENT_STYLES.dropdown.content}>
                     <Dropdown.Menu
-                      selectionMode="single"
-                      selectedKeys={
-                        new Set([
-                          `${sort.sortKey}-${sort.sortAsc ? "asc" : "desc"}`,
-                        ])
-                      }
-                      onSelectionChange={(keys) => {
-                        const val = Array.from(keys)[0] as string;
-                        const [k, order] = val.split("-");
-                        sort.setSortKey(k as "name" | "time");
-                        sort.setSortAsc(order === "asc");
-                      }}
+                      aria-label={t("common.open_folder")}
+                      onAction={(path) => void openDirectory(String(path))}
                     >
-                      <Dropdown.Item
-                        key="name-asc"
-                        id={"name-asc"}
-                        textValue={String("name-asc")}
-                      >
-                        {<FaSortAmountDown />}
-                        <Label>{t("filemanager.sort.name")}(A-Z)</Label>
-                        <Dropdown.ItemIndicator />
-                      </Dropdown.Item>
-                      <Dropdown.Item
-                        key="name-desc"
-                        id={"name-desc"}
-                        textValue={String("name-desc")}
-                      >
-                        {<FaSortAmountUp />}
-                        <Label>{t("filemanager.sort.name")}(Z-A)</Label>
-                        <Dropdown.ItemIndicator />
-                      </Dropdown.Item>
-                      <Dropdown.Item
-                        key="time-asc"
-                        id={"time-asc"}
-                        textValue={String("time-asc")}
-                      >
-                        {<FaSortAmountDown />}
-                        <Label>{t("contentpage.sort_old_new")}</Label>
-                        <Dropdown.ItemIndicator />
-                      </Dropdown.Item>
-                      <Dropdown.Item
-                        key="time-desc"
-                        id={"time-desc"}
-                        textValue={String("time-desc")}
-                      >
-                        {<FaSortAmountUp />}
-                        <Label>{t("contentpage.sort_new_old")}</Label>
-                        <Dropdown.ItemIndicator />
-                      </Dropdown.Item>
+                      {skinPackDirectories.map((path) => {
+                        const relative =
+                          path.startsWith(roots.usersRoot + "/") ||
+                          path.startsWith(roots.usersRoot + "\\");
+                        const label = relative
+                          ? path.slice(roots.usersRoot.length + 1)
+                          : path;
+                        return (
+                          <Dropdown.Item key={path} id={path} textValue={label}>
+                            <Label>{label}</Label>
+                          </Dropdown.Item>
+                        );
+                      })}
                     </Dropdown.Menu>
                   </AdaptiveDropdownPopover>
                 </Dropdown>
-              </div>
-            </div>
-            <div className="mt-2 text-muted dark:text-zinc-400 text-sm flex flex-wrap items-center gap-2">
-              <span>{t("contentpage.current_version")}:</span>
-              <span className="font-medium text-foreground dark:text-zinc-200 bg-surface-secondary px-2 py-0.5 rounded-md">
-                {currentVersionName || t("contentpage.none")}
-              </span>
-              <span className="text-muted">|</span>
-              <span>{t("contentpage.isolation")}:</span>
-              <span className="font-medium text-foreground dark:text-zinc-200 bg-surface-secondary px-2 py-0.5 rounded-md">
-                {roots.isIsolation ? t("common.yes") : t("common.no")}
-              </span>
-            </div>
-          </Card.Content>
-        </Card>
+              ) : (
+                <Button
+                  aria-label={t("common.open_folder")}
+                  onPress={() => void openDirectory(skinPackDirectories[0])}
+                  isDisabled={!skinPackDirectories.length}
+                  variant="secondary"
+                  className={RESOURCE_ACTION_BUTTON_CLASS}
+                >
+                  <FaFolderOpen />
+                  {t("common.open")}
+                </Button>
+              )}
+              <ResourceSelectModeButton
+                active={selection.isSelectMode}
+                onPress={selection.toggleSelectMode}
+              />
+              <ResourceRefreshButton
+                spinning={loading || playersLoading}
+                isDisabled={loading || playersLoading}
+                onPress={() => {
+                  void refreshPackages({ markets: true });
+                  void refreshPlayers();
+                }}
+              />
+            </>
+          }
+        />
 
         <SelectionBar
           hiddenSelectedCount={selection.hiddenSelectedCount}
@@ -826,8 +535,8 @@ export default function SkinPacksPage() {
           }
         />
 
-        <div ref={scrollRef} className={cn(LAYOUT.LIST_PAGE.SCROLL, "pb-12")}>
-        {loading ? (
+        <div className={cn(LAYOUT.LIST_PAGE.SCROLL, "pb-12")}>
+        {loading || playersLoading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-4">
             <Spinner size="lg" />
             <span className="text-muted dark:text-zinc-400">
@@ -925,7 +634,7 @@ export default function SkinPacksPage() {
         )}
         </div>
 
-        {!loading && sort.totalPages > 1 && (
+        {!loading && !playersLoading && sort.totalPages > 1 && (
           <div className={LAYOUT.LIST_PAGE.FOOTER}>
             <PagePagination
               size="sm"

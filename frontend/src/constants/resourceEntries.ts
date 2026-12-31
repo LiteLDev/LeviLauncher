@@ -33,9 +33,6 @@ export type ResourceEntry = {
   color: string;
   tint: string;
   route: string;
-  // forPlayer: the entry's content belongs to a player (the page opens on
-  // the chosen player).
-  forPlayer: boolean;
 };
 
 export const RESOURCE_ENTRIES: Record<ResourceEntryId, ResourceEntry> = {
@@ -46,7 +43,6 @@ export const RESOURCE_ENTRIES: Record<ResourceEntryId, ResourceEntry> = {
     color: "text-blue-500",
     tint: "bg-blue-50 dark:bg-blue-900/20",
     route: ROUTES.contentWorlds,
-    forPlayer: true,
   },
   behaviorPacks: {
     id: "behaviorPacks",
@@ -55,7 +51,6 @@ export const RESOURCE_ENTRIES: Record<ResourceEntryId, ResourceEntry> = {
     color: "text-orange-500",
     tint: "bg-orange-50 dark:bg-orange-900/20",
     route: ROUTES.contentBehaviorPacks,
-    forPlayer: false,
   },
   resourcePacks: {
     id: "resourcePacks",
@@ -64,7 +59,6 @@ export const RESOURCE_ENTRIES: Record<ResourceEntryId, ResourceEntry> = {
     color: "text-purple-500",
     tint: "bg-purple-50 dark:bg-purple-900/20",
     route: ROUTES.contentResourcePacks,
-    forPlayer: false,
   },
   skinPacks: {
     id: "skinPacks",
@@ -73,7 +67,6 @@ export const RESOURCE_ENTRIES: Record<ResourceEntryId, ResourceEntry> = {
     color: "text-pink-500",
     tint: "bg-pink-50 dark:bg-pink-900/20",
     route: ROUTES.contentSkinPacks,
-    forPlayer: true,
   },
   packages: {
     id: "packages",
@@ -82,7 +75,6 @@ export const RESOURCE_ENTRIES: Record<ResourceEntryId, ResourceEntry> = {
     color: "text-cyan-500",
     tint: "bg-cyan-50 dark:bg-cyan-900/20",
     route: ROUTES.contentPackages,
-    forPlayer: false,
   },
   servers: {
     id: "servers",
@@ -91,7 +83,6 @@ export const RESOURCE_ENTRIES: Record<ResourceEntryId, ResourceEntry> = {
     color: "text-indigo-500",
     tint: "bg-indigo-50 dark:bg-indigo-900/20",
     route: ROUTES.contentServers,
-    forPlayer: true,
   },
   screenshots: {
     id: "screenshots",
@@ -100,9 +91,11 @@ export const RESOURCE_ENTRIES: Record<ResourceEntryId, ResourceEntry> = {
     color: "text-teal-500",
     tint: "bg-teal-50 dark:bg-teal-900/20",
     route: ROUTES.contentScreenshots,
-    forPlayer: true,
   },
 };
+
+export const isResourceRoute = (path: string) =>
+  RESOURCE_ENTRY_IDS.some((id) => RESOURCE_ENTRIES[id].route === path);
 
 export const RESOURCE_ORDER_KEY = "launcher.resourceOrder.v1";
 

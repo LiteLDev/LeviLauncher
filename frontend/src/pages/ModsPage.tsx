@@ -1,15 +1,12 @@
 import { ModalDescription, ModalAction, ModalNotice, ModalDetails } from "@/components/ModalPrimitives";
 import {
   Button,
-  Card,
   Checkbox,
   Chip,
   Dropdown,
   Input,
-  InputGroup,
   Label, Spinner,
   Switch,
-  Tabs,
   TextField,
   Tooltip
 } from "@heroui/react";
@@ -35,9 +32,8 @@ import {
 } from "react-icons/fa6";
 import {
   FaSync,
-  FaFilter,
-  FaTimes,
   FaFolderOpen,
+  FaTimes,
   FaInfoCircle,
 } from "react-icons/fa";
 import { ModListRow } from "@/components/ModListRow";
@@ -50,18 +46,18 @@ import { useModsPage } from "@/hooks/useModsPage";
 import { ImportResourceButton } from "@/components/ImportResourceButton";
 import { ResourceImportModals } from "@/components/ResourceImportModals";
 import type { PackageGroupItem, ModListItem } from "@/utils/modIntelligenceResolver";
-import { PageHeader } from "@/components/PageHeader";
-import {
-  useOpenResource,
-} from "@/components/resource/ResourceItemCard";
 import { resourceFromPackage } from "@/utils/resourceItem";
 import {
   useFreshResourcePackages,
   useModResource,
 } from "@/utils/resourcePackages";
-import type { ModInfo } from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
+import {
+  RESOURCE_ACTION_BUTTON_CLASS,
+  ResourcePageHeader,
+  ResourceSearchInput,
+} from "@/components/ResourcePageHeader";
+import { useOpenResource } from "@/components/resource/ResourceItemCard";
 import { PageContainer } from "@/components/PageContainer";
-import { LAYOUT } from "@/constants/layout";
 import { cn } from "@/utils/cn";
 import { displayPackageId } from "@/utils/modCatalog";
 import { COMPONENT_STYLES } from "@/constants/componentStyles";
@@ -85,10 +81,11 @@ const resolvePackageChildrenSummary = (
 
 export const ModsPage: React.FC = () => {
   const { t } = useTranslation();
-  const dropZoneRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const isDragActive = useFileDrag(dropZoneRef as React.RefObject<HTMLElement>);
+  const isDragActive = useFileDrag(scrollRef as React.RefObject<HTMLElement>);
   const mp = useModsPage(t as any, scrollRef);
+  const [dismissedWarning, setDismissedWarning] = React.useState("");
+  React.useEffect(() => setDismissedWarning(""), [mp.currentVersionName, mp.pkgInfoWarning]);
   const ignoreAction = (state: ModListItem["pkgState"], busy: boolean) => {
     if (!state.canUpdate || state.sourceType !== "unique") return null;
     const ignored = mp.isIgnored(state);
@@ -127,8 +124,6 @@ export const ModsPage: React.FC = () => {
   } = useFreshResourcePackages();
   const openResource = useOpenResource();
   const modResource = useModResource();
-  const openModResource = (mod: ModInfo, folder: string) =>
-    openResource(modResource(mod, folder));
   // packageGroupResource is a package of mods as its market describes it.
   const packageGroupResource = (group: PackageGroupItem) =>
     resourceFromPackage(
@@ -148,10 +143,10 @@ export const ModsPage: React.FC = () => {
 
   return (
     <PageContainer
-      ref={dropZoneRef}
+      ref={scrollRef}
       id="mods-drop-zone"
       {...({ "data-file-drop-target": true } as any)}
-      className={cn("relative", LAYOUT.LIST_PAGE.PAGE)}
+      className="relative min-h-0 gap-3 custom-scrollbar"
     >
       <FileDropOverlay isDragActive={isDragActive} text={t("import.drop_hint")} />
 
@@ -173,225 +168,77 @@ export const ModsPage: React.FC = () => {
         }}
       />
 
-      <Card className={cn("shrink-0", LAYOUT.GLASS_CARD.BASE)}>
-        <Card.Content className="p-6 flex flex-col gap-6">
-          <PageHeader
-            title={t("moddedcard.title")}
-            description={
-              <div className="flex items-center gap-2">
-                <span>{mp.currentVersionName || "No Version Selected"}</span>
-                {mp.modsInfo.length > 0 && (
-                  <Chip
-                    size="sm"
-                    variant="soft"
-                    className={
-                      "h-5 text-xs bg-surface-secondary "
-                    }
-                  >
-                    <Chip.Label>{mp.modsInfo.length}</Chip.Label>
-                  </Chip>
-                )}
-              </div>
-            }
-            endContent={
-              <>
-                <ImportResourceButton
-                  onImport={(paths) => mp.importer.importFromPaths(paths)}
-                  isDisabled={mp.importing}
-                />
-                <Button
-                  onPress={mp.openFolder}
-                  variant={"secondary"}
-                  className={"bg-surface-secondary "}
-                >
-                  {t("downloadmodal.open_folder")}
-                </Button>
-              </>
-            }
-          />
-        </Card.Content>
-      </Card>
+      <ResourcePageHeader
+        title={t("moddedcard.title")}
+        count={mp.visibleItems.length}
+        actions={
+          <>
+            <ResourceSearchInput value={mp.query} onChange={mp.setQuery} />
+            <ImportResourceButton
+              onImport={(paths) => mp.importer.importFromPaths(paths)}
+              isDisabled={mp.importing}
+            />
+            <Button
+              onPress={mp.openFolder}
+              variant="secondary"
+              className={RESOURCE_ACTION_BUTTON_CLASS}
+            >
+              <FaFolderOpen />
+              {t("downloadmodal.open_folder")}
+            </Button>
+          </>
+        }
+      />
 
-      <div className="shrink-0 flex flex-col gap-2.5 px-2">
-        <div className="flex flex-wrap items-center gap-3">
-          <TextField
-            aria-label={t("common.search_placeholder")}
-            className={cn(
-              "group",
-              COMPONENT_STYLES.input.mainWrapper,
-              "w-full sm:w-56 md:w-64 shrink-0",
+      {(mp.pkgInfoPending || (mp.pkgInfoWarning && mp.pkgInfoWarning !== dismissedWarning)) && (
+        <div
+          className={cn(
+            "mx-2 shrink-0 rounded-2xl border px-3.5 py-2.5 flex items-start gap-3 launcher-material-blur",
+            mp.pkgInfoWarning
+              ? "border-amber-200/60 bg-amber-50/70 dark:border-amber-900/30 dark:bg-amber-900/10"
+              : "border-brand-200/60 bg-brand-50/70 dark:border-brand-900/30 dark:bg-brand-900/10",
+          )}
+        >
+          <div className="pt-0.5 shrink-0">
+            {mp.pkgInfoWarning ? (
+              <FiAlertTriangle className="text-amber-600 dark:text-amber-400" />
+            ) : (
+              <Spinner size="sm" color={"accent"} />
             )}
-            value={mp.query}
-            onChange={mp.setQuery}
-          >
-            <InputGroup
+          </div>
+          <div className="min-w-0">
+            <p
               className={cn(
-                COMPONENT_STYLES.input.inputWrapper,
-                COMPONENT_STYLES.input.innerWrapper,
-                "rounded-full",
+                "text-sm font-medium",
+                mp.pkgInfoWarning
+                  ? "text-amber-700 dark:text-amber-300"
+                  : "text-brand-700 dark:text-brand-300",
               )}
             >
-              <InputGroup.Prefix>
-                {<FaFilter className="text-muted" />}
-              </InputGroup.Prefix>
-              <InputGroup.Input
-                placeholder={t("common.search_placeholder")}
-                className={COMPONENT_STYLES.input.input}
-              />
-              <InputGroup.Suffix>
-                {mp.query && (
-                  <button
-                    type="button"
-                    aria-label={t("audit.mods.clear_search")}
-                    title={t("audit.mods.clear_search")}
-                    onClick={() => mp.setQuery("")}
-                  >
-                    <FaTimes />
-                  </button>
-                )}
-              </InputGroup.Suffix>
-            </InputGroup>
-          </TextField>
-
-          <Tabs
-            selectedKey={mp.tabKey}
-            onSelectionChange={(key) => mp.setTabKey(key as any)}
-            variant="primary"
-            className="w-fit shrink-0"
-          >
-            <Tabs.ListContainer className="w-fit">
-              <Tabs.List
-                aria-label={"Mods Tabs"}
-                className={cn(
-                  COMPONENT_STYLES.tabs.tabList,
-                  "w-fit rounded-full p-1",
-                )}
-              >
-                <Tabs.Tab
-                  key="all"
-                  id={"all"}
-                  className={cn(
-                    COMPONENT_STYLES.tabs.tabContent,
-                    "w-auto flex-none px-3.5 whitespace-nowrap",
-                  )}
-                >
-                  {t("mods.tab_all") as string}
-                  <Tabs.Indicator
-                    className={cn(COMPONENT_STYLES.tabs.cursor, "rounded-full")}
-                  />
-                </Tabs.Tab>
-                <Tabs.Tab
-                  key="normal"
-                  id={"normal"}
-                  className={cn(
-                    COMPONENT_STYLES.tabs.tabContent,
-                    "w-auto flex-none px-3.5 whitespace-nowrap",
-                  )}
-                >
-                  {t("mods.tab_normal") as string}
-                  <Tabs.Indicator
-                    className={cn(COMPONENT_STYLES.tabs.cursor, "rounded-full")}
-                  />
-                </Tabs.Tab>
-                <Tabs.Tab
-                  key="packages"
-                  id={"packages"}
-                  className={cn(
-                    COMPONENT_STYLES.tabs.tabContent,
-                    "w-auto flex-none px-3.5 whitespace-nowrap",
-                  )}
-                >
-                  {t("mods.tab_packages") as string}
-                  <Tabs.Indicator
-                    className={cn(COMPONENT_STYLES.tabs.cursor, "rounded-full")}
-                  />
-                </Tabs.Tab>
-              </Tabs.List>
-            </Tabs.ListContainer>
-          </Tabs>
-
-          <div className="w-px h-5 bg-surface-tertiary dark:bg-surface/10 hidden lg:block shrink-0" />
-
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-            <Checkbox
-              isSelected={mp.onlyEnabled}
-              onChange={mp.setOnlyEnabled}
-              className={cn("group", "m-0")}
-            >
-              <Checkbox.Content>
-                <Checkbox.Control>
-                  <Checkbox.Indicator />
-                </Checkbox.Control>
-                <span className={"text-muted dark:text-zinc-400"}>
-                  {t("mods.only_enabled") as string}
-                </span>
-              </Checkbox.Content>
-            </Checkbox>
-            {mp.allUpdatableCount > 0 && (
-              <Checkbox
-                isSelected={mp.onlyUpdatable}
-                onChange={mp.setOnlyUpdatable}
-                className={cn("group", "m-0")}
-              >
-                <Checkbox.Content>
-                  <Checkbox.Control>
-                    <Checkbox.Indicator />
-                  </Checkbox.Control>
-                  <span
-                    className="text-muted"
-                  >
-                    {t("mods.only_updatable")}
-                  </span>
-                </Checkbox.Content>
-              </Checkbox>
-            )}
-          </div>
-        </div>
-
-        {(mp.pkgInfoPending || mp.pkgInfoWarning) && (
-          <div
-            className={cn(
-              "shrink-0 rounded-2xl border px-3.5 py-2.5 flex items-start gap-3 launcher-material-blur",
-              mp.pkgInfoWarning
-                ? "border-amber-200/60 bg-amber-50/70 dark:border-amber-900/30 dark:bg-amber-900/10"
-                : "border-brand-200/60 bg-brand-50/70 dark:border-brand-900/30 dark:bg-brand-900/10",
-            )}
-          >
-            <div className="pt-0.5 shrink-0">
-              {mp.pkgInfoWarning ? (
-                <FiAlertTriangle className="text-amber-600 dark:text-amber-400" />
-              ) : (
-                <Spinner size="sm" color={"accent"} />
-              )}
-            </div>
-            <div className="min-w-0">
-              <p
-                className={cn(
-                  "text-sm font-medium",
-                  mp.pkgInfoWarning
-                    ? "text-amber-700 dark:text-amber-300"
-                    : "text-brand-700 dark:text-brand-300",
-                )}
-              >
-                {mp.pkgInfoWarning
-                  ? t("mods.pkg_sync_error")
-                  : t("mods.pkg_sync_loading")}
+              {mp.pkgInfoWarning
+                ? t("mods.pkg_sync_error")
+                : t("mods.pkg_sync_loading")}
+            </p>
+            {mp.pkgInfoWarning && (
+              <p className="mt-1 text-xs text-amber-700/80 dark:text-amber-300/80 font-mono break-all">
+                {mp.pkgInfoWarning}
               </p>
-              {mp.pkgInfoWarning && (
-                <p className="mt-1 text-xs text-amber-700/80 dark:text-amber-300/80 font-mono break-all">
-                  {mp.pkgInfoWarning}
-                </p>
-              )}
-            </div>
+            )}
           </div>
-        )}
-      </div>
+          {mp.pkgInfoWarning && (
+            <Button isIconOnly size="sm" variant="ghost" className="ml-auto"
+              aria-label={t("common.close")} onPress={() => setDismissedWarning(mp.pkgInfoWarning)}>
+              <FaTimes />
+            </Button>
+          )}
+        </div>
+      )}
 
-      <div className="flex-1 min-h-0 overflow-hidden flex flex-col [@media(max-height:560px)]:flex-none [@media(max-height:560px)]:overflow-visible">
-        <div className="shrink-0 px-4 py-2 text-sm text-muted dark:text-zinc-400 font-semibold">
+      <div className="flex shrink-0 flex-col">
+        <div className="shrink-0 px-4 py-1 text-sm text-muted dark:text-zinc-400 font-semibold">
           {selectedCount > 0 ? (
-            <div className="flex items-center gap-3 animate-in fade-in slide-in-from-left-2 duration-200">
-              <div className="w-8 flex justify-center">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex justify-center">
                 <Checkbox
                   aria-label={t("common.select_all")}
                   isSelected={allSelected}
@@ -454,7 +301,7 @@ export const ModsPage: React.FC = () => {
               </Button>
             </div>
           ) : (
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <div className="flex justify-center">
                 <Checkbox
                   aria-label={t("common.select_all")}
@@ -484,12 +331,50 @@ export const ModsPage: React.FC = () => {
                     <FaChevronDown className="text-xs" />
                   ))}
               </button>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-normal">
+                <Checkbox
+                  isSelected={mp.onlyEnabled}
+                  onChange={mp.setOnlyEnabled}
+                  className={cn("group", "m-0")}
+                >
+                  <Checkbox.Content>
+                    <Checkbox.Control>
+                      <Checkbox.Indicator />
+                    </Checkbox.Control>
+                    <span className={"text-muted dark:text-zinc-400"}>
+                      {t("mods.only_enabled") as string}
+                    </span>
+                  </Checkbox.Content>
+                </Checkbox>
+                {(mp.allUpdatableCount > 0 || mp.onlyUpdatable) && (
+                  <Checkbox
+                    isSelected={mp.onlyUpdatable}
+                    onChange={mp.setOnlyUpdatable}
+                    className={cn("group", "m-0")}
+                  >
+                    <Checkbox.Content>
+                      <Checkbox.Control>
+                        <Checkbox.Indicator />
+                      </Checkbox.Control>
+                      <span
+                        className="text-muted"
+                      >
+                        {t("mods.only_updatable")}
+                      </span>
+                    </Checkbox.Content>
+                  </Checkbox>
+                )}
+              </div>
               <div className="ml-auto flex items-center gap-3">
                 <UpdateAllButton count={mp.allUpdatableCount} task={mp.updateTask} onPress={mp.handleUpdateAll}/>
                 <Tooltip>
                 <Button isIconOnly size="sm" variant="ghost" aria-label={t("common.refresh")}
                   className="text-muted hover:text-foreground"
-                  onPress={() => { void refreshPackages({markets: true}); void mp.refreshAll(); }}
+                  onPress={() => {
+                    setDismissedWarning("");
+                    void refreshPackages({ markets: true });
+                    void mp.refreshAll({ reloadSource: true });
+                  }}
                   isDisabled={mp.loading}>
                   <FaSync className={mp.loading ? "animate-spin" : ""} size={14} />
                 </Button>
@@ -500,19 +385,19 @@ export const ModsPage: React.FC = () => {
           )}
         </div>
 
-        <div ref={scrollRef} className={cn(LAYOUT.LIST_PAGE.SCROLL, "px-2 gap-0")}>
+        <div className="flex flex-col px-2">
           {!mp.currentVersionName ? (
-            <div className="flex flex-col items-center justify-center h-full text-muted gap-2">
+            <div className="flex flex-col items-center justify-center min-h-40 text-muted gap-2">
               <FiAlertTriangle className="w-8 h-8 opacity-50" />
               <p>{t("launcherpage.currentVersion_none")}</p>
             </div>
           ) : mp.listHydrating ? (
-            <div className="flex flex-col items-center justify-center h-full text-muted gap-3">
+            <div className="flex flex-col items-center justify-center min-h-40 text-muted gap-3">
               <Spinner size="lg" color={"accent"} />
               <p>{t("common.loading")}</p>
             </div>
           ) : mp.visibleItems.length === 0 ? (
-            <div role="status" className="flex flex-col items-center justify-center h-full text-muted gap-2">
+            <div role="status" className="flex flex-col items-center justify-center min-h-40 text-muted gap-2">
               <FaPuzzlePiece className="w-8 h-8 opacity-50" />
               <p>
                 {t(
@@ -527,7 +412,7 @@ export const ModsPage: React.FC = () => {
                   onPress={() => {
                     mp.setQuery("");
                     mp.setOnlyEnabled(false);
-                    mp.setTabKey("all");
+                    mp.setOnlyUpdatable(false);
                   }}
                 >
                   {t("audit.mods.clear_filters")}
@@ -542,17 +427,26 @@ export const ModsPage: React.FC = () => {
                 const folder = modItem.folder;
                 const pkgState = modItem.pkgState;
                 const updating = mp.isItemUpdating(modItem);
+                const resource = modResource(mod, folder);
+                const canOpenDetails =
+                  Boolean(resource.packageId) && resource.source !== "unmanaged";
 
                 return (
                   <ModListRow
                     key={item.key || `${mod.name}-${mod.version}-${idx}`}
-                    item={modResource(mod, folder)}
+                    item={resource}
                     version={mod.version}
                     nextVersion={pkgState.sourceType === "unique" && pkgState.canUpdate ? pkgState.targetVersion : undefined}
                     ignored={mp.isIgnored(pkgState)}
                     selected={mp.selectedKeys.has(item.key)}
                     onSelect={() => mp.onSelectionChange(item.key)}
-                    onOpen={() => openModResource(mod, folder)}
+                    onOpen={canOpenDetails ? () => openResource(resource) : undefined}
+                    onFolder={() => mp.openModFolder(mod)}
+                    hoverDetails={{
+                      folders: [folder],
+                      entry: mod.entry,
+                      type: mod.type,
+                    }}
                     busy={updating}
                     active={mp.isCurrentUpdate(modItem)}
                     enabled={!!mp.enabledByFolder.get(folder)}
@@ -560,37 +454,21 @@ export const ModsPage: React.FC = () => {
                     onUpdate={() => void mp.handleUpdateMod(mod)}
                     menu={
                         <Dropdown>
-                          <Tooltip>
-                            <Button
-                              isIconOnly
-                              size="sm"
-                              variant={"ghost"}
-                              className={"text-muted"}
-                              aria-label={t("audit.mods.more_actions", {
-                                name: mod.name,
-                              })}
-                            >
-                              <FaEllipsisVertical />
-                            </Button>
-                            <Tooltip.Content>
-                              {t("audit.mods.more_actions", { name: mod.name })}
-                            </Tooltip.Content>
-                          </Tooltip>
+                          <Button
+                            isIconOnly
+                            size="sm"
+                            variant={"ghost"}
+                            className={"text-muted"}
+                            aria-label={t("audit.mods.more_actions", {
+                              name: mod.name,
+                            })}
+                          >
+                            <FaEllipsisVertical />
+                          </Button>
                           <AdaptiveDropdownPopover
                             className={COMPONENT_STYLES.dropdown.content}
                           >
                             <Dropdown.Menu aria-label="mod actions">
-                              <Dropdown.Item
-                                key="uninstall"
-                                id={"uninstall"}
-                                textValue={t("mods.action_uninstall")}
-                                onAction={() => mp.openDeleteForMod(mod)}
-                                variant="danger"
-                              >
-                                {<FaTrash />}
-                                <Label>{t("mods.action_uninstall")}</Label>
-                                <Dropdown.ItemIndicator />
-                              </Dropdown.Item>
                               <Dropdown.Item
                                 key="update"
                                 isDisabled={
@@ -617,16 +495,6 @@ export const ModsPage: React.FC = () => {
                                 <Dropdown.ItemIndicator />
                               </Dropdown.Item>
                               <Dropdown.Item
-                                key="folder"
-                                id={"folder"}
-                                textValue={t("common.open_folder")}
-                                onAction={() => mp.openModFolder(mod)}
-                              >
-                                {<FaFolderOpen />}
-                                <Label>{t("common.open_folder")}</Label>
-                                <Dropdown.ItemIndicator />
-                              </Dropdown.Item>
-                              <Dropdown.Item
                                 key="details"
                                 id={"details"}
                                 textValue={t("common.details")}
@@ -634,6 +502,17 @@ export const ModsPage: React.FC = () => {
                               >
                                 {<FaInfoCircle />}
                                 <Label>{t("common.details")}</Label>
+                                <Dropdown.ItemIndicator />
+                              </Dropdown.Item>
+                              <Dropdown.Item
+                                key="uninstall"
+                                id={"uninstall"}
+                                textValue={t("mods.action_uninstall")}
+                                onAction={() => mp.openDeleteForMod(mod)}
+                                variant="danger"
+                              >
+                                {<FaTrash />}
+                                <Label>{t("mods.action_uninstall")}</Label>
                                 <Dropdown.ItemIndicator />
                               </Dropdown.Item>
                             </Dropdown.Menu>
@@ -651,18 +530,26 @@ export const ModsPage: React.FC = () => {
                 t as any,
                 pkgItem,
               );
+              const resource = packageGroupResource(pkgItem);
 
               return (
                 <ModListRow
                   key={item.key || `${pkgItem.identifier}-${idx}`}
-                  item={packageGroupResource(pkgItem)}
+                  item={resource}
                   version={pkgItem.installedVersion}
                   nextVersion={pkgState.canUpdate ? pkgState.targetVersion : undefined}
                   ignored={mp.isIgnored(pkgState)}
                   groupDetails={childrenSummary || displayPackageId(pkgItem.displayIdentifier)}
                   selected={mp.selectedKeys.has(item.key)}
                   onSelect={() => mp.onSelectionChange(item.key)}
-                  onOpen={() => openResource(packageGroupResource(pkgItem))}
+                  onOpen={() => openResource(resource)}
+                  onFolder={() => void mp.openPackageGroupFolder(pkgItem)}
+                  hoverDetails={{
+                    folders: pkgItem.folders,
+                    entry: pkgItem.mods.length === 1 ? pkgItem.mods[0].entry : undefined,
+                    type: pkgItem.mods.length === 1 ? pkgItem.mods[0].type : undefined,
+                    explicit: pkgItem.explicitInstalled,
+                  }}
                   busy={pkgUpdating}
                   active={mp.isCurrentUpdate(pkgItem)}
                   enabled={pkgItem.allEnabled}
@@ -670,41 +557,21 @@ export const ModsPage: React.FC = () => {
                   onUpdate={() => void mp.handleUpdatePackageGroup(pkgItem)}
                   menu={
                       <Dropdown>
-                        <Tooltip>
-                          <Button
-                            isIconOnly
-                            size="sm"
-                            variant={"ghost"}
-                            className={"text-muted"}
-                            aria-label={t("audit.mods.more_actions", {
-                              name: pkgItem.packageName,
-                            })}
-                          >
-                            <FaEllipsisVertical />
-                          </Button>
-                          <Tooltip.Content>
-                            {t("audit.mods.more_actions", {
-                              name: pkgItem.packageName,
-                            })}
-                          </Tooltip.Content>
-                        </Tooltip>
+                        <Button
+                          isIconOnly
+                          size="sm"
+                          variant={"ghost"}
+                          className={"text-muted"}
+                          aria-label={t("audit.mods.more_actions", {
+                            name: pkgItem.packageName,
+                          })}
+                        >
+                          <FaEllipsisVertical />
+                        </Button>
                         <AdaptiveDropdownPopover
                           className={COMPONENT_STYLES.dropdown.content}
                         >
                           <Dropdown.Menu aria-label="package actions">
-                            <Dropdown.Item
-                              key="uninstall"
-                              id={"uninstall"}
-                              textValue={t("mods.action_uninstall")}
-                              onAction={() =>
-                                void mp.openDeleteForPackageGroup(pkgItem)
-                              }
-                              variant="danger"
-                            >
-                              {<FaTrash />}
-                              <Label>{t("mods.action_uninstall")}</Label>
-                              <Dropdown.ItemIndicator />
-                            </Dropdown.Item>
                             {mp.isPackageGroupPromotable(pkgItem) ? (
                               <Dropdown.Item
                                 key="promote"
@@ -743,6 +610,19 @@ export const ModsPage: React.FC = () => {
                             >
                               {<FaInfoCircle />}
                               <Label>{t("mods.pkg_open_package")}</Label>
+                              <Dropdown.ItemIndicator />
+                            </Dropdown.Item>
+                            <Dropdown.Item
+                              key="uninstall"
+                              id={"uninstall"}
+                              textValue={t("mods.action_uninstall")}
+                              onAction={() =>
+                                void mp.openDeleteForPackageGroup(pkgItem)
+                              }
+                              variant="danger"
+                            >
+                              {<FaTrash />}
+                              <Label>{t("mods.action_uninstall")}</Label>
                               <Dropdown.ItemIndicator />
                             </Dropdown.Item>
                           </Dropdown.Menu>

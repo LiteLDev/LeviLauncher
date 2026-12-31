@@ -1,11 +1,10 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { toast } from "@heroui/react";
 import { useTranslation } from "react-i18next";
 import { UninstallPackage } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
-import { UnifiedModal } from "@/components/UnifiedModal";
-import { ModalDescription, ModalNotice, ModalPanel } from "@/components/ModalPrimitives";
-import { usePackageTaskConsole } from "@/utils/PackageTaskConsoleContext";
+import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { displayPackageId } from "@/utils/modCatalog";
+import { usePackageTaskConsole } from "@/utils/PackageTaskConsoleContext";
 import {
   type InstalledPackageInfo,
   packageDisplayName,
@@ -28,6 +27,7 @@ export const usePackageUninstall = (
   );
   const [pending, setPending] = useState<InstalledPackageInfo | null>(null);
   const [running, setRunning] = useState(false);
+  const runningRef = useRef(false);
 
   const requestUninstall = useCallback((pkg: InstalledPackageInfo) => {
     setPending(pkg);
@@ -36,11 +36,16 @@ export const usePackageUninstall = (
   const confirm = useCallback(async () => {
     const pkg = pending;
     if (!pkg || !instanceName) return;
-    setPending(null);
+    runningRef.current = true;
     setRunning(true);
     try {
       await runWithPackageTask(
-        { action: "uninstall", target: instanceName, methods: ["Uninstall"] },
+        {
+          action: "uninstall",
+          target: instanceName,
+          methods: ["Uninstall"],
+          feedbackMode: "progress",
+        },
         async ({ addLog }) => {
           addLog("info", `${t("packagespage.uninstall_package")} ${pkg.identifier}`);
           const err = await UninstallPackage(instanceName, pkg.identifier);
@@ -63,38 +68,35 @@ export const usePackageUninstall = (
         timeout: 4000,
       });
     } finally {
+      runningRef.current = false;
       setRunning(false);
     }
   }, [pending, instanceName, runWithPackageTask, t, refresh, onDone, nameOf]);
 
   const hasWorlds = Boolean(pending?.content.some((c) => c.kind === "world"));
+  const displayName = pending ? nameOf(pending) : "";
+  const packageId = pending ? displayPackageId(pending.identifier) : "";
+  const itemName = pending
+    ? displayName && packageId && displayName !== packageId
+      ? `${displayName} (${packageId})`
+      : displayName || packageId
+    : undefined;
   const modal = (
-    <UnifiedModal
-      size="standard"
+    <DeleteConfirmModal
       isOpen={Boolean(pending)}
       onOpenChange={(open) => {
-        if (!open && !running) setPending(null);
+        if (!open && !runningRef.current) setPending(null);
       }}
-      type="warning"
-      title={t("packagespage.uninstall_title")}
-      onConfirm={() => void confirm()}
-      confirmText={t("packagespage.uninstall_package")}
-      confirmButtonProps={{ isDisabled: running }}
-      onCancel={() => setPending(null)}
-      cancelText={t("common.cancel")}
-    >
-      <ModalDescription>
-        {t("packagespage.uninstall_body", {
-          name: pending ? nameOf(pending) : "",
-        })}
-      </ModalDescription>
-      {pending ? (
-        <ModalPanel className="font-mono">{displayPackageId(pending.identifier)}</ModalPanel>
-      ) : null}
-      {hasWorlds && (
-        <ModalNotice tone="info">{t("packagespage.uninstall_world_note")}</ModalNotice>
-      )}
-    </UnifiedModal>
+      onConfirm={confirm}
+      title={t("mods.action_uninstall")}
+      description={
+        hasWorlds
+          ? `${t("mods.confirm_delete_body", { type: t("mods.action_uninstall") })}\n${t("packagespage.uninstall_world_note")}`
+          : t("mods.confirm_delete_body", { type: t("mods.action_uninstall") })
+      }
+      itemName={itemName}
+      isPending={running}
+    />
   );
   return { requestUninstall, modal, running };
 };

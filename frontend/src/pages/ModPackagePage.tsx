@@ -1,5 +1,6 @@
 import DefaultAppIcon from "@/assets/images/appicon.png";
-import { InstalledPackagePanel } from "@/components/resource/InstalledPackagePanel";
+import { ResourceDetailActions } from "@/components/resource/InstalledPackagePanel";
+import { findSnapshotPackageUpdate } from "@/hooks/usePackageUpdates";
 import { useFreshResourcePackages } from "@/utils/resourcePackages";
 import {
   ModalDescription,
@@ -219,7 +220,11 @@ const ModPackagePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const navigate = useNavigate();
-  const { refresh: refreshPackages } = useFreshResourcePackages();
+  const {
+    refresh: refreshPackages,
+    instanceName: currentPackageInstance,
+    packageFor,
+  } = useFreshResourcePackages();
   const { t, i18n } = useTranslation();
   const { runWithPackageTask } = usePackageTaskConsole();
   const pkgProgress = usePackageTaskProgress();
@@ -1312,8 +1317,8 @@ const ModPackagePage: React.FC = () => {
     // so the user can keep browsing without being blocked.
     setInstallDialogOpen(false);
     setInstallDialogTriggerVersion("");
-    toast(t("task_center.started_in_background"), {
-      description: taskTitle,
+    toast(actionLabel, {
+      description: pkgDisplayName,
       variant: "default",
       timeout: 2200,
     });
@@ -1408,6 +1413,59 @@ const ModPackagePage: React.FC = () => {
     refreshInstance,
     t,
     toInstanceState,
+  ]);
+
+  const installedPkg = useMemo(
+    () => packageFor(activePackageIdentifier) || packageFor(identifier),
+    [activePackageIdentifier, identifier, packageFor],
+  );
+
+  useEffect(() => {
+    if (!installedPkg || !currentPackageInstance) return;
+    void ensureInstanceHydrated(currentPackageInstance, {
+      background: true,
+      reason: "mod-detail-update-check",
+    });
+  }, [currentPackageInstance, ensureInstanceHydrated, installedPkg]);
+
+  const heroUpdateVersion = useMemo(() => {
+    if (!installedPkg || !currentPackageInstance) return "";
+    const installedVer = String(installedPkg.version || "").trim();
+    if (!installedVer) return "";
+
+    const snap = findSnapshotPackageUpdate(
+      getInstanceSnapshot(currentPackageInstance),
+      [installedPkg.identifier, activePackageIdentifier, identifier],
+      installedVer,
+    );
+    if (snap.found) return snap.targetVersion;
+
+    const instGame = normalizeGameVersion(
+      instanceGameVersions[currentPackageInstance] || "",
+    );
+    for (const state of filesWithGameVersionState) {
+      if (compareVersions(state.file.version, installedVer) <= 0) continue;
+      if (state.hasLLRequirement) continue;
+      const ranges = state.gameRanges || [];
+      if (
+        ranges.length > 0 &&
+        (!instGame || !isGameVersionCompatible(instGame, ranges))
+      ) {
+        continue;
+      }
+      return state.file.version;
+    }
+    return "";
+  }, [
+    activePackageIdentifier,
+    currentPackageInstance,
+    filesWithGameVersionState,
+    getInstanceSnapshot,
+    identifier,
+    installedPkg,
+    instanceGameVersions,
+    normalizeGameVersion,
+    snapshotRevision,
   ]);
 
   if (loading) {
@@ -1636,49 +1694,42 @@ const ModPackagePage: React.FC = () => {
             }
             description={pkg.description || t("catalog.no_description")}
             aside={
-              <>
-                <Button
-                  size="lg"
-                  onPress={() => {
-                    setSelectedTab("files");
-                    setTimeout(() => {
-                      tabsRef.current?.scrollIntoView({
-                        behavior: shouldDisableAnimations()
-                          ? "auto"
-                          : "smooth",
-                        block: "start",
-                      });
-                    }, 100);
-                  }}
-                  variant={"secondary"}
-                  className={
-                    "w-full font-semibold shadow-md shadow-brand-900/20 brand-primary-foreground bg-brand-500 hover:bg-brand-500"
-                  }
-                >
-                  {<LuDownload size={20} />}
-                  {t("catalog.files.install")}
-                </Button>
-                <div className="flex gap-2 justify-center">
-                  {siteUrl && (
-                    <Tooltip>
-                      <Button
-                        onPress={() => Browser.OpenURL(siteUrl)}
-                        isIconOnly
-                        aria-label={t("audit.mods.project_page")}
-                        variant={"secondary"}
-                      >
-                        <LuGlobe size={20} />
-                      </Button>
-                      <Tooltip.Content>
-                        {t("audit.mods.project_page")}
-                      </Tooltip.Content>
-                    </Tooltip>
-                  )}
-                  <ProjectShareButton url={siteUrl} />
-                </div>
-
-                <InstalledPackagePanel identifier={identifier} />
-              </>
+              <ResourceDetailActions
+                identifier={identifier}
+                installLabel={t("catalog.files.install")}
+                hasUpdate={Boolean(heroUpdateVersion)}
+                updateDisabled={actionRunning}
+                onUpdate={() => openInstallDialog(heroUpdateVersion)}
+                onInstall={() => {
+                  setSelectedTab("files");
+                  setTimeout(() => {
+                    tabsRef.current?.scrollIntoView({
+                      behavior: shouldDisableAnimations() ? "auto" : "smooth",
+                      block: "start",
+                    });
+                  }, 100);
+                }}
+                links={
+                  <>
+                    {siteUrl && (
+                      <Tooltip>
+                        <Button
+                          onPress={() => Browser.OpenURL(siteUrl)}
+                          isIconOnly
+                          aria-label={t("audit.mods.project_page")}
+                          variant={"secondary"}
+                        >
+                          <LuGlobe size={20} />
+                        </Button>
+                        <Tooltip.Content>
+                          {t("audit.mods.project_page")}
+                        </Tooltip.Content>
+                      </Tooltip>
+                    )}
+                    <ProjectShareButton url={siteUrl} />
+                  </>
+                }
+              />
             }
           />
         </motion.div>

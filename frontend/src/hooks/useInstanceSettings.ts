@@ -542,7 +542,9 @@ export const useInstanceSettings = () => {
   } = useModIntelligence();
   const navigate = useNavigate();
   const location = useLocation() as any;
-  const initialName: string = String(location?.state?.name || "");
+  const initialName: string = String(
+    location?.state?.name || readCurrentVersionName() || "",
+  );
   const initialTab: string = String(location?.state?.tab || "general");
   const returnToPath: string = String(
     location?.state?.returnTo || ROUTES.instances,
@@ -2373,6 +2375,7 @@ export const useInstanceSettings = () => {
       });
       return false;
     }
+    llUninstallConfirmOnClose();
     setUninstallingLL(true);
     let demotedToDependency = false;
     try {
@@ -2381,7 +2384,7 @@ export const useInstanceSettings = () => {
           action: "uninstall",
           target: targetName,
           methods: ["Uninstall"],
-          feedbackMode: "progress",
+          feedbackMode: "always",
         },
         async ({ addLog }) => {
           addLog("info", t("mods.action_uninstall"));
@@ -2401,7 +2404,6 @@ export const useInstanceSettings = () => {
       await refreshInstance(targetName, "version-settings-uninstall-ll");
       if (demotedToDependency) {
         await refreshLLStateForUninstall();
-        llUninstallConfirmOnClose();
         openDemotedWarning(["LeviLamina"]);
         return false;
       }

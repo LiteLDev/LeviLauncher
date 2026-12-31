@@ -10,9 +10,8 @@ import { GetVersionMeta } from "bindings/github.com/liteldev/LeviLauncher/intern
 import * as types from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
 import { setNavLockReason } from "@/hooks/useAppNavigation";
 import { useModIntelligence } from "@/utils/ModIntelligenceContext";
-import { getPlayerGamertagMap, listPlayers } from "@/utils/content";
+import { getPlayerGamertagMap, listPlayers, usesSharedSkinPacks } from "@/utils/content";
 import { normalizeDroppedFiles } from "@/utils/fs";
-import { compareVersions } from "@/utils/version";
 
 type TFunc = (key: string, opts?: Record<string, unknown>) => string;
 
@@ -165,8 +164,7 @@ export const useResourceImport = (t: TFunc, options: ResourceImportOptions) => {
         return;
       }
       const isUWP = roots?.packageType === "uwp";
-      const shared = isUWP
-        || Boolean(meta.gameVersion && compareVersions(meta.gameVersion, "1.26.0") > 0);
+      const shared = usesSharedSkinPacks(roots?.packageType, meta.gameVersion);
       const perPlayerSkin = (item: types.ImportItem) =>
         item.skin && !shared && (item.kind === "pack" || item.kind === "addon");
       const needsPlayer = !isUWP && items.some(

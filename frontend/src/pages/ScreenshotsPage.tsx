@@ -1,4 +1,3 @@
-import { EMPTY_CONTENT_ROOTS } from "@/utils/content";
 import { resolveContentPath } from "@/utils/content";
 import { openDirectory } from "@/utils/explorer";
 import { ModalDescription, ModalAction } from "@/components/ModalPrimitives";
@@ -19,7 +18,7 @@ import { useTranslation } from "react-i18next";
 import { deleteContentItems } from "@/utils/contentDeletion";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 import { motion, AnimatePresence } from "framer-motion";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { ROUTES } from "@/constants/routes";
 import {
   FaSync,
@@ -35,11 +34,14 @@ import {
 import {
   GetImageURL,
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/minecraft";
-import { GetContentRoots } from "bindings/github.com/liteldev/LeviLauncher/internal/app/contentservice";
 import * as contentService from "bindings/github.com/liteldev/LeviLauncher/internal/app/contentservice";
-import * as types from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
-import { readCurrentVersionName } from "@/utils/currentVersion";
-import { PageHeader } from "@/components/PageHeader";
+import { useInstancePlayer } from "@/utils/InstancePlayerContext";
+import {
+  RESOURCE_ACTION_BUTTON_CLASS,
+  ResourcePageHeader,
+  ResourceRefreshButton,
+  ResourceSelectModeButton,
+} from "@/components/ResourcePageHeader";
 import { PageContainer } from "@/components/PageContainer";
 import { LAYOUT } from "@/constants/layout";
 import { cn } from "@/utils/cn";
@@ -66,15 +68,14 @@ import { SelectionBar } from "@/components/SelectionBar";
 
 export default function ScreenshotsPage() {
   const { t } = useTranslation();
-  const location = useLocation();
   const navigate = useNavigate();
   const [loading, setLoading] = React.useState<boolean>(true);
   const [loadError, setLoadError] = React.useState("");
   const loadGeneration = React.useRef(0);
   const [screenshots, setScreenshots] = React.useState<ScreenshotItem[]>([]);
-  const [currentVersionName, setCurrentVersionName] =
-    React.useState<string>("");
-  const [roots, setRoots] = React.useState<types.ContentRoots>(EMPTY_CONTENT_ROOTS);
+  const {
+    currentVersionName, selectedPlayer: player, roots, playersLoading, playerLoadError, refreshPlayers,
+  } = useInstancePlayer();
   const [activeShot, setActiveShot] = React.useState<ScreenshotItem | null>(
     null,
   );
@@ -97,8 +98,6 @@ export default function ScreenshotsPage() {
   const [deletingMany, setDeletingMany] = React.useState(false);
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
 
-  const player = (location.state as any)?.player || "";
-
   const contentScope = JSON.stringify([currentVersionName, player]);
   const contentScopeRef = React.useRef(contentScope);
   contentScopeRef.current = contentScope;
@@ -120,24 +119,14 @@ export default function ScreenshotsPage() {
     const generation = ++loadGeneration.current;
     setLoading(true);
     setLoadError("");
-    const name = readCurrentVersionName();
-    setCurrentVersionName(name);
     try {
-      if (!name) {
-        setScreenshots([]);
-        return;
-      }
-      const r = await GetContentRoots(name);
-      if (generation !== loadGeneration.current) return;
-      const safe = r || EMPTY_CONTENT_ROOTS;
-      setRoots(safe);
-      if (!player && safe.packageType !== "uwp") {
+      if (!currentVersionName || (!player && roots.packageType !== "uwp")) {
         setScreenshots([]);
         return;
       }
 
       const list: any[] = await (contentService as any)?.ListScreenshots?.(
-        name,
+        currentVersionName,
         player,
       );
       if (generation !== loadGeneration.current) return;
@@ -189,12 +178,17 @@ export default function ScreenshotsPage() {
     } finally {
       if (generation === loadGeneration.current) setLoading(false);
     }
-  }, [player, t]);
+  }, [currentVersionName, roots.packageType, player, t]);
 
   React.useEffect(() => {
-    refreshAll();
+    setScreenshots([]);
+    setActiveShot(null);
+    delCfmOnOpenChange(false);
+    delManyCfmOnOpenChange(false);
+    previewOnOpenChange(false);
+    if (!playersLoading) void refreshAll();
     return () => { loadGeneration.current++; };
-  }, [refreshAll]);
+  }, [playersLoading, refreshAll]);
 
   const retryImage = React.useCallback(async (shot: ScreenshotItem) => {
     const generation = loadGeneration.current;
@@ -248,79 +242,35 @@ export default function ScreenshotsPage() {
   );
 
   return (
-    <PageContainer className={LAYOUT.LIST_PAGE.PAGE}>
-      <Card className={cn(LAYOUT.LIST_PAGE.HEADER, LAYOUT.GLASS_CARD.BASE)}>
-        <Card.Content className="p-6 flex flex-col gap-6">
-          <PageHeader
-            title={t("contentpage.screenshots")}
-            endContent={
-              <div className="flex items-center gap-2">
-                <Button
-                  onPress={() => {
-                    if (screenshotsRoot) openDirectory(screenshotsRoot);
-                  }}
-                  isDisabled={!screenshotsRoot}
-                  variant={"secondary"}
-                  className={cn(
-                    "rounded-full",
-                    "bg-surface-secondary text-foreground dark:text-zinc-200 font-medium",
-                  )}
-                >
-                  {<FaFolderOpen />}
-                  {t("common.open")}
-                </Button>
-                <Tooltip>
-                  <Button
-                    isIconOnly
-                    aria-label={t("common.select_mode")}
-                    onPress={selection.toggleSelectMode}
-                    variant={"secondary"}
-                    className={cn(
-                      "rounded-full",
-                      "bg-surface-secondary text-foreground dark:text-zinc-200",
-                    )}
-                  >
-                    <FaCheckSquare />
-                  </Button>
-                  <Tooltip.Content>{t("common.select_mode")}</Tooltip.Content>
-                </Tooltip>
-                <Tooltip>
-                  <Button
-                    isIconOnly
-                    aria-label={t("common.refresh")}
-                    onPress={() => refreshAll()}
-                    isDisabled={loading}
-                    variant={"secondary"}
-                    className={cn(
-                      "rounded-full",
-                      "bg-surface-secondary text-foreground dark:text-zinc-200",
-                    )}
-                  >
-                    <FaSync
-                      className={loading ? "animate-spin" : ""}
-                      size={18}
-                    />
-                  </Button>
-                  <Tooltip.Content>
-                    {t("common.refresh") as unknown as string}
-                  </Tooltip.Content>
-                </Tooltip>
-              </div>
-            }
-          />
-          <div className="mt-2 text-muted dark:text-zinc-400 text-sm flex flex-wrap items-center gap-2">
-            <span>{t("contentpage.current_version")}:</span>
-            <span className="font-medium text-foreground dark:text-zinc-200 bg-surface-secondary px-2 py-0.5 rounded-md">
-              {currentVersionName || t("contentpage.none")}
-            </span>
-            <span className="text-muted dark:text-zinc-700">|</span>
-            <span>{t("contentpage.isolation")}:</span>
-            <span className="font-medium text-foreground dark:text-zinc-200 bg-surface-secondary px-2 py-0.5 rounded-md">
-              {roots.isIsolation ? t("common.yes") : t("common.no")}
-            </span>
-          </div>
-        </Card.Content>
-      </Card>
+    <PageContainer ref={scrollRef} className={LAYOUT.LIST_PAGE.PAGE}>
+      <ResourcePageHeader
+        title={t("contentpage.screenshots")}
+        count={screenshots.length}
+        actions={
+          <>
+            <Button
+              onPress={() => {
+                if (screenshotsRoot) openDirectory(screenshotsRoot);
+              }}
+              isDisabled={!screenshotsRoot}
+              variant="secondary"
+              className={RESOURCE_ACTION_BUTTON_CLASS}
+            >
+              <FaFolderOpen />
+              {t("common.open")}
+            </Button>
+            <ResourceSelectModeButton
+              active={selection.isSelectMode}
+              onPress={selection.toggleSelectMode}
+            />
+            <ResourceRefreshButton
+              spinning={loading || playersLoading}
+              isDisabled={loading || playersLoading}
+              onPress={refreshPlayers}
+            />
+          </>
+        }
+      />
 
       <SelectionBar
         hiddenSelectedCount={selection.hiddenSelectedCount}
@@ -331,25 +281,25 @@ export default function ScreenshotsPage() {
         isSelectMode={selection.isSelectMode}
       />
 
-      <div ref={scrollRef} className={LAYOUT.LIST_PAGE.SCROLL}>
-      {(!player && roots.packageType !== "uwp") || (!loading && !currentVersionName) ? (
+      <div className={LAYOUT.LIST_PAGE.SCROLL}>
+      {!playersLoading && !playerLoadError && (!currentVersionName || (!player && roots.packageType !== "uwp")) ? (
         <div role="status" className="flex flex-col items-center gap-4 py-16 text-muted">
-          <p>{t(!player ? "contentpage.screenshot_select_player" : "contentpage.screenshot_no_instance")}</p>
+          <p>{t(currentVersionName ? "contentpage.screenshot_select_player" : "contentpage.screenshot_no_instance")}</p>
           <Button variant="secondary" onPress={() => navigate(ROUTES.content)}>{t("common.back")}</Button>
         </div>
-      ) : loading ? (
+      ) : loading || playersLoading ? (
         <div className="flex flex-col items-center justify-center py-20 gap-4">
           <Spinner size="lg" />
           <span className="text-muted dark:text-zinc-400">
             {t("common.loading")}
           </span>
         </div>
-      ) : loadError ? (
+      ) : loadError || playerLoadError ? (
         <div role="alert" className="flex flex-col items-center gap-4 py-16">
           <p className="font-medium">{t("contentpage.screenshot_load_failed")}</p>
-          <p className="text-sm text-muted select-text break-all">{loadError}</p>
+          <p className="text-sm text-muted select-text break-all">{playerLoadError || loadError}</p>
           <div className="flex gap-2">
-            <Button variant="primary" onPress={() => void refreshAll()}>{t("common.retry")}</Button>
+            <Button variant="primary" onPress={refreshPlayers}>{t("common.retry")}</Button>
             <Button variant="secondary" isDisabled={!screenshotsRoot} onPress={() => { if (screenshotsRoot) void openDirectory(screenshotsRoot); }}>{t("common.open")}</Button>
           </div>
         </div>

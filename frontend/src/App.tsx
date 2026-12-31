@@ -9,6 +9,7 @@ import React, { useEffect, useState, Suspense, lazy } from "react";
 import { GlobalNavbar } from "@/components/GlobalNavbar";
 import { GameSignInNotice } from "@/components/GameSignInNotice";
 import { Sidebar } from "@/components/Sidebar";
+import { InstanceManageShell } from "@/components/InstanceSidebar";
 import { TopBar } from "@/components/TopBar";
 import { NavigationFrame } from "@/components/NavigationFrame";
 import { TermsModal } from "@/components/TermsModal";
@@ -339,14 +340,18 @@ function AppContent() {
                             layoutMode === "sidebar" ? "pl-14" : ""
                           }`}
                         >
-                          <Suspense
-                            fallback={
-                              <div className="w-full h-full flex items-center justify-center">
-                                <Spinner size="lg" />
-                              </div>
-                            }
+                          <InstanceManageShell
+                            navLocked={effectiveNavLocked}
+                            tryNavigate={tryNavigate}
                           >
-                            <Routes>
+                            <Suspense
+                              fallback={
+                                <div className="w-full h-full flex items-center justify-center">
+                                  <Spinner size="lg" />
+                                </div>
+                              }
+                            >
+                              <Routes>
                               <Route
                                 path={ROUTES.home}
                                 element={
@@ -459,7 +464,8 @@ function AppContent() {
                             <StartupContentReady
                               ready={themeColorsReady && backgroundReady}
                             />
-                          </Suspense>
+                            </Suspense>
+                          </InstanceManageShell>
                         </main>
 
                         <GameSignInNotice />

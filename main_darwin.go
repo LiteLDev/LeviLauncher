@@ -350,7 +350,7 @@ func main() {
 		Logger:      diagnostics.Logger(),
 		LogLevel:    logLevel,
 		Description: "Minecraft Bedrock launcher",
-		Mac:         application.MacOptions{ApplicationShouldTerminateAfterLastWindowClosed: true},
+		Mac:         application.MacOptions{ApplicationShouldTerminateAfterLastWindowClosed: false},
 		Server:      application.ServerOptions{WriteTimeout: 30 * time.Minute},
 		ErrorHandler: func(err error) {
 			diagnostics.HandleError("Wails error", err)
@@ -522,13 +522,15 @@ func main() {
 	}
 	a.OnShutdown(persistWindowSize)
 	w.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
-		if launch.CloseBlocked() && !launch.QuitRequested() {
-			// Keep writes alive and give immediate feedback on a red-button close.
-			event.Cancel()
-			w.Minimise()
+		persistWindowSize()
+		if launch.QuitRequested() {
 			return
 		}
-		persistWindowSize()
+		// Keep the macOS app alive in the Dock on Cmd+W / red close button;
+		// Cmd+Q (or Quit from the menu/Dock) terminates via applicationShouldTerminate.
+		event.Cancel()
+		w.Hide()
+		launch.MarkLauncherHiddenByUser()
 	})
 
 	user.Attach(w)

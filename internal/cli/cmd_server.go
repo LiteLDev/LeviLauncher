@@ -183,6 +183,10 @@ func serverApply(it *serverItem, r serverPingResult) {
 	it.Motd = contentPlain(in.Motd)
 	it.Version = in.Version
 	it.Protocol = in.Agreement
-	online, maxp, delay := in.Online, in.Max, in.Delay
-	it.Players, it.MaxPlayers, it.LatencyMs = &online, &maxp, &delay
+	delay := in.Delay
+	it.LatencyMs = &delay
+	if in.Version != "" || in.Max > 0 || in.Online > 0 {
+		online, maxp := in.Online, in.Max
+		it.Players, it.MaxPlayers = &online, &maxp
+	}
 }

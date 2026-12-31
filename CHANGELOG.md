@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.2.0-beta.8] - 2026-12-31
+
+### Added
+
+- Added background mod updates, one-click update, and corner launcher update badge (#383)
+- Supported NetherNet MOTD probing in server list [#353] (#386)
+- Unifyed instance management and streamline mod and resource management [#384] (#385)
+
+### Changed
+
+- Migrateed internal lip implementation to github.com/LiteLDev/lip/sdk/go (#375)
+
+### Fixed
+
+- Fixed local content and window controls (#370)
+- Stop auto-activating installed packs in existing client worlds (#382)
+
 ## [1.2.0-beta.7] - 2026-12-11
 
 ### Added
@@ -594,8 +611,11 @@ All notable changes to this project will be documented in this file.
 
 [#332]: https://github.com/LiteLDev/LeviLauncher/issues/332
 [#333]: https://github.com/LiteLDev/LeviLauncher/issues/333
+[#353]: https://github.com/LiteLDev/LeviLauncher/issues/353
+[#384]: https://github.com/LiteLDev/LeviLauncher/issues/384
 
-[Unreleased]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.7...HEAD
+[Unreleased]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.8...HEAD
+[1.2.0-beta.8]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.7...v1.2.0-beta.8
 [1.2.0-beta.7]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.6...v1.2.0-beta.7
 [1.2.0-beta.6]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.5...v1.2.0-beta.6
 [1.2.0-beta.5]: https://github.com/LiteLDev/LeviLauncher/compare/v1.2.0-beta.4...v1.2.0-beta.5

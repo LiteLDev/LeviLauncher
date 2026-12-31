@@ -56,7 +56,6 @@ func (e environment) Platform() string {
 	}
 	return HostPlatform()
 }
-func (e environment) ConfigDir() string { return apppath.BaseRoot() }
 func (e environment) CacheDir() string {
 	if e.cacheDir != "" {
 		return e.cacheDir

@@ -5,7 +5,6 @@ import (
 
 	"github.com/LiteLDev/lip/sdk/go/host"
 	"github.com/LiteLDev/lip/sdk/go/versions"
-	"github.com/liteldev/LeviLauncher/internal/config"
 )
 
 // HookConfirmation is a package whose hook commands need the user's
@@ -50,15 +49,6 @@ func hookPolicyOf(ctx context.Context) HookPolicy {
 // the app (internal/app). nil, as in tests and without a window, answers yes,
 // as lip does without a terminal.
 var ConfirmHooksUI ConfirmHooksFunc
-
-// runHooksSetting is config.GetRunHooks; replaced in tests.
-var runHooksSetting = config.GetRunHooks
-
-// skipHooks reports whether an operation runs no hook command: run_hooks is
-// off, or the caller passed --no-hooks.
-func skipHooks(ctx context.Context) bool {
-	return hookPolicyOf(ctx).NoHooks || !runHooksSetting()
-}
 
 type launcherConfirmer struct {
 	hooks ConfirmHooksFunc

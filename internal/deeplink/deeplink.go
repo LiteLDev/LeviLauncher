@@ -50,15 +50,17 @@ type Request struct {
 // IsServer reports whether the link is for the server, which lip installs.
 func (r Request) IsServer() bool { return r.Side == SideServer }
 
-// String is the canonical form of the link, which Parse reads back as r.
+// String is the canonical form of the link, which Parse reads back as r. It is
+// "" for a request that no link can express, which Parse never returns.
 func (r Request) String() string {
-	return ids.FormatLink(ids.DeepLink{
+	link, _ := ids.FormatLink(ids.DeepLink{
 		Action:     r.Action,
 		ModulePath: r.ModulePath,
 		Version:    r.Version,
 		Variant:    r.Variant,
 		Side:       r.Side,
 	})
+	return link
 }
 
 // ErrNotDeepLink is returned by Parse for text that is not a levimc: link.

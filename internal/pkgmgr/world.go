@@ -87,8 +87,9 @@ func detachLocalContent(dir, target string, kinds ...string) string {
 			LegacyRoleVariants: true,
 			ProtectedDirs:      []string{modsDirName},
 		}, host.Host{
-			Reporter:    logReporter{},
-			Environment: liphost.NewEnvironment(liphost.PackageCacheDir(), nil),
+			Reporter:       logReporter{},
+			ConfigProvider: liphost.NewConfigProvider(),
+			Environment:    liphost.NewEnvironment(liphost.PackageCacheDir(), nil),
 		})
 		if err != nil {
 			return ErrorResult("ERR_PKG_UNINSTALL_FAILED", err)

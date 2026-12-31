@@ -80,9 +80,10 @@ func openSDK(ctx context.Context, workDir string, r host.Reporter) (*engine.Engi
 		LegacyRoleVariants: true,
 		ProtectedDirs:      []string{modsDirName},
 	}
-	if proxy := EffectiveGithubProxy(); proxy != "" {
-		opts.GithubProxy = &proxy
-	}
+	// Always given, "" for direct: without it the SDK would choose a mirror by
+	// region even when the user turned mirrors off.
+	proxy := EffectiveGithubProxy()
+	opts.GithubProxy = &proxy
 	var layout *BedrockLayout
 	if BedrockLayoutFor != nil && workDir != "" {
 		layout = BedrockLayoutFor(workDir, playerOf(ctx))
@@ -99,6 +100,7 @@ func openSDK(ctx context.Context, workDir string, r host.Reporter) (*engine.Engi
 		Confirmer:      confirmerFor(ctx),
 		AssetHandler:   newClientAssetHandler(layout),
 		SourceProvider: newClientSourceProvider(apiKey, env),
+		ConfigProvider: liphost.NewConfigProvider(),
 		Environment:    env,
 	}
 	ws := workDir
@@ -383,7 +385,7 @@ func CacheClean(ctx context.Context) error {
 func InstallPackages(ctx context.Context, workDir string, packages []string) error {
 	pkgs := normalizePackages(packages)
 	return runPackageTask(ctx, "Install", workDir, pkgs, true, true, func(ctx context.Context, e packageEngine) error {
-		return e.Install(ctx, pkgs, engine.OperationOptions{IgnoreScripts: skipHooks(ctx)})
+		return e.Install(ctx, pkgs, engine.OperationOptions{IgnoreScripts: hookPolicyOf(ctx).NoHooks})
 	})
 }
 
@@ -391,7 +393,7 @@ func InstallPackages(ctx context.Context, workDir string, packages []string) err
 func UpdatePackages(ctx context.Context, workDir string, packages []string) error {
 	pkgs := normalizePackages(packages)
 	return runPackageTask(ctx, "Update", workDir, pkgs, true, true, func(ctx context.Context, e packageEngine) error {
-		return e.Update(ctx, pkgs, engine.OperationOptions{IgnoreScripts: skipHooks(ctx)})
+		return e.Update(ctx, pkgs, engine.OperationOptions{IgnoreScripts: hookPolicyOf(ctx).NoHooks})
 	})
 }
 
@@ -399,7 +401,7 @@ func UpdatePackages(ctx context.Context, workDir string, packages []string) erro
 func UninstallPackages(ctx context.Context, workDir string, packages []string, noDependencies bool) error {
 	pkgs := normalizePackages(packages)
 	return runPackageTask(ctx, "Uninstall", workDir, pkgs, true, true, func(ctx context.Context, e packageEngine) error {
-		return e.Uninstall(ctx, pkgs, engine.OperationOptions{IgnoreScripts: skipHooks(ctx), NoDependencies: noDependencies})
+		return e.Uninstall(ctx, pkgs, engine.OperationOptions{IgnoreScripts: hookPolicyOf(ctx).NoHooks, NoDependencies: noDependencies})
 	})
 }
 

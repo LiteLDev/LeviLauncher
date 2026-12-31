@@ -42,6 +42,7 @@ import { useThemeColors } from "@/hooks/useThemeColors";
 import { useAppNavigation } from "@/hooks/useAppNavigation";
 import { useAppModals } from "@/hooks/useAppModals";
 import { useDeepLinks } from "@/hooks/useDeepLinks";
+import { useTitleBarDoubleClick } from "@/hooks/useTitleBarDoubleClick";
 import { ROUTES } from "@/constants/routes";
 import { OverlayBoundary } from "@/components/OverlayBoundary";
 import { HooksConfirmModal } from "@/components/HooksConfirmModal";
@@ -267,6 +268,8 @@ function AppContent() {
   }, []);
 
   const effectiveNavLocked = navLocked || isUpdatingMode || isOnboardingMode;
+  // Locked in the same states as the maximize button (WindowControls).
+  useTitleBarDoubleClick(effectiveNavLocked && !isOnboardingMode);
   // levimc:// links wait while navigation is locked or a first-run
   // modal (terms, analytics) still needs an answer.
   useDeepLinks(

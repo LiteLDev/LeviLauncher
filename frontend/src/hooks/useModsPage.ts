@@ -1384,7 +1384,9 @@ ${t(`errors.explain.${cause}`)}` : message,
   const openPackageDetails = (identifier: string) => {
     const target = String(identifier || "").trim();
     if (!target) return;
-    navigate(routeTo.modPackage(target));
+    navigate(routeTo.modPackage(target), {
+      state: { breadcrumbFrom: ROUTES.mods },
+    });
   };
 
   const openDeleteForMod = (mod: types.ModInfo) => {

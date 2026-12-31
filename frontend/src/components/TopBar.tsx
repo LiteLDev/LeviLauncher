@@ -55,7 +55,13 @@ export const TopBar: React.FC<TopBarProps> = ({
     // On detail pages, derive parent crumbs from the nearest non-detail route
     // in navigation history so breadcrumb and back navigation share one truth.
     let originPath = "";
-    if (isDetailPath(location.pathname) && currentIndex > 0) {
+    const explicitOrigin = String(
+      (location.state as { breadcrumbFrom?: string } | null)?.breadcrumbFrom || "",
+    );
+    if (isDetailPath(location.pathname) && ROUTE_LABEL_KEYS[explicitOrigin]) {
+      originPath = explicitOrigin;
+    }
+    if (!originPath && isDetailPath(location.pathname) && currentIndex > 0) {
       for (let i = currentIndex - 1; i >= 0; i--) {
         const p = historyStack[i]?.pathname || "";
         if (!p || isDetailPath(p)) continue;

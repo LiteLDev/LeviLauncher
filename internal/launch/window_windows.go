@@ -20,13 +20,6 @@ type gameWindowSearch struct {
 	presented bool
 }
 
-// A game window can already exist while minimized or DWM-cloaked. That is
-// enough to dismiss the launch prompt, but not to hide the launcher itself.
-type gameWindowState struct {
-	exists    bool
-	presented bool
-}
-
 func windowClass(hwnd windows.HWND) string {
 	var name [256]uint16
 	n, err := windows.GetClassName(hwnd, &name[0], int32(len(name)))

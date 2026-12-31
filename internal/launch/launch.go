@@ -100,6 +100,13 @@ func waitForGameProcess(ctx context.Context, versionDir string, launchPID uint32
 	}
 }
 
+// A game window can already exist while minimized or DWM-cloaked. That is
+// enough to dismiss the launch prompt, but not to hide the launcher itself.
+type gameWindowState struct {
+	exists    bool
+	presented bool
+}
+
 func waitForGameWindow(ctx context.Context, versionDir string, timeout time.Duration) (bool, bool, bool) {
 	return waitForGameWindowObserved(ctx, versionDir, timeout, nil)
 }

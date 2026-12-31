@@ -81,7 +81,14 @@ const ServerRow = React.memo(({ server }: { server: Server }) => {
     let mounted = true;
     const fetchStatus = async () => {
       try {
-        const host = `${server.ip}:${server.port}`;
+        const ip = server.ip.trim();
+        const port = server.port.trim();
+        const host =
+          ip.includes(":") && !ip.startsWith("[") && !ip.includes("://")
+            ? `[${ip}]:${port}`
+            : port
+              ? `${ip}:${port}`
+              : ip;
         const res = await (minecraft as any)?.PingServer?.(host);
         if (mounted) {
           setInfo(res);
@@ -161,24 +168,28 @@ const ServerRow = React.memo(({ server }: { server: Server }) => {
         <div className="flex flex-wrap items-center gap-4 text-xs text-muted dark:text-zinc-500 mt-auto">
           {info?.status === "online" && (
             <>
-              <div
-                className="flex items-center gap-1.5 bg-surface-secondary/50 px-2 py-1 rounded-lg"
-                title={t("server.version")}
-              >
-                <FaTag className="text-muted" />
-                <span>
-                  <McText text={info.version} />
-                </span>
-              </div>
-              <div
-                className="flex items-center gap-1.5 bg-surface-secondary/50 px-2 py-1 rounded-lg"
-                title={t("server.players")}
-              >
-                <FaGamepad className="text-muted" />
-                <span>
-                  {info.online}/{info.max}
-                </span>
-              </div>
+              {info.version && (
+                <div
+                  className="flex items-center gap-1.5 bg-surface-secondary/50 px-2 py-1 rounded-lg"
+                  title={t("server.version")}
+                >
+                  <FaTag className="text-muted" />
+                  <span>
+                    <McText text={info.version} />
+                  </span>
+                </div>
+              )}
+              {(info.version || info.max > 0 || info.online > 0) && (
+                <div
+                  className="flex items-center gap-1.5 bg-surface-secondary/50 px-2 py-1 rounded-lg"
+                  title={t("server.players")}
+                >
+                  <FaGamepad className="text-muted" />
+                  <span>
+                    {info.online}/{info.max}
+                  </span>
+                </div>
+              )}
               <div
                 className="flex items-center gap-1.5 bg-surface-secondary/50 px-2 py-1 rounded-lg"
                 title={t("server.delay")}

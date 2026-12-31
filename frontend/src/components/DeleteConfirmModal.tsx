@@ -3,6 +3,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { FiTrash2 } from "react-icons/fi";
 import { AnimatePresence, motion } from "framer-motion";
+import { stripMcText } from "@/utils/mcformat";
 import { UnifiedModal, type UnifiedModalProps } from "./UnifiedModal";
 
 export interface DeleteConfirmModalProps
@@ -84,20 +85,20 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
         {scopeLabel && <ModalDescription>{scopeLabel}</ModalDescription>}
         {description && (
           <ModalDescription className="whitespace-pre-wrap">
-            {description}
+            {typeof description === "string" ? stripMcText(description) : description}
           </ModalDescription>
         )}
 
         {itemName && (
           <ModalPanel>
             <span className="font-mono text-foreground dark:text-zinc-200 font-medium [overflow-wrap:anywhere] text-sm">
-              {itemName}
+              {stripMcText(itemName)}
             </span>
           </ModalPanel>
         )}
         {!!itemNames?.length && (
           <ul className="max-h-40 overflow-y-auto rounded-xl border border-border/70 bg-surface-secondary/50 p-4 text-sm font-mono leading-6 [overflow-wrap:anywhere]">
-            {itemNames.map((name, index) => <li key={`${index}-${name}`}>{name}</li>)}
+            {itemNames.map((name, index) => <li key={`${index}-${name}`}>{stripMcText(name)}</li>)}
           </ul>
         )}
 

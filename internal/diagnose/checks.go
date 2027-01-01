@@ -12,7 +12,7 @@ import (
 	"time"
 	"unicode"
 
-	lipconfig "github.com/LiteLDev/lip/sdk/go/config"
+	lip "github.com/LiteLDev/lip/sdk/go"
 )
 
 // Endpoints the launcher depends on.
@@ -497,7 +497,7 @@ func checkGithubProxy(ctx context.Context, env *Env, _ Request, _ *Instance) Che
 	// The proxy takes the whole GitHub URL (lip config.Rewrite).
 	target := llDBURL
 	if parsed, err := url.Parse(llDBURL); err == nil {
-		if rewritten := lipconfig.Rewrite(proxy, parsed); rewritten != nil {
+		if rewritten := lip.RewriteGithubURL(proxy, parsed); rewritten != nil {
 			target = rewritten.String()
 		}
 	}

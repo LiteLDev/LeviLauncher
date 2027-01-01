@@ -6,14 +6,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/LiteLDev/lip/sdk/go/ids"
-	"github.com/LiteLDev/lip/sdk/go/packagefile"
+	lip "github.com/LiteLDev/lip/sdk/go"
 )
 
 func writeLocalContentState(t *testing.T, dir, snapshot string) {
 	t.Helper()
 	writeWorkspaceState(t, dir, snapshot)
-	if _, err := packagefile.ReadState(dir); err != nil {
+	if _, err := lip.ReadState(dir); err != nil {
 		t.Fatalf("invalid test snapshot: %v", err)
 	}
 }
@@ -39,7 +38,7 @@ func TestLocalWorldRemovalOffline(t *testing.T) {
 		t.Fatalf("dependency: %q", code)
 	}
 	writeLocalContentState(t, dir, snapshot)
-	journal := filepath.Join(dir, filepath.FromSlash(packagefile.JournalFileName))
+	journal := filepath.Join(dir, filepath.FromSlash(lip.JournalFileName))
 	if err := os.WriteFile(journal, nil, 0644); err != nil {
 		t.Fatal(err)
 	}
@@ -52,15 +51,15 @@ func TestLocalWorldRemovalOffline(t *testing.T) {
 	if code := UninstallLocalWorld(dir, target); code != "" {
 		t.Fatal(code)
 	}
-	if state.closes != 0 {
+	if len(state.calls) != 0 {
 		t.Fatal("world deletion opened the general solver")
 	}
-	got, err := packagefile.ReadState(dir)
+	got, err := lip.ReadState(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if got == nil || len(got.Packages) != 1 || got.Packages[0].Manifest == nil ||
-		ids.Identity(got.Packages[0].Manifest.ID, got.Packages[0].Variant) != "github.com/example/remote" {
+		lip.Identity(got.Packages[0].Manifest.ID, got.Packages[0].Variant) != "github.com/example/remote" {
 		t.Fatalf("unexpected remaining packages: %+v", got)
 	}
 }

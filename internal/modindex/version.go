@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/LiteLDev/lip/sdk/go/versions"
+	lip "github.com/LiteLDev/lip/sdk/go"
 )
 
 // Semver is a parsed MAJOR.MINOR.PATCH[-PRE] version.
@@ -310,7 +310,7 @@ func Compatible(version string, ranges []string) bool {
 // game: its version a.b.c, or a.b.c-patch.d for a range naming a patch,
 // in a range read as InRange reads one, with "||" between alternatives.
 func GameCompatible(game string, ranges []string) bool {
-	gv, ok := versions.ParseGame(strings.TrimSpace(game))
+	gv, ok := lip.ParseGameVersion(strings.TrimSpace(game))
 	if !ok {
 		return false
 	}

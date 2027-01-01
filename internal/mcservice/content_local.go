@@ -37,7 +37,7 @@ var contentKinds = map[types.ImportKind]bool{
 }
 
 // localContentArgument reads a mod, pack, add-on or world as a content package
-// via lip SDK engine.ReadLocal and stores its archive in targetDir
+// via Lip.ReadLocal of the lip SDK and stores its archive in targetDir
 // (.lip/local/<sha256>), returning the package argument that installs it and
 // whether it is a world that is in the instance already.
 func localContentArgument(ctx context.Context, targetDir, filePath, player string) (arg string, worldExists bool, code string) {
@@ -246,7 +246,7 @@ func isModPath(path string) bool {
 
 // stageModSubdir materializes a mod whose manifest.json sits in a subdirectory
 // dir inside abs (a directory or ZIP archive) with manifest.json at its root so
-// engine.ReadLocal reads it per prot/lip-package.7.scd.
+// Lip.ReadLocal reads it as lip-package(7) says.
 func stageModSubdir(abs, dir string) (string, func(), error) {
 	info, err := os.Stat(abs)
 	if err != nil {

@@ -11,7 +11,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/LiteLDev/lip/sdk/go/packagefile"
+	lip "github.com/LiteLDev/lip/sdk/go"
 )
 
 // The layout of an exported archive, the one lip writes: lip.toml at its
@@ -124,21 +124,21 @@ func manifest(chosen []entry, meta Meta, platform, game string) ([]byte, error) 
 	if strings.TrimSpace(game) == "" {
 		return nil, ErrNoGameVersion
 	}
-	deps := []packagefile.Dependency{
+	deps := []lip.Dependency{
 		{Key: modpackKey, Range: "*"},
 		{Key: minecraftID, Range: escapeTemplate(strings.TrimSpace(game))},
 	}
-	var assets []packagefile.Asset
+	var assets []lip.Asset
 	var preserve []string
 	hasConfigs, hasFiles := false, false
-	typedAsset := func(typ, src string) packagefile.Asset {
+	typedAsset := func(typ, src string) lip.Asset {
 		escaped := escapeTemplate(src)
-		return packagefile.Asset{Type: typ, Src: &escaped}
+		return lip.Asset{Type: typ, Src: &escaped}
 	}
 	for _, e := range chosen {
 		switch e.item.Kind {
 		case KindDependency:
-			deps = append(deps, packagefile.Dependency{
+			deps = append(deps, lip.Dependency{
 				Key:   e.item.dep.Key,
 				Range: escapeTemplate(e.item.dep.Range),
 			})
@@ -160,27 +160,27 @@ func manifest(chosen []entry, meta Meta, platform, game string) ([]byte, error) 
 		}
 	}
 	if hasConfigs || hasFiles {
-		var places []packagefile.Place
+		var places []lip.Place
 		if hasConfigs {
-			places = append(places, packagefile.Place{Src: configPrefix, Dest: "mods/"})
+			places = append(places, lip.Place{Src: configPrefix, Dest: "mods/"})
 		}
 		if hasFiles {
-			places = append(places, packagefile.Place{Src: filesPrefix, Dest: ""})
+			places = append(places, lip.Place{Src: filesPrefix, Dest: ""})
 		}
-		assets = append(assets, packagefile.Asset{
+		assets = append(assets, lip.Asset{
 			Type:  "self",
 			Place: places,
 		})
 	}
 
-	doc := &packagefile.Document{
+	doc := &lip.PackageFile{
 		Format:  4,
 		ID:      escapeTemplate(strings.TrimSpace(meta.ID)),
 		Version: escapeTemplate(strings.TrimSpace(meta.Version)),
-		Variants: []packagefile.VariantEntries{
+		Variants: []lip.VariantEntries{
 			{
 				Name: "",
-				Entries: []packagefile.Entry{
+				Entries: []lip.Entry{
 					{
 						Side:     sideClient,
 						Platform: escapeTemplate(platform),
@@ -196,7 +196,7 @@ func manifest(chosen []entry, meta Meta, platform, game string) ([]byte, error) 
 	name := strings.TrimSpace(meta.Name)
 	desc := strings.TrimSpace(meta.Description)
 	if name != "" || desc != "" {
-		info := &packagefile.Info{}
+		info := &lip.Info{}
 		if name != "" {
 			n := escapeTemplate(name)
 			info.Name = &n
@@ -212,7 +212,7 @@ func manifest(chosen []entry, meta Meta, platform, game string) ([]byte, error) 
 	if err != nil {
 		return nil, err
 	}
-	if _, err := packagefile.Parse(data); err != nil {
+	if _, err := lip.ParsePackageFile(data); err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrInvalidMeta, err)
 	}
 	return data, nil

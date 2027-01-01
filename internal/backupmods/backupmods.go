@@ -17,8 +17,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/LiteLDev/lip/sdk/go/ids"
-	"github.com/LiteLDev/lip/sdk/go/packagefile"
+	lip "github.com/LiteLDev/lip/sdk/go"
 	json "github.com/goccy/go-json"
 	"github.com/liteldev/LeviLauncher/internal/fsx"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
@@ -254,7 +253,7 @@ func ScanMods(modsDir string) []Mod {
 // Seams replaced by tests.
 var (
 	listPackageStates = pkgmgr.ListPackageStates
-	loadWorkspace     = packagefile.ReadState
+	loadWorkspace     = lip.ReadState
 )
 
 // InstalledPackages returns the packages installed in instanceDir with
@@ -276,7 +275,7 @@ func InstalledPackages(ctx context.Context, instanceDir string) ([]Package, erro
 			if p.Manifest == nil {
 				continue
 			}
-			spec, ok := pkgmgr.ParsePackageSpec(ids.Identity(p.Manifest.ID, p.Variant))
+			spec, ok := pkgmgr.ParsePackageSpec(lip.Identity(p.Manifest.ID, p.Variant))
 			if !ok {
 				continue
 			}

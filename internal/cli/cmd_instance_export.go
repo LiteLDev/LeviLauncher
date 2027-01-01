@@ -7,10 +7,10 @@ import (
 	"regexp"
 	"strings"
 
+	lip "github.com/LiteLDev/lip/sdk/go"
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
 	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/modpack"
-	"github.com/LiteLDev/lip/sdk/go/ids"
 	"github.com/liteldev/LeviLauncher/internal/resimport"
 	"github.com/liteldev/LeviLauncher/internal/types"
 )
@@ -236,7 +236,7 @@ func (g *giCreate) planModpack(path string) (string, error) {
 	}
 	var ranges, gameRanges []string
 	for _, dep := range entry.Deps {
-		ck, err := ids.ClassifyDependency(dep.Key, dep.Range)
+		ck, err := lip.ClassifyDependency(dep.Key, dep.Range)
 		if err != nil {
 			continue
 		}

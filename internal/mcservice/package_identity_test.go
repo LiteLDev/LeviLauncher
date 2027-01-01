@@ -9,9 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/liteldev/LeviLauncher/internal/modindex"
 	lip "github.com/LiteLDev/lip/sdk/go"
-	"github.com/LiteLDev/lip/sdk/go/ids"
+	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/types"
 )
@@ -699,7 +698,7 @@ func TestInstallPackageMovesToToothJSONClientVariant(t *testing.T) {
 			"github.com/liteldev/foo": migratedState("github.com/LiteLDev/Foo", variant, "2.0.0", true),
 		}}
 		useFakePackageWorkspace(t, ws)
-		ref := ids.Identity("github.com/LiteLDev/Foo", variant)
+		ref := lip.Identity("github.com/LiteLDev/Foo", variant)
 		if got := InstallPackage(context.Background(), "Demo", "LiteLDev/Foo", "1.0.0"); got != "" {
 			t.Fatalf("unexpected error code: %q", got)
 		}

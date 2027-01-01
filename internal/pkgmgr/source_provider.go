@@ -22,10 +22,6 @@ import (
 	"unicode"
 
 	lip "github.com/LiteLDev/lip/sdk/go"
-	"github.com/LiteLDev/lip/sdk/go/host"
-	"github.com/LiteLDev/lip/sdk/go/ids"
-	"github.com/LiteLDev/lip/sdk/go/packagefile"
-	"github.com/LiteLDev/lip/sdk/go/versions"
 )
 
 const (
@@ -179,11 +175,11 @@ func CurseForgeFileGroups(files []CurseForgeFileInfo) map[int64][]int64 {
 	return groups
 }
 
-// clientSourceProvider implements host.SourceProvider for LeviLauncher:
+// clientSourceProvider implements lip.SourceProvider for LeviLauncher:
 // CurseForge (Bedrock + Arke Java Shaders) and local content sniffing.
 type clientSourceProvider struct {
 	apiKey string
-	env    host.Environment
+	env    lip.Environment
 
 	mu       sync.Mutex
 	projects map[string]*cfProjectEntry
@@ -204,9 +200,9 @@ type curseForgePackage struct {
 	file    []byte
 }
 
-// NewClientSourceProvider creates the launcher's host.SourceProvider
+// NewClientSourceProvider creates the launcher's lip.SourceProvider
 // (CurseForge + Arke Java Shaders + local content sniffing).
-func NewClientSourceProvider(apiKey string, env host.Environment) host.SourceProvider {
+func NewClientSourceProvider(apiKey string, env lip.Environment) lip.SourceProvider {
 	return &clientSourceProvider{
 		apiKey:   strings.TrimSpace(apiKey),
 		env:      env,
@@ -214,7 +210,7 @@ func NewClientSourceProvider(apiKey string, env host.Environment) host.SourcePro
 	}
 }
 
-func newClientSourceProvider(apiKey string, env host.Environment) host.SourceProvider {
+func newClientSourceProvider(apiKey string, env lip.Environment) lip.SourceProvider {
 	return NewClientSourceProvider(apiKey, env)
 }
 
@@ -222,7 +218,7 @@ func (p *clientSourceProvider) HandlesLocation(location string) bool {
 	return curseForgeLocation.MatchString(location)
 }
 
-func (p *clientSourceProvider) ListVersions(ctx context.Context, query host.SourceQuery) ([]host.ProvidedVersion, error) {
+func (p *clientSourceProvider) ListVersions(ctx context.Context, query lip.SourceQuery) ([]lip.ProvidedVersion, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -230,14 +226,14 @@ func (p *clientSourceProvider) ListVersions(ctx context.Context, query host.Sour
 	if err != nil {
 		return nil, err
 	}
-	out := make([]host.ProvidedVersion, len(proj.packages))
+	out := make([]lip.ProvidedVersion, len(proj.packages))
 	for i, pkg := range proj.packages {
-		out[i] = host.ProvidedVersion{Version: pkg.version}
+		out[i] = lip.ProvidedVersion{Version: pkg.version}
 	}
 	return out, nil
 }
 
-func (p *clientSourceProvider) ReadPackage(ctx context.Context, query host.SourceQuery, version string) (*host.ProvidedPackage, error) {
+func (p *clientSourceProvider) ReadPackage(ctx context.Context, query lip.SourceQuery, version string) (*lip.ProvidedPackage, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -246,8 +242,8 @@ func (p *clientSourceProvider) ReadPackage(ctx context.Context, query host.Sourc
 		return nil, err
 	}
 	for _, pkg := range proj.packages {
-		if pkg.version == version || versions.Compare(pkg.version, version) == 0 {
-			return &host.ProvidedPackage{
+		if pkg.version == version || lip.CompareVersions(pkg.version, version) == 0 {
+			return &lip.ProvidedPackage{
 				Manifest:   bytes.Clone(pkg.file),
 				LocalStore: false,
 			}, nil
@@ -259,7 +255,7 @@ func (p *clientSourceProvider) ReadPackage(ctx context.Context, query host.Sourc
 	}
 }
 
-func (p *clientSourceProvider) loadProject(ctx context.Context, query host.SourceQuery) (*curseForgeProject, error) {
+func (p *clientSourceProvider) loadProject(ctx context.Context, query lip.SourceQuery) (*curseForgeProject, error) {
 	m := curseForgeLocation.FindStringSubmatch(query.Location)
 	if m == nil {
 		return nil, &lip.Error{
@@ -308,13 +304,10 @@ func (p *clientSourceProvider) httpGet(ctx context.Context, rawURL string) ([]by
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("x-api-key", p.apiKey)
-	if p.env != nil && p.env.UserAgent() != "" {
-		req.Header.Set("User-Agent", p.env.UserAgent())
+	if p.env.UserAgent != "" {
+		req.Header.Set("User-Agent", p.env.UserAgent)
 	}
-	client := &http.Client{}
-	if p.env != nil && p.env.Transport() != nil {
-		client.Transport = p.env.Transport()
-	}
+	client := &http.Client{Transport: p.env.Transport}
 	resp, err := client.Do(req)
 	if err != nil {
 		return nil, err
@@ -520,7 +513,7 @@ func (p *clientSourceProvider) fetchCurseForgeProject(ctx context.Context, proje
 		}
 	}
 	slices.SortStableFunc(out.packages, func(a, b curseForgePackage) int {
-		return versions.Compare(b.version, a.version)
+		return lip.CompareVersions(b.version, a.version)
 	})
 	return out, nil
 }
@@ -593,7 +586,7 @@ func buildCurseForgePackage(id string, meta curseForgeProjectMeta, files []cfFil
 		}
 		depMap[k] = rng
 	}
-	var assets []packagefile.Asset
+	var assets []lip.Asset
 	for _, file := range files {
 		for _, d := range file.Dependencies {
 			if d.RelationType == nil || d.ModID == nil {
@@ -607,13 +600,13 @@ func buildCurseForgePackage(id string, meta curseForgeProjectMeta, files []cfFil
 			}
 		}
 		if meta.shaders {
-			assets = append(assets, packagefile.Asset{
+			assets = append(assets, lip.Asset{
 				Type:  "zip",
 				URLs:  []string{escapeScriban(*file.DownloadURL)},
-				Place: []packagefile.Place{{Src: "", Dest: escapeScriban(shaderPacksDir + shaderPackFolder(*file.FileName) + "/")}},
+				Place: []lip.Place{{Src: "", Dest: escapeScriban(shaderPacksDir + shaderPackFolder(*file.FileName) + "/")}},
 			})
 		} else {
-			assets = append(assets, packagefile.Asset{
+			assets = append(assets, lip.Asset{
 				Type: curseForgeAssetType(*file.FileName),
 				URLs: []string{escapeScriban(*file.DownloadURL)},
 			})
@@ -622,12 +615,12 @@ func buildCurseForgePackage(id string, meta curseForgeProjectMeta, files []cfFil
 	if meta.shaders {
 		addDep(arkePackage, "*")
 	}
-	deps := make([]packagefile.Dependency, 0, len(depOrder))
+	deps := make([]lip.Dependency, 0, len(depOrder))
 	for _, k := range depOrder {
-		deps = append(deps, packagefile.Dependency{Key: k, Range: depMap[k]})
+		deps = append(deps, lip.Dependency{Key: k, Range: depMap[k]})
 	}
 
-	docInfo := &packagefile.Info{}
+	docInfo := &lip.Info{}
 	if meta.name != "" {
 		n := escapeScriban(meta.name)
 		docInfo.Name = &n
@@ -643,15 +636,15 @@ func buildCurseForgePackage(id string, meta curseForgeProjectMeta, files []cfFil
 		docInfo.Logo = &l
 	}
 
-	doc := &packagefile.Document{
+	doc := &lip.PackageFile{
 		Format:  4,
 		ID:      id,
 		Version: ver,
 		Info:    docInfo,
-		Variants: []packagefile.VariantEntries{
+		Variants: []lip.VariantEntries{
 			{
 				Name: "",
-				Entries: []packagefile.Entry{
+				Entries: []lip.Entry{
 					{
 						Side:     "client",
 						Platform: platform,
@@ -734,7 +727,7 @@ type detectedContent struct {
 	ContentSrc  string
 }
 
-func (p *clientSourceProvider) ReadLocal(ctx context.Context, rawPath, side, platform string) (*host.ProvidedPackage, error) {
+func (p *clientSourceProvider) ReadLocal(ctx context.Context, rawPath, side, platform string) (*lip.ProvidedPackage, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -767,7 +760,7 @@ func (p *clientSourceProvider) ReadLocal(ctx context.Context, rawPath, side, pla
 		}
 		typ := detected.Type
 		disp := detected.DisplayName
-		return &host.ProvidedPackage{
+		return &lip.ProvidedPackage{
 			Manifest:    manifest,
 			Archive:     &singleFileArchiveReader{name: detected.ContentSrc, content: contentZip},
 			LocalStore:  true,
@@ -802,7 +795,7 @@ func (p *clientSourceProvider) ReadLocal(ctx context.Context, rawPath, side, pla
 	}
 	typ := detected.Type
 	disp := detected.DisplayName
-	return &host.ProvidedPackage{
+	return &lip.ProvidedPackage{
 		Manifest:    manifest,
 		Archive:     &singleFileArchiveReader{name: detected.ContentSrc, content: rawBytes},
 		LocalStore:  true,
@@ -821,14 +814,14 @@ func contentTypeOfExtension(p string) string {
 	return ""
 }
 
-func sniffContent(ctx context.Context, reader host.ArchiveReader, name, forcedType string, isFolder bool) (*detectedContent, error) {
+func sniffContent(ctx context.Context, reader lip.ArchiveReader, name, forcedType string, isFolder bool) (*detectedContent, error) {
 	stem := name
 	if !isFolder {
 		stem = strings.TrimSuffix(filepath.Base(name), filepath.Ext(name))
 	}
 	makeResult := func(foundType, key, version, displayName string) *detectedContent {
 		id := "levimc.internal/" + foundType + "/" + key
-		if !ids.IsValidID(id) {
+		if !lip.IsValidID(id) {
 			return nil
 		}
 		if strings.TrimSpace(displayName) == "" {
@@ -898,7 +891,7 @@ func sniffContent(ctx context.Context, reader host.ArchiveReader, name, forcedTy
 		bestVer := "0.0.0"
 		for _, ap := range addonPacks {
 			v := contentVersionOf(ap.pack.version)
-			if versions.Compare(v, bestVer) > 0 {
+			if lip.CompareVersions(v, bestVer) > 0 {
 				bestVer = v
 			}
 		}
@@ -918,7 +911,7 @@ type addonPackEntry struct {
 	inFile bool
 }
 
-func readAddonPacks(ctx context.Context, reader host.ArchiveReader) []addonPackEntry {
+func readAddonPacks(ctx context.Context, reader lip.ArchiveReader) []addonPackEntry {
 	var found []addonPackEntry
 	files := reader.Files()
 	var nested []string
@@ -974,7 +967,7 @@ func readAddonPacks(ctx context.Context, reader host.ArchiveReader) []addonPackE
 	return found
 }
 
-func readModSummary(ctx context.Context, reader host.ArchiveReader) (string, string, bool) {
+func readModSummary(ctx context.Context, reader lip.ArchiveReader) (string, string, bool) {
 	if !slices.Contains(reader.Files(), manifestFileName) {
 		return "", "", false
 	}
@@ -1008,7 +1001,7 @@ func contentVersionOf(raw json.RawMessage) string {
 	}
 	var s string
 	if json.Unmarshal(raw, &s) == nil {
-		if _, ok := versions.Parse(strings.TrimSpace(s)); ok {
+		if _, ok := lip.ParseVersion(strings.TrimSpace(s)); ok {
 			return strings.TrimSpace(s)
 		}
 		if m := versionTextPattern.FindStringSubmatch(s); m != nil {
@@ -1059,18 +1052,18 @@ func escapeScriban(s string) string {
 
 func buildContentManifest(id, version, displayName, assetType, contentSrc, side, platform string) ([]byte, error) {
 	src := escapeScriban(contentSrc)
-	doc := &packagefile.Document{
+	doc := &lip.PackageFile{
 		Format:  4,
 		ID:      id,
 		Version: version,
-		Variants: []packagefile.VariantEntries{
+		Variants: []lip.VariantEntries{
 			{
 				Name: "",
-				Entries: []packagefile.Entry{
+				Entries: []lip.Entry{
 					{
 						Side:     side,
 						Platform: platform,
-						Assets: []packagefile.Asset{
+						Assets: []lip.Asset{
 							{
 								Type: assetType,
 								Src:  &src,
@@ -1083,12 +1076,12 @@ func buildContentManifest(id, version, displayName, assetType, contentSrc, side,
 	}
 	if strings.TrimSpace(displayName) != "" {
 		n := escapeScriban(strings.TrimSpace(displayName))
-		doc.Info = &packagefile.Info{Name: &n}
+		doc.Info = &lip.Info{Name: &n}
 	}
 	return doc.Serialize()
 }
 
-func zipArchiveReaderToBytes(ctx context.Context, reader host.ArchiveReader) ([]byte, error) {
+func zipArchiveReaderToBytes(ctx context.Context, reader lip.ArchiveReader) ([]byte, error) {
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)
 	files := slices.Clone(reader.Files())

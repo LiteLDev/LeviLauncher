@@ -6,8 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/LiteLDev/lip/sdk/go/ids"
-	"github.com/LiteLDev/lip/sdk/go/packagefile"
+	lip "github.com/LiteLDev/lip/sdk/go"
 )
 
 const localPackID = "levimc.internal/mcpack/aaaaaaaa-0000-0000-0000-000000000001"
@@ -49,17 +48,17 @@ func TestLocalPackRemovalOffline(t *testing.T) {
 		if code := UninstallLocalPack(dir, target); code != "" {
 			t.Fatal(code)
 		}
-		sf, err := packagefile.ReadState(dir)
+		sf, err := lip.ReadState(dir)
 		if err != nil {
 			t.Fatal(err)
 		}
 		if sf == nil || len(sf.Packages) != 1 || sf.Packages[0].Manifest == nil {
 			t.Fatalf("packages %+v", sf)
 		}
-		if id := ids.Identity(sf.Packages[0].Manifest.ID, sf.Packages[0].Variant); id != "github.com/example/remote" {
+		if id := lip.Identity(sf.Packages[0].Manifest.ID, sf.Packages[0].Variant); id != "github.com/example/remote" {
 			t.Fatalf("kept %s", id)
 		}
-		if state.closes != 0 {
+		if len(state.calls) != 0 {
 			t.Fatal("pack deletion opened the general solver")
 		}
 	})
@@ -100,7 +99,7 @@ func TestLocalPackRemovalOffline(t *testing.T) {
 		if code := UninstallLocalPack(dir, target); code != "" {
 			t.Fatal(code)
 		}
-		sf, err := packagefile.ReadState(dir)
+		sf, err := lip.ReadState(dir)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -134,7 +133,7 @@ func TestLocalPackRemovalOffline(t *testing.T) {
 		if code := UninstallLocalPack(dir, target); code != "" {
 			t.Fatal(code)
 		}
-		sf, err := packagefile.ReadState(dir)
+		sf, err := lip.ReadState(dir)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -156,11 +155,11 @@ func TestLocalPackRemovalOffline(t *testing.T) {
 		if code := UninstallLocalPack(dir, other); code != "" {
 			t.Fatal(code)
 		}
-		sf, err := packagefile.ReadState(dir)
+		sf, err := lip.ReadState(dir)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(sf.Packages) != 1 || ids.Identity(sf.Packages[0].Manifest.ID, sf.Packages[0].Variant) != "github.com/example/remote" {
+		if len(sf.Packages) != 1 || lip.Identity(sf.Packages[0].Manifest.ID, sf.Packages[0].Variant) != "github.com/example/remote" {
 			t.Fatalf("add-on left: %+v", sf.Packages)
 		}
 	})
@@ -170,11 +169,11 @@ func TestLocalPackRemovalOffline(t *testing.T) {
 		if code := UninstallLocalPack(dir, target); code != "" {
 			t.Fatal(code)
 		}
-		sf, err := packagefile.ReadState(dir)
+		sf, err := lip.ReadState(dir)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(sf.Packages) != 1 || ids.Identity(sf.Packages[0].Manifest.ID, sf.Packages[0].Variant) != "github.com/example/remote" {
+		if len(sf.Packages) != 1 || lip.Identity(sf.Packages[0].Manifest.ID, sf.Packages[0].Variant) != "github.com/example/remote" {
 			t.Fatalf("add-on left: %+v", sf.Packages)
 		}
 	})

@@ -16,8 +16,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/LiteLDev/lip/sdk/go/ids"
-	"github.com/LiteLDev/lip/sdk/go/packagefile"
+	lip "github.com/LiteLDev/lip/sdk/go"
 	json "github.com/goccy/go-json"
 )
 
@@ -55,9 +54,9 @@ func Compute(instanceDir string) ([]string, error) {
 		}
 		folders = append(folders, name)
 	}
-	var packages []packagefile.StatePackage
+	var packages []lip.StatePackage
 	side, platform := "", ""
-	if sf, err := packagefile.ReadState(instanceDir); err == nil && sf != nil {
+	if sf, err := lip.ReadState(instanceDir); err == nil && sf != nil {
 		packages = sf.Packages
 		side, platform = sf.Side, sf.Platform
 	}
@@ -65,7 +64,7 @@ func Compute(instanceDir string) ([]string, error) {
 }
 
 // order sorts folders by dependency, ties by folder name.
-func order(folders []string, packages []packagefile.StatePackage, side, platform string) []string {
+func order(folders []string, packages []lip.StatePackage, side, platform string) []string {
 	owner := map[string]int{} // folded folder name -> package index
 	for i, p := range packages {
 		for _, f := range p.Files {
@@ -75,7 +74,7 @@ func order(folders []string, packages []packagefile.StatePackage, side, platform
 			}
 			folder, _, _ := strings.Cut(rest, "/")
 			if folder != "" {
-				key := ids.PackageKey(folder)
+				key := lip.PackageKey(folder)
 				if _, seen := owner[key]; !seen {
 					owner[key] = i
 				}
@@ -84,14 +83,14 @@ func order(folders []string, packages []packagefile.StatePackage, side, platform
 	}
 	nodes := make([]node, len(folders))
 	for i, f := range folders {
-		pkg, ok := owner[ids.PackageKey(f)]
+		pkg, ok := owner[lip.PackageKey(f)]
 		if !ok {
 			pkg = -1
 		}
 		nodes[i] = node{folder: f, pkg: pkg}
 	}
 	slices.SortStableFunc(nodes, func(a, b node) int {
-		if c := strings.Compare(ids.PackageKey(a.folder), ids.PackageKey(b.folder)); c != 0 {
+		if c := strings.Compare(lip.PackageKey(a.folder), lip.PackageKey(b.folder)); c != 0 {
 			return c
 		}
 		return strings.Compare(a.folder, b.folder)
@@ -104,7 +103,7 @@ func order(folders []string, packages []packagefile.StatePackage, side, platform
 	}
 	pkgIDs := make([]string, len(packages))
 	for i := range packages {
-		pkgIDs[i] = ids.PackageKey(packageID(&packages[i]))
+		pkgIDs[i] = lip.PackageKey(packageID(&packages[i]))
 	}
 
 	indices := installOrderIndices(len(nodes), func(i int) []int {
@@ -129,7 +128,7 @@ func order(folders []string, packages []packagefile.StatePackage, side, platform
 	return result
 }
 
-func packageID(p *packagefile.StatePackage) string {
+func packageID(p *lip.StatePackage) string {
 	if p == nil || p.Manifest == nil {
 		return ""
 	}
@@ -138,7 +137,7 @@ func packageID(p *packagefile.StatePackage) string {
 
 // dependencyIDs are the folded package ids (without variant) a package
 // depends on in the entry for the workspace environment.
-func dependencyIDs(p *packagefile.StatePackage, side, platform string) []string {
+func dependencyIDs(p *lip.StatePackage, side, platform string) []string {
 	if p == nil || p.Manifest == nil {
 		return nil
 	}
@@ -148,11 +147,11 @@ func dependencyIDs(p *packagefile.StatePackage, side, platform string) []string 
 	}
 	var out []string
 	for _, d := range entry.Deps {
-		ck, err := ids.ClassifyDependency(d.Key, d.Range)
+		ck, err := lip.ClassifyDependency(d.Key, d.Range)
 		if err != nil || ck.Kind != "normal" || ck.ID == nil {
 			continue
 		}
-		out = append(out, ids.PackageKey(*ck.ID))
+		out = append(out, lip.PackageKey(*ck.ID))
 	}
 	return out
 }

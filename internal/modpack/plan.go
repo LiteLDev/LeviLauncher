@@ -13,8 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/LiteLDev/lip/sdk/go/ids"
-	"github.com/LiteLDev/lip/sdk/go/packagefile"
+	lip "github.com/LiteLDev/lip/sdk/go"
 )
 
 // LeviLaminaID is the package id of the loader, an optional dependency of an
@@ -77,8 +76,8 @@ type Item struct {
 	// mod it configures; leaving that dependency out leaves it out.
 	Owner string `json:"owner,omitempty"`
 
-	dir string                 // the source folder of a world, pack or mod
-	dep packagefile.Dependency // the dependency of a KindDependency item
+	dir string         // the source folder of a world, pack or mod
+	dep lip.Dependency // the dependency of a KindDependency item
 	// archive and src are, for a content package of levimc.internal, its
 	// archive in the instance (.lip/local/<sha256>) and the path in it of
 	// its embedded asset, which the export embeds as it is (unless dir is
@@ -104,7 +103,7 @@ type Source struct {
 	// InstanceDir is the instance folder, the package workspace.
 	InstanceDir string
 	// Lock is the package state of the instance; nil when it has none.
-	Lock *packagefile.StateFile
+	Lock *lip.StateFile
 	// Platform is the platform of the exported entry, e.g. "win-x64".
 	Platform string
 	// Game is the game version of the instance as a SemVer version a.b.c,
@@ -127,10 +126,10 @@ func BuildPlan(src Source) (*Plan, error) {
 	remoteFiles := map[string]bool{} // folded files of remote packages
 	ownedWorlds := map[string]bool{} // folded world folders of packages
 	localFiles := map[string]bool{}  // folded files of local packages
-	var locals, contents []*packagefile.StatePackage
-	remotes := map[string]*packagefile.StatePackage{} // by folded id
-	fileOwner := map[string]string{}                  // folded file -> identity of its remote package
-	var packages []packagefile.StatePackage
+	var locals, contents []*lip.StatePackage
+	remotes := map[string]*lip.StatePackage{} // by folded id
+	fileOwner := map[string]string{}          // folded file -> identity of its remote package
+	var packages []lip.StatePackage
 	if src.Lock != nil {
 		packages = src.Lock.Packages
 	}
@@ -160,7 +159,7 @@ func BuildPlan(src Source) (*Plan, error) {
 	// Dependencies: every explicit remote package, and the remote packages a
 	// local package depends on, each at its installed version.
 	pinned := map[string]bool{}
-	pin := func(p *packagefile.StatePackage) {
+	pin := func(p *lip.StatePackage) {
 		identity := stateIdentity(p)
 		if pinned[fold(identity)] {
 			return
@@ -170,7 +169,7 @@ func BuildPlan(src Source) (*Plan, error) {
 		loader := strings.EqualFold(lockedID(p), LeviLaminaID)
 		plan.Items = append(plan.Items, Item{
 			ID: "dependency:" + identity, Kind: KindDependency, Name: displayIdentity(identity), Detail: version,
-			Required: loader, dep: packagefile.Dependency{Key: identity, Range: version},
+			Required: loader, dep: lip.Dependency{Key: identity, Range: version},
 		})
 		if loader {
 			plan.LeviLamina = version
@@ -332,14 +331,14 @@ func BuildPlan(src Source) (*Plan, error) {
 // contentItem is the item of a content package of levimc.internal: its
 // embedded asset, from the archive the instance keeps; a world as it is now
 // when it is still there.
-func contentItem(p *packagefile.StatePackage, src Source, key func(string) string) (Item, bool) {
+func contentItem(p *lip.StatePackage, src Source, key func(string) string) (Item, bool) {
 	if p == nil || p.Manifest == nil {
 		return Item{}, false
 	}
 	identity := stateIdentity(p)
 	typ := contentTypeOfID(lockedID(p))
 	parsed := p.Manifest
-	item := Item{ID: "package:" + identity, Name: ids.DisplayID(identity), Detail: stateVersion(p)}
+	item := Item{ID: "package:" + identity, Name: lip.DisplayID(identity), Detail: stateVersion(p)}
 	if parsed.Info != nil && parsed.Info.Name != nil && strings.TrimSpace(*parsed.Info.Name) != "" {
 		item.Name = strings.TrimSpace(*parsed.Info.Name)
 	}
@@ -384,7 +383,7 @@ func contentItem(p *packagefile.StatePackage, src Source, key func(string) strin
 	return item, true
 }
 
-func worldsOfStatePackage(p *packagefile.StatePackage) []string {
+func worldsOfStatePackage(p *lip.StatePackage) []string {
 	if p == nil || len(p.AssetData) == 0 {
 		return nil
 	}
@@ -421,14 +420,14 @@ func localPathFromFileRef(rawRef string) (string, bool) {
 	return filepath.FromSlash(p), p != ""
 }
 
-func stateIdentity(p *packagefile.StatePackage) string {
+func stateIdentity(p *lip.StatePackage) string {
 	if p == nil || p.Manifest == nil {
 		return ""
 	}
-	return ids.Identity(p.Manifest.ID, p.Variant)
+	return lip.Identity(p.Manifest.ID, p.Variant)
 }
 
-func stateVersion(p *packagefile.StatePackage) string {
+func stateVersion(p *lip.StatePackage) string {
 	if p == nil || p.Manifest == nil {
 		return ""
 	}
@@ -498,17 +497,17 @@ func depOrder(name string) int {
 	return 1
 }
 
-func isLocal(p *packagefile.StatePackage) bool {
+func isLocal(p *lip.StatePackage) bool {
 	return strings.HasPrefix(strings.ToLower(p.Ref), "file:")
 }
 
 // isContent reports whether a package is a content package of
 // levimc.internal, which is never a dependency of an export.
-func isContent(p *packagefile.StatePackage) bool {
+func isContent(p *lip.StatePackage) bool {
 	return contentTypeOfID(lockedID(p)) != ""
 }
 
-func lockedID(p *packagefile.StatePackage) string {
+func lockedID(p *lip.StatePackage) string {
 	if p == nil || p.Manifest == nil {
 		return ""
 	}
@@ -516,7 +515,7 @@ func lockedID(p *packagefile.StatePackage) string {
 }
 
 // localDeps are the dependency keys of the client entry of a local package.
-func localDeps(p *packagefile.StatePackage, platform string) []string {
+func localDeps(p *lip.StatePackage, platform string) []string {
 	if p == nil || p.Manifest == nil {
 		return nil
 	}
@@ -697,12 +696,12 @@ func versionText(header map[string]any) string {
 
 // displayIdentity is an identity as the launcher shows it (as
 // modindex.DisplayIdentity, which this package cannot import): without the
-// domain levimc.internal (ids.DisplayID), a tooth.json's
+// domain levimc.internal (lip.DisplayID), a tooth.json's
 // legacy client variant as the variant the catalogue folds it into,
 // "<id>#client" as "<id>", "<id>#client_<y>" as "<id>#<y>". The dependency
 // key written keeps the identity.
 func displayIdentity(identity string) string {
-	identity = ids.DisplayID(identity)
+	identity = lip.DisplayID(identity)
 	id, variant, found := strings.Cut(identity, "#")
 	switch {
 	case !found:

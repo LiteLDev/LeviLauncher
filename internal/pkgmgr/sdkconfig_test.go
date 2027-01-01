@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/LiteLDev/lip/sdk/go/engine"
+	lip "github.com/LiteLDev/lip/sdk/go"
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/config"
 )
@@ -25,7 +25,7 @@ func useTempConfig(t *testing.T) {
 }
 
 // With mirrors off and no proxy saved, GitHub is reached directly even where
-// the SDK would choose a mirror by region.
+// a mirror would suit the region.
 func TestMirrorsOffReachGitHubDirectly(t *testing.T) {
 	useTempConfig(t)
 	t.Setenv("LANG", "zh_CN.UTF-8")
@@ -45,12 +45,12 @@ func TestMirrorsOffReachGitHubDirectly(t *testing.T) {
 			<-hosts
 		}
 		mirrorEnabled = func() bool { return enabled }
-		eng, err := openSDK(t.Context(), t.TempDir(), logReporter{})
+		dir := t.TempDir()
+		eng, err := openSDK(t.Context(), dir, logReporter{})
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, err = eng.Plan(t.Context(), []string{"github.com/example/none@1.0.0"}, false)
-		eng.Close()
+		_, err = eng.Plan(t.Context(), dir, []string{"github.com/example/none@1.0.0"}, false)
 		if err == nil || len(hosts) == 0 {
 			t.Fatalf("mirrors %v: err = %v, %d requests", enabled, err, len(hosts))
 		}
@@ -82,15 +82,31 @@ place = [{src = "data", dest = "data"}]
 		if err := config.Update(func(c *config.AppConfig) { c.RunHooks = &on }); err != nil {
 			t.Fatal(err)
 		}
-		eng, err := openSDK(t.Context(), t.TempDir(), logReporter{})
+		dir := t.TempDir()
+		eng, err := openSDK(t.Context(), dir, logReporter{})
 		if err != nil {
 			t.Fatal(err)
 		}
-		err = eng.Install(t.Context(), []string{src}, engine.OperationOptions{})
-		eng.Close()
+		err = eng.Install(t.Context(), dir, []string{src}, lip.OperationOptions{})
 		// The hook command fails, so the installation fails exactly when it runs.
 		if (err != nil) != on {
 			t.Errorf("run_hooks = %v: Install = %v", on, err)
 		}
+	}
+}
+
+func TestUnreadableConfigChangesNothing(t *testing.T) {
+	useTempConfig(t)
+	if err := os.WriteFile(apppath.ConfigPath(), []byte("{"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	recordEvents(t)
+	state := useFakeEngine(t)
+	dir := t.TempDir()
+	if err := InstallPackages(t.Context(), dir, []string{"example.com/a"}); err == nil || len(state.calls) != 0 {
+		t.Errorf("InstallPackages = %v, calls %+v; want an error before any call", err, state.calls)
+	}
+	if _, err := ListPackageStates(t.Context(), dir); err != nil {
+		t.Errorf("ListPackageStates = %v", err)
 	}
 }

@@ -1,16 +1,13 @@
-// Package liphost implements the host interfaces of github.com/LiteLDev/lip/sdk/go
-// for LeviLauncher.
+// Package liphost is what github.com/LiteLDev/lip/sdk/go knows of the system of
+// LeviLauncher.
 package liphost
 
 import (
 	"net/http"
-	"net/url"
-	"os"
 	"path/filepath"
 	"runtime"
-	"time"
 
-	"github.com/LiteLDev/lip/sdk/go/host"
+	lip "github.com/LiteLDev/lip/sdk/go"
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/httpx"
 )
@@ -42,55 +39,19 @@ func HostPlatform() string {
 	}
 }
 
-type environment struct {
-	cacheDir  string
-	transport http.RoundTripper
-	platform  string
-}
-
-func (e environment) AppName() string   { return "LeviLauncher" }
-func (e environment) UserAgent() string { return httpx.UserAgent() }
-func (e environment) Platform() string {
-	if e.platform != "" {
-		return e.platform
+// NewEnvironment is the lip.Environment of LeviLauncher. Empty cacheDir defaults
+// to PackageCacheDir(); nil transport defaults to httpx.DefaultClient().Transport.
+func NewEnvironment(cacheDir string, transport http.RoundTripper) lip.Environment {
+	if cacheDir == "" {
+		cacheDir = PackageCacheDir()
 	}
-	return HostPlatform()
-}
-func (e environment) CacheDir() string {
-	if e.cacheDir != "" {
-		return e.cacheDir
+	if transport == nil {
+		transport = httpx.DefaultClient().Transport
 	}
-	return PackageCacheDir()
-}
-func (e environment) DataDir() string  { return apppath.BaseRoot() }
-func (e environment) StateDir() string { return apppath.BaseRoot() }
-func (e environment) TimeZone() string {
-	name, _ := time.Now().Zone()
-	return name
-}
-func (e environment) Locales() []string {
-	var out []string
-	for _, k := range []string{"LC_ALL", "LC_MESSAGES", "LANG", "LANGUAGE"} {
-		if v := os.Getenv(k); v != "" {
-			out = append(out, v)
-		}
+	return lip.Environment{
+		AppName:   "LeviLauncher",
+		UserAgent: httpx.UserAgent(),
+		CacheDir:  cacheDir,
+		Transport: transport,
 	}
-	return out
-}
-func (e environment) ProxyFor(u *url.URL) (*url.URL, error) {
-	return http.ProxyFromEnvironment(&http.Request{URL: u})
-}
-func (e environment) GetEnv(name string) (string, bool) { return os.LookupEnv(name) }
-func (e environment) Transport() http.RoundTripper {
-	if e.transport != nil {
-		return e.transport
-	}
-	return httpx.DefaultClient().Transport
-}
-
-// NewEnvironment creates a host.Environment backed by LeviLauncher's paths and
-// HTTP transport. Empty cacheDir defaults to PackageCacheDir(); nil transport
-// defaults to httpx.DefaultClient().Transport.
-func NewEnvironment(cacheDir string, transport http.RoundTripper) host.Environment {
-	return environment{cacheDir: cacheDir, transport: transport}
 }

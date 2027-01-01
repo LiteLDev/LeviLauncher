@@ -5,8 +5,6 @@ import (
 	"strings"
 
 	lip "github.com/LiteLDev/lip/sdk/go"
-	"github.com/LiteLDev/lip/sdk/go/host"
-	"github.com/LiteLDev/lip/sdk/go/versions"
 	"github.com/liteldev/LeviLauncher/internal/curseforge"
 )
 
@@ -30,7 +28,7 @@ type launcherGameProvider struct {
 	workDir string
 }
 
-func (p launcherGameProvider) Installed(_ context.Context, workspace string) (*versions.GameVersion, error) {
+func (p launcherGameProvider) Installed(_ context.Context, workspace string) (*lip.GameVersion, error) {
 	if GameVersionFor == nil {
 		return nil, nil
 	}
@@ -42,13 +40,13 @@ func (p launcherGameProvider) Installed(_ context.Context, workspace string) (*v
 	if raw == "" {
 		return nil, nil
 	}
-	if gv, ok := versions.ParseGame(raw); ok {
+	if gv, ok := lip.ParseGameVersion(raw); ok {
 		return &gv, nil
 	}
-	return &versions.GameVersion{Build: raw}, nil
+	return &lip.GameVersion{Build: raw}, nil
 }
 
-func (p launcherGameProvider) Install(_ context.Context, _ string, _ versions.GameVersion, _ string, _ host.Reporter) error {
+func (p launcherGameProvider) Install(_ context.Context, _ string, _ lip.GameVersion, _ string, _ lip.Reporter) error {
 	return &lip.Error{
 		Code:    lip.CodeGameVersionUnsupported,
 		Message: "installing or changing the game version is managed by LeviLauncher",

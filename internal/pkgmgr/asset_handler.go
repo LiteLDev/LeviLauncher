@@ -19,8 +19,6 @@ import (
 	"unicode"
 
 	lip "github.com/LiteLDev/lip/sdk/go"
-	"github.com/LiteLDev/lip/sdk/go/host"
-	"github.com/LiteLDev/lip/sdk/go/ids"
 )
 
 const (
@@ -139,20 +137,20 @@ func serializePacksState(packs []bedrockPackRecord) json.RawMessage {
 	return b
 }
 
-// clientAssetHandler implements host.AssetHandler for LeviLauncher's client
+// clientAssetHandler implements lip.AssetHandler for LeviLauncher's client
 // workspaces: mcmod, mcpack, mcaddon, mcworld, world pack activation, and
 // unowned content adoption.
 type clientAssetHandler struct {
 	layout *BedrockLayout
 }
 
-// NewClientAssetHandler creates the launcher's host.AssetHandler for a
+// NewClientAssetHandler creates the launcher's lip.AssetHandler for a
 // BedrockLayout (nil uses the default workspace-relative layout).
-func NewClientAssetHandler(layout *BedrockLayout) host.AssetHandler {
+func NewClientAssetHandler(layout *BedrockLayout) lip.AssetHandler {
 	return &clientAssetHandler{layout: layout}
 }
 
-func newClientAssetHandler(layout *BedrockLayout) host.AssetHandler {
+func newClientAssetHandler(layout *BedrockLayout) lip.AssetHandler {
 	return NewClientAssetHandler(layout)
 }
 
@@ -171,7 +169,7 @@ func (h *clientAssetHandler) Handles(assetType string) bool {
 	return false
 }
 
-func (h *clientAssetHandler) PlanInstall(ctx context.Context, req host.AssetPlanRequest) (*host.AssetPlanResult, error) {
+func (h *clientAssetHandler) PlanInstall(ctx context.Context, req lip.AssetPlanRequest) (*lip.AssetPlanResult, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -192,7 +190,7 @@ func (h *clientAssetHandler) PlanInstall(ctx context.Context, req host.AssetPlan
 	}
 }
 
-func (h *clientAssetHandler) planMcmod(ctx context.Context, req host.AssetPlanRequest) (*host.AssetPlanResult, error) {
+func (h *clientAssetHandler) planMcmod(ctx context.Context, req lip.AssetPlanRequest) (*lip.AssetPlanResult, error) {
 	modsFull := filepath.Join(req.Workspace, modsDirName)
 	if target, err := os.Readlink(modsFull); err == nil {
 		return nil, &lip.Error{
@@ -244,20 +242,20 @@ func (h *clientAssetHandler) planMcmod(ctx context.Context, req host.AssetPlanRe
 	}
 	existing = append(existing, modName)
 
-	writes := make([]host.PlannedWrite, 0, len(files))
+	writes := make([]lip.PlannedWrite, 0, len(files))
 	for _, f := range files {
 		key := f
-		writes = append(writes, host.PlannedWrite{
+		writes = append(writes, lip.PlannedWrite{
 			Dest:      modsDirName + "/" + modName + "/" + f,
 			SourceKey: &key,
 			Owned:     true,
 		})
 	}
 	state, _ := json.Marshal(modsStateDoc{Mods: existing})
-	return &host.AssetPlanResult{Writes: writes, State: state}, nil
+	return &lip.AssetPlanResult{Writes: writes, State: state}, nil
 }
 
-func (h *clientAssetHandler) checkBedrockAvailable(req host.AssetPlanRequest) (BedrockLayout, error) {
+func (h *clientAssetHandler) checkBedrockAvailable(req lip.AssetPlanRequest) (BedrockLayout, error) {
 	layout := h.effectiveLayout()
 	if layout.UnavailableReason != nil && *layout.UnavailableReason != "" {
 		return layout, &lip.Error{
@@ -270,7 +268,7 @@ func (h *clientAssetHandler) checkBedrockAvailable(req host.AssetPlanRequest) (B
 	return layout, nil
 }
 
-func (h *clientAssetHandler) planMcpack(ctx context.Context, req host.AssetPlanRequest) (*host.AssetPlanResult, error) {
+func (h *clientAssetHandler) planMcpack(ctx context.Context, req lip.AssetPlanRequest) (*lip.AssetPlanResult, error) {
 	layout, err := h.checkBedrockAvailable(req)
 	if err != nil {
 		return nil, err
@@ -288,18 +286,18 @@ func (h *clientAssetHandler) planMcpack(ctx context.Context, req host.AssetPlanR
 		}
 	}
 	packs := readPacksFromState(req.ExistingState)
-	var writes []host.PlannedWrite
+	var writes []lip.PlannedWrite
 	addPackWrites(layout, req.Archive, nil, dir, pack, &writes, &packs)
-	return &host.AssetPlanResult{Writes: writes, State: serializePacksState(packs)}, nil
+	return &lip.AssetPlanResult{Writes: writes, State: serializePacksState(packs)}, nil
 }
 
-func (h *clientAssetHandler) planMcaddon(ctx context.Context, req host.AssetPlanRequest) (*host.AssetPlanResult, error) {
+func (h *clientAssetHandler) planMcaddon(ctx context.Context, req lip.AssetPlanRequest) (*lip.AssetPlanResult, error) {
 	layout, err := h.checkBedrockAvailable(req)
 	if err != nil {
 		return nil, err
 	}
 	packs := readPacksFromState(req.ExistingState)
-	var writes []host.PlannedWrite
+	var writes []lip.PlannedWrite
 	found := 0
 
 	files := req.Archive.Files()
@@ -381,10 +379,10 @@ func (h *clientAssetHandler) planMcaddon(ctx context.Context, req host.AssetPlan
 				req.PackageIdentity, req.PackageVersion),
 		}
 	}
-	return &host.AssetPlanResult{Writes: writes, State: serializePacksState(packs)}, nil
+	return &lip.AssetPlanResult{Writes: writes, State: serializePacksState(packs)}, nil
 }
 
-func (h *clientAssetHandler) planMcworld(ctx context.Context, req host.AssetPlanRequest) (*host.AssetPlanResult, error) {
+func (h *clientAssetHandler) planMcworld(ctx context.Context, req lip.AssetPlanRequest) (*lip.AssetPlanResult, error) {
 	layout, err := h.checkBedrockAvailable(req)
 	if err != nil {
 		return nil, err
@@ -432,26 +430,26 @@ func (h *clientAssetHandler) planMcworld(ctx context.Context, req host.AssetPlan
 	fullDir := fullLayoutPath(req.Workspace, directory)
 	if _, err := os.Stat(fullDir); err == nil {
 		// Existing world is preserved untouched.
-		return &host.AssetPlanResult{Writes: nil, State: state}, nil
+		return &lip.AssetPlanResult{Writes: nil, State: state}, nil
 	}
 
-	var writes []host.PlannedWrite
+	var writes []lip.PlannedWrite
 	for _, f := range files {
 		if !strings.HasPrefix(f, prefix) {
 			continue
 		}
 		key := f
-		writes = append(writes, host.PlannedWrite{
+		writes = append(writes, lip.PlannedWrite{
 			Dest:         directory + "/" + f[len(prefix):],
 			SourceKey:    &key,
 			Owned:        false,
 			SkipIfExists: true,
 		})
 	}
-	return &host.AssetPlanResult{Writes: writes, State: state}, nil
+	return &lip.AssetPlanResult{Writes: writes, State: state}, nil
 }
 
-func (h *clientAssetHandler) FinalizeAssets(ctx context.Context, req host.AssetFinalizeRequest) ([]host.FileWrite, error) {
+func (h *clientAssetHandler) FinalizeAssets(ctx context.Context, req lip.AssetFinalizeRequest) ([]lip.FileWrite, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -490,7 +488,7 @@ func (h *clientAssetHandler) FinalizeAssets(ctx context.Context, req host.AssetF
 		addWorld(w)
 	}
 
-	var writes []host.FileWrite
+	var writes []lip.FileWrite
 	for _, world := range worlds {
 		for _, behavior := range []bool{true, false} {
 			if err := ctx.Err(); err != nil {
@@ -508,7 +506,7 @@ func (h *clientAssetHandler) FinalizeAssets(ctx context.Context, req host.AssetF
 	return writes, nil
 }
 
-func (h *clientAssetHandler) ScanUnowned(ctx context.Context, req host.UnownedScanRequest) ([]host.AdoptedContent, error) {
+func (h *clientAssetHandler) ScanUnowned(ctx context.Context, req lip.UnownedScanRequest) ([]lip.AdoptedContent, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -524,7 +522,7 @@ func (h *clientAssetHandler) ScanUnowned(ctx context.Context, req host.UnownedSc
 		if k := strings.IndexByte(id, '#'); k >= 0 {
 			id = id[:k]
 		}
-		identities[ids.PackageKey(id)] = true
+		identities[lip.PackageKey(id)] = true
 		for _, f := range p.Files {
 			owned[foldLayoutPath(f)] = true
 		}
@@ -542,7 +540,7 @@ func (h *clientAssetHandler) ScanUnowned(ctx context.Context, req host.UnownedSc
 		return false
 	}
 
-	var adopted []host.AdoptedContent
+	var adopted []lip.AdoptedContent
 
 	// 1. Mods under mods/<folder>/ (only enabled mods with manifest.json; disabled
 	// mods with manifest.json.close are left alone).
@@ -564,7 +562,7 @@ func (h *clientAssetHandler) ScanUnowned(ctx context.Context, req host.UnownedSc
 		if err != nil || detected == nil {
 			continue
 		}
-		if identities[ids.PackageKey(detected.ID)] {
+		if identities[lip.PackageKey(detected.ID)] {
 			continue
 		}
 		files := make([]string, 0, len(reader.Files()))
@@ -578,8 +576,8 @@ func (h *clientAssetHandler) ScanUnowned(ctx context.Context, req host.UnownedSc
 		if err != nil {
 			continue
 		}
-		identities[ids.PackageKey(detected.ID)] = true
-		adopted = append(adopted, host.AdoptedContent{
+		identities[lip.PackageKey(detected.ID)] = true
+		adopted = append(adopted, lip.AdoptedContent{
 			ID:              detected.ID,
 			Version:         detected.Version,
 			Name:            detected.DisplayName,
@@ -621,7 +619,7 @@ func (h *clientAssetHandler) ScanUnowned(ctx context.Context, req host.UnownedSc
 			if err != nil || detected == nil {
 				continue
 			}
-			if identities[ids.PackageKey(detected.ID)] {
+			if identities[lip.PackageKey(detected.ID)] {
 				continue
 			}
 			files := make([]string, 0, len(reader.Files()))
@@ -635,8 +633,8 @@ func (h *clientAssetHandler) ScanUnowned(ctx context.Context, req host.UnownedSc
 			if err != nil {
 				continue
 			}
-			identities[ids.PackageKey(detected.ID)] = true
-			adopted = append(adopted, host.AdoptedContent{
+			identities[lip.PackageKey(detected.ID)] = true
+			adopted = append(adopted, lip.AdoptedContent{
 				ID:              detected.ID,
 				Version:         detected.Version,
 				Name:            detected.DisplayName,
@@ -670,15 +668,15 @@ func (h *clientAssetHandler) ScanUnowned(ctx context.Context, req host.UnownedSc
 			if err != nil || detected == nil {
 				continue
 			}
-			if identities[ids.PackageKey(detected.ID)] {
+			if identities[lip.PackageKey(detected.ID)] {
 				continue
 			}
 			manifest, err := buildContentManifest(detected.ID, detected.Version, detected.DisplayName, detected.Type, detected.ContentSrc, req.Side, req.Platform)
 			if err != nil {
 				continue
 			}
-			identities[ids.PackageKey(detected.ID)] = true
-			adopted = append(adopted, host.AdoptedContent{
+			identities[lip.PackageKey(detected.ID)] = true
+			adopted = append(adopted, lip.AdoptedContent{
 				ID:              detected.ID,
 				Version:         detected.Version,
 				Name:            detected.DisplayName,
@@ -698,7 +696,7 @@ func (h *clientAssetHandler) ScanUnowned(ctx context.Context, req host.UnownedSc
 	return adopted, nil
 }
 
-func readInstalledPacks(pkg host.PackageAssetState) []bedrockPackRecord {
+func readInstalledPacks(pkg lip.PackageAssetState) []bedrockPackRecord {
 	var out []bedrockPackRecord
 	for _, key := range []string{"mcpack", "mcaddon"} {
 		if raw, ok := pkg.AssetData[key]; ok {
@@ -708,7 +706,7 @@ func readInstalledPacks(pkg host.PackageAssetState) []bedrockPackRecord {
 	return out
 }
 
-func readUninstalledPacks(pkg host.PackageAssetState, layout BedrockLayout) []bedrockPackRecord {
+func readUninstalledPacks(pkg lip.PackageAssetState, layout BedrockLayout) []bedrockPackRecord {
 	// Prefer recorded AssetData if present; fall back to scanning Files for legacy state.
 	fromState := readInstalledPacks(pkg)
 	if len(fromState) > 0 {
@@ -745,7 +743,7 @@ func readUninstalledPacks(pkg host.PackageAssetState, layout BedrockLayout) []be
 	return out
 }
 
-func buildPackListWrite(root, world string, behavior bool, installed []host.PackageAssetState, uninstalled []bedrockPackRecord) (*host.FileWrite, error) {
+func buildPackListWrite(root, world string, behavior bool, installed []lip.PackageAssetState, uninstalled []bedrockPackRecord) (*lip.FileWrite, error) {
 	ofKind := func(p bedrockPackRecord) bool {
 		if behavior {
 			return p.Behavior
@@ -862,7 +860,7 @@ func buildPackListWrite(root, world string, behavior bool, installed []host.Pack
 		return nil, err
 	}
 	formatted = append(formatted, '\n')
-	return &host.FileWrite{Path: rel, Content: formatted}, nil
+	return &lip.FileWrite{Path: rel, Content: formatted}, nil
 }
 
 type parsedPackInfo struct {
@@ -874,8 +872,8 @@ type parsedPackInfo struct {
 	skin     bool
 }
 
-func addPackWrites(layout BedrockLayout, archive host.ArchiveReader, sourceOverride host.ArchiveReader,
-	dir string, pack *parsedPackInfo, writes *[]host.PlannedWrite, packs *[]bedrockPackRecord) {
+func addPackWrites(layout BedrockLayout, archive lip.ArchiveReader, sourceOverride lip.ArchiveReader,
+	dir string, pack *parsedPackInfo, writes *[]lip.PlannedWrite, packs *[]bedrockPackRecord) {
 	prefix := ""
 	if dir != "" {
 		prefix = dir + "/"
@@ -896,7 +894,7 @@ func addPackWrites(layout BedrockLayout, archive host.ArchiveReader, sourceOverr
 				continue
 			}
 			key := f
-			*writes = append(*writes, host.PlannedWrite{
+			*writes = append(*writes, lip.PlannedWrite{
 				Dest:          target + f[len(prefix):],
 				SourceArchive: sourceOverride,
 				SourceKey:     &key,
@@ -920,7 +918,7 @@ func addPackWrites(layout BedrockLayout, archive host.ArchiveReader, sourceOverr
 	}
 }
 
-func findPackInArchive(ctx context.Context, archive host.ArchiveReader) (string, *parsedPackInfo, error) {
+func findPackInArchive(ctx context.Context, archive lip.ArchiveReader) (string, *parsedPackInfo, error) {
 	dirs := manifestDirectories(archive.Files())
 	if len(dirs) == 0 {
 		return "", nil, nil
@@ -935,7 +933,7 @@ func findPackInArchive(ctx context.Context, archive host.ArchiveReader) (string,
 	return best, pack, err
 }
 
-func readPackFromArchive(ctx context.Context, archive host.ArchiveReader, dir string) (*parsedPackInfo, error) {
+func readPackFromArchive(ctx context.Context, archive lip.ArchiveReader, dir string) (*parsedPackInfo, error) {
 	p := manifestFileName
 	if dir != "" {
 		p = dir + "/" + manifestFileName
@@ -1038,7 +1036,7 @@ func findWorldDir(files []string) (string, bool) {
 	return world, ok
 }
 
-func readLevelNameFromArchive(ctx context.Context, archive host.ArchiveReader, key string) (string, error) {
+func readLevelNameFromArchive(ctx context.Context, archive lip.ArchiveReader, key string) (string, error) {
 	if !slices.Contains(archive.Files(), key) {
 		return "", nil
 	}
@@ -1198,7 +1196,7 @@ func stripJSONExtensions(data []byte) []byte {
 	return out
 }
 
-// zipBytesArchiveReader is an in-memory host.ArchiveReader backed by ZIP bytes.
+// zipBytesArchiveReader is an in-memory lip.ArchiveReader backed by ZIP bytes.
 type zipBytesArchiveReader struct {
 	entries map[string][]byte
 	files   []string
@@ -1270,7 +1268,7 @@ func (r *zipBytesArchiveReader) Open(ctx context.Context, file string) ([]byte, 
 
 func (r *zipBytesArchiveReader) Close() error { return nil }
 
-// directoryArchiveReader is a host.ArchiveReader backed by a local directory.
+// directoryArchiveReader is a lip.ArchiveReader backed by a local directory.
 type directoryArchiveReader struct {
 	root  string
 	files []string

@@ -11,12 +11,12 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/LiteLDev/lip/sdk/go/host"
+	lip "github.com/LiteLDev/lip/sdk/go"
 )
 
 type defaultHookRunner struct{}
 
-func (defaultHookRunner) Run(ctx context.Context, directory, command string, env map[string]string, output host.Reporter) (int, error) {
+func (defaultHookRunner) Run(ctx context.Context, directory, command string, env map[string]string, output lip.Reporter) (int, error) {
 	var cmd *exec.Cmd
 	if runtime.GOOS == "windows" {
 		comspec := os.Getenv("ComSpec")
@@ -54,6 +54,6 @@ func (defaultHookRunner) Run(ctx context.Context, directory, command string, env
 	return 0, nil
 }
 
-func hostCommandRunner() host.CommandRunner {
+func hostCommandRunner() lip.CommandRunner {
 	return defaultHookRunner{}
 }

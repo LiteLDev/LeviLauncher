@@ -7,13 +7,13 @@ import (
 	"context"
 	"strings"
 
-	"github.com/LiteLDev/lip/sdk/go/host"
+	lip "github.com/LiteLDev/lip/sdk/go"
 	"github.com/liteldev/LeviLauncher/internal/gameruntime"
 )
 
 type unixHookRunner struct{}
 
-func (unixHookRunner) Run(ctx context.Context, directory, command string, _ map[string]string, output host.Reporter) (int, error) {
+func (unixHookRunner) Run(ctx context.Context, directory, command string, _ map[string]string, output lip.Reporter) (int, error) {
 	var buf bytes.Buffer
 	err := gameruntime.RunHook(ctx, directory, command, &buf)
 	if output != nil && buf.Len() > 0 {
@@ -27,6 +27,6 @@ func (unixHookRunner) Run(ctx context.Context, directory, command string, _ map[
 	return 0, nil
 }
 
-func hostCommandRunner() host.CommandRunner {
+func hostCommandRunner() lip.CommandRunner {
 	return unixHookRunner{}
 }

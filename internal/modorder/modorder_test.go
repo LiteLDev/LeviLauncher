@@ -6,20 +6,20 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/LiteLDev/lip/sdk/go/packagefile"
+	lip "github.com/LiteLDev/lip/sdk/go"
 	json "github.com/goccy/go-json"
 )
 
-func statePackage(id string, deps []packagefile.Dependency, folder string) packagefile.StatePackage {
-	return packagefile.StatePackage{
-		Manifest: &packagefile.Document{
+func statePackage(id string, deps []lip.Dependency, folder string) lip.StatePackage {
+	return lip.StatePackage{
+		Manifest: &lip.PackageFile{
 			Format:  4,
 			ID:      id,
 			Version: "1.0.0",
-			Variants: []packagefile.VariantEntries{
+			Variants: []lip.VariantEntries{
 				{
 					Name: "",
-					Entries: []packagefile.Entry{
+					Entries: []lip.Entry{
 						{
 							Side:     "client",
 							Platform: "win-x64",
@@ -36,10 +36,10 @@ func statePackage(id string, deps []packagefile.Dependency, folder string) packa
 }
 
 func TestOrderDependenciesFirstTiesByName(t *testing.T) {
-	packages := []packagefile.StatePackage{
-		statePackage("github.com/a/Zeta", []packagefile.Dependency{{Key: "github.com/a/Core", Range: "*"}}, "Zeta"),
+	packages := []lip.StatePackage{
+		statePackage("github.com/a/Zeta", []lip.Dependency{{Key: "github.com/a/Core", Range: "*"}}, "Zeta"),
 		statePackage("github.com/a/Core", nil, "Core"),
-		statePackage("github.com/a/Alpha", []packagefile.Dependency{{Key: "github.com/a/Zeta", Range: "^1.0.0"}}, "Alpha"),
+		statePackage("github.com/a/Alpha", []lip.Dependency{{Key: "github.com/a/Zeta", Range: "^1.0.0"}}, "Alpha"),
 	}
 	got := order([]string{"Alpha", "Core", "Loose", "Zeta", "beta"}, packages, "client", "win-x64")
 	want := []string{"beta", "Core", "Loose", "Zeta", "Alpha"}

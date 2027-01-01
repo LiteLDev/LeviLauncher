@@ -3,7 +3,7 @@ module github.com/liteldev/LeviLauncher
 go 1.27.3
 
 require (
-	github.com/LiteLDev/lip/sdk/go v0.51.0-beta.1
+	github.com/LiteLDev/lip/sdk/go v0.51.0-beta.2
 	github.com/Masterminds/semver/v3 v3.4.0
 	github.com/axrona/go-discordrpc v1.1.0-1
 	github.com/beevik/etree v1.8.0

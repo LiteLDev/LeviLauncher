@@ -8,10 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/LiteLDev/lip/sdk/go/engine"
-	"github.com/LiteLDev/lip/sdk/go/host"
-	"github.com/LiteLDev/lip/sdk/go/ids"
-	"github.com/LiteLDev/lip/sdk/go/packagefile"
+	lip "github.com/LiteLDev/lip/sdk/go"
 	"github.com/liteldev/LeviLauncher/internal/liphost"
 )
 
@@ -37,15 +34,15 @@ func detachLocalContent(dir, target string, kinds ...string) string {
 	}
 	defer unlock()
 
-	statePath := filepath.Join(dir, filepath.FromSlash(packagefile.StateFileName))
+	statePath := filepath.Join(dir, filepath.FromSlash(lip.StateFileName))
 	if _, err := os.Stat(statePath); os.IsNotExist(err) {
 		return ""
 	}
 	// A pending transaction owns the staged state. Never overwrite it.
-	if _, err := os.Stat(filepath.Join(dir, filepath.FromSlash(packagefile.JournalFileName))); err == nil {
+	if _, err := os.Stat(filepath.Join(dir, filepath.FromSlash(lip.JournalFileName))); err == nil {
 		return "ERR_PKG_UNINSTALL_FAILED"
 	}
-	sf, err := packagefile.ReadState(dir)
+	sf, err := lip.ReadState(dir)
 	if err != nil {
 		return ErrorResult("ERR_PKG_UNINSTALL_FAILED", err)
 	}
@@ -61,7 +58,7 @@ func detachLocalContent(dir, target string, kinds ...string) string {
 		if p.Manifest == nil {
 			continue
 		}
-		id := ids.Identity(p.Manifest.ID, p.Variant)
+		id := lip.Identity(p.Manifest.ID, p.Variant)
 		kind := localContentType(id)
 		if !slices.Contains(kinds, kind) {
 			continue
@@ -81,21 +78,15 @@ func detachLocalContent(dir, target string, kinds ...string) string {
 		if code := checkStandaloneContent(sf, i, id, kind); code != "" {
 			return code
 		}
-		eng, err := engine.Open(dir, engine.EngineOptions{
-			Side:               sf.Side,
-			Platform:           sf.Platform,
-			LegacyRoleVariants: true,
-			ProtectedDirs:      []string{modsDirName},
-		}, host.Host{
-			Reporter:       logReporter{},
-			ConfigProvider: liphost.NewConfigProvider(),
-			Environment:    liphost.NewEnvironment(liphost.PackageCacheDir(), nil),
+		sdk, err := lip.New(lip.Host{
+			Environment: liphost.NewEnvironment(liphost.PackageCacheDir(), nil),
+			Profile:     clientProfile(sf.Platform),
+			Reporter:    logReporter{},
 		})
 		if err != nil {
 			return ErrorResult("ERR_PKG_UNINSTALL_FAILED", err)
 		}
-		uninstallErr := eng.Uninstall(ctx, []string{id}, engine.OperationOptions{NoDependencies: true})
-		_ = eng.Close()
+		uninstallErr := sdk.Uninstall(ctx, dir, []string{id}, lip.OperationOptions{NoDependencies: true})
 		if uninstallErr != nil {
 			return ErrorResult("ERR_PKG_UNINSTALL_FAILED", uninstallErr)
 		}
@@ -159,7 +150,7 @@ func removesPackContent(dir, target string, files []string) bool {
 	return true
 }
 
-func checkStandaloneContent(sf *packagefile.StateFile, index int, id, kind string) string {
+func checkStandaloneContent(sf *lip.StateFile, index int, id, kind string) string {
 	if !sf.Packages[index].Explicit {
 		return "ERR_PKG_REQUIRED_BY_DEPENDENTS"
 	}
@@ -184,11 +175,11 @@ func checkStandaloneContent(sf *packagefile.StateFile, index int, id, kind strin
 			continue
 		}
 		for _, dep := range entry.Deps {
-			classified, err := ids.ClassifyDependency(dep.Key, dep.Range)
+			classified, err := lip.ClassifyDependency(dep.Key, dep.Range)
 			if err != nil {
 				return ErrorResult("ERR_PKG_UNINSTALL_FAILED", err)
 			}
-			if classified.ID != nil && ids.PackageKey(*classified.ID) == ids.PackageKey(id) {
+			if classified.ID != nil && lip.PackageKey(*classified.ID) == lip.PackageKey(id) {
 				return "ERR_PKG_REQUIRED_BY_DEPENDENTS"
 			}
 		}

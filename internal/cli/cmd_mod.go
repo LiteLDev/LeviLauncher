@@ -15,13 +15,13 @@ import (
 	"strings"
 	"time"
 
+	lip "github.com/LiteLDev/lip/sdk/go"
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/explorer"
 	"github.com/liteldev/LeviLauncher/internal/fsx"
 	"github.com/liteldev/LeviLauncher/internal/mcservice"
 	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/mods"
-	"github.com/LiteLDev/lip/sdk/go/ids"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/utils"
@@ -206,9 +206,9 @@ func modCatalogError(err error) *Error {
 
 // shortPackageID is a catalogue id without the "github.com/" prefix, as users
 // type it, and a content package without the domain levimc.internal
-// (ids.DisplayID). Only for showing.
+// (lip.DisplayID). Only for showing.
 func shortPackageID(id string) string {
-	id = ids.DisplayID(strings.TrimSpace(id))
+	id = lip.DisplayID(strings.TrimSpace(id))
 	if l := strings.ToLower(id); strings.HasPrefix(l, "github.com/") {
 		return id[len("github.com/"):]
 	}

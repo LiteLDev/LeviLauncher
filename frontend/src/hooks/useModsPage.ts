@@ -24,6 +24,7 @@ import {
 } from "bindings/github.com/liteldev/LeviLauncher/internal/app/modsservice";
 import * as types from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
 import {
+  sortModRows,
   buildDefaultModPackageState,
   isLeviLaminaMod,
   normalizeIdentifierLookupKey,
@@ -446,13 +447,7 @@ export const useModsPage = (
 
   const visibleItems = useMemo<VisibleItem[]>(() => {
     const items: VisibleItem[] = [...normalItems, ...filteredPackageItems];
-    const name = (item: VisibleItem) =>
-      item.kind === "mod" ? item.mod.name : item.packageName;
-    const direction = sortConfig.direction === "asc" ? 1 : -1;
-    const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
-    return (onlyUpdatable ? items.filter(eligible) : items).sort(
-      (a, b) => direction * collator.compare(name(a), name(b)),
-    );
+    return sortModRows(onlyUpdatable ? items.filter(eligible) : items, sortConfig.direction);
   }, [filteredPackageItems, normalItems, onlyUpdatable, eligible, sortConfig.direction]);
 
   const allUpdatableItems = useMemo<VisibleItem[]>(() => {

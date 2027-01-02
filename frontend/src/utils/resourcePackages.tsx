@@ -25,7 +25,9 @@ import {
   metaKey,
   parseResourceMetas,
   resourceFromMod,
+  resourceFromPackage,
 } from "@/utils/resourceItem";
+import type { PackageGroupItem } from "@/utils/modIntelligenceResolver";
 import type { ModInfo } from "bindings/github.com/liteldev/LeviLauncher/internal/types/models";
 
 export type { ResourceContentKind } from "@/utils/resourceItem";
@@ -295,4 +297,23 @@ export const useModResource = () => {
     },
     [packageByFolder, metaFor],
   );
+};
+
+export const usePackageGroupResource = () => {
+  const { packageFor, metaFor } = useResourcePackages();
+  return (group: PackageGroupItem) =>
+    resourceFromPackage(
+      packageFor(group.identifier) ?? {
+        identifier: group.identifier,
+        name: group.packageName,
+        version: group.installedVersion,
+        explicit: group.explicitInstalled,
+        folders: group.folders,
+        content: [],
+        logo: "",
+        description: "",
+        tags: [],
+      },
+      metaFor(group.identifier),
+    );
 };

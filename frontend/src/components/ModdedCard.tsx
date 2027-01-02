@@ -11,9 +11,9 @@ import { LAYOUT } from "@/constants/layout";
 import { ROUTES } from "@/constants/routes";
 import { cn } from "@/utils/cn";
 import { useModIntelligence } from "@/utils/ModIntelligenceContext";
-import { resolveModFolder } from "@/utils/modIntelligenceResolver";
+import { modRowVersion, resolveModFolder, sortModRows } from "@/utils/modIntelligenceResolver";
 import { fetchPackageModsSource } from "@/utils/content";
-import { useModResource } from "@/utils/resourcePackages";
+import { useModResource, usePackageGroupResource } from "@/utils/resourcePackages";
 import { isExcludedFromUpdateAll } from "@/hooks/usePackageUpdates";
 
 // catalogKey matches a package id of the mod catalogue whatever its form:
@@ -84,16 +84,10 @@ export const ModCard = (args: {
     () => (currentVersionName ? getInstanceSnapshot(currentVersionName) : null),
     [currentVersionName, getInstanceSnapshot, snapshotRevision],
   );
-  const modsInfo = React.useMemo<Array<types.ModInfo>>(() => {
-    if (!snapshot) return [];
-    const enabledMap =
-      snapshot.enabledByFolder instanceof Map
-        ? snapshot.enabledByFolder
-        : new Map<string, boolean>();
-    return (snapshot.modsInfo || []).filter((mod) =>
-      Boolean(enabledMap.get(resolveModFolder(mod))),
-    );
-  }, [snapshot]);
+  const rows = React.useMemo(
+    () => snapshot ? sortModRows([...snapshot.normalItems, ...snapshot.pkgGroupItems]) : [],
+    [snapshot],
+  );
   const { isIgnored } = useModUpdatePreferences(currentVersionName);
   const updatableCount = React.useMemo(() => {
     if (!snapshot) return 0;
@@ -127,6 +121,7 @@ export const ModCard = (args: {
   const navigate = useNavigate();
   const logos = useCatalogLogos();
   const modResource = useModResource();
+  const packageGroupResource = usePackageGroupResource();
   // logoOf is the catalogue logo of a mod: of the package it belongs to,
   // else of the catalogue mod with its name; "" for none.
   const logoOf = (mod: types.ModInfo) => {
@@ -166,9 +161,9 @@ export const ModCard = (args: {
           >
             {t("moddedcard.title")}
           </h3>
-          {modsInfo.length > 0 && (
+          {rows.length > 0 && (
             <Chip size="sm" variant="soft" color={"accent"} className={"h-6"}>
-              <Chip.Label>{modsInfo.length}</Chip.Label>
+              <Chip.Label>{rows.length}</Chip.Label>
             </Chip>
           )}
           {updatableCount > 0 && (
@@ -207,22 +202,28 @@ export const ModCard = (args: {
       </Card.Header>
       <Card.Content className="p-0 flex-1 min-h-0 overflow-hidden relative">
         <ScrollShadow className={LAYOUT.HOME_CARD_LIST}>
-          {modsInfo.length > 0 ? (
+          {rows.length > 0 ? (
             <div className="flex flex-col gap-2">
               <AnimatePresence>
-                {modsInfo.map((mod, idx) => {
-                  const item = modResource(mod, resolveModFolder(mod));
-                  const version = String(mod.version || "").trim().replace(/^v/i, "");
+                {rows.map((row, idx) => {
+                  const item = row.kind === "mod"
+                    ? modResource(row.mod, row.folder)
+                    : packageGroupResource(row);
+                  const enabled = row.kind === "mod"
+                    ? snapshot?.enabledByFolder.get(row.folder)
+                    : row.anyEnabled;
+                  const mod = row.kind === "mod" ? row.mod : row.mods[0];
+                  const version = String(modRowVersion(row) || "").trim().replace(/^v/i, "");
                   return (
                   <motion.div
-                    key={`${mod.name}-${idx}`}
+                    key={row.key}
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: idx * 0.05 }}
                     className="flex min-h-11 items-center justify-between px-2 rounded-xl hover:bg-surface-tertiary/50 transition-colors"
                   >
                     <div className="flex min-w-0 w-full items-center gap-3">
-                      <ModLogo srcs={[...new Set([...item.icons, logoOf(mod)].filter(Boolean))]} />
+                      <ModLogo srcs={[...new Set([...item.icons, mod && logoOf(mod)].filter(Boolean))]} />
                       <div className="flex min-w-0 flex-col">
                         <span
                           className="text-sm font-semibold truncate text-foreground dark:text-zinc-200"
@@ -233,6 +234,7 @@ export const ModCard = (args: {
                         <span className="text-xs text-muted dark:text-zinc-400 truncate">
                           {[
                             version,
+                            !enabled && t("mods.toggle_off"),
                             item.author?.name
                               ? t("moddedcard.by_author", { author: item.author.name })
                               : "",

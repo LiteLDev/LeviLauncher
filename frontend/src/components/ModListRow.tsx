@@ -157,7 +157,7 @@ export function ModListRow({
         <Tooltip.Content
           placement="bottom start"
           offset={6}
-          className="pointer-events-none !w-[348px] !max-w-[calc(100vw-2rem)] !rounded-2xl border border-border/75 bg-overlay !p-3.5 text-left text-foreground !break-words shadow-xl"
+          className="pointer-events-none !animate-none !transition-none !w-[348px] !max-w-[calc(100vw-2rem)] !rounded-2xl border border-border/75 bg-overlay !p-3.5 text-left text-foreground !break-words shadow-xl"
         >
           <div className="flex items-start gap-3">
             <ResourceIcon

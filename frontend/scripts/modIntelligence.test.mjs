@@ -379,3 +379,24 @@ test("the game of an instance satisfies a range of the client game as a.b.c, or 
   assert.equal(isGameVersionCompatible("1.21.50.07", ["1.21.50-patch.6"]), false);
   assert.equal(isGameVersionCompatible("", ["*"]), false);
 });
+
+test("home and management rows keep disabled mods and use lip versions for grouped mods", () => {
+  const { mod, states } = resolveState("0.10.4", compatibleFor("1.26.20.04"));
+  const child = { ...mod, name: "Child", folder: "Child" };
+  states.set(child.folder, states.get(mod.folder));
+  const local = { name: "Local", folder: "Local", version: "1.1.0" };
+  const { normalItems, pkgGroupItems } = buildListItems({
+    modsInfo: [mod, child, local],
+    modPackageStateByFolder: states,
+    pkgInstallStateByIdentifier: new Map([
+      ["github.com/example/samplemod", {
+        installed: true, explicitInstalled: true, installedVersion: "0.12.0", error: "",
+      }],
+    ]),
+    enabledByFolder: new Map([["SampleMod", true], ["Child", true], ["Local", false]]),
+  });
+  const rows = resolver.sortModRows([...normalItems, ...pkgGroupItems]);
+  assert.deepEqual(rows.map(row => row.kind), ["mod", "packages"]);
+  assert.deepEqual(rows.map(resolver.modRowVersion), ["1.1.0", "0.12.0"]);
+  assert.equal(rows[1].mods.length, 2);
+});

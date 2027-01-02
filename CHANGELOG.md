@@ -10,6 +10,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Instance backups in **Safe mode** include the game's settings (`options.txt`, the server list, the active global resource packs and their settings), and every backup of the game data includes the instance icon. Restoring to an instance of another account gives its player the settings, without the account and skin in them; an icon other than the backup's is a conflict to decide, as other files are ([#358](https://github.com/LiteLDev/LeviLauncher/issues/358))
 - **All Packages** and the list of a shared modpack show the names of packages, packs and worlds with their Minecraft formatting instead of the raw `§` codes; tooltips, messages and the delete and uninstall dialogs show them without the codes, and search and sorting ignore them. White text (`§f`) is readable in the light theme ([#366](https://github.com/LiteLDev/LeviLauncher/issues/366))
 
 ## [1.2.0-beta.8] - 2026-12-31

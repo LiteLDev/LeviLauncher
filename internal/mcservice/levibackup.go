@@ -12,8 +12,9 @@ package mcservice
 //	platform/<rid>/...                  data only that platform can use
 //
 // This launcher writes its platform data under platform/win-x64/: the other
-// game data as platform/win-x64/<gdk|uwp>/gameData/<path> and the Mod folders
-// no package owns as platform/win-x64/mods/<folder>/. The manifest's
+// game data as platform/win-x64/<gdk|uwp>/gameData/<path>, the Mod folders
+// no package owns as platform/win-x64/mods/<folder>/ and, with the game data,
+// the instance icon as platform/win-x64/icon.png. The manifest's
 // "platform" object records, per RID, how to put the portable sections back
 // where they came from on the same platform.
 //
@@ -23,6 +24,8 @@ package mcservice
 
 import (
 	"archive/zip"
+	"bytes"
+	"errors"
 	"os"
 	"path"
 	"path/filepath"
@@ -32,6 +35,7 @@ import (
 
 	json "github.com/goccy/go-json"
 
+	"github.com/liteldev/LeviLauncher/internal/gameoptions"
 	"github.com/liteldev/LeviLauncher/internal/modconfig"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/utils"
@@ -53,7 +57,25 @@ const (
 	levibackupSectionConfig   = "config"
 	levibackupSectionPackages = "packages"
 	levibackupSectionPlatform = "platform"
+
+	levibackupIconName = levibackupSectionPlatform + "/" + levibackupRID + "/icon.png"
+	// levibackupIconFile is the icon in the instance folder.
+	levibackupIconFile = "LargeLogo.png"
 )
+
+// levibackupIconConflictID is the conflict of an icon other than the backup's.
+var levibackupIconConflictID = buildInstanceBackupRestoreConflictID(instanceBackupScopeGameData, levibackupIconFile)
+
+// levibackupPlayerOptions are the keys of options.txt that belong to the player
+// rather than to its settings: the account, without which the game starts
+// signed out and resets the skin, and the skin.
+var levibackupPlayerOptions = []string{
+	"iap_owning_account",
+	"last_minecraft_id",
+	"last_title_account_id",
+	"last_xuid",
+	"game_skintypefull",
+}
 
 // levibackupPackKinds maps the pack folders of com.mojang to the kind in
 // packs/<kind>/.
@@ -235,6 +257,48 @@ func writeLevibackupModConfigs(sink *instanceBackupZipSink, modsPath string, pac
 	return nil
 }
 
+// writeLevibackupIcon writes the icon of the instance, if it has one.
+func writeLevibackupIcon(sink *instanceBackupZipSink, versionDir string, sections map[string]bool) error {
+	src := filepath.Join(versionDir, levibackupIconFile)
+	info, err := os.Stat(src)
+	if err != nil || !info.Mode().IsRegular() {
+		return nil
+	}
+	sections[levibackupSectionPlatform] = true
+	return writeFileToZip(sink, levibackupIconName, src, info)
+}
+
+// levibackupIconConflict is the conflict between the icon of the extracted
+// backup and another one of the instance; ok is false when there is none.
+func levibackupIconConflict(tempDir, versionDir, scopeLabel string) (conflict types.InstanceBackupRestoreConflict, ok bool) {
+	src := filepath.Join(tempDir, filepath.FromSlash(levibackupIconName))
+	dst := filepath.Join(versionDir, levibackupIconFile)
+	srcInfo, srcErr := os.Stat(src)
+	dstInfo, dstErr := os.Stat(dst)
+	if srcErr != nil || dstErr != nil {
+		return conflict, false
+	}
+	backup, srcErr := os.ReadFile(src)
+	current, dstErr := os.ReadFile(dst)
+	if srcErr == nil && dstErr == nil && bytes.Equal(backup, current) {
+		return conflict, false
+	}
+	return buildInstanceBackupFileConflict(instanceBackupScopeGameData, scopeLabel, levibackupIconFile, srcInfo, dstInfo), true
+}
+
+// restoreLevibackupIcon puts the icon of the extracted backup into the
+// instance. Another icon there is only replaced when choice says so.
+func restoreLevibackupIcon(tempDir, versionDir, choice string) error {
+	src := filepath.Join(tempDir, filepath.FromSlash(levibackupIconName))
+	if !utils.FileExists(src) {
+		return nil
+	}
+	if _, conflict := levibackupIconConflict(tempDir, versionDir, ""); conflict && choice != instanceBackupRestoreChoiceBackup {
+		return nil
+	}
+	return copyEntryExact(src, filepath.Join(versionDir, levibackupIconFile), nil)
+}
+
 // levibackupPackageList is the packages.json content: the explicit packages.
 func levibackupPackageList(items []types.InstanceBackupModsPackage) levibackupPackages {
 	out := levibackupPackages{Packages: []levibackupPackage{}}
@@ -405,6 +469,14 @@ func prepareLevibackupRestore(tempDir string, archive *instanceBackupArchive, ta
 	}
 
 	mojang := levibackupTargetMojangRoots(target)
+	full := archive.manifest.ScopeModes[instanceBackupScopeGameData] == instanceBackupModeFull
+	// restoredPlayer reports whether the platform data restores a player. In a
+	// safe backup settings alone do not: every player has them, and the worlds
+	// would follow them to a player the target may never sign in.
+	restoredPlayer := func(player string) bool {
+		dir := filepath.Join(gameData, "Users", player)
+		return utils.DirExists(dir) && (full || !levibackupOnlySettings(dir))
+	}
 	place := func(key, defaultParent, folder string) error {
 		from := filepath.Join(tempDir, filepath.FromSlash(key))
 		dest := path.Join(defaultParent, folder)
@@ -416,7 +488,7 @@ func prepareLevibackupRestore(tempDir string, archive *instanceBackupArchive, ta
 				parts := strings.Split(origin, "/")
 				if len(parts) > 2 && parts[0] == "Users" && !strings.EqualFold(parts[1], "Shared") &&
 					!utils.DirExists(filepath.Join(target.gameDataPath, "Users", parts[1])) &&
-					!utils.DirExists(filepath.Join(gameData, "Users", parts[1])) {
+					!restoredPlayer(parts[1]) {
 					dest = path.Join(defaultParent, path.Base(origin))
 				} else {
 					dest = origin
@@ -447,10 +519,89 @@ func prepareLevibackupRestore(tempDir string, archive *instanceBackupArchive, ta
 			}
 		}
 	}
+	// worlds and packs differ only when the target has a player.
+	if samePlatform && !full && mojang.worlds != mojang.packs {
+		if err := moveLevibackupSettings(gameData, mojang.worlds, target); err != nil {
+			return err
+		}
+	}
 	if archive.manifest.ScopeModes[instanceBackupScopeGameData] != "" {
 		if err := os.MkdirAll(gameData, 0o755); err != nil {
 			return wrapInstanceBackupExtractError(err)
 		}
+	}
+	return nil
+}
+
+// levibackupOnlySettings reports whether the folder of a player holds nothing
+// but its settings (games/com.mojang/minecraftpe).
+func levibackupOnlySettings(dir string) bool {
+	for _, name := range []string{"games", "com.mojang", "minecraftpe"} {
+		entries, err := os.ReadDir(dir)
+		if err != nil || len(entries) != 1 || entries[0].Name() != name {
+			return false
+		}
+		dir = filepath.Join(dir, name)
+	}
+	return true
+}
+
+// moveLevibackupSettings moves the settings of a player the target does not
+// have to the com.mojang folder its worlds go to, unless the backup has
+// settings for that one. Of several such players the first one is taken; the
+// others stay as they are. The target's player keeps its account and skin.
+func moveLevibackupSettings(gameData, mojang string, target instanceBackupContext) error {
+	to := filepath.Join(gameData, filepath.FromSlash(mojang), "minecraftpe")
+	players, err := os.ReadDir(filepath.Join(gameData, "Users"))
+	if err != nil {
+		return nil
+	}
+	for _, player := range players {
+		dir := filepath.Join(gameData, "Users", player.Name(), "games", "com.mojang")
+		from := filepath.Join(dir, "minecraftpe")
+		if !utils.DirExists(from) || utils.DirExists(to) || utils.DirExists(filepath.Join(target.gameDataPath, "Users", player.Name())) {
+			continue
+		}
+		if err := moveDirContents(from, to); err != nil {
+			return err
+		}
+		own := filepath.Join(target.gameDataPath, filepath.FromSlash(mojang), "minecraftpe", gameoptions.FileName)
+		if err := keepLevibackupPlayerOptions(filepath.Join(to, gameoptions.FileName), own); err != nil {
+			return err
+		}
+		// Drop the folders this leaves empty, or the restore creates the player.
+		for _, empty := range []string{from, dir, filepath.Dir(dir), filepath.Dir(filepath.Dir(dir))} {
+			if os.Remove(empty) != nil {
+				break
+			}
+		}
+	}
+	return nil
+}
+
+// keepLevibackupPlayerOptions gives the options.txt at path, of another
+// player, the player options of the one at own; those it lacks are removed.
+func keepLevibackupPlayerOptions(path, own string) error {
+	data, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return wrapInstanceBackupExtractError(err)
+	}
+	entries, err := gameoptions.Read(own)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return wrapInstanceBackupExtractError(err)
+	}
+	keep := map[string]string{}
+	for _, entry := range entries {
+		if containsString(levibackupPlayerOptions, entry.Key) {
+			keep[entry.Key] = entry.Value
+		}
+	}
+	data, _ = gameoptions.Update(gameoptions.Without(data, levibackupPlayerOptions...), keep, true)
+	if err := os.WriteFile(path, data, 0o644); err != nil {
+		return wrapInstanceBackupExtractError(err)
 	}
 	return nil
 }

@@ -20,6 +20,7 @@ import (
 	"github.com/liteldev/LeviLauncher/internal/content"
 	"github.com/liteldev/LeviLauncher/internal/eventsink"
 	"github.com/liteldev/LeviLauncher/internal/fsx"
+	"github.com/liteldev/LeviLauncher/internal/gameoptions"
 	"github.com/liteldev/LeviLauncher/internal/packages"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/types"
@@ -415,6 +416,12 @@ var instanceBackupSafeBedrockRoots = []string{
 	"skin_packs",
 	"world_templates",
 	"config",
+	// The settings in minecraftpe, by file: the folder also holds the client
+	// ID, telemetry and caches.
+	"minecraftpe/" + gameoptions.FileName,
+	"minecraftpe/external_servers.txt",
+	"minecraftpe/global_resource_packs.json",
+	"minecraftpe/global_resource_pack_settings.json",
 }
 
 type instanceBackupContext struct {
@@ -573,7 +580,15 @@ func BackupInstance(name string, request types.InstanceBackupRequest) types.Inst
 		if err := writeInstanceBackupScopes(sink, plan); err != nil {
 			return err
 		}
-		if modsSelected && !instanceBackupWriteLegacyFormat {
+		if instanceBackupWriteLegacyFormat {
+			return nil
+		}
+		if containsString(selectedScopes, instanceBackupScopeGameData) {
+			if err := writeLevibackupIcon(sink, ctx.versionDir, mapper.sections); err != nil {
+				return err
+			}
+		}
+		if modsSelected {
 			return writeLevibackupModConfigs(sink, ctx.modsPath, pkgList, mapper.sections)
 		}
 		return nil
@@ -876,6 +891,9 @@ func RestoreInstanceBackup(ctx context.Context, name string, request types.Insta
 			}
 		}
 	}
+	// The icon is no game data: the restore of that must not see its choice.
+	iconChoice := resolutionByID[levibackupIconConflictID]
+	delete(resolutionByID, levibackupIconConflictID)
 
 	successCount := 0
 	partialCount := 0
@@ -893,6 +911,12 @@ func RestoreInstanceBackup(ctx context.Context, name string, request types.Insta
 		switch key {
 		case instanceBackupScopeGameData:
 			scopeResult = restoreInstanceBackupGameData(tempDir, archive, target, resolutionByID, step)
+			if archive.levibackup != nil && scopeResult.Status != "failed" {
+				if err := restoreLevibackupIcon(tempDir, target.versionDir, iconChoice); err != nil {
+					scopeResult.Status = "partial"
+					scopeResult.Warnings = uniqueStrings(append(scopeResult.Warnings, "ERR_INSTANCE_BACKUP_RESTORE_WRITE_TARGET"))
+				}
+			}
 		case instanceBackupScopeMods:
 			scopeResult = restoreInstanceBackupMods(ctx, name, tempDir, archive, target, resolutionByID, step)
 			if archive.levibackup != nil && scopeResult.Status != "failed" {
@@ -1849,6 +1873,11 @@ func collectInstanceBackupRestoreConflicts(
 				return nil, err
 			}
 			conflicts = append(conflicts, items...)
+			if archive.levibackup != nil {
+				if icon, ok := levibackupIconConflict(tempDir, target.versionDir, instanceBackupScopeLabel(key, archive.info.Type)); ok {
+					conflicts = append(conflicts, icon)
+				}
+			}
 		case instanceBackupScopeMods:
 			items, err := collectInstanceBackupModsRestoreConflicts(tempDir, target)
 			if err != nil {

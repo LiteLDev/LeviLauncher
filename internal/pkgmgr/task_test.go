@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/LiteLDev/lip/sdk/go/host"
+	lip "github.com/LiteLDev/lip/sdk/go"
 )
 
 type fakeProgressClock struct {
@@ -120,10 +120,10 @@ func testTaskReporter(t *testing.T) (*taskReporter, *eventRecorder, *fakeProgres
 func TestStructuredProgressFields(t *testing.T) {
 	r, rec, _ := testTaskReporter(t)
 	pkg := "a@1.0.0"
-	r.Progress(host.Progress{ID: "p1", Stage: host.StagePlace, Package: &pkg,
-		Current: 1, Total: 4, Unit: host.UnitFiles})
-	r.Progress(host.Progress{ID: "p2", Stage: host.StageResolve, Current: 7})
-	r.Progress(host.Progress{ID: "p2", Stage: host.StageResolve, Current: 9, Done: true})
+	r.Progress(lip.Progress{ID: "p1", Stage: lip.StagePlace, Package: &pkg,
+		Current: 1, Total: 4, Unit: lip.UnitFiles})
+	r.Progress(lip.Progress{ID: "p2", Stage: lip.StageResolve, Current: 7})
+	r.Progress(lip.Progress{ID: "p2", Stage: lip.StageResolve, Current: 9, Done: true})
 
 	got := progressEvents(t, rec.snapshot())
 	if len(got) != 3 {
@@ -151,11 +151,11 @@ func TestStructuredProgressFields(t *testing.T) {
 
 func TestProgressThrottle(t *testing.T) {
 	r, rec, clock := testTaskReporter(t)
-	bar := func(cur, total int64) host.Progress {
-		return host.Progress{ID: "b", Stage: host.StageDownload, Current: cur, Total: total, Unit: host.UnitBytes}
+	bar := func(cur, total int64) lip.Progress {
+		return lip.Progress{ID: "b", Stage: lip.StageDownload, Current: cur, Total: total, Unit: lip.UnitBytes}
 	}
 	steps := []struct {
-		p    host.Progress
+		p    lip.Progress
 		wait time.Duration
 		sent bool
 	}{
@@ -166,10 +166,10 @@ func TestProgressThrottle(t *testing.T) {
 		{bar(40, 100), 0, false},
 		{bar(40, 200), 0, true},
 		{bar(50, 200), 0, false},
-		{host.Progress{ID: "b", Stage: host.StageExtract, Current: 60, Total: 200, Unit: host.UnitBytes}, 0, true},
-		{host.Progress{ID: "b", Stage: host.StageExtract, Current: 70, Total: 200, Unit: host.UnitBytes}, 0, false},
-		{host.Progress{ID: "b", Stage: host.StageExtract, Current: 200, Total: 200, Unit: host.UnitBytes}, 0, true},
-		{host.Progress{ID: "b", Stage: host.StageExtract, Current: 200, Total: 200, Unit: host.UnitBytes, Done: true}, 0, true},
+		{lip.Progress{ID: "b", Stage: lip.StageExtract, Current: 60, Total: 200, Unit: lip.UnitBytes}, 0, true},
+		{lip.Progress{ID: "b", Stage: lip.StageExtract, Current: 70, Total: 200, Unit: lip.UnitBytes}, 0, false},
+		{lip.Progress{ID: "b", Stage: lip.StageExtract, Current: 200, Total: 200, Unit: lip.UnitBytes}, 0, true},
+		{lip.Progress{ID: "b", Stage: lip.StageExtract, Current: 200, Total: 200, Unit: lip.UnitBytes, Done: true}, 0, true},
 	}
 	sent := 0
 	for i, s := range steps {
@@ -200,8 +200,8 @@ func TestProgressThrottle(t *testing.T) {
 func TestProgressThrottlePerBar(t *testing.T) {
 	r, rec, _ := testTaskReporter(t)
 	for i := int64(0); i < 5; i++ {
-		r.Progress(host.Progress{ID: "a", Stage: host.StagePlace, Current: i, Total: 10})
-		r.Progress(host.Progress{ID: "b", Stage: host.StagePlace, Current: i, Total: 10})
+		r.Progress(lip.Progress{ID: "a", Stage: lip.StagePlace, Current: i, Total: 10})
+		r.Progress(lip.Progress{ID: "b", Stage: lip.StagePlace, Current: i, Total: 10})
 	}
 	counts := map[string]int{}
 	for _, p := range progressEvents(t, rec.snapshot()) {
@@ -216,7 +216,7 @@ func TestProgressThrottleStream(t *testing.T) {
 	r, rec, clock := testTaskReporter(t)
 	const total = 1000
 	for i := int64(0); i <= total; i++ {
-		r.Progress(host.Progress{ID: "s", Stage: host.StagePlace, Current: i, Total: total, Unit: host.UnitBytes, Done: i == total})
+		r.Progress(lip.Progress{ID: "s", Stage: lip.StagePlace, Current: i, Total: total, Unit: lip.UnitBytes, Done: i == total})
 		clock.advance(time.Millisecond)
 	}
 	got := progressEvents(t, rec.snapshot())
@@ -231,12 +231,12 @@ func TestProgressThrottleStream(t *testing.T) {
 
 func TestProgressClose(t *testing.T) {
 	r, rec, clock := testTaskReporter(t)
-	r.Progress(host.Progress{ID: "f", Stage: host.StageRemove, Current: 1, Total: 5})
-	r.Progress(host.Progress{ID: "f", Stage: host.StageRemove, Current: 3, Total: 5})
-	r.Progress(host.Progress{ID: "g", Stage: host.StageRemove, Current: 1})
+	r.Progress(lip.Progress{ID: "f", Stage: lip.StageRemove, Current: 1, Total: 5})
+	r.Progress(lip.Progress{ID: "f", Stage: lip.StageRemove, Current: 3, Total: 5})
+	r.Progress(lip.Progress{ID: "g", Stage: lip.StageRemove, Current: 1})
 	r.close()
 	r.close()
-	r.Progress(host.Progress{ID: "h", Stage: host.StageRemove, Current: 1, Total: 5})
+	r.Progress(lip.Progress{ID: "h", Stage: lip.StageRemove, Current: 1, Total: 5})
 	clock.advance(time.Second)
 	clock.fireDue()
 	got := progressEvents(t, rec.snapshot())
@@ -263,8 +263,8 @@ func TestProgressClose(t *testing.T) {
 
 func TestProgressTrailingSend(t *testing.T) {
 	r, rec, clock := testTaskReporter(t)
-	bar := func(cur int64) host.Progress {
-		return host.Progress{ID: "d", Stage: host.StageDownload, Current: cur, Total: 100 << 20, Unit: host.UnitBytes}
+	bar := func(cur int64) lip.Progress {
+		return lip.Progress{ID: "d", Stage: lip.StageDownload, Current: cur, Total: 100 << 20, Unit: lip.UnitBytes}
 	}
 	r.Progress(bar(40 << 20))
 	clock.advance(50 * time.Millisecond)
@@ -304,7 +304,7 @@ func TestProgressTrailingSend(t *testing.T) {
 	if len(got) != 3 || got[2].Current != 60<<20 {
 		t.Fatalf("unexpected updates: %+v", got)
 	}
-	r.Progress(host.Progress{ID: "d", Stage: host.StageDownload, Current: 61 << 20, Total: 100 << 20, Done: true})
+	r.Progress(lip.Progress{ID: "d", Stage: lip.StageDownload, Current: 61 << 20, Total: 100 << 20, Done: true})
 	clock.advance(time.Second)
 	clock.fireDue()
 	got = progressEvents(t, rec.snapshot())
@@ -320,9 +320,9 @@ func TestRunPackageTaskFlushesProgress(t *testing.T) {
 			rec := recordEvents(t)
 			useFakeProgressClock(t)
 			state := useFakeEngine(t)
-			state.onCall = func(ctx context.Context, r host.Reporter) error {
+			state.onCall = func(ctx context.Context, r lip.Reporter) error {
 				for i := int64(1); i <= 3; i++ {
-					r.Progress(host.Progress{ID: "t", Stage: host.StageTask, Current: i, Total: 5, Unit: host.UnitPackages})
+					r.Progress(lip.Progress{ID: "t", Stage: lip.StageTask, Current: i, Total: 5, Unit: lip.UnitPackages})
 				}
 				if fail {
 					return fmt.Errorf("boom")
@@ -354,7 +354,7 @@ func TestProgressConcurrentBars(t *testing.T) {
 		go func(id string) {
 			defer wg.Done()
 			for i := int64(0); i <= 200; i++ {
-				r.Progress(host.Progress{ID: id, Stage: host.StagePlace, Current: i, Total: 200, Done: i == 200})
+				r.Progress(lip.Progress{ID: id, Stage: lip.StagePlace, Current: i, Total: 200, Done: i == 200})
 				clock.advance(time.Millisecond)
 			}
 		}(fmt.Sprint("bar-", b))
@@ -374,7 +374,7 @@ func TestProgressConcurrentBars(t *testing.T) {
 
 func TestLogReporterIgnoresProgress(t *testing.T) {
 	rec := recordEvents(t)
-	(logReporter{}).Progress(host.Progress{ID: "x", Stage: host.StagePlace, Current: 1, Total: 2, Done: true})
+	(logReporter{}).Progress(lip.Progress{ID: "x", Stage: lip.StagePlace, Current: 1, Total: 2, Done: true})
 	if len(rec.snapshot()) != 0 {
 		t.Fatalf("logReporter emitted %+v", rec.snapshot())
 	}
@@ -400,7 +400,7 @@ func TestUpdateSessionOwnsEventsAndCancellation(t *testing.T) {
 	rec := recordEvents(t)
 	state := useFakeEngine(t)
 	var taskID string
-	state.onCall = func(ctx context.Context, r host.Reporter) error {
+	state.onCall = func(ctx context.Context, r lip.Reporter) error {
 		events := rec.snapshot()
 		started := events[0].data.(PackageTaskStartedEvent)
 		taskID = started.TaskID

@@ -8,8 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/LiteLDev/lip/sdk/go/ids"
-	"github.com/LiteLDev/lip/sdk/go/packagefile"
+	lip "github.com/LiteLDev/lip/sdk/go"
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/config"
 	"github.com/liteldev/LeviLauncher/internal/contentmgr"
@@ -54,7 +53,7 @@ func setupContentInstance(t *testing.T) string {
 
 func installedIDs(t *testing.T, dir string) []string {
 	t.Helper()
-	sf, err := packagefile.ReadState(dir)
+	sf, err := lip.ReadState(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,7 +66,7 @@ func installedIDs(t *testing.T, dir string) []string {
 		if p.Manifest == nil {
 			continue
 		}
-		out = append(out, ids.Identity(p.Manifest.ID, p.Variant)+"@"+p.Manifest.Version)
+		out = append(out, lip.Identity(p.Manifest.ID, p.Variant)+"@"+p.Manifest.Version)
 	}
 	sort.Strings(out)
 	return out
@@ -209,7 +208,7 @@ func TestInstallContentIntoSharedUWPData(t *testing.T) {
 		t.Fatalf("missing shared content in resource management: %+v", states)
 	}
 	// The state records the files outside the instance by their absolute paths.
-	sf, _ := packagefile.ReadState(dir)
+	sf, _ := lip.ReadState(dir)
 	found := false
 	for _, p := range sf.Packages {
 		for _, f := range p.Files {
@@ -327,7 +326,7 @@ func TestDeleteWorldDoesNotAdoptOtherSaves(t *testing.T) {
 	}
 	mgr := contentmgr.New(contentmgr.Deps{GetContentRoots: GetContentRoots, ListDir: ListDir, BeforeDeleteWorld: UninstallLocalWorld})
 	target := filepath.Join(worlds, "Sky")
-	statePath := filepath.Join(dir, filepath.FromSlash(packagefile.StateFileName))
+	statePath := filepath.Join(dir, filepath.FromSlash(lip.StateFileName))
 	rawState, err := os.ReadFile(statePath)
 	if err != nil {
 		t.Fatal(err)
@@ -366,7 +365,7 @@ func TestStandalonePackPreservesUnrelatedRemotePackage(t *testing.T) {
 	    "variants":{"":[{"side":"client","platform":"win-x64","assets":[{"type":"mcmod","urls":["https://example.invalid/mod.mcmod"]}]}]}},
 	   "variant":"","explicit":true,"ref":"github.com/example/remote","commit":"0123456789abcdef0123456789abcdef01234567","files":["mods/remote/mod.dll"]}
 	]}`
-	statePath := filepath.Join(dir, filepath.FromSlash(packagefile.StateFileName))
+	statePath := filepath.Join(dir, filepath.FromSlash(lip.StateFileName))
 	if err := os.MkdirAll(filepath.Dir(statePath), 0o755); err != nil {
 		t.Fatal(err)
 	}

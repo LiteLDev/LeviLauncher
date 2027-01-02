@@ -6,8 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/LiteLDev/lip/sdk/go/host"
-	"github.com/LiteLDev/lip/sdk/go/packagefile"
+	lip "github.com/LiteLDev/lip/sdk/go"
 	"github.com/liteldev/LeviLauncher/internal/liphost"
 )
 
@@ -21,7 +20,7 @@ func HostPlatform() string {
 // WorkspacePlatform is the platform of the workspace workDir: the one its
 // state file records, else HostPlatform.
 func WorkspacePlatform(workDir string) string {
-	if sf, err := packagefile.ReadState(workDir); err == nil && sf != nil && sf.Platform != "" {
+	if sf, err := lip.ReadState(workDir); err == nil && sf != nil && sf.Platform != "" {
 		return sf.Platform
 	}
 	return HostPlatform()
@@ -32,7 +31,7 @@ func WorkspacePlatform(workDir string) string {
 var adopted sync.Map
 
 // AdoptContentOnce adopts the content of an instance that no package owns
-// (Engine.Adopt) the first time the launcher opens it; later calls do nothing,
+// (Lip.Adopt) the first time the launcher opens it; later calls do nothing,
 // as every package operation adopts first anyway. It does not wait for an
 // operation that holds the instance: a later call tries again. Failures are
 // logged and skipped.
@@ -56,7 +55,7 @@ func AdoptContentOnce(ctx context.Context, workDir string) {
 }
 
 // AdoptContent adopts the content of an instance that no package owns
-// (Engine.Adopt), holding the lock of the instance. Failures are logged and
+// (Lip.Adopt), holding the lock of the instance. Failures are logged and
 // skipped.
 func AdoptContent(ctx context.Context, workDir string) {
 	dir, err := resolveWorkDir(workDir)
@@ -84,15 +83,14 @@ func adoptContent(ctx context.Context, dir string) bool {
 	return true
 }
 
-// adoptLocked runs Engine.Adopt with the instance lock held.
-func adoptLocked(ctx context.Context, dir string, rep host.Reporter) {
+// adoptLocked runs Lip.Adopt with the instance lock held.
+func adoptLocked(ctx context.Context, dir string, rep lip.Reporter) {
 	eng, err := openSDK(ctx, dir, rep)
 	if err != nil {
 		log.Printf("pkg adopt: %s: %v", dir, err)
 		return
 	}
-	defer eng.Close()
-	if _, err := eng.Adopt(ctx); err != nil {
+	if _, err := eng.Adopt(ctx, dir); err != nil {
 		log.Printf("pkg adopt: %s: %v", dir, err)
 	}
 }

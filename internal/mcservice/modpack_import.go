@@ -5,11 +5,11 @@ import (
 	"path/filepath"
 	"strings"
 
+	lip "github.com/LiteLDev/lip/sdk/go"
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/gdkversions"
 	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/modpack"
-	"github.com/LiteLDev/lip/sdk/go/ids"
 	"github.com/liteldev/LeviLauncher/internal/resimport"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/utils"
@@ -68,7 +68,7 @@ func PrepareModpackImport(path string) types.ModpackImportInfo {
 	}
 	var ranges, gameRanges []string
 	for _, dep := range entry.Deps {
-		ck, err := ids.ClassifyDependency(dep.Key, dep.Range)
+		ck, err := lip.ClassifyDependency(dep.Key, dep.Range)
 		if err != nil {
 			continue
 		}

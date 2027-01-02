@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	lipids "github.com/LiteLDev/lip/sdk/go/ids"
+	lip "github.com/LiteLDev/lip/sdk/go"
 )
 
 // Legacy client variants. A release read from a tooth.json (format 3 and
@@ -31,7 +31,7 @@ func LegacyClientBase(name string) (base string, ok bool) {
 	if name == legacyClientVariant {
 		return "", true
 	}
-	if rest, found := strings.CutPrefix(name, legacyClientVariant+"_"); found && lipids.IsValidVariant(rest) {
+	if rest, found := strings.CutPrefix(name, legacyClientVariant+"_"); found && lip.IsValidVariant(rest) {
 		return rest, true
 	}
 	return "", false
@@ -62,12 +62,12 @@ func SameVariant(a, b string) bool {
 }
 
 // DisplayIdentity is an identity ("<id>[#<variant>]") as the launcher shows
-// it: without the domain levimc.internal (ids.DisplayID),
+// it: without the domain levimc.internal (lip.DisplayID),
 // "<id>#client" as "<id>", "<id>#client_<y>" as "<id>#<y>". The identity
 // itself (what the workspace records) is never rewritten, and the result is
 // never a key to look a package up by.
 func DisplayIdentity(identity string) string {
-	identity = lipids.DisplayID(identity)
+	identity = lip.DisplayID(identity)
 	id, variant, found := strings.Cut(identity, "#")
 	if !found {
 		return identity

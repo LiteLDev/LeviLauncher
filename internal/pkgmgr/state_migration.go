@@ -10,7 +10,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/LiteLDev/lip/sdk/go/packagefile"
+	lip "github.com/LiteLDev/lip/sdk/go"
 )
 
 // This file converts the state file of a workspace written by an earlier
@@ -26,7 +26,7 @@ import (
 // reports whether it rewrote the file. A missing state file, one without the
 // old keys, or one whose conversion the SDK could not read is left alone.
 func migrateWorkspaceState(root string) (bool, error) {
-	path := filepath.Join(root, filepath.FromSlash(packagefile.StateFileName))
+	path := filepath.Join(root, filepath.FromSlash(lip.StateFileName))
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return false, nil
@@ -48,14 +48,14 @@ func validWorkspace(data []byte, path string) bool {
 		return false
 	}
 	defer os.RemoveAll(tmp)
-	dst := filepath.Join(tmp, filepath.FromSlash(packagefile.StateFileName))
+	dst := filepath.Join(tmp, filepath.FromSlash(lip.StateFileName))
 	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
 		return false
 	}
 	if err := os.WriteFile(dst, data, 0o600); err != nil {
 		return false
 	}
-	if _, err := packagefile.ReadState(tmp); err != nil {
+	if _, err := lip.ReadState(tmp); err != nil {
 		log.Printf("pkg: not converting the state file %s with the keys of format 4 before the side and platform rename: %v", path, err)
 		return false
 	}

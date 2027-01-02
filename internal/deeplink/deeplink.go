@@ -1,5 +1,5 @@
 // Package deeplink parses levimc:// links, the install links of levimc.org,
-// delegating grammar and formatting to github.com/LiteLDev/lip/sdk/go/ids
+// delegating grammar and formatting to github.com/LiteLDev/lip/sdk/go
 // (prot/lip-uri.7.scd).
 package deeplink
 
@@ -7,7 +7,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/LiteLDev/lip/sdk/go/ids"
+	lip "github.com/LiteLDev/lip/sdk/go"
 )
 
 // Scheme is the URI scheme the launcher registers.
@@ -50,15 +50,17 @@ type Request struct {
 // IsServer reports whether the link is for the server, which lip installs.
 func (r Request) IsServer() bool { return r.Side == SideServer }
 
-// String is the canonical form of the link, which Parse reads back as r.
+// String is the canonical form of the link, which Parse reads back as r. It is
+// "" for a request that no link can express, which Parse never returns.
 func (r Request) String() string {
-	return ids.FormatLink(ids.DeepLink{
+	link, _ := lip.DeepLink{
 		Action:     r.Action,
 		ModulePath: r.ModulePath,
 		Version:    r.Version,
 		Variant:    r.Variant,
 		Side:       r.Side,
-	})
+	}.Format()
+	return link
 }
 
 // ErrNotDeepLink is returned by Parse for text that is not a levimc: link.
@@ -67,7 +69,7 @@ var ErrNotDeepLink = errors.New("not a levimc:// link")
 // IsDeepLink reports whether arg is meant as a levimc: link, valid or
 // not: it starts with the scheme, case-insensitively.
 func IsDeepLink(arg string) bool {
-	return ids.IsLink(arg)
+	return lip.IsLink(arg)
 }
 
 // URIFlag is the option that names a link on the command line:
@@ -98,16 +100,16 @@ func FromArgs(args []string) (string, bool) {
 			return strings.TrimSpace(t[len(URIFlag)+1:]), true
 		}
 	}
-	return ids.LinkFromArgs(args)
+	return lip.LinkFromArgs(args)
 }
 
-// Parse parses and validates a levimc:// link via lip SDK ids.ParseLink.
+// Parse parses and validates a levimc:// link via lip.ParseLink.
 func Parse(raw string) (Request, error) {
 	trimmed := strings.TrimSpace(raw)
-	if !ids.IsLink(trimmed) {
+	if !lip.IsLink(trimmed) {
 		return Request{}, ErrNotDeepLink
 	}
-	link, err := ids.ParseLink(trimmed)
+	link, err := lip.ParseLink(trimmed)
 	if err != nil {
 		return Request{}, err
 	}

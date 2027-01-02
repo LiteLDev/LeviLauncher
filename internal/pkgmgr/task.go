@@ -11,7 +11,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/LiteLDev/lip/sdk/go/host"
+	lip "github.com/LiteLDev/lip/sdk/go"
 )
 
 const (
@@ -83,7 +83,7 @@ type PackageTaskLogEvent struct {
 
 // PackageTaskProgressEvent is one update of a progress bar of a task; updates
 // with the same ProgressID replace each other. Structured updates carry
-// Stage (a host.ProgressStage), Current and Total counted in Unit, and Done on
+// Stage (a lip.ProgressStage), Current and Total counted in Unit, and Done on
 // the bar's last update.
 type PackageTaskProgressEvent struct {
 	TaskID     string   `json:"taskId"`
@@ -191,7 +191,7 @@ func emitTaskLog(meta packageTaskMeta, level string, message string, raw string)
 	})
 }
 
-func progressPercentage(p host.Progress) float64 {
+func progressPercentage(p lip.Progress) float64 {
 	if p.Total <= 0 {
 		if p.Done {
 			return 100
@@ -207,7 +207,7 @@ func progressPercentage(p host.Progress) float64 {
 	return float64(p.Current) * 100 / float64(p.Total)
 }
 
-func emitTaskStructuredProgress(meta packageTaskMeta, p host.Progress) {
+func emitTaskStructuredProgress(meta packageTaskMeta, p lip.Progress) {
 	pkg := ""
 	if p.Package != nil {
 		pkg = *p.Package
@@ -262,11 +262,11 @@ var progressAfterFunc = func(d time.Duration, f func()) (stop func() bool) {
 
 // barState is what a taskReporter remembers of one open bar.
 type barState struct {
-	last    host.Progress  // last forwarded update
-	sentAt  time.Time      // when last was forwarded
-	pending *host.Progress // latest update held back since, if any
-	stop    func() bool    // cancels the scheduled send of pending, if any
-	seq     uint64         // numbers scheduled sends, so a stale one is ignored
+	last    lip.Progress  // last forwarded update
+	sentAt  time.Time     // when last was forwarded
+	pending *lip.Progress // latest update held back since, if any
+	stop    func() bool   // cancels the scheduled send of pending, if any
+	seq     uint64        // numbers scheduled sends, so a stale one is ignored
 }
 
 // taskReporter forwards engine reports of one task as package_task_* events.
@@ -299,8 +299,8 @@ func (r *taskReporter) Warning(message string) { r.logMessage("warning", message
 
 func (r *taskReporter) Error(message string) { r.logMessage("error", message) }
 
-// Progress forwards structured host.Progress updates with per-bar throttling.
-func (r *taskReporter) Progress(p host.Progress) {
+// Progress forwards structured lip.Progress updates with per-bar throttling.
+func (r *taskReporter) Progress(p lip.Progress) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.closed {
@@ -393,9 +393,9 @@ func (logReporter) Info(message string)    { log.Printf("pkg info: %s", message)
 func (logReporter) Success(message string) { log.Printf("pkg success: %s", message) }
 func (logReporter) Warning(message string) { log.Printf("pkg warning: %s", message) }
 func (logReporter) Error(message string)   { log.Printf("pkg error: %s", message) }
-func (logReporter) Progress(host.Progress) {}
+func (logReporter) Progress(lip.Progress)  {}
 
 var (
-	_ host.Reporter = (*taskReporter)(nil)
-	_ host.Reporter = logReporter{}
+	_ lip.Reporter = (*taskReporter)(nil)
+	_ lip.Reporter = logReporter{}
 )

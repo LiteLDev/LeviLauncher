@@ -5,26 +5,20 @@ import (
 	"testing"
 )
 
-func TestHookPolicyAndRunHooks(t *testing.T) {
-	old, oldUI := runHooksSetting, ConfirmHooksUI
-	t.Cleanup(func() { runHooksSetting, ConfirmHooksUI = old, oldUI })
-	on := true
-	runHooksSetting = func() bool { return on }
+func TestHookPolicy(t *testing.T) {
+	oldUI := ConfirmHooksUI
+	t.Cleanup(func() { ConfirmHooksUI = oldUI })
 	ConfirmHooksUI = nil
 
 	ctx := context.Background()
-	if skipHooks(ctx) {
+	if hookPolicyOf(ctx).NoHooks {
 		t.Fatal("default: hooks run")
 	}
 	if yes, err := confirmerFor(ctx).ConfirmHooks(ctx, nil); err != nil || !yes {
 		t.Fatalf("default confirmer = %v, %v; want true, nil", yes, err)
 	}
-	if !skipHooks(WithHookPolicy(ctx, HookPolicy{NoHooks: true})) {
+	if !hookPolicyOf(WithHookPolicy(ctx, HookPolicy{NoHooks: true})).NoHooks {
 		t.Fatal("--no-hooks")
-	}
-	on = false
-	if !skipHooks(ctx) {
-		t.Fatal("run_hooks off")
 	}
 	asked := 0
 	ConfirmHooksUI = func(context.Context, []HookConfirmation) (bool, error) { asked++; return false, nil }

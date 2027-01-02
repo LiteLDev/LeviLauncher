@@ -13,10 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/LiteLDev/lip/sdk/go/engine"
-	"github.com/LiteLDev/lip/sdk/go/host"
-	"github.com/LiteLDev/lip/sdk/go/packagefile"
-	"github.com/LiteLDev/lip/sdk/go/versions"
+	lip "github.com/LiteLDev/lip/sdk/go"
 	"github.com/liteldev/LeviLauncher/internal/liphost"
 )
 
@@ -67,19 +64,19 @@ func TestAssetHandlerPackActivationAndUninstall(t *testing.T) {
 		TargetWorlds:  []string{"worlds/MyWorld"},
 	}
 	env := liphost.NewEnvironment(t.TempDir(), nil)
-	eng, err := engine.Open(ws, engine.EngineOptions{
-		Side:          "client",
-		Platform:      "win-x64",
-		ProtectedDirs: []string{"mods"},
-	}, host.Host{
+	eng, err := lip.New(lip.Host{
+		Environment: env,
+		Profile: lip.Profile{
+			Side:          "client",
+			Platform:      "win-x64",
+			ProtectedDirs: []string{"mods"},
+		},
 		AssetHandler:   NewClientAssetHandler(layout),
 		SourceProvider: NewClientSourceProvider("", env),
-		Environment:    env,
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer eng.Close()
 
 	// Build an .mcaddon containing both a nested .mcpack (BP) and a directory (RP)
 	nestedBP := makeZipBytes(t, map[string]string{
@@ -101,11 +98,11 @@ func TestAssetHandlerPackActivationAndUninstall(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ReadLocal: %v", err)
 	}
-	stored, err := eng.Store(ctx, lp)
+	stored, err := eng.Store(ctx, ws, lp)
 	if err != nil {
 		t.Fatalf("Store: %v", err)
 	}
-	if err := eng.Install(ctx, []string{stored}, engine.OperationOptions{}); err != nil {
+	if err := eng.Install(ctx, ws, []string{stored}, lip.OperationOptions{}); err != nil {
 		t.Fatalf("Install: %v", err)
 	}
 
@@ -126,7 +123,7 @@ func TestAssetHandlerPackActivationAndUninstall(t *testing.T) {
 	}
 
 	// Uninstall removes both packs and deactivates them from world pack lists
-	if err := eng.Uninstall(ctx, []string{lp.ID}, engine.OperationOptions{}); err != nil {
+	if err := eng.Uninstall(ctx, ws, []string{lp.ID}, lip.OperationOptions{}); err != nil {
 		t.Fatalf("Uninstall: %v", err)
 	}
 	bpAfter, _ := os.ReadFile(filepath.Join(worldDir, behaviorPackList))
@@ -157,19 +154,19 @@ func TestAssetHandlerWithoutTargetWorldsOnlyActivatesBundledWorlds(t *testing.T)
 		Worlds:        "worlds",
 	}
 	env := liphost.NewEnvironment(t.TempDir(), nil)
-	eng, err := engine.Open(ws, engine.EngineOptions{
-		Side:          "client",
-		Platform:      "win-x64",
-		ProtectedDirs: []string{"mods"},
-	}, host.Host{
+	eng, err := lip.New(lip.Host{
+		Environment: env,
+		Profile: lip.Profile{
+			Side:          "client",
+			Platform:      "win-x64",
+			ProtectedDirs: []string{"mods"},
+		},
 		AssetHandler:   NewClientAssetHandler(layout),
 		SourceProvider: NewClientSourceProvider("", env),
-		Environment:    env,
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer eng.Close()
 
 	// Installing a standalone add-on must not touch pre-existing worlds.
 	addonPath := makeZipFile(t, filepath.Join(t.TempDir(), "Standalone.mcaddon"), map[string]string{
@@ -180,11 +177,11 @@ func TestAssetHandlerWithoutTargetWorldsOnlyActivatesBundledWorlds(t *testing.T)
 	if err != nil {
 		t.Fatalf("ReadLocal addon: %v", err)
 	}
-	storedAddon, err := eng.Store(ctx, lpAddon)
+	storedAddon, err := eng.Store(ctx, ws, lpAddon)
 	if err != nil {
 		t.Fatalf("Store addon: %v", err)
 	}
-	if err := eng.Install(ctx, []string{storedAddon}, engine.OperationOptions{}); err != nil {
+	if err := eng.Install(ctx, ws, []string{storedAddon}, lip.OperationOptions{}); err != nil {
 		t.Fatalf("Install addon: %v", err)
 	}
 	for _, listFile := range []string{behaviorPackList, resourcePackList} {
@@ -207,7 +204,7 @@ func TestAssetHandlerWithoutTargetWorldsOnlyActivatesBundledWorlds(t *testing.T)
 	if err != nil {
 		t.Fatalf("ReadLocal world: %v", err)
 	}
-	storedWorld, err := eng.Store(ctx, lpWorld)
+	storedWorld, err := eng.Store(ctx, ws, lpWorld)
 	if err != nil {
 		t.Fatalf("Store world: %v", err)
 	}
@@ -215,11 +212,11 @@ func TestAssetHandlerWithoutTargetWorldsOnlyActivatesBundledWorlds(t *testing.T)
 	if err != nil {
 		t.Fatalf("ReadLocal pack: %v", err)
 	}
-	storedPack, err := eng.Store(ctx, lpPack)
+	storedPack, err := eng.Store(ctx, ws, lpPack)
 	if err != nil {
 		t.Fatalf("Store pack: %v", err)
 	}
-	if err := eng.Install(ctx, []string{storedWorld, storedPack}, engine.OperationOptions{}); err != nil {
+	if err := eng.Install(ctx, ws, []string{storedWorld, storedPack}, lip.OperationOptions{}); err != nil {
 		t.Fatalf("Install world+pack: %v", err)
 	}
 
@@ -254,21 +251,21 @@ func TestAdoptSkipsDisabledModAndReleaseLocalOwnerWorks(t *testing.T) {
 		[]byte(`{"name":"DisabledMod","version":"1.0.0","entry":"d.dll","type":"native"}`), 0o644)
 
 	env := liphost.NewEnvironment(t.TempDir(), nil)
-	eng, err := engine.Open(ws, engine.EngineOptions{
-		Side:          "client",
-		Platform:      "win-x64",
-		ProtectedDirs: []string{"mods"},
-	}, host.Host{
+	eng, err := lip.New(lip.Host{
+		Environment: env,
+		Profile: lip.Profile{
+			Side:          "client",
+			Platform:      "win-x64",
+			ProtectedDirs: []string{"mods"},
+		},
 		AssetHandler:   NewClientAssetHandler(nil),
 		SourceProvider: NewClientSourceProvider("", env),
-		Environment:    env,
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer eng.Close()
 
-	adopted, err := eng.Adopt(ctx)
+	adopted, err := eng.Adopt(ctx, ws)
 	if err != nil {
 		t.Fatalf("Adopt: %v", err)
 	}
@@ -277,11 +274,11 @@ func TestAdoptSkipsDisabledModAndReleaseLocalOwnerWorks(t *testing.T) {
 	}
 
 	// ReleaseLocalOwner drops the state record without removing workspace files
-	ok, err := eng.ReleaseLocalOwner(ctx, "mods/EnabledMod/")
+	ok, err := eng.ReleaseLocalOwner(ctx, ws, "mods/EnabledMod/")
 	if err != nil || !ok {
 		t.Fatalf("ReleaseLocalOwner = %v, %v", ok, err)
 	}
-	sf, err := packagefile.ReadState(ws)
+	sf, err := lip.ReadState(ws)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -324,8 +321,8 @@ func TestCurseForgeSourceProviderBedrockAndJavaShaders(t *testing.T) {
 		t.Fatal("HandlesLocation mismatch")
 	}
 
-	gv, _ := versions.ParseGame("1.26.60.1")
-	bedrockQuery := host.SourceQuery{Location: "curseforge.com/100", Side: "client", Platform: "win-x64", GameVersion: &gv}
+	gv, _ := lip.ParseGameVersion("1.26.60.1")
+	bedrockQuery := lip.SourceQuery{Location: "curseforge.com/100", Side: "client", Platform: "win-x64", GameVersion: &gv}
 	vers, err := sp.ListVersions(ctx, bedrockQuery)
 	if err != nil {
 		t.Fatalf("ListVersions bedrock: %v", err)
@@ -337,7 +334,7 @@ func TestCurseForgeSourceProviderBedrockAndJavaShaders(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ReadPackage bedrock: %v", err)
 	}
-	doc, err := packagefile.Parse(pkg.Manifest)
+	doc, err := lip.ParsePackageFile(pkg.Manifest)
 	if err != nil {
 		t.Fatalf("Parse bedrock manifest: %v", err)
 	}
@@ -347,12 +344,12 @@ func TestCurseForgeSourceProviderBedrockAndJavaShaders(t *testing.T) {
 	}
 
 	// Java Shaders (Arke)
-	shaderQuery := host.SourceQuery{Location: "curseforge.com/200", Side: "client", Platform: "win-x64", GameVersion: &gv}
+	shaderQuery := lip.SourceQuery{Location: "curseforge.com/200", Side: "client", Platform: "win-x64", GameVersion: &gv}
 	shaderPkg, err := sp.ReadPackage(ctx, shaderQuery, "20.0.0-beta")
 	if err != nil {
 		t.Fatalf("ReadPackage shader: %v", err)
 	}
-	shaderDoc, err := packagefile.Parse(shaderPkg.Manifest)
+	shaderDoc, err := lip.ParsePackageFile(shaderPkg.Manifest)
 	if err != nil {
 		t.Fatalf("Parse shader manifest: %v", err)
 	}

@@ -3,9 +3,7 @@ package pkgmgr
 import (
 	"context"
 
-	"github.com/LiteLDev/lip/sdk/go/host"
-	"github.com/LiteLDev/lip/sdk/go/versions"
-	"github.com/liteldev/LeviLauncher/internal/config"
+	lip "github.com/LiteLDev/lip/sdk/go"
 )
 
 // HookConfirmation is a package whose hook commands need the user's
@@ -51,20 +49,11 @@ func hookPolicyOf(ctx context.Context) HookPolicy {
 // as lip does without a terminal.
 var ConfirmHooksUI ConfirmHooksFunc
 
-// runHooksSetting is config.GetRunHooks; replaced in tests.
-var runHooksSetting = config.GetRunHooks
-
-// skipHooks reports whether an operation runs no hook command: run_hooks is
-// off, or the caller passed --no-hooks.
-func skipHooks(ctx context.Context) bool {
-	return hookPolicyOf(ctx).NoHooks || !runHooksSetting()
-}
-
 type launcherConfirmer struct {
 	hooks ConfirmHooksFunc
 }
 
-func (c launcherConfirmer) ConfirmHooks(ctx context.Context, packages []host.HookConfirmation) (bool, error) {
+func (c launcherConfirmer) ConfirmHooks(ctx context.Context, packages []lip.HookConfirmation) (bool, error) {
 	if c.hooks == nil {
 		return true, nil
 	}
@@ -80,14 +69,14 @@ func (c launcherConfirmer) ConfirmHooks(ctx context.Context, packages []host.Hoo
 	return c.hooks(ctx, out)
 }
 
-func (c launcherConfirmer) ConfirmGame(_ context.Context, _ *versions.GameVersion, _ versions.GameVersion) (bool, error) {
+func (c launcherConfirmer) ConfirmGame(_ context.Context, _ *lip.GameVersion, _ lip.GameVersion) (bool, error) {
 	// Client game installs/upgrades are orchestrated by the launcher UI/CLI,
 	// never silently by the package engine.
 	return false, nil
 }
 
-// confirmerFor builds the host.Confirmer for an operation run with ctx.
-func confirmerFor(ctx context.Context) host.Confirmer {
+// confirmerFor builds the lip.Confirmer for an operation run with ctx.
+func confirmerFor(ctx context.Context) lip.Confirmer {
 	confirm := hookPolicyOf(ctx).Confirm
 	if confirm == nil {
 		confirm = ConfirmHooksUI

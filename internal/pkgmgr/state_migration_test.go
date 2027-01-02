@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/LiteLDev/lip/sdk/go/packagefile"
+	lip "github.com/LiteLDev/lip/sdk/go"
 )
 
 const oldStateJSON = `{
@@ -111,7 +111,7 @@ func TestMigrateWorkspaceStateConvertsOldKeys(t *testing.T) {
 		t.Fatal("state file with the old keys was not migrated")
 	}
 
-	sf, err := packagefile.ReadState(root)
+	sf, err := lip.ReadState(root)
 	if err != nil {
 		t.Fatalf("ReadState after migration: %v", err)
 	}
@@ -186,7 +186,7 @@ func TestMigrateWorkspaceStateConvertsPackageFilesOnly(t *testing.T) {
 	if got := readFile(t, path); strings.Contains(got, `"runtime"`) {
 		t.Fatalf("migrated state file still has a runtime key:\n%s", got)
 	}
-	if _, err := packagefile.ReadState(root); err != nil {
+	if _, err := lip.ReadState(root); err != nil {
 		t.Fatalf("ReadState after migration: %v", err)
 	}
 }

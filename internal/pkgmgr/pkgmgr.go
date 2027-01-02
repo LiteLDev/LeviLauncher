@@ -10,7 +10,6 @@ import (
 	"strings"
 
 	lip "github.com/LiteLDev/lip/sdk/go"
-	lipconfig "github.com/LiteLDev/lip/sdk/go/config"
 	"github.com/liteldev/LeviLauncher/internal/config"
 	"github.com/liteldev/LeviLauncher/internal/eventsink"
 	"github.com/liteldev/LeviLauncher/internal/utils"
@@ -63,7 +62,7 @@ func normalizeGithubProxy(raw string) (string, error) {
 	if trimmed == "" {
 		return defaultGithubProxy, nil
 	}
-	normalized, err := lipconfig.NormalizeGithubProxy(trimmed)
+	normalized, err := lip.NormalizeGithubProxy(trimmed)
 	if err != nil {
 		return "", fmt.Errorf("%s", lip.CodeInvalidGithubProxy)
 	}

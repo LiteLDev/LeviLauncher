@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"path/filepath"
 	"runtime"
@@ -14,31 +13,27 @@ import (
 	"time"
 
 	lip "github.com/LiteLDev/lip/sdk/go"
-	"github.com/LiteLDev/lip/sdk/go/engine"
-	"github.com/LiteLDev/lip/sdk/go/host"
-	"github.com/LiteLDev/lip/sdk/go/ids"
+	"github.com/liteldev/LeviLauncher/internal/config"
 	"github.com/liteldev/LeviLauncher/internal/httpx"
 	"github.com/liteldev/LeviLauncher/internal/liphost"
 )
 
 const defaultTaskTimeout = 5 * time.Minute
 
-// packageEngine is the subset of *engine.Engine the adapter uses.
+// packageEngine is the subset of *lip.Lip the adapter uses.
 type packageEngine interface {
-	Install(ctx context.Context, requests []string, options engine.OperationOptions) error
-	Update(ctx context.Context, requests []string, options engine.OperationOptions) error
-	Uninstall(ctx context.Context, requests []string, options engine.OperationOptions) error
-	Plan(ctx context.Context, requests []string, update bool) ([]engine.PlannedPackage, error)
-	Packages(ctx context.Context) ([]engine.InstalledPackage, error)
-	Adopt(ctx context.Context) ([]string, error)
-	ReadLocal(ctx context.Context, path string) (*engine.LocalPackage, error)
-	Store(ctx context.Context, pkg *engine.LocalPackage) (string, error)
-	ReleaseLocalOwner(ctx context.Context, pathPrefix string) (bool, error)
+	Install(ctx context.Context, workspace string, requests []string, options lip.OperationOptions) error
+	Update(ctx context.Context, workspace string, requests []string, options lip.OperationOptions) error
+	Uninstall(ctx context.Context, workspace string, requests []string, options lip.OperationOptions) error
+	Plan(ctx context.Context, workspace string, requests []string, update bool) ([]lip.PlannedPackage, error)
+	Packages(ctx context.Context, workspace string) ([]lip.InstalledPackage, error)
+	ReadLocal(ctx context.Context, path string) (*lip.LocalPackage, error)
+	Store(ctx context.Context, workspace string, pkg *lip.LocalPackage) (string, error)
+	ReleaseLocalOwner(ctx context.Context, workspace, pathPrefix string) (bool, error)
 	CacheClean(ctx context.Context) error
-	Close() error
 }
 
-var _ packageEngine = (*engine.Engine)(nil)
+var _ packageEngine = (*lip.Lip)(nil)
 
 // BedrockLayoutFor is where the Bedrock content of packages of an instance
 // (an absolute workspace directory) goes: the instance's packs and worlds, the
@@ -72,17 +67,9 @@ func playerOf(ctx context.Context) string {
 // instead of falling back to a direct connection.
 var engineTransport http.RoundTripper = httpx.NewBlockingProxyTransport()
 
-// openSDK opens a real lip SDK Engine for workDir.
-func openSDK(ctx context.Context, workDir string, r host.Reporter) (*engine.Engine, error) {
-	opts := engine.EngineOptions{
-		Side:               "client",
-		Platform:           HostPlatform(),
-		LegacyRoleVariants: true,
-		ProtectedDirs:      []string{modsDirName},
-	}
-	if proxy := EffectiveGithubProxy(); proxy != "" {
-		opts.GithubProxy = &proxy
-	}
+// openSDK creates the lip SDK for one operation on workDir ("" for one that
+// needs no workspace), with the launcher's settings as they are now.
+func openSDK(ctx context.Context, workDir string, r lip.Reporter) (*lip.Lip, error) {
 	var layout *BedrockLayout
 	if BedrockLayoutFor != nil && workDir != "" {
 		layout = BedrockLayoutFor(workDir, playerOf(ctx))
@@ -92,25 +79,35 @@ func openSDK(ctx context.Context, workDir string, r host.Reporter) (*engine.Engi
 	if k := optCurseForgeAPIKey(); k != nil {
 		apiKey = *k
 	}
-	h := host.Host{
+	return lip.New(lip.Host{
+		Environment: env,
+		Profile:     clientProfile(HostPlatform()),
+		Config: lip.Config{
+			GithubProxy:   EffectiveGithubProxy(),
+			IgnoreScripts: !config.GetRunHooks(),
+		},
 		GameProvider:   launcherGameProvider{workDir: workDir},
 		CommandRunner:  hostCommandRunner(),
 		Reporter:       r,
 		Confirmer:      confirmerFor(ctx),
 		AssetHandler:   newClientAssetHandler(layout),
 		SourceProvider: newClientSourceProvider(apiKey, env),
-		Environment:    env,
-	}
-	ws := workDir
-	if ws == "" {
-		ws = liphost.PackageCacheDir()
-	}
-	return engine.Open(ws, opts, h)
+	})
 }
 
-// newEngine builds the SDK engine for an absolute workspace directory (empty
-// for directory-independent calls such as CacheClean); replaced in tests.
-var newEngine = func(ctx context.Context, workDir string, r host.Reporter) (packageEngine, error) {
+// clientProfile is the environment of the instances of platform.
+func clientProfile(platform string) lip.Profile {
+	return lip.Profile{
+		Side:               "client",
+		Platform:           platform,
+		LegacyRoleVariants: true,
+		ProtectedDirs:      []string{modsDirName},
+	}
+}
+
+// newEngine creates the SDK for an absolute workspace directory (empty for
+// directory-independent calls such as CacheClean); replaced in tests.
+var newEngine = func(ctx context.Context, workDir string, r lip.Reporter) (packageEngine, error) {
 	return openSDK(ctx, workDir, r)
 }
 
@@ -250,7 +247,7 @@ func resolveWorkDir(workDir string) (string, error) {
 
 // callEngine builds an engine and runs fn, turning panics raised on the
 // calling goroutine into errors.
-func callEngine(ctx context.Context, workDir string, r host.Reporter, usesCache bool, fn func(context.Context, packageEngine) error) (err error) {
+func callEngine(ctx context.Context, workDir string, r lip.Reporter, usesCache bool, fn func(ctx context.Context, e packageEngine, dir string) error) (err error) {
 	if usesCache {
 		if err := cacheLock.RLock(ctx); err != nil {
 			return err
@@ -266,10 +263,7 @@ func callEngine(ctx context.Context, workDir string, r host.Reporter, usesCache 
 	if err != nil {
 		return err
 	}
-	if c, ok := eng.(io.Closer); ok {
-		defer c.Close()
-	}
-	return fn(ctx, eng)
+	return fn(ctx, eng, workDir)
 }
 
 type updateSessionKey struct{}
@@ -282,7 +276,7 @@ func WithUpdateSession(ctx context.Context, sessionID string) context.Context {
 }
 
 // runPackageTask runs one operation on workDir.
-func runPackageTask(ctx context.Context, method string, workDir string, packages []string, track, exclusive bool, fn func(context.Context, packageEngine) error) error {
+func runPackageTask(ctx context.Context, method string, workDir string, packages []string, track, exclusive bool, fn func(ctx context.Context, e packageEngine, dir string) error) error {
 	dir, err := resolveWorkDir(workDir)
 	if err != nil {
 		return err
@@ -294,7 +288,7 @@ func runPackageTask(ctx context.Context, method string, workDir string, packages
 
 	var meta packageTaskMeta
 	var tracker *taskReporter
-	var reporter host.Reporter = logReporter{}
+	var reporter lip.Reporter = logReporter{}
 	if track {
 		meta = newTaskMeta(method, dir, packages)
 		if id, _ := ctx.Value(updateSessionKey{}).(string); id != "" {
@@ -309,6 +303,10 @@ func runPackageTask(ctx context.Context, method string, workDir string, packages
 
 	err = func() error {
 		if exclusive {
+			// Without config.json it is not known whether hook commands may run.
+			if _, err := config.Load(); err != nil {
+				return err
+			}
 			unlock, err := lockDir(ctx, dir)
 			if err != nil {
 				return err
@@ -367,7 +365,7 @@ func CacheClean(ctx context.Context) error {
 			return err
 		}
 		defer cacheLock.Unlock()
-		return callEngine(ctx, "", tracker, false, func(ctx context.Context, e packageEngine) error {
+		return callEngine(ctx, "", tracker, false, func(ctx context.Context, e packageEngine, _ string) error {
 			return e.CacheClean(ctx)
 		})
 	}()
@@ -382,30 +380,30 @@ func CacheClean(ctx context.Context) error {
 // workDir.
 func InstallPackages(ctx context.Context, workDir string, packages []string) error {
 	pkgs := normalizePackages(packages)
-	return runPackageTask(ctx, "Install", workDir, pkgs, true, true, func(ctx context.Context, e packageEngine) error {
-		return e.Install(ctx, pkgs, engine.OperationOptions{IgnoreScripts: skipHooks(ctx)})
+	return runPackageTask(ctx, "Install", workDir, pkgs, true, true, func(ctx context.Context, e packageEngine, dir string) error {
+		return e.Install(ctx, dir, pkgs, lip.OperationOptions{IgnoreScripts: hookPolicyOf(ctx).NoHooks})
 	})
 }
 
 // UpdatePackages updates packages in workDir.
 func UpdatePackages(ctx context.Context, workDir string, packages []string) error {
 	pkgs := normalizePackages(packages)
-	return runPackageTask(ctx, "Update", workDir, pkgs, true, true, func(ctx context.Context, e packageEngine) error {
-		return e.Update(ctx, pkgs, engine.OperationOptions{IgnoreScripts: skipHooks(ctx)})
+	return runPackageTask(ctx, "Update", workDir, pkgs, true, true, func(ctx context.Context, e packageEngine, dir string) error {
+		return e.Update(ctx, dir, pkgs, lip.OperationOptions{IgnoreScripts: hookPolicyOf(ctx).NoHooks})
 	})
 }
 
 // UninstallPackages uninstalls packages (identities or sources) from workDir.
 func UninstallPackages(ctx context.Context, workDir string, packages []string, noDependencies bool) error {
 	pkgs := normalizePackages(packages)
-	return runPackageTask(ctx, "Uninstall", workDir, pkgs, true, true, func(ctx context.Context, e packageEngine) error {
-		return e.Uninstall(ctx, pkgs, engine.OperationOptions{IgnoreScripts: skipHooks(ctx), NoDependencies: noDependencies})
+	return runPackageTask(ctx, "Uninstall", workDir, pkgs, true, true, func(ctx context.Context, e packageEngine, dir string) error {
+		return e.Uninstall(ctx, dir, pkgs, lip.OperationOptions{IgnoreScripts: hookPolicyOf(ctx).NoHooks, NoDependencies: noDependencies})
 	})
 }
 
-// ReadLocalPackage reads a local content path as a *engine.LocalPackage via
-// Engine.ReadLocal (delegated to LeviLauncher's SourceProvider).
-func ReadLocalPackage(ctx context.Context, workDir, path string) (*engine.LocalPackage, error) {
+// ReadLocalPackage reads a local content path as a *lip.LocalPackage via
+// Lip.ReadLocal (delegated to LeviLauncher's SourceProvider).
+func ReadLocalPackage(ctx context.Context, workDir, path string) (*lip.LocalPackage, error) {
 	dir, err := resolveWorkDir(workDir)
 	if err != nil {
 		return nil, err
@@ -416,13 +414,12 @@ func ReadLocalPackage(ctx context.Context, workDir, path string) (*engine.LocalP
 	if err != nil {
 		return nil, err
 	}
-	defer eng.Close()
 	return eng.ReadLocal(ctx, path)
 }
 
 // StoreLocalPackage stores a LocalPackage read by ReadLocalPackage in
 // <workDir>/.lip/local/<sha256> and returns its absolute path.
-func StoreLocalPackage(ctx context.Context, workDir string, pkg *engine.LocalPackage) (string, error) {
+func StoreLocalPackage(ctx context.Context, workDir string, pkg *lip.LocalPackage) (string, error) {
 	dir, err := resolveWorkDir(workDir)
 	if err != nil {
 		return "", err
@@ -433,8 +430,7 @@ func StoreLocalPackage(ctx context.Context, workDir string, pkg *engine.LocalPac
 	if err != nil {
 		return "", err
 	}
-	defer eng.Close()
-	return eng.Store(ctx, pkg)
+	return eng.Store(ctx, dir, pkg)
 }
 
 // ReleaseLocalOwner drops the state record of a droppable locally-sourced
@@ -456,8 +452,7 @@ func ReleaseLocalOwner(ctx context.Context, workDir, pathPrefix string) (bool, e
 	if err != nil {
 		return false, err
 	}
-	defer eng.Close()
-	return eng.ReleaseLocalOwner(ctx, pathPrefix)
+	return eng.ReleaseLocalOwner(ctx, dir, pathPrefix)
 }
 
 // PackageInstallState describes the installed package of a workspace with one
@@ -494,7 +489,7 @@ type PackageSpec struct {
 // Identity is the identity of s: its id, followed by "#" and the variant when
 // there is one.
 func (s PackageSpec) Identity() string {
-	return ids.Identity(s.ID, s.Variant)
+	return lip.Identity(s.ID, s.Variant)
 }
 
 // ParsePackageSpec parses "<id>[#<variant>][@<version>]" as the SDK parses a
@@ -504,7 +499,7 @@ func ParsePackageSpec(raw string) (PackageSpec, bool) {
 	if spec == "" {
 		return PackageSpec{}, false
 	}
-	if parsed, ok := ids.ParseSpec(spec); ok {
+	if parsed, ok := lip.ParseSpec(spec); ok {
 		out := PackageSpec{ID: parsed.ID, Variant: parsed.Variant}
 		if parsed.Version != nil {
 			out.Version = *parsed.Version
@@ -530,7 +525,7 @@ func ParsePackageSpec(raw string) (PackageSpec, bool) {
 // PackageKey is the key of a package id in ListPackageStates: the id folded
 // ASCII case-insensitively, as the engine compares package ids.
 func PackageKey(id string) string {
-	return ids.PackageKey(strings.TrimSpace(id))
+	return lip.PackageKey(strings.TrimSpace(id))
 }
 
 func optString(s *string) string {
@@ -540,12 +535,12 @@ func optString(s *string) string {
 	return *s
 }
 
-func buildPackageInstallStateIndex(packages []engine.InstalledPackage) map[string]PackageInstallState {
+func buildPackageInstallStateIndex(packages []lip.InstalledPackage) map[string]PackageInstallState {
 	return buildPackageInstallStateIndexIn("", nil, packages)
 }
 
 func buildPackageInstallStateIndexIn(workDir string, layout *BedrockLayout,
-	packages []engine.InstalledPackage) map[string]PackageInstallState {
+	packages []lip.InstalledPackage) map[string]PackageInstallState {
 	states := make(map[string]PackageInstallState)
 	filesByKey := make(map[string][]string)
 	worldsByKey := make(map[string][]string)
@@ -658,10 +653,10 @@ func modFolderOf(file string) (string, bool) {
 // id (PackageKey), with the mod folders their files record.
 func ListPackageStates(ctx context.Context, workDir string) (map[string]PackageInstallState, error) {
 	AdoptContentOnce(ctx, workDir)
-	var packages []engine.InstalledPackage
-	err := runPackageTask(ctx, "List", workDir, nil, false, false, func(ctx context.Context, e packageEngine) error {
+	var packages []lip.InstalledPackage
+	err := runPackageTask(ctx, "List", workDir, nil, false, false, func(ctx context.Context, e packageEngine, dir string) error {
 		var err error
-		packages, err = e.Packages(ctx)
+		packages, err = e.Packages(ctx, dir)
 		return err
 	})
 	if err != nil {
@@ -737,8 +732,8 @@ type PlannedPackage struct {
 func PlanPackages(ctx context.Context, workDir string, update bool, packages []string) ([]PlannedPackage, error) {
 	pkgs := normalizePackages(packages)
 	var out []PlannedPackage
-	err := runPackageTask(ctx, "Plan", workDir, pkgs, false, true, func(ctx context.Context, e packageEngine) error {
-		planned, err := e.Plan(ctx, pkgs, update)
+	err := runPackageTask(ctx, "Plan", workDir, pkgs, false, true, func(ctx context.Context, e packageEngine, dir string) error {
+		planned, err := e.Plan(ctx, dir, pkgs, update)
 		for _, pp := range planned {
 			id, variant, _ := strings.Cut(pp.Identity, "#")
 			out = append(out, PlannedPackage{

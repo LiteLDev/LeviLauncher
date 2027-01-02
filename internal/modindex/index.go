@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	lipids "github.com/LiteLDev/lip/sdk/go/ids"
+	lip "github.com/LiteLDev/lip/sdk/go"
 	"github.com/liteldev/LeviLauncher/internal/liphost"
 )
 
@@ -301,7 +301,7 @@ func (e *Entry) UnmarshalJSON(b []byte) error {
 			}
 			continue
 		}
-		ck, err := lipids.ClassifyDependency(k, v)
+		ck, err := lip.ClassifyDependency(k, v)
 		if err != nil {
 			// Fallback for bare short names or non-standard keys
 			if !strings.Contains(k, "/") && !strings.HasPrefix(k, "@") {

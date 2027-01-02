@@ -13,8 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/LiteLDev/lip/sdk/go/packagefile"
-	"github.com/LiteLDev/lip/sdk/go/versions"
+	lip "github.com/LiteLDev/lip/sdk/go"
 )
 
 func write(t *testing.T, root, rel, content string) {
@@ -28,20 +27,20 @@ func write(t *testing.T, root, rel, content string) {
 	}
 }
 
-func locked(id, variant, version, ref string, explicit bool, files ...string) packagefile.StatePackage {
-	var deps []packagefile.Dependency
+func locked(id, variant, version, ref string, explicit bool, files ...string) lip.StatePackage {
+	var deps []lip.Dependency
 	if id == "example.com/local" {
-		deps = []packagefile.Dependency{{Key: "github.com/a/needed", Range: "^1.0.0"}}
+		deps = []lip.Dependency{{Key: "github.com/a/needed", Range: "^1.0.0"}}
 	}
-	return packagefile.StatePackage{
-		Manifest: &packagefile.Document{
+	return lip.StatePackage{
+		Manifest: &lip.PackageFile{
 			Format:  4,
 			ID:      id,
 			Version: version,
-			Variants: []packagefile.VariantEntries{
+			Variants: []lip.VariantEntries{
 				{
 					Name: variant,
-					Entries: []packagefile.Entry{
+					Entries: []lip.Entry{
 						{
 							Side:     "client",
 							Platform: "win-x64",
@@ -97,7 +96,7 @@ func fixture(t *testing.T) Source {
 	foo.AssetData = map[string]json.RawMessage{"mcworld": worldBytes}
 	return Source{
 		InstanceDir: root,
-		Lock: &packagefile.StateFile{Packages: []packagefile.StatePackage{
+		Lock: &lip.StateFile{Packages: []lip.StatePackage{
 			ll, foo,
 			locked("github.com/a/needed", "", "1.4.0", "github.com/a/needed", false, "mods/Needed/Needed.dll"),
 			locked("github.com/a/transitive", "", "3.0.0", "github.com/a/transitive", false, "mods/Transitive/T.dll"),
@@ -170,7 +169,7 @@ func TestPackWithoutLeviLaminaIsAModpackOfItsGame(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	parsed, err := packagefile.Parse(raw)
+	parsed, err := lip.ParsePackageFile(raw)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -252,7 +251,7 @@ func TestWriteArchive(t *testing.T) {
 		t.Fatalf("world archive: %v", err)
 	}
 
-	parsed, err := packagefile.Parse(files["lip.toml"])
+	parsed, err := lip.ParsePackageFile(files["lip.toml"])
 	if err != nil {
 		t.Fatalf("lip.toml: %v\n%s", err, files["lip.toml"])
 	}
@@ -271,7 +270,7 @@ func TestWriteArchive(t *testing.T) {
 			continue
 		}
 		deps = append(deps, d.Key+"="+d.Range)
-		if !versions.Satisfies(d.Range, d.Range) {
+		if !lip.Satisfies(d.Range, d.Range) {
 			t.Errorf("%s does not hold its own version", d.Range)
 		}
 	}

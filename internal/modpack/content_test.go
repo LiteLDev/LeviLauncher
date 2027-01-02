@@ -12,11 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/LiteLDev/lip/sdk/go/engine"
-	"github.com/LiteLDev/lip/sdk/go/host"
-	"github.com/LiteLDev/lip/sdk/go/ids"
-	"github.com/LiteLDev/lip/sdk/go/packagefile"
-	"github.com/LiteLDev/lip/sdk/go/versions"
+	lip "github.com/LiteLDev/lip/sdk/go"
 	"github.com/liteldev/LeviLauncher/internal/liphost"
 	"github.com/liteldev/LeviLauncher/internal/modpack"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
@@ -31,15 +27,15 @@ func (n noNetwork) RoundTrip(r *http.Request) (*http.Response, error) {
 
 type staticGameProvider struct{ build string }
 
-func (g staticGameProvider) Installed(context.Context, string) (*versions.GameVersion, error) {
-	gv, ok := versions.ParseGame(g.build)
+func (g staticGameProvider) Installed(context.Context, string) (*lip.GameVersion, error) {
+	gv, ok := lip.ParseGameVersion(g.build)
 	if !ok {
 		return nil, nil
 	}
 	return &gv, nil
 }
 
-func (g staticGameProvider) Install(context.Context, string, versions.GameVersion, string, host.Reporter) error {
+func (g staticGameProvider) Install(context.Context, string, lip.GameVersion, string, lip.Reporter) error {
 	return errors.New("not supported")
 }
 
@@ -86,26 +82,26 @@ func writeZipFile(t *testing.T, dst string, files map[string]string) string {
 func TestExportContentPackagesAndModsInstallsBack(t *testing.T) {
 	ctx := context.Background()
 	root := t.TempDir()
-	openEng := func(dir string) *engine.Engine {
+	newSDK := func() *lip.Lip {
 		env := liphost.NewEnvironment(t.TempDir(), noNetwork{t})
-		eng, err := engine.Open(dir, engine.EngineOptions{
-			Side:          "client",
-			Platform:      "win-x64",
-			ProtectedDirs: []string{"mods"},
-		}, host.Host{
+		eng, err := lip.New(lip.Host{
+			Environment: env,
+			Profile: lip.Profile{
+				Side:          "client",
+				Platform:      "win-x64",
+				ProtectedDirs: []string{"mods"},
+			},
 			GameProvider:   staticGameProvider{build: "1.21.130.3"},
 			AssetHandler:   pkgmgr.NewClientAssetHandler(nil),
 			SourceProvider: pkgmgr.NewClientSourceProvider("", env),
-			Environment:    env,
 		})
 		if err != nil {
 			t.Fatal(err)
 		}
-		t.Cleanup(func() { _ = eng.Close() })
 		return eng
 	}
 
-	eng := openEng(root)
+	eng := newSDK()
 	contentDir := t.TempDir()
 	var imported []string
 	for _, spec := range []struct {
@@ -126,13 +122,13 @@ func TestExportContentPackagesAndModsInstallsBack(t *testing.T) {
 		if err != nil {
 			t.Fatalf("ReadLocal(%s): %v", spec.name, err)
 		}
-		stored, err := eng.Store(ctx, lp)
+		stored, err := eng.Store(ctx, root, lp)
 		if err != nil {
 			t.Fatalf("Store(%s): %v", spec.name, err)
 		}
 		imported = append(imported, stored)
 	}
-	if err := eng.Install(ctx, imported, engine.OperationOptions{}); err != nil {
+	if err := eng.Install(ctx, root, imported, lip.OperationOptions{}); err != nil {
 		t.Fatal(err)
 	}
 	// Played since: the world changed.
@@ -143,7 +139,7 @@ func TestExportContentPackagesAndModsInstallsBack(t *testing.T) {
 	writeFile(t, root, "mods/Other/manifest.json", `{"name":"Other","entry":"o.dll","version":"0.2.0","type":"native"}`)
 	writeFile(t, root, "mods/Other/o.dll", "o")
 
-	lock, err := packagefile.ReadState(root)
+	lock, err := lip.ReadState(root)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -176,7 +172,7 @@ func TestExportContentPackagesAndModsInstallsBack(t *testing.T) {
 		t.Fatal(err)
 	}
 	f.Close()
-	d, err := packagefile.Parse(readEntry(t, out, "lip.toml"))
+	d, err := lip.ParsePackageFile(readEntry(t, out, "lip.toml"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -202,7 +198,7 @@ func TestExportContentPackagesAndModsInstallsBack(t *testing.T) {
 
 	// It installs back.
 	target := t.TempDir()
-	if err := openEng(target).Install(ctx, []string{out}, engine.OperationOptions{}); err != nil {
+	if err := newSDK().Install(ctx, target, []string{out}, lip.OperationOptions{}); err != nil {
 		t.Fatal(err)
 	}
 	for _, p := range []string{"mods/Chat/chat.dll", "mods/Raw/raw.dll", "mods/Other/o.dll",
@@ -212,8 +208,8 @@ func TestExportContentPackagesAndModsInstallsBack(t *testing.T) {
 			t.Errorf("%s: %v", p, err)
 		}
 	}
-	installed, _ := packagefile.ReadState(target)
-	if installed == nil || len(installed.Packages) != 1 || ids.Identity(installed.Packages[0].Manifest.ID, installed.Packages[0].Variant) != "modpack.local/p" {
+	installed, _ := lip.ReadState(target)
+	if installed == nil || len(installed.Packages) != 1 || lip.Identity(installed.Packages[0].Manifest.ID, installed.Packages[0].Variant) != "modpack.local/p" {
 		t.Fatalf("installed %+v", installed)
 	}
 }

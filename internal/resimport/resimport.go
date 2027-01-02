@@ -13,8 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/LiteLDev/lip/sdk/go/ids"
-	"github.com/LiteLDev/lip/sdk/go/packagefile"
+	lip "github.com/LiteLDev/lip/sdk/go"
 	json "github.com/goccy/go-json"
 
 	"github.com/liteldev/LeviLauncher/internal/content"
@@ -366,7 +365,7 @@ const ModpackPlatform = "win-x64"
 
 // ReadPackage reads the package file of a LeviMC package: lip.toml at the
 // root of a ZIP archive or a directory, or a .toml file itself.
-func ReadPackage(p string) (*packagefile.Document, error) {
+func ReadPackage(p string) (*lip.PackageFile, error) {
 	var data []byte
 	info, err := os.Stat(p)
 	switch {
@@ -395,23 +394,23 @@ func ReadPackage(p string) (*packagefile.Document, error) {
 	if err != nil {
 		return nil, err
 	}
-	return packagefile.Parse(data)
+	return lip.ParsePackageFile(data)
 }
 
 // ClientEntry is the client entry of the default variant of a package.
-func ClientEntry(d *packagefile.Document) *packagefile.Entry {
+func ClientEntry(d *lip.PackageFile) *lip.Entry {
 	return d.SelectEntry("", "client", ModpackPlatform)
 }
 
 // EntryHasClientGame reports whether e declares a virtual dependency on the
 // client game (github.com/LiteLDev/minecraft or legacy alias bds with empty
 // build hint).
-func EntryHasClientGame(e *packagefile.Entry) bool {
+func EntryHasClientGame(e *lip.Entry) bool {
 	if e == nil {
 		return false
 	}
 	for _, dep := range e.Deps {
-		if ck, err := ids.ClassifyDependency(dep.Key, dep.Range); err == nil &&
+		if ck, err := lip.ClassifyDependency(dep.Key, dep.Range); err == nil &&
 			ck.Kind == "virtual" && (ck.BuildHint == nil || *ck.BuildHint == "") {
 			return true
 		}

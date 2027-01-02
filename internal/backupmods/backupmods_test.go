@@ -8,7 +8,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/LiteLDev/lip/sdk/go/packagefile"
+	lip "github.com/LiteLDev/lip/sdk/go"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 )
 
@@ -142,9 +142,9 @@ func TestInstalledPackages(t *testing.T) {
 			pkgmgr.PackageKey("github.com/o/legacy"):             {ID: "github.com/o/legacy", Installed: true, InstalledVersion: "1.0.0"},
 		}, nil
 	}
-	loadWorkspace = func(string) (*packagefile.StateFile, error) {
-		return &packagefile.StateFile{Packages: []packagefile.StatePackage{{
-			Manifest: &packagefile.Document{ID: "github.com/LiteLDev/LegacyMoney", Version: "0.9.1"},
+	loadWorkspace = func(string) (*lip.StateFile, error) {
+		return &lip.StateFile{Packages: []lip.StatePackage{{
+			Manifest: &lip.PackageFile{ID: "github.com/LiteLDev/LegacyMoney", Version: "0.9.1"},
 			Explicit: true,
 			Files:    []string{"mods/LegacyMoney/LegacyMoney.dll", "mods/LegacyMoney/manifest.json", "config/x.json"},
 		}}}, nil

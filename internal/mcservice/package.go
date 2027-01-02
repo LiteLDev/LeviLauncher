@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
+	lip "github.com/LiteLDev/lip/sdk/go"
 	"github.com/liteldev/LeviLauncher/internal/apppath"
 	"github.com/liteldev/LeviLauncher/internal/modindex"
 	"github.com/liteldev/LeviLauncher/internal/mods"
-	"github.com/LiteLDev/lip/sdk/go/ids"
 	"github.com/liteldev/LeviLauncher/internal/pkgmgr"
 	"github.com/liteldev/LeviLauncher/internal/types"
 	"github.com/liteldev/LeviLauncher/internal/utils"
@@ -226,7 +226,7 @@ func isContentPackageID(id string) bool {
 
 func pkgInstallRef(d *modindex.Detail, packageID, version, variant string) (ref string, orNoLabel bool) {
 	request, fallback := modindex.InstallVariant(d, version, variant)
-	return ids.Identity(packageID, request), fallback
+	return lip.Identity(packageID, request), fallback
 }
 
 // packageStateFor returns the installed package with req's package id,
@@ -273,7 +273,7 @@ func pkgRoleCanonical(variant string) (string, bool) {
 	if variant == pkgClientVariant {
 		return "", true
 	}
-	if rest, ok := strings.CutPrefix(variant, pkgClientVariant+"_"); ok && ids.IsValidVariant(rest) {
+	if rest, ok := strings.CutPrefix(variant, pkgClientVariant+"_"); ok && lip.IsValidVariant(rest) {
 		return rest, true
 	}
 	return "", false
@@ -296,7 +296,7 @@ func pkgSwitchedIdentity(err error, pkg, packageRef string, orNoLabel bool) stri
 	id, variant, _ := strings.Cut(packageRef, "#")
 	if canonical, ok := pkgRoleCanonical(variant); ok {
 		if pkgmgr.IsClientVariantNotInPackageToml(err) || orNoLabel && pkgmgr.IsClientVariantNotInToothJSON(err) {
-			return ids.Identity(id, canonical)
+			return lip.Identity(id, canonical)
 		}
 		return ""
 	}
@@ -305,7 +305,7 @@ func pkgSwitchedIdentity(err error, pkg, packageRef string, orNoLabel bool) stri
 		if variant != "" {
 			role += "_" + variant
 		}
-		return ids.Identity(id, role)
+		return lip.Identity(id, role)
 	}
 	return ""
 }

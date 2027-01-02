@@ -2033,6 +2033,11 @@ export const useInstanceSettings = () => {
       }
       setRestoreResult(resolvedResult);
       setRestoreResultOpen(true);
+      // The backup may have brought its icon; saving writes the one shown here.
+      void GetVersionLogoDataUrl(targetName).then(
+        (url) => setLogoDataUrl(String(url || "")),
+        () => {},
+      );
       toast(
         t(
           resolvedResult.status === "success"

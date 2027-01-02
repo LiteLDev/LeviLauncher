@@ -51,8 +51,9 @@ func init() {
 		Summary: "back up an instance's game data and mods",
 		Args:    "[<instance>]",
 		Description: `Writes a .levibackup archive to the launcher's backups folder and prints its path.
-By default every scope that exists is backed up: game-data (worlds, packs and
-settings; --full for all game data) and, on GDK instances, mods. Mods
+By default every scope that exists is backed up: game-data (worlds, packs,
+settings and the instance icon; --full for all game data) and, on GDK
+instances, mods. Mods
 installed from the mod catalogue are recorded by name and version, so a
 restore reinstalls them, with their configuration files; other mods are stored
 as folders. Worlds, packs, mod configurations and catalogue packages also

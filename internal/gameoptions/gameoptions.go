@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"errors"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 
@@ -117,6 +118,19 @@ func Update(original []byte, set map[string]string, addMissing bool) (updated []
 		return original, false
 	}
 	return []byte(strings.Join(lines, newline)), true
+}
+
+// Without returns original without the lines of keys.
+func Without(original []byte, keys ...string) []byte {
+	var out []byte
+	for _, line := range bytes.SplitAfter(original, []byte("\n")) {
+		key, _, ok := strings.Cut(string(line), ":")
+		if ok && slices.Contains(keys, key) {
+			continue
+		}
+		out = append(out, line...)
+	}
+	return out
 }
 
 // Read lists the entries of the options file at path.

@@ -29,6 +29,13 @@ func TestUpdateKeepsLayout(t *testing.T) {
 	}
 }
 
+func TestWithoutKeepsTheOtherLines(t *testing.T) {
+	got := Without([]byte("a:1\r\nb:2\r\nno pair\r\nbb:3\r\nb"), "b", "missing")
+	if string(got) != "a:1\r\nno pair\r\nbb:3\r\nb" {
+		t.Fatalf("Without = %q", got)
+	}
+}
+
 func TestWriteSavesBackup(t *testing.T) {
 	path := filepath.Join(t.TempDir(), FileName)
 	if err := os.WriteFile(path, []byte("gfx_vsync:1\n"), 0o600); err != nil {

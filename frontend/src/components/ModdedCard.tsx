@@ -240,7 +240,7 @@ export const ModCard = (args: {
                               : "",
                           ]
                             .filter(Boolean)
-                            .join(" · ")}
+                            .join(" ")}
                         </span>
                       </div>
                     </div>

@@ -30,6 +30,10 @@ func isGameWindowVisible(pids map[uint32]struct{}) bool {
 	}
 	return false
 }
+func inspectGameWindows(pids map[uint32]struct{}) gameWindowState {
+	visible := isGameWindowVisible(pids)
+	return gameWindowState{exists: visible, presented: visible}
+}
 func WaitPIDExit(ctx context.Context, pid uint32) (uint32, error) {
 	timer := time.NewTicker(250 * time.Millisecond)
 	defer timer.Stop()

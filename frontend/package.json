@@ -15,6 +15,7 @@
     "test:explorer": "node --test scripts/explorer.test.mjs",
     "test:usability": "node --test scripts/usability.test.mjs",
     "test:analytics": "node --test scripts/analytics.test.mjs",
+    "test:launch-events": "node --test scripts/launch-events.test.mjs",
     "test:uwp": "node --test scripts/uwp.test.mjs scripts/content-paths.test.mjs",
     "test:package-progress": "node --test scripts/package-progress.test.mjs",
     "test:error-detail": "node --test scripts/error-detail.test.mjs",

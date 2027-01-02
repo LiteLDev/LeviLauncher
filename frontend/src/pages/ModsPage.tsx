@@ -46,10 +46,11 @@ import { useModsPage } from "@/hooks/useModsPage";
 import { ImportResourceButton } from "@/components/ImportResourceButton";
 import { ResourceImportModals } from "@/components/ResourceImportModals";
 import type { PackageGroupItem, ModListItem } from "@/utils/modIntelligenceResolver";
-import { resourceFromPackage } from "@/utils/resourceItem";
+import { modRowVersion } from "@/utils/modIntelligenceResolver";
 import {
   useFreshResourcePackages,
   useModResource,
+  usePackageGroupResource,
 } from "@/utils/resourcePackages";
 import {
   RESOURCE_ACTION_BUTTON_CLASS,
@@ -118,28 +119,11 @@ export const ModsPage: React.FC = () => {
     return String(selectedCount);
   }, [selectedCount]);
   const {
-    metaFor,
-    packageFor,
     refresh: refreshPackages,
   } = useFreshResourcePackages();
   const openResource = useOpenResource();
   const modResource = useModResource();
-  // packageGroupResource is a package of mods as its market describes it.
-  const packageGroupResource = (group: PackageGroupItem) =>
-    resourceFromPackage(
-      packageFor(group.identifier) ?? {
-        identifier: group.identifier,
-        name: group.packageName,
-        version: group.installedVersion,
-        explicit: group.explicitInstalled,
-        folders: group.folders,
-        content: [],
-        logo: "",
-        description: "",
-        tags: [],
-      },
-      metaFor(group.identifier),
-    );
+  const packageGroupResource = usePackageGroupResource();
 
   return (
     <PageContainer
@@ -435,7 +419,7 @@ export const ModsPage: React.FC = () => {
                   <ModListRow
                     key={item.key || `${mod.name}-${mod.version}-${idx}`}
                     item={resource}
-                    version={mod.version}
+                    version={modRowVersion(modItem)}
                     nextVersion={pkgState.sourceType === "unique" && pkgState.canUpdate ? pkgState.targetVersion : undefined}
                     ignored={mp.isIgnored(pkgState)}
                     selected={mp.selectedKeys.has(item.key)}
@@ -536,7 +520,7 @@ export const ModsPage: React.FC = () => {
                 <ModListRow
                   key={item.key || `${pkgItem.identifier}-${idx}`}
                   item={resource}
-                  version={pkgItem.installedVersion}
+                  version={modRowVersion(pkgItem)}
                   nextVersion={pkgState.canUpdate ? pkgState.targetVersion : undefined}
                   ignored={mp.isIgnored(pkgState)}
                   groupDetails={childrenSummary || displayPackageId(pkgItem.displayIdentifier)}

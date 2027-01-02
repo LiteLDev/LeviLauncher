@@ -61,6 +61,9 @@ export function ModListRow({
   const current = (version || "").replace(/^v/i, "");
   const next = nextVersion?.replace(/^v/i, "");
   const name = item.title;
+  const detail = item.author?.name
+    ? t("moddedcard.by_author", { author: item.author.name })
+    : groupDetails;
   const stats = marketStats(t, item);
 
   const folders = (hoverDetails?.folders || []).filter(Boolean);
@@ -133,7 +136,7 @@ export function ModListRow({
             <span className="block truncate text-sm font-medium text-foreground">
               {name}
             </span>
-            {(current || next || groupDetails) && (
+            {(current || next || detail) && (
               <span className="block truncate text-xs leading-5 tabular-nums text-muted">
                 {current}
                 {next &&
@@ -149,7 +152,8 @@ export function ModListRow({
                       </span>
                     </>
                   ))}
-                {groupDetails && <span className="ml-2">{groupDetails}</span>}
+                {detail && (current || next) ? " " : ""}
+                {detail}
               </span>
             )}
           </span>
@@ -157,7 +161,7 @@ export function ModListRow({
         <Tooltip.Content
           placement="bottom start"
           offset={6}
-          className="pointer-events-none !w-[348px] !max-w-[calc(100vw-2rem)] !rounded-2xl border border-border/75 bg-overlay !p-3.5 text-left text-foreground !break-words shadow-xl"
+          className="pointer-events-none !animate-none !transition-none !w-[348px] !max-w-[calc(100vw-2rem)] !rounded-2xl border border-border/75 bg-overlay !p-3.5 text-left text-foreground !break-words shadow-xl"
         >
           <div className="flex items-start gap-3">
             <ResourceIcon

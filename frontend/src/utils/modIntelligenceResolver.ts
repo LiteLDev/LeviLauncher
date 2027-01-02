@@ -1096,3 +1096,16 @@ export const buildListItems = (args: {
 
   return { pkgGroupItems, normalItems };
 };
+
+type ModRow = ModListItem | PackageGroupItem;
+
+export const modRowVersion = (item: ModRow) =>
+  item.kind === "mod" ? item.mod.version : item.installedVersion;
+
+export const sortModRows = (items: ModRow[], direction: "asc" | "desc" = "asc") => {
+  const name = (item: ModRow) =>
+    item.kind === "mod" ? item.mod.name : item.packageName;
+  const order = direction === "asc" ? 1 : -1;
+  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+  return items.sort((a, b) => order * collator.compare(name(a), name(b)));
+};
